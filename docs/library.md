@@ -1,0 +1,196 @@
+# Veri starting library
+
+*A lightweight language for logic, reasoning and exact computation, designed to be written by language models.*
+
+This is the list of functions that exist in every Veri program without being declared. It fixes each function's name, what it takes, what it gives back, and what it does at the edges. The code keeps the same list as data in `verilang-core/src/library/table.rs`, and a test compares the two.
+
+Status: Draft for implementation. The **Source** column says where each function comes from: *spec* for those the design document names or the language owner has settled, *draft* for those this document adds because programs cannot be written without them.
+
+## 1. Rules for every function
+
+- **Called with brackets.** `sum(xs)`, never `sum xs`.
+- **Exact.** A function returns an exact value or an error. None returns an approximation.
+- **No surprises on bad input.** A function given a value it has no answer for stops the program with an error ([output.md](output.md) section 5). It never returns a placeholder.
+- **Arguments outside their range are `invalid_argument`.** Each function below states the range of its arguments. An argument outside it is the error `invalid_argument`, with the message `… needs …, found …`: `factors needs a whole number of at least 1, found 0`, or `time needs an hour from 0 to 23, found 25`. `invalid_date` is kept for a day past the end of its month and for date arithmetic that leaves the years 1 to 9999 (section 5).
+- **Errors decided from literals are reported before the program runs.** A literal is a number, a text, or `-` followed by a number, as written in the program. Every library error that can be decided from literal arguments alone, `invalid_date` included, is reported before the program runs: `date(2026, 2, 30)` and `factors(0)` are errors at check time.
+- **Positions count from 1.** The first item of a list and the first character of text are at position 1, matching ranges such as `1..10`.
+- **A character is what a reader sees.** A letter with its accent, or an emoji, is one character. Text follows Unicode 17.0, named in one constant in the code.
+- **Text is compared as written.** `=` compares text code point by code point, without normalisation, so an accented letter written as one code point is not equal to the same letter written as two.
+- **Text comparison is case-sensitive.** `"R" = "r"` is false. A program that wants to ignore case applies `lower` first.
+- **Text matches only at character boundaries.** `contains`, `split`, `replace`, `occurrences`, `starts_with` and `ends_with` never match part of a character.
+- **A range is a list of whole numbers.** A range is accepted wherever a list of whole numbers is: `sum(1..100)` is `5050`, and `length`, `contains` and `for` take one too. `10..1` is empty and is not an error.
+- **Nothing is changed in place.** Every function returns a new value.
+- **Cost is counted.** Every call is charged steps from the cost table in [implementation-guide.md](implementation-guide.md) section 6.5, "Budgets". A function whose result could be huge checks the size first and refuses if it will not fit.
+- **Types are checked before the program runs.** Calling `sum` on a list of text is an error at check time, with the line and column.
+
+In the tables, `T`, `K` and `V` stand for any type and `Number` includes whole numbers and fractions. `Whole` is not a type name: an argument marked `Whole` is a `Number` that is checked to be whole when the call is made, and a result marked `Whole` has the type `Int`. A value that is not whole is `not_a_whole_number`, reported before the program runs when the argument is a literal. A whole-number literal has the type `Int`, so `[1, 2]` is a `List of Int`. [implementation-guide.md](implementation-guide.md) section 6.2, "Types", states these rules. `Solutions` is the type of the result of `solve` (section 6).
+
+## 2. Numbers
+
+| Function | Gives | Notes | Source |
+| --- | --- | --- | --- |
+| `abs(x: Number)` | `Number` | Also accepts a quantity, and keeps its unit. From stage A1 also takes a `Formula` (section 6) | spec |
+| `min(a, b, …)`, `min(xs: List of T)` | `T` | Any type with an order (section 4): numbers, quantities of one kind, text, dates, times, moments, calendar steps, or the named values of one type. An empty list is an error | spec |
+| `max(a, b, …)`, `max(xs: List of T)` | `T` | As `min` | spec |
+| `sum(xs: List of Number)` | `Number` | An empty list gives `0`. Also sums quantities of one kind; an empty list of quantities gives `0` in the base unit of the kind, such as `0 m`. `sum([])` with no item type is `0` | spec |
+| `product(xs: List of Number)` | `Number` | An empty list gives `1` | draft |
+| `gcd(a: Whole, b: Whole)` | `Whole` | Never negative. `gcd(0, 0)` is `0` | spec |
+| `lcm(a: Whole, b: Whole)` | `Whole` | Never negative. `lcm(0, n)` is `0` | draft |
+| `is_prime(n: Whole)` | `Bool` | False for every `n` below 2. Always exact, never probabilistic | spec |
+| `factors(n: Whole)` | `List of Whole` | Every positive divisor in rising order: `factors(12)` is `[1, 2, 3, 4, 6, 12]`. `n` must be at least 1 | spec |
+| `prime_factors(n: Whole)` | `List of Whole` | With repeats, in rising order: `prime_factors(12)` is `[2, 2, 3]`. `n` must be at least 2 | draft |
+| `digits(n: Whole)` | `List of Whole` | Decimal digits, most significant first: `digits(305)` is `[3, 0, 5]`. A negative `n` is an error | spec |
+| `sqrt(x: Number)` | `Number` | Exact when `x` is the square of a whole number or fraction: `sqrt(9 / 4)` is `1.5`. Before stage A1 any other `x` is `no_exact_root`, with a hint that points to `estimate`. From stage A1 it returns the exact root instead, such as `2 * sqrt(2)` for `sqrt(8)`, and also takes a `Formula` (section 6). A negative `x` is `no_exact_root` at every stage, with the hint `a negative number has no real square root` | spec |
+| `floor(x: Number)` | `Whole` | The largest whole number not above `x` | draft |
+| `ceiling(x: Number)` | `Whole` | The smallest whole number not below `x` | draft |
+| `round(x: Number)` | `Whole` | To the nearest whole number; a half rounds away from zero, so `round(2.5)` is `3` and `round(-2.5)` is `-3` | draft |
+| `round(x: Number, places: Whole)` | `Number` | To that many decimal places, same rule. `round(3.14159, 2)` is `3.14` | draft |
+| `number(t: Text)` | `Number` | Reads text written as a number literal, with an optional leading minus. Any other text, such as `number("abc")`, is `invalid_argument` | spec |
+
+`div` and `mod` are operators, not functions. They accept any two numbers and floor: `7.5 div 2` is `3` and `7.5 mod 2` is `1.5`. They also accept two quantities of one kind: `7 m div 2 m` is `3`, and `7 m mod 2 m` is `1 m`. Any other pair is `wrong_type`. Dividing by zero with `/`, `div` or `mod` is an error.
+
+`^` is an operator too. `a^n` with a whole `n` is exact; a negative `n` gives the reciprocal, `0^0` is `1`, and zero to a negative power is `division_by_zero`. `a^(p / q)` is allowed when the result is an exact fraction: `4^(1 / 2)` is `2` and `(-8)^(1 / 3)` is `-2`. Otherwise it is `no_exact_root`. From stage A1 a power of one half follows `sqrt`: `2^(1 / 2)` is the exact root `sqrt(2)`. A quantity takes whole-number exponents only.
+
+The digits of a number are the decimal digits of its numerator, plus those of its denominator when that is not 1. Every number result is checked against `Limits::number_digits` (100 000 by default) after it is computed, and one with more digits is the error `number_too_large`; its step cost has been charged already. A power whose result must be too long is refused before it is computed, so `2^2^40` is refused at once; [implementation-guide.md](implementation-guide.md) section 4, "`verilang-core::num`", gives the rule.
+
+Rounding is the only way a program loses precision, and it has to ask. The evidence stays `computed`, because the rounded value is itself exact.
+
+## 3. Text
+
+| Function | Gives | Notes | Source |
+| --- | --- | --- | --- |
+| `length(t: Text)` | `Whole` | Number of characters. Also the number of items in a list, set, map or range | spec |
+| `lower(t: Text)` | `Text` | Unicode full lower-case mapping, with no language-specific rules, independent of the machine's language settings | spec |
+| `upper(t: Text)` | `Text` | Unicode full upper-case mapping, as `lower`: `upper("ß")` is `"SS"` | spec |
+| `reverse(t: Text)` | `Text` | Character by character, so an accented letter stays whole. Also reverses a list | spec |
+| `split(t: Text, separator: Text)` | `List of Text` | Empty pieces are kept: `split("a,,b", ",")` is `["a", "", "b"]`. An empty `separator` is an error | spec |
+| `join(xs: List of Text, separator: Text)` | `Text` | `join(["a", "b"], "-")` is `"a-b"` | spec |
+| `occurrences(t: Text, piece: Text)` | `Whole` | Counted left to right without overlap: `occurrences("aaaa", "aa")` is `2`. An empty `piece` is an error | spec |
+| `words(t: Text)` | `List of Text` | Splits on runs of spaces, tabs and line breaks; no empty pieces | draft |
+| `trim(t: Text)` | `Text` | Removes spaces, tabs and line breaks from both ends | draft |
+| `replace(t: Text, old: Text, new: Text)` | `Text` | Every occurrence, left to right without overlap | draft |
+| `starts_with(t: Text, piece: Text)` | `Bool` | | draft |
+| `ends_with(t: Text, piece: Text)` | `Bool` | | draft |
+| `text(x: T)` | `Text` | The value as an answer would print it, on one line and never cut. A `Text` argument is returned unchanged, without quotes; text inside a collection keeps its quotes | spec |
+
+Whether one text is inside another is the operator `t contains piece`, not a function.
+
+## 4. Lists, sets and maps
+
+| Function | Gives | Notes | Source |
+| --- | --- | --- | --- |
+| `get(xs: List of T, position: Whole)` | `T` | Counts from 1. A position below 1 or above the length is the error `out_of_range` | spec |
+| `get(t: Text, position: Whole)` | `Text` | One character | spec |
+| `get(m: Map of K to V, key: K)` | `V` | A missing key is an error. Test first with `m contains key` | spec |
+| `first(xs: List of T)`, `last(xs: List of T)` | `T` | An empty list is an error | draft |
+| `sort(xs: List of T)` | `List of T` | Rising order, for any type with an order (below). Equal items keep their original order | spec |
+| `unique(xs: List of T)` | `List of T` | Removes later duplicates, keeping first appearances in order | spec |
+| `distinct(a, b, …)`, `distinct(xs: List of T)` | `Bool` | True when no two values are equal | spec |
+| `tally(xs: List of T)` | `Map of T to Int` | How many times each value occurs: `tally(["a", "b", "a"])` is `{"a": 2, "b": 1}`. An empty list gives `{}` | spec |
+| `set(xs: List of T)` | `Set of T` | | spec |
+| `list(s: Set of T)` | `List of T` | In printing order (below) | draft |
+| `keys(m: Map of K to V)` | `List of K` | In printing order (below) | draft |
+| `values(m: Map of K to V)` | `List of V` | In the order of their keys | draft |
+| `union(a: Set of T, b: Set of T)` | `Set of T` | | draft |
+| `intersection(a: Set of T, b: Set of T)` | `Set of T` | | draft |
+| `difference(a: Set of T, b: Set of T)` | `Set of T` | The items of `a` that are not in `b` | draft |
+| `permutations(xs: List of T)` | `List of List of T` | Every ordering, in the order produced by position. Refused with `too_many_cases` before it starts if the count exceeds the budget | spec |
+| `combinations(xs: List of T, size: Whole)` | `List of List of T` | Every choice of `size` items, each in the list's order. The choices are listed in order of position in the input: `combinations([1, 2, 3], 2)` is `[[1, 2], [1, 3], [2, 3]]`. Refused with `too_many_cases` before it starts if the count exceeds the budget | spec |
+| `subsets(xs: List of T)` | `List of List of T` | All 2^n of them, by size, smallest first, and within one size in order of position: `subsets([1, 2])` is `[[], [1], [2], [1, 2]]`. Refused with `too_many_cases` before it starts if the count exceeds the budget | spec |
+
+**Equality.** `=` and `!=` are defined between two values of one type; any other pair is `wrong_type`. Quantities are equal when their sizes are equal, whatever the units: `1 km = 1000 m` is true. Moments are equal when they are the same instant. A set keeps the first of two equal items, so `set([1 km, 1000 m])` has one item, `1 km`.
+
+**Order.** `<` and the other comparisons, `sort`, `min` and `max` are defined for numbers, quantities of one kind, text, dates, times, moments, calendar steps, and the named values of one type, in declaration order. Any other type is `not_comparable`.
+
+**Dictionary order for text.** Two texts are compared by their lower-case forms, made with the full case mapping that `lower` uses, code point by code point. If those are equal, the texts themselves are compared code point by code point. No other rule applies, such as a rule for accents, and the order does not depend on the machine's settings: `sort(["banana", "Apple", "cherry"])` is `["Apple", "banana", "cherry"]`. `sort`, `min`, `max`, `<` and the order inside sets and maps all use this rule for text.
+
+**Order inside sets and maps.** A set has no order of its own. Wherever one is needed, for printing, for `list` and for `keys`, the printing order is used, so output never depends on how the set was built. The printing order is the order above, extended to every value: `false` before `true`, lists and records item by item, and sets and maps as their sorted items. A type used as a domain is enumerated in declaration order.
+
+## 5. Dates and times
+
+| Function | Gives | Notes | Source |
+| --- | --- | --- | --- |
+| `date(year: Whole, month: Whole, day: Whole)` | `Date` | In the Gregorian calendar extended backwards. A year outside 1 to 9999, a month outside 1 to 12 or a day outside 1 to 31 is `invalid_argument`; a day past the end of its month, such as `date(2026, 2, 30)`, is `invalid_date` | spec |
+| `time(hour: Whole, minute: Whole)` | `Time` | Hour 0 to 23, minute 0 to 59 | spec |
+| `time(hour: Whole, minute: Whole, second: Number)` | `Time` | Second from 0 up to but not including 60 | draft |
+| `offset(hours: Number)` | `Offset` | From UTC, between -14 and 14, in whole minutes: `offset(5.5)` | spec |
+| `moment(d: Date, t: Time, o: Offset)` | `Moment` | | spec |
+| `at_offset(m: Moment, o: Offset)` | `Moment` | The same instant shown in another offset | spec |
+| `weekday(d: Date)` | `Weekday` | One of `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`, `sunday` | spec |
+| `year(d: Date)`, `month(d: Date)`, `day(d: Date)` | `Whole` | Also accept a `Moment` | draft |
+| `hour(t: Time)`, `minute(t: Time)` | `Whole` | Also accept a `Moment` | draft |
+| `date(m: Moment)`, `time(m: Moment)` | `Date`, `Time` | In the moment's own offset | draft |
+| `is_leap_year(year: Whole)` | `Bool` | | draft |
+| `days_in_month(year: Whole, month: Whole)` | `Whole` | | draft |
+
+Arithmetic on dates and times uses operators:
+
+| Written | Gives |
+| --- | --- |
+| `date - date` | A duration, printed in `days`: `45 days` |
+| `date + duration`, `date - duration` | A date. A duration that is not a whole number of days is `invalid_argument` |
+| `date + 3 months`, `date - 1 year` | A date, clamped to the end of the month |
+| `moment - moment` | A duration, printed in `s`, correct across offsets |
+| `moment + duration` | A moment in the same offset |
+| `moment + 3 months`, `moment - 1 year` | A moment. The date is clamped to the end of the month; the time and the offset do not change |
+| `time + duration`, `time - duration` | A time. It wraps past midnight: `time(23, 0) + 2 h` is `time(1, 0)` |
+| `time - time` | A duration with its sign, printed in `min`: `time(17, 0) - time(14, 30)` is `150 min` |
+| `date < date`, `time < time`, `moment < moment` | Comparison in time order, and likewise with the other comparisons |
+
+Date arithmetic whose result leaves the years 1 to 9999, on a date or on the date of a moment, is `invalid_date`.
+
+A time has no date, so a program that needs to know the day uses a moment. To show a moment in another offset, call `at_offset(m, offset(1))`. `in` converts units and nothing else, so `moment in offset(1)` is the error `not_a_unit`, with the hint `to change the offset write: at_offset(…, offset(…))` ([units.md](units.md) section 8, "Names that are rejected with a hint").
+
+`Weekday` is a built-in type with seven named values. They are reserved in the same way as any declared named value: a program cannot declare another `monday`. They may be used as `when` patterns.
+
+There is no function for the current date or time. The host or the question supplies it.
+
+## 6. Formulas
+
+These arrive with algebra stage A1. `expand` and `simplify` are core functions and need no mathematics crate. `solve`, `differentiate` and `estimate` need it.
+
+| Function | Gives | Notes | Source |
+| --- | --- | --- | --- |
+| `expand(f: Formula)` | `Formula` | Multiplies out brackets | spec |
+| `simplify(f: Formula)` | `Formula` | Reduces to the canonical form where one exists; otherwise tidies | spec |
+| `sqrt(f: Formula)`, `abs(f: Formula)` | `Formula` | The formula forms of the functions in section 2 | spec |
+| `sin(f: Formula)`, `cos(f: Formula)`, `exp(f: Formula)`, `log(f: Formula)` | `Formula` | Stay as written inside a formula. `log` is the natural logarithm | spec |
+| `solution(s: Solutions)` | `Number` | The one exact, unconditional solution of a `solve`. Any other result of `solve` is `invalid_argument` | spec |
+
+**Inside `estimate`.** From milestone 2, `sin`, `cos`, `exp`, `log` and `sqrt` can be used inside `estimate`, before formulas exist. There they take a number and give a number, and the unknown is a number: `answer estimate sin(x) = 1 / 2 for x in 0..6`. Turning `sin`, `cos`, `exp` or `log` into a number anywhere else is an error at check time.
+
+`pi` is a reserved word, so no program can use it as a name; stage A2 gives it its exact value, and no program breaks when it does. `e` is not reserved: Euler's number is written `exp(1)`, which stage A2 keeps exact.
+
+## 7. Names the library takes
+
+Every function name above is taken as a function name in every program: a `define` or a `tool` cannot use it, so a program can never change what `sum` or `sort` means.
+
+Values are named separately, and the brackets tell the two apart. A program may write `let time = 1.5 h`, `let year = 2026` or `let length = 3 m`, and still call `time(14, 30)`. A function name written without brackets is an error.
+
+A `define` body sees its parameters, named values, every tool and every function, the library's and the program's own, including functions defined later. It does not see top-level `let` names. A call to a `define` whose arguments print the same as those of an earlier call returns the remembered result for one step, unless the definition can reach a tool ([language-design.md](language-design.md), "Interpreter"). The key of a remembered result is the function and the printed form of each argument, the full form that `text` gives, never cut, so `label(1 km)` and `label(1000 m)` are two entries ([implementation-guide.md](implementation-guide.md) section 6.3, "Values").
+
+The seven weekday values are values, so a program cannot declare another value called `monday`.
+
+Built-in type and kind names, such as `Date`, `Weekday`, `Offset`, `Solutions` and `Length`, cannot be declared again: the error is `name_taken`, with the message `… is built in`.
+
+`pi` is a reserved word (section 6) and cannot be declared as a name. `e` is an ordinary name.
+
+Unit spellings are separate and take no names: `min` is both the function and the minute, told apart by position. A spelling directly followed by `(` is always a call, so `5 USD * min(a, b)` multiplies by the result of `min`.
+
+## 8. What is deliberately absent
+
+- Anything random, anything that reads a clock, a file or the network.
+- Floating-point functions. Trigonometry and logarithms exist only inside formulas and `estimate`.
+- Functions that take functions, such as `map` and `filter`. A list is built with `[expr for x in xs where condition]`, which covers both.
+- Statistics beyond `sum`, `min` and `max`. A mean is `sum(xs) / length(xs)`.
+- Text formatting with patterns. `text` and `join` are the tools.
+
+## 9. Delivery
+
+| Functions | Arrive in |
+| --- | --- |
+| Sections 2, 3, 4 | Milestone 1 |
+| Section 5 | Milestone 1, with quantities |
+| `sin`, `cos`, `exp`, `log` and `sqrt` inside `estimate` | Milestone 2 |
+| Section 6, with `solution` and the formula forms of `sqrt`, `abs`, `sin`, `cos`, `exp` and `log` | Algebra stage A1 |
+| The exact values of `pi` and `exp(1)` | Algebra stage A2; `pi` is reserved from milestone 1 |

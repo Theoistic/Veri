@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/verilang-core",
+    "crates/verilang-math",
+    "crates/verilang-cli",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# No third-party crates, in any dependency table. The test `no_third_party`
+# in crates/verilang-cli/tests/repo_rules.rs enforces it.
+[workspace.dependencies]
+verilang-core = { path = "crates/verilang-core" }
+verilang-math = { path = "crates/verilang-math" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+
+# Unwinding stays on: Session::run catches a panic at its boundary.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"

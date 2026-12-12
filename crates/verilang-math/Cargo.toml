@@ -1,0 +1,16 @@
+[package]
+name = "verilang-math"
+description = "Veri: algebra, calculus and numerical estimation on top of verilang-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+verilang-core = { workspace = true }
+
+[dev-dependencies]
+verilang-core = { workspace = true, features = ["testkit"] }
+
+[lints]
+workspace = true

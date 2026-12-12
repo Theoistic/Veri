@@ -1,0 +1,15 @@
+[package]
+name = "verilang-core"
+description = "Veri: numbers, syntax, checker, interpreter, search, prove and the host interface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# The seeded generator, property loops and text comparison for the other
+# crates' tests. It adds code and changes none.
+testkit = []
+
+[lints]
+workspace = true

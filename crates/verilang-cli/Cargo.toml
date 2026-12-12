@@ -1,0 +1,21 @@
+[package]
+name = "verilang-cli"
+description = "Veri: the veri command-line tool"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "veri"
+path = "src/bin/veri/main.rs"
+
+[dependencies]
+verilang-core = { workspace = true }
+verilang-math = { workspace = true }
+
+[dev-dependencies]
+verilang-core = { workspace = true, features = ["testkit"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,737 @@
+//! The library table: every function that exists without being declared.
+//!
+//! This is the single source in code for library.md. The checker reads the
+//! forms a function accepts from it, and the evaluator its cost. A test in
+//! `verilang-cli/tests/doc_tables` compares it with the document.
+
+use crate::syntax::Delivery;
+
+/// How the library cost of a function is counted (implementation guide,
+/// section 6.5). The call node's step is charged as well.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Cost {
+    /// 1, plus 1 per item of every list, set, map or text it is given, plus
+    /// 1 per item of one it returns.
+    Standard,
+    /// `sort`: `n * ceil(log2(n + 1))` on `n` items.
+    Sort,
+    /// `is_prime`: 1, plus the cube of the number of decimal digits.
+    IsPrime,
+    /// `factors` and `prime_factors`: 1, plus the whole part of the square root.
+    Factors,
+}
+
+/// Where library.md states a form.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Stated {
+    /// In the Function column of one of its tables.
+    Column,
+    /// Only in the Notes column, as "also accepts" or "also takes".
+    Notes,
+}
+
+/// One form of a library function. A function with several forms, such as
+/// `round`, has one row for each.
+#[derive(Clone, Copy, Debug)]
+pub struct Function {
+    /// The name: `round`.
+    pub name: &'static str,
+    /// The call as library.md writes it: `round(x: Number, places: Whole)`.
+    /// In a row stated only in the Notes column, `Quantity` stands for a
+    /// quantity of any one kind, and a result written `Quantity` has the
+    /// kind of the argument. library.md has no type name for this.
+    pub signature: &'static str,
+    /// The type of the result as library.md writes it: `Number`.
+    pub gives: &'static str,
+    /// Where library.md states this form.
+    pub stated: Stated,
+    /// How its library cost is counted.
+    pub cost: Cost,
+    /// The milestone or stage that delivers this form.
+    pub delivery: Delivery,
+    /// True for `sin`, `cos`, `exp`, `log` and `sqrt`, which from milestone 2
+    /// take a number and give a number inside `estimate`.
+    pub inside_estimate: bool,
+    /// One line that says what the function does.
+    pub description: &'static str,
+}
+
+/// A form stated in the Function column, with the standard cost, delivered
+/// in milestone 1 and not usable inside `estimate`. The methods below change
+/// one of these.
+const fn row(
+    name: &'static str,
+    signature: &'static str,
+    gives: &'static str,
+    description: &'static str,
+) -> Function {
+    Function {
+        name,
+        signature,
+        gives,
+        stated: Stated::Column,
+        cost: Cost::Standard,
+        delivery: Delivery::Milestone1,
+        inside_estimate: false,
+        description,
+    }
+}
+
+impl Function {
+    /// Stated only in the Notes column.
+    const fn notes(self) -> Self {
+        Self {
+            stated: Stated::Notes,
+            ..self
+        }
+    }
+
+    /// With its own library cost.
+    const fn cost(self, cost: Cost) -> Self {
+        Self { cost, ..self }
+    }
+
+    /// Delivered with algebra stage A1.
+    const fn a1(self) -> Self {
+        Self {
+            delivery: Delivery::StageA1,
+            ..self
+        }
+    }
+
+    /// Usable inside `estimate` from milestone 2.
+    const fn estimate(self) -> Self {
+        Self {
+            inside_estimate: true,
+            ..self
+        }
+    }
+}
+
+/// Every form of every library function, in the order of library.md.
+pub static FUNCTIONS: &[Function] = &[
+    // Section 2, "Numbers".
+    row(
+        "abs",
+        "abs(x: Number)",
+        "Number",
+        "The distance of a number from zero",
+    ),
+    row(
+        "abs",
+        "abs(q: Quantity)",
+        "Quantity",
+        "The size of a quantity without its sign, in its own unit",
+    )
+    .notes(),
+    row(
+        "min",
+        "min(a, b, …)",
+        "T",
+        "The smallest of two or more values of one ordered type",
+    ),
+    row(
+        "min",
+        "min(xs: List of T)",
+        "T",
+        "The smallest item of a non-empty list",
+    ),
+    row(
+        "max",
+        "max(a, b, …)",
+        "T",
+        "The largest of two or more values of one ordered type",
+    ),
+    row(
+        "max",
+        "max(xs: List of T)",
+        "T",
+        "The largest item of a non-empty list",
+    ),
+    row(
+        "sum",
+        "sum(xs: List of Number)",
+        "Number",
+        "The total of a list of numbers, 0 for an empty list",
+    ),
+    row(
+        "sum",
+        "sum(xs: List of Quantity)",
+        "Quantity",
+        "The total of quantities of one kind, 0 in the base unit when empty",
+    )
+    .notes(),
+    row(
+        "product",
+        "product(xs: List of Number)",
+        "Number",
+        "The product of a list of numbers, 1 for an empty list",
+    ),
+    row(
+        "gcd",
+        "gcd(a: Whole, b: Whole)",
+        "Whole",
+        "The greatest common divisor, never negative",
+    ),
+    row(
+        "lcm",
+        "lcm(a: Whole, b: Whole)",
+        "Whole",
+        "The least common multiple, never negative",
+    ),
+    row(
+        "is_prime",
+        "is_prime(n: Whole)",
+        "Bool",
+        "Whether a whole number is prime, decided exactly",
+    )
+    .cost(Cost::IsPrime),
+    row(
+        "factors",
+        "factors(n: Whole)",
+        "List of Whole",
+        "Every positive divisor in rising order",
+    )
+    .cost(Cost::Factors),
+    row(
+        "prime_factors",
+        "prime_factors(n: Whole)",
+        "List of Whole",
+        "The prime factors with repeats, in rising order",
+    )
+    .cost(Cost::Factors),
+    row(
+        "digits",
+        "digits(n: Whole)",
+        "List of Whole",
+        "The decimal digits, most significant first",
+    ),
+    row(
+        "sqrt",
+        "sqrt(x: Number)",
+        "Number",
+        "The exact square root, an error when there is none",
+    )
+    .estimate(),
+    row(
+        "floor",
+        "floor(x: Number)",
+        "Whole",
+        "The largest whole number not above the argument",
+    ),
+    row(
+        "ceiling",
+        "ceiling(x: Number)",
+        "Whole",
+        "The smallest whole number not below the argument",
+    ),
+    row(
+        "round",
+        "round(x: Number)",
+        "Whole",
+        "The nearest whole number, a half rounding away from zero",
+    ),
+    row(
+        "round",
+        "round(x: Number, places: Whole)",
+        "Number",
+        "Rounded to that many decimal places, a half away from zero",
+    ),
+    row(
+        "number",
+        "number(t: Text)",
+        "Number",
+        "Reads text written as a number literal",
+    ),
+    // Section 3, "Text".
+    row(
+        "length",
+        "length(t: Text)",
+        "Whole",
+        "The number of characters in a text",
+    ),
+    row(
+        "length",
+        "length(xs: List of T)",
+        "Whole",
+        "The number of items in a list or a range",
+    )
+    .notes(),
+    row(
+        "length",
+        "length(s: Set of T)",
+        "Whole",
+        "The number of items in a set",
+    )
+    .notes(),
+    row(
+        "length",
+        "length(m: Map of K to V)",
+        "Whole",
+        "The number of entries in a map",
+    )
+    .notes(),
+    row(
+        "lower",
+        "lower(t: Text)",
+        "Text",
+        "The text in lower case, by the full Unicode mapping",
+    ),
+    row(
+        "upper",
+        "upper(t: Text)",
+        "Text",
+        "The text in upper case, by the full Unicode mapping",
+    ),
+    row(
+        "reverse",
+        "reverse(t: Text)",
+        "Text",
+        "The characters of a text in reverse order",
+    ),
+    row(
+        "reverse",
+        "reverse(xs: List of T)",
+        "List of T",
+        "The items of a list in reverse order",
+    )
+    .notes(),
+    row(
+        "split",
+        "split(t: Text, separator: Text)",
+        "List of Text",
+        "The pieces between separators, empty pieces kept",
+    ),
+    row(
+        "join",
+        "join(xs: List of Text, separator: Text)",
+        "Text",
+        "The texts joined with a separator between them",
+    ),
+    row(
+        "occurrences",
+        "occurrences(t: Text, piece: Text)",
+        "Whole",
+        "How many times a piece occurs, left to right without overlap",
+    ),
+    row(
+        "words",
+        "words(t: Text)",
+        "List of Text",
+        "The words of a text, split on runs of spaces, tabs and line breaks",
+    ),
+    row(
+        "trim",
+        "trim(t: Text)",
+        "Text",
+        "The text without spaces, tabs and line breaks at either end",
+    ),
+    row(
+        "replace",
+        "replace(t: Text, old: Text, new: Text)",
+        "Text",
+        "Every occurrence of one piece replaced by another, left to right",
+    ),
+    row(
+        "starts_with",
+        "starts_with(t: Text, piece: Text)",
+        "Bool",
+        "Whether the text begins with the piece",
+    ),
+    row(
+        "ends_with",
+        "ends_with(t: Text, piece: Text)",
+        "Bool",
+        "Whether the text ends with the piece",
+    ),
+    row(
+        "text",
+        "text(x: T)",
+        "Text",
+        "The value as an answer would print it",
+    ),
+    // Section 4, "Lists, sets and maps".
+    row(
+        "get",
+        "get(xs: List of T, position: Whole)",
+        "T",
+        "The item at a position of a list, counting from 1",
+    ),
+    row(
+        "get",
+        "get(t: Text, position: Whole)",
+        "Text",
+        "The character at a position of a text, counting from 1",
+    ),
+    row(
+        "get",
+        "get(m: Map of K to V, key: K)",
+        "V",
+        "The value stored under a key of a map",
+    ),
+    row(
+        "first",
+        "first(xs: List of T)",
+        "T",
+        "The first item of a non-empty list",
+    ),
+    row(
+        "last",
+        "last(xs: List of T)",
+        "T",
+        "The last item of a non-empty list",
+    ),
+    row(
+        "sort",
+        "sort(xs: List of T)",
+        "List of T",
+        "The items in rising order, equal items in their original order",
+    )
+    .cost(Cost::Sort),
+    row(
+        "unique",
+        "unique(xs: List of T)",
+        "List of T",
+        "The list without later duplicates",
+    ),
+    row(
+        "distinct",
+        "distinct(a, b, …)",
+        "Bool",
+        "Whether no two of the values are equal",
+    ),
+    row(
+        "distinct",
+        "distinct(xs: List of T)",
+        "Bool",
+        "Whether no two items of the list are equal",
+    ),
+    row(
+        "tally",
+        "tally(xs: List of T)",
+        "Map of T to Int",
+        "How many times each value occurs in a list",
+    ),
+    row(
+        "set",
+        "set(xs: List of T)",
+        "Set of T",
+        "The set of the items of a list",
+    ),
+    row(
+        "list",
+        "list(s: Set of T)",
+        "List of T",
+        "The items of a set in printing order",
+    ),
+    row(
+        "keys",
+        "keys(m: Map of K to V)",
+        "List of K",
+        "The keys of a map in printing order",
+    ),
+    row(
+        "values",
+        "values(m: Map of K to V)",
+        "List of V",
+        "The values of a map in the order of their keys",
+    ),
+    row(
+        "union",
+        "union(a: Set of T, b: Set of T)",
+        "Set of T",
+        "The items that are in either set",
+    ),
+    row(
+        "intersection",
+        "intersection(a: Set of T, b: Set of T)",
+        "Set of T",
+        "The items that are in both sets",
+    ),
+    row(
+        "difference",
+        "difference(a: Set of T, b: Set of T)",
+        "Set of T",
+        "The items of the first set that are not in the second",
+    ),
+    row(
+        "permutations",
+        "permutations(xs: List of T)",
+        "List of List of T",
+        "Every ordering of a list",
+    ),
+    row(
+        "combinations",
+        "combinations(xs: List of T, size: Whole)",
+        "List of List of T",
+        "Every choice of that many items, each in the list's order",
+    ),
+    row(
+        "subsets",
+        "subsets(xs: List of T)",
+        "List of List of T",
+        "Every subset of a list, by size, smallest first",
+    ),
+    // Section 5, "Dates and times".
+    row(
+        "date",
+        "date(year: Whole, month: Whole, day: Whole)",
+        "Date",
+        "The date with this year, month and day",
+    ),
+    row(
+        "time",
+        "time(hour: Whole, minute: Whole)",
+        "Time",
+        "The time of day with this hour and minute",
+    ),
+    row(
+        "time",
+        "time(hour: Whole, minute: Whole, second: Number)",
+        "Time",
+        "The time of day with this hour, minute and second",
+    ),
+    row(
+        "offset",
+        "offset(hours: Number)",
+        "Offset",
+        "An offset from UTC given in hours, in whole minutes",
+    ),
+    row(
+        "moment",
+        "moment(d: Date, t: Time, o: Offset)",
+        "Moment",
+        "The instant at this date and time in this offset",
+    ),
+    row(
+        "at_offset",
+        "at_offset(m: Moment, o: Offset)",
+        "Moment",
+        "The same instant shown in another offset",
+    ),
+    row(
+        "weekday",
+        "weekday(d: Date)",
+        "Weekday",
+        "The day of the week of a date",
+    ),
+    row("year", "year(d: Date)", "Whole", "The year of a date"),
+    row("month", "month(d: Date)", "Whole", "The month of a date"),
+    row(
+        "day",
+        "day(d: Date)",
+        "Whole",
+        "The day of the month of a date",
+    ),
+    row(
+        "year",
+        "year(m: Moment)",
+        "Whole",
+        "The year of a moment, in its own offset",
+    )
+    .notes(),
+    row(
+        "month",
+        "month(m: Moment)",
+        "Whole",
+        "The month of a moment, in its own offset",
+    )
+    .notes(),
+    row(
+        "day",
+        "day(m: Moment)",
+        "Whole",
+        "The day of the month of a moment, in its own offset",
+    )
+    .notes(),
+    row("hour", "hour(t: Time)", "Whole", "The hour of a time"),
+    row("minute", "minute(t: Time)", "Whole", "The minute of a time"),
+    row(
+        "hour",
+        "hour(m: Moment)",
+        "Whole",
+        "The hour of a moment, in its own offset",
+    )
+    .notes(),
+    row(
+        "minute",
+        "minute(m: Moment)",
+        "Whole",
+        "The minute of a moment, in its own offset",
+    )
+    .notes(),
+    row(
+        "date",
+        "date(m: Moment)",
+        "Date",
+        "The date of a moment, in its own offset",
+    ),
+    row(
+        "time",
+        "time(m: Moment)",
+        "Time",
+        "The time of day of a moment, in its own offset",
+    ),
+    row(
+        "is_leap_year",
+        "is_leap_year(year: Whole)",
+        "Bool",
+        "Whether a year is a leap year in the Gregorian calendar",
+    ),
+    row(
+        "days_in_month",
+        "days_in_month(year: Whole, month: Whole)",
+        "Whole",
+        "The number of days in a month of a year",
+    ),
+    // Section 6, "Formulas".
+    row(
+        "expand",
+        "expand(f: Formula)",
+        "Formula",
+        "Multiplies out the brackets of a formula",
+    )
+    .a1(),
+    row(
+        "simplify",
+        "simplify(f: Formula)",
+        "Formula",
+        "Reduces a formula to its canonical form, or else tidies it",
+    )
+    .a1(),
+    row(
+        "sqrt",
+        "sqrt(f: Formula)",
+        "Formula",
+        "The square root of a formula",
+    )
+    .a1()
+    .estimate(),
+    row(
+        "abs",
+        "abs(f: Formula)",
+        "Formula",
+        "The absolute value of a formula",
+    )
+    .a1(),
+    row(
+        "sin",
+        "sin(f: Formula)",
+        "Formula",
+        "The sine of a formula, kept as written",
+    )
+    .a1()
+    .estimate(),
+    row(
+        "cos",
+        "cos(f: Formula)",
+        "Formula",
+        "The cosine of a formula, kept as written",
+    )
+    .a1()
+    .estimate(),
+    row(
+        "exp",
+        "exp(f: Formula)",
+        "Formula",
+        "The exponential of a formula, kept as written",
+    )
+    .a1()
+    .estimate(),
+    row(
+        "log",
+        "log(f: Formula)",
+        "Formula",
+        "The natural logarithm of a formula, kept as written",
+    )
+    .a1()
+    .estimate(),
+    row(
+        "solution",
+        "solution(s: Solutions)",
+        "Number",
+        "The one exact, unconditional solution of a solve",
+    )
+    .a1(),
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_signature_is_its_name_and_brackets() {
+        for f in FUNCTIONS {
+            let open = format!("{}(", f.name);
+            assert!(
+                f.signature.starts_with(&open) && f.signature.ends_with(')'),
+                "{} does not start with {open:?} and end with ')'",
+                f.signature
+            );
+            assert!(
+                !f.name.is_empty() && f.name.chars().all(|c| c.is_ascii_lowercase() || c == '_'),
+                "{:?} is not a plain lower-case name",
+                f.name
+            );
+        }
+    }
+
+    #[test]
+    fn no_two_rows_have_one_signature() {
+        for (i, a) in FUNCTIONS.iter().enumerate() {
+            for b in &FUNCTIONS[i + 1..] {
+                assert_ne!(a.signature, b.signature, "a signature appears twice");
+            }
+        }
+    }
+
+    #[test]
+    fn every_notes_row_shares_a_name_with_a_column_row() {
+        for f in FUNCTIONS.iter().filter(|f| f.stated == Stated::Notes) {
+            assert!(
+                FUNCTIONS
+                    .iter()
+                    .any(|g| g.stated == Stated::Column && g.name == f.name),
+                "{} is stated only in the Notes column, but no Column row has its name",
+                f.signature
+            );
+        }
+    }
+
+    #[test]
+    fn descriptions_are_short_single_lines() {
+        for f in FUNCTIONS {
+            let d = f.description;
+            assert!(!d.trim().is_empty(), "{} has no description", f.signature);
+            assert!(
+                d.chars().count() <= 80,
+                "the description of {} is longer than 80 characters",
+                f.signature
+            );
+            assert!(
+                !d.contains('\n') && !d.contains('\r'),
+                "the description of {} is more than one line",
+                f.signature
+            );
+            assert!(
+                !d.ends_with('.'),
+                "the description of {} ends with a full stop",
+                f.signature
+            );
+        }
+    }
+
+    #[test]
+    fn rows_of_one_name_agree_on_cost_and_estimate() {
+        for a in FUNCTIONS {
+            for b in FUNCTIONS.iter().filter(|b| b.name == a.name) {
+                assert_eq!(a.cost, b.cost, "{} and {}", a.signature, b.signature);
+                assert_eq!(
+                    a.inside_estimate, b.inside_estimate,
+                    "{} and {}",
+                    a.signature, b.signature
+                );
+            }
+        }
+    }
+}
