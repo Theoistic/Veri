@@ -49,7 +49,7 @@ Most deployments hand the model Python for this job. Veri has to earn its place 
 | Solving for x | Needs an external library | `solve … for …` is one expression, and each solution is checked by substitution |
 | Knowing how far to trust a result | A printed value | Every answer carries its evidence |
 | Claims about every case | Tested on examples at best | Checked on every case of a finite range, or proved by a named method |
-| Running model-written code safely | A sandbox around a general-purpose language | No file, network or clock access exists; only tools the host declares |
+| Running model-written code safely | A sandbox around a general-purpose language | No file or network access exists, and no clock but the one the host supplies; only tools the host declares |
 | Size of what the model must learn | A large language and library | A core that fits on one page |
 | Familiarity | Very high for general models | None: the model has to be taught the language or shown a description of it |
 
@@ -70,11 +70,11 @@ The first release succeeds if the interpreter gives the known answer and evidenc
 - **Never a guess.** When the interpreter cannot establish a result, it says unknown.
 - **Fast and light.** Cheap enough to call many times while composing one reply, from a single library with zero third-party dependencies.
 - **Repairable failures.** An error is short, points at the place and says what was expected, so that a model can fix its program on the next attempt.
-- **Safe to run.** A model-written program reaches nothing but the tools its host declares, within a fixed step and memory budget.
+- **Safe to run.** A model-written program reaches nothing but the tools its host declares and the clock it supplies, within a fixed step and memory budget.
 
 **Non-goals**
 
-- Reaching the outside world from inside the language. There are no files, network, clock, random numbers or long-running processes; anything of that kind is a tool the host provides. Computation itself is not restricted: functions, recursion, loops and search are all available.
+- Reaching the outside world from inside the language. There are no files, network, random numbers or long-running processes; anything of that kind is a tool the host provides. The language cannot read a clock itself either: the host supplies the current moment, read once per run (library.md section 5). Computation itself is not restricted: functions, recursion, loops and search are all available.
 - Matching commercial algebra systems. The built-in algebra engine covers school-level algebra and answers unknown where it cannot verify a result.
 - A proof assistant. A program states a claim and never writes a proof.
 - Numerical simulation, statistics or plotting.
@@ -89,7 +89,7 @@ The first release succeeds if the interpreter gives the known answer and evidenc
 Seven rules decide every trade-off in this design.
 
 1. **The model states, the machine computes.** A program describes the problem: the quantities, the conditions, the question. Counting, searching, solving and proving are the interpreter's work.
-2. **Every answer carries its evidence.** A result says whether it was computed, checked on every case, proved, observed from a tool, or only estimated, and which tools it depends on.
+2. **Every answer carries its evidence.** A result says whether it was computed, checked on every case, proved, observed from a tool or the clock, or only estimated, and which tools it depends on.
 3. **The keyword states the trust.** `solve` and `check` are exact, `estimate` is approximate, and `prove` covers every case. One never quietly turns into another, so the program itself shows what was asked for.
 4. **Unknown is a valid answer.** The interpreter never fills a gap with a guess. A claim is reported false only when a counterexample has been found.
 5. **One way to write each thing.** A small grammar, a keyword at the start of every statement, no meaning in layout, and one canonical formatting. Fewer choices mean fewer ways for a small model to go wrong.
@@ -514,8 +514,8 @@ evidence: computed
 - Durations are quantities: `45 days`, `2 h + 30 min`. Subtracting two dates gives a duration in days, which prints as `45 days`. Subtracting two times gives a signed duration in `min`, and adding a duration to a time wraps past midnight.
 - `months` and `years` are calendar steps, not fixed lengths. They can be added to a date, to a moment and to each other, and cannot be converted to days.
 - A moment in time is a date and a time with a fixed offset from UTC: `moment(date(2026, 12, 11), time(14, 30), offset(1))`. Moments with different offsets compare and subtract correctly, and `at_offset(meeting, offset(2))` shows the same instant in another offset. `in` converts units and nothing else, so `meeting in offset(2)` is the error `not_a_unit`.
-- Named time zones and daylight saving are not built in. The offset comes from the question or from a tool.
-- The language has no clock. "Today" is a value the host or the question provides.
+- Named time zones and daylight saving are not built in. The offset comes from the question, from a tool or from the host's clock.
+- The language cannot read a clock itself. The host supplies the current moment, read once per run, and `today()` and `now()` give its date and the moment; what rests on them is `observed`, from the clock. library.md section 5 sets out the rule. A date or time the question gives is written as a value instead.
 
 ### Evidence
 
@@ -526,12 +526,12 @@ evidence: computed
 | `solved, complete` | Exact solutions were found by algebra, each was checked by substitution, and there are no others | The interpreter for each solution; the mathematics library for "no others", and for an answer in intervals, for not missing an endpoint |
 | `solved, partial` | As above, but other solutions may exist | The interpreter |
 | `estimated, N digits` | The value or roots are numerical. Digits are truncated, never rounded, so every printed digit is a digit of the true value; a value whose digits cannot be fixed is the error `cannot_estimate`. Roots in the range may have been missed, unless the line says that all were found | The interpreter and the mathematics library |
-| `observed` | The result depends on what a tool returned | The tool |
+| `observed` | The result depends on what a tool returned, or on the host's clock | The tool, or the host's clock |
 | `proved` | A named method of `prove` established the claim for every value | The interpreter's implementation of that method |
 | `refuted` | A counterexample was found, and is shown | The interpreter |
 | `unknown` | None of the above could be established | Nothing |
 
-The evidence line describes the answer: the weakest kind among everything evaluated to produce it, including the conditions that selected it. Checks and proves do not change it. A program with no `answer` reports the weakest kind among its checks and proves. The line lists every tool the program called, wherever it was called. From strongest to weakest the order is: proved, computed, exhaustive, solved complete, solved partial, observed, estimated, unknown. `refuted` is a verdict on a claim and is not combined with the others: a refuted prove shows `refuted` on its own prove line, and the evidence line reports the weakest of the other kinds, or reads `evidence: refuted` if the refuted prove is the only output.
+The evidence line describes the answer: the weakest kind among everything evaluated to produce it, including the conditions that selected it. Checks and proves do not change it. A program with no `answer` reports the weakest kind among its checks and proves. The line lists every tool the program called, wherever it was called, and `the clock` if `today()` or `now()` read it. From strongest to weakest the order is: proved, computed, exhaustive, solved complete, solved partial, observed, estimated, unknown. `refuted` is a verdict on a claim and is not combined with the others: a refuted prove shows `refuted` on its own prove line, and the evidence line reports the weakest of the other kinds, or reads `evidence: refuted` if the refuted prove is the only output.
 
 ### Syntax rules
 
@@ -597,8 +597,8 @@ error at line 2, column 13
 - The host sets a step budget, a memory budget, a limit on call depth and a limit on the digits of a number. All are counted, not timed, so a program that exceeds them does so identically on every machine.
 - A `find`, `count`, `all` or `some` is refused at once, with the number of cases, only when its condition gives nothing to cut with: it has no condition, or no part of it narrows and no part can be tested before the last binder is bound. An `all` gives nothing to cut with, so it is always checked. The size check multiplies the sizes of all the form's domains that do not depend on an earlier binder, and refuses when that number is greater than the steps that remain. Every other form runs within the budget, and passing the check does not promise that the form will finish.
 - A `find`, `count`, `all`, `some`, `repeat … until` or `search` that runs out of budget ends in an error that says how far it got. It never returns a partial result as the answer.
-- A program has no access to files, the network, the clock or random numbers. Tool calls are its only contact with the outside, and have their own budget.
-- Between runs a session keeps only what the host set: tools, units, limits and the mathematics library.
+- A program has no access to files, the network or random numbers. Tool calls and the clock the host supplies are its only contact with the outside. Tool calls have their own budget; reading the clock does not count against it.
+- Between runs a session keeps only what the host set: tools, units, limits, the clock and the mathematics library.
 - A long result is cut in the printed form: a `find` shows its count and its first 10 solutions. The full result is always in the JSON output.
 
 ## Proving
@@ -708,7 +708,7 @@ flowchart TD
     parse --> check[Check]
     check --> run[Run]
     run --> report([Report: answer, checks, evidence])
-    run <-. "tool calls" .-> host([Host tools])
+    run <-. "tool calls, clock" .-> host([Host tools and clock])
 ```
 
 1. **Parse.** The lexer and parser turn text into a syntax tree. The grammar is keyword-led, fixed, and ignores layout.
@@ -723,7 +723,7 @@ flowchart TD
 | Interpreter | Evaluate statements; exact numbers, text, collections; budgets; evidence | Medium |
 | Search, solve and estimate | `find`, `count`, `all` and `some` by enumeration with narrowing; `search` by levels or in order of a value; `solve` by exact algebra; `estimate` by numerical methods with error bounds | Medium |
 | Prove | Counterexample search and the five decision methods | Small |
-| Host interface | Tool declarations, argument checking, call log | Small |
+| Host interface | Tool declarations, argument checking, call log, the host's clock | Small |
 | Command-line tool and library interface | `run`, `check`, `format`, `grammar`, the interactive prompt | Small |
 
 ## Component design
@@ -749,7 +749,7 @@ The checker runs on every program before anything executes. A mistake caught her
 - Core types are `Number`, `Formula`, `Text`, `Bool`, `List of T`, `Set of T`, `Map of K to V`, records, named-value types and `Solutions`, the result of `solve`. A function is not a value: it can be called but not stored or passed. A quantity has the type of its kind, such as `Length`, `Quantity in km/h` or `Money in USD`, and there are `Date`, `Time` and `Moment`. `Number` covers whole numbers, fractions and decimals. `Nat` and `Int` are its whole-number subsets, used as parameter and result types and as domains in `prove`. A `Nat` or `Int` is accepted wherever a `Number` is, and a `Number` where a `Nat` or `Int` is expected, checked when the value is passed or returned; a whole-number literal has the type `Int`. The implementation guide, section 6.2 (Types), gives the rules.
 - Text and numbers never convert silently: `number("12")` and `text(12)` are explicit.
 - Rejects turning `sin`, `cos`, `exp`, `log` and similar functions into a number outside `estimate`. Inside a formula they are allowed.
-- Checks every tool call against the tool's declaration.
+- Checks every tool call against the tool's declaration, and refuses `today()` and `now()` with `no_clock` when the host supplies no clock.
 
 ### Interpreter
 
@@ -757,9 +757,9 @@ The checker runs on every program before anything executes. A mistake caught her
 - Starts fresh for each program. Between runs a session keeps only what the host set.
 - Numbers are exact. Whole numbers have no size limit, and fractions and decimals are stored as exact ratios. Estimated values exist only inside `estimate` and mark the evidence.
 - Enforces a step budget and a memory budget. Both are counted, not timed.
-- Has no access to files, the network, the clock or random numbers. Tool calls are the only way out.
+- Has no access to files, the network or random numbers, and never reads a system clock. Tool calls and the host's clock are the only ways out.
 - Definitions run from their checked syntax tree, with pattern matching on `when` clauses.
-- A call to a definition whose arguments print the same as those of an earlier call in the same run returns the remembered result, for one step. Arguments print the same when their full printed forms, never cut, are equal. The remembered result keeps only the evidence the body itself adds, with the enumerations and searches it rests on, so each still counts once in the evidence however often the result is used; the call combines it with the evidence of its arguments, as a fresh call would. Each remembered result is charged to the memory budget once, when it is stored, together with its key, and the depth limit applies to the first evaluation. A definition that calls a tool, directly or through another definition, is never remembered.
+- A call to a definition whose arguments print the same as those of an earlier call in the same run returns the remembered result, for one step. Arguments print the same when their full printed forms, never cut, are equal. The remembered result keeps only the evidence the body itself adds, with the enumerations and searches it rests on, so each still counts once in the evidence however often the result is used; the call combines it with the evidence of its arguments, as a fresh call would. Each remembered result is charged to the memory budget once, when it is stored, together with its key, and the depth limit applies to the first evaluation. A definition that calls a tool, `today()` or `now()`, directly or through another definition, is never remembered.
 - Evaluation is strict: arguments are computed before a function is called. `and`, `or`, `implies`, `if` and comparison chains evaluate left to right and stop as soon as the result is known; `all` and `some` stop early as set out under Search, solve and estimate.
 - Version one walks the syntax tree. A bytecode machine replaces it only if profiling shows the need.
 
@@ -855,6 +855,7 @@ The host is the program that embeds Veri, usually the one that runs the model.
 - Arguments are checked before a call leaves the interpreter, and the returned value is checked against the declared result type.
 - A failed call is an ordinary error that names the tool.
 - Every call is logged with its arguments and result, and the log is returned with the answer.
+- The host may supply a clock: a function that gives the current moment, to the whole second, with its offset from UTC. A run calls it at most once, on its first `today()` or `now()`, and the reading is returned with the answer. Without one, those calls are the error `no_clock`.
 - The host sets the budgets: steps, memory, number of tool calls, call depth and the digits of a number.
 
 ### Grammar and formatter
@@ -913,9 +914,10 @@ let mut session = verilang_core::Session::new(verilang_core::Limits {
 session.install_math(verilang_math::engine());   // solve, estimate, differentiate; optional
 session.declare_tool("price(item: Text) gives Number", "current unit price", price_fn)?;
 session.declare_unit("dozen = 12 apples")?;
+session.set_clock(clock_fn);                     // what today() and now() read; optional
 
 let result = session.run(program_text);
-// result.answer, result.checks, result.proves, result.evidence, result.tool_log, result.error
+// result.answer, result.checks, result.proves, result.evidence, result.tool_log, result.clock, result.error
 let reply_for_model = result.to_text();   // the compact form shown in this document
 ```
 
@@ -935,14 +937,14 @@ These are targets. The team measures the start-up and size targets, and a `count
 
 | Command | Does | Milestone |
 | --- | --- | --- |
-| `veri run <file>` | Run a program and print its result. The limit flags change the budgets. `--setup <file>` loads limits and whether the mathematics library is installed; from milestone 3 it also declares tools and their canned results, for tests | 1 |
+| `veri run <file>` | Run a program and print its result. The limit flags change the budgets. `--setup <file>` loads limits and whether the mathematics library is installed; from milestone 3 it also declares tools and their canned results, for tests, and may fix the clock. `--offset <hours>` shows the system clock at an offset from UTC, 0 by default, and `--now <moment>` fixes the clock | 1 |
 | `veri run --json <file>` | Run a program and print its result in the typed JSON form | 1 |
 | `veri check <file>` | Parse and check a program without running it; print `ok` or the one error, and exit with 0 or 1 | 3 |
 | `veri format <file>` | Rewrite the file in place in the canonical layout. `veri format -` reads standard input and writes standard output; `veri format --check <file>` writes nothing and exits with 1 if the file is not canonical. On a parse error it prints the error, exits with 1 and leaves the file unchanged | 3 |
 | `veri grammar` | Print the grammar as GBNF; `--ebnf` prints W3C EBNF and `--textmate` the TextMate grammar | 3 |
 | `veri` | Interactive prompt. It keeps the text entered so far and runs it again with each new line | 3 |
 
-`veri` installs the mathematics library by default; a `.setup` file turns it off with the line `without math`.
+`veri` installs the mathematics library by default; a `.setup` file turns it off with the line `without math`. `veri run`, `veri check` and the interactive prompt give the program the system clock unless a flag or a setup file says otherwise; output.md section 7, "Command-line behaviour", gives the rules.
 
 ### Testing
 

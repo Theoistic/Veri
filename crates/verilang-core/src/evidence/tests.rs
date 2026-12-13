@@ -11,7 +11,12 @@ fn cases(form: u32, n: u64) -> Evidence {
 }
 
 fn with_tools(mut e: Evidence, tools: &[(&str, u32)]) -> Evidence {
-    e.set_tools(tools.iter().map(|(t, n)| (tool(t), *n)).collect());
+    e.set_tools(
+        tools
+            .iter()
+            .map(|(t, n)| (Source::Tool(tool(t)), *n))
+            .collect(),
+    );
     e
 }
 
@@ -166,6 +171,45 @@ fn mixed_kinds_name_only_the_weakest() {
 }
 
 #[test]
+fn the_clock_is_named_among_the_tools_without_a_count() {
+    assert_eq!(
+        Evidence::observed_clock().line(),
+        "observed, from the clock"
+    );
+    let clock_first = Evidence::observed_clock().combined(&Evidence::observed(tool("price")));
+    assert_eq!(
+        clock_first.line(),
+        "observed, from the clock and price (1 call)"
+    );
+    let tool_first = Evidence::observed(tool("price")).combined(&Evidence::observed_clock());
+    assert_eq!(
+        tool_first.line(),
+        "observed, from price (1 call) and the clock"
+    );
+    let mut e = cases(0, 27);
+    e.set_tools(vec![
+        (Source::Tool(tool("price")), 2),
+        (Source::Clock, 5),
+        (Source::Tool(tool("stock")), 1),
+    ]);
+    assert_eq!(
+        e.line(),
+        "exhaustive, 27 cases, from price (2 calls), the clock and stock (1 call)"
+    );
+    // The clock is weaker than exhaustive and stronger than estimated.
+    assert_eq!(
+        cases(0, 3).combined(&Evidence::observed_clock()).line(),
+        "observed, from the clock"
+    );
+    let mut estimated = Evidence::of_kind(EvidenceKind::Estimated);
+    estimated.digits = Some(6);
+    assert_eq!(
+        estimated.combined(&Evidence::observed_clock()).line(),
+        "estimated, 6 digits, from the clock"
+    );
+}
+
+#[test]
 fn refuted_does_not_combine() {
     let refuted = Evidence::of_kind(EvidenceKind::Refuted);
     assert_eq!(
@@ -208,7 +252,8 @@ fn random_evidence(rng: &mut Rng) -> Evidence {
     for _ in 0..rng.below(4) {
         let name = *rng.pick(&names);
         if !e.tools.iter().any(|(t, _)| t.as_str() == name) {
-            e.tools.push((tool(name), rng.below(5) as u32 + 1));
+            e.tools
+                .push((Source::Tool(tool(name)), rng.below(5) as u32 + 1));
         }
     }
     e

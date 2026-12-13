@@ -10,9 +10,10 @@
 use crate::budget::steps;
 
 use crate::check::{Call, CheckedExpr};
+use crate::evidence::Evidence;
 use crate::library::{Cost, FUNCTIONS, LibCx, LibError, LiteralProblem, call as library_call};
-use crate::syntax::ErrorKind;
 use crate::syntax::Span;
+use crate::syntax::{Diagnostic, ErrorKind};
 use crate::types::Type;
 use crate::value::{Value, item_count};
 
@@ -68,6 +69,42 @@ fn self_problem(e: &CheckedExpr, call: &Call, p: LiteralProblem) -> Stop {
 }
 
 impl Interp<'_> {
+    /// `today()` or `now()`, its library cost charged: the date or the
+    /// moment of the host's clock, read on the first such call of the run
+    /// and kept for the rest of it, so that every call sees one reading.
+    /// The value is `observed`, from the clock, like a tool's result; the
+    /// read is logged for the evidence line but is not a tool call, and the
+    /// tool-call budget does not count it.
+    fn call_clock(&mut self, name: &str, at: Span, ev: Ev) -> Out {
+        let reading = match &self.clock {
+            Some(r) => r.clone(),
+            None => {
+                let Some(r) = self.host.read_clock() else {
+                    // The checker refuses the call when the host has no
+                    // clock; this is the same error.
+                    return Err(Diagnostic::at(ErrorKind::NoClock, at, &[name])
+                        .hint(0, &[])
+                        .into());
+                };
+                self.clock = Some(r.clone());
+                r
+            }
+        };
+        self.log.record_clock();
+        let m = reading.moment();
+        let v = if name == "today" {
+            let (y, mo, d) = m.date();
+            Value::Date(y, mo, d)
+        } else {
+            Value::Moment(std::rc::Rc::new(m.clone()))
+        };
+        self.charge_deep(&v, at)?;
+        Ok((
+            v,
+            ev.combined(&Ev::from_evidence(Evidence::observed_clock())),
+        ))
+    }
+
     /// A call of the library function at `row`, form `overload`, with
     /// checked arguments.
     pub(super) fn call_library(
@@ -83,6 +120,9 @@ impl Interp<'_> {
             return Err(internal("a library row that does not exist"));
         };
         self.charge(cost_before(function.cost, &args))?;
+        if function.clock {
+            return self.call_clock(function.name, call.name.span, ev);
+        }
         let program = self.program;
         let types = self.types.clone();
         let limits = *self.budget.limits();

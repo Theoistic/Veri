@@ -1,0 +1,3 @@
+check today() = date(now())
+check today() = date(2026, 12, 31)
+answer now() + 1 s

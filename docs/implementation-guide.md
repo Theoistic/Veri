@@ -155,7 +155,7 @@ These are enforced by tests in CI (section 10), not by convention.
 | No build scripts | Test |
 | `cargo fmt --check` and `cargo clippy -- -D warnings` clean | CI |
 
-Only `verilang-cli` touches the outside world, and only files and the standard streams. Nothing in the workspace starts a process or opens a socket; `verilang-cli` uses `std::process::ExitCode` for its exit codes. Files reach the library as text: the CLI reads a file and passes its text to `Session::run`.
+Only `verilang-cli` touches the outside world, and only files, the standard streams and the system clock. Nothing in the workspace starts a process or opens a socket; `verilang-cli` uses `std::process::ExitCode` for its exit codes. Files reach the library as text: the CLI reads a file and passes its text to `Session::run`.
 
 ### 3.1 Determinism
 
@@ -165,6 +165,7 @@ The same program must give the same output, the same step count and the same err
 - No pointer addresses in ordering, hashing or output.
 - No floating point anywhere in a result path. `f64` is allowed only as a search heuristic whose outcome is then established exactly, for example a first guess that interval arithmetic then confirms.
 - Budgets are counted (section 6.5), never timed. Costs come from the fixed table in section 6.5, never from the machine's own sizes or from the algorithm chosen.
+- Nothing in `verilang-core` reads a clock; `std::time` is among the paths it may not name (section 3). The current moment comes from the host (section 6.10), so a run with the same clock reading gives the same output.
 
 ### 3.2 Panics and recursion
 
@@ -422,7 +423,7 @@ verilang-core/src/
     exact.rs      ExactReal: exact arithmetic on a + b * sqrt(d) (A1); pi, exp(1) and cube roots (A2)
   budget.rs       Limits; the cost table of section 6.5
   evidence.rs
-  host.rs         tool declarations, ToolFn, call log; host units
+  host.rs         tool declarations, ToolFn, call log; host units; the host's clock and ClockReading
   engine.rs       the MathEngine trait and the types it exchanges
   report/
     text.rs       the compact text form
@@ -448,8 +449,9 @@ Further rules the checker applies:
 
 - A `define` body sees its parameters, named values and every function of the program, including itself and functions defined later. It does not see top-level `let` names, and a top-level `let` may have the same name as a parameter.
 - A `define` may recurse freely; the depth and step budgets stop a runaway. A `define` may call a tool; the evidence of its result is then `observed`, like any other tool result.
-- The checker marks each `define` that can reach a tool: one whose body calls a tool, or calls a definition so marked. The mark is computed over the call graph of the program's definitions, repeated until no mark is added, so recursion and definitions written later are covered. A marked definition is never remembered (section 6.4).
+- The checker marks each `define` that can reach a tool: one whose body calls a tool, `today()` or `now()`, or calls a definition so marked. The mark is computed over the call graph of the program's definitions, repeated until no mark is added, so recursion and definitions written later are covered. A marked definition is never remembered (section 6.4).
 - The expression after `lowest` or `highest` must have an order (section 6.3): a number, a quantity, a date and so on. Otherwise the error is `not_comparable`.
+- A call of `today()` or `now()` when the host has set no clock is the error `no_clock`, found by the checker as `math_not_installed` is.
 - A `tool` statement in a program states what the program expects. It must match a tool the host declared, in name, parameter types and result type; otherwise the error is `tool_mismatch`.
 - The domain of `find`, `count`, `all`, `some`, list building and `repeat … for` must be finite: a range, list, set, text, or a type with finitely many values. `Nat`, `Int`, `Number` and `Text` there are the error `infinite_domain`. In `prove`, `Nat`, `Int` and `Number` are domains (section 6.8).
 - The unknown named after `for` in `solve`, `differentiate` or `estimate` is a symbol from the start of its statement to the end of the program. It is an error if the name is already a value, and no later `let`, binder or parameter may take it.
@@ -543,7 +545,7 @@ pub enum Value {
 - `months` and `years` are a separate calendar-step kind. They add to a `Date`, to a `Moment` and to each other, and have no factor to days. The date is clamped to the end of the month; on a moment the time and the offset do not change.
 - `date(y, m, d)` validates its arguments. Date arithmetic uses a day number in the proleptic Gregorian calendar; there are no leap seconds.
 - `date - date` gives a duration that prints with the unit `days`: `45 days`. `moment - moment` prints in `s`, and `time - time`, a signed duration, in `min`. `time + duration` and `time - duration` give a time and wrap past midnight. Times compare with `<` and the other comparisons.
-- A `Moment` holds a fixed offset. `at_offset(m, o)` gives the same instant shown in another offset. There is no time-zone database in the interpreter, and no way to read a clock.
+- A `Moment` holds a fixed offset. `at_offset(m, o)` gives the same instant shown in another offset. There is no time-zone database in the interpreter, and it never reads a system clock: `today()` and `now()` read the host's clock (section 6.4).
 - The Unicode rule for program text still holds: unit spellings are ASCII, for example `degC` and `degF`.
 
 ### 6.4 Evaluation
@@ -555,8 +557,9 @@ pub enum Value {
 - Definitions run from their checked tree with pattern matching. The named values of built-in types, such as `monday`, may be `when` patterns.
 - **Remembered definitions.** A call to a `define` with the same arguments as an earlier call in the same run returns the remembered result. The table lives in the interpreter, in `eval/call.rs`, and is built afresh for every `Session::run`. Its key is the function and the printed form of each argument (section 6.3), in a `BTreeMap` or a `HashMap` with the fixed-seed hasher. The table stores the result and only the evidence the body itself adds, which keeps the identities of the enumerations and searches the body evaluated (section 6.6). A call combines that with the evidence of its arguments, exactly as a fresh call would. A definition that the checker marked as able to reach a tool (section 6.1) is never remembered, so every tool call still happens and is logged. A remembered call costs one step. A remembered result is charged to memory once, when stored, with its key. The depth limit applies to the first, real evaluation. So `ways(50)` in the design document runs 51 bodies.
 - `repeat … until` tests the condition on the start value before any step, and the result is the first value that meets it. The test of the start value is round 0. `repeat … for` over an empty domain gives the start value.
-- A fresh interpreter is built for every `Session::run`. Between runs a session keeps only what the host set: tools, units, limits and the installed math engine.
+- A fresh interpreter is built for every `Session::run`. Between runs a session keeps only what the host set: tools, units, limits, the clock and the installed math engine.
 - Tool calls go through `host.rs`: arguments are checked against the declaration, the call is counted against `Limits::tool_calls`, the result is checked against the declared type, and the call is logged. A text result that contains a control character other than a line feed or a tab is `tool_wrong_result`.
+- **The clock.** `today()` and `now()` are library functions that the evaluator answers itself (`eval/builtin.rs`). The first call of either in a run calls the host's clock function and the interpreter keeps the `ClockReading` for the rest of the run, so every call gives the same reading; the reading is `RunResult::clock`. Everywhere the language treats a tool call specially, a call of either is treated the same way: its value is `observed`, the clock is listed in the evidence line, and a definition that calls either can reach a tool. A read is logged for the evidence line only: it is not a tool call, is not counted against `Limits::tool_calls`, and is not in the tool log.
 
 ### 6.5 Budgets
 
@@ -581,7 +584,7 @@ The defaults are those of the design document's sketch. `veri run` and the corpu
 | Each case tried by `find`, `count`, `all` and `some`, which is one value given to one binder (section 6.7); each case of list building and `repeat … for`; each round of `repeat … until`, the test of the start value being round 0; each state `search` takes from its frontier or queue; in `prove`, each value given to one variable by the counterexample search, every case and cases of a remainder (section 6.8) | 1 |
 | Each application of a narrowing part (section 6.7) | 1 |
 | A call to a `define` whose result is remembered (section 6.4) | 1 |
-| A call to a library function | The call node's step, plus the library cost of the function |
+| A call to a library function, `today()` and `now()` included | The call node's step, plus the library cost of the function |
 | The library cost of a function | 1, plus 1 per item of every list, set, map or text it is given, plus 1 per item of a list, set, map or text it returns |
 | The library cost of `sort` on `n` items | `n * ceil(log2(n + 1))` |
 | The library cost of `is_prime(n)` | 1, plus the cube of the number of decimal digits of `n` |
@@ -629,7 +632,8 @@ pub struct Evidence {
     pub roots: Option<Nat>,          // K in "exactly K real roots exist"; stage A2
     pub all_roots_found: Option<bool>,
     pub rejected: Vec<Value>,        // candidates core rejected by the substitution check
-    pub tools: Vec<(Ident, u32)>,    // calls per tool, in order of first use
+    pub tools: Vec<(Source, u32)>,   // calls per tool, in order of first use;
+                                     // Source::Tool(name), or Source::Clock for the host's clock
 }
 ```
 
@@ -637,7 +641,7 @@ pub struct Evidence {
 
 **Case counts by identity.** Each evaluation of an enumeration or a search has an identity, a `FormId` that the evaluator assigns in evaluation order. Evidence holds the set of identities a value rests on, each enumeration with its case count, and `N cases` is the sum over that set. Combining two results takes the union of their sets, so each evaluation counts once, however often its value is used. A remembered result keeps the identities of the forms its body evaluated (section 6.4), so `c(3) + c(3)`, where `c` holds a `find` over ten cases, reads `exhaustive, 10 cases`. An answer that rests on enumerations and on a search reads `exhaustive, N cases; no shorter sequence exists`, or with the `lowest` wording of [output.md](output.md) section 4. The expression after `lowest` or `highest` contributes its own evidence like any other expression, so a tool call there makes the answer `observed`.
 
-The evidence line describes the answer: the weakest kind among everything evaluated to produce it, including the conditions that selected it. Checks and proves do not change it. Every tool the program called is listed, wherever it was called. Every value-producing step returns its evidence, and combining two results takes the weaker kind and the tools in order of first use. The order, strongest first, is the one in the design document:
+The evidence line describes the answer: the weakest kind among everything evaluated to produce it, including the conditions that selected it. Checks and proves do not change it. Every tool the program called is listed, wherever it was called, and so is the clock when `today()` or `now()` read it, written `the clock`. Every value-producing step returns its evidence, and combining two results takes the weaker kind and the tools in order of first use. The order, strongest first, is the one in the design document:
 
 `Proved`, `Computed`, `Exhaustive`, `SolvedComplete`, `SolvedPartial`, `Observed`, `Estimated`, `Unknown`.
 
@@ -810,6 +814,7 @@ session.install_math(verilang_math::engine());          // omit for a core-only 
 session.declare_unit("apple or apples")?;                 // the text of a unit statement without its keyword
 session.declare_unit("dozen = 12 apples")?;
 session.declare_tool("price(item: Text) gives Number", "current unit price", price_fn)?;
+session.set_clock(|| clock_reading());                    // optional: what today() and now() read
 let result = session.run(program_text);
 
 pub struct RunResult {
@@ -818,6 +823,7 @@ pub struct RunResult {
     pub proves: Vec<ProveRecord>,      // section 6.8
     pub evidence: Evidence,
     pub tool_log: Vec<ToolCall>,       // { n, tool, arguments, result }, in call order
+    pub clock: Option<ClockReading>,   // the reading of the host's clock, if the run read it
     pub error: Option<Diagnostic>,
     pub steps_used: u64,               // charged by the table in section 6.5
 }
@@ -826,7 +832,8 @@ pub struct RunResult {
 - `declare_tool` takes a `tool_signature`, the text of a `tool` statement without the word `tool`, and parses it with the same production: `tool_signature ::= NAME "(" params? ")" "gives" type`.
 - `declare_unit` takes the text of a `unit` statement without its keyword. Host units can be used in tool signatures.
 - A tool function is `Box<dyn FnMut(&[Value]) -> Result<Value, ToolError>>`.
-- `Session::run` never panics and never blocks except inside a tool function.
+- `set_clock(f)` takes `f: FnMut() -> ClockReading + 'static`, and `has_clock()` says whether one is set. `ClockReading::new(unix_seconds: i64, offset_minutes: i32)` gives a reading to the whole second, and refuses an offset beyond 14 hours either way or a date in that offset outside the years 1 to 9999; `ClockReading::from_moment` makes one from a `Moment`. A run calls `f` at most once, on its first `today()` or `now()`, and never when it calls neither; nothing of a reading is kept for the next run. The interpreter never reads a system clock itself.
+- `Session::run` never panics and never blocks except inside a tool function or the clock function.
 - `report/text.rs` renders the compact text shown throughout the design document. That text is the primary output, so its exact wording is pinned by the corpus. The text form does not print the tool log; the JSON form carries it, with values in the typed form of [output.md](output.md) section 6, "JSON form".
 - Values print as [output.md](output.md) section 2, "How values are written", says.
 - Text is split into characters by extended grapheme cluster, so a letter with a combining accent, or an emoji sequence, is one character for `length`, `reverse`, `count` and `for`. The Unicode version is 17.0, named in one constant in `unicode`. `=` compares text code point by code point, without normalisation. `contains`, `split`, `replace`, `occurrences`, `starts_with` and `ends_with` match only at character boundaries. `lower` and `upper` use the full case mapping with no language-specific rules: `upper("ß")` is `"SS"`.
@@ -888,6 +895,7 @@ verilang-cli/tests/
 
 - Exit codes are those of [output.md](output.md) section 7, "Command-line behaviour", returned through `std::process::ExitCode`. That is the only use of `std::process`.
 - The commands, flags, defaults and setup lines are those of [output.md](output.md) section 7, "Command-line behaviour".
+- Only `verilang-cli` reads the system clock, with `std::time::SystemTime`, and only in `bin/veri`: the library parts take it as an argument, so the tests and the corpus runner never read it.
 - The performance cases are a test file, `tests/perf.rs`, ignored by default and run with `cargo test --release -- --ignored`. Timing code lives there and never in the libraries. **[decision]**
 - The tests that compare the keyword, library, unit and error tables with their documents live in `verilang-cli/tests`, because they read files. They compare what the documents state: names, signatures, spellings, kinds, messages and hints. Costs and delivery milestones are kept only in the code tables.
 
@@ -910,7 +918,7 @@ All tests use the built-in harness. `verilang-core`'s `testkit` feature supplies
 | `errors/` | Case by case, by the milestone of its error kind |
 
 - **Every example in the design document is a corpus case.** Every case has an explicit name in lower case with hyphens. [grammar.md](grammar.md) section 6, "The design document's examples", gives each example's case name and the milestone or stage that delivers it. Milestone "done when" criteria refer to these.
-- A `name.setup` file sets limits, whether the mathematics library is installed, and tools with canned results for its case; `veri run --setup <file>` loads the same file. Its lines are those of [output.md](output.md) section 7, "Command-line behaviour", under "Setup files". Anything the file does not set takes the defaults of `veri run`. **[decision]**
+- A `name.setup` file sets limits, whether the mathematics library is installed, tools with canned results, and the clock for its case; `veri run --setup <file>` loads the same file. Its lines are those of [output.md](output.md) section 7, "Command-line behaviour", under "Setup files". Anything the file does not set takes the defaults of `veri run`. **[decision]**
 
 The setup of the design document's chain of tool calls, `tools/chain-of-tool-calls.setup`, is:
 
@@ -931,6 +939,7 @@ which gives 250 + 112.5 + 50 = 412.5.
 - `corpus/errors/` holds one case per `ErrorKind`, except `internal`, which needs none. Each `ErrorKind` records the milestone that delivers it, and the test asks for a case only for kinds of milestones already delivered.
 - Print-then-parse runs on the corpus folders of milestones already delivered.
 - A case whose output changes at a later stage is removed when that stage is delivered, and the later case replaces it. `estimate-quintic` and `estimate-quintic-a2` are the example: the first is removed when stage A2 is delivered.
+- The corpus runner never reads the system clock. A case has a clock only when its setup file has a `now` line, which fixes it to one moment; otherwise `today()` and `now()` are `no_clock`. The cases about the clock are in `tools/`, named `clock-…`.
 - `corpus/` keeps line feeds, by the repository's `.gitattributes`.
 - The performance cases run with `steps` set to 100 000 000.
 
@@ -1075,6 +1084,7 @@ These are written into the design document. They are listed here so that nobody 
 | Recursion | A `define` may recurse freely; the depth and step budgets stop a runaway |
 | Remembered definitions | A call with the same arguments, compared by their full printed form, as an earlier call in the run returns the remembered result; a definition that can reach a tool is never remembered |
 | A `define` that calls a tool | Allowed; the evidence of its result is `observed` |
+| The current date and time | `today()` and `now()` read the clock the host supplies, once per run; the language cannot read a clock itself. Their values are `observed`, from the clock, and are treated as tool results everywhere; with no clock they are `no_clock`. The command line uses the system clock at `--offset`, 0 by default, or a moment fixed by `--now` or a setup file's `now` line |
 | `count`, `all`, `some` | One-binder forms in milestone 1; several variables in milestone 2 |
 | Tool names | A keyword cannot be a tool name |
 | Tool statements in a program | Allowed; must match the host's tool, otherwise `tool_mismatch` |
@@ -1099,7 +1109,7 @@ These are written into the design document. They are listed here so that nobody 
 | Unit algebra | Same-kind atoms merge into the first; a result with no dimension is a `Number` |
 | Units that ship | Metric, imperial and US, temperature, currencies without rates |
 | Units of the program's own | Declared with `unit`; a host uses `Session::declare_unit` |
-| Embedding | `Session::new(limits)`, `install_math`, `declare_tool`, `declare_unit`, `run` |
+| Embedding | `Session::new(limits)`, `install_math`, `declare_tool`, `declare_unit`, `set_clock`, `run` |
 | Writing a date | `date(2026, 12, 11)` |
 | Time zones | Fixed offsets from UTC only |
 | Times and moments | `time(14, 30)`, `moment(date, time, offset(1))` |
@@ -1132,7 +1142,7 @@ These are written into the design document. They are listed here so that nobody 
 | Command-line surface | `veri run`, `veri check`, `veri format`, `veri grammar`, and `veri` alone for the interactive prompt |
 | `veri format` | In place; `-` for the standard streams; `--check` |
 | `veri grammar` | GBNF; `--ebnf` and `--textmate` |
-| `--setup <file>` | Limits and the mathematics library from milestone 1; tools and canned results from milestone 3 |
+| `--setup <file>` | Limits and the mathematics library from milestone 1; tools and canned results from milestone 3; a `now` line that fixes the clock |
 | Ambiguous unit names | `gallon`, `pint`, `ton` and similar are rejected with a hint |
 | Currencies | Thirty built in; `unit` declares any other, and redeclaring a built-in one is allowed and changes nothing |
 | A named value in two types | Error at the second declaration |

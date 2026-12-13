@@ -1,0 +1,2 @@
+let year_now = year(today())
+answer year_now + price("bolt") + price("nut")

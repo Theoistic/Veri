@@ -642,7 +642,7 @@ mod tests {
         assert_eq!(result.steps_used, 2);
         assert_eq!(
             result.to_json(src),
-            "{\"ok\": true, \"answer\": {\"text\": \"≈ 1.414213\", \"value\": {\"type\": \"estimate\", \"digits\": 6, \"printed\": \"1.414213\", \"lower\": {\"type\": \"number\", \"num\": \"1414213\", \"den\": \"1000000\"}, \"upper\": {\"type\": \"number\", \"num\": \"707107\", \"den\": \"500000\"}}}, \"checks\": [], \"proves\": [], \"evidence\": {\"kind\": \"estimated\", \"text\": \"estimated, 6 digits\", \"tools\": []}, \"tool_log\": [], \"steps_used\": 2, \"error\": null}"
+            "{\"ok\": true, \"answer\": {\"text\": \"≈ 1.414213\", \"value\": {\"type\": \"estimate\", \"digits\": 6, \"printed\": \"1.414213\", \"lower\": {\"type\": \"number\", \"num\": \"1414213\", \"den\": \"1000000\"}, \"upper\": {\"type\": \"number\", \"num\": \"707107\", \"den\": \"500000\"}}}, \"checks\": [], \"proves\": [], \"evidence\": {\"kind\": \"estimated\", \"text\": \"estimated, 6 digits\", \"tools\": []}, \"tool_log\": [], \"clock\": null, \"steps_used\": 2, \"error\": null}"
         );
     }
 

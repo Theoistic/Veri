@@ -3,17 +3,28 @@
 
 use std::io::{IsTerminal as _, Write as _};
 
-use verilang_cli::{Exit, STACK_ALLOWANCE, STACK_BYTES, repl_with_stack};
+use verilang_cli::{ClockFlags, ClockOptions, Exit, STACK_ALLOWANCE, STACK_BYTES, repl_with_stack};
 
-/// Runs the prompt until the end of standard input; gives the exit code.
-/// The prompts are printed only when standard input is a terminal.
-pub fn interactive() -> u8 {
-    let work = || {
+/// Runs the prompt until the end of standard input, with the clock the
+/// flags give or the system clock; gives the exit code. The prompts are
+/// printed only when standard input is a terminal.
+pub fn interactive(flags: ClockFlags) -> u8 {
+    let clock = ClockOptions {
+        flags,
+        system: Some(super::run::system_seconds),
+    };
+    let work = move || {
         let stdin = std::io::stdin();
         let prompt = stdin.is_terminal();
         let mut out = std::io::stdout().lock();
-        repl_with_stack(stdin.lock(), &mut out, prompt, Some(STACK_ALLOWANCE))
-            .map_err(|e| e.to_string())
+        repl_with_stack(
+            stdin.lock(),
+            &mut out,
+            prompt,
+            Some(STACK_ALLOWANCE),
+            &clock,
+        )
+        .map_err(|e| e.to_string())
     };
     let joined = std::thread::Builder::new()
         .name("veri".to_string())

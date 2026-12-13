@@ -1,0 +1,1 @@
+now moment(date(2026, 12, 31), time(23, 59, 59), offset(0))

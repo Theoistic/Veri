@@ -122,6 +122,8 @@ Whether one text is inside another is the operator `t contains piece`, not a fun
 | `date(m: Moment)`, `time(m: Moment)` | `Date`, `Time` | In the moment's own offset | draft |
 | `is_leap_year(year: Whole)` | `Bool` | | draft |
 | `days_in_month(year: Whole, month: Whole)` | `Whole` | | draft |
+| `today()` | `Date` | The current date, in the offset of the host's clock (below) | spec |
+| `now()` | `Moment` | The current moment, in the offset of the host's clock (below) | spec |
 
 Arithmetic on dates and times uses operators:
 
@@ -143,7 +145,7 @@ A time has no date, so a program that needs to know the day uses a moment. To sh
 
 `Weekday` is a built-in type with seven named values. They are reserved in the same way as any declared named value: a program cannot declare another `monday`. They may be used as `when` patterns.
 
-There is no function for the current date or time. The host or the question supplies it.
+**The current date and time.** The language cannot read a clock itself; the host supplies the current moment, to the whole second and with its offset from UTC. `today()` and `now()` read it once per run: the first call of either reads the host's clock, and every later call in the run gives that same reading, so `today()` is always `date(now())`. A run that calls neither never reads the clock, and nothing is kept for the next run. A value that rests on the clock is `observed`, as if it came from a tool, and the evidence line names `the clock` among the tools ([output.md](output.md) section 4); reading it is not a tool call and does not count against the tool-call budget. When the host supplies no clock, a call of either is the error `no_clock`, reported before the program runs. When the question gives the date or time, the program writes it as a value instead: `date(2026, 12, 13)`.
 
 ## 6. Formulas
 
@@ -165,9 +167,9 @@ These arrive with algebra stage A1. `expand` and `simplify` are core functions a
 
 Every function name above is taken as a function name in every program: a `define` or a `tool` cannot use it, so a program can never change what `sum` or `sort` means.
 
-Values are named separately, and the brackets tell the two apart. A program may write `let time = 1.5 h`, `let year = 2026` or `let length = 3 m`, and still call `time(14, 30)`. A function name written without brackets is an error.
+Values are named separately, and the brackets tell the two apart. A program may write `let time = 1.5 h`, `let year = 2026`, `let today = date(2026, 12, 13)` or `let length = 3 m`, and still call `time(14, 30)`. A function name written without brackets is an error.
 
-A `define` body sees its parameters, named values, every tool and every function, the library's and the program's own, including functions defined later. It does not see top-level `let` names. A call to a `define` whose arguments print the same as those of an earlier call returns the remembered result for one step, unless the definition can reach a tool ([language-design.md](language-design.md), "Interpreter"). The key of a remembered result is the function and the printed form of each argument, the full form that `text` gives, never cut, so `label(1 km)` and `label(1000 m)` are two entries ([implementation-guide.md](implementation-guide.md) section 6.3, "Values").
+A `define` body sees its parameters, named values, every tool and every function, the library's and the program's own, including functions defined later. It does not see top-level `let` names. A call to a `define` whose arguments print the same as those of an earlier call returns the remembered result for one step, unless the definition can reach a tool, `today()` or `now()` ([language-design.md](language-design.md), "Interpreter"). The key of a remembered result is the function and the printed form of each argument, the full form that `text` gives, never cut, so `label(1 km)` and `label(1000 m)` are two entries ([implementation-guide.md](implementation-guide.md) section 6.3, "Values").
 
 The seven weekday values are values, so a program cannot declare another value called `monday`.
 
@@ -179,7 +181,7 @@ Unit spellings are separate and take no names: `min` is both the function and th
 
 ## 8. What is deliberately absent
 
-- Anything random, anything that reads a clock, a file or the network.
+- Anything random, anything that reads a file or the network. The clock is read only by `today()` and `now()`, from the host (section 5).
 - Floating-point functions. Trigonometry and logarithms exist only inside formulas and `estimate`.
 - Functions that take functions, such as `map` and `filter`. A list is built with `[expr for x in xs where condition]`, which covers both.
 - Statistics beyond `sum`, `min` and `max`. A mean is `sum(xs) / length(xs)`.

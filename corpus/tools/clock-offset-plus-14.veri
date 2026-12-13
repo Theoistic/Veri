@@ -1,0 +1,2 @@
+check today() = date(now())
+answer [today(), date(at_offset(now(), offset(0)))]

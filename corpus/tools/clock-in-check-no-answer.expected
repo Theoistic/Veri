@@ -1,0 +1,2 @@
+check 1: true    14 >= 12
+evidence: observed, from the clock

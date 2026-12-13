@@ -4,8 +4,9 @@
 //! [`repl`] is a function over a line reader and an output writer, so the
 //! tests drive it with scripted input. Each line is added to the text kept
 //! so far, and the whole text is run again in a fresh run of one session
-//! (the mathematics library installed, the default limits); its result is
-//! printed as `veri run` prints it.
+//! (the mathematics library installed, the default limits, the clock of the
+//! clock flags or the system clock); its result is printed as `veri run`
+//! prints it. Each run reads the clock afresh.
 //!
 //! Decisions where the document is silent:
 //!
@@ -36,7 +37,8 @@ use verilang_core::Session;
 use verilang_core::syntax::{Diagnostic, ErrorKind, Phase};
 
 use crate::args::LimitSettings;
-use crate::run::configure;
+use crate::clock::ClockOptions;
+use crate::run::configure_with_clock;
 use crate::setup::Setup;
 
 /// The prompt before a line.
@@ -79,23 +81,25 @@ fn run(session: &mut Session, text: &str, may_hold: bool) -> Outcome {
 
 /// Runs the interactive prompt over `input` until its end, writing results
 /// (and, with `prompt`, the prompts) to `out`. The runs use the session's
-/// default stack allowance, which a thread of 1 MB holds.
+/// default stack allowance, which a thread of 1 MB holds, and have no clock.
 pub fn repl<R: BufRead, W: Write>(input: R, out: &mut W, prompt: bool) -> io::Result<()> {
-    repl_with_stack(input, out, prompt, None)
+    repl_with_stack(input, out, prompt, None, &ClockOptions::default())
 }
 
 /// [`repl`], each run allowed `stack_allowance` bytes of native stack when
 /// given (`Session::set_stack_allowance`): what a thread with a larger stack
 /// may allow, as `veri`'s own thread does with
-/// [`crate::run::STACK_ALLOWANCE`].
+/// [`crate::run::STACK_ALLOWANCE`]; the clock set from `clock`. A clock
+/// that cannot be used is an error of kind `InvalidInput`.
 pub fn repl_with_stack<R: BufRead, W: Write>(
     mut input: R,
     out: &mut W,
     prompt: bool,
     stack_allowance: Option<usize>,
+    clock: &ClockOptions,
 ) -> io::Result<()> {
-    let mut session =
-        configure(&Setup::default(), &LimitSettings::default()).map_err(io::Error::other)?;
+    let mut session = configure_with_clock(&Setup::default(), &LimitSettings::default(), clock)
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
     if let Some(bytes) = stack_allowance {
         session.set_stack_allowance(bytes);
     }

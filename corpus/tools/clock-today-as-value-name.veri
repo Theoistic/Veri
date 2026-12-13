@@ -1,0 +1,2 @@
+let today = date(2026, 12, 13)
+answer weekday(today)

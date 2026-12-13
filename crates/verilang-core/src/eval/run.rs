@@ -163,6 +163,7 @@ pub(crate) fn run_inner<'p>(
         proves: partial.proves,
         evidence,
         tool_log,
+        clock: interp.clock.take(),
         error,
         steps_used,
         types,

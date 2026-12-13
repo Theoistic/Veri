@@ -1,0 +1,4 @@
+check 1: true    date(2026, 12, 31) = date(2026, 12, 31)
+check 2: true    date(2026, 12, 31) = date(2026, 12, 31)
+answer: moment(date(2027, 1, 1), time(0, 0), offset(0))
+evidence: observed, from the clock

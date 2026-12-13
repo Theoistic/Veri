@@ -1,0 +1,3 @@
+check 1: true    date(2026, 12, 14) = date(2026, 12, 14)
+answer: [date(2026, 12, 14), date(2026, 12, 13)]
+evidence: observed, from the clock

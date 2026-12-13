@@ -15,7 +15,9 @@
 //! ```
 //!
 //! Between runs a session keeps only what the host set: limits, units,
-//! tools and the mathematics library. [`Session::run`] never panics: a bug
+//! tools, the clock and the mathematics library. The interpreter never
+//! reads a system clock: `today()` and `now()` read the clock the host sets
+//! with [`Session::set_clock`], at most once per run. [`Session::run`] never panics: a bug
 //! that unwinds is caught at this boundary and reported as an `internal`
 //! error.
 
@@ -27,7 +29,7 @@ use crate::check::{CheckedProgram, Scope, check};
 use crate::engine::MathEngine;
 use crate::eval::{DEFAULT_STACK_ALLOWANCE, Layout, RunResult, run_with_stack};
 use crate::evidence::{Evidence, EvidenceKind};
-use crate::host::{Host, ToolDecl, ToolError};
+use crate::host::{ClockReading, Host, ToolDecl, ToolError};
 use crate::library::{DeclaredBy, UnitRegistry};
 use crate::syntax::{Diagnostic, ErrorKind, Span, parse, parse_tool_signature, parse_unit_body};
 use crate::types::Types;
@@ -50,6 +52,7 @@ impl std::fmt::Debug for Session {
             .field("limits", &self.limits)
             .field("tools", &self.host)
             .field("math", &self.math.is_some())
+            .field("clock", &self.host.has_clock())
             .finish()
     }
 }
@@ -104,6 +107,24 @@ impl Session {
         self.math.is_some()
     }
 
+    /// Sets the clock that `today()` and `now()` read, replacing any set
+    /// before. A run calls `clock` on its first `today()` or `now()` and
+    /// never again: every call in the run sees that one reading, and a run
+    /// that calls neither never calls `clock`. Nothing of a reading is kept
+    /// for the next run. Without a clock, a program that calls either is
+    /// the error `no_clock`, reported before it runs.
+    pub fn set_clock<F>(&mut self, clock: F)
+    where
+        F: FnMut() -> ClockReading + 'static,
+    {
+        self.host.set_clock(Box::new(clock));
+    }
+
+    /// Whether a clock is set.
+    pub fn has_clock(&self) -> bool {
+        self.host.has_clock()
+    }
+
     /// Declares a unit: the text of a `unit` statement without its keyword,
     /// `apple or apples` or `dozen = 12 apples`. Its spellings can then be
     /// used in programs and in later tool signatures. The error's place is
@@ -152,12 +173,13 @@ impl Session {
     }
 
     /// What the checker is given: the session's units, tools, mathematics
-    /// library and limits.
+    /// library, whether it has a clock, and limits.
     fn scope(&self) -> Scope {
         Scope {
             units: self.units.clone(),
             tools: self.host.decls(),
             math: self.math.is_some(),
+            clock: self.host.has_clock(),
             limits: self.limits,
         }
     }
@@ -228,6 +250,7 @@ fn failed(error: Diagnostic) -> RunResult {
         proves: Vec::new(),
         evidence: Evidence::of_kind(EvidenceKind::Unknown),
         tool_log: Vec::new(),
+        clock: None,
         error: Some(error),
         steps_used: 0,
         types: Rc::new(Types::new()),
@@ -236,5 +259,7 @@ fn failed(error: Diagnostic) -> RunResult {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_clock;
 #[cfg(test)]
 mod tests_stack;

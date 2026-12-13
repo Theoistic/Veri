@@ -1,0 +1,1 @@
+answer search s from today() until weekday(s) = friday: [s + 1 day]

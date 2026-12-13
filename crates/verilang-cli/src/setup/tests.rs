@@ -160,6 +160,28 @@ fn tool_forms() {
 }
 
 #[test]
+fn a_now_line_fixes_the_clock() {
+    let s = ok("steps 10\nnow moment(date(2026, 12, 13), time(14, 30), offset(1))\n");
+    assert_eq!(
+        s.now,
+        Some(SetupLine {
+            line: 2,
+            text: "moment(date(2026, 12, 13), time(14, 30), offset(1))".to_string(),
+        })
+    );
+    assert_eq!(ok("steps 10\n").now, None);
+    assert_eq!(
+        err("now moment(date(2026, 12, 13), time(14, 30), offset(1))\n\nnow x\n"),
+        "line 3: now is given twice, first at line 1"
+    );
+    assert_eq!(err("now\n"), "line 1: now needs a moment");
+    assert_eq!(
+        err("  now x\n"),
+        "line 1: a result line must follow a tool line"
+    );
+}
+
+#[test]
 fn errors_with_their_lines() {
     let cases: &[(&str, &str)] = &[
         ("steps", "line 1: steps needs a whole number"),

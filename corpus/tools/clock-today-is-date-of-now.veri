@@ -1,0 +1,2 @@
+check today() = date(now())
+answer today()

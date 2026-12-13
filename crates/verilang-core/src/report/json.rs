@@ -8,10 +8,11 @@
 //! is a JSON number written from an integer.
 
 use std::fmt::Write as _;
+use std::rc::Rc;
 
 use crate::budget::walk;
 use crate::eval::{CheckRecord, Layout, RunResult, ToolCall};
-use crate::evidence::Evidence;
+use crate::evidence::{Evidence, Source};
 use crate::library::time_parts;
 use crate::num::Rat;
 use crate::prove::{Method, ProveRecord, Verdict};
@@ -459,11 +460,17 @@ fn evidence(e: &Evidence) -> String {
         .str("text", &e.line())
         .raw(
             "tools",
-            &array(e.tools.iter().map(|(name, calls)| {
-                Object::new()
-                    .str("name", name.as_str())
-                    .num("calls", calls)
-                    .end()
+            &array(e.tools.iter().filter_map(|(source, calls)| {
+                match source {
+                    Source::Tool(name) => Some(
+                        Object::new()
+                            .str("name", name.as_str())
+                            .num("calls", calls)
+                            .end(),
+                    ),
+                    // The clock is in the text, not among the tools.
+                    Source::Clock => None,
+                }
             })),
         )
         .end()
@@ -526,6 +533,13 @@ pub fn to_json(r: &RunResult, source: &str) -> String {
         .raw(
             "tool_log",
             &array(r.tool_log.iter().map(|c| tool_call(c, &r.types))),
+        )
+        .raw(
+            "clock",
+            &r.clock.as_ref().map_or_else(
+                || "null".to_string(),
+                |c| value(&Value::Moment(Rc::new(c.moment().clone())), &r.types),
+            ),
         )
         .num("steps_used", r.steps_used)
         .raw("error", &error(r.error.as_ref(), source))

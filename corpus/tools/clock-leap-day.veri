@@ -1,0 +1,3 @@
+check today() = date(now())
+check day(today()) = 29
+answer today() + 1 year

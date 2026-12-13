@@ -52,6 +52,10 @@ pub struct Function {
     /// True for `sin`, `cos`, `exp`, `log` and `sqrt`, which from milestone 2
     /// take a number and give a number inside `estimate`.
     pub inside_estimate: bool,
+    /// True for `today` and `now`, which read the host's clock: the
+    /// evaluator answers them, not the library's files, and the checker
+    /// treats a call of one as it treats a tool call.
+    pub clock: bool,
     /// One line that says what the function does.
     pub description: &'static str,
 }
@@ -73,6 +77,7 @@ const fn row(
         cost: Cost::Standard,
         delivery: Delivery::Milestone1,
         inside_estimate: false,
+        clock: false,
         description,
     }
 }
@@ -103,6 +108,14 @@ impl Function {
     const fn estimate(self) -> Self {
         Self {
             inside_estimate: true,
+            ..self
+        }
+    }
+
+    /// Reads the host's clock.
+    const fn clock(self) -> Self {
+        Self {
+            clock: true,
             ..self
         }
     }
@@ -584,6 +597,20 @@ pub static FUNCTIONS: &[Function] = &[
         "Whole",
         "The number of days in a month of a year",
     ),
+    row(
+        "today",
+        "today()",
+        "Date",
+        "The current date, from the host's clock",
+    )
+    .clock(),
+    row(
+        "now",
+        "now()",
+        "Moment",
+        "The current moment, from the host's clock",
+    )
+    .clock(),
     // Section 6, "Formulas".
     row(
         "expand",

@@ -31,6 +31,12 @@ function binary(): string {
   return configured && configured.trim() !== "" ? configured : "veri";
 }
 
+// This machine's offset from UTC in hours, as `veri run --offset` takes it.
+// The binary cannot find it, so `now()` and `today()` would be in UTC.
+function localOffset(): string {
+  return String(-new Date().getTimezoneOffset() / 60);
+}
+
 // Runs the binary with `args`, writing `input` to its standard input.
 function runVeri(args: string[], input: string, cwd: string | undefined): Promise<Ran> {
   return new Promise((resolve) => {
@@ -163,7 +169,7 @@ async function runCurrentFile(output: vscode.OutputChannel) {
   if (document.isDirty && !(await document.save())) {
     return;
   }
-  const ran = await runVeri(["run", document.uri.fsPath], "", folderOf(document));
+  const ran = await runVeri(["run", "--offset", localOffset(), document.uri.fsPath], "", folderOf(document));
   if (ran.code === null) {
     cannotStart(ran);
     return;

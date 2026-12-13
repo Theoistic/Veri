@@ -48,5 +48,6 @@ pub mod testkit;
 pub use budget::Limits;
 pub use engine::MathEngine;
 pub use eval::RunResult;
+pub use host::{ClockError, ClockReading};
 pub use session::Session;
 pub use value::Value;

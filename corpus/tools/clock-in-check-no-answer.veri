@@ -1,0 +1,1 @@
+check hour(now()) >= 12

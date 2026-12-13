@@ -1,0 +1,4 @@
+-- how long until next monday
+let start = today()
+let next_monday = first([start + n * 1 day for n in 1..7 where weekday(start + n * 1 day) = monday])
+answer next_monday - start

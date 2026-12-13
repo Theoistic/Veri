@@ -8,6 +8,7 @@
 use std::rc::Rc;
 
 use crate::evidence::Evidence;
+use crate::host::ClockReading;
 use crate::prove::ProveRecord;
 use crate::syntax::{Diagnostic, Span};
 use crate::truth::Truth;
@@ -87,6 +88,9 @@ pub struct RunResult {
     pub evidence: Evidence,
     /// Every tool call, in call order.
     pub tool_log: Vec<ToolCall>,
+    /// The host's clock as the run read it, on its first `today()` or
+    /// `now()`; `None` when the run read no clock.
+    pub clock: Option<ClockReading>,
     /// The one error, if the program failed. Then the text form prints it
     /// alone.
     pub error: Option<Diagnostic>,

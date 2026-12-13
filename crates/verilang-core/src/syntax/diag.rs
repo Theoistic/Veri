@@ -106,6 +106,8 @@ pub enum ErrorKind {
     NotComparable,
     /// Something that needs the mathematics library when it is not installed.
     MathNotInstalled,
+    /// `today()` or `now()` when the host has set no clock.
+    NoClock,
     // Running the program.
     /// A division by zero.
     DivisionByZero,
@@ -542,6 +544,14 @@ pub static ERRORS: &[ErrorInfo] = &[
         M2,
         &["… needs the mathematics library"],
         &[],
+    ),
+    row(
+        K::NoClock,
+        "no_clock",
+        Checking,
+        M3,
+        &["… needs a clock, and the host gives none"],
+        &["write the date or time from the question into the program"],
     ),
     // Running the program.
     row(

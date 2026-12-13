@@ -1,0 +1,2 @@
+check today() > date(2026, 1, 1)
+answer find x in 1..3 where x > 1

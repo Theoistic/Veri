@@ -15,14 +15,26 @@
 //! are not.
 
 use crate::args::{CheckArgs, LimitSettings};
+use crate::clock::ClockOptions;
 use crate::command::{Io, on_big_stack};
 use crate::exit::Exit;
-use crate::run::{Output, configure, internal_text};
+use crate::run::{Output, configure_with_clock, internal_text, with_setup_name};
 use crate::setup::{Setup, parse_setup};
 
 /// Checks a program: what `veri check` does once its files are read.
-/// `setup` is the setup file's name, for messages, and its text.
+/// `setup` is the setup file's name, for messages, and its text. The only
+/// clock is the one the setup file's `now` line fixes.
 pub fn check_program(program: &str, setup: Option<(&str, &str)>) -> Output {
+    check_program_with_clock(program, setup, &ClockOptions::default())
+}
+
+/// [`check_program`] with the clock options of `veri check`: a program that
+/// calls `today()` or `now()` checks only when there is a clock.
+pub fn check_program_with_clock(
+    program: &str,
+    setup: Option<(&str, &str)>,
+    clock: &ClockOptions,
+) -> Output {
     let (setup_name, parsed) = match setup {
         None => (String::new(), Setup::default()),
         Some((name, text)) => match parse_setup(text) {
@@ -31,9 +43,10 @@ pub fn check_program(program: &str, setup: Option<(&str, &str)>) -> Output {
         },
     };
     let program = program.to_string();
+    let clock = clock.clone();
     let work = move || -> Result<Result<(), String>, String> {
-        let session = configure(&parsed, &LimitSettings::default())
-            .map_err(|e| format!("{setup_name}: {e}"))?;
+        let session = configure_with_clock(&parsed, &LimitSettings::default(), &clock)
+            .map_err(|e| with_setup_name(&setup_name, e))?;
         Ok(session.check(&program).map_err(|d| d.render(&program)))
     };
     match on_big_stack(work) {
@@ -69,8 +82,13 @@ pub fn check_command(args: &CheckArgs, io: &mut dyn Io) -> Output {
             Err(why) => return Output::used_wrongly(format!("cannot read {name}: {why}")),
         },
     };
-    check_program(
+    let clock = ClockOptions {
+        flags: args.clock.clone(),
+        system: io.system_clock(),
+    };
+    check_program_with_clock(
         &program,
         setup.as_ref().map(|(name, text)| (*name, text.as_str())),
+        &clock,
     )
 }

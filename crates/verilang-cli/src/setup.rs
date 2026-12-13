@@ -24,6 +24,9 @@
 //!   trimmed, so `"a",  "b"` is read like `"a", "b"`. Results are split from
 //!   the arguments at the first ` -> ` outside brackets and text. A tool with
 //!   no parameters has result lines `-> value`.
+//! - `now <moment>` fixes the clock that `today()` and `now()` read, as
+//!   `--now` does (see `clock`); it may appear once. The moment is kept as
+//!   text, read when the session is set up.
 //! - Each limit, `without math`, and each tool name may appear once. Two
 //!   result lines of one tool may not have the same argument texts; whether
 //!   two different texts are the same value (`2.5` and `2.50`) is for the
@@ -45,6 +48,8 @@ pub struct Setup {
     pub units: Vec<SetupLine>,
     /// The tools, in order.
     pub tools: Vec<SetupTool>,
+    /// `now <moment>`: the moment the clock is fixed to, as written.
+    pub now: Option<SetupLine>,
 }
 
 /// A piece of text from one line of the file.
@@ -152,6 +157,20 @@ pub fn parse_setup(text: &str) -> Result<Setup, SetupError> {
                 LimitValueError::TooLarge => fail(format!("{name} is too large: {rest}")),
             })?;
             set_at.push((name, line));
+        } else if word == "now" {
+            if let Some(first) = &setup.now {
+                return Err(fail(format!(
+                    "now is given twice, first at line {}",
+                    first.line
+                )));
+            }
+            if rest.is_empty() {
+                return Err(fail("now needs a moment".into()));
+            }
+            setup.now = Some(SetupLine {
+                line,
+                text: rest.to_string(),
+            });
         } else if word == "tool" {
             if rest.is_empty() {
                 return Err(fail("tool needs a signature".into()));

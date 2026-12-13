@@ -474,7 +474,7 @@ evidence: estimated, 6 digits; other roots in range not excluded</code></pre>
     <div class="group">
       <div class="row group-head"><div></div><div>
         <h3>The outside world</h3>
-        <p>A program has no files, network or clock. Anything of that kind is a tool the host declares, and the answer says which tools it rests on.</p>
+        <p>A program has no files or network, and cannot read a clock itself. Anything of that kind is a tool the host declares, or the current moment the host supplies, and the answer says which of them it rests on.</p>
       </div></div>
 
       <div class="row entry">
@@ -596,7 +596,7 @@ answer totl + 1</code></pre>
           <tr><th scope="row">Solving for x</th><td>Needs an external library</td><td><code>solve … for …</code> is one expression, and each solution is checked by substitution</td></tr>
           <tr><th scope="row">Knowing how far to trust a result</th><td>A printed value</td><td>Every answer carries its evidence</td></tr>
           <tr><th scope="row">Claims about every case</th><td>Tested on examples at best</td><td>Checked on every case of a finite range, or proved by a named method</td></tr>
-          <tr><th scope="row">Running model-written code safely</th><td>A sandbox around a general-purpose language</td><td>No file, network or clock access exists; only tools the host declares</td></tr>
+          <tr><th scope="row">Running model-written code safely</th><td>A sandbox around a general-purpose language</td><td>No file or network access exists, and no clock but the one the host supplies; only tools the host declares</td></tr>
           <tr><th scope="row">Size of what the model must learn</th><td>A large language and library</td><td>A core that fits on one page</td></tr>
           <tr><th scope="row">Familiarity</th><td>Very high for general models</td><td>None. The model has to be taught the language or shown a description of it. That is the cost, and the language is kept small and regular so that either is practical.</td></tr>
         </tbody>

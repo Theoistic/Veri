@@ -4,10 +4,14 @@
 //! The work is done by functions from text to text, so that the corpus
 //! runner and the snapshot tests use exactly what `veri run` uses:
 //!
-//! - [`configure`] turns a [`Setup`] and the limit flags into a [`Session`];
+//! - [`configure`] turns a [`Setup`] and the limit flags into a [`Session`],
+//!   and [`configure_with_clock`] also sets its clock from the clock flags
+//!   and the system clock (`clock`);
 //! - [`run_program`] runs a program text with a setup text, on a thread with
 //!   a larger stack, and gives the standard output, standard error and exit
-//!   code;
+//!   code; its clock is only the setup file's `now` line, as the corpus
+//!   runner needs, and [`run_program_with_clock`] takes the clock options
+//!   of `veri run`;
 //! - [`run_command`] does the same for a [`RunArgs`], reading the files with
 //!   the reader it is given;
 //!
@@ -43,6 +47,7 @@ use verilang_core::types::Types;
 use verilang_core::{Session, Value};
 
 use crate::args::{LimitSettings, RunArgs};
+use crate::clock::{ClockOptions, SystemClock, set_clock};
 use crate::exit::Exit;
 use crate::setup::{Setup, SetupTool, parse_setup};
 
@@ -133,8 +138,20 @@ fn canned_tool(calls: Canned) -> impl FnMut(&[Value]) -> Result<Value, ToolError
 /// A session configured as a setup file and the limit flags say: limits in
 /// the order defaults, setup, flags; the mathematics library unless the
 /// setup says `without math`; the setup's units; its tools with their canned
-/// results. The error names the line of the setup file.
+/// results; the clock its `now` line fixes, and no clock without one. The
+/// error names the line of the setup file.
 pub fn configure(setup: &Setup, flags: &LimitSettings) -> Result<Session, String> {
+    configure_with_clock(setup, flags, &ClockOptions::default())
+}
+
+/// [`configure`], the clock set from the clock flags, the setup file's
+/// `now` line and the system clock, in that order (`clock`). An error about
+/// `--now` names the flag, and one about a setup line its line.
+pub fn configure_with_clock(
+    setup: &Setup,
+    flags: &LimitSettings,
+    clock: &ClockOptions,
+) -> Result<Session, String> {
     let mut session = Session::new(limits(setup, flags));
     if !setup.without_math {
         session.install_math(verilang_core::math::engine());
@@ -154,6 +171,7 @@ pub fn configure(setup: &Setup, flags: &LimitSettings) -> Result<Session, String
             .declare_tool(&tool.signature, "", canned_tool(calls))
             .map_err(|d| format!("line {}: in the tool signature: {d}", tool.line))?;
     }
+    set_clock(&mut session, &mut scratch, setup.now.as_ref(), clock)?;
     Ok(session)
 }
 
@@ -174,6 +192,19 @@ pub fn run_program(
     flags: &LimitSettings,
     json: bool,
 ) -> Output {
+    run_program_with_clock(program, setup, flags, json, &ClockOptions::default())
+}
+
+/// [`run_program`] with the clock options of `veri run`. A clock that
+/// cannot be used is a command used wrongly; the message names `--now`, or
+/// the setup file and its line.
+pub fn run_program_with_clock(
+    program: &str,
+    setup: Option<(&str, &str)>,
+    flags: &LimitSettings,
+    json: bool,
+    clock: &ClockOptions,
+) -> Output {
     let (setup_name, parsed) = match setup {
         None => (String::new(), Setup::default()),
         Some((name, text)) => match parse_setup(text) {
@@ -183,8 +214,10 @@ pub fn run_program(
     };
     let program = program.to_string();
     let flags = *flags;
+    let clock = clock.clone();
     let work = move || -> Result<(String, bool), String> {
-        let mut session = configure(&parsed, &flags).map_err(|e| format!("{setup_name}: {e}"))?;
+        let mut session = configure_with_clock(&parsed, &flags, &clock)
+            .map_err(|e| with_setup_name(&setup_name, e))?;
         session.set_stack_allowance(STACK_ALLOWANCE);
         let result = session.run(&program);
         let text = if json {
@@ -217,12 +250,26 @@ pub fn run_program(
     }
 }
 
+/// A message about the session's setup, with the setup file's name in front
+/// unless it is about `--now` or the system clock, which no setup file
+/// holds.
+pub(crate) fn with_setup_name(setup_name: &str, message: String) -> String {
+    if message.starts_with("--now")
+        || message.starts_with("the system clock")
+        || setup_name.is_empty()
+    {
+        message
+    } else {
+        format!("{setup_name}: {message}")
+    }
+}
+
 /// Reads a file for a command: its text, or why it cannot be read.
 pub type ReadFile<'a> = dyn FnMut(&str) -> Result<String, String> + 'a;
 
 /// `veri run` with its arguments, reading the program and the setup file
-/// with `read`.
-pub fn run_command(args: &RunArgs, read: &mut ReadFile<'_>) -> Output {
+/// with `read`; `system` is the system clock, if there is one.
+pub fn run_command(args: &RunArgs, read: &mut ReadFile<'_>, system: Option<SystemClock>) -> Output {
     let program = match read(&args.file) {
         Ok(t) => t,
         Err(why) => return Output::used_wrongly(format!("cannot read {}: {why}", args.file)),
@@ -234,10 +281,15 @@ pub fn run_command(args: &RunArgs, read: &mut ReadFile<'_>) -> Output {
             Err(why) => return Output::used_wrongly(format!("cannot read {name}: {why}")),
         },
     };
-    run_program(
+    let clock = ClockOptions {
+        flags: args.clock.clone(),
+        system,
+    };
+    run_program_with_clock(
         &program,
         setup.as_ref().map(|(name, text)| (*name, text.as_str())),
         &args.limits,
         args.json,
+        &clock,
     )
 }

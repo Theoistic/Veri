@@ -1,0 +1,2 @@
+check today() = date(2026, 12, 13)
+answer 2

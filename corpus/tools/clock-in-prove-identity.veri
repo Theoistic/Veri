@@ -1,0 +1,2 @@
+let y = year(today())
+prove all n in Nat: n + y = y + n

@@ -62,6 +62,12 @@ pub(super) fn call(
         "hour" | "minute" => call_time_part(name, args),
         "is_leap_year" => call_is_leap_year(args, cx),
         "days_in_month" => call_days_in_month(args, cx),
+        // The evaluator answers these from the host's clock and never
+        // calls the library for them.
+        "today" | "now" => Err(LibError::Problem(LiteralProblem::new(
+            ErrorKind::Internal,
+            vec![format!("{name} is read from the clock by the evaluator")],
+        ))),
         _ => return None,
     };
     Some(result)

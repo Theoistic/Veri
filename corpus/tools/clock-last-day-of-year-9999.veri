@@ -1,0 +1,2 @@
+check today() = date(now())
+answer (moment: now(), weekday: weekday(today()))

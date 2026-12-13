@@ -1,0 +1,3 @@
+now moment(date(2026, 12, 13), time(14, 30), offset(1))
+tool price(item: Text) gives Number
+  "bolt" -> 2.5

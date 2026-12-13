@@ -111,7 +111,7 @@ use crate::budget::{Budget, BudgetError, Limits, memory, steps};
 use crate::check::{CheckedExpr, CheckedKind, CheckedProgram, Domain, Estimate, Slot};
 use crate::engine::MathEngine;
 use crate::evidence::{Evidence, FormId};
-use crate::host::{Host, ToolLog};
+use crate::host::{ClockReading, Host, ToolLog};
 use crate::num::{Int, Nat, Rat};
 use crate::syntax::{Diagnostic, ErrorKind, Span};
 use crate::truth::Truth;
@@ -329,6 +329,9 @@ pub struct Interp<'p> {
     /// False only in tests that compare runs without remembered results.
     remember: bool,
     log: ToolLog,
+    /// The host's clock as this run read it: read on the first `today()` or
+    /// `now()`, and never again in the run.
+    clock: Option<ClockReading>,
     progress: Vec<Progress>,
     /// The calls of definitions whose bodies are being evaluated.
     pending: Vec<call::Pending<'p>>,
@@ -377,6 +380,7 @@ impl<'p> Interp<'p> {
             memo: BTreeMap::new(),
             remember: true,
             log: ToolLog::new(),
+            clock: None,
             progress: Vec::new(),
             pending: Vec::new(),
             bodies: 0,

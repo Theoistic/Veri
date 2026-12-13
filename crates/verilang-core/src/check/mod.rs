@@ -80,7 +80,8 @@ use crate::syntax::{Diagnostic, ErrorKind, Span, line_column};
 use crate::types::{Type, TypeId, Types};
 
 /// What the host set up for a program: units, tools, whether the
-/// mathematics library is installed, and the limits.
+/// mathematics library is installed, whether there is a clock, and the
+/// limits.
 #[derive(Clone, Debug)]
 pub struct Scope {
     /// The units: built in, then the host's.
@@ -89,18 +90,21 @@ pub struct Scope {
     pub tools: Vec<ToolDecl>,
     /// Whether the mathematics library is installed (`estimate` needs it).
     pub math: bool,
+    /// Whether the host set a clock (`today()` and `now()` need one).
+    pub clock: bool,
     /// The limits; number literals are converted with
     /// [`Limits::number_digits`].
     pub limits: Limits,
 }
 
 impl Scope {
-    /// The built-in units, no tools, no mathematics library.
+    /// The built-in units, no tools, no mathematics library, no clock.
     pub fn new(limits: Limits) -> Scope {
         Scope {
             units: UnitRegistry::new(),
             tools: Vec::new(),
             math: false,
+            clock: false,
             limits,
         }
     }
@@ -264,7 +268,8 @@ pub(super) struct Checker<'a> {
     pub(super) current_define: Option<usize>,
     /// For each definition, the definitions its body calls.
     pub(super) calls: Vec<BTreeSet<usize>>,
-    /// For each definition, whether its body calls a tool.
+    /// For each definition, whether its body calls a tool, or reads the
+    /// clock with `today()` or `now()`, which counts as a tool call.
     pub(super) calls_tool: Vec<bool>,
     /// Symbols, from their statement on: those of `symbol` statements and
     /// the unknowns after `for` (`algebra.rs`), each with where it was

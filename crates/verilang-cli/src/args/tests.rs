@@ -24,7 +24,71 @@ fn run_of(args: &[&str]) -> RunArgs {
 
 #[test]
 fn no_arguments_is_the_prompt() {
-    assert_eq!(ok(&[]), Command::Repl);
+    assert_eq!(ok(&[]), Command::Repl(ClockFlags::default()));
+}
+
+#[test]
+fn clock_flags() {
+    let r = run_of(&["run", "--offset", "5.5", "a.veri"]);
+    assert_eq!(r.clock.offset_minutes, Some(330));
+    assert_eq!(r.clock.now, None);
+    let r = run_of(&["run", "a.veri", "--offset", "-3"]);
+    assert_eq!(r.clock.offset_minutes, Some(-180));
+    let m = "moment(date(2026, 12, 13), time(14, 30), offset(1))";
+    let r = run_of(&["run", "--now", m, "a.veri"]);
+    assert_eq!(r.clock.now.as_deref(), Some(m));
+    assert_eq!(r.clock.offset_minutes, None);
+    assert_eq!(
+        err(&["run", "--now", m, "--offset", "1", "a.veri"]),
+        "--now and --offset cannot be used together"
+    );
+    assert_eq!(
+        err(&["run", "--offset", "1", "--now", m, "a.veri"]),
+        "--now and --offset cannot be used together"
+    );
+    assert_eq!(
+        err(&["run", "--offset", "1", "--offset", "2", "a"]),
+        "--offset is given twice"
+    );
+    assert_eq!(
+        err(&["run", "--now", m, "--now", m, "a"]),
+        "--now is given twice"
+    );
+    assert_eq!(err(&["run", "a", "--now"]), "--now needs a moment");
+    assert_eq!(
+        err(&["run", "a", "--offset"]),
+        "--offset needs a number of hours"
+    );
+    assert_eq!(
+        err(&["run", "--offset", "15", "a"]),
+        "--offset needs a whole number of minutes from -14 to 14 hours, found 15"
+    );
+    assert_eq!(
+        err(&["run", "--offset", "one", "a"]),
+        "--offset needs a number of hours, found one"
+    );
+    match ok(&["check", "--offset", "1", "a.veri"]) {
+        Command::Check(c) => assert_eq!(c.clock.offset_minutes, Some(60)),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(
+        ok(&["--offset", "-14"]),
+        Command::Repl(ClockFlags {
+            now: None,
+            offset_minutes: Some(-840),
+        })
+    );
+    assert_eq!(
+        ok(&["--now", m]),
+        Command::Repl(ClockFlags {
+            now: Some(m.to_string()),
+            offset_minutes: None,
+        })
+    );
+    assert_eq!(
+        err(&["--offset", "1", "a.veri"]),
+        "the interactive prompt takes no file, found a.veri"
+    );
 }
 
 #[test]
@@ -137,7 +201,7 @@ fn limit_values() {
 #[test]
 fn usage_errors() {
     assert_eq!(err(&["walk"]), "unknown command: walk");
-    assert_eq!(err(&["--json"]), "unknown command: --json");
+    assert_eq!(err(&["--json"]), "unknown flag for veri: --json");
     assert_eq!(err(&["run"]), "veri run needs a file");
     assert_eq!(err(&["run", "--json"]), "veri run needs a file");
     assert_eq!(
@@ -234,14 +298,16 @@ fn check_command() {
         ok(&["check", "a.veri"]),
         Command::Check(CheckArgs {
             file: "a.veri".into(),
-            setup: None
+            setup: None,
+            clock: ClockFlags::default(),
         })
     );
     assert_eq!(
         ok(&["check", "--setup", "s", "a.veri"]),
         Command::Check(CheckArgs {
             file: "a.veri".into(),
-            setup: Some("s".into())
+            setup: Some("s".into()),
+            clock: ClockFlags::default(),
         })
     );
 }

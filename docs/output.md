@@ -41,7 +41,7 @@ evidence: computed
 
 - A program that fails prints an error (section 5) and nothing else. Checks that ran before the failure are not printed in the text form; they are in the JSON form.
 - No line ends in a space. There is no trailing blank line, and lines end with a single line feed on every platform.
-- The output is the same on every machine for the same program, the same limits and the same tool results.
+- The output is the same on every machine for the same program, the same limits, the same tool results and the same reading of the host's clock.
 
 ## 2. How values are written
 
@@ -225,7 +225,7 @@ One line. It describes the answer: the weakest kind of evidence among everything
 The line is made of these parts, in this order, each left out when it does not apply:
 
 1. The kind and its details, from the table below.
-2. Tools: `, from ` and every tool the program called, wherever it was called, in order of first use. Each is written `name (N calls)`, or `name (1 call)`. Two tools are joined by ` and `; three or more by `, ` with a final ` and `.
+2. Tools: `, from ` and every tool the program called, wherever it was called, in order of first use. Each is written `name (N calls)`, or `name (1 call)`. Two tools are joined by ` and `; three or more by `, ` with a final ` and `. When `today()` or `now()` read the host's clock ([library.md](library.md) section 5), the clock is listed among the tools in the place of its first read, as `the clock` with no count: `observed, from the clock`, `observed, from the clock and price (2 calls)`.
 
 | Kind | Form |
 | --- | --- |
@@ -336,6 +336,7 @@ Each kind has a stored test case from the milestone that delivers it, except `in
 | `no_output` | `nothing to report` | `add an answer, check or prove` |
 | `not_comparable` | `values of type … cannot be compared` | |
 | `math_not_installed` | `… needs the mathematics library` | |
+| `no_clock` | `… needs a clock, and the host gives none` | `write the date or time from the question into the program` |
 
 - `wrong_argument_count` examples: `gcd takes 2 arguments, found 1`; `round takes 1 or 2 arguments, found 3`; `max takes at least 1 argument, found 0`.
 - `unknown_name` is also the error for `when x is …` where `x` is not a parameter of the function.
@@ -346,6 +347,7 @@ Each kind has a stored test case from the milestone that delivers it, except `in
 - `infinite_domain` is for `Nat`, `Int`, `Number` or `Text` as the domain of `find`, `count`, `all`, `some`, list building or `repeat … for`: `Nat has infinitely many values`. `prove all n in Nat: …` is not affected.
 - `tool_mismatch` is for a `tool` statement in the program that does not match a tool the host declared, in name, parameter types and result type.
 - `kind_mismatch` is reported when the program runs if a unit's exponent is not a literal.
+- `no_clock` is for a call of `today()` or `now()` when the host supplies no clock: `today needs a clock, and the host gives none`.
 
 ### Running the program
 
@@ -404,6 +406,7 @@ The JSON form is written on one line, with `": "` after a key and `", "` between
   "proves": [],
   "evidence": { "kind": "computed", "text": "computed", "tools": [] },
   "tool_log": [],
+  "clock": null,
   "steps_used": 14,
   "error": null
 }
@@ -414,6 +417,7 @@ This is the `following-the-money` program of section 1. The value of `steps_used
 - Numbers are written as text, numerator and denominator, because JSON numbers cannot hold them exactly. A field that can grow without bound is a string of digits; a field with a small fixed range, such as a month, a line or a count of calls, is a JSON number.
 - Nothing is cut in the JSON form: every solution and every item is present, and `text` holds the whole answer as printed after `answer: `, with its further lines joined by line feeds.
 - `answer` is `null` when the program has no `answer`.
+- `clock` is the moment the run read from the host's clock, as a typed moment; it is `null` when the run read no clock ([library.md](library.md) section 5).
 - On failure, `ok` is false and `error` holds the error record. `checks` holds those that ran before the failure.
 - Keys are always written in the order shown, so the output can be compared as text.
 
@@ -451,7 +455,7 @@ A solutions item is `{ "printed": "x = (c - b) / a, if a != 0", "values": [ { "n
 | --- | --- |
 | Check | `{ "n": 1, "result": "true", "detail": "27 = 27", "line": 6 }`. `result` is `"true"`, `"false"` or `"unknown"`; `detail` is `null` when the line shows none |
 | Prove | `{ "n": 1, "result": "proved", "method": "induction", "detail": "by induction on n", "line": 3 }`. `result` is `"proved"`, `"refuted"` or `"unknown"`. `method` names the method that proved the claim: `"cases"` (every case), `"identity"` (polynomial identity), `"remainder"` (cases of a remainder), `"signs"` (sign of terms) or `"induction"`; it is `null` for `refuted` and `unknown`. `detail` is the detail of the prove line |
-| Evidence | `{ "kind": "observed", "text": "observed, from price (3 calls) and stock (3 calls)", "tools": [ { "name": "price", "calls": 3 }, { "name": "stock", "calls": 3 } ] }`. `kind` is one of `computed`, `exhaustive`, `solved`, `estimated`, `observed`, `proved`, `refuted` and `unknown`; `text` is the evidence line after `evidence: `; `tools` is in order of first use |
+| Evidence | `{ "kind": "observed", "text": "observed, from price (3 calls) and stock (3 calls)", "tools": [ { "name": "price", "calls": 3 }, { "name": "stock", "calls": 3 } ] }`. `kind` is one of `computed`, `exhaustive`, `solved`, `estimated`, `observed`, `proved`, `refuted` and `unknown`; `text` is the evidence line after `evidence: `; `tools` is in order of first use and lists tools only, so the clock appears in `text` alone |
 | Tool-log entry | `{ "n": 1, "tool": "price", "arguments": [ { "type": "text", "value": "bolt" } ], "result": { "type": "number", "num": "5", "den": "2" } }`, numbered from 1 in call order. `result` is `null` for a call that failed |
 | Error | `{ "kind": "unknown_name", "line": 2, "column": 13, "message": "unknown name: paied", "hint": "did you mean: paid" }`. `line` and `column` are `null` for an error with no place, and `hint` is `null` when there is none |
 
@@ -463,13 +467,13 @@ The tool log lists every call in call order. The text form does not print it.
 
 | Command | Does |
 | --- | --- |
-| `veri run <file>` | Runs the program and prints its result. `--json` prints the JSON form. `--setup <file>` loads a setup file, below. The limit flags are under Limits, below |
-| `veri check <file>` | Parses and checks the program without running it, and prints `ok` or the one error |
+| `veri run <file>` | Runs the program and prints its result. `--json` prints the JSON form. `--setup <file>` loads a setup file, below. The limit flags are under Limits, and the clock flags under Clock, below |
+| `veri check <file>` | Parses and checks the program without running it, and prints `ok` or the one error. It takes `--setup` and the clock flags as `veri run` does |
 | `veri format <file>` | Rewrites the file in place in the canonical layout |
 | `veri format -` | Reads a program from standard input and writes it in the canonical layout to standard output |
 | `veri format --check <file>` | Writes nothing; exits with 1 if the file is not in the canonical layout |
 | `veri grammar` | Prints the core grammar as GBNF; `--ebnf` prints W3C EBNF and `--textmate` the TextMate grammar |
-| `veri` | The interactive prompt: keeps the text entered so far and runs it again with each new line (milestone 3) |
+| `veri` | The interactive prompt: keeps the text entered so far and runs it again with each new line (milestone 3). It takes the clock flags: `veri --offset 1` |
 
 | Situation | Standard output | Exit code |
 | --- | --- | --- |
@@ -494,9 +498,22 @@ A `check` that is false is not an error and exits with 0.
 | Call depth | 500 | `--depth N` |
 | Digits of a number | 100 000 | `--digits N` |
 
+### Clock
+
+The language cannot read a clock itself. `veri` supplies the current moment that `today()` and `now()` read ([library.md](library.md) section 5): by default the system clock, shown at offset 0, which is UTC. The machine's time zone is never used.
+
+| Flag | Clock |
+| --- | --- |
+| `--offset <hours>` | The system clock, shown at this offset from UTC: a decimal number of hours in the range of `offset(…)`, such as `--offset 1`, `--offset 5.5`, `--offset -3` |
+| `--now <moment>` | Fixed to a moment, written on one line as a Veri expression from literals and library functions, to the whole second: `--now "moment(date(2026, 12, 13), time(14, 30), offset(1))"` |
+
+- `--now` and `--offset` together are a command used wrongly, and so is a `--now` that does not give a moment.
+- A setup file's `now` line fixes the clock as `--now` does; either flag replaces it, as a limit flag replaces a limit line.
+- The corpus runner never reads the system clock: a case has a clock only when its setup file has a `now` line, and otherwise `today()` is the error `no_clock`.
+
 ### Setup files
 
-A setup file sets limits, says whether the mathematics library is installed, and declares tools with canned results. `veri run --setup <file>` loads one, and a corpus case may have one beside its program as `name.setup`. Limit lines and `without math` work from milestone 1; tool declarations and their canned results from milestone 3.
+A setup file sets limits, says whether the mathematics library is installed, declares tools with canned results, and may fix the clock. `veri run --setup <file>` loads one, and a corpus case may have one beside its program as `name.setup`. Limit lines and `without math` work from milestone 1; tool declarations and their canned results from milestone 3.
 
 The setup of the design document's `chain-of-tool-calls` example:
 
@@ -513,5 +530,6 @@ tool stock(item: Text) gives Number
 
 - A limit line is the name of a flag without its dashes, then a whole number in the unit of the flag: `steps 5000`, `memory 8`.
 - `without math` leaves the mathematics library out for one run.
+- `now` and a moment, as `--now` takes it, fixes the clock: `now moment(date(2026, 12, 13), time(14, 30), offset(1))`. A file has at most one such line.
 - A tool is declared with a line `tool` and a signature, as in a `tool` statement. Each indented line below it gives the arguments of one call, separated by `, `, then ` -> ` and the result, all written as Veri values.
 - A call whose arguments have no line is the error `tool_failed`, with the message `tool … failed: no result given for …`.

@@ -1,0 +1,1 @@
+answer find n in 1..7 where weekday(today() + n * 1 day) = saturday

@@ -57,6 +57,7 @@ fn result() -> RunResult {
         proves: Vec::new(),
         evidence: Evidence::computed(),
         tool_log: Vec::new(),
+        clock: None,
         error: None,
         steps_used: 0,
         types: Rc::new(Types::new()),
@@ -136,6 +137,7 @@ fn following_the_money_json() {
   "proves": [],
   "evidence": { "kind": "computed", "text": "computed", "tools": [] },
   "tool_log": [],
+  "clock": null,
   "steps_used": 14,
   "error": null
 }"#;
@@ -477,7 +479,10 @@ fn evidence_and_tool_log_records() {
     let mut r = result();
     r.answer = Some(Value::Number(rat(825, 2)));
     let mut e = Evidence::of_kind(EvidenceKind::Observed);
-    e.set_tools(vec![(id("price"), 3), (id("stock"), 3)]);
+    e.set_tools(vec![
+        (crate::evidence::Source::Tool(id("price")), 3),
+        (crate::evidence::Source::Tool(id("stock")), 3),
+    ]);
     r.evidence = e;
     r.tool_log = vec![ToolCall {
         n: 1,

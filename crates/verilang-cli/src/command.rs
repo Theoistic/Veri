@@ -9,10 +9,11 @@
 
 use crate::args::{Command, USAGE, parse_args};
 use crate::check::check_command;
+use crate::clock::{ClockOptions, SystemClock};
 use crate::exit::Exit;
 use crate::format::format_command;
 use crate::grammar::grammar_text;
-use crate::repl::repl;
+use crate::repl::repl_with_stack;
 use crate::run::{Output, STACK_BYTES, run_command};
 
 /// What a command may reach outside itself.
@@ -23,6 +24,12 @@ pub trait Io {
     fn write_file(&mut self, path: &str, text: &str) -> Result<(), String>;
     /// All of standard input, or why it cannot be read.
     fn read_stdin(&mut self) -> Result<String, String>;
+    /// The system clock, which `veri run`, `veri check` and the interactive
+    /// prompt read unless a flag or a setup file fixes the clock. `None`,
+    /// the default, is no system clock: the tests have none.
+    fn system_clock(&self) -> Option<SystemClock> {
+        None
+    }
 }
 
 /// Runs `work` on a thread with the interpreter's large stack. `None` when
@@ -45,7 +52,10 @@ where
 pub fn execute<S: AsRef<str>>(args: &[S], io: &mut dyn Io) -> Output {
     match parse_args(args) {
         Err(e) => Output::used_wrongly(format!("{e}\n{USAGE}")),
-        Ok(Command::Run(run)) => run_command(&run, &mut |path| io.read_file(path)),
+        Ok(Command::Run(run)) => {
+            let system = io.system_clock();
+            run_command(&run, &mut |path| io.read_file(path), system)
+        }
         Ok(Command::Check(check)) => check_command(&check, io),
         Ok(Command::Format(format)) => format_command(&format, io),
         Ok(Command::Grammar(form)) => Output {
@@ -53,7 +63,11 @@ pub fn execute<S: AsRef<str>>(args: &[S], io: &mut dyn Io) -> Output {
             stderr: String::new(),
             exit: Exit::Success,
         },
-        Ok(Command::Repl) => {
+        Ok(Command::Repl(flags)) => {
+            let clock = ClockOptions {
+                flags,
+                system: io.system_clock(),
+            };
             let input = match io.read_stdin() {
                 Ok(t) => t,
                 Err(why) => {
@@ -61,7 +75,7 @@ pub fn execute<S: AsRef<str>>(args: &[S], io: &mut dyn Io) -> Output {
                 }
             };
             let mut out = Vec::new();
-            match repl(input.as_bytes(), &mut out, false) {
+            match repl_with_stack(input.as_bytes(), &mut out, false, None, &clock) {
                 Ok(()) => Output {
                     stdout: String::from_utf8_lossy(&out).into_owned(),
                     stderr: String::new(),

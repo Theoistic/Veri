@@ -16,19 +16,26 @@
 //!   usage error is followed by [`USAGE`] on standard error.
 //! - A limit flag wins over the same limit in a setup file: the flag changes
 //!   one limit "for a single run", the setup file is the case's standing
-//!   configuration.
+//!   configuration. The clock flags win over a setup file's `now` line in
+//!   the same way.
+//! - The interactive prompt takes the clock flags too: `veri --offset 1`.
+//! - `--now` and `--offset` cannot be used together; `--offset` reads a
+//!   number as `offset(…)` takes it, and `--now` is read when the session
+//!   is set up (`clock`).
 
 use verilang_core::budget::Limits;
 
+use crate::clock::{ClockFlags, parse_offset};
+
 /// What `main` prints on standard error after a usage error.
 pub const USAGE: &str = "usage:
-  veri run [--json] [--setup <file>] [--steps N] [--memory N] [--tool-calls N] [--depth N] [--digits N] <file>
-  veri check [--setup <file>] <file>
+  veri run [--json] [--setup <file>] [--now <moment> | --offset <hours>] [--steps N] [--memory N] [--tool-calls N] [--depth N] [--digits N] <file>
+  veri check [--setup <file>] [--now <moment> | --offset <hours>] <file>
   veri format <file>
   veri format -
   veri format --check <file>
   veri grammar [--ebnf | --textmate]
-  veri";
+  veri [--now <moment> | --offset <hours>]";
 
 /// One command line, read.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -41,8 +48,8 @@ pub enum Command {
     Format(FormatArgs),
     /// `veri grammar`, with `--ebnf` or `--textmate`.
     Grammar(GrammarForm),
-    /// `veri` alone: the interactive prompt.
-    Repl,
+    /// `veri` alone, or with the clock flags: the interactive prompt.
+    Repl(ClockFlags),
 }
 
 /// The arguments of `veri run`.
@@ -56,6 +63,8 @@ pub struct RunArgs {
     pub setup: Option<String>,
     /// The limit flags given.
     pub limits: LimitSettings,
+    /// `--now <moment>` or `--offset <hours>`.
+    pub clock: ClockFlags,
 }
 
 /// The arguments of `veri check`.
@@ -65,6 +74,8 @@ pub struct CheckArgs {
     pub file: String,
     /// `--setup <file>`.
     pub setup: Option<String>,
+    /// `--now <moment>` or `--offset <hours>`.
+    pub clock: ClockFlags,
 }
 
 /// The arguments of `veri format`.
@@ -217,15 +228,78 @@ impl core::fmt::Display for UsageError {
 pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
     let args: Vec<&str> = args.iter().map(AsRef::as_ref).collect();
     let Some((&command, rest)) = args.split_first() else {
-        return Ok(Command::Repl);
+        return Ok(Command::Repl(ClockFlags::default()));
     };
     match command {
         "run" => run(rest),
         "check" => check(rest),
         "format" => format(rest),
         "grammar" => grammar(rest),
+        _ if is_flag(command) => repl(&args),
         _ => Err(UsageError::new(format!("unknown command: {command}"))),
     }
+}
+
+/// Reads `--now <moment>` or `--offset <hours>` at `args[i]`: the index of
+/// the value, or `None` when `args[i]` is neither.
+fn clock_flag(
+    args: &[&str],
+    i: usize,
+    clock: &mut ClockFlags,
+) -> Result<Option<usize>, UsageError> {
+    let Some(&arg) = args.get(i) else {
+        return Ok(None);
+    };
+    let next = i.saturating_add(1);
+    match arg {
+        "--now" => {
+            if clock.now.is_some() {
+                return Err(twice(arg));
+            }
+            let Some(&value) = args.get(next) else {
+                return Err(UsageError::new("--now needs a moment"));
+            };
+            clock.now = Some(value.to_string());
+        }
+        "--offset" => {
+            if clock.offset_minutes.is_some() {
+                return Err(twice(arg));
+            }
+            let Some(&value) = args.get(next) else {
+                return Err(UsageError::new("--offset needs a number of hours"));
+            };
+            clock.offset_minutes = Some(parse_offset(value).map_err(UsageError::new)?);
+        }
+        _ => return Ok(None),
+    }
+    if clock.now.is_some() && clock.offset_minutes.is_some() {
+        return Err(UsageError::new(
+            "--now and --offset cannot be used together",
+        ));
+    }
+    Ok(Some(next))
+}
+
+/// `veri` with flags: the interactive prompt, which takes only the clock
+/// flags.
+fn repl(args: &[&str]) -> Result<Command, UsageError> {
+    let mut clock = ClockFlags::default();
+    let mut i = 0;
+    while let Some(&arg) = args.get(i) {
+        match clock_flag(args, i, &mut clock)? {
+            Some(at) => i = at,
+            None if is_flag(arg) => {
+                return Err(UsageError::new(format!("unknown flag for veri: {arg}")));
+            }
+            None => {
+                return Err(UsageError::new(format!(
+                    "the interactive prompt takes no file, found {arg}"
+                )));
+            }
+        }
+        i = i.saturating_add(1);
+    }
+    Ok(Command::Repl(clock))
 }
 
 /// Collects the one file argument of `cmd`.
@@ -291,6 +365,8 @@ fn run(args: &[&str]) -> Result<Command, UsageError> {
             out.json = true;
         } else if arg == "--setup" {
             i = setup_flag(args, i, &mut out.setup)?;
+        } else if let Some(at) = clock_flag(args, i, &mut out.clock)? {
+            i = at;
         } else if let Some(name) = arg
             .strip_prefix("--")
             .filter(|name| LIMIT_NAMES.contains(name))
@@ -328,6 +404,8 @@ fn check(args: &[&str]) -> Result<Command, UsageError> {
     while let Some(&arg) = args.get(i) {
         if arg == "--setup" {
             i = setup_flag(args, i, &mut out.setup)?;
+        } else if let Some(at) = clock_flag(args, i, &mut out.clock)? {
+            i = at;
         } else if is_flag(arg) {
             return Err(unknown_flag("check", arg));
         } else {

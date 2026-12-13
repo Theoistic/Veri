@@ -1,0 +1,4 @@
+-- can a 2 hour film started now end before midnight
+let start = now()
+let ends = start + 2 h
+answer date(ends) = date(start)

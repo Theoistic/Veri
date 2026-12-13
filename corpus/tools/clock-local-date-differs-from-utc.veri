@@ -1,0 +1,3 @@
+check today() = date(now())
+check date(at_offset(now(), offset(0))) = date(2026, 12, 13)
+answer today()

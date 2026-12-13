@@ -1,0 +1,2 @@
+let this_year = year(today())
+answer find x in 2020..2030 where x = this_year

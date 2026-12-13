@@ -99,11 +99,7 @@ impl Checker<'_> {
             .enumerate()
             .find(|(_, t)| t.name() == name)
         {
-            if let Some(d) = self.current_define
-                && let Some(mark) = self.calls_tool.get_mut(d)
-            {
-                *mark = true;
-            }
+            self.note_tool_call();
             let sig = DefineSig {
                 name: tool.signature.name.clone(),
                 params: tool.params.clone(),
@@ -143,6 +139,16 @@ impl Checker<'_> {
             })),
             ty,
         )
+    }
+
+    /// Records that the body being checked calls a tool, or reads the
+    /// clock: the definition can reach a tool.
+    fn note_tool_call(&mut self) {
+        if let Some(d) = self.current_define
+            && let Some(mark) = self.calls_tool.get_mut(d)
+        {
+            *mark = true;
+        }
     }
 
     /// Records that the body being checked calls definition `id`.
@@ -200,7 +206,9 @@ impl Checker<'_> {
     }
 
     /// A call of a library function: overload resolution, then the checks
-    /// of literal arguments.
+    /// of literal arguments. A call of `today` or `now` reads the host's
+    /// clock: it is treated as a tool call (the definition around it can
+    /// reach a tool), and with no clock it is `no_clock`.
     fn library_call(
         &mut self,
         e: &Expr,
@@ -231,6 +239,15 @@ impl Checker<'_> {
             let spans: Vec<Span> = args.iter().map(|a| a.span).collect();
             let p = p.written_as(&crate::syntax::print_expr(e));
             self.report(p.diagnostic(callee.span, &spans));
+        }
+        if crate::library::FUNCTIONS
+            .get(chosen.row)
+            .is_some_and(|f| f.clock)
+        {
+            self.note_tool_call();
+            if !self.scope.clock {
+                self.report(Diagnostic::at(ErrorKind::NoClock, callee.span, &[name]).hint(0, &[]));
+            }
         }
         let checks = chosen
             .args

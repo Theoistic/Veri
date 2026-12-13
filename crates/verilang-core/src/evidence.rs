@@ -2,9 +2,9 @@
 //!
 //! Trusted for: naming the weakest kind of evidence among everything
 //! evaluated to produce an answer, with its case counts and the tools the
-//! program called. Each kind rests on what the design document's evidence
-//! table says: `computed` and `exhaustive` on the interpreter, `observed` on
-//! the tool, and so on.
+//! program called, the host's clock among them. Each kind rests on what the
+//! design document's evidence table says: `computed` and `exhaustive` on the
+//! interpreter, `observed` on the tool or the clock, and so on.
 //!
 //! Evidence is tracked beside values by the evaluator, not inside
 //! `Value`. Every value-producing step returns its
@@ -88,6 +88,26 @@ pub enum SearchOutcome {
     NoSequence(Nat),
 }
 
+/// Where an `observed` value came from: a tool, or the host's clock, which
+/// `today()` and `now()` read (implementation guide section 6.6).
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Source {
+    /// A tool the host declared, by name.
+    Tool(Ident),
+    /// The host's clock.
+    Clock,
+}
+
+impl Source {
+    /// How the evidence line names it: the tool's name, or `the clock`.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Source::Tool(name) => name.as_str(),
+            Source::Clock => "the clock",
+        }
+    }
+}
+
 /// What a value rests on (implementation guide, section 6.6).
 ///
 /// The guide's sketch keeps `states` and `cheapest` as two fields beside a
@@ -120,8 +140,9 @@ pub struct Evidence {
     /// The guide's sketch has `Vec<Value>`; a candidate of a system binds
     /// several unknowns, so its printed form is kept instead.
     pub rejected: Vec<String>,
-    /// Calls per tool, in order of first use.
-    pub tools: Vec<(Ident, u32)>,
+    /// Calls per tool, in order of first use; the clock, when it was read,
+    /// is among them, in the place of its first read.
+    pub tools: Vec<(Source, u32)>,
 }
 
 impl Evidence {
@@ -170,7 +191,15 @@ impl Evidence {
     /// `observed`: the result of one call of `tool`.
     pub fn observed(tool: Ident) -> Evidence {
         let mut e = Evidence::of_kind(EvidenceKind::Observed);
-        e.tools.push((tool, 1));
+        e.tools.push((Source::Tool(tool), 1));
+        e
+    }
+
+    /// `observed`: the result of a call of `today()` or `now()`, which
+    /// read the host's clock.
+    pub fn observed_clock() -> Evidence {
+        let mut e = Evidence::of_kind(EvidenceKind::Observed);
+        e.tools.push((Source::Clock, 1));
         e
     }
 
@@ -235,7 +264,7 @@ impl Evidence {
 
     /// Replaces the tools with `tools`, calls per tool in order of first use,
     /// such as the program's whole call log.
-    pub fn set_tools(&mut self, tools: Vec<(Ident, u32)>) {
+    pub fn set_tools(&mut self, tools: Vec<(Source, u32)>) {
         self.tools = tools;
     }
 
@@ -247,7 +276,8 @@ impl Evidence {
     }
 
     /// The evidence line after `evidence: `, as output.md section 4 writes
-    /// it: the kind with its details, then `, from ` and the tools.
+    /// it: the kind with its details, then `, from ` and the tools, the
+    /// clock written `the clock` with no count.
     pub fn line(&self) -> String {
         let mut out = String::new();
         match self.kind {
@@ -277,9 +307,12 @@ impl Evidence {
             let parts: Vec<String> = self
                 .tools
                 .iter()
-                .map(|(tool, calls)| {
-                    let word = if *calls == 1 { "call" } else { "calls" };
-                    format!("{} ({calls} {word})", tool.as_str())
+                .map(|(source, calls)| match source {
+                    Source::Clock => source.as_str().to_string(),
+                    Source::Tool(tool) => {
+                        let word = if *calls == 1 { "call" } else { "calls" };
+                        format!("{} ({calls} {word})", tool.as_str())
+                    }
                 })
                 .collect();
             out.push_str(&join_and(&parts));

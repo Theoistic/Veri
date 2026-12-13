@@ -5,17 +5,20 @@
 use std::collections::BTreeMap;
 
 use verilang_cli::{
-    Exit, GrammarForm, Io, LimitSettings, Output, USAGE, execute, grammar_text, limits,
-    parse_setup, repl,
+    ClockFlags, ClockOptions, Exit, GrammarForm, Io, LimitSettings, Output, SystemClock, USAGE,
+    execute, grammar_text, limits, parse_setup, repl, repl_with_stack, run_program,
+    run_program_with_clock,
 };
 use verilang_core::budget::Limits;
 
 /// The files and standard input of a test, and what the command wrote.
+/// No test reads the system clock: `clock` is a fixed stand-in, or none.
 #[derive(Default)]
 struct FakeIo {
     files: BTreeMap<String, String>,
     stdin: Option<String>,
     written: Vec<(String, String)>,
+    clock: Option<SystemClock>,
 }
 
 impl Io for FakeIo {
@@ -40,6 +43,10 @@ impl Io for FakeIo {
             .clone()
             .ok_or_else(|| "not UTF-8 text".to_string())
     }
+
+    fn system_clock(&self) -> Option<SystemClock> {
+        self.clock
+    }
 }
 
 fn fake(files: &[(&str, &str)], stdin: Option<&str>) -> FakeIo {
@@ -50,6 +57,7 @@ fn fake(files: &[(&str, &str)], stdin: Option<&str>) -> FakeIo {
             .collect(),
         stdin: stdin.map(str::to_string),
         written: Vec::new(),
+        clock: None,
     }
 }
 
@@ -189,7 +197,7 @@ fn json_form() {
     assert!(out.stderr.is_empty());
     assert!(out.stdout.ends_with("}\n") && out.stdout.matches('\n').count() == 1);
     assert!(out.stdout.starts_with(
-        r#"{"ok": true, "answer": {"text": "3", "value": {"type": "number", "num": "3", "den": "1"}}, "checks": [{"n": 1, "result": "true", "detail": "2 > 1", "line": 1}], "proves": [], "evidence": {"kind": "computed", "text": "computed", "tools": []}, "tool_log": [], "steps_used": "#
+        r#"{"ok": true, "answer": {"text": "3", "value": {"type": "number", "num": "3", "den": "1"}}, "checks": [{"n": 1, "result": "true", "detail": "2 > 1", "line": 1}], "proves": [], "evidence": {"kind": "computed", "text": "computed", "tools": []}, "tool_log": [], "clock": null, "steps_used": "#
     ), "{}", out.stdout);
     assert!(
         out.stdout.ends_with(", \"error\": null}\n"),
@@ -206,7 +214,7 @@ fn json_form_of_an_error() {
     );
     expect(
         &out,
-        "{\"ok\": false, \"answer\": null, \"checks\": [], \"proves\": [], \"evidence\": {\"kind\": \"unknown\", \"text\": \"unknown\", \"tools\": []}, \"tool_log\": [], \"steps_used\": 0, \"error\": {\"kind\": \"unknown_name\", \"line\": 1, \"column\": 13, \"message\": \"unknown name: paied\", \"hint\": null}}\n",
+        "{\"ok\": false, \"answer\": null, \"checks\": [], \"proves\": [], \"evidence\": {\"kind\": \"unknown\", \"text\": \"unknown\", \"tools\": []}, \"tool_log\": [], \"clock\": null, \"steps_used\": 0, \"error\": {\"kind\": \"unknown_name\", \"line\": 1, \"column\": 13, \"message\": \"unknown name: paied\", \"hint\": null}}\n",
         "",
         Exit::Failure,
     );
@@ -448,6 +456,292 @@ fn check_used_wrongly() {
         "",
         &format!("veri check reads a file, not standard input\n{USAGE}\n"),
         Exit::UsedWrongly,
+    );
+}
+
+// -- The clock --------------------------------------------------------------------
+
+/// A stand-in for the system clock: 2026-12-13 21:15:00 UTC.
+fn fixed_clock() -> i64 {
+    1_797_196_500
+}
+
+/// Runs a command line with the stand-in system clock.
+fn veri_with_clock(args: &[&str], files: &[(&str, &str)]) -> Output {
+    let mut io = fake(files, Some(""));
+    io.clock = Some(fixed_clock);
+    execute(args, &mut io)
+}
+
+const MOMENT: &str = "moment(date(2026, 12, 13), time(14, 30), offset(1))";
+const FILM: &str = "let start = now()\nanswer date(start + 2 h) = date(start)\n";
+
+#[test]
+fn without_a_clock_run_and_check_give_no_clock() {
+    let error = "error at line 1, column 8\n  today needs a clock, and the host gives none\n  write the date or time from the question into the program\n";
+    let files = [("p.veri", "answer today()\n")];
+    expect(&veri(&["run", "p.veri"], &files), error, "", Exit::Failure);
+    expect(
+        &veri(&["check", "p.veri"], &files),
+        error,
+        "",
+        Exit::Failure,
+    );
+    // The clock flags without a system clock give a clock only with --now.
+    let out = veri(&["run", "--offset", "1", "p.veri"], &files);
+    expect(&out, error, "", Exit::Failure);
+    let out = veri(&["check", "--now", MOMENT, "p.veri"], &files);
+    expect(&out, "ok\n", "", Exit::Success);
+}
+
+#[test]
+fn the_system_clock_at_an_offset() {
+    let files = [("p.veri", "answer now()\n")];
+    let out = veri_with_clock(&["run", "p.veri"], &files);
+    expect(
+        &out,
+        "answer: moment(date(2026, 12, 13), time(21, 15), offset(0))\nevidence: observed, from the clock\n",
+        "",
+        Exit::Success,
+    );
+    let out = veri_with_clock(&["run", "--offset", "1", "p.veri"], &files);
+    expect(
+        &out,
+        "answer: moment(date(2026, 12, 13), time(22, 15), offset(1))\nevidence: observed, from the clock\n",
+        "",
+        Exit::Success,
+    );
+    let out = veri_with_clock(&["run", "--offset", "5.5", "p.veri"], &files);
+    expect(
+        &out,
+        "answer: moment(date(2026, 12, 14), time(2, 45), offset(5.5))\nevidence: observed, from the clock\n",
+        "",
+        Exit::Success,
+    );
+    // The owner's question: at 22:15 a 2 hour film ends after midnight, at
+    // 21:15 before it.
+    let film = [("p.veri", FILM)];
+    let out = veri_with_clock(&["run", "--offset", "1", "p.veri"], &film);
+    expect(
+        &out,
+        "answer: false\nevidence: observed, from the clock\n",
+        "",
+        Exit::Success,
+    );
+    let out = veri_with_clock(&["run", "p.veri"], &film);
+    expect(
+        &out,
+        "answer: true\nevidence: observed, from the clock\n",
+        "",
+        Exit::Success,
+    );
+    let out = veri_with_clock(&["check", "--offset", "-3", "p.veri"], &film);
+    expect(&out, "ok\n", "", Exit::Success);
+}
+
+#[test]
+fn now_fixes_the_clock() {
+    let files = [("p.veri", "answer (day: today(), moment: now())\n")];
+    let out = veri_with_clock(&["run", "--now", MOMENT, "p.veri"], &files);
+    expect(
+        &out,
+        &format!(
+            "answer: (day: date(2026, 12, 13), moment: {MOMENT})\nevidence: observed, from the clock\n"
+        ),
+        "",
+        Exit::Success,
+    );
+    let out = veri_with_clock(&["run", "--now", MOMENT, "--offset", "1", "p.veri"], &files);
+    expect(
+        &out,
+        "",
+        &format!("--now and --offset cannot be used together\n{USAGE}\n"),
+        Exit::UsedWrongly,
+    );
+    let out = veri_with_clock(&["run", "--now", "date(2026, 12, 13)", "p.veri"], &files);
+    expect(
+        &out,
+        "",
+        "--now needs a moment, found date(2026, 12, 13)\n",
+        Exit::UsedWrongly,
+    );
+    let out = veri_with_clock(&["run", "--now", "moment(", "p.veri"], &files);
+    assert_eq!(out.exit, Exit::UsedWrongly);
+    assert!(out.stdout.is_empty());
+    assert!(
+        out.stderr
+            .starts_with("--now needs a moment, found moment(: "),
+        "{}",
+        out.stderr
+    );
+    let out = veri_with_clock(
+        &[
+            "run",
+            "--now",
+            "moment(date(2026, 12, 13), time(14, 30, 0.5), offset(1))",
+            "p.veri",
+        ],
+        &files,
+    );
+    expect(
+        &out,
+        "",
+        "--now needs a moment, found moment(date(2026, 12, 13), time(14, 30, 0.5), offset(1)): the moment must be a whole second\n",
+        Exit::UsedWrongly,
+    );
+    let out = veri_with_clock(&["check", "--now", "1", "p.veri"], &files);
+    expect(
+        &out,
+        "",
+        "--now needs a moment, found 1\n",
+        Exit::UsedWrongly,
+    );
+}
+
+#[test]
+fn a_setup_now_line() {
+    let setup = format!("now {MOMENT}\n");
+    let files = [("p.veri", "answer now()\n"), ("s.setup", setup.as_str())];
+    let shown = format!("answer: {MOMENT}\nevidence: observed, from the clock\n");
+    // The setup line wins over the system clock, with or without one.
+    expect(
+        &veri(&["run", "--setup", "s.setup", "p.veri"], &files),
+        &shown,
+        "",
+        Exit::Success,
+    );
+    let out = veri_with_clock(&["run", "--setup", "s.setup", "p.veri"], &files);
+    expect(&out, &shown, "", Exit::Success);
+    expect(
+        &veri(&["check", "--setup", "s.setup", "p.veri"], &files),
+        "ok\n",
+        "",
+        Exit::Success,
+    );
+    // Either flag replaces it.
+    let out = veri_with_clock(
+        &["run", "--setup", "s.setup", "--offset", "1", "p.veri"],
+        &files,
+    );
+    expect(
+        &out,
+        "answer: moment(date(2026, 12, 13), time(22, 15), offset(1))\nevidence: observed, from the clock\n",
+        "",
+        Exit::Success,
+    );
+    let later = "moment(date(2027, 1, 1), time(0, 0), offset(0))";
+    let out = veri(
+        &["run", "--setup", "s.setup", "--now", later, "p.veri"],
+        &files,
+    );
+    expect(
+        &out,
+        &format!("answer: {later}\nevidence: observed, from the clock\n"),
+        "",
+        Exit::Success,
+    );
+    // Two now lines, and one that is not a moment.
+    let two = format!("now {MOMENT}\nnow {MOMENT}\n");
+    let out = veri(
+        &["run", "--setup", "s.setup", "p.veri"],
+        &[("p.veri", "answer 1\n"), ("s.setup", &two)],
+    );
+    expect(
+        &out,
+        "",
+        "s.setup: line 2: now is given twice, first at line 1\n",
+        Exit::UsedWrongly,
+    );
+    let out = veri(
+        &["run", "--setup", "s.setup", "p.veri"],
+        &[
+            ("p.veri", "answer 1\n"),
+            ("s.setup", "steps 9\nnow time(1, 2)\n"),
+        ],
+    );
+    expect(
+        &out,
+        "",
+        "s.setup: line 2: now needs a moment, found time(1, 2)\n",
+        Exit::UsedWrongly,
+    );
+}
+
+#[test]
+fn the_json_form_carries_the_clock() {
+    let setup = format!("now {MOMENT}\n");
+    let out = run_program(
+        "answer today()\n",
+        Some(("s.setup", &setup)),
+        &LimitSettings::default(),
+        true,
+    );
+    assert_eq!(out.exit, Exit::Success);
+    assert!(
+        out.stdout.contains(r#""evidence": {"kind": "observed", "text": "observed, from the clock", "tools": []}, "tool_log": [], "clock": {"type": "moment", "date": {"type": "date", "year": 2026, "month": 12, "day": 13}, "time": {"type": "time", "hour": 14, "minute": 30, "second": {"type": "number", "num": "0", "den": "1"}}, "offset": {"type": "offset", "minutes": 60}}, "steps_used""#),
+        "{}",
+        out.stdout
+    );
+    let out = run_program(
+        "answer 1\n",
+        Some(("s.setup", &setup)),
+        &LimitSettings::default(),
+        true,
+    );
+    assert!(
+        out.stdout
+            .contains(r#""tool_log": [], "clock": null, "steps_used""#),
+        "{}",
+        out.stdout
+    );
+    let clock = ClockOptions {
+        flags: ClockFlags::default(),
+        system: Some(fixed_clock),
+    };
+    let out = run_program_with_clock(
+        "answer now()\n",
+        None,
+        &LimitSettings::default(),
+        true,
+        &clock,
+    );
+    assert!(out.stdout.contains(r#""clock": {"type": "moment", "date": {"type": "date", "year": 2026, "month": 12, "day": 13}, "time": {"type": "time", "hour": 21, "minute": 15"#), "{}", out.stdout);
+}
+
+#[test]
+fn the_prompt_reads_the_clock() {
+    let mut out = Vec::new();
+    let clock = ClockOptions {
+        flags: ClockFlags {
+            now: None,
+            offset_minutes: Some(60),
+        },
+        system: Some(fixed_clock),
+    };
+    repl_with_stack("answer now()\n".as_bytes(), &mut out, false, None, &clock).expect("runs");
+    assert_eq!(
+        String::from_utf8_lossy(&out),
+        "answer: moment(date(2026, 12, 13), time(22, 15), offset(1))\nevidence: observed, from the clock\n"
+    );
+    let (out, _) = {
+        let mut io = fake(&[], Some("answer today()\n"));
+        io.clock = Some(fixed_clock);
+        let out = execute(&["--now", MOMENT], &mut io);
+        (out, io)
+    };
+    expect(
+        &out,
+        "answer: date(2026, 12, 13)\nevidence: observed, from the clock\n",
+        "",
+        Exit::Success,
+    );
+    // Without a clock the prompt shows no_clock and keeps nothing.
+    let mut out = Vec::new();
+    repl("answer today()\n".as_bytes(), &mut out, false).expect("runs");
+    assert!(
+        String::from_utf8_lossy(&out).contains("today needs a clock, and the host gives none"),
+        "{}",
+        String::from_utf8_lossy(&out)
     );
 }
 
