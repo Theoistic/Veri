@@ -1,13 +1,12 @@
-# Publishes verilang-core and verilang-cli to crates.io when a version tag
-# such as v0.1.1 is pushed.
+# A tag vX.Y.Z: test, build `veri` for each platform, make the GitHub
+# release with the archives, and publish verilang-core and verilang-cli to
+# crates.io. Started by hand from the Actions tab, it tests and builds
+# everything and keeps the archives as artifacts, without releasing or
+# publishing.
 #
-# It stores no token. crates.io trusts this workflow by name: each crate's
-# Settings, under Trusted Publishing, lists the owner Theoistic, the
+# Publishing stores no token. crates.io trusts this workflow by name: each
+# crate's Settings, under Trusted Publishing, list the owner Theoistic, the
 # repository Veri and the workflow file release.yml, with no environment.
-# A crate must be published once by hand before it can be set up there.
-#
-# Started by hand from the Actions tab, it runs the same checks and a
-# publish dry run, and uploads nothing.
 name: Release
 
 on:
@@ -19,39 +18,120 @@ permissions:
   contents: read
 
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: v
+        name: Read the version, and on a tag check that it is the tag
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 |
+            jq -r '.packages[] | select(.name == "verilang-core") | .version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "the tag is $GITHUB_REF_NAME, Cargo.toml says $version"; exit 1
+          fi
+      - name: Package both crates as crates.io would receive them
+        run: cargo package --workspace --locked
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, test: true }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, test: true }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, test: true }
+          - { os: macos-latest, target: aarch64-apple-darwin, test: true }
+          # Built on the Arm runner for Intel Macs; the tests run in the entry above.
+          - { os: macos-latest, target: x86_64-apple-darwin, test: false }
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install the pinned toolchain and the target
+        shell: bash
+        run: |
+          cargo --version
+          rustup target add ${{ matrix.target }}
+      - name: Test
+        if: matrix.test
+        run: cargo test --workspace --locked
+      - name: Build
+        run: cargo build --release --locked -p verilang-cli --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        run: |
+          name="veri-v$VERSION-${{ matrix.target }}"
+          mkdir -p "dist/$name"
+          cp README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp "target/${{ matrix.target }}/release/veri.exe" "dist/$name/"
+            (cd dist && 7z a -tzip "$name.zip" "$name" > /dev/null)
+          else
+            cp "target/${{ matrix.target }}/release/veri" "dist/$name/"
+            tar -C dist -czf "dist/$name.tar.gz" "$name"
+          fi
+          rm -r "dist/$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veri-${{ matrix.target }}
+          path: dist/*
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum * > SHA256SUMS)
+          # a release written by hand for this tag keeps its notes and gets the archives
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+              --title "Veri ${GITHUB_REF_NAME#v}" --generate-notes
+          fi
+
   publish:
+    needs: release
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v6
-
-      - name: Check that the tag matches the crate version
-        if: github.event_name == 'push'
-        run: |
-          version=$(cargo metadata --no-deps --format-version 1 |
-            jq -r '.packages[] | select(.name == "verilang-core") | .version')
-          echo "crate version $version, tag $GITHUB_REF_NAME"
-          test "v$version" = "$GITHUB_REF_NAME"
-
-      - name: Test
-        run: cargo test --workspace
-
-      - name: Dry run
-        if: github.event_name != 'push'
-        run: cargo publish --workspace --dry-run
-
       - uses: rust-lang/crates-io-auth-action@v1
         id: auth
-        if: github.event_name == 'push'
-
-      - name: Publish
-        if: github.event_name == 'push'
-        run: cargo publish --workspace
+      - name: Publish verilang-core, then verilang-cli
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # a version that is already there is skipped, so a failed run can be run again
+          for crate in verilang-core verilang-cli; do
+            if curl -sf -A "Veri release" "https://crates.io/api/v1/crates/$crate/$version" > /dev/null; then
+              echo "$crate $version is already on crates.io"
+            else
+              cargo publish --locked -p "$crate"
+            fi
+          done
