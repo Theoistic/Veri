@@ -440,6 +440,7 @@ Each example becomes a corpus case under its name, in the `corpus/` folder for i
 - One space on each side of `=` and of every binary operator, except `^`, `..` and `.`: `3 * x + 7`, `2^10`, `1..10`, `s.a`.
 - `/` has one space on each side in an expression and in a formula: `(c - b) / a`, `1 / 2`. It has none inside a unit expression: `km/h`. A fraction printed as a value in the output has none either: `7/3`.
 - A unit expression has no spaces inside it: `9.81 m/s^2`, `kg*m/s^2`.
+- A number and its unit have one space between them: `2 h`, `5 km/s`, `45 days`. A program may leave the space out, as in `2h` or `5km/s`; it means the same, and `veri format` puts the space back.
 - The minus sign has no space after it: `-x`, `a - -b`.
 - `not` is followed by one space: `not xs contains x`.
 - A colon has no space before it and one after, in every position: `(a: 0)`, `x: Number`, `all n in 1..10: n > 0`, `when x is 0: a`, `otherwise: a`.
