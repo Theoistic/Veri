@@ -1,0 +1,5 @@
+define tri(n: Nat) gives Number
+  when n is 0: 0
+  otherwise: tri(n - 1) + n
+
+prove all n in Nat: tri(n) = sum([i for i in 1..n])

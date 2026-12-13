@@ -1,0 +1,2 @@
+let s = (a: 3, b: 4)
+answer s.a * s.b

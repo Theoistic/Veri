@@ -1,0 +1,3 @@
+let a = moment(date(2026, 12, 11), time(14, 30), offset(1))
+let b = moment(date(2026, 12, 11), time(15, 30), offset(2))
+check a = b

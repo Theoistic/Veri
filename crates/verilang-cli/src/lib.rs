@@ -1,4 +1,36 @@
 //! Veri: what the `veri` command shares between its commands.
 //!
-//! This is the only crate that touches files and the standard streams.
-//! Argument parsing and setup files arrive with milestone 1.
+//! This is the only crate that touches files and the standard streams. The
+//! parts here read no file and no stream themselves: [`args`] turns the
+//! command line into a [`Command`], and [`setup`] turns the text of a
+//! `.setup` file into a [`Setup`] (output.md section 7, "Command-line
+//! behaviour"), and [`run`], [`check`], [`format`] and [`grammar`] carry out
+//! their commands from text to text; [`command`] reads a whole command line,
+//! reaching files only through an [`Io`]; [`repl`] is the interactive
+//! prompt over a line reader and a writer. `main.rs` does the reading and
+//! writing.
+
+pub mod args;
+pub mod check;
+pub mod command;
+pub mod exit;
+pub mod format;
+pub mod grammar;
+pub mod repl;
+pub mod run;
+pub mod setup;
+
+pub use args::{
+    CheckArgs, Command, FormatArgs, GrammarForm, Input, LimitSettings, RunArgs, USAGE, UsageError,
+    parse_args,
+};
+pub use check::{check_command, check_program};
+pub use command::{Io, execute};
+pub use exit::Exit;
+pub use format::{format_command, format_text, format_with_units};
+pub use grammar::{committed, grammar_text};
+pub use repl::{repl, repl_with_stack};
+pub use run::{
+    Output, ReadFile, STACK_ALLOWANCE, STACK_BYTES, configure, limits, run_command, run_program,
+};
+pub use setup::{CannedResult, Setup, SetupError, SetupLine, SetupTool, parse_setup};

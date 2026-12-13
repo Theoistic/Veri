@@ -1,0 +1,4 @@
+prove 1: proved   by sign of terms from n = 1
+prove 2: refuted  fails at n = 0
+prove 3: unknown  no method applies
+evidence: unknown

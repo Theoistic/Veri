@@ -1,0 +1,2 @@
+-- a sum multiplied by the variable is outside the shape of induction
+prove all n in Nat: n * sum([1 for i in 1..n]) = n^2

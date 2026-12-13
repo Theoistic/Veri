@@ -1,0 +1,3 @@
+error at line 2, column 14
+  h is both a unit and a name here
+  add brackets: (10 km) / h

@@ -1,0 +1,1 @@
+answer find x, y in 1..1000 where 0 <= y - x <= 1 and x <= 2

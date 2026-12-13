@@ -1,0 +1,2 @@
+let xs = [n for n in 1..100000]
+answer length(xs)

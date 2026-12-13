@@ -1,0 +1,396 @@
+//! The command line, as output.md section 7, "Command-line behaviour", gives
+//! it: commands, flags and limit flags.
+//!
+//! [`parse_args`] is a pure function from the arguments after the program
+//! name to a [`Command`] or a [`UsageError`]. It reads no file.
+//!
+//! Decisions where the document is silent:
+//!
+//! - Flags and the file may come in any order; each flag at most once; a
+//!   flag's value is the next argument (`--steps 5000`, not `--steps=5000`).
+//! - `-` names standard input only for `veri format`, the one command the
+//!   document gives it to; `veri run -` and `veri check -` are usage errors.
+//! - `veri check` also takes `--setup <file>`, so that a program with `tool`
+//!   statements can be checked against the tools the setup declares.
+//! - The document gives no help or version command, so there is none; a
+//!   usage error is followed by [`USAGE`] on standard error.
+//! - A limit flag wins over the same limit in a setup file: the flag changes
+//!   one limit "for a single run", the setup file is the case's standing
+//!   configuration.
+
+use verilang_core::budget::Limits;
+
+/// What `main` prints on standard error after a usage error.
+pub const USAGE: &str = "usage:
+  veri run [--json] [--setup <file>] [--steps N] [--memory N] [--tool-calls N] [--depth N] [--digits N] <file>
+  veri check [--setup <file>] <file>
+  veri format <file>
+  veri format -
+  veri format --check <file>
+  veri grammar [--ebnf | --textmate]
+  veri";
+
+/// One command line, read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Command {
+    /// `veri run <file>`.
+    Run(RunArgs),
+    /// `veri check <file>`.
+    Check(CheckArgs),
+    /// `veri format <file>`, `veri format -`, `veri format --check <file>`.
+    Format(FormatArgs),
+    /// `veri grammar`, with `--ebnf` or `--textmate`.
+    Grammar(GrammarForm),
+    /// `veri` alone: the interactive prompt.
+    Repl,
+}
+
+/// The arguments of `veri run`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RunArgs {
+    /// The program file.
+    pub file: String,
+    /// `--json`: print the JSON form.
+    pub json: bool,
+    /// `--setup <file>`.
+    pub setup: Option<String>,
+    /// The limit flags given.
+    pub limits: LimitSettings,
+}
+
+/// The arguments of `veri check`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CheckArgs {
+    /// The program file.
+    pub file: String,
+    /// `--setup <file>`.
+    pub setup: Option<String>,
+}
+
+/// The arguments of `veri format`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FormatArgs {
+    /// Where the program comes from.
+    pub input: Input,
+    /// `--check`: write nothing, exit with 1 if the text is not canonical.
+    pub check: bool,
+}
+
+/// Where `veri format` reads its program.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Input {
+    /// A file, rewritten in place unless `--check` is given.
+    File(String),
+    /// `-`: standard input, written to standard output.
+    Stdin,
+}
+
+/// Which grammar `veri grammar` prints.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GrammarForm {
+    /// GBNF, the default.
+    Gbnf,
+    /// `--ebnf`: W3C EBNF.
+    Ebnf,
+    /// `--textmate`: the TextMate grammar.
+    TextMate,
+}
+
+/// The limits a command line or a setup file sets; `None` keeps the value
+/// already there (output.md section 7, "Limits").
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LimitSettings {
+    /// `--steps N` / `steps N`.
+    pub steps: Option<u64>,
+    /// `--memory N` / `memory N`, in MiB.
+    pub memory_mib: Option<u64>,
+    /// `--tool-calls N` / `tool-calls N`.
+    pub tool_calls: Option<u32>,
+    /// `--depth N` / `depth N`.
+    pub depth: Option<u32>,
+    /// `--digits N` / `digits N`.
+    pub digits: Option<u64>,
+}
+
+/// The names of the limits, as flags without their dashes and as setup lines.
+pub(crate) const LIMIT_NAMES: [&str; 5] = ["steps", "memory", "tool-calls", "depth", "digits"];
+
+/// Why a limit value was refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum LimitValueError {
+    /// Not a whole number written with digits alone.
+    NotWhole,
+    /// More than the limit can hold.
+    TooLarge,
+}
+
+impl LimitSettings {
+    /// The limits `base` with every limit set here put in its place.
+    pub fn apply(&self, base: Limits) -> Limits {
+        let mut limits = base;
+        if let Some(steps) = self.steps {
+            limits.steps = steps;
+        }
+        if let Some(mib) = self.memory_mib {
+            // `set` refuses a value whose bytes overflow, so this holds.
+            limits.memory_bytes = mib.saturating_mul(MIB);
+        }
+        if let Some(n) = self.tool_calls {
+            limits.tool_calls = n;
+        }
+        if let Some(n) = self.depth {
+            limits.depth = n;
+        }
+        if let Some(n) = self.digits {
+            limits.number_digits = n;
+        }
+        limits
+    }
+
+    /// Whether the limit `name` (one of [`LIMIT_NAMES`]) is already set.
+    pub(crate) fn is_set(&self, name: &str) -> bool {
+        match name {
+            "steps" => self.steps.is_some(),
+            "memory" => self.memory_mib.is_some(),
+            "tool-calls" => self.tool_calls.is_some(),
+            "depth" => self.depth.is_some(),
+            "digits" => self.digits.is_some(),
+            _ => false,
+        }
+    }
+
+    /// Sets the limit `name` (one of [`LIMIT_NAMES`]) from the text `value`.
+    pub(crate) fn set(&mut self, name: &str, value: &str) -> Result<(), LimitValueError> {
+        let n = whole(value)?;
+        let small = || u32::try_from(n).map_err(|_| LimitValueError::TooLarge);
+        match name {
+            "steps" => self.steps = Some(n),
+            "memory" => {
+                if n.checked_mul(MIB).is_none() {
+                    return Err(LimitValueError::TooLarge);
+                }
+                self.memory_mib = Some(n);
+            }
+            "tool-calls" => self.tool_calls = Some(small()?),
+            "depth" => self.depth = Some(small()?),
+            "digits" => self.digits = Some(n),
+            _ => return Err(LimitValueError::NotWhole),
+        }
+        Ok(())
+    }
+}
+
+/// Bytes in a MiB.
+const MIB: u64 = 1024 * 1024;
+
+/// A whole number written with ASCII digits alone, no sign.
+fn whole(text: &str) -> Result<u64, LimitValueError> {
+    if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(LimitValueError::NotWhole);
+    }
+    text.parse::<u64>().map_err(|_| LimitValueError::TooLarge)
+}
+
+/// A command line that cannot be used. Its text is the message `main`
+/// prints on standard error; the exit code is 2.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UsageError {
+    /// The message, lower case, with no full stop.
+    pub message: String,
+}
+
+impl UsageError {
+    fn new(message: impl Into<String>) -> UsageError {
+        UsageError {
+            message: message.into(),
+        }
+    }
+}
+
+impl core::fmt::Display for UsageError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+/// Reads the arguments that follow the program name.
+pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
+    let args: Vec<&str> = args.iter().map(AsRef::as_ref).collect();
+    let Some((&command, rest)) = args.split_first() else {
+        return Ok(Command::Repl);
+    };
+    match command {
+        "run" => run(rest),
+        "check" => check(rest),
+        "format" => format(rest),
+        "grammar" => grammar(rest),
+        _ => Err(UsageError::new(format!("unknown command: {command}"))),
+    }
+}
+
+/// Collects the one file argument of `cmd`.
+fn take_file(cmd: &str, file: &mut Option<String>, arg: &str) -> Result<(), UsageError> {
+    if let Some(first) = file {
+        return Err(UsageError::new(format!(
+            "veri {cmd} takes one file, found {first} and {arg}"
+        )));
+    }
+    *file = Some(arg.to_string());
+    Ok(())
+}
+
+/// The file of `cmd`, which must be given and must not be `-`.
+fn need_file(cmd: &str, file: Option<String>) -> Result<String, UsageError> {
+    match file {
+        None => Err(UsageError::new(format!("veri {cmd} needs a file"))),
+        Some(f) if f == "-" => Err(UsageError::new(format!(
+            "veri {cmd} reads a file, not standard input"
+        ))),
+        Some(f) => Ok(f),
+    }
+}
+
+/// True for an argument that looks like a flag: it starts with `-` and is
+/// not `-` alone.
+fn is_flag(arg: &str) -> bool {
+    arg.starts_with('-') && arg != "-"
+}
+
+fn twice(flag: &str) -> UsageError {
+    UsageError::new(format!("{flag} is given twice"))
+}
+
+fn unknown_flag(cmd: &str, flag: &str) -> UsageError {
+    UsageError::new(format!("unknown flag for veri {cmd}: {flag}"))
+}
+
+/// Reads `--setup <file>` at `args[i]`; returns the index of the value.
+fn setup_flag(args: &[&str], i: usize, setup: &mut Option<String>) -> Result<usize, UsageError> {
+    if setup.is_some() {
+        return Err(twice("--setup"));
+    }
+    let next = i.saturating_add(1);
+    match args.get(next) {
+        Some(value) if !value.starts_with("--") => {
+            *setup = Some((*value).to_string());
+            Ok(next)
+        }
+        _ => Err(UsageError::new("--setup needs a file")),
+    }
+}
+
+fn run(args: &[&str]) -> Result<Command, UsageError> {
+    let mut out = RunArgs::default();
+    let mut file = None;
+    let mut i = 0;
+    while let Some(&arg) = args.get(i) {
+        if arg == "--json" {
+            if out.json {
+                return Err(twice(arg));
+            }
+            out.json = true;
+        } else if arg == "--setup" {
+            i = setup_flag(args, i, &mut out.setup)?;
+        } else if let Some(name) = arg
+            .strip_prefix("--")
+            .filter(|name| LIMIT_NAMES.contains(name))
+        {
+            if out.limits.is_set(name) {
+                return Err(twice(arg));
+            }
+            i = i.saturating_add(1);
+            let Some(&value) = args.get(i) else {
+                return Err(UsageError::new(format!("{arg} needs a whole number")));
+            };
+            out.limits.set(name, value).map_err(|e| match e {
+                LimitValueError::NotWhole => {
+                    UsageError::new(format!("{arg} needs a whole number, found {value}"))
+                }
+                LimitValueError::TooLarge => {
+                    UsageError::new(format!("{arg} is too large: {value}"))
+                }
+            })?;
+        } else if is_flag(arg) {
+            return Err(unknown_flag("run", arg));
+        } else {
+            take_file("run", &mut file, arg)?;
+        }
+        i = i.saturating_add(1);
+    }
+    out.file = need_file("run", file)?;
+    Ok(Command::Run(out))
+}
+
+fn check(args: &[&str]) -> Result<Command, UsageError> {
+    let mut out = CheckArgs::default();
+    let mut file = None;
+    let mut i = 0;
+    while let Some(&arg) = args.get(i) {
+        if arg == "--setup" {
+            i = setup_flag(args, i, &mut out.setup)?;
+        } else if is_flag(arg) {
+            return Err(unknown_flag("check", arg));
+        } else {
+            take_file("check", &mut file, arg)?;
+        }
+        i = i.saturating_add(1);
+    }
+    out.file = need_file("check", file)?;
+    Ok(Command::Check(out))
+}
+
+fn format(args: &[&str]) -> Result<Command, UsageError> {
+    let mut check = false;
+    let mut file = None;
+    for &arg in args {
+        if arg == "--check" {
+            if check {
+                return Err(twice(arg));
+            }
+            check = true;
+        } else if is_flag(arg) {
+            return Err(unknown_flag("format", arg));
+        } else {
+            take_file("format", &mut file, arg)?;
+        }
+    }
+    let input = match file {
+        None => {
+            return Err(UsageError::new(
+                "veri format needs a file, or - for standard input",
+            ));
+        }
+        Some(f) if f == "-" => Input::Stdin,
+        Some(f) => Input::File(f),
+    };
+    Ok(Command::Format(FormatArgs { input, check }))
+}
+
+fn grammar(args: &[&str]) -> Result<Command, UsageError> {
+    let mut form = GrammarForm::Gbnf;
+    for &arg in args {
+        let wanted = match arg {
+            "--ebnf" => GrammarForm::Ebnf,
+            "--textmate" => GrammarForm::TextMate,
+            _ if is_flag(arg) => return Err(unknown_flag("grammar", arg)),
+            _ => {
+                return Err(UsageError::new(format!(
+                    "veri grammar takes no file, found {arg}"
+                )));
+            }
+        };
+        if form == wanted {
+            return Err(twice(arg));
+        }
+        if form != GrammarForm::Gbnf {
+            return Err(UsageError::new(
+                "--ebnf and --textmate cannot be used together",
+            ));
+        }
+        form = wanted;
+    }
+    Ok(Command::Grammar(form))
+}
+
+#[cfg(test)]
+mod tests;

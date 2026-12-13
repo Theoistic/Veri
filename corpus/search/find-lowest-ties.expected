@@ -1,0 +1,4 @@
+answer: 2 solutions
+  x = 1, y = 9
+  x = 9, y = 1
+evidence: exhaustive, 81 cases

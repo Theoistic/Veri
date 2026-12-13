@@ -1,0 +1,2 @@
+tool part(id: Number) gives (name: Text, mass: Mass)
+  1 -> (name: "bolt", mass: 5 g)

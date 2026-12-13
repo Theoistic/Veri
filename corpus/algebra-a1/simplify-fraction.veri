@@ -1,0 +1,2 @@
+symbol x
+answer simplify((x^2 - 1) / (x - 1))

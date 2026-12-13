@@ -1,0 +1,3 @@
+error at line 1, column 8
+  € is not part of the language
+  use the currency code after the number: 5 USD

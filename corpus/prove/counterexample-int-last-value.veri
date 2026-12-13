@@ -1,0 +1,2 @@
+-- -10 is the last value the search tries for Int
+prove all n in Int: n > -10

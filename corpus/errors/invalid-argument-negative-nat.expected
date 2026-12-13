@@ -1,0 +1,2 @@
+error at line 3, column 8
+  f needs a whole number of at least 0, found -1

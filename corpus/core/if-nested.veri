@@ -1,0 +1,2 @@
+let n = 15
+answer if n mod 15 = 0 then "fizzbuzz" else if n mod 3 = 0 then "fizz" else "other"

@@ -1,0 +1,2 @@
+let s = solve 3 * x + 7 = 22 for x
+answer solution(s) * 2

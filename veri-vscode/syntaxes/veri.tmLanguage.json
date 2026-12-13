@@ -1,0 +1,101 @@
+{
+  "name": "Veri",
+  "scopeName": "source.veri",
+  "fileTypes": [
+    "veri"
+  ],
+  "patterns": [
+    {
+      "name": "comment.line.double-dash.veri",
+      "match": "--.*$"
+    },
+    {
+      "name": "string.quoted.double.veri",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.veri",
+          "match": "\\\\[\"\\\\nt]"
+        },
+        {
+          "name": "invalid.illegal.escape.veri",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "invalid.illegal.slip.veri",
+      "match": "==|&&|\\|\\||!(?!=)|\\*\\*|%|'[^'\\n]*'?|;|\\bis\\s+in\\b|\\$|€|£|°"
+    },
+    {
+      "match": "(?<![A-Za-z0-9_.])(\\d(?:_?\\d)*(?:\\.\\d(?:_?\\d)*)?(?:e-?\\d(?:_?\\d)*)?(?:%(?![A-Za-z0-9(]))?)(?:\\s*((?:(?:imperial_fluid_ounces|imperial_fluid_ounce|imperial_gallons|imperial_gallon|imperial_quarts|us_fluid_ounces|imperial_pints|imperial_quart|nautical_miles|us_fluid_ounce|us_tablespoons|imperial_pint|nautical_mile|us_tablespoon|microseconds|milliseconds|us_teaspoons|centiliters|centilitres|centimeters|centimetres|micrometers|micrometres|microsecond|milliliters|millilitres|millimeters|millimetres|millisecond|nanoseconds|us_teaspoon|centiliter|centilitre|centimeter|centimetre|deciliters|decilitres|decimeters|decimetres|delta_degC|delta_degF|fahrenheit|kilometers|kilometres|micrograms|micrometer|micrometre|milligrams|milliliter|millilitre|millimeter|millimetre|nanometers|nanometres|nanosecond|short_tons|us_gallons|centuries|deciliter|decilitre|decimeter|decimetre|kilograms|kilometer|kilometre|long_tons|microgram|milligram|nanometer|nanometre|short_ton|us_gallon|us_quarts|hectares|kilogram|long_ton|us_pints|us_quart|celsius|century|decades|delta_K|hectare|minutes|seconds|us_cups|us_pint|decade|inches|kelvin|liters|litres|meters|metres|minute|months|ounces|pounds|second|stones|tonnes|us_cup|acres|grams|hours|kilos|knots|liter|litre|meter|metre|miles|month|ounce|pound|stone|tonne|weeks|yards|years|acre|days|degC|degF|feet|foot|gram|hour|inch|kilo|knot|mile|mins|secs|week|yard|year|AED|AUD|BRL|CAD|CHF|CNY|CZK|DKK|EUR|GBP|HKD|HUF|IDR|ILS|INR|ISK|JPY|KRW|MXN|NOK|NZD|PLN|RON|SAR|SEK|SGD|THB|TRY|USD|ZAR|day|hrs|lbs|min|mph|nmi|sec|cL|cm|dL|dm|ft|ha|hr|kg|km|kn|lb|mL|mg|mi|mm|ms|nm|oz|st|wk|yd|K|L|d|g|h|m|s|t)(?![A-Za-z0-9_]))(?:\\^-?\\d+)?(?:[*/](?:(?:imperial_fluid_ounces|imperial_fluid_ounce|imperial_gallons|imperial_gallon|imperial_quarts|us_fluid_ounces|imperial_pints|imperial_quart|nautical_miles|us_fluid_ounce|us_tablespoons|imperial_pint|nautical_mile|us_tablespoon|microseconds|milliseconds|us_teaspoons|centiliters|centilitres|centimeters|centimetres|micrometers|micrometres|microsecond|milliliters|millilitres|millimeters|millimetres|millisecond|nanoseconds|us_teaspoon|centiliter|centilitre|centimeter|centimetre|deciliters|decilitres|decimeters|decimetres|delta_degC|delta_degF|fahrenheit|kilometers|kilometres|micrograms|micrometer|micrometre|milligrams|milliliter|millilitre|millimeter|millimetre|nanometers|nanometres|nanosecond|short_tons|us_gallons|centuries|deciliter|decilitre|decimeter|decimetre|kilograms|kilometer|kilometre|long_tons|microgram|milligram|nanometer|nanometre|short_ton|us_gallon|us_quarts|hectares|kilogram|long_ton|us_pints|us_quart|celsius|century|decades|delta_K|hectare|minutes|seconds|us_cups|us_pint|decade|inches|kelvin|liters|litres|meters|metres|minute|months|ounces|pounds|second|stones|tonnes|us_cup|acres|grams|hours|kilos|knots|liter|litre|meter|metre|miles|month|ounce|pound|stone|tonne|weeks|yards|years|acre|days|degC|degF|feet|foot|gram|hour|inch|kilo|knot|mile|mins|secs|week|yard|year|AED|AUD|BRL|CAD|CHF|CNY|CZK|DKK|EUR|GBP|HKD|HUF|IDR|ILS|INR|ISK|JPY|KRW|MXN|NOK|NZD|PLN|RON|SAR|SEK|SGD|THB|TRY|USD|ZAR|day|hrs|lbs|min|mph|nmi|sec|cL|cm|dL|dm|ft|ha|hr|kg|km|kn|lb|mL|mg|mi|mm|ms|nm|oz|st|wk|yd|K|L|d|g|h|m|s|t)(?![A-Za-z0-9_]))(?:\\^-?\\d+)?)*))?",
+      "captures": {
+        "1": {
+          "name": "constant.numeric.veri"
+        },
+        "2": {
+          "name": "keyword.other.unit.veri"
+        }
+      }
+    },
+    {
+      "match": "\\b(to)\\s+(\\d+)\\s+(digits)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.other.structure.veri"
+        },
+        "2": {
+          "name": "constant.numeric.veri"
+        },
+        "3": {
+          "name": "keyword.other.structure.veri"
+        }
+      }
+    },
+    {
+      "name": "keyword.control.statement.veri",
+      "match": "\\b(?:let|define|type|symbol|unit|tool|check|answer|prove)\\b"
+    },
+    {
+      "name": "keyword.control.expression.veri",
+      "match": "\\b(?:if|find|all|some|count|repeat|search|solve|differentiate|estimate)\\b"
+    },
+    {
+      "name": "keyword.other.structure.veri",
+      "match": "\\b(?:in|where|for|from|until|with|then|else|when|is|otherwise|gives|of|to|lowest|highest)\\b"
+    },
+    {
+      "name": "keyword.operator.word.veri",
+      "match": "\\b(?:and|or|not|implies|div|mod|contains)\\b"
+    },
+    {
+      "name": "constant.language.boolean.veri",
+      "match": "\\b(?:true|false)\\b"
+    },
+    {
+      "name": "keyword.other.reserved.veri",
+      "match": "\\b(?:factor|pi)\\b"
+    },
+    {
+      "match": "\\b([a-z][A-Za-z0-9_]*)(?=\\s*\\()",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.veri"
+        }
+      }
+    },
+    {
+      "name": "entity.name.type.veri",
+      "match": "\\b[A-Z][A-Za-z0-9]*\\b"
+    },
+    {
+      "name": "keyword.operator.veri",
+      "match": "!=|<=|>=|\\.\\.|\\+|\\-|\\*|\\/|\\^|=|<|>|\\."
+    },
+    {
+      "name": "punctuation.veri",
+      "match": ",|:|\\(|\\)|\\[|\\]|\\{|\\}"
+    }
+  ]
+}

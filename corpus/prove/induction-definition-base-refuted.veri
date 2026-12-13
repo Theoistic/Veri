@@ -1,0 +1,7 @@
+-- the base case 25 is beyond the values the search tries
+define broken(n: Nat) gives Number
+  when n is 0: 0
+  when n is 25: 0
+  otherwise: broken(n - 1) + 1
+
+prove all n in Nat: broken(n) = n

@@ -1,0 +1,2 @@
+check 1..10 contains 3
+check 1..10 contains 2.5

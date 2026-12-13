@@ -1,0 +1,1 @@
+answer length(text([n for n in 1..105]))

@@ -1,0 +1,7 @@
+answer: 5 solutions
+  a = 1, b = 9
+  a = 2, b = 8
+  a = 3, b = 7
+  a = 4, b = 6
+  a = 5, b = 5
+evidence: exhaustive, 9 cases

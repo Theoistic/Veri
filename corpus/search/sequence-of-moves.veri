@@ -1,0 +1,8 @@
+answer search s from (a: 0, b: 0) until s.b = 4: [
+  (a: 3, b: s.b),  -- fill the small jug
+  (a: s.a, b: 5),  -- fill the large jug
+  (a: 0, b: s.b),  -- empty the small jug
+  (a: s.a, b: 0),  -- empty the large jug
+  (a: s.a - min(s.a, 5 - s.b), b: s.b + min(s.a, 5 - s.b)),  -- pour small into large
+  (a: s.a + min(s.b, 3 - s.a), b: s.b - min(s.b, 3 - s.a))  -- pour large into small
+]

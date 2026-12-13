@@ -5,6 +5,7 @@
 //! | `no_third_party` | `Cargo.lock` lists anything but the three workspace crates, or a build script exists |
 //! | `module_layering` | A top-level module of `verilang-core` names a path outside its row in the table of section 2.2 |
 //! | `forbidden_api` | `verilang-core` or `verilang-math` names one of the `std` modules listed in section 3 |
+//! | `grammar_is_current` | A committed grammar file (`grammar/veri.gbnf`, `grammar/veri.ebnf`, `veri-vscode/syntaxes/veri.tmLanguage.json`) differs from what `veri grammar` prints; `VERI_BLESS=1` rewrites them |
 //!
 //! Each rule is a function from text to a list of violations, so that the
 //! tests at the end of this file can show it catching what it must catch.
@@ -32,7 +33,20 @@ const FREE: &[&str] = &["session", "testkit"];
 
 /// What a top-level module of `verilang-core` may import from, itself aside.
 /// `None` means the module is not in the table of section 2.2.
+///
+/// Every module may also name `testkit`. It is compiled only for tests and
+/// behind the feature `testkit`, so code outside tests that names it does not
+/// build; what is left is a test using the seeded generator.
 fn may_import(module: &str) -> Option<Vec<&'static str>> {
+    let mut allowed = may_import_outside_tests(module)?;
+    if !allowed.contains(&"testkit") {
+        allowed.push("testkit");
+    }
+    Some(allowed)
+}
+
+/// The table of section 2.2 itself.
+fn may_import_outside_tests(module: &str) -> Option<Vec<&'static str>> {
     let all = || {
         let mut all = vec!["num", "syntax"];
         all.extend(LEAVES);
@@ -345,7 +359,12 @@ fn named_paths(toks: &[Token], roots: &[&str]) -> Vec<(usize, Named)> {
             && toks[at - 1].text == "::"
             && (toks[at - 2].text == ">"
                 || (toks[at - 2].ident && !KEYWORDS.contains(&toks[at - 2].text.as_str())));
-        if continues {
+        // `pub(crate)` and `pub(super)` are visibility, not a path.
+        let visibility = at >= 2
+            && toks[at - 1].text == "("
+            && toks[at - 2].text == "pub"
+            && toks.get(at + 1).is_some_and(|next| next.text == ")");
+        if continues || visibility {
             continue;
         }
         let mut i = at;
@@ -642,6 +661,34 @@ fn forbidden_api() {
 
 // ------------------------------------------- the rules catch what they must
 
+/// The committed grammar files are what the tables generate
+/// (implementation-guide.md section 10). `VERI_BLESS=1` rewrites them.
+#[test]
+fn grammar_is_current() {
+    let root = repo_root();
+    let bless = std::env::var("VERI_BLESS").is_ok_and(|v| v == "1");
+    let mut stale = Vec::new();
+    for (form, path) in verilang_cli::committed() {
+        let want = verilang_cli::grammar_text(form);
+        let file = root.join(&path);
+        if fs::read_to_string(&file).ok().as_deref() == Some(want.as_str()) {
+            continue;
+        }
+        if bless {
+            if let Some(dir) = file.parent() {
+                fs::create_dir_all(dir)
+                    .unwrap_or_else(|e| panic!("cannot create {}: {e}", dir.display()));
+            }
+            fs::write(&file, want).unwrap_or_else(|e| panic!("cannot write {path}: {e}"));
+        } else {
+            stale.push(format!(
+                "{path} differs from `veri grammar`; run with VERI_BLESS=1 to rewrite it"
+            ));
+        }
+    }
+    report("grammar_is_current", stale);
+}
+
 fn layering(relative: &str, source: &str) -> usize {
     layering_violations(relative, source).len()
 }
@@ -740,7 +787,24 @@ fn layering_catches_each_way_out() {
     );
     assert_eq!(layering("fixed_hash.rs", "use crate::unicode::VERSION;"), 1);
     assert_eq!(layering("eval/mod.rs", "use crate::session::Session;"), 1);
-    assert_eq!(layering("value.rs", "use crate::testkit::Generator;"), 1);
+    // Any module's tests may use the test kit.
+    assert_eq!(layering("value.rs", "use crate::testkit::Rng;"), 0);
+    assert_eq!(
+        layering("num/tests.rs", "use crate::testkit::{Rng, property};"),
+        0
+    );
+    // Visibility is not a path.
+    assert_eq!(
+        layering(
+            "syntax/span.rs",
+            "pub(crate) const A: u8 = 1; pub(super) fn f() {}"
+        ),
+        0
+    );
+    assert_eq!(
+        layering("syntax/span.rs", "pub(crate) use crate::num::Nat;"),
+        1
+    );
     // Groups, nested groups, renames and spaces.
     assert_eq!(
         layering("num/nat.rs", "use crate::{unicode, syntax::Span};"),

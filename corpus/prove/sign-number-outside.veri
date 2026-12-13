@@ -1,0 +1,2 @@
+-- sign of terms takes variables over Nat or Int only
+prove all x in Number: x^2 >= 0

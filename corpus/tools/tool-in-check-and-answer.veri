@@ -1,0 +1,2 @@
+check stock("bolt") > 50
+answer price("bolt")

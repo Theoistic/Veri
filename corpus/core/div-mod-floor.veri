@@ -1,0 +1,4 @@
+check -7 div 2 = -4
+check -7 mod 2 = 1
+check 7 div -2 = -4
+check 7 mod -2 = -1

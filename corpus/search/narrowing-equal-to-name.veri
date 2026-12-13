@@ -1,0 +1,2 @@
+let target = 37
+answer find x, y in 1..1000 where x = target and y = x + 1

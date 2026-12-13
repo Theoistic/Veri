@@ -1,0 +1,3 @@
+let m = {"nut": 10, "bolt": 4}
+check keys(m) = ["bolt", "nut"]
+answer values(m)

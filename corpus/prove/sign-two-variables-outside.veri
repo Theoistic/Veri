@@ -1,0 +1,2 @@
+-- the difference has a negative term, and with two variables no later start is tried
+prove all a, b in Nat: a^2 + b^2 >= 2 * a * b

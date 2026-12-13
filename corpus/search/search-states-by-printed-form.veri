@@ -1,0 +1,1 @@
+answer search s from 0 km until s > 2 km: [s, s in m]

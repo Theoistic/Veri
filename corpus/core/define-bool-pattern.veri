@@ -1,0 +1,5 @@
+define flag(b: Bool) gives Nat
+  when b is true: 1
+  when b is false: 0
+
+answer flag(1 < 2)

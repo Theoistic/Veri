@@ -1,0 +1,2 @@
+-- a decimal puts the claim outside cases of a remainder
+prove all n in Nat: n * 2.5 * 2 mod 5 = 0

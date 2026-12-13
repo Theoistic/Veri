@@ -1,0 +1,2 @@
+tool price(thing: Text) gives Number
+answer price("bolt")

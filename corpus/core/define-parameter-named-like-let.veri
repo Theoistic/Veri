@@ -1,0 +1,5 @@
+let x = 10
+
+define inc(x: Number) gives Number = x + 1
+
+answer inc(1) + x

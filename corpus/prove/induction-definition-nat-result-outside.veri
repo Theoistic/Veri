@@ -1,0 +1,6 @@
+-- the definition gives Nat, not Number, so it is not eligible
+define nat_tri(n: Nat) gives Nat
+  when n is 0: 0
+  otherwise: nat_tri(n - 1) + n
+
+prove all n in Nat: nat_tri(n) = n * (n + 1) / 2

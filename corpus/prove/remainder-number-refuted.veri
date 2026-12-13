@@ -1,0 +1,1 @@
+prove all x in Number: (x * x + x) mod 2 = 0

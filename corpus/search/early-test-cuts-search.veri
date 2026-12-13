@@ -1,0 +1,1 @@
+answer find x, y in 1..200 where x * x = 49 and y * y = 81

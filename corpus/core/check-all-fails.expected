@@ -1,0 +1,2 @@
+check 1: false   fails at n = 7
+evidence: exhaustive, 10 cases

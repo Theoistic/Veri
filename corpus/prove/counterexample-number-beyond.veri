@@ -1,0 +1,2 @@
+-- false at 10.5, beyond the values tried; no symbolic method takes Number
+prove all x in Number: x < 10.5

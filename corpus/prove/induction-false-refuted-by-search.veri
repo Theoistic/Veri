@@ -1,0 +1,1 @@
+prove all n in Nat: sum([i for i in 1..n]) = n^2

@@ -1,0 +1,1 @@
+answer [upper(c) for c in "abc"]

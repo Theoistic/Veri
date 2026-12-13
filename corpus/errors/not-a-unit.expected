@@ -1,0 +1,3 @@
+error at line 3, column 13
+  in must be followed by a unit, found xs
+  to test membership write: xs contains x

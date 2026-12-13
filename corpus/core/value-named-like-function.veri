@@ -1,0 +1,2 @@
+let length = 3
+answer length([1, 2]) + length

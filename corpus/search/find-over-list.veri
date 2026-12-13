@@ -1,0 +1,1 @@
+answer find w in ["apple", "fig", "kiwi"] where length(w) = 4

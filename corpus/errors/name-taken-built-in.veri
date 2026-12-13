@@ -1,0 +1,3 @@
+type Length is short or long
+
+answer short

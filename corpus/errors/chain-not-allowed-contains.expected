@@ -1,0 +1,3 @@
+error at line 1, column 13
+  contains cannot be chained
+  join two comparisons with and

@@ -1,0 +1,5 @@
+unit apple or apples
+
+define doubled(n: Quantity in apples) gives Quantity in apples = 2 * n
+
+answer doubled(21 apples)

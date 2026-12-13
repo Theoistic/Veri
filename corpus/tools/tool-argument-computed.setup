@@ -1,0 +1,2 @@
+tool square(n: Number) gives Number
+  3 -> 9

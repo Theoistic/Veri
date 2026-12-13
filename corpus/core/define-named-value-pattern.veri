@@ -1,0 +1,8 @@
+type Pet is cat or dog or fish
+
+define sound(p: Pet) gives Text
+  when p is cat: "meow"
+  when p is dog: "woof"
+  otherwise: "blub"
+
+answer sound(dog)

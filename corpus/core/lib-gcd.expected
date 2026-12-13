@@ -1,0 +1,4 @@
+check 1: true    6 = 6
+check 2: true    0 = 0
+answer: 2
+evidence: computed

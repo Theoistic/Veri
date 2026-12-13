@@ -1,0 +1,1 @@
+answer get({"bolt": 4, "nut": 10}, "bolt")

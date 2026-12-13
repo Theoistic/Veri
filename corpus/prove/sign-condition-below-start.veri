@@ -1,0 +1,1 @@
+prove all n in Nat: n mod 2 = 0 implies n^2 >= 2 * n

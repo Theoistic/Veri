@@ -1,0 +1,1 @@
+prove all n in Nat: is_prime(n * n + n + 41)

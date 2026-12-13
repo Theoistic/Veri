@@ -1,0 +1,2 @@
+tool lookup(query: Text) gives List of Text
+  "veri" -> ["exact", "small", "regular"]

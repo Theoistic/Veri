@@ -1,0 +1,1 @@
+answer all x in set([1, 1, 2]): x > 0

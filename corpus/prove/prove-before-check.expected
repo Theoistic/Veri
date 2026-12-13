@@ -1,0 +1,3 @@
+check 1: true    1 < 2
+prove 1: proved   by polynomial identity
+evidence: computed

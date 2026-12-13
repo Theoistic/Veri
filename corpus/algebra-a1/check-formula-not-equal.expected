@@ -1,0 +1,2 @@
+check 1: false   2 * x != 2 * x
+evidence: computed

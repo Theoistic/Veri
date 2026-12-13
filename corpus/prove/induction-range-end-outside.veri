@@ -1,0 +1,2 @@
+-- the range of a sum must end in exactly n
+prove all n in Nat: sum([i for i in 1..n + 1]) = (n + 1) * (n + 2) / 2

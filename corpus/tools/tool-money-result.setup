@@ -1,0 +1,2 @@
+tool fee(n: Number) gives Money in USD
+  2 -> 5 USD

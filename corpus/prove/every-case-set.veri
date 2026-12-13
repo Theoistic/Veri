@@ -1,0 +1,2 @@
+-- the set has two items
+prove all n in set([2, 2, 3]): is_prime(n)

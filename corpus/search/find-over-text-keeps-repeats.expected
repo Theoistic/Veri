@@ -1,0 +1,5 @@
+answer: 3 solutions
+  c = "b"
+  c = "n"
+  c = "n"
+evidence: exhaustive, 6 cases

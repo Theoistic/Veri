@@ -1,0 +1,1 @@
+prove all a in Nat, b in Int: a + b >= 0

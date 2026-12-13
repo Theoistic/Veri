@@ -1,0 +1,3 @@
+check 1: true    100 > 50
+answer: 2.5
+evidence: observed, from stock (1 call) and price (1 call)

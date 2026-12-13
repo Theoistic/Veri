@@ -1,0 +1,2 @@
+-- only conditions on remainders may stand before implies
+prove all n in Nat: n > 0 implies n * n = n^2

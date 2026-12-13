@@ -1,0 +1,1 @@
+check all x in 1..100, y in 1..100: x + y > 0

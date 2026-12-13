@@ -1,0 +1,1 @@
+answer sum([price(i) for i in ["bolt", "nut", "washer"]])

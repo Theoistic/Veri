@@ -1,0 +1,2 @@
+-- the modulus must be from 2 to 1000
+prove all n in Nat: 1001 * n mod 1001 = 0

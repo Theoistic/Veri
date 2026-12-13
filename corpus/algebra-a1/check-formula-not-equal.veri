@@ -1,0 +1,2 @@
+symbol x
+check x + x != 2 * x

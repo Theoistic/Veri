@@ -1,0 +1,2 @@
+symbol b, c
+answer solve 2 * x + b = c for x

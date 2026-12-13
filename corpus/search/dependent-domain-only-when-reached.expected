@@ -1,0 +1,4 @@
+answer: 2 solutions
+  a = 1, b = 1
+  a = 2, b = 2
+evidence: exhaustive, 4 cases

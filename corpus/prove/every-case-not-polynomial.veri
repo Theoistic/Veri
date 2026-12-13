@@ -1,0 +1,1 @@
+prove all n in 1..30: is_prime(n * n + n + 41)

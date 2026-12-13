@@ -1,0 +1,78 @@
+{
+  "name": "veri",
+  "displayName": "Veri",
+  "description": "Veri language support: highlighting, format on save, errors on save, and running the current file. Needs the veri binary.",
+  "version": "0.1.0",
+  "publisher": "veri",
+  "private": true,
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "veri",
+        "aliases": [
+          "Veri"
+        ],
+        "extensions": [
+          ".veri"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "veri",
+        "scopeName": "source.veri",
+        "path": "./syntaxes/veri.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "veri.runFile",
+        "title": "Veri: Run Current File"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "veri.runFile",
+          "when": "editorLangId == veri"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Veri",
+      "properties": {
+        "veri.path": {
+          "type": "string",
+          "default": "veri",
+          "description": "The path of the veri binary. The default finds it on the PATH."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[veri]": {
+        "editor.formatOnSave": true,
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "@types/vscode": "^1.75.0",
+    "typescript": "^5.0.0"
+  }
+}

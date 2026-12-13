@@ -1,0 +1,2 @@
+let d = 1500 m
+answer (d in km) * 2

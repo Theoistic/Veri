@@ -1,0 +1,2 @@
+let h = 1 / 2
+prove all x in Number: h * x + h * x = x

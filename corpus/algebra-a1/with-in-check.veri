@@ -1,0 +1,4 @@
+symbol x
+let f = x^2 - 3 * x
+check (f with x = 3) = 0
+check (f with x = 1) < 0

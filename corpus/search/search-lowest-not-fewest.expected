@@ -1,0 +1,3 @@
+answer: 3 moves
+  (n: 1, c: 0) -> (n: 2, c: 1) -> (n: 3, c: 2) -> (n: 4, c: 3)
+evidence: exhaustive, no sequence with a lower value exists

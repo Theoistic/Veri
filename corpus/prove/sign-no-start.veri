@@ -1,0 +1,2 @@
+-- true, but the start would be 21, beyond the starts tried
+prove all n in Nat: n^2 + 441 >= 42 * n

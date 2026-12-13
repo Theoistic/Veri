@@ -15,25 +15,30 @@
 //! | `session`, `testkit` | Anything |
 
 pub mod budget;
+pub mod check;
+pub mod engine;
+pub mod eval;
+pub mod evidence;
+pub mod fixed_hash;
+pub mod formula;
+pub mod host;
 pub mod library;
+pub mod num;
+pub mod prove;
+pub mod report;
+pub mod search;
+pub mod session;
 pub mod syntax;
+pub mod truth;
+pub mod types;
+pub mod unicode;
+pub mod value;
 
-mod check;
-mod engine;
-mod eval;
-mod evidence;
-mod fixed_hash;
-mod formula;
-mod host;
-mod num;
-mod prove;
-mod report;
-mod search;
-mod session;
-mod truth;
-mod types;
-mod unicode;
-mod value;
-
-#[cfg(feature = "testkit")]
+#[cfg(any(test, feature = "testkit"))]
 pub mod testkit;
+
+pub use budget::Limits;
+pub use engine::MathEngine;
+pub use eval::RunResult;
+pub use session::Session;
+pub use value::Value;

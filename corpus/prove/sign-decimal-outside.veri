@@ -1,0 +1,2 @@
+-- a decimal puts the claim outside sign of terms
+prove all n in Nat: 0.5 * n >= 0

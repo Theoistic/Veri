@@ -1,0 +1,2 @@
+check lcm(4, 6) = 12
+answer lcm(0, 5)

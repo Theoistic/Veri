@@ -1,0 +1,3 @@
+check 1: true    2 > 1
+answer: ≈ 1.414213
+evidence: estimated, 6 digits

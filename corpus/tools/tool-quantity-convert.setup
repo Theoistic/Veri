@@ -1,0 +1,2 @@
+tool distance(city: Text) gives Length
+  "oslo" -> 520 km

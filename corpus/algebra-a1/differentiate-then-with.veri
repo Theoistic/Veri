@@ -1,0 +1,2 @@
+let d = differentiate x^2 for x
+answer d with x = 3

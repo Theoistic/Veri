@@ -1,0 +1,3 @@
+define with_tax(p: Money in USD) gives Money in USD = p * 1.25
+
+answer with_tax(80 USD)

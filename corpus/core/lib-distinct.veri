@@ -1,0 +1,2 @@
+check distinct(1, 2, 3)
+answer distinct([1, 2, 1])

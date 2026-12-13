@@ -1,0 +1,1 @@
+answer search s from 4 until s = 4: [s + 1]

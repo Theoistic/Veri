@@ -1,0 +1,3 @@
+define speed(d: Length, t: Duration) gives Quantity in km/h = d / t in km/h
+
+answer speed(10 km, 30 min)

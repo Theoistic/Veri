@@ -1,0 +1,5 @@
+check 1: true    4 > 3
+check 2: false   4 < 3
+check 3: true    16 = 16
+answer: 4
+evidence: computed

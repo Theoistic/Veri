@@ -1,0 +1,2 @@
+symbol a, b, x
+answer a * x + b with a = 2 with b = 3

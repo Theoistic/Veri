@@ -1,0 +1,3 @@
+type Coin is heads or tails
+
+answer count c in Coin, n in 1..3 where c = heads and n != 2

@@ -1,0 +1,6 @@
+define is_weekend(d: Weekday) gives Bool
+  when d is saturday: true
+  when d is sunday: true
+  otherwise: false
+
+answer is_weekend(weekday(date(2026, 12, 12)))

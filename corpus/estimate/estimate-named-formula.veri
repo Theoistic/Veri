@@ -1,0 +1,3 @@
+symbol x
+let f = x^3 - x - 1
+answer estimate f = 0 for x in 1..2 to 10 digits

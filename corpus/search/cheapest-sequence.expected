@@ -1,0 +1,3 @@
+answer: 7 moves
+  (n: 1, cost: 0) -> (n: 2, cost: 1) -> (n: 3, cost: 2) -> (n: 4, cost: 3) -> (n: 5, cost: 4) -> (n: 10, cost: 7) -> (n: 20, cost: 10) -> (n: 21, cost: 11)
+evidence: exhaustive, no sequence with a lower value exists

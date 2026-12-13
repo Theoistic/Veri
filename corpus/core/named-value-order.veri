@@ -1,0 +1,4 @@
+type Pet is cat or dog or fish
+
+check cat < fish
+answer sort([fish, cat, dog])

@@ -1,0 +1,1 @@
+answer find w in ["fig", "pear", "plum", "kiwi"] where w != "plum" highest length(w)

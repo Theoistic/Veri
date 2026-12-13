@@ -1,0 +1,3 @@
+-- check lines come before prove lines whatever the program order
+prove all n in Nat: n + 0 = n
+check 1 < 2

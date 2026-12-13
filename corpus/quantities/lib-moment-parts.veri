@@ -1,0 +1,2 @@
+let m = moment(date(2026, 12, 11), time(14, 30), offset(1))
+answer [year(m), month(m), day(m), hour(m), minute(m)]

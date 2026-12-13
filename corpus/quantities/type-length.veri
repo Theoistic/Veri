@@ -1,0 +1,3 @@
+define twice(d: Length) gives Length = 2 * d
+
+answer twice(1.5 km)

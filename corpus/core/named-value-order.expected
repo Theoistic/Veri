@@ -1,0 +1,3 @@
+check 1: true    cat < fish
+answer: [cat, dog, fish]
+evidence: computed

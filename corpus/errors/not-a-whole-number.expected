@@ -1,0 +1,2 @@
+error at line 1, column 8
+  gcd needs a whole number, found 2.5

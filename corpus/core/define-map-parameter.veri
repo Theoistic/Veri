@@ -1,0 +1,3 @@
+define stock(m: Map of Text to Number, k: Text) gives Number = get(m, k)
+
+answer stock({"bolt": 2.5}, "bolt")

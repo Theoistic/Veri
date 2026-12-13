@@ -1,0 +1,2 @@
+answer: x = c / (a * b), if a != 0 and b != 0
+evidence: solved, complete, checked by substitution

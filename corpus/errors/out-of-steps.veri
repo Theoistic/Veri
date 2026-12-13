@@ -1,0 +1,3 @@
+define up(n: Int) gives Int = up(n + 1)
+
+answer up(0)

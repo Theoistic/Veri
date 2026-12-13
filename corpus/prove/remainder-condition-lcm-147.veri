@@ -1,0 +1,1 @@
+prove all n in Nat: n mod 21 = 0 implies n * n mod 147 = 0

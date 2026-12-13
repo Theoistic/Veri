@@ -1,0 +1,3 @@
+symbol x
+let slope = 2 * x
+answer slope < 3

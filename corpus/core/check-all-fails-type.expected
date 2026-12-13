@@ -1,0 +1,2 @@
+check 1: false   fails at p = fish
+evidence: exhaustive, 3 cases

@@ -1,0 +1,4 @@
+define double(n: Nat) gives Nat = 2 * n
+
+let x = 6 / 2
+answer double(x)

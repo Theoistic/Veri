@@ -1,0 +1,5 @@
+check 1: true    -3 = -3
+check 2: true    -2 = -2
+check 3: true    3 = 3
+answer: 3
+evidence: computed

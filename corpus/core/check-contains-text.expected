@@ -1,0 +1,2 @@
+check 1: true    "strawberry" contains "raw"
+evidence: computed

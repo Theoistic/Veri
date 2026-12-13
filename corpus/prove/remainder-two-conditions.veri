@@ -1,0 +1,1 @@
+prove all a, b in Int: a mod 3 = 1 and b mod 3 = 2 implies (a + b) mod 3 = 0

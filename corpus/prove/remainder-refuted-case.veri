@@ -1,0 +1,2 @@
+-- no value from 0 to 20 meets the condition; the case j = 24 refutes it
+prove all n in Nat: n mod 25 = 24 implies n mod 5 = 3

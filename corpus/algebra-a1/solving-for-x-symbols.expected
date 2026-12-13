@@ -1,0 +1,2 @@
+answer: x = (c - b) / a, if a != 0
+evidence: solved, complete, checked by substitution

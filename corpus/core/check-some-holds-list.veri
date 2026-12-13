@@ -1,0 +1,1 @@
+check some x in [4, 6, 9, 11]: is_prime(x)

@@ -1,0 +1,2 @@
+check 1: true    date(2026, 12, 11) < date(2027, 1, 1)
+evidence: computed

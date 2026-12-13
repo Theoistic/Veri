@@ -1,0 +1,2 @@
+symbol a, b
+answer solve a * x = b for x

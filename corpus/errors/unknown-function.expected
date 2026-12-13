@@ -1,0 +1,3 @@
+error at line 1, column 8
+  unknown function: summ
+  did you mean: sum

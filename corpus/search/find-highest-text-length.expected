@@ -1,0 +1,4 @@
+answer: 2 solutions
+  w = "pear"
+  w = "kiwi"
+evidence: exhaustive, 4 cases

@@ -1,0 +1,3 @@
+type Color is red or green or blue
+
+answer find c in Color where c != green

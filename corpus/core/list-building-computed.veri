@@ -1,0 +1,1 @@
+answer [n * n for n in 1..10 where n mod 2 = 0]

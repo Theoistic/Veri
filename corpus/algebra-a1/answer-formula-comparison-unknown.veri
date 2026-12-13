@@ -1,0 +1,2 @@
+symbol x
+answer sin(x) = cos(x)

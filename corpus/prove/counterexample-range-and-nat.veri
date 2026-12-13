@@ -1,0 +1,1 @@
+prove all a in 1..3, n in Nat: a * n < 10

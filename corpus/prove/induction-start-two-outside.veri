@@ -1,0 +1,2 @@
+-- a sum must start at a literal no greater than 1
+prove all n in Nat: sum([i - 1 for i in 2..n]) = n * (n - 1) / 2

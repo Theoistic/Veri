@@ -1,0 +1,4 @@
+answer: 2 solutions
+  p = cat, n = 2
+  p = fish, n = 2
+evidence: exhaustive, 6 cases

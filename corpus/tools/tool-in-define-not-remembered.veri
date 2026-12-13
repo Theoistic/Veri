@@ -1,0 +1,3 @@
+define cost(item: Text) gives Number = 2 * price(item)
+
+answer cost("bolt") + cost("bolt")

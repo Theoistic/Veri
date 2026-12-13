@@ -1,0 +1,2 @@
+-- also an induction claim, but polynomial identity comes first
+prove all n in Nat: (n + 1)^2 - n^2 = 2 * n + 1

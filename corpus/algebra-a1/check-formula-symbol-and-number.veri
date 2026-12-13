@@ -1,0 +1,3 @@
+-- canonical forms decide: x is not the number 1
+symbol x
+check x = 1

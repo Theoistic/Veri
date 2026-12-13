@@ -1,0 +1,1 @@
+prove all n in Nat: n^2 >= n

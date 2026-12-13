@@ -1,0 +1,3 @@
+prove 1: proved   by sign of terms from n = 1
+prove 2: refuted  fails at n = 2
+evidence: proved

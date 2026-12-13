@@ -1,0 +1,1 @@
+answer find i in ["bolt", "nut", "washer"] where price(i) < 1

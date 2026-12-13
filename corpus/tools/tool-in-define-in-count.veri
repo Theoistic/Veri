@@ -1,0 +1,3 @@
+define cheap(item: Text) gives Bool = price(item) < 1
+
+answer count i in ["nut", "nut", "bolt"] where cheap(i)

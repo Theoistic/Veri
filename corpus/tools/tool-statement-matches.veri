@@ -1,0 +1,2 @@
+tool price(item: Text) gives Number
+answer price("washer")

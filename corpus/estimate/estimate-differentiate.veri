@@ -1,0 +1,4 @@
+symbol x
+let f = x^3 - 2 * x
+let slope = differentiate f for x
+answer estimate slope = 0 for x in 0..2 to 10 digits

@@ -1,0 +1,1 @@
+answer if in_stock("bolt") then "yes" else "no"

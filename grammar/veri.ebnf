@@ -1,0 +1,117 @@
+/* The core grammar of Veri in W3C EBNF, generated from the keyword,
+   operator and unit tables by `veri grammar --ebnf`. Do not edit.
+
+   Rules in lower case are over tokens; rules in upper case are tokens and
+   their pieces, written as characters with nothing between them. Between two
+   tokens any number of spaces, tabs, line breaks and COMMENTs may stand. One
+   must stand where the two would otherwise read as one token: a word, or a
+   number ending in `%`, before a word or a number; and `-` before `-`, which
+   would start a COMMENT. A line break is a line feed, optionally after a
+   carriage return; a byte-order mark may open the program.
+
+   After a unit, `*` or `/` followed by a unit spelling that is not directly
+   followed by `(` continues the unit, whatever the rules allow there; and a
+   unit takes `^` only with a whole exponent. So `2 m * s ^ x` does not read,
+   though the rules derive it. A unit declared by a `unit` statement is a
+   unit from the next statement on; UNIT_NAME lists only the built-in units.
+
+   The `_closed` and `_head` levels leave out the keyword forms that end in
+   an expr, which would take a following comparison into their last part. */
+program ::= statement*
+statement ::= let_stmt | define_stmt | type_stmt | symbol_stmt | unit_stmt | tool_stmt | check_stmt | answer_stmt | prove_stmt
+let_stmt ::= "let" DECL_NAME "=" expr
+define_stmt ::= "define" DECL_NAME "(" params? ")" "gives" type define_body
+type_stmt ::= "type" TYPE_NAME "is" ( DECL_NAME ( "or" DECL_NAME )* )
+symbol_stmt ::= "symbol" ( DECL_NAME ( "," DECL_NAME )* )
+unit_stmt ::= "unit" unit_body
+tool_stmt ::= "tool" tool_signature
+check_stmt ::= "check" expr
+answer_stmt ::= "answer" ( expr | estimate_expr )  /* an estimate is allowed only as the whole expression of answer */
+prove_stmt ::= "prove" all_expr
+unit_body ::= ( unit_spelling ( "or" unit_spelling )* ) ( "=" ( PLAIN_NUMBER | DECIMAL_NUMBER ) unit_expr )?  /* the spellings are units from the next statement on */
+unit_spelling ::= NAME | TYPE_NAME
+tool_signature ::= DECL_NAME "(" params? ")" "gives" type
+define_body ::= "=" expr | when_clause+ otherwise_clause?
+when_clause ::= "when" NAME "is" pattern ":" expr
+otherwise_clause ::= "otherwise" ":" expr
+pattern ::= "-"? ( PLAIN_NUMBER | DECIMAL_NUMBER | PERCENT_NUMBER ) | TEXT | "true" | "false" | NAME
+params ::= param ( "," param )*
+param ::= DECL_NAME ":" type
+expr ::= implies_expr
+implies_expr ::= or_expr ( "implies" implies_expr )?
+or_expr ::= and_expr ( "or" and_expr )*
+and_expr ::= not_expr ( "and" not_expr )*
+not_expr ::= "not" not_expr | comparison
+comparison ::= word_expr | word_expr_closed ( "!=" word_expr | "contains" word_expr | ( chain_op word_expr_closed )* chain_op word_expr )  /* an operand before a comparison takes an open keyword form only in brackets */
+chain_op ::= "=" | "<" | "<=" | ">" | ">="
+word_expr ::= range_expr ( "in" unit_expr | "with" NAME "=" additive )*
+range_expr ::= additive ( ".." additive )?
+additive ::= term ( ( "+" | "-" ) term )*
+term ::= unary ( ( "*" | "/" | "div" | "mod" ) unary )*
+unary ::= "-" unary | power
+power ::= postfix ( "^" exponent )?
+exponent ::= "-" exponent | power
+postfix ::= primary | field_base ( "." NAME )+  /* a number, text, truth value or keyword form takes no field */
+primary ::= ( PLAIN_NUMBER | DECIMAL_NUMBER ) unit_expr? | PERCENT_NUMBER | TEXT | "true" | "false" | keyword_form | field_base
+word_expr_closed ::= range_expr_closed ( "in" unit_expr | "with" NAME "=" additive_closed )*
+range_expr_closed ::= additive_closed ( ".." additive_closed )?
+additive_closed ::= term_closed ( ( "+" | "-" ) term_closed )*
+term_closed ::= unary_closed ( ( "*" | "/" | "div" | "mod" ) unary_closed )*
+unary_closed ::= "-" unary_closed | power_closed
+power_closed ::= postfix_closed ( "^" exponent_closed )?
+exponent_closed ::= "-" exponent_closed | power_closed
+postfix_closed ::= primary_closed | field_base ( "." NAME )+
+primary_closed ::= ( PLAIN_NUMBER | DECIMAL_NUMBER ) unit_expr? | PERCENT_NUMBER | TEXT | "true" | "false" | solve_expr | differentiate_expr | field_base  /* no keyword form that ends in an expr */
+word_expr_head ::= range_expr_head ( "in" unit_expr | "with" NAME "=" additive_closed )*
+range_expr_head ::= additive_head ( ".." additive_closed )?
+additive_head ::= term_head ( ( "+" | "-" ) term_closed )*
+term_head ::= unary_head ( ( "*" | "/" | "div" | "mod" ) unary_closed )*
+unary_head ::= "-" unary_closed | power_head
+power_head ::= postfix_head ( "^" exponent_closed )?
+postfix_head ::= primary_head | field_base_head ( "." NAME )+
+primary_head ::= ( PLAIN_NUMBER | DECIMAL_NUMBER ) unit_expr? | PERCENT_NUMBER | TEXT | "true" | "false" | solve_expr | differentiate_expr | field_base_head  /* no keyword form that ends in an expr, and no list */
+field_base_head ::= UNIT_LIKE_NAME | OTHER_NAME | call | "(" expr ")" | record
+field_base ::= UNIT_LIKE_NAME | OTHER_NAME | call | "(" expr ")" | record | list | list_build | map
+call ::= NAME "(" ( expr ( "," expr )* )? ")"
+record ::= "(" ( ( NAME ":" expr ) ( "," ( NAME ":" expr ) )* ) ")"
+list ::= "[" ( expr ( "," expr )* )? "]"
+list_build ::= "[" expr "for" binders ( "where" expr )? "]"
+map ::= "{" ( ( expr ":" expr ) ( "," ( expr ":" expr ) )* )? "}"
+unit_expr ::= unit_term ( ( "*" | "/" ) unit_term )*
+unit_term ::= UNIT_NAME ( "^" "-"? PLAIN_NUMBER )?
+keyword_form ::= if_expr | find_expr | all_expr | some_expr | count_expr | repeat_expr | search_expr | solve_expr | differentiate_expr
+if_expr ::= "if" expr "then" expr "else" expr
+find_expr ::= "find" binders "where" expr ( ( "lowest" | "highest" ) expr )?
+all_expr ::= "all" binders ":" expr
+some_expr ::= "some" binders ":" expr
+count_expr ::= "count" binders "where" expr
+binders ::= binder_group ( "," binder_group )*
+binder_group ::= ( DECL_NAME ( "," DECL_NAME )* ) "in" domain
+domain ::= range_expr | TYPE_NAME
+repeat_expr ::= "repeat" DECL_NAME "from" expr ( "for" DECL_NAME "in" domain | "until" expr ) ":" expr
+search_expr ::= "search" DECL_NAME "from" expr "until" expr ( "lowest" expr )? ":" expr
+solve_expr ::= "solve" word_expr_head chain_op word_expr "for" DECL_NAME | "solve" "[" ( relation ( "," relation )* ) "]" "for" "[" ( DECL_NAME ( "," DECL_NAME )* ) "]"
+relation ::= word_expr_closed chain_op word_expr
+differentiate_expr ::= "differentiate" word_expr "for" DECL_NAME
+estimate_expr ::= "estimate" ( word_expr_closed "=" word_expr "for" DECL_NAME "in" range_expr | word_expr ) ( "to" PLAIN_NUMBER "digits" )?
+type ::= "Map" "of" type "to" type | OTHER_TYPE_NAME ( "of" type )? | "Quantity" "in" unit_expr | "Money" "in" UNIT_NAME | record_type
+record_type ::= "(" ( ( NAME ":" type ) ( "," ( NAME ":" type ) )* ) ")"
+
+NAME ::= [a-z] [A-Za-z0-9_]* - RESERVED  /* a name a program refers to */
+DECL_NAME ::= [a-z] [0-9_a-z]* - RESERVED  /* a name a program declares: lower case with underscores */
+OTHER_NAME ::= [a-z] [A-Za-z0-9_]* - ( RESERVED | UNIT_LIKE_NAME )  /* a value name that is not spelled like a built-in unit */
+UNIT_LIKE_NAME ::= "nm" | "nanometre" | "nanometres" | "nanometer" | "nanometers" | "micrometre" | "micrometres" | "micrometer" | "micrometers" | "mm" | "millimetre" | "millimetres" | "millimeter" | "millimeters" | "cm" | "centimetre" | "centimetres" | "centimeter" | "centimeters" | "dm" | "decimetre" | "decimetres" | "decimeter" | "decimeters" | "m" | "metre" | "metres" | "meter" | "meters" | "km" | "kilometre" | "kilometres" | "kilometer" | "kilometers" | "microgram" | "micrograms" | "mg" | "milligram" | "milligrams" | "g" | "gram" | "grams" | "kg" | "kilogram" | "kilograms" | "kilo" | "kilos" | "t" | "tonne" | "tonnes" | "mL" | "millilitre" | "millilitres" | "milliliter" | "milliliters" | "cL" | "centilitre" | "centilitres" | "centiliter" | "centiliters" | "dL" | "decilitre" | "decilitres" | "deciliter" | "deciliters" | "litre" | "litres" | "liter" | "liters" | "ha" | "hectare" | "hectares" | "nanosecond" | "nanoseconds" | "microsecond" | "microseconds" | "ms" | "millisecond" | "milliseconds" | "s" | "second" | "seconds" | "sec" | "secs" | "min" | "minute" | "minutes" | "mins" | "h" | "hour" | "hours" | "hr" | "hrs" | "d" | "day" | "days" | "wk" | "week" | "weeks" | "month" | "months" | "year" | "years" | "decade" | "decades" | "century" | "centuries" | "inch" | "inches" | "ft" | "foot" | "feet" | "yd" | "yard" | "yards" | "mi" | "mile" | "miles" | "nmi" | "nautical_mile" | "nautical_miles" | "oz" | "ounce" | "ounces" | "lb" | "pound" | "pounds" | "lbs" | "st" | "stone" | "stones" | "short_ton" | "short_tons" | "long_ton" | "long_tons" | "acre" | "acres" | "us_gallon" | "us_gallons" | "us_quart" | "us_quarts" | "us_pint" | "us_pints" | "us_cup" | "us_cups" | "us_fluid_ounce" | "us_fluid_ounces" | "us_tablespoon" | "us_tablespoons" | "us_teaspoon" | "us_teaspoons" | "imperial_gallon" | "imperial_gallons" | "imperial_quart" | "imperial_quarts" | "imperial_pint" | "imperial_pints" | "imperial_fluid_ounce" | "imperial_fluid_ounces" | "mph" | "kn" | "knot" | "knots" | "kelvin" | "degC" | "celsius" | "degF" | "fahrenheit" | "delta_K" | "delta_degC" | "delta_degF"  /* a value name spelled like a built-in unit */
+TYPE_NAME ::= [A-Z] [0-9A-Za-z]*
+OTHER_TYPE_NAME ::= [A-Z] [0-9A-Za-z]* - ( "Map" | "Quantity" | "Money" )
+UNIT_NAME ::= "nm" | "nanometre" | "nanometres" | "nanometer" | "nanometers" | "micrometre" | "micrometres" | "micrometer" | "micrometers" | "mm" | "millimetre" | "millimetres" | "millimeter" | "millimeters" | "cm" | "centimetre" | "centimetres" | "centimeter" | "centimeters" | "dm" | "decimetre" | "decimetres" | "decimeter" | "decimeters" | "m" | "metre" | "metres" | "meter" | "meters" | "km" | "kilometre" | "kilometres" | "kilometer" | "kilometers" | "microgram" | "micrograms" | "mg" | "milligram" | "milligrams" | "g" | "gram" | "grams" | "kg" | "kilogram" | "kilograms" | "kilo" | "kilos" | "t" | "tonne" | "tonnes" | "mL" | "millilitre" | "millilitres" | "milliliter" | "milliliters" | "cL" | "centilitre" | "centilitres" | "centiliter" | "centiliters" | "dL" | "decilitre" | "decilitres" | "deciliter" | "deciliters" | "L" | "litre" | "litres" | "liter" | "liters" | "ha" | "hectare" | "hectares" | "nanosecond" | "nanoseconds" | "microsecond" | "microseconds" | "ms" | "millisecond" | "milliseconds" | "s" | "second" | "seconds" | "sec" | "secs" | "min" | "minute" | "minutes" | "mins" | "h" | "hour" | "hours" | "hr" | "hrs" | "d" | "day" | "days" | "wk" | "week" | "weeks" | "month" | "months" | "year" | "years" | "decade" | "decades" | "century" | "centuries" | "inch" | "inches" | "ft" | "foot" | "feet" | "yd" | "yard" | "yards" | "mi" | "mile" | "miles" | "nmi" | "nautical_mile" | "nautical_miles" | "oz" | "ounce" | "ounces" | "lb" | "pound" | "pounds" | "lbs" | "st" | "stone" | "stones" | "short_ton" | "short_tons" | "long_ton" | "long_tons" | "acre" | "acres" | "us_gallon" | "us_gallons" | "us_quart" | "us_quarts" | "us_pint" | "us_pints" | "us_cup" | "us_cups" | "us_fluid_ounce" | "us_fluid_ounces" | "us_tablespoon" | "us_tablespoons" | "us_teaspoon" | "us_teaspoons" | "imperial_gallon" | "imperial_gallons" | "imperial_quart" | "imperial_quarts" | "imperial_pint" | "imperial_pints" | "imperial_fluid_ounce" | "imperial_fluid_ounces" | "mph" | "kn" | "knot" | "knots" | "K" | "kelvin" | "degC" | "celsius" | "degF" | "fahrenheit" | "delta_K" | "delta_degC" | "delta_degF" | "USD" | "EUR" | "GBP" | "JPY" | "CHF" | "CAD" | "AUD" | "NZD" | "SEK" | "NOK" | "DKK" | "ISK" | "PLN" | "CZK" | "HUF" | "RON" | "TRY" | "CNY" | "HKD" | "SGD" | "KRW" | "INR" | "IDR" | "THB" | "MXN" | "BRL" | "ZAR" | "ILS" | "AED" | "SAR"  /* the built-in unit spellings; units a host or a program declares are not listed */
+PLAIN_NUMBER ::= [0-9]+
+DECIMAL_NUMBER ::= [0-9]+ ( "_" [0-9]+ )+ FRACTION? EXPONENT? | [0-9]+ FRACTION EXPONENT? | [0-9]+ EXPONENT  /* a NUMBER with an underscore, a fraction or an exponent */
+PERCENT_NUMBER ::= DIGITS FRACTION? EXPONENT? "%"  /* takes no unit */
+TEXT ::= '"' ( ESCAPE | [^#x0-#x1F"#x5C#x7F-#x9F] )* '"'
+
+DIGITS ::= [0-9]+ ( "_" [0-9]+ )*
+FRACTION ::= "." DIGITS
+EXPONENT ::= "e" "-"? DIGITS
+ESCAPE ::= '\"' | "\\" | "\n" | "\t"
+RESERVED ::= "let" | "define" | "type" | "symbol" | "unit" | "tool" | "check" | "answer" | "prove" | "if" | "find" | "all" | "some" | "count" | "repeat" | "search" | "solve" | "differentiate" | "estimate" | "in" | "where" | "for" | "from" | "until" | "with" | "then" | "else" | "when" | "is" | "otherwise" | "gives" | "of" | "to" | "lowest" | "highest" | "and" | "or" | "not" | "implies" | "div" | "mod" | "contains" | "true" | "false" | "factor" | "pi"  /* never a NAME */
+COMMENT ::= "--" [^#xA]*  /* runs to the end of the line; may stand between any two tokens */

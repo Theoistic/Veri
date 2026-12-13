@@ -1,0 +1,2 @@
+let limit = price("bolt")
+answer find x in [0.25, 0.5, 2.5, 4] where x = limit

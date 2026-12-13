@@ -1,0 +1,5 @@
+answer: 3 solutions
+  a = 2, b = 1
+  a = 3, b = 1
+  a = 3, b = 2
+evidence: exhaustive, 3 cases

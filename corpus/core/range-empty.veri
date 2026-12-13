@@ -1,0 +1,2 @@
+check length(10..1) = 0
+answer 10..1

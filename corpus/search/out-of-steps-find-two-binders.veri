@@ -1,0 +1,2 @@
+let xs = [i for i in 1..1000]
+answer find x in 1..3, y in 1..100 where x > 1 and sum(xs) > y

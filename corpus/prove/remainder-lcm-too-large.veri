@@ -1,0 +1,2 @@
+-- the least common multiple of 1000 and 3 is above 1000
+prove all n in Nat: n mod 3 = 0 implies 1000 * n mod 1000 = 0

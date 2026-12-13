@@ -1,0 +1,2 @@
+let xs = [i for i in 1..1000]
+answer find n in 1..100 where n > 0 and sum(xs) > n

@@ -1,0 +1,2 @@
+-- n is over Nat, so not every domain is finite; a over a range is outside sign of terms
+prove all a in 1..3, n in Nat: a * n >= 0

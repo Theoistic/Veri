@@ -1,0 +1,2 @@
+symbol a, b
+answer a + b with a = 1

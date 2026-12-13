@@ -1,0 +1,4 @@
+-- how many squares are below the limit
+let limit = 50
+
+answer count n in 1..limit where n * n < limit  -- 1 to 7

@@ -1,0 +1,5 @@
+define greet(t: Text) gives Text
+  when t is "hi": "hello"
+  otherwise: "?"
+
+answer greet("hi")

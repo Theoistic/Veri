@@ -1,0 +1,1 @@
+answer count n in 1..100 where n mod 3 = 0

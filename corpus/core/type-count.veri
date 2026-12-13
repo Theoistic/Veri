@@ -1,0 +1,3 @@
+type Pet is cat or dog or fish
+
+answer count p in Pet where p != dog

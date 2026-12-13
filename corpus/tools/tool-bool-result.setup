@@ -1,0 +1,2 @@
+tool in_stock(item: Text) gives Bool
+  "bolt" -> true

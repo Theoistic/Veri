@@ -1,0 +1,1 @@
+answer search n from 1 until n = 2: [n + 1, n * 2]

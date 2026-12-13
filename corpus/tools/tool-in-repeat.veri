@@ -1,0 +1,1 @@
+answer repeat t from 0 for i in ["bolt", "nut"]: t + price(i)

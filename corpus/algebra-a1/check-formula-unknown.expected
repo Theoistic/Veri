@@ -1,0 +1,3 @@
+check 1: unknown cannot decide whether sin(x)^2 + cos(x)^2 = 1
+answer: 1
+evidence: computed

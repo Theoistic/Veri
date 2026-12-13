@@ -1,0 +1,1 @@
+answer count x in 1..2000 where x + x < 5

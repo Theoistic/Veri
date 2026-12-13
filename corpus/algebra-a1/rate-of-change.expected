@@ -1,0 +1,4 @@
+check 1: true    2 > 0
+check 2: true    -2 < 0
+answer: x = 5
+evidence: solved, complete, checked by substitution

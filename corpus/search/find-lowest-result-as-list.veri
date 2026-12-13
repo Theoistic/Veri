@@ -1,0 +1,2 @@
+let r = find x, y in 1..9 where x + y = 10 lowest x * y
+answer r

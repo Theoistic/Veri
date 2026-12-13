@@ -1,0 +1,7 @@
+-- the otherwise clause must call the definition at n - 1
+define skip(n: Nat) gives Number
+  when n is 0: 0
+  when n is 1: 1
+  otherwise: skip(n - 2) + 2
+
+prove all n in Nat: skip(n) = n

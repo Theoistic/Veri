@@ -1,0 +1,3 @@
+answer: 1 solution
+  s = 9, e = 5, n = 6, d = 7, m = 1, o = 0, r = 8, y = 2
+evidence: exhaustive, 100000000 cases

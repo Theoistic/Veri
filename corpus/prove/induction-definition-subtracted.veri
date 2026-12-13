@@ -1,0 +1,5 @@
+define down(n: Nat) gives Number
+  when n is 0: 0
+  otherwise: down(n - 1) - n
+
+prove all n in Nat: down(n) = -n * (n + 1) / 2

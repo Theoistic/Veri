@@ -1,0 +1,1 @@
+prove all n in Nat: 6 / (n - 2) <= 6

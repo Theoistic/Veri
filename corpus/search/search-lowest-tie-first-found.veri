@@ -1,0 +1,4 @@
+answer search s from (n: 0, c: 0) until s.n = 2 lowest s.c: [
+  (n: s.n + 1, c: s.c + 1),
+  (n: s.n + 2, c: s.c + 2)
+]

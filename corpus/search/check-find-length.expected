@@ -1,0 +1,2 @@
+check 1: true    3 = 3
+evidence: exhaustive, 10 cases

@@ -1,0 +1,13 @@
+answer: 15 solutions
+  x = 2
+  x = 4
+  x = 6
+  x = 8
+  x = 10
+  x = 12
+  x = 14
+  x = 16
+  x = 18
+  x = 20
+  ... 5 more
+evidence: exhaustive, 30 cases

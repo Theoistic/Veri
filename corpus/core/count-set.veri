@@ -1,0 +1,1 @@
+answer count x in set([3, 1, 4, 1, 5]) where x > 2

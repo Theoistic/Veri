@@ -1,0 +1,2 @@
+-- the condition is on b, which does not occur in the comparison
+prove all a, b in Int: b mod 2 = 1 implies (a + 1)^2 = a^2 + 2 * a + 1

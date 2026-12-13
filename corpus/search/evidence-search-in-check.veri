@@ -1,0 +1,1 @@
+check length(search n from 1 until n = 3: [n + 1]) = 3

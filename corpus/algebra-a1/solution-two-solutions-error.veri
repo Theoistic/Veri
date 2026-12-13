@@ -1,0 +1,2 @@
+let s = solve x^2 = 4 for x
+answer solution(s)

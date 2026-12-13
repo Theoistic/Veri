@@ -1,0 +1,3 @@
+-- d is bound to a quantity, which is outside the shape of polynomial identity
+let d = 2 km
+prove all x in Number: x * d = d * x

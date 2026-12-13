@@ -1,0 +1,5 @@
+define odd_sum(n: Nat) gives Number
+  when n is 0: 0
+  otherwise: 2 * n - 1 + odd_sum(n - 1)
+
+prove all n in Nat: odd_sum(n) = n^2

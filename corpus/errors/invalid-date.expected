@@ -1,0 +1,2 @@
+error at line 1, column 8
+  no such date: date(2026, 2, 30)

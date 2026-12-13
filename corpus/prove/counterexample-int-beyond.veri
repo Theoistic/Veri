@@ -1,0 +1,2 @@
+-- false at 11, beyond the values tried; the half n >= 0 has no start for 11 - n
+prove all n in Int: n < 11

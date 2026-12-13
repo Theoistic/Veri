@@ -1,0 +1,1 @@
+answer (all n in 1..10: n > 0) and (some m in 1..5: m = 3)

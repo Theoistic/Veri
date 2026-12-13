@@ -1,0 +1,1 @@
+answer if some n in 1..4: n = 3 then "found" else "none"

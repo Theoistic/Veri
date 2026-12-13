@@ -1,0 +1,3 @@
+define later(d: Date, n: Quantity in months) gives Date = d + n
+
+answer later(date(2026, 8, 31), 6 months)

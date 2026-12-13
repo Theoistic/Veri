@@ -1,0 +1,5 @@
+let x = 4
+check x > 3
+check x < 3
+check x * x = 16
+answer x

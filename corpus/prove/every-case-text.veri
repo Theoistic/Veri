@@ -1,0 +1,1 @@
+prove all c in "level": c != "x"

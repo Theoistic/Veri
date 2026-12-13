@@ -1,0 +1,6 @@
+define squares(n: Nat) gives Number
+  when n is 0: 0
+  when n is 1: 1
+  otherwise: squares(n - 1) + (2 * n - 1)
+
+prove all n in Nat: squares(n) = n^2

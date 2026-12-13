@@ -1,0 +1,3 @@
+let distance = 120 km
+let time = 1.5 h
+answer distance / time

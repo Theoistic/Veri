@@ -1,0 +1,3 @@
+error at line 1, column 19
+  Nat has infinitely many values
+  use a range such as 1..100, or prove for every value

@@ -1,0 +1,3 @@
+define square(x: Number) gives Number = x * x
+
+answer square(12)

@@ -1,0 +1,1 @@
+answer search n from 0 until n = 7: [n + 3, n - 2]

@@ -1,0 +1,4 @@
+let slope = differentiate x * (10 - x) for x
+check (slope with x = 4) > 0  -- still rising before
+check (slope with x = 6) < 0  -- falling after
+answer solve slope = 0 for x

@@ -1,0 +1,2 @@
+check all n in 1..5: n > 0
+answer 2

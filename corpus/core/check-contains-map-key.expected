@@ -1,0 +1,2 @@
+check 1: false   {"bolt": 4} contains "nut"
+evidence: computed

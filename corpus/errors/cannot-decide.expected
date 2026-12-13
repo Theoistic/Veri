@@ -1,0 +1,3 @@
+error at line 2, column 18
+  cannot decide whether sin(x) = cos(x)
+  give the symbols values with: with

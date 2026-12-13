@@ -1,0 +1,5 @@
+define wrong(n: Nat) gives Number
+  when n is 0: 1
+  otherwise: wrong(n - 1) + (2 * n - 1)
+
+prove all n in Nat: wrong(n) = n^2

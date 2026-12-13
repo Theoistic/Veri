@@ -1,0 +1,2 @@
+-- over Int the search reaches -1, which leaves the remainder 24
+prove all n in Int: n mod 25 = 24 implies n mod 5 = 3

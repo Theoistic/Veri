@@ -1,0 +1,2 @@
+check all n in 1..1000: (n * n + n) mod 2 = 0
+prove all n in Nat: (n * n + n) mod 2 = 0

@@ -1,0 +1,5 @@
+tool-calls 2
+tool price(item: Text) gives Number
+  "bolt" -> 2.5
+  "nut" -> 0.25
+  "washer" -> 0.5

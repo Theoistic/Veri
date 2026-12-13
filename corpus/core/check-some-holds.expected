@@ -1,0 +1,2 @@
+check 1: true    holds at n = 3
+evidence: exhaustive, 10 cases

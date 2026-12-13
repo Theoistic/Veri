@@ -1,0 +1,3 @@
+error at line 1, column 9
+  ; is not part of the language
+  statements need no terminator

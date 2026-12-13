@@ -1,0 +1,1 @@
+answer sum([d for d in [1 km] where d > 5 km])

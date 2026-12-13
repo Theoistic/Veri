@@ -1,0 +1,3 @@
+define area(r: (w: Number, h: Number)) gives Number = r.w * r.h
+
+answer area((w: 2.5, h: 0.4))

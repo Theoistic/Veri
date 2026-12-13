@@ -1,0 +1,2 @@
+let r = find x, y in 1..5 where x + y = 9
+answer get(r, 1).x

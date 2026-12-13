@@ -1,0 +1,2 @@
+let xs = [i for i in 1..1000]
+answer search s from 0 until s < 0: [s + sum(xs)]

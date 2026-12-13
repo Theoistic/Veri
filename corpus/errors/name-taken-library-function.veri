@@ -1,0 +1,3 @@
+define sum(x: Number) gives Number = x
+
+answer sum(1)

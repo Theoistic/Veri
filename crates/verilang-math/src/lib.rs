@@ -1,5 +1,1095 @@
 //! Veri: everything mathematical beyond exact arithmetic and formula checking.
 //!
-//! Algebra, calculus and numerical estimation, on top of `verilang-core`.
-//! Empty at milestone 0. Milestone 2 and the algebra stages give it its
-//! modules, and a host installs it with `Session::install_math`.
+//! Algebra, calculus and numerical estimation, on top of `verilang-core`. A
+//! host installs it with `Session::install_math(verilang_math::engine())`.
+//!
+//! # `estimate`
+//!
+//! The engine evaluates the checked expression itself; core is trusted for
+//! nothing here but the check that each enclosure fixes the digits.
+//!
+//! - **The expression tree.** Before any number is computed, the expression
+//!   (or each side of the equation) is turned into a small tree of its own
+//!   ([`Node`]): number literals, the unknown, `-`, `+`, `-`, `*`, `/`, `^`,
+//!   the five functions `sqrt`, `exp`, `log`, `sin`, `cos`, and `abs`. Every
+//!   other part that neither reads the unknown nor contains one of the five
+//!   functions (a name bound by `let`, a call of a user function, of another
+//!   library function or of a tool, a quantity divided by a quantity, …) is
+//!   evaluated once, exactly, by the interpreter through the [`Cx`] callback,
+//!   in written order, and becomes a constant. Any other part (the unknown
+//!   or one of the five functions inside a user function's argument, a
+//!   comparison, `mod`, an `if`, …) cannot be evaluated over an interval:
+//!   the documents name no error for it, so the outcome is
+//!   [`Unknown::Unsupported`], which core reports as `cannot_estimate`.
+//! - **Formula values.** A constant part whose value is a formula (a named
+//!   formula `f`, or the result of `differentiate`) or an exact root is
+//!   walked into the tree: numbers, symbols, sums, differences, products,
+//!   quotients, powers and the six functions, the symbol named like the
+//!   unknown becoming the unknown (guide section 7: "`estimate f = 0 for x
+//!   in a..b` with `f` a named formula works from A1"). Any other symbol
+//!   left is `symbols_left`, naming the first in alphabetical order, as
+//!   everywhere else. A formula deeper than [`FORMULA_DEPTH`] levels is
+//!   `cannot_estimate` (a choice: the walk is recursive, and the parser's
+//!   nesting limit bounds every other tree the engine walks).
+//! - **`estimate expr`.** First the exact path: exact arithmetic, the exact
+//!   cases of the functions (`exp(0)`, `log(1)`, `sin(0)`, `cos(0)`, square
+//!   roots of squares) and exact powers; an exact value is its own
+//!   enclosure. Otherwise the tree is evaluated in [`Ball`] arithmetic at the
+//!   working precisions `N + 10`, `N + 20` and `N + 40`, and the first whose
+//!   bounds agree on N digits is the enclosure; none is `cannot_estimate`.
+//!   A value undefined at a precision only because its bounds are too wide
+//!   (a divisor whose bounds reach across zero) is tried at the next.
+//! - **`estimate lhs = rhs for x in a..b`.** [`numeric::roots`] scans and
+//!   refines `lhs - rhs`; its module documentation gives the method.
+//! - **Powers.** `x^n` with a whole exponent is the interval power. Any
+//!   other exponent `y` is `exp(y * log(x))`, which needs `x` above zero;
+//!   otherwise the power is undefined there, and a power of that kind that
+//!   does not depend on the unknown is `cannot_estimate` (the documents name
+//!   no error; the exact path still gives `(-8)^(1 / 3) = -2`).
+//! - **Undefined parts that do not depend on the unknown.** A division by
+//!   zero is `division_by_zero` at the operator, the square root of a
+//!   negative number `no_exact_root` (as at every stage), and `log` of a
+//!   number not above zero `invalid_argument`
+//!   (`log needs a number above 0, found 0`; the documents give no wording).
+
+pub mod algebra;
+pub mod calculus;
+pub mod numeric;
+
+use verilang_core::budget::{Budget, BudgetError, steps};
+use verilang_core::check::{Callee, CheckedExpr, CheckedKind, Slot};
+use verilang_core::engine::{
+    Cx, Enclosure, Equation, EstimateOutcome, MathEngine, Relation, SolveOutcome, Symbol, Unknown,
+};
+use verilang_core::formula::{ExactValue, Formula, Func, Kind, print_raw};
+use verilang_core::num::{NumError, Rat};
+use verilang_core::syntax::Span;
+use verilang_core::syntax::ast::{BinaryOp, UnaryOp};
+use verilang_core::types::Type;
+use verilang_core::value::Value;
+
+use numeric::roots::{Diff, RootsError, find_roots};
+use numeric::{Ball, Function, Meter, NumericError, Precision, UndefinedKind, agree};
+
+/// The mathematics library as a `MathEngine`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Engine;
+
+/// The engine a host installs: `session.install_math(verilang_math::engine())`.
+pub fn engine() -> Engine {
+    Engine
+}
+
+/// The deepest formula value the engine walks: the parser's nesting limit.
+const FORMULA_DEPTH: usize = 200;
+
+/// The size, in limbs, past which an exact evaluation at a scan point gives way to bounds,
+/// so that the scan's cost stays bounded for high powers of fractions.
+const SCAN_EXACT_LIMBS: usize = 64;
+
+/// An arithmetic operator of the tree.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Op {
+    Add,
+    Sub,
+    Mul,
+    Div,
+    Pow,
+}
+
+/// What makes a part undefined.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Undef {
+    Division,
+    Sqrt,
+    Log,
+    Power,
+}
+
+impl Undef {
+    fn of(kind: UndefinedKind) -> Undef {
+        match kind {
+            UndefinedKind::DivisionByZero => Undef::Division,
+            UndefinedKind::SqrtOfNegative => Undef::Sqrt,
+            UndefinedKind::LogOfNonPositive => Undef::Log,
+        }
+    }
+}
+
+/// The expression as the engine evaluates it (see the crate documentation).
+#[derive(Clone, Debug)]
+enum Node {
+    /// An exact number: a literal, or a part the interpreter evaluated.
+    Const(Rat),
+    /// The unknown.
+    Var,
+    /// `-a`.
+    Neg(Box<Node>),
+    /// `a op b`; `at` is the operator.
+    Bin {
+        op: Op,
+        lhs: Box<Node>,
+        rhs: Box<Node>,
+        at: Span,
+        depends: bool,
+    },
+    /// One of the five functions; `at` is its name.
+    Fun {
+        f: Function,
+        arg: Box<Node>,
+        at: Span,
+        written: String,
+        arg_written: String,
+        depends: bool,
+    },
+    /// `abs(a)`.
+    Abs(Box<Node>),
+}
+
+/// Why the tree has no bounds.
+#[derive(Clone, Debug)]
+enum EvalErr {
+    /// A budget ran out.
+    Budget(BudgetError),
+    /// A part is undefined over some or all of its input.
+    Undefined {
+        what: Undef,
+        everywhere: bool,
+        /// The part reads the unknown.
+        depends: bool,
+        at: Span,
+        written: String,
+        found: String,
+    },
+}
+
+impl From<BudgetError> for EvalErr {
+    fn from(e: BudgetError) -> Self {
+        EvalErr::Budget(e)
+    }
+}
+
+impl EvalErr {
+    /// The error of the program, for a part that does not depend on the unknown and is
+    /// undefined everywhere; `None` otherwise.
+    fn program_error(&self) -> Option<Unknown> {
+        match self {
+            EvalErr::Undefined {
+                what,
+                everywhere: true,
+                depends: false,
+                at,
+                written,
+                found,
+            } => Some(match what {
+                Undef::Division => Unknown::DivisionByZero { at: *at },
+                Undef::Sqrt => Unknown::NegativeRoot {
+                    at: *at,
+                    written: written.clone(),
+                },
+                Undef::Log => Unknown::LogOfNonPositive {
+                    at: *at,
+                    found: found.clone(),
+                },
+                Undef::Power => Unknown::CannotEstimate,
+            }),
+            _ => None,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------
+// From the checked expression to the tree.
+
+/// Whether `e` contains a call of one of the functions usable inside `estimate`.
+fn has_estimate_function(e: &CheckedExpr) -> bool {
+    let mut found = false;
+    e.visit(&mut |x| {
+        if let CheckedKind::Call(call) = &x.kind
+            && call.callee.function().is_some_and(|f| f.inside_estimate)
+        {
+            found = true;
+        }
+    });
+    found
+}
+
+/// Whether a part of this type is a number in the tree: a number, or a
+/// formula, whose value the tree walks.
+fn numeric(ty: &Type) -> bool {
+    ty.is_numeric() || *ty == Type::Formula
+}
+
+fn arith(op: BinaryOp) -> Option<Op> {
+    match op {
+        BinaryOp::Add => Some(Op::Add),
+        BinaryOp::Sub => Some(Op::Sub),
+        BinaryOp::Mul => Some(Op::Mul),
+        BinaryOp::Div => Some(Op::Div),
+        BinaryOp::Pow => Some(Op::Pow),
+        _ => None,
+    }
+}
+
+/// How a call is compiled.
+enum Plan {
+    /// One of the five functions.
+    Fun(Function),
+    /// `abs` of a part that reads the unknown or holds one of the five.
+    Abs,
+    /// A constant part.
+    Constant,
+}
+
+/// Builds the tree, evaluating the constant parts through the callback.
+struct Compiler<'c, 'a> {
+    cx: &'c mut Cx<'a>,
+    unknown: Option<Slot>,
+    /// The unknown's name: the symbol that stands for it in a formula.
+    unknown_name: Option<&'c str>,
+}
+
+impl Compiler<'_, '_> {
+    fn reads_unknown(&self, e: &CheckedExpr) -> bool {
+        self.unknown.is_some_and(|s| e.reads(s))
+    }
+
+    /// The tree of `e`. The recursion follows the depth of the checked tree, which the
+    /// parser bounds.
+    fn compile(&mut self, e: &CheckedExpr) -> Result<Node, Unknown> {
+        match &e.kind {
+            CheckedKind::Number { value, .. } => Ok(Node::Const(value.clone())),
+            CheckedKind::Local(s) if Some(*s) == self.unknown => Ok(Node::Var),
+            CheckedKind::Unary {
+                op: UnaryOp::Neg,
+                arg,
+                ..
+            } if numeric(&arg.ty) => Ok(Node::Neg(Box::new(self.compile(arg)?))),
+            CheckedKind::Binary {
+                op,
+                op_span,
+                lhs,
+                rhs,
+            } if numeric(&lhs.ty) && numeric(&rhs.ty) && arith(*op).is_some() => {
+                let depends = self.reads_unknown(e);
+                let l = self.compile(lhs)?;
+                let r = self.compile(rhs)?;
+                Ok(Node::Bin {
+                    op: arith(*op).unwrap_or(Op::Add),
+                    lhs: Box::new(l),
+                    rhs: Box::new(r),
+                    at: *op_span,
+                    depends,
+                })
+            }
+            CheckedKind::Call(call) => match (self.call_plan(e, call), call.args.as_slice()) {
+                (Plan::Fun(f), [arg]) => {
+                    let a = self.compile(&arg.expr)?;
+                    Ok(self.fun_node(e, call, f, a))
+                }
+                (Plan::Abs, [arg]) => Ok(Node::Abs(Box::new(self.compile(&arg.expr)?))),
+                _ => self.constant(e),
+            },
+            _ => self.constant(e),
+        }
+    }
+
+    /// How a call is compiled. Kept out of [`Compiler::compile`], whose
+    /// frame is on the stack once per level of nesting (guide section 3.2).
+    #[inline(never)]
+    fn call_plan(&self, e: &CheckedExpr, call: &verilang_core::check::Call) -> Plan {
+        let row = match call.callee {
+            Callee::Library { .. } => call.callee.function(),
+            Callee::Define(_) | Callee::Tool(_) => None,
+        };
+        let estimate_fn = row
+            .filter(|f| f.inside_estimate)
+            .and_then(|_| Function::from_name(call.name.as_str()));
+        match (estimate_fn, call.args.as_slice()) {
+            (Some(f), [_]) => Plan::Fun(f),
+            (None, [arg])
+                if row.is_some()
+                    && call.name.as_str() == "abs"
+                    && numeric(&arg.expr.ty)
+                    && (self.reads_unknown(e) || has_estimate_function(e)) =>
+            {
+                Plan::Abs
+            }
+            _ => Plan::Constant,
+        }
+    }
+
+    /// The node of a call of one of the five functions, its argument
+    /// compiled.
+    #[inline(never)]
+    fn fun_node(
+        &self,
+        e: &CheckedExpr,
+        call: &verilang_core::check::Call,
+        f: Function,
+        a: Node,
+    ) -> Node {
+        Node::Fun {
+            f,
+            arg: Box::new(a),
+            at: call.name.span,
+            written: e.print(),
+            arg_written: call
+                .args
+                .first()
+                .map(|arg| arg.expr.print())
+                .unwrap_or_default(),
+            depends: self.reads_unknown(e),
+        }
+    }
+
+    /// A part the interpreter evaluates, exactly, once.
+    fn constant(&mut self, e: &CheckedExpr) -> Result<Node, Unknown> {
+        if self.reads_unknown(e) || has_estimate_function(e) {
+            return Err(Unknown::Unsupported);
+        }
+        match self.cx.evaluate(e)? {
+            Value::Number(n) => Ok(Node::Const(n)),
+            Value::Formula(f) => self.formula(f.formula(), e),
+            Value::Exact(x) => {
+                self.formula(&Formula::from_exact(&ExactValue::Real((*x).clone())), e)
+            }
+            _ => Err(Unknown::Unsupported),
+        }
+    }
+
+    /// The tree of a formula value, the value of the part `e`. One pass,
+    /// charged one round per node, finds its depth and its symbols; a symbol
+    /// other than the unknown is `symbols_left`.
+    fn formula(&mut self, f: &Formula, e: &CheckedExpr) -> Result<Node, Unknown> {
+        let mut deepest = 0usize;
+        let mut others: Option<String> = None;
+        let mut stack: Vec<(Formula, usize)> = vec![(f.clone(), 1)];
+        while let Some((g, depth)) = stack.pop() {
+            self.cx.budget().charge(steps::ENGINE_ROUND)?;
+            deepest = deepest.max(depth);
+            if deepest > FORMULA_DEPTH {
+                return Err(Unknown::Unsupported);
+            }
+            let next = depth.saturating_add(1);
+            match g.kind() {
+                Kind::Num(_) => {}
+                Kind::Sym(s) => {
+                    if Some(s.name()) != self.unknown_name
+                        && others.as_deref().is_none_or(|o| s.name() < o)
+                    {
+                        others = Some(s.name().to_string());
+                    }
+                }
+                Kind::Neg(a) | Kind::Call(_, a) => stack.push((a.clone(), next)),
+                Kind::Add(a, b)
+                | Kind::Sub(a, b)
+                | Kind::Mul(a, b)
+                | Kind::Div(a, b)
+                | Kind::Pow(a, b) => {
+                    stack.push((b.clone(), next));
+                    stack.push((a.clone(), next));
+                }
+            }
+        }
+        if let Some(symbol) = others {
+            return Err(Unknown::SymbolsLeft {
+                at: e.span,
+                written: e.print(),
+                symbol,
+            });
+        }
+        Ok(self.formula_node(f, e.span)?.0)
+    }
+
+    /// The tree of `f`, whose depth [`Compiler::formula`] has bounded and
+    /// whose only symbol is the unknown, with whether it reads the unknown.
+    /// Every part is placed at `at`, the part of the program whose value
+    /// `f` is.
+    fn formula_node(&mut self, f: &Formula, at: Span) -> Result<(Node, bool), Unknown> {
+        // The children are built in this small frame and combined in
+        // frames of their own (guide section 3.2).
+        match f.kind() {
+            Kind::Num(r) => Ok((Node::Const(r.clone()), false)),
+            Kind::Sym(_) => Ok((Node::Var, true)),
+            Kind::Neg(a) | Kind::Call(_, a) => {
+                let child = self.formula_node(a, at)?;
+                self.formula_unary(f, child, at)
+            }
+            Kind::Add(a, b)
+            | Kind::Sub(a, b)
+            | Kind::Mul(a, b)
+            | Kind::Div(a, b)
+            | Kind::Pow(a, b) => {
+                let l = self.formula_node(a, at)?;
+                let r = self.formula_node(b, at)?;
+                Ok(formula_bin(f, l, r, at))
+            }
+        }
+    }
+
+    /// The node of a minus sign or a function, its argument built.
+    #[inline(never)]
+    fn formula_unary(
+        &mut self,
+        f: &Formula,
+        (n, depends): (Node, bool),
+        at: Span,
+    ) -> Result<(Node, bool), Unknown> {
+        let (func, a) = match f.kind() {
+            Kind::Neg(_) => return Ok((Node::Neg(Box::new(n)), depends)),
+            Kind::Call(Func::Abs, _) => return Ok((Node::Abs(Box::new(n)), depends)),
+            Kind::Call(func, a) => (*func, a),
+            _ => return Err(Unknown::Unsupported),
+        };
+        let fun = Function::from_name(func.name()).ok_or(Unknown::Unsupported)?;
+        let budget = self.cx.budget();
+        let written = print_raw(f, budget).map_err(formula_unknown)?;
+        let arg_written = print_raw(a, budget).map_err(formula_unknown)?;
+        Ok((
+            Node::Fun {
+                f: fun,
+                arg: Box::new(n),
+                at,
+                written,
+                arg_written,
+                depends,
+            },
+            depends,
+        ))
+    }
+}
+
+/// The node of an operator of a formula, its operands built.
+#[inline(never)]
+fn formula_bin(
+    f: &Formula,
+    (l, dl): (Node, bool),
+    (r, dr): (Node, bool),
+    at: Span,
+) -> (Node, bool) {
+    let op = match f.kind() {
+        Kind::Sub(..) => Op::Sub,
+        Kind::Mul(..) => Op::Mul,
+        Kind::Div(..) => Op::Div,
+        Kind::Pow(..) => Op::Pow,
+        _ => Op::Add,
+    };
+    let depends = dl || dr;
+    (
+        Node::Bin {
+            op,
+            lhs: Box::new(l),
+            rhs: Box::new(r),
+            at,
+            depends,
+        },
+        depends,
+    )
+}
+
+/// A formula error while printing a part for a message: a budget, or
+/// nothing the engine can report.
+fn formula_unknown(e: verilang_core::formula::FormulaError) -> Unknown {
+    match e {
+        verilang_core::formula::FormulaError::Budget(b) => Unknown::Budget(b),
+        verilang_core::formula::FormulaError::TooLarge => Unknown::Budget(BudgetError::Digits),
+        _ => Unknown::Unsupported,
+    }
+}
+
+// ---------------------------------------------------------------------------------------
+// Exact evaluation.
+
+/// A result kept only while it fits `cap` limbs (no cap: any size).
+fn capped(r: Rat, cap: Option<usize>) -> Option<Rat> {
+    match cap {
+        Some(c) if r.limbs() > c => None,
+        _ => Some(r),
+    }
+}
+
+/// The exact value of the tree with the unknown at `x`, charged; `None` when it has none
+/// that this path can compute (a function away from its exact cases, a power with no exact
+/// root, a division by zero, which the bounds then report) or when it outgrows `cap`.
+fn exact(
+    node: &Node,
+    x: Option<&Rat>,
+    b: &mut Budget,
+    cap: Option<usize>,
+) -> Result<Option<Rat>, BudgetError> {
+    // The children are computed in this small frame and combined in frames
+    // of their own, so the recursion fits a 1 MB stack (guide section 3.2).
+    Ok(match node {
+        Node::Const(r) => capped(r.clone(), cap),
+        Node::Var => x.cloned(),
+        Node::Neg(a) => exact(a, x, b, cap)?.map(|v| v.neg()),
+        Node::Abs(a) => exact(a, x, b, cap)?.map(|v| v.abs()),
+        Node::Fun { f, arg, .. } => match exact(arg, x, b, cap)? {
+            Some(a) => exact_fun(*f, &a, b, cap)?,
+            None => None,
+        },
+        Node::Bin { op, lhs, rhs, .. } => {
+            let Some(l) = exact(lhs, x, b, cap)? else {
+                return Ok(None);
+            };
+            let Some(r) = exact(rhs, x, b, cap)? else {
+                return Ok(None);
+            };
+            exact_bin(*op, &l, &r, b, cap)?
+        }
+    })
+}
+
+#[inline(never)]
+fn exact_fun(
+    f: Function,
+    a: &Rat,
+    b: &mut Budget,
+    cap: Option<usize>,
+) -> Result<Option<Rat>, BudgetError> {
+    b.charge_other_op(&[a])?;
+    Ok(f.exact(a).and_then(|v| capped(v, cap)))
+}
+
+#[inline(never)]
+fn exact_bin(
+    op: Op,
+    l: &Rat,
+    r: &Rat,
+    b: &mut Budget,
+    cap: Option<usize>,
+) -> Result<Option<Rat>, BudgetError> {
+    let v = match op {
+        Op::Add => {
+            let v = l + r;
+            b.charge_add_like(&[l, r, &v])?;
+            v
+        }
+        Op::Sub => {
+            let v = l - r;
+            b.charge_add_like(&[l, r, &v])?;
+            v
+        }
+        Op::Mul => {
+            let v = l * r;
+            b.charge_other_op(&[l, r, &v])?;
+            v
+        }
+        Op::Div => match l.checked_div(r) {
+            Ok(v) => {
+                b.charge_other_op(&[l, r, &v])?;
+                v
+            }
+            Err(_) => return Ok(None),
+        },
+        Op::Pow => match l.pow(r, b.limits().number_digits) {
+            Ok(v) => {
+                b.charge_other_op(&[l, r, &v])?;
+                v
+            }
+            Err(NumError::TooLarge) if cap.is_none() => {
+                return Err(BudgetError::Digits);
+            }
+            Err(_) => return Ok(None),
+        },
+    };
+    if cap.is_none() {
+        b.check_digits(&v)?;
+    }
+    Ok(capped(v, cap))
+}
+
+/// The exact value of a tree without the unknown in the form `a + b * sqrt(d)` of algebra
+/// stage A1, through core's exact arithmetic (`formula::ExactValue`), charged; `None` when
+/// it has none there (a function away from its exact cases, roots of different numbers
+/// added, a power with a fractional exponent of a root, a division by zero or the root of
+/// a negative number, which the bounds then report).
+fn exact_root(node: &Node, b: &mut Budget) -> Result<Option<ExactValue>, BudgetError> {
+    // Iterative, children before their node: the tree can be twice the parser's nesting
+    // limit deep, and these values are large (guide section 3.2).
+    enum Work<'n> {
+        Visit(&'n Node),
+        Combine(&'n Node),
+    }
+    let mut work = vec![Work::Visit(node)];
+    let mut values: Vec<Option<ExactValue>> = Vec::new();
+    while let Some(w) = work.pop() {
+        match w {
+            Work::Visit(n) => match n {
+                Node::Const(r) => values.push(Some(ExactValue::Rat(r.clone()))),
+                Node::Var => values.push(None),
+                Node::Neg(a) | Node::Abs(a) | Node::Fun { arg: a, .. } => {
+                    work.push(Work::Combine(n));
+                    work.push(Work::Visit(a));
+                }
+                Node::Bin { lhs, rhs, .. } => {
+                    work.push(Work::Combine(n));
+                    work.push(Work::Visit(rhs));
+                    work.push(Work::Visit(lhs));
+                }
+            },
+            Work::Combine(n) => {
+                let v = match n {
+                    Node::Bin { op, .. } => {
+                        let r = values.pop().flatten();
+                        let l = values.pop().flatten();
+                        match (l, r) {
+                            (Some(l), Some(r)) => exact_root_bin(*op, &l, &r, b)?,
+                            _ => None,
+                        }
+                    }
+                    _ => match (n, values.pop().flatten()) {
+                        (Node::Neg(_), Some(a)) => Some(a.neg()),
+                        (Node::Abs(_), Some(a)) => Some(a.abs()),
+                        (Node::Fun { f, .. }, Some(a)) => exact_root_fun(*f, &a, b)?,
+                        _ => None,
+                    },
+                };
+                values.push(v);
+            }
+        }
+    }
+    Ok(values.pop().flatten())
+}
+
+/// A formula error of the exact path: a budget is passed on, any other means no exact
+/// value here.
+fn exact_root_result(
+    r: Result<ExactValue, verilang_core::formula::FormulaError>,
+    b: &mut Budget,
+) -> Result<Option<ExactValue>, BudgetError> {
+    use verilang_core::formula::FormulaError as F;
+    match r {
+        Ok(v) => {
+            let parts: Vec<&Rat> = match &v {
+                ExactValue::Rat(q) => vec![q],
+                ExactValue::Real(x) => vec![x.rational_part(), x.root_coefficient()],
+            };
+            b.charge_other_op(&parts)?;
+            Ok(Some(v))
+        }
+        Err(F::Budget(e)) => Err(e),
+        Err(F::TooLarge) => Err(BudgetError::Digits),
+        Err(_) => Ok(None),
+    }
+}
+
+#[inline(never)]
+fn exact_root_fun(
+    f: Function,
+    a: &ExactValue,
+    b: &mut Budget,
+) -> Result<Option<ExactValue>, BudgetError> {
+    match (f, a) {
+        (Function::Sqrt, _) => {
+            let r = a.sqrt(b);
+            exact_root_result(r, b)
+        }
+        (_, ExactValue::Rat(q)) => Ok(exact_fun(f, q, b, None)?.map(ExactValue::Rat)),
+        _ => Ok(None),
+    }
+}
+
+#[inline(never)]
+fn exact_root_bin(
+    op: Op,
+    l: &ExactValue,
+    r: &ExactValue,
+    b: &mut Budget,
+) -> Result<Option<ExactValue>, BudgetError> {
+    let v = match op {
+        Op::Add => l.add(r),
+        Op::Sub => l.sub(r),
+        Op::Mul => l.mul(r),
+        Op::Div => l.div(r),
+        Op::Pow => match r.as_rat().and_then(Rat::to_int) {
+            Some(n) => l.pow_int(&n, b),
+            None => match (l.as_rat(), r.as_rat()) {
+                (Some(x), Some(y)) => {
+                    return Ok(exact_bin(Op::Pow, x, y, b, None)?.map(ExactValue::Rat));
+                }
+                _ => return Ok(None),
+            },
+        },
+    };
+    exact_root_result(v, b)
+}
+
+/// The tree of `a + b * sqrt(d)`, its parts placed at `at`.
+fn closed_form(x: &verilang_core::formula::ExactReal, at: Span) -> Node {
+    let root = Node::Fun {
+        f: Function::Sqrt,
+        arg: Box::new(Node::Const(Rat::from_int(x.radicand().clone()))),
+        at,
+        written: String::new(),
+        arg_written: String::new(),
+        depends: false,
+    };
+    let bin = |op, lhs, rhs| Node::Bin {
+        op,
+        lhs: Box::new(lhs),
+        rhs: Box::new(rhs),
+        at,
+        depends: false,
+    };
+    let scaled = if x.root_coefficient().is_one() {
+        root
+    } else {
+        bin(Op::Mul, Node::Const(x.root_coefficient().clone()), root)
+    };
+    if x.rational_part().is_zero() {
+        scaled
+    } else {
+        bin(Op::Add, Node::Const(x.rational_part().clone()), scaled)
+    }
+}
+
+// ---------------------------------------------------------------------------------------
+// Bounds.
+
+fn undefined(
+    what: Undef,
+    everywhere: bool,
+    depends: bool,
+    at: Span,
+    written: &str,
+    found: String,
+) -> EvalErr {
+    EvalErr::Undefined {
+        what,
+        everywhere,
+        depends,
+        at,
+        written: written.to_string(),
+        found,
+    }
+}
+
+/// Maps a numeric error of the part at `at`.
+fn numeric_err(e: NumericError, depends: bool, at: Span, written: &str, found: String) -> EvalErr {
+    match e {
+        NumericError::Budget(b) => EvalErr::Budget(b),
+        NumericError::Undefined(u) => {
+            undefined(Undef::of(u.kind), u.everywhere, depends, at, written, found)
+        }
+    }
+}
+
+/// Bounds on the tree with the unknown in `x`. The children are bounded in
+/// this small frame and combined in frames of their own, so the recursion
+/// fits a 1 MB stack (guide section 3.2).
+fn bounds(
+    node: &Node,
+    x: Option<&Ball>,
+    p: &Precision,
+    m: &mut Meter<'_>,
+) -> Result<Ball, EvalErr> {
+    match node {
+        Node::Const(r) => Ok(Ball::point(r.clone())),
+        Node::Var => match x {
+            Some(b) => Ok(b.clone()),
+            // No unknown in a value estimate: the compiler never makes `Var` there.
+            None => Err(EvalErr::Budget(BudgetError::Steps)),
+        },
+        Node::Neg(a) => Ok(bounds(a, x, p, m)?.neg()),
+        Node::Abs(a) => Ok(bounds(a, x, p, m)?.abs()),
+        Node::Fun { arg, .. } => {
+            let a = bounds(arg, x, p, m)?;
+            fun_bounds(node, a, p, m)
+        }
+        Node::Bin { lhs, rhs, .. } => {
+            let l = bounds(lhs, x, p, m)?;
+            let r = bounds(rhs, x, p, m)?;
+            bin_bounds(node, l, r, p, m)
+        }
+    }
+}
+
+/// The bounds of a function node, its argument bounded.
+#[inline(never)]
+fn fun_bounds(node: &Node, a: Ball, p: &Precision, m: &mut Meter<'_>) -> Result<Ball, EvalErr> {
+    let Node::Fun {
+        f,
+        at,
+        written,
+        arg_written,
+        depends,
+        ..
+    } = node
+    else {
+        return Err(EvalErr::Budget(BudgetError::Steps));
+    };
+    if a.is_point()
+        && let Some(v) = f.exact(a.lo())
+    {
+        return Ok(Ball::point(v));
+    }
+    let found = if a.is_point() {
+        a.lo().to_text()
+    } else {
+        arg_written.clone()
+    };
+    f.apply(&a, p, m)
+        .map_err(|e| numeric_err(e, *depends, *at, written, found))
+}
+
+/// The bounds of an operator node, its operands bounded.
+#[inline(never)]
+fn bin_bounds(
+    node: &Node,
+    l: Ball,
+    r: Ball,
+    p: &Precision,
+    m: &mut Meter<'_>,
+) -> Result<Ball, EvalErr> {
+    let Node::Bin {
+        op, at, depends, ..
+    } = node
+    else {
+        return Err(EvalErr::Budget(BudgetError::Steps));
+    };
+    let err = |e| numeric_err(e, *depends, *at, "", String::new());
+    match op {
+        Op::Add => l.add(&r, p, m).map_err(err),
+        Op::Sub => l.sub(&r, p, m).map_err(err),
+        Op::Mul => l.mul(&r, p, m).map_err(err),
+        Op::Div => match l.div(&r, p, m) {
+            Ok(v) => Ok(v),
+            Err(NumericError::Undefined(u)) if !u.everywhere => {
+                // Bounds that only touch zero do not tell; a divisor whose
+                // exact value is zero, `sqrt(2) - sqrt(2)`, divides by zero
+                // everywhere, as the same division outside `estimate` does.
+                // A divisor that reads the unknown has no exact value here.
+                if let Node::Bin { rhs, .. } = node
+                    && exact_root(rhs, m.budget())?.is_some_and(|v| v.is_zero())
+                {
+                    return Err(undefined(
+                        Undef::Division,
+                        true,
+                        *depends,
+                        *at,
+                        "",
+                        String::new(),
+                    ));
+                }
+                Err(err(NumericError::Undefined(u)))
+            }
+            Err(e) => Err(err(e)),
+        },
+        Op::Pow => {
+            let whole = if r.is_point() && r.lo().is_whole() {
+                r.lo().to_i64()
+            } else {
+                None
+            };
+            if let Some(n) = whole {
+                return l.pow(n, p, m).map_err(err);
+            }
+            if l.lo().signum() > 0 {
+                let log = numeric::log(&l, p, m).map_err(err)?;
+                let y = r.mul(&log, p, m).map_err(err)?;
+                numeric::exp(&y, p, m).map_err(err)
+            } else {
+                Err(undefined(
+                    Undef::Power,
+                    l.hi().signum() <= 0,
+                    *depends,
+                    *at,
+                    "",
+                    String::new(),
+                ))
+            }
+        }
+    }
+}
+
+/// One round of a loop of the engine.
+fn round(m: &mut Meter<'_>) -> Result<(), BudgetError> {
+    m.budget().charge(steps::ENGINE_ROUND)
+}
+
+// ---------------------------------------------------------------------------------------
+// The engine.
+
+/// Why a roots evaluation failed.
+#[derive(Clone, Debug)]
+enum Fail {
+    Budget(BudgetError),
+    Program(Unknown),
+}
+
+impl From<BudgetError> for Fail {
+    fn from(e: BudgetError) -> Self {
+        Fail::Budget(e)
+    }
+}
+
+impl From<NumericError> for Fail {
+    fn from(e: NumericError) -> Self {
+        match e {
+            NumericError::Budget(b) => Fail::Budget(b),
+            // Only the bounds report a part undefined, and they never come here.
+            NumericError::Undefined(_) => Fail::Program(Unknown::CannotEstimate),
+        }
+    }
+}
+
+/// The difference of the two sides over `x`.
+fn difference(
+    lhs: &Node,
+    rhs: &Node,
+    x: &Ball,
+    p: &Precision,
+    m: &mut Meter<'_>,
+) -> Result<Diff, Fail> {
+    if x.is_point() {
+        let l = exact(lhs, Some(x.lo()), m.budget(), Some(SCAN_EXACT_LIMBS))?;
+        let r = exact(rhs, Some(x.lo()), m.budget(), Some(SCAN_EXACT_LIMBS))?;
+        if let (Some(l), Some(r)) = (l, r) {
+            let d = &l - &r;
+            m.budget().charge_add_like(&[&l, &r, &d])?;
+            return Ok(Diff::Value(Ball::point(d)));
+        }
+    }
+    // A side's bounds, or whether it is undefined on all of `x`.
+    let side = |node: &Node, m: &mut Meter<'_>| -> Result<Result<Ball, bool>, Fail> {
+        match bounds(node, Some(x), p, m) {
+            Ok(b) => Ok(Ok(b)),
+            Err(EvalErr::Budget(e)) => Err(Fail::Budget(e)),
+            Err(e) => match e.program_error() {
+                Some(u) => Err(Fail::Program(u)),
+                None => Ok(Err(matches!(
+                    e,
+                    EvalErr::Undefined {
+                        everywhere: true,
+                        ..
+                    }
+                ))),
+            },
+        }
+    };
+    let l = match side(lhs, m)? {
+        Ok(b) => b,
+        Err(everywhere) => return Ok(Diff::Undefined { everywhere }),
+    };
+    let r = match side(rhs, m)? {
+        Ok(b) => b,
+        Err(everywhere) => return Ok(Diff::Undefined { everywhere }),
+    };
+    Ok(Diff::Value(l.sub(&r, p, m)?))
+}
+
+impl MathEngine for Engine {
+    fn estimate_value(
+        &self,
+        e: &CheckedExpr,
+        digits: u32,
+        cx: &mut Cx<'_>,
+    ) -> Result<Enclosure, Unknown> {
+        let node = Compiler {
+            cx,
+            unknown: None,
+            unknown_name: None,
+        }
+        .compile(e)?;
+        let n = u64::from(digits);
+        let budget = cx.budget();
+        if let Some(v) = exact(&node, None, budget, None)? {
+            return Ok(Enclosure::point(v));
+        }
+        // Exact roots (guide section 7: "exact square roots"): a value
+        // `a + b * sqrt(d)` with `b = 0` is exact; with `b != 0` it is not a
+        // fraction, so its bounds, computed from that closed form, cannot
+        // straddle an N-digit value for ever, as those of `sqrt(2) * sqrt(2)`
+        // computed part by part do.
+        let node = match exact_root(&node, budget)? {
+            Some(ExactValue::Rat(v)) => return Ok(Enclosure::point(v)),
+            Some(ExactValue::Real(x)) => closed_form(&x, e.span),
+            None => node,
+        };
+        let mut m = Meter::new(budget);
+        for wp in numeric::working_precisions(n) {
+            round(&mut m)?;
+            let p = Precision::new(wp, &mut m).map_err(|e| match e {
+                NumericError::Budget(b) => Unknown::Budget(b),
+                NumericError::Undefined(_) => Unknown::CannotEstimate,
+            })?;
+            match bounds(&node, None, &p, &mut m) {
+                Ok(b) => {
+                    if agree(b.lo(), b.hi(), n, m.budget())?.is_some() {
+                        return Ok(Enclosure {
+                            lower: b.lo().clone(),
+                            upper: b.hi().clone(),
+                        });
+                    }
+                }
+                Err(EvalErr::Budget(e)) => return Err(e.into()),
+                Err(u) => {
+                    if let Some(err) = u.program_error() {
+                        return Err(err);
+                    }
+                }
+            }
+        }
+        Err(Unknown::CannotEstimate)
+    }
+
+    fn estimate_roots(
+        &self,
+        eq: &Equation<'_>,
+        digits: u32,
+        cx: &mut Cx<'_>,
+    ) -> Result<EstimateOutcome, Unknown> {
+        let mut c = Compiler {
+            cx,
+            unknown: Some(eq.unknown),
+            unknown_name: Some(eq.unknown_name),
+        };
+        let lhs = c.compile(eq.lhs)?;
+        let rhs = c.compile(eq.rhs)?;
+        let n = u64::from(digits);
+        let mut m = Meter::new(cx.budget());
+        let (a, b) = eq.range;
+        let found = find_roots(
+            a,
+            b,
+            n,
+            &mut m,
+            |x: &Ball, p: &Precision, m: &mut Meter<'_>| difference(&lhs, &rhs, x, p, m),
+        );
+        match found {
+            Ok(roots) => Ok(EstimateOutcome {
+                roots: roots
+                    .into_iter()
+                    .map(|(lower, upper)| Enclosure { lower, upper })
+                    .collect(),
+                count: None,
+            }),
+            Err(RootsError::CannotEstimate) => Err(Unknown::CannotEstimate),
+            Err(RootsError::Eval(Fail::Budget(e))) => Err(Unknown::Budget(e)),
+            Err(RootsError::Eval(Fail::Program(u))) => Err(u),
+        }
+    }
+
+    fn solve(
+        &self,
+        eqs: &[Relation],
+        unknowns: &[Symbol],
+        cx: &mut Cx<'_>,
+    ) -> Result<SolveOutcome, Unknown> {
+        algebra::solve(eqs, unknowns, cx)
+    }
+
+    fn differentiate(
+        &self,
+        f: &Formula,
+        unknown: Symbol,
+        cx: &mut Cx<'_>,
+    ) -> Result<Formula, Unknown> {
+        calculus::differentiate(f, &unknown, cx)
+    }
+}
+
+#[cfg(test)]
+mod tests;

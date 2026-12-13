@@ -1,0 +1,9 @@
+define is_even(n: Nat) gives Bool
+  when n is 0: true
+  otherwise: is_odd(n - 1)
+
+define is_odd(n: Nat) gives Bool
+  when n is 0: false
+  otherwise: is_even(n - 1)
+
+answer is_even(10)

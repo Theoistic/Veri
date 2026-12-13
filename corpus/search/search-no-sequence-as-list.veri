@@ -1,0 +1,2 @@
+let p = search s from 0 until s = 7: [(s + 2) mod 6]
+answer p

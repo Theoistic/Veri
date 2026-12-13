@@ -1,0 +1,4 @@
+check floor(-2.5) = -3
+check ceiling(-2.5) = -2
+check floor(7 / 2) = 3
+answer ceiling(2.1)

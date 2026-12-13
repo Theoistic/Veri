@@ -1,0 +1,2 @@
+symbol a, b
+answer expand((a + b) * (a - b))

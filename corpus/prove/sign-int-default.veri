@@ -1,0 +1,1 @@
+prove all n in Int: n^2 + 1 > 0

@@ -1,0 +1,1 @@
+answer count x, y in 1..6 where x + y = 7

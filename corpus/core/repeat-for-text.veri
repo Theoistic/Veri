@@ -1,0 +1,1 @@
+answer repeat n from 0 for c in "hello": if c = "l" then n + 1 else n

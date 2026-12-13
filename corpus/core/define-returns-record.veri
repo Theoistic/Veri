@@ -1,0 +1,3 @@
+define pair(a: Number) gives (x: Number, y: Number) = (x: a, y: a * a)
+
+answer pair(3)

@@ -1,0 +1,2 @@
+symbol a, b, c
+answer solve a * x + b = c for x

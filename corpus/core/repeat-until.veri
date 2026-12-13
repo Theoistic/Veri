@@ -1,0 +1,1 @@
+answer repeat s from 1 until s > 100: 2 * s

@@ -1,0 +1,1 @@
+answer find a, b, c, d, e in 1..5 where distinct(a, b, c, d, e)

@@ -1,0 +1,3 @@
+-- a refuted prove does not enter the evidence line
+prove all n in Nat: n^2 >= n
+prove all n in Nat: 2^n > n^2

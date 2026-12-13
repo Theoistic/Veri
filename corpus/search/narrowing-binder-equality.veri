@@ -1,0 +1,1 @@
+answer count x, y in 1..1000 where x = y and x < 3

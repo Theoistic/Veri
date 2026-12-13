@@ -1,0 +1,2 @@
+-- a claim over Text is not an error; no method applies
+prove all t in Text: t = t

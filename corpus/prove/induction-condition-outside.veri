@@ -1,0 +1,2 @@
+-- induction takes no conditions
+prove all n in Nat: n mod 2 = 0 implies sum([i for i in 1..n]) = n * (n + 1) / 2

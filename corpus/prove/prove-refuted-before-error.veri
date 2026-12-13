@@ -1,0 +1,2 @@
+-- false at n = 1, so the division by zero at n = 3 is never reached
+prove all n in Nat: n / (n - 3) >= 0

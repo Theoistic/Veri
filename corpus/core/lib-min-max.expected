@@ -1,0 +1,4 @@
+check 1: true    1 = 1
+check 2: true    9 = 9
+answer: 3
+evidence: computed

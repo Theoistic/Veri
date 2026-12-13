@@ -1,0 +1,2 @@
+-- the condition is on b, which does not occur in the comparison
+prove all a, b in Nat: b mod 2 = 0 implies a^2 >= a

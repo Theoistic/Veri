@@ -1,0 +1,3 @@
+let items = ["bolt", "nut", "washer"]
+let value = sum([price(i) * stock(i) for i in items])
+answer value

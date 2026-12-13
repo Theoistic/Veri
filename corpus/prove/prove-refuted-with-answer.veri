@@ -1,0 +1,2 @@
+prove all n in Nat: 2^n > n^2
+answer 2^10

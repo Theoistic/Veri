@@ -1,0 +1,1 @@
+answer repeat s from 5 for round in 1..10: 2 * s - 3

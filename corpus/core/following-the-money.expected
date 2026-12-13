@@ -1,0 +1,5 @@
+check 1: true    27 = 27
+check 2: true    30 = 30
+check 3: false   29 = 30
+answer: 0
+evidence: computed

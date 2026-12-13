@@ -1,0 +1,1 @@
+answer length(find x in 1..4 where x > 2) + length(search n from 1 until n = 3: [n + 1])

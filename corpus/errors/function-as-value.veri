@@ -1,0 +1,2 @@
+define double(n: Number) gives Number = n * 2
+answer double + 1

@@ -1,0 +1,5 @@
+define f(n: Nat) gives Nat
+  when zzz is 0: 1
+  otherwise: 2
+
+answer f(1)

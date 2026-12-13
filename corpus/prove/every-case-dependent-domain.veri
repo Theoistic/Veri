@@ -1,0 +1,2 @@
+-- b in a..4 depends on a, so only 1..4 counts
+prove all a in 1..4, b in a..4: a <= b

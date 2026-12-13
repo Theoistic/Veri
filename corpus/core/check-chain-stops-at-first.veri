@@ -1,0 +1,2 @@
+let n = 7
+check 3 < 2 < n

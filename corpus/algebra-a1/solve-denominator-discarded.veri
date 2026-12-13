@@ -1,0 +1,2 @@
+-- the method itself discards x = 1, which makes a denominator zero, so it is not listed
+answer solve x^2 / (x - 1) = 1 / (x - 1) for x

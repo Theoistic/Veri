@@ -1,0 +1,3 @@
+define down(n: Int) gives Int = if n = 0 then 0 else 1 + down(n - 1)
+
+answer down(100)

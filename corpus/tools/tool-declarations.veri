@@ -1,0 +1,3 @@
+tool price(item: Text) gives Number  -- current unit price
+tool lookup(query: Text) gives List of Text  -- passages matching the query
+answer price("bolt")

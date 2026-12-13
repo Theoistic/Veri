@@ -1,0 +1,2 @@
+-- false at 21, beyond the values tried; sign of terms finds no start for 21 - n
+prove all n in Nat: n < 21

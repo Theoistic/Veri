@@ -1,0 +1,2 @@
+symbol a, b, c
+answer c / (a * b)

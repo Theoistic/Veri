@@ -1,0 +1,2 @@
+error at line 1, column 8
+  lowest needs a value that never goes down along a move, found 4 after 5

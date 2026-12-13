@@ -1,0 +1,2 @@
+-- 100 cases for each of three variables fail the size check
+prove all a, b, c in Nat: 100 * a * b * c mod 100 = 0

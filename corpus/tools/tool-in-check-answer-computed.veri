@@ -1,0 +1,2 @@
+check price("bolt") > 2
+answer 2

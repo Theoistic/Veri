@@ -1,0 +1,2 @@
+let x = 5
+check 0 <= x <= 5

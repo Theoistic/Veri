@@ -1,0 +1,4 @@
+check 1: true    4 = 4
+prove 1: proved   by polynomial identity
+answer: 7
+evidence: computed

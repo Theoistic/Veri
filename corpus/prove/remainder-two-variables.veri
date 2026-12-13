@@ -1,0 +1,1 @@
+prove all a, b in Int: a * b * (a + b) mod 2 = 0

@@ -1,0 +1,1 @@
+answer repeat s from 0 until s < 0: s + 1

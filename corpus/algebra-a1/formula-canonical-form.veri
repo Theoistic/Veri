@@ -1,0 +1,2 @@
+symbol x
+answer (x + 1)^2

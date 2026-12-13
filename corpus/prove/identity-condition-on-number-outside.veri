@@ -1,0 +1,2 @@
+-- a condition on a Number variable is outside the closed shapes
+prove all x in Number: x mod 2 = 1 implies x * (x + 1) = x^2 + x

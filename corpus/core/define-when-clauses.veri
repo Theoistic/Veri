@@ -1,0 +1,5 @@
+define fact(n: Nat) gives Nat
+  when n is 0: 1
+  otherwise: n * fact(n - 1)
+
+answer fact(20)

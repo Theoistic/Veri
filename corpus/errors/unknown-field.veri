@@ -1,0 +1,2 @@
+let p = (width: 3, height: 4)
+answer p.hieght

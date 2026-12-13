@@ -1,0 +1,1 @@
+prove all n in Nat: sum([i^2 for i in 1..n]) = n * (n + 1) * (2 * n + 1) / 6

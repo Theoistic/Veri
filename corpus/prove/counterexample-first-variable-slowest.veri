@@ -1,0 +1,2 @@
+-- also false at a = 7, b = 0, which comes later in the order
+prove all a, b in Nat: a + 2 * b != 7

@@ -1,0 +1,3 @@
+check 2 + 2 = 4
+prove all n in Nat: n + 0 = n
+answer 7

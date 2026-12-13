@@ -1,0 +1,2 @@
+check 41 * 41 = 1681
+prove all n in Nat: is_prime(n * n + n + 41)

@@ -793,6 +793,412 @@ pub static SLIPS: &[Slip] = &[
     },
 ];
 
+// ---------------------------------------------------------------------------
+// Diagnostic: one error, built from the tables above.
+// ---------------------------------------------------------------------------
+
+use super::span::Span;
+
+/// One error: what is wrong, where, and at most one hint.
+///
+/// Messages and hints are always built from the templates in [`ERRORS`] and
+/// [`SLIPS`]; no other file spells one out. A template marks each place where
+/// something from the program goes with `…`, or with one of the capital
+/// letters `N`, `M`, `K`, `L` standing alone (a number: `N steps`, `line L`).
+/// The fill-ins replace those places in order. When a letter is filled with
+/// `1` and the next word ends in `s`, that `s` is dropped: `1 argument`,
+/// `1 case tried`.
+///
+/// ```
+/// use verilang_core::syntax::{Diagnostic, ErrorKind, Span};
+/// let span = Span::new(28, 33);
+/// // The first message and the first hint of the kind, filled in.
+/// let d = Diagnostic::at(ErrorKind::UnknownName, span, &["paied"]).hint(0, &["paid"]);
+/// assert_eq!(d.message, "unknown name: paied");
+/// assert_eq!(d.suggestion.as_deref(), Some("did you mean: paid"));
+/// // Another message of the kind: the second one of `expected`.
+/// let d = Diagnostic::at(ErrorKind::Expected, span, &[]).message(1, &["2.5"]);
+/// assert_eq!(d.message, "expected a whole number, found 2.5");
+/// // A kind with no place, and an ending appended to the message.
+/// let d = Diagnostic::nowhere(ErrorKind::OutOfSteps, &["100"]).append(3, &["1"]);
+/// assert_eq!(d.message, "step budget used up after 100 steps in find, 1 case tried");
+/// assert_eq!(d.render(""), "error\n  step budget used up after 100 steps in find, 1 case tried");
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Diagnostic {
+    /// Where the error is; `None` for a kind with no place, which prints
+    /// `error` alone.
+    pub span: Option<Span>,
+    /// The kind.
+    pub kind: ErrorKind,
+    /// What is wrong, filled in: `unknown name: paied`.
+    pub message: String,
+    /// The hint line, filled in: `did you mean: paid`.
+    pub suggestion: Option<String>,
+}
+
+impl Diagnostic {
+    /// An error of `kind` with its first message filled from `fills`. The
+    /// span is dropped for a kind with no place.
+    pub fn new(kind: ErrorKind, span: Option<Span>, fills: &[&str]) -> Diagnostic {
+        let info = kind.info();
+        Diagnostic {
+            span: if info.has_place { span } else { None },
+            kind,
+            message: info
+                .messages
+                .first()
+                .map_or_else(String::new, |t| fill(t, fills)),
+            suggestion: None,
+        }
+    }
+
+    /// An error of `kind` at `span`, with its first message filled from `fills`.
+    pub fn at(kind: ErrorKind, span: Span, fills: &[&str]) -> Diagnostic {
+        Diagnostic::new(kind, Some(span), fills)
+    }
+
+    /// An error of `kind` with no place, with its first message filled from
+    /// `fills`.
+    pub fn nowhere(kind: ErrorKind, fills: &[&str]) -> Diagnostic {
+        Diagnostic::new(kind, None, fills)
+    }
+
+    /// Uses the kind's message number `n` (from 0) instead, filled from
+    /// `fills`. A number with no message leaves the message as it was.
+    pub fn message(mut self, n: usize, fills: &[&str]) -> Diagnostic {
+        if let Some(template) = self.kind.info().messages.get(n) {
+            self.message = fill(template, fills);
+        }
+        self
+    }
+
+    /// Appends the kind's message number `n`, filled from `fills`, to the
+    /// message: the endings of `out_of_steps`, `" in find, N cases tried"`.
+    pub fn append(mut self, n: usize, fills: &[&str]) -> Diagnostic {
+        if let Some(template) = self.kind.info().messages.get(n) {
+            self.message.push_str(&fill(template, fills));
+        }
+        self
+    }
+
+    /// Gives the kind's hint number `n` (from 0), filled from `fills`. A
+    /// number with no hint leaves the hint as it was.
+    pub fn hint(mut self, n: usize, fills: &[&str]) -> Diagnostic {
+        if let Some(template) = self.kind.info().hints.get(n) {
+            self.suggestion = Some(fill(template, fills));
+        }
+        self
+    }
+
+    /// Gives a hint held in another table: the unit table's hints for the
+    /// names of units.md section 8. Never a text written out at the call.
+    pub fn hint_text(mut self, text: impl Into<String>) -> Diagnostic {
+        self.suggestion = Some(text.into());
+        self
+    }
+
+    /// The error `slip` at `span`: `written` is what the program wrote, put in
+    /// the message, and `slip` names the row of [`SLIPS`] whose hint is given,
+    /// by one of its `written` entries (`"=="`, `"x is in xs"`, `"'text'"`).
+    ///
+    /// ```
+    /// use verilang_core::syntax::{Diagnostic, Span};
+    /// let d = Diagnostic::slip(Span::new(8, 13), "x is in xs", "is in");
+    /// assert_eq!(d.message, "is in is not part of the language");
+    /// assert_eq!(d.suggestion.as_deref(), Some("write: xs contains x"));
+    /// ```
+    pub fn slip(span: Span, slip: &str, written: &str) -> Diagnostic {
+        let hint = SLIPS
+            .iter()
+            .find(|row| row.written.contains(&slip))
+            .map(|row| row.hint.to_string());
+        Diagnostic {
+            suggestion: hint,
+            ..Diagnostic::at(ErrorKind::Slip, span, &[written])
+        }
+    }
+
+    /// The error as printed: at most three lines, with no line feed at the
+    /// end (output.md section 5, "Errors").
+    ///
+    /// ```text
+    /// error at line 2, column 13
+    ///   unknown name: paied
+    ///   did you mean: paid
+    /// ```
+    ///
+    /// `source` is the program text the span points into; see
+    /// [`line_column`](super::span::line_column) for how lines and columns are
+    /// counted.
+    pub fn render(&self, source: &str) -> String {
+        let mut out = match self.span {
+            Some(span) => {
+                let (line, column) = span.line_column(source);
+                format!("error at line {line}, column {column}")
+            }
+            None => "error".to_string(),
+        };
+        out.push_str("\n  ");
+        out.push_str(&self.message);
+        if let Some(hint) = &self.suggestion {
+            out.push_str("\n  ");
+            out.push_str(hint);
+        }
+        out
+    }
+}
+
+impl core::fmt::Display for Diagnostic {
+    /// The message alone, with the hint after ` - ` when there is one; the
+    /// place needs the program text, which [`Diagnostic::render`] takes.
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(&self.message)?;
+        if let Some(hint) = &self.suggestion {
+            write!(f, " - {hint}")?;
+        }
+        Ok(())
+    }
+}
+
+/// The letters that stand for a number in a template, when they stand alone.
+const NUMBER_LETTERS: &[char] = &['N', 'M', 'K', 'L'];
+
+/// A template with its places filled in order; see [`Diagnostic`]. A place
+/// with no fill-in left is kept as written.
+fn fill(template: &str, fills: &[&str]) -> String {
+    let chars: Vec<char> = template.chars().collect();
+    let mut out = String::with_capacity(template.len());
+    let mut fills = fills.iter();
+    let mut skip: Option<usize> = None;
+    for (at, &c) in chars.iter().enumerate() {
+        if skip == Some(at) {
+            continue;
+        }
+        if !is_place(&chars, at) {
+            out.push(c);
+            continue;
+        }
+        match fills.next() {
+            Some(value) => {
+                out.push_str(value);
+                if c != '…' && *value == "1" {
+                    skip = plural_s(&chars, at + 1);
+                }
+            }
+            None => out.push(c),
+        }
+    }
+    out
+}
+
+/// True when the character at `at` is a place to fill: `…`, or one of
+/// [`NUMBER_LETTERS`] with no letter or digit on either side.
+fn is_place(chars: &[char], at: usize) -> bool {
+    let Some(&c) = chars.get(at) else {
+        return false;
+    };
+    if c == '…' {
+        return true;
+    }
+    let near = |i: Option<usize>| {
+        i.and_then(|i| chars.get(i))
+            .is_some_and(|n| n.is_ascii_alphanumeric())
+    };
+    NUMBER_LETTERS.contains(&c) && !near(at.checked_sub(1)) && !near(at.checked_add(1))
+}
+
+/// When `chars` has, from `from`, a space and then a word ending in `s`, the
+/// position of that `s`.
+fn plural_s(chars: &[char], from: usize) -> Option<usize> {
+    if chars.get(from) != Some(&' ') {
+        return None;
+    }
+    let start = from + 1;
+    let mut end = start;
+    while chars.get(end).is_some_and(|c| c.is_ascii_alphabetic()) {
+        end += 1;
+    }
+    let last = end.checked_sub(1)?;
+    (end > start + 1 && chars.get(last) == Some(&'s')).then_some(last)
+}
+/// The restricted Damerau–Levenshtein distance between two texts, counted in
+/// Unicode scalar values: the fewest insertions, deletions, substitutions and
+/// swaps of two neighbouring characters that turn one into the other, where
+/// no character is edited twice (optimal string alignment).
+pub fn edit_distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    osa(&a, &b, usize::MAX)
+}
+
+/// The distance of [`edit_distance`] when it is at most `limit`, computed
+/// only in the band of width `limit` around the diagonal; `limit + 1` when it
+/// is more. Saturates rather than overflowing.
+fn osa(a: &[char], b: &[char], limit: usize) -> usize {
+    let cap = limit.saturating_add(1);
+    if a.len().abs_diff(b.len()) > limit {
+        return cap;
+    }
+    let width = b.len() + 1;
+    let mut two_back = vec![cap; width];
+    let mut one_back: Vec<usize> = (0..width).map(|j| j.min(cap)).collect();
+    let mut current = vec![cap; width];
+    for i in 1..=a.len() {
+        let lo = i.saturating_sub(limit).max(1);
+        let hi = i.saturating_add(limit).min(b.len());
+        // Only the band and one cell on each side of it are ever read, so
+        // only those are reset: the time is that of the band, not the table.
+        current[0] = i.min(cap);
+        if let Some(cell) = current.get_mut(lo - 1).filter(|_| lo > 1) {
+            *cell = cap;
+        }
+        if let Some(cell) = current.get_mut(hi.saturating_add(1)) {
+            *cell = cap;
+        }
+        for j in lo..=hi {
+            let (ca, cb) = (a[i - 1], b[j - 1]);
+            let cost = usize::from(ca != cb);
+            let mut best = one_back[j - 1].saturating_add(cost);
+            best = best.min(one_back[j].saturating_add(1));
+            best = best.min(current[j - 1].saturating_add(1));
+            if i > 1 && j > 1 && ca == b[j - 2] && a[i - 2] == cb {
+                best = best.min(two_back[j - 2].saturating_add(1));
+            }
+            current[j] = best.min(cap);
+        }
+        core::mem::swap(&mut two_back, &mut one_back);
+        core::mem::swap(&mut one_back, &mut current);
+    }
+    one_back.get(b.len()).copied().unwrap_or(cap).min(cap)
+}
+
+/// The greatest edit distance at which [`nearest`] offers a name.
+pub const NEAREST_LIMIT: usize = 2;
+
+/// The candidate nearest to `written` by [`edit_distance`], if one is within
+/// [`NEAREST_LIMIT`]. A tie goes to the candidate given first, so give the
+/// candidates in declaration order. A candidate equal to `written` is never
+/// offered.
+///
+/// ```
+/// use verilang_core::syntax::nearest;
+/// assert_eq!(nearest("paied", ["total", "paid", "pained"]), Some("paid"));
+/// assert_eq!(nearest("x", ["abc"]), None);
+/// ```
+pub fn nearest<'a>(
+    written: &str,
+    candidates: impl IntoIterator<Item = &'a str>,
+) -> Option<&'a str> {
+    let written: Vec<char> = written.chars().collect();
+    let mut best: Option<(usize, &'a str)> = None;
+    let mut chars = Vec::new();
+    for candidate in candidates {
+        chars.clear();
+        chars.extend(candidate.chars());
+        if chars == written {
+            continue;
+        }
+        // A later candidate must be strictly nearer to replace the best.
+        let limit = best.map_or(NEAREST_LIMIT, |(d, _)| d.saturating_sub(1));
+        let distance = osa(&written, &chars, limit);
+        if distance <= limit {
+            best = Some((distance, candidate));
+        }
+    }
+    best.map(|(_, name)| name)
+}
+
+/// The lower-case-with-underscores form of a name, for the hint of
+/// `bad_name`: `myVar` gives `my_var`, `HTTPServer` gives `http_server`.
+///
+/// An underscore goes before a capital letter that follows a lower-case
+/// letter or a digit, and before a capital that follows a capital and is
+/// followed by a lower-case letter; then every letter is made lower case.
+pub fn snake_case(name: &str) -> String {
+    let chars: Vec<char> = name.chars().collect();
+    let mut out = String::with_capacity(name.len() + 4);
+    for (i, &c) in chars.iter().enumerate() {
+        if c.is_ascii_uppercase() && i > 0 {
+            let before = chars.get(i - 1).copied().unwrap_or('_');
+            let after = chars.get(i + 1).copied();
+            let starts_word = before.is_ascii_lowercase()
+                || before.is_ascii_digit()
+                || (before.is_ascii_uppercase() && after.is_some_and(|a| a.is_ascii_lowercase()));
+            if starts_word {
+                out.push('_');
+            }
+        }
+        out.push(c.to_ascii_lowercase());
+    }
+    out
+}
+
+// ---------------------------------------------------------------------------
+// The things a reading error expects.
+// ---------------------------------------------------------------------------
+
+/// A thing the parser expects, or finds, that is not one token. Its short
+/// fixed phrase fills a `…` of `expected …, found …` (implementation-guide.md
+/// section 5.3, "Diagnostics"). A token that is expected or found is shown as
+/// written instead: `expected then, found x`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Expectation {
+    /// A `NAME`.
+    Name,
+    /// A `TYPE_NAME`.
+    TypeName,
+    /// A unit spelling.
+    Unit,
+    /// An expression.
+    Expression,
+    /// A type.
+    Type,
+    /// The pattern of a `when` clause.
+    Pattern,
+    /// A `NUMBER`.
+    Number,
+    /// One of the comparisons of a relation.
+    Comparison,
+    /// Nothing more in the statement: a statement keyword or the end.
+    EndOfStatement,
+    /// What is found after the last token.
+    EndOfProgram,
+    /// Two things, either of which would do: `, or )`.
+    Either,
+}
+
+/// The phrases of [`Expectation`], one row per variant, in its order.
+pub static EXPECTATIONS: &[(Expectation, &str)] = &[
+    (Expectation::Name, "a name"),
+    (Expectation::TypeName, "a type name"),
+    (Expectation::Unit, "a unit"),
+    (Expectation::Expression, "an expression"),
+    (Expectation::Type, "a type"),
+    (Expectation::Pattern, "a pattern"),
+    (Expectation::Number, "a number"),
+    (Expectation::Comparison, "a comparison"),
+    (Expectation::EndOfStatement, "the end of the statement"),
+    (Expectation::EndOfProgram, "the end of the program"),
+    (Expectation::Either, "… or …"),
+];
+
+impl Expectation {
+    /// The phrase, with `…` where [`Expectation::Either`] takes its two
+    /// things.
+    pub fn phrase(self) -> &'static str {
+        EXPECTATIONS
+            .iter()
+            .find(|(e, _)| *e == self)
+            .map_or("", |(_, phrase)| phrase)
+    }
+
+    /// The phrase with its places filled in order.
+    pub fn filled(self, fills: &[&str]) -> String {
+        fill(self.phrase(), fills)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -837,5 +1243,282 @@ mod tests {
                 pair[0].name
             );
         }
+    }
+
+    // -- Diagnostic --------------------------------------------------------
+
+    use crate::testkit::{Rng, property};
+
+    #[test]
+    fn fill_replaces_places_in_order() {
+        assert_eq!(fill("unknown name: …", &["paied"]), "unknown name: paied");
+        assert_eq!(fill("… has no field …", &["s", "b"]), "s has no field b");
+        assert_eq!(fill("… has no field …", &["s"]), "s has no field …");
+        assert_eq!(fill("unknown escape: \\…", &["q"]), "unknown escape: \\q");
+        assert_eq!(
+            fill("N cases is more than the budget of M steps", &["40", "30"]),
+            "40 cases is more than the budget of 30 steps"
+        );
+        assert_eq!(
+            fill("position … is outside 1..N", &["5", "3"]),
+            "position 5 is outside 1..3"
+        );
+        assert_eq!(
+            fill("… is already defined at line L", &["x", "1"]),
+            "x is already defined at line 1"
+        );
+        // Letters inside words are not places.
+        assert_eq!(
+            fill("use delta_degC for a change in temperature", &["x"]),
+            "use delta_degC for a change in temperature"
+        );
+        assert_eq!(
+            fill("use \\\", \\\\, \\n or \\t", &["x"]),
+            "use \\\", \\\\, \\n or \\t"
+        );
+    }
+
+    #[test]
+    fn a_count_of_one_is_singular() {
+        let count = |n: usize, fills: &[&str]| {
+            Diagnostic::at(ErrorKind::WrongArgumentCount, Span::at(0), &[])
+                .message(n, fills)
+                .message
+        };
+        assert_eq!(
+            count(0, &["gcd", "2", "1"]),
+            "gcd takes 2 arguments, found 1"
+        );
+        assert_eq!(
+            count(0, &["sqrt", "1", "2"]),
+            "sqrt takes 1 argument, found 2"
+        );
+        assert_eq!(
+            count(1, &["round", "1", "2", "3"]),
+            "round takes 1 or 2 arguments, found 3"
+        );
+        assert_eq!(
+            count(1, &["f", "0", "1", "3"]),
+            "f takes 0 or 1 argument, found 3"
+        );
+        assert_eq!(
+            count(2, &["max", "1", "0"]),
+            "max takes at least 1 argument, found 0"
+        );
+        let steps = Diagnostic::nowhere(ErrorKind::OutOfSteps, &["1000000"]).append(3, &["52000"]);
+        assert_eq!(
+            steps.message,
+            "step budget used up after 1000000 steps in find, 52000 cases tried"
+        );
+        let steps = Diagnostic::nowhere(ErrorKind::OutOfSteps, &["10"]).append(2, &["1"]);
+        assert_eq!(
+            steps.message,
+            "step budget used up after 10 steps in search, 1 state seen"
+        );
+        let steps = Diagnostic::nowhere(ErrorKind::OutOfSteps, &["10"]).append(1, &["1"]);
+        assert_eq!(
+            steps.message,
+            "step budget used up after 10 steps in repeat, round 1"
+        );
+    }
+
+    #[test]
+    fn every_template_can_be_built() {
+        for row in ERRORS {
+            for (n, template) in row.messages.iter().enumerate() {
+                let d = Diagnostic::at(row.kind, Span::at(0), &[]).message(n, &[]);
+                assert_eq!(d.message, *template, "{}", row.name);
+            }
+            for (n, template) in row.hints.iter().enumerate() {
+                let d = Diagnostic::at(row.kind, Span::at(0), &[]).hint(n, &[]);
+                assert_eq!(d.suggestion.as_deref(), Some(*template), "{}", row.name);
+            }
+            let d = Diagnostic::at(row.kind, Span::at(0), &[]);
+            assert_eq!(d.span.is_some(), row.has_place, "{}", row.name);
+            // A number with no template changes nothing.
+            let same = d.clone().message(99, &[]).hint(99, &[]).append(99, &[]);
+            assert_eq!(same, d);
+        }
+        for slip in SLIPS {
+            for written in slip.written {
+                let d = Diagnostic::slip(Span::at(0), written, written);
+                assert_eq!(d.kind, ErrorKind::Slip);
+                assert_eq!(d.message, format!("{written} is not part of the language"));
+                assert_eq!(d.suggestion.as_deref(), Some(slip.hint));
+            }
+        }
+    }
+
+    #[test]
+    fn rendering() {
+        let source = "let paid = 3 * 9\nanswer 30 - paied";
+        let d = Diagnostic::at(ErrorKind::UnknownName, Span::new(29, 34), &["paied"])
+            .hint(0, &["paid"]);
+        assert_eq!(
+            d.render(source),
+            "error at line 2, column 13\n  unknown name: paied\n  did you mean: paid"
+        );
+        let d = Diagnostic::nowhere(ErrorKind::NoOutput, &[]).hint(0, &[]);
+        assert_eq!(
+            d.render(""),
+            "error\n  nothing to report\n  add an answer, check or prove"
+        );
+        // A kind with no place drops a span given to it.
+        let d = Diagnostic::at(ErrorKind::Internal, Span::at(3), &[]);
+        assert_eq!(d.render("abcd"), "error\n  internal error");
+        // A span past the end of the text counts as the end.
+        let d = Diagnostic::at(ErrorKind::DivisionByZero, Span::at(99), &[]);
+        assert_eq!(
+            d.render("ab\ncd"),
+            "error at line 2, column 3\n  division by zero"
+        );
+        let d = Diagnostic::at(ErrorKind::Expected, Span::at(0), &[])
+            .message(2, &["check"])
+            .hint(0, &[]);
+        assert_eq!(
+            d.render("x"),
+            "error at line 1, column 1\n  expected all, found check\n  use check for a claim about given values"
+        );
+        let d = Diagnostic::at(ErrorKind::UnknownUnit, Span::at(0), &["gallon"])
+            .hint_text("from the unit table");
+        assert_eq!(d.suggestion.as_deref(), Some("from the unit table"));
+        assert_eq!(d.to_string(), "unknown unit: gallon - from the unit table");
+    }
+
+    /// The textbook recurrence over the whole table.
+    fn slow_distance(a: &str, b: &str) -> usize {
+        let a: Vec<char> = a.chars().collect();
+        let b: Vec<char> = b.chars().collect();
+        let mut d = vec![vec![0usize; b.len() + 1]; a.len() + 1];
+        for (i, row) in d.iter_mut().enumerate() {
+            row[0] = i;
+        }
+        for (j, cell) in d[0].iter_mut().enumerate() {
+            *cell = j;
+        }
+        for i in 1..=a.len() {
+            for j in 1..=b.len() {
+                let cost = usize::from(a[i - 1] != b[j - 1]);
+                let mut v = (d[i - 1][j] + 1)
+                    .min(d[i][j - 1] + 1)
+                    .min(d[i - 1][j - 1] + cost);
+                if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                    v = v.min(d[i - 2][j - 2] + 1);
+                }
+                d[i][j] = v;
+            }
+        }
+        d[a.len()][b.len()]
+    }
+
+    fn short_word(rng: &mut Rng) -> String {
+        let alphabet = ['a', 'b', 'c', '_', 'é'];
+        let len = rng.index(12);
+        (0..len).map(|_| *rng.pick(&alphabet)).collect()
+    }
+
+    #[test]
+    fn edit_distance_matches_the_slow_version() {
+        assert_eq!(edit_distance("", ""), 0);
+        assert_eq!(edit_distance("abc", ""), 3);
+        assert_eq!(edit_distance("paid", "paied"), 1);
+        assert_eq!(edit_distance("ab", "ba"), 1);
+        // Restricted: no character is edited twice.
+        assert_eq!(edit_distance("ca", "abc"), 3);
+        property("osa", 21, 5000, |rng| {
+            let a = short_word(rng);
+            let b = if rng.chance(1, 2) {
+                // A few edits of `a`.
+                let mut chars: Vec<char> = a.chars().collect();
+                for _ in 0..rng.below(4) {
+                    match rng.below(4) {
+                        0 if !chars.is_empty() => {
+                            let i = rng.index(chars.len());
+                            chars.remove(i);
+                        }
+                        1 => {
+                            let i = rng.index(chars.len() + 1);
+                            chars.insert(i, 'x');
+                        }
+                        2 if chars.len() > 1 => {
+                            let i = rng.index(chars.len() - 1);
+                            chars.swap(i, i + 1);
+                        }
+                        _ if !chars.is_empty() => {
+                            let i = rng.index(chars.len());
+                            chars[i] = 'b';
+                        }
+                        _ => {}
+                    }
+                }
+                chars.into_iter().collect()
+            } else {
+                short_word(rng)
+            };
+            let slow = slow_distance(&a, &b);
+            if edit_distance(&a, &b) != slow {
+                return Err(format!("{a:?} {b:?}: {} != {slow}", edit_distance(&a, &b)));
+            }
+            let ac: Vec<char> = a.chars().collect();
+            let bc: Vec<char> = b.chars().collect();
+            for limit in 0..4 {
+                let banded = osa(&ac, &bc, limit);
+                if banded != slow.min(limit + 1) {
+                    return Err(format!("{a:?} {b:?} limit {limit}: {banded} != {slow}"));
+                }
+            }
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn nearest_takes_the_first_of_the_closest() {
+        assert_eq!(nearest("paied", ["paid"]), Some("paid"));
+        assert_eq!(nearest("totl", ["tot", "total"]), Some("tot"));
+        assert_eq!(nearest("ab", ["xy", "ba", "abc"]), Some("ba"));
+        assert_eq!(nearest("abcd", ["ab", "abc"]), Some("abc"));
+        assert_eq!(nearest("x", ["x"]), None);
+        assert_eq!(nearest("x", ["x", "y"]), Some("y"));
+        assert_eq!(nearest("abcdef", ["uvwxyz"]), None);
+        assert_eq!(nearest("a", std::iter::empty()), None);
+        let long = "a".repeat(100_000);
+        let other = format!("{long}bb");
+        assert_eq!(nearest(&long, [other.as_str()]), Some(other.as_str()));
+        property("nearest", 22, 2000, |rng| {
+            let written = short_word(rng);
+            let candidates: Vec<String> = (0..rng.index(6)).map(|_| short_word(rng)).collect();
+            let expected = candidates
+                .iter()
+                .filter(|c| **c != written)
+                .map(|c| (slow_distance(&written, c), c.as_str()))
+                .filter(|(d, _)| *d <= NEAREST_LIMIT)
+                .min_by_key(|(d, _)| *d)
+                .map(|(_, c)| c);
+            let got = nearest(&written, candidates.iter().map(String::as_str));
+            if got != expected {
+                return Err(format!(
+                    "{written:?} {candidates:?}: {got:?} != {expected:?}"
+                ));
+            }
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn snake_case_for_bad_name() {
+        assert_eq!(snake_case("myVar"), "my_var");
+        assert_eq!(snake_case("HTTPServer"), "http_server");
+        assert_eq!(snake_case("degC"), "deg_c");
+        assert_eq!(snake_case("Foo"), "foo");
+        assert_eq!(snake_case("a_B"), "a_b");
+        assert_eq!(snake_case("x2Y"), "x2_y");
+        assert_eq!(snake_case("myVAR"), "my_var");
+        assert_eq!(snake_case("plain"), "plain");
+        let d = Diagnostic::at(ErrorKind::BadName, Span::at(4), &["myVar"])
+            .hint(0, &[&snake_case("myVar")]);
+        assert_eq!(
+            d.render("let myVar = 1"),
+            "error at line 1, column 5\n  names are lower case with underscores: myVar\n  did you mean: my_var"
+        );
     }
 }

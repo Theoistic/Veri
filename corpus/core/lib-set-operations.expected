@@ -1,0 +1,2 @@
+answer: [set([1, 2, 3, 4]), set([2, 3]), set([1])]
+evidence: computed

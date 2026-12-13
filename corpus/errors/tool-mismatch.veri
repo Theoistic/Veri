@@ -1,0 +1,2 @@
+tool weight(item: Text) gives Number
+answer 1

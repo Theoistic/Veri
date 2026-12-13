@@ -1,0 +1,2 @@
+answer: [(x: 1), (x: 3), (x: 5)]
+evidence: exhaustive, 5 cases

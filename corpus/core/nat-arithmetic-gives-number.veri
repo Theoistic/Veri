@@ -1,0 +1,3 @@
+define half(n: Nat) gives Number = n / 2
+
+answer half(7)

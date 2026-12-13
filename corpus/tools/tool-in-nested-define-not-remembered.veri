@@ -1,0 +1,4 @@
+define base(item: Text) gives Number = price(item)
+define cost(item: Text) gives Number = 2 * base(item)
+
+answer cost("nut") + cost("nut")

@@ -1,0 +1,3 @@
+answer: 6 moves
+  (a: 0, b: 0) -> (a: 0, b: 5) -> (a: 3, b: 2) -> (a: 0, b: 2) -> (a: 2, b: 0) -> (a: 2, b: 5) -> (a: 3, b: 4)
+evidence: exhaustive, no shorter sequence exists

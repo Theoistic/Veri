@@ -1,0 +1,3 @@
+unit apple or apples
+unit dozen = 12 apples
+check 1 dozen = 12 apples

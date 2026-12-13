@@ -1,0 +1,3 @@
+check is_prime(97)
+check is_prime(1)
+answer is_prime(-7)

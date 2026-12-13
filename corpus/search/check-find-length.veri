@@ -1,0 +1,1 @@
+check length(find x in 1..10 where x mod 3 = 0) = 3

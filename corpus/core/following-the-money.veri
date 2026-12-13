@@ -1,0 +1,9 @@
+let paid = 3 * (10 - 1)  -- what the guests are out
+let hotel = 30 - 5  -- what the hotel kept
+let bellboy = 2
+let returned = 3 * 1
+
+check paid = hotel + bellboy  -- where the 27 went
+check paid + returned = 30  -- the original 30, fully accounted for
+check paid + bellboy = 30  -- the sum the puzzle invites
+answer paid - hotel - bellboy  -- money unaccounted for

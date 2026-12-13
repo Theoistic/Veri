@@ -1,0 +1,3 @@
+error at line 2, column 13
+  in must be followed by a unit, found offset
+  to change the offset write: at_offset(m, offset(1))

@@ -1,0 +1,3 @@
+define total(xs: List of Number) gives Number = sum(xs)
+
+answer total([1.5, 2.5])

@@ -1,0 +1,3 @@
+check 1: true    1 km = 1000 m
+check 2: true    1 mi > 1.5 km
+evidence: computed

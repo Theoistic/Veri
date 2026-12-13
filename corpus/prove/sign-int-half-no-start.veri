@@ -1,0 +1,2 @@
+-- true, but the half n < 0 would need the start -25
+prove all n in Int: n^2 + 625 >= -50 * n

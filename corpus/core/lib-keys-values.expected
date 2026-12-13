@@ -1,0 +1,3 @@
+check 1: true    ["bolt", "nut"] = ["bolt", "nut"]
+answer: [4, 10]
+evidence: computed

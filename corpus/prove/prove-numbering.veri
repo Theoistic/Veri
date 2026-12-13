@@ -1,0 +1,3 @@
+prove all n in Nat: n^2 >= n
+prove all n in Nat: n > 0
+prove all n in Nat: is_prime(n * n + n + 41)

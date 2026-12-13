@@ -1,0 +1,2 @@
+-- 0^-1 is a division by zero, at the first value the search tries
+prove all x in Number: x^2 * x^-1 = x

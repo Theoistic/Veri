@@ -1,0 +1,2 @@
+let t = time(9, 5)
+answer [hour(t), minute(t)]

@@ -1,0 +1,3 @@
+define f(n: Nat) gives Nat = n
+
+answer f(-1)

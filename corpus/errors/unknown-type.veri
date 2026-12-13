@@ -1,0 +1,3 @@
+define f(x: Numbr) gives Number = x
+
+answer f(1)

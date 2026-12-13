@@ -1,0 +1,2 @@
+let n = 4
+answer length(1..n + 1)

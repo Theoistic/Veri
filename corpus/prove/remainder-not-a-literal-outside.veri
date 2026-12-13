@@ -1,0 +1,2 @@
+-- the right side must be a literal or a remainder by the same modulus
+prove all n in Nat: n * n mod 2 = n mod 2 + 0

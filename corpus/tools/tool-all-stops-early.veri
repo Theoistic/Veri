@@ -1,0 +1,1 @@
+answer all i in ["bolt", "nut", "washer"]: price(i) > 1

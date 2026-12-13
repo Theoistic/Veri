@@ -1,0 +1,2 @@
+let d = date(2026, 12, 11)
+answer [year(d), month(d), day(d)]

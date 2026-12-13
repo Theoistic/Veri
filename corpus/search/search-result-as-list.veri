@@ -1,0 +1,2 @@
+let p = search n from 1 until n = 10: [n + 1, n * 2]
+answer p

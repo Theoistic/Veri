@@ -1,0 +1,2 @@
+error at line 1, column 1
+  tool price is declared by the host as: price(item: Text) gives Number

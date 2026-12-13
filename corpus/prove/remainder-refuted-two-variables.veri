@@ -1,0 +1,1 @@
+prove all a, b in Nat: a mod 25 = 24 and b mod 2 = 1 implies (a + b) mod 5 = 1

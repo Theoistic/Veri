@@ -1,0 +1,2 @@
+error at line 1, column 8
+  { opened here is never closed

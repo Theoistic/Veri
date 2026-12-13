@@ -1,0 +1,2 @@
+check 1: true    time(9, 0) < time(14, 30)
+evidence: computed

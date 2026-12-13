@@ -1,0 +1,1 @@
+answer price("nut") > 1 and stock("nut") > 1

@@ -1,0 +1,1 @@
+prove all a, b, c in Int: (a + b + c)^3 mod 3 = (a + b + c) mod 3

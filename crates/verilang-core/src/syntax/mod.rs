@@ -4,7 +4,7 @@
 //! digit text in the tree, so the parser, the printer and the grammar export
 //! are free of everything else.
 
-mod ast;
+pub mod ast;
 mod diag;
 mod grammar;
 mod keyword;
@@ -15,10 +15,20 @@ mod span;
 mod token;
 
 pub use diag::{Delivery, ERRORS, ErrorInfo, ErrorKind, Phase, SLIPS, Slip};
+pub use diag::{Diagnostic, NEAREST_LIMIT, edit_distance, nearest, snake_case};
+pub use diag::{EXPECTATIONS, Expectation};
+pub use grammar::{CharSet, Grammar, Level, Rule, Term};
 pub use keyword::{
     Grouping, KEYWORDS, Keyword, OPERATORS, Operator, POSITION_WORDS, SYMBOLS, WordClass,
     word_class,
 };
+pub use lexer::lex;
+pub use parser::{NESTING_LIMIT, UnitNames, parse, parse_tool_signature, parse_unit_body};
+pub use printer::{
+    print, print_expr, print_tool_signature, print_type, print_unit, print_unit_decl,
+};
+pub use span::{Span, line_column};
+pub use token::{Token, TokenComment, TokenKind};
 
 /// The name of the language, for every string a user sees.
 pub const LANGUAGE_NAME: &str = "Veri";

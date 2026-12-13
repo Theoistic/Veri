@@ -1,0 +1,6 @@
+define name_of(n: Int) gives Text
+  when n is -1: "minus one"
+  when n is 0: "zero"
+  otherwise: "other"
+
+answer name_of(-1)

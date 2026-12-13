@@ -1,2 +1,4 @@
 * text=auto
 corpus/** text eol=lf
+grammar/** text eol=lf
+veri-vscode/syntaxes/veri.tmLanguage.json text eol=lf

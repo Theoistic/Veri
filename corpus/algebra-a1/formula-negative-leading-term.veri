@@ -1,0 +1,2 @@
+symbol x
+answer 10 - 2 * x

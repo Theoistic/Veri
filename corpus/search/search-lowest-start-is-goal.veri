@@ -1,0 +1,1 @@
+answer search s from 3 until s > 2 lowest s: [s + 1]

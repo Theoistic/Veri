@@ -1,0 +1,4 @@
+define a(n: Number) gives Number = b(n) + 1
+define b(n: Number) gives Number = n * 2
+
+answer a(5)

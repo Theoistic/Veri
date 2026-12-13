@@ -1,0 +1,2 @@
+tool rate(a: Text, b: Text) gives Number
+  "EUR", "USD" -> 1.08

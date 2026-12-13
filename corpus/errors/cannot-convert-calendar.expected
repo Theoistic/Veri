@@ -1,0 +1,3 @@
+error at line 1, column 15
+  cannot convert Quantity in months to Duration
+  subtract two dates to count days

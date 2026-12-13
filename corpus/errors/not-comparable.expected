@@ -1,0 +1,2 @@
+error at line 1, column 12
+  values of type Bool cannot be compared

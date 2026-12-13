@@ -1,0 +1,74 @@
+//! A whole command line, carried out in process (output.md section 7,
+//! "Command-line behaviour").
+//!
+//! [`execute`] reads the arguments and runs the command, reaching files and
+//! standard input only through an [`Io`]: `main.rs` gives it the real file
+//! system, the tests a table. The interactive prompt reads its lines as they
+//! come; `main.rs` runs it directly (`repl::repl`), and [`execute`] runs it
+//! over the whole of standard input, as a pipe would give it.
+
+use crate::args::{Command, USAGE, parse_args};
+use crate::check::check_command;
+use crate::exit::Exit;
+use crate::format::format_command;
+use crate::grammar::grammar_text;
+use crate::repl::repl;
+use crate::run::{Output, STACK_BYTES, run_command};
+
+/// What a command may reach outside itself.
+pub trait Io {
+    /// The text of a file, or why it cannot be read.
+    fn read_file(&mut self, path: &str) -> Result<String, String>;
+    /// Replaces a file's text, or says why it cannot.
+    fn write_file(&mut self, path: &str, text: &str) -> Result<(), String>;
+    /// All of standard input, or why it cannot be read.
+    fn read_stdin(&mut self) -> Result<String, String>;
+}
+
+/// Runs `work` on a thread with the interpreter's large stack. `None` when
+/// the thread cannot be started or ends by unwinding.
+pub(crate) fn on_big_stack<T, F>(work: F) -> Option<T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    std::thread::Builder::new()
+        .name("veri".to_string())
+        .stack_size(STACK_BYTES)
+        .spawn(work)
+        .ok()?
+        .join()
+        .ok()
+}
+
+/// A whole command line, the arguments after the program name.
+pub fn execute<S: AsRef<str>>(args: &[S], io: &mut dyn Io) -> Output {
+    match parse_args(args) {
+        Err(e) => Output::used_wrongly(format!("{e}\n{USAGE}")),
+        Ok(Command::Run(run)) => run_command(&run, &mut |path| io.read_file(path)),
+        Ok(Command::Check(check)) => check_command(&check, io),
+        Ok(Command::Format(format)) => format_command(&format, io),
+        Ok(Command::Grammar(form)) => Output {
+            stdout: grammar_text(form),
+            stderr: String::new(),
+            exit: Exit::Success,
+        },
+        Ok(Command::Repl) => {
+            let input = match io.read_stdin() {
+                Ok(t) => t,
+                Err(why) => {
+                    return Output::used_wrongly(format!("cannot read standard input: {why}"));
+                }
+            };
+            let mut out = Vec::new();
+            match repl(input.as_bytes(), &mut out, false) {
+                Ok(()) => Output {
+                    stdout: String::from_utf8_lossy(&out).into_owned(),
+                    stderr: String::new(),
+                    exit: Exit::Success,
+                },
+                Err(e) => Output::used_wrongly(format!("the interactive prompt failed: {e}")),
+            }
+        }
+    }
+}

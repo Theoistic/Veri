@@ -1,0 +1,2 @@
+let r = find x in 1..5 where x mod 2 = 1
+answer r

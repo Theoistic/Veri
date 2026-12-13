@@ -1,0 +1,6 @@
+-- the argument of the call must be the variable itself
+define tri(n: Nat) gives Number
+  when n is 0: 0
+  otherwise: tri(n - 1) + n
+
+prove all n in Nat: tri(n + 1) = (n + 1) * (n + 2) / 2

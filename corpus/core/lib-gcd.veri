@@ -1,0 +1,3 @@
+check gcd(12, 18) = 6
+check gcd(0, 0) = 0
+answer gcd(-4, 6)

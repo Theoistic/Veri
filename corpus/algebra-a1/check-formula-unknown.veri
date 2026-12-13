@@ -1,0 +1,3 @@
+symbol x
+check sin(x)^2 + cos(x)^2 = 1
+answer 1
