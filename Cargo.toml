@@ -14,8 +14,7 @@ homepage = "https://theoistic.github.io/Veri/"
 readme = "README.md"
 keywords = ["language", "interpreter", "mathematics", "proof", "llm"]
 categories = ["compilers", "mathematics"]
-# No licence is chosen yet, and crates.io refuses a crate without one.
-publish = false
+license = "MIT OR Apache-2.0"
 
 # No third-party crates, in any dependency table. The test `no_third_party`
 # in crates/verilang-cli/tests/repo_rules.rs enforces it.

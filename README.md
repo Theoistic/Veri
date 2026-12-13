@@ -14,3 +14,5 @@ Start with the documents:
 - [docs/library.md](docs/library.md): every built-in function and its behaviour.
 - [docs/output.md](docs/output.md): how results, values and errors are printed.
 - [docs/implementation-guide.md](docs/implementation-guide.md): repository layout, crate contents, interfaces between crates, rules, testing and the work plan.
+
+Veri is licensed under either the [MIT licence](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your choice.
