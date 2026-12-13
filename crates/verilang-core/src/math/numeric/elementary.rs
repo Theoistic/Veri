@@ -21,8 +21,8 @@
 //!
 //! Every series term and every reduction round is one step, plus the number costs.
 
-use verilang_core::budget::BudgetError;
-use verilang_core::num::{Int, Rat};
+use crate::budget::BudgetError;
+use crate::num::{Int, Rat};
 
 use super::ball::{
     self, Ball, Meter, NumResult, NumericError, Precision, Undefined, UndefinedKind,

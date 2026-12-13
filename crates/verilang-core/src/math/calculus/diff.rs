@@ -18,14 +18,14 @@
 //! | `sin(a)`, `cos(a)`, `exp(a)`, `log(a)` | `cos(a) * a'`, `-(sin(a) * a')`, `exp(a) * a'`, `a' / a` |
 //!
 //! Each rule is exact wherever the formula and its derivative are defined. A factor `1` from
-//! `a' = 1` is left out, so `sin(x)` gives `cos(x)` before tidying; core tidies the rest. One
+//! `a' = 1` is left out, so `sin(x)` gives `cos(x)` before tidying; the interpreter tidies the rest. One
 //! step per node of the input.
 
-use verilang_core::budget::Budget;
-use verilang_core::formula::{Formula, Func, Kind, Symbol};
-use verilang_core::num::Rat;
+use crate::budget::Budget;
+use crate::formula::{Formula, Func, Kind, Symbol};
+use crate::num::Rat;
 
-use crate::algebra::{R, fold, rational_value};
+use crate::math::algebra::{R, fold, rational_value};
 
 /// A node's result: the node as written, and its derivative (`None` for zero).
 struct Part {
@@ -124,7 +124,7 @@ pub(crate) fn derivative(f: &Formula, x: &Symbol, budget: &mut Budget) -> R<Form
                 }
             }
             Kind::Call(func, _) => {
-                let a = next().ok_or(crate::algebra::Fail::NoMethod)?;
+                let a = next().ok_or(crate::math::algebra::Fail::NoMethod)?;
                 match a.d {
                     None => None,
                     Some(ad) => Some(match func {
@@ -155,7 +155,7 @@ pub(crate) fn derivative(f: &Formula, x: &Symbol, budget: &mut Budget) -> R<Form
 fn two(a: Option<Part>, b: Option<Part>) -> R<(Part, Part)> {
     match (a, b) {
         (Some(a), Some(b)) => Ok((a, b)),
-        _ => Err(crate::algebra::Fail::NoMethod),
+        _ => Err(crate::math::algebra::Fail::NoMethod),
     }
 }
 

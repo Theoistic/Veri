@@ -2,11 +2,12 @@
 //! digits compared with references computed independently (Python's `decimal` at 90
 //! digits, truncated towards zero).
 
-use verilang_core::{Limits, Session};
+use crate::budget::Limits;
+use crate::session::Session;
 
 fn run_with(program: &str, limits: Limits) -> String {
     let mut s = Session::new(limits);
-    s.install_math(crate::engine());
+    s.install_math(crate::math::engine());
     s.run(program).to_text(program)
 }
 
@@ -273,7 +274,7 @@ fn a_hopeless_estimate_ends_in_a_budget_error() {
 fn the_same_steps_every_time() {
     let p = "answer estimate sin(x) = 1 / 2 for x in 0..6";
     let mut s = Session::new(Limits::DEFAULT);
-    s.install_math(crate::engine());
+    s.install_math(crate::math::engine());
     let a = s.run(p).steps_used;
     let b = s.run(p).steps_used;
     assert_eq!(a, b);

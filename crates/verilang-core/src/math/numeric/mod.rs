@@ -28,8 +28,8 @@ pub use ball::{
 };
 pub use elementary::{Constants, Function, cos, exp, log, sin, sqrt};
 
-use verilang_core::budget::{Budget, BudgetError};
-use verilang_core::num::{Int, Rat};
+use crate::budget::{Budget, BudgetError};
+use crate::num::{Int, Rat};
 
 /// The digits added to N for the working precisions, tried in this order (guide section 7).
 pub const WORKING_EXTRA: [u64; 3] = [10, 20, 40];

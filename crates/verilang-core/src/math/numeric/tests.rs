@@ -1,10 +1,10 @@
 //! Tests of the ball arithmetic, the elementary functions and the digits rule.
 
 use super::*;
+use crate::budget::{Budget, BudgetError, Limits};
+use crate::num::{Int, Rat};
+use crate::testkit::{Rng, property};
 use std::cmp::Ordering;
-use verilang_core::budget::{Budget, BudgetError, Limits};
-use verilang_core::num::{Int, Rat};
-use verilang_core::testkit::{Rng, property};
 
 fn frac(a: i64, b: i64) -> Rat {
     Rat::new(Int::from_i64(a), Int::from_i64(b)).unwrap()

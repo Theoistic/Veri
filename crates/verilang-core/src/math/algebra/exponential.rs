@@ -17,10 +17,10 @@
 //! and the completeness is theirs: `Complete`. Any other shape (`2^x - 32 = 0`, `3 * 2^x = 24`,
 //! a negative base, bases with different roots such as `2^x = 3^x`) is `unknown`.
 
-use verilang_core::budget::Budget;
-use verilang_core::engine::SolveOutcome;
-use verilang_core::formula::{Formula, Kind, Poly, Symbol};
-use verilang_core::num::{Int, Rat};
+use crate::budget::Budget;
+use crate::engine::SolveOutcome;
+use crate::formula::{Formula, Kind, Poly, Symbol};
+use crate::num::{Int, Rat};
 
 use super::classify::polynomial;
 use super::{Fail, R, complete_none, mentions, rational_value, round};
@@ -73,7 +73,7 @@ pub(super) fn solve(
 
 /// `m E` as a polynomial; an exponent that is not a polynomial is [`Fail::NoMethod`].
 fn scaled(e: &Formula, m: &Int, budget: &mut Budget) -> R<Poly> {
-    let Some(f) = verilang_core::formula::RatFun::from_formula(e, budget)? else {
+    let Some(f) = crate::formula::RatFun::from_formula(e, budget)? else {
         return Err(Fail::NoMethod);
     };
     let Some(p) = f.as_poly(budget)? else {

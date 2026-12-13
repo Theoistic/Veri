@@ -6,15 +6,15 @@
 //!
 //! For `a x^2 + b x + c` with `a != 0` and `D = b^2 - 4ac`: no real root when `D < 0`; the
 //! double root `-b / 2a`, reported once, when `D = 0`; otherwise `-b / 2a ± sqrt(D) / 2a`, built
-//! with [`ExactReal::from_parts`](verilang_core::formula::ExactReal::from_parts), which pulls the
+//! with [`ExactReal::from_parts`](crate::formula::ExactReal::from_parts), which pulls the
 //! square factors out of `D` (so a square `D` gives two fractions). The two roots come back in
 //! rising order.
 
 use std::cmp::Ordering;
 
-use verilang_core::budget::Budget;
-use verilang_core::formula::{ExactReal, ExactValue};
-use verilang_core::num::{Int, Rat};
+use crate::budget::Budget;
+use crate::formula::{ExactReal, ExactValue};
+use crate::num::{Int, Rat};
 
 use super::{Fail, R, round};
 
@@ -56,7 +56,7 @@ pub(super) fn roots(a: &Rat, b: &Rat, c: &Rat, budget: &mut Budget) -> R<Vec<Exa
 #[cfg(test)]
 mod tests {
     use super::*;
-    use verilang_core::budget::Limits;
+    use crate::budget::Limits;
 
     fn r(n: i64) -> Rat {
         Rat::from_i64(n)

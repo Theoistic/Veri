@@ -15,9 +15,9 @@
 //! answer would be an interval of an equation, which `Candidate` cannot carry: `unknown`. So
 //! is a case with a degree above 2 or with symbols around the unknown.
 
-use verilang_core::budget::Budget;
-use verilang_core::engine::{Relation, SolveOutcome};
-use verilang_core::formula::{ExactValue, Formula, Func, Kind, RatFun, Symbol};
+use crate::budget::Budget;
+use crate::engine::{Relation, SolveOutcome};
+use crate::formula::{ExactValue, Formula, Func, Kind, RatFun, Symbol};
 
 use super::{
     Fail, R, cleared_roots, complete_values, fold, mentions, remake, round, sort_distinct, value_at,
@@ -149,7 +149,7 @@ fn replace(
 }
 
 /// Whether every `s_i A_i` is at least zero at `v`. A value where some `A_i` cannot be
-/// computed exactly is kept, so that core decides.
+/// computed exactly is kept, so that the interpreter decides.
 fn in_case(
     v: &ExactValue,
     x: &Symbol,

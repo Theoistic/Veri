@@ -243,8 +243,8 @@ fn cannot_estimate(at: Span, digits: u32, written: &str) -> Stop {
 #[cfg(test)]
 mod tests {
     //! The estimate path with fake engines: core's narrowness check, the
-    //! printing, the evidence, the callback and the errors. Core never
-    //! depends on `verilang-math`.
+    //! printing, the evidence, the callback and the errors. The evaluator never
+    //! imports `math`.
 
     use std::cell::RefCell;
 

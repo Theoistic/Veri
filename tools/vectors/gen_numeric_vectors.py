@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the reference values of verilang-math::numeric, computed with a second implementation.
+"""Writes the reference values of verilang_core::math::numeric, computed with a second implementation.
 
 `sqrt`, `exp` and `log` come from Python's `decimal` module (correctly rounded at the context
 precision). `sin` and `cos` are written here by Taylor series after reducing the argument by
@@ -8,7 +8,7 @@ iteration, cross-checked against Machin's formula and the identities below. Stan
 only, so the output never changes.
 
 Usage: python tools/vectors/gen_numeric_vectors.py
-Writes crates/verilang-math/src/numeric/vectors.txt.
+Writes crates/verilang-core/src/math/numeric/vectors.txt.
 
 Format: one vector per line, fields separated by one space, '#' starts a comment:
   function argument lower upper
@@ -27,7 +27,7 @@ from fractions import Fraction
 sys.set_int_max_str_digits(0)
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                   "crates", "verilang-math", "src", "numeric", "vectors.txt")
+                   "crates", "verilang-core", "src", "math", "numeric", "vectors.txt")
 
 GUARD = 200   # digits after the point every reference value is computed to, at least
 PLACES = 90   # digits after the point written

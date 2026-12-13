@@ -44,8 +44,8 @@
 
 use std::cmp::Ordering;
 
-use verilang_core::budget::BudgetError;
-use verilang_core::num::{Int, Rat};
+use crate::budget::BudgetError;
+use crate::num::{Int, Rat};
 
 use super::ball::{self, Ball, Meter, NumericError, Precision};
 
@@ -324,8 +324,8 @@ mod tests {
     //! The scan and refinement on functions given directly as ball closures.
 
     use super::*;
-    use verilang_core::budget::{Budget, Limits};
-    use verilang_core::testkit::property;
+    use crate::budget::{Budget, Limits};
+    use crate::testkit::property;
 
     fn frac(a: i64, b: i64) -> Rat {
         Rat::new(Int::from_i64(a), Int::from_i64(b)).unwrap()
@@ -338,7 +338,7 @@ mod tests {
         })
     }
 
-    /// The printed truncation of `x` to `n` digits, as core prints it.
+    /// The printed truncation of `x` to `n` digits, as the interpreter prints it.
     fn printed(x: &Rat, n: u64) -> String {
         let scale = Int::from_i64(10).pow(n);
         let q = (x.numer() * &scale).div_rem_trunc(x.denom()).unwrap().0;

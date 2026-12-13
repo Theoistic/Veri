@@ -1,6 +1,6 @@
 //! The checked tree: the program with every name resolved to a slot and
 //! every expression typed. The evaluator, `search/`, `prove/`, the formula
-//! code and the mathematics crate walk it; none of them looks a name up by
+//! code and `math/` walk it; none of them looks a name up by
 //! string or derives a type again.
 //!
 //! # Frames and slots

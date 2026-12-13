@@ -1,11 +1,12 @@
-//! Veri: everything mathematical beyond exact arithmetic and formula checking.
+//! Everything mathematical beyond exact arithmetic and formula checking.
 //!
-//! Algebra, calculus and numerical estimation, on top of `verilang-core`. A
-//! host installs it with `Session::install_math(verilang_math::engine())`.
+//! Algebra, calculus and numerical estimation, behind the [`MathEngine`]
+//! trait. The interpreter reaches this module only through that trait. A
+//! host installs it with `Session::install_math(verilang_core::math::engine())`.
 //!
 //! # `estimate`
 //!
-//! The engine evaluates the checked expression itself; core is trusted for
+//! The engine evaluates the checked expression itself; the interpreter is trusted for
 //! nothing here but the check that each enclosure fixes the digits.
 //!
 //! - **The expression tree.** Before any number is computed, the expression
@@ -20,7 +21,7 @@
 //!   or one of the five functions inside a user function's argument, a
 //!   comparison, `mod`, an `if`, …) cannot be evaluated over an interval:
 //!   the documents name no error for it, so the outcome is
-//!   [`Unknown::Unsupported`], which core reports as `cannot_estimate`.
+//!   [`Unknown::Unsupported`], which the interpreter reports as `cannot_estimate`.
 //! - **Formula values.** A constant part whose value is a formula (a named
 //!   formula `f`, or the result of `differentiate`) or an exact root is
 //!   walked into the tree: numbers, symbols, sums, differences, products,
@@ -52,21 +53,21 @@
 //!   number not above zero `invalid_argument`
 //!   (`log needs a number above 0, found 0`; the documents give no wording).
 
-pub mod algebra;
-pub mod calculus;
+pub(crate) mod algebra;
+pub(crate) mod calculus;
 pub mod numeric;
 
-use verilang_core::budget::{Budget, BudgetError, steps};
-use verilang_core::check::{Callee, CheckedExpr, CheckedKind, Slot};
-use verilang_core::engine::{
+use crate::budget::{Budget, BudgetError, steps};
+use crate::check::{Callee, CheckedExpr, CheckedKind, Slot};
+use crate::engine::{
     Cx, Enclosure, Equation, EstimateOutcome, MathEngine, Relation, SolveOutcome, Symbol, Unknown,
 };
-use verilang_core::formula::{ExactValue, Formula, Func, Kind, print_raw};
-use verilang_core::num::{NumError, Rat};
-use verilang_core::syntax::Span;
-use verilang_core::syntax::ast::{BinaryOp, UnaryOp};
-use verilang_core::types::Type;
-use verilang_core::value::Value;
+use crate::formula::{ExactValue, Formula, Func, Kind, print_raw};
+use crate::num::{NumError, Rat};
+use crate::syntax::Span;
+use crate::syntax::ast::{BinaryOp, UnaryOp};
+use crate::types::Type;
+use crate::value::Value;
 
 use numeric::roots::{Diff, RootsError, find_roots};
 use numeric::{Ball, Function, Meter, NumericError, Precision, UndefinedKind, agree};
@@ -75,7 +76,7 @@ use numeric::{Ball, Function, Meter, NumericError, Precision, UndefinedKind, agr
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Engine;
 
-/// The engine a host installs: `session.install_math(verilang_math::engine())`.
+/// The engine a host installs: `session.install_math(verilang_core::math::engine())`.
 pub fn engine() -> Engine {
     Engine
 }
@@ -116,7 +117,7 @@ impl Undef {
     }
 }
 
-/// The expression as the engine evaluates it (see the crate documentation).
+/// The expression as the engine evaluates it (see the module documentation).
 #[derive(Clone, Debug)]
 enum Node {
     /// An exact number: a literal, or a part the interpreter evaluated.
@@ -297,7 +298,7 @@ impl Compiler<'_, '_> {
     /// How a call is compiled. Kept out of [`Compiler::compile`], whose
     /// frame is on the stack once per level of nesting (guide section 3.2).
     #[inline(never)]
-    fn call_plan(&self, e: &CheckedExpr, call: &verilang_core::check::Call) -> Plan {
+    fn call_plan(&self, e: &CheckedExpr, call: &crate::check::Call) -> Plan {
         let row = match call.callee {
             Callee::Library { .. } => call.callee.function(),
             Callee::Define(_) | Callee::Tool(_) => None,
@@ -322,13 +323,7 @@ impl Compiler<'_, '_> {
     /// The node of a call of one of the five functions, its argument
     /// compiled.
     #[inline(never)]
-    fn fun_node(
-        &self,
-        e: &CheckedExpr,
-        call: &verilang_core::check::Call,
-        f: Function,
-        a: Node,
-    ) -> Node {
+    fn fun_node(&self, e: &CheckedExpr, call: &crate::check::Call, f: Function, a: Node) -> Node {
         Node::Fun {
             f,
             arg: Box::new(a),
@@ -490,10 +485,10 @@ fn formula_bin(
 
 /// A formula error while printing a part for a message: a budget, or
 /// nothing the engine can report.
-fn formula_unknown(e: verilang_core::formula::FormulaError) -> Unknown {
+fn formula_unknown(e: crate::formula::FormulaError) -> Unknown {
     match e {
-        verilang_core::formula::FormulaError::Budget(b) => Unknown::Budget(b),
-        verilang_core::formula::FormulaError::TooLarge => Unknown::Budget(BudgetError::Digits),
+        crate::formula::FormulaError::Budget(b) => Unknown::Budget(b),
+        crate::formula::FormulaError::TooLarge => Unknown::Budget(BudgetError::Digits),
         _ => Unknown::Unsupported,
     }
 }
@@ -601,7 +596,7 @@ fn exact_bin(
 }
 
 /// The exact value of a tree without the unknown in the form `a + b * sqrt(d)` of algebra
-/// stage A1, through core's exact arithmetic (`formula::ExactValue`), charged; `None` when
+/// stage A1, through the exact arithmetic of `formula` (`formula::ExactValue`), charged; `None` when
 /// it has none there (a function away from its exact cases, roots of different numbers
 /// added, a power with a fractional exponent of a root, a division by zero or the root of
 /// a negative number, which the bounds then report).
@@ -656,10 +651,10 @@ fn exact_root(node: &Node, b: &mut Budget) -> Result<Option<ExactValue>, BudgetE
 /// A formula error of the exact path: a budget is passed on, any other means no exact
 /// value here.
 fn exact_root_result(
-    r: Result<ExactValue, verilang_core::formula::FormulaError>,
+    r: Result<ExactValue, crate::formula::FormulaError>,
     b: &mut Budget,
 ) -> Result<Option<ExactValue>, BudgetError> {
-    use verilang_core::formula::FormulaError as F;
+    use crate::formula::FormulaError as F;
     match r {
         Ok(v) => {
             let parts: Vec<&Rat> = match &v {
@@ -717,7 +712,7 @@ fn exact_root_bin(
 }
 
 /// The tree of `a + b * sqrt(d)`, its parts placed at `at`.
-fn closed_form(x: &verilang_core::formula::ExactReal, at: Span) -> Node {
+fn closed_form(x: &crate::formula::ExactReal, at: Span) -> Node {
     let root = Node::Fun {
         f: Function::Sqrt,
         arg: Box::new(Node::Const(Rat::from_int(x.radicand().clone()))),

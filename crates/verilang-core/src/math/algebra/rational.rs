@@ -8,7 +8,7 @@
 //! itself, as the table says, so they are not listed as rejected; the corpus case
 //! `solve-denominator-discarded` (`x^2 / (x - 1) = 1 / (x - 1)`, whose comment reads "the method
 //! itself discards x = 1 … so it is not listed") needs this reading rather than leaving them
-//! to core's check (guide section 6.7).
+//! to the interpreter's check (guide section 6.7).
 //!
 //! Completeness is that of the resulting polynomial: `Complete` when `N` has degree 2 or less
 //! with numeric coefficients. A higher degree (stage A2), symbols around the unknown (an answer
@@ -16,9 +16,9 @@
 //! value where the equation is defined solves it (an answer "every x except …" that the
 //! documents do not show), is `unknown`.
 
-use verilang_core::budget::Budget;
-use verilang_core::engine::{Relation, SolveOutcome};
-use verilang_core::formula::{Formula, Symbol};
+use crate::budget::Budget;
+use crate::engine::{Relation, SolveOutcome};
+use crate::formula::{Formula, Symbol};
 
 use super::{Fail, R, cleared_roots, complete_values};
 

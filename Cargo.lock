@@ -7,16 +7,8 @@ name = "verilang-cli"
 version = "0.0.0"
 dependencies = [
  "verilang-core",
- "verilang-math",
 ]
 
 [[package]]
 name = "verilang-core"
 version = "0.0.0"
-
-[[package]]
-name = "verilang-math"
-version = "0.0.0"
-dependencies = [
- "verilang-core",
-]

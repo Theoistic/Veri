@@ -15,12 +15,12 @@
 //! | Unknown under a square root | `radical` | as the resulting polynomial: `Complete` for degree 2 or less |
 //! | Exponential with an exact answer | `exponential` | `Complete` when the method applies |
 //!
-//! No method here verifies its own output: candidates go back to core, which substitutes each
+//! No method here verifies its own output: candidates go back to the interpreter, which substitutes each
 //! into the equation as written (guide section 6.9). The one thing a method decides about its
 //! own candidates is what the table names as part of the method: `rational` (and every method
 //! that clears denominators) discards values that make a written denominator zero, and
 //! `absolute` discards values that fall outside the case they were found in. Those values are
-//! not solutions, and core does not list them (guide section 6.7; corpus case
+//! not solutions, and the interpreter does not list them (guide section 6.7; corpus case
 //! `solve-denominator-discarded`).
 //!
 //! Every loop charges [`steps::ENGINE_ROUND`] per round, plus the number costs; every walk over
@@ -41,14 +41,14 @@ pub(crate) mod tests;
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
-use verilang_core::budget::{Budget, BudgetError, steps};
-use verilang_core::engine::{
+use crate::budget::{Budget, BudgetError, steps};
+use crate::engine::{
     Assignment, Candidate, Completeness, Condition, Cx, Relation, SolveOutcome, Unknown,
 };
-use verilang_core::formula::{
+use crate::formula::{
     ExactValue, Formula, FormulaError, Kind, Poly, RatFun, Symbol, exact_value, with_symbol,
 };
-use verilang_core::num::Rat;
+use crate::num::Rat;
 
 /// `solve eq for x` or `solve [eq1, eq2] for [x, y]`: the candidates of the method the
 /// equation's kind calls for, and whether they are all the solutions. No method applies:

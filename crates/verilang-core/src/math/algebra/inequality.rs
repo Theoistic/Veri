@@ -16,10 +16,10 @@
 
 use std::cmp::Ordering;
 
-use verilang_core::budget::Budget;
-use verilang_core::engine::{Candidate, Completeness, SolveOutcome};
-use verilang_core::formula::{Bound, ExactValue, Interval, Poly, Rel, Symbol, rational_between};
-use verilang_core::num::{Int, Rat};
+use crate::budget::Budget;
+use crate::engine::{Candidate, Completeness, SolveOutcome};
+use crate::formula::{Bound, ExactValue, Interval, Poly, Rel, Symbol, rational_between};
+use crate::num::{Int, Rat};
 
 use super::{Fail, R, Roots, eval_at, poly_roots, round};
 

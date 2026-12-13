@@ -2,9 +2,9 @@
 //!
 //! | Test | Fails when |
 //! | --- | --- |
-//! | `no_third_party` | `Cargo.lock` lists anything but the three workspace crates, or a build script exists |
+//! | `no_third_party` | `Cargo.lock` lists anything but the two workspace crates, or a build script exists |
 //! | `module_layering` | A top-level module of `verilang-core` names a path outside its row in the table of section 2.2 |
-//! | `forbidden_api` | `verilang-core` or `verilang-math` names one of the `std` modules listed in section 3 |
+//! | `forbidden_api` | `verilang-core` names one of the `std` modules listed in section 3 |
 //! | `grammar_is_current` | A committed grammar file (`grammar/veri.gbnf`, `grammar/veri.ebnf`, `veri-vscode/syntaxes/veri.tmLanguage.json`) differs from what `veri grammar` prints; `VERI_BLESS=1` rewrites them |
 //!
 //! Each rule is a function from text to a list of violations, so that the
@@ -15,8 +15,8 @@ use std::path::{Path, PathBuf};
 
 // ---------------------------------------------------------------- the rules
 
-/// The three crates of the workspace. `Cargo.lock` may list nothing else.
-const WORKSPACE_CRATES: &[&str] = &["verilang-cli", "verilang-core", "verilang-math"];
+/// The two crates of the workspace. `Cargo.lock` may list nothing else.
+const WORKSPACE_CRATES: &[&str] = &["verilang-cli", "verilang-core"];
 
 /// The leaf modules of `verilang-core`: they import nothing, and every
 /// module may import them.
@@ -27,6 +27,12 @@ const RUN: &[&str] = &[
     "types", "value", "truth", "engine", "check", "eval", "library", "search", "prove", "formula",
     "host", "report", "budget", "evidence",
 ];
+
+/// The mathematics: algebra, calculus and numerical estimation. It imports
+/// what the run modules import, the run modules themselves and `session`
+/// (its tests run programs). Only the free modules import it, so the rest of
+/// the interpreter reaches it through the `MathEngine` trait alone.
+const MATH: &str = "math";
 
 /// The modules that may import anything.
 const FREE: &[&str] = &["session", "testkit"];
@@ -51,6 +57,7 @@ fn may_import_outside_tests(module: &str) -> Option<Vec<&'static str>> {
         let mut all = vec!["num", "syntax"];
         all.extend(LEAVES);
         all.extend(RUN);
+        all.push(MATH);
         all.extend(FREE);
         all
     };
@@ -63,6 +70,11 @@ fn may_import_outside_tests(module: &str) -> Option<Vec<&'static str>> {
         allowed.extend(LEAVES);
         allowed.extend(RUN);
         Some(allowed)
+    } else if module == MATH {
+        let mut allowed = vec!["num", "syntax", "session"];
+        allowed.extend(LEAVES);
+        allowed.extend(RUN);
+        Some(allowed)
     } else if FREE.contains(&module) {
         Some(all())
     } else {
@@ -70,7 +82,7 @@ fn may_import_outside_tests(module: &str) -> Option<Vec<&'static str>> {
     }
 }
 
-/// Paths under `std` that `verilang-core` and `verilang-math` may not name.
+/// Paths under `std` that `verilang-core` may not name.
 /// `std::os` is here because it reaches the same things by another road.
 const FORBIDDEN: &[&[&str]] = &[
     &["std", "fs"],
@@ -644,17 +656,15 @@ fn module_layering() {
 fn forbidden_api() {
     let root = repo_root();
     let mut violations = Vec::new();
-    for name in ["verilang-core", "verilang-math"] {
-        let dir = root.join("crates").join(name);
-        let sources = files(&dir, &is_rust);
-        assert!(
-            !sources.is_empty(),
-            "found no files under {}",
-            dir.display()
-        );
-        for path in sources {
-            violations.extend(forbidden_violations(&relative(&path, &root), &read(&path)));
-        }
+    let dir = root.join("crates").join("verilang-core");
+    let sources = files(&dir, &is_rust);
+    assert!(
+        !sources.is_empty(),
+        "found no files under {}",
+        dir.display()
+    );
+    for path in sources {
+        violations.extend(forbidden_violations(&relative(&path, &root), &read(&path)));
     }
     report("forbidden_api", violations);
 }
@@ -739,6 +749,23 @@ fn layering_allows_what_the_table_allows() {
         0
     );
     assert_eq!(layering("lib.rs", "pub use crate::session::Session;"), 0);
+    // The mathematics imports the run modules, the leaves, `session` and itself.
+    assert_eq!(
+        layering(
+            "math/mod.rs",
+            "use crate::engine::MathEngine;\nuse crate::{formula::Formula, num::Rat, unicode};"
+        ),
+        0
+    );
+    assert_eq!(layering("math/tests.rs", "use crate::session::Session;"), 0);
+    assert_eq!(
+        layering("math/algebra/linear.rs", "use crate::math::algebra::R;"),
+        0
+    );
+    assert_eq!(
+        layering("session.rs", "fn f() { crate::math::engine(); }"),
+        0
+    );
     // A name inside a comment or a text is not a path.
     assert_eq!(
         layering(
@@ -787,6 +814,15 @@ fn layering_catches_each_way_out() {
     );
     assert_eq!(layering("fixed_hash.rs", "use crate::unicode::VERSION;"), 1);
     assert_eq!(layering("eval/mod.rs", "use crate::session::Session;"), 1);
+    // Only the free modules reach the mathematics by a path.
+    assert_eq!(layering("eval/estimate.rs", "use crate::math::Engine;"), 1);
+    assert_eq!(
+        layering("engine.rs", "fn f() { crate::math::engine(); }"),
+        1
+    );
+    assert_eq!(layering("num/nat.rs", "use crate::math;"), 1);
+    assert_eq!(layering("syntax/lexer.rs", "use crate::math::Engine;"), 1);
+    assert_eq!(layering("math/mod.rs", "use crate::testkit::Rng;"), 0);
     // Any module's tests may use the test kit.
     assert_eq!(layering("value.rs", "use crate::testkit::Rng;"), 0);
     assert_eq!(
@@ -965,7 +1001,7 @@ fn forbidden_catches_each_way_in() {
 
 #[test]
 fn lock_and_manifest_rules() {
-    let ours = "version = 4\n\n[[package]]\nname = \"verilang-cli\"\nversion = \"0.0.0\"\ndependencies = [\n \"verilang-core\",\n \"verilang-math\",\n]\n\n[[package]]\nname = \"verilang-core\"\nversion = \"0.0.0\"\n\n[[package]]\nname = \"verilang-math\"\nversion = \"0.0.0\"\n";
+    let ours = "version = 4\n\n[[package]]\nname = \"verilang-cli\"\nversion = \"0.0.0\"\ndependencies = [\n \"verilang-core\",\n]\n\n[[package]]\nname = \"verilang-core\"\nversion = \"0.0.0\"\n";
     assert_eq!(lock_violations(ours), Vec::<String>::new());
     let with_serde = format!(
         "{ours}\n[[package]]\nname = \"serde\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n"

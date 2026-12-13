@@ -2,7 +2,6 @@
 resolver = "3"
 members = [
     "crates/verilang-core",
-    "crates/verilang-math",
     "crates/verilang-cli",
 ]
 
@@ -16,7 +15,6 @@ publish = false
 # in crates/verilang-cli/tests/repo_rules.rs enforces it.
 [workspace.dependencies]
 verilang-core = { path = "crates/verilang-core" }
-verilang-math = { path = "crates/verilang-math" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

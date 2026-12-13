@@ -12,7 +12,6 @@ path = "src/bin/veri/main.rs"
 
 [dependencies]
 verilang-core = { workspace = true }
-verilang-math = { workspace = true }
 
 [dev-dependencies]
 verilang-core = { workspace = true, features = ["testkit"] }

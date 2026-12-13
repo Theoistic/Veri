@@ -4,7 +4,7 @@
 
 A small language that a language model writes and an interpreter runs, so that answers on logic, arithmetic and algebra rest on computation and not on recall.
 
-The interpreter is written in Rust, in three crates under `crates/`: the core library, the mathematics library and the `veri` command-line tool. `cargo build --release` builds `veri`, and `veri run program.veri` runs a program and prints its answer and evidence; `veri check` checks a program without running it, `veri format` lays it out, `veri grammar` prints the grammar for constrained decoding, and `veri` alone opens an interactive session. `cargo test` runs the unit tests and every corpus case under `corpus/`.
+The interpreter is written in Rust, in two crates under `crates/`: the core library, which includes the mathematics, and the `veri` command-line tool. `cargo build --release` builds `veri`, and `veri run program.veri` runs a program and prints its answer and evidence; `veri check` checks a program without running it, `veri format` lays it out, `veri grammar` prints the grammar for constrained decoding, and `veri` alone opens an interactive session. `cargo test` runs the unit tests and every corpus case under `corpus/`.
 
 Start with the documents:
 

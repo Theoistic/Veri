@@ -8,14 +8,14 @@ mod diff;
 #[cfg(test)]
 mod tests;
 
-use verilang_core::engine::{Cx, Unknown};
-use verilang_core::formula::{Formula, Symbol};
+use crate::engine::{Cx, Unknown};
+use crate::formula::{Formula, Symbol};
 
-use crate::algebra::Fail;
+use crate::math::algebra::Fail;
 
 pub(crate) use diff::derivative;
 
-/// `differentiate f for x`: the derivative of `f` in `unknown`, untidied (core tidies it). A
+/// `differentiate f for x`: the derivative of `f` in `unknown`, untidied (the interpreter tidies it). A
 /// budget that runs out is [`Unknown::Budget`]; a formula the rules do not cover is
 /// [`Unknown::Unsupported`].
 pub fn differentiate(f: &Formula, unknown: &Symbol, cx: &mut Cx<'_>) -> Result<Formula, Unknown> {

@@ -12,17 +12,17 @@
 //! (even powers of `t` become powers of `S`). A solution has `P = -Q t`, hence
 //! `P^2 - Q^2 S = 0`; when `Q` is zero the equation is `P = 0` itself. The roots of that
 //! polynomial are the candidates, less those that make a written denominator zero. The roots
-//! squaring added are not removed here: core's substitution check rejects them and lists them,
+//! squaring added are not removed here: the interpreter's substitution check rejects them and lists them,
 //! as the design document's `sqrt(x + 3) = x - 3` example shows (`(x = 1 rejected)`).
 //!
 //! Completeness is that of the resulting polynomial: `Complete` for degree 2 or less. A higher
 //! degree, or a resulting polynomial that is zero (as for `sqrt(x^2) = x`, solved by an interval),
 //! is `unknown`.
 
-use verilang_core::budget::Budget;
-use verilang_core::engine::{Relation, SolveOutcome};
-use verilang_core::formula::{ExactValue, Formula, Func, Kind, RatFun, Symbol};
-use verilang_core::num::Int;
+use crate::budget::Budget;
+use crate::engine::{Relation, SolveOutcome};
+use crate::formula::{ExactValue, Formula, Func, Kind, RatFun, Symbol};
+use crate::num::Int;
 
 use super::{
     Fail, R, Roots, complete_values, difference, fold, mentions, poly_roots, rational_value,
@@ -121,7 +121,7 @@ fn replace_roots(
             return Ok(if k.is_one() {
                 ts
             } else {
-                Formula::pow(ts, Formula::num(verilang_core::num::Rat::from_int(k)))
+                Formula::pow(ts, Formula::num(crate::num::Rat::from_int(k)))
             });
         }
         remake(node, kids)

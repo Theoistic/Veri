@@ -1,15 +1,15 @@
 //! Derivatives against a reference set and against exact difference quotients.
 
-use verilang_core::budget::{Budget, Limits};
-use verilang_core::formula::{
+use crate::budget::{Budget, Limits};
+use crate::formula::{
     ExactValue, Formula, FormulaError, Symbol, compare_eq, exact_value, formula_text, with_symbol,
 };
-use verilang_core::num::{Int, Rat};
-use verilang_core::testkit::{Rng, property};
-use verilang_core::truth::Truth;
+use crate::num::{Int, Rat};
+use crate::testkit::{Rng, property};
+use crate::truth::Truth;
 
 use super::derivative;
-use crate::algebra::tests::f;
+use crate::math::algebra::tests::f;
 
 fn budget() -> Budget {
     Budget::new(Limits::DEFAULT)
@@ -137,7 +137,7 @@ fn quotient(g: &Formula, p: &Rat, h: &Rat) -> Result<Rat, FormulaError> {
 fn polynomials_against_exact_difference_quotients() {
     property("polynomial derivative", 0xD1_0001, 300, |rng| {
         let g = random_formula(rng, 3, false);
-        let Ok(Some(rf)) = verilang_core::formula::RatFun::from_formula(&g, &mut budget()) else {
+        let Ok(Some(rf)) = crate::formula::RatFun::from_formula(&g, &mut budget()) else {
             return Ok(());
         };
         let Some(poly) = rf.as_poly(&mut budget()).unwrap() else {

@@ -19,7 +19,7 @@ const LIMITS: Limits = Limits {
 /// Creates a session, runs `program` once, and gives the text report.
 fn run_once(program: &str) -> String {
     let mut s = Session::new(LIMITS);
-    s.install_math(verilang_math::engine());
+    s.install_math(verilang_core::math::engine());
     s.run(program).to_text(program)
 }
 

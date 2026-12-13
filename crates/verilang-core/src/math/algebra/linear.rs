@@ -34,14 +34,14 @@
 //!   `r` holding symbols, `unknown` (again an equation as a condition). Always `Complete`
 //!   otherwise.
 
-use verilang_core::budget::Budget;
-use verilang_core::engine::{
+use crate::budget::Budget;
+use crate::engine::{
     Assignment, Candidate, Completeness, Condition, ConditionOp, Relation, SolveOutcome,
 };
-use verilang_core::formula::{
+use crate::formula::{
     ExactReal, ExactValue, Formula, Kind, Monomial, Poly, RatFun, Rel, Symbol, exact_value,
 };
-use verilang_core::num::{Int, Rat};
+use crate::num::{Int, Rat};
 
 use super::{
     Fail, R, complete_every, complete_none, complete_values, difference, fold, fold_constants,

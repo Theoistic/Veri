@@ -137,7 +137,7 @@ fn canned_tool(calls: Canned) -> impl FnMut(&[Value]) -> Result<Value, ToolError
 pub fn configure(setup: &Setup, flags: &LimitSettings) -> Result<Session, String> {
     let mut session = Session::new(limits(setup, flags));
     if !setup.without_math {
-        session.install_math(verilang_math::engine());
+        session.install_math(verilang_core::math::engine());
     }
     let mut scratch = Session::new(Limits::DEFAULT);
     for unit in &setup.units {

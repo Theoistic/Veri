@@ -47,7 +47,7 @@ use crate::num::{Nat, Rat};
 use crate::syntax::Span;
 use crate::value::Value;
 
-/// Implemented by `verilang-math` and installed by the host
+/// Implemented by `math::Engine` and installed by the host
 /// (`Session::install_math`).
 pub trait MathEngine {
     /// `estimate e to N digits`: bounds on the value of `e`, which reads no

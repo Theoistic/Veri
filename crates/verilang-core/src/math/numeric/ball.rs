@@ -11,8 +11,8 @@
 
 use std::cmp::Ordering;
 
-use verilang_core::budget::{Budget, BudgetError, steps};
-use verilang_core::num::{Int, NumError, Rat, power_too_large};
+use crate::budget::{Budget, BudgetError, steps};
+use crate::num::{Int, NumError, Rat, power_too_large};
 
 use super::elementary::Constants;
 

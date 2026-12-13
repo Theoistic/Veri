@@ -4,8 +4,8 @@
 //! wide.
 
 use super::*;
-use verilang_core::budget::{Budget, Limits};
-use verilang_core::num::{Int, Rat};
+use crate::budget::{Budget, Limits};
+use crate::num::{Int, Rat};
 
 const VECTORS: &str = include_str!("vectors.txt");
 

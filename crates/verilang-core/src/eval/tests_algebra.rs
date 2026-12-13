@@ -1,5 +1,5 @@
-//! Tests of algebra stage A1 in the evaluator, with a fake engine (core does
-//! not depend on `verilang-math`): the verification of `solve` candidates,
+//! Tests of algebra stage A1 in the evaluator, with a fake engine (the evaluator
+//! does not import `math`): the verification of `solve` candidates,
 //! the completeness mapping, the layouts of `Solutions`, `differentiate`,
 //! formulas and exact roots, and the run-time errors of the stage.
 

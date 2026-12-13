@@ -4,14 +4,14 @@
 
 use std::cmp::Ordering;
 
-use verilang_core::budget::{Budget, Limits};
-use verilang_core::engine::{Candidate, Completeness, Relation, SolveOutcome};
-use verilang_core::formula::{
+use crate::budget::{Budget, Limits};
+use crate::engine::{Candidate, Completeness, Relation, SolveOutcome};
+use crate::formula::{
     CandidateCheck, ExactValue, Formula, Func, Interval, Rel, Symbol, check_candidate, exact_value,
     formula_text, verify_intervals,
 };
-use verilang_core::num::{Int, Rat};
-use verilang_core::testkit::{Rng, property};
+use crate::num::{Int, Rat};
+use crate::testkit::{Rng, property};
 
 use super::solve_with;
 
@@ -163,7 +163,7 @@ fn exact_text(v: &ExactValue) -> String {
 }
 
 fn interval_text(i: &Interval) -> String {
-    let end = |b: &verilang_core::formula::Bound, low: bool| {
+    let end = |b: &crate::formula::Bound, low: bool| {
         let op = if b.closed { "<=" } else { "<" };
         if low {
             format!("{} {op} ", exact_text(&b.value))
@@ -241,7 +241,7 @@ fn unknown(text: &str) {
     );
 }
 
-/// What core's check says of each candidate of a one-unknown outcome.
+/// What the interpreter's check says of each candidate of a one-unknown outcome.
 fn checks(rel: &Relation, out: &SolveOutcome) -> Vec<CandidateCheck> {
     out.candidates
         .iter()
@@ -406,7 +406,7 @@ fn rejected_and_discarded_values() {
     unknown("1 / (x - 1) = 1 / (x - 1)");
     // A value outside its case is discarded too: |x - 1| = x - 5 has no solution.
     complete("abs(x - 1) = x - 5", &[]);
-    // Squaring adds roots; they stay for core to reject.
+    // Squaring adds roots; they stay for the interpreter to reject.
     let (rel, out) = solve1("sqrt(x) = x - 2");
     assert_eq!(texts(&out), ["x = 1", "x = 4"]);
     assert_eq!(

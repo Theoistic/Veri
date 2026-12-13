@@ -28,9 +28,9 @@
 //! when every relation is a linear equation in the unknowns; anything else is `unknown` (a
 //! system with one equation that is not linear is stage A2).
 
-use verilang_core::budget::Budget;
-use verilang_core::engine::{Relation, SolveOutcome};
-use verilang_core::formula::{Formula, Func, Kind, Poly, Rel, Symbol};
+use crate::budget::Budget;
+use crate::engine::{Relation, SolveOutcome};
+use crate::formula::{Formula, Func, Kind, Poly, Rel, Symbol};
 
 use super::{
     Fail, R, Roots, absolute, complete_every, complete_none, complete_values, difference,
@@ -106,7 +106,7 @@ fn scan(f: &Formula, x: &Symbol, budget: &mut Budget) -> R<Shape> {
                                 shape.denominator = true;
                             }
                         }
-                        Some(r) if r.denom() == &verilang_core::num::Int::from_i64(2) => {
+                        Some(r) if r.denom() == &crate::num::Int::from_i64(2) => {
                             shape.root = true;
                         }
                         _ => shape.other = true,
