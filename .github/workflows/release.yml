@@ -1,0 +1,57 @@
+# Publishes verilang-core and verilang-cli to crates.io when a version tag
+# such as v0.1.1 is pushed.
+#
+# It stores no token. crates.io trusts this workflow by name: each crate's
+# Settings, under Trusted Publishing, lists the owner Theoistic, the
+# repository Veri and the workflow file release.yml, with no environment.
+# A crate must be published once by hand before it can be set up there.
+#
+# Started by hand from the Actions tab, it runs the same checks and a
+# publish dry run, and uploads nothing.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check that the tag matches the crate version
+        if: github.event_name == 'push'
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 |
+            jq -r '.packages[] | select(.name == "verilang-core") | .version')
+          echo "crate version $version, tag $GITHUB_REF_NAME"
+          test "v$version" = "$GITHUB_REF_NAME"
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Dry run
+        if: github.event_name != 'push'
+        run: cargo publish --workspace --dry-run
+
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+        if: github.event_name == 'push'
+
+      - name: Publish
+        if: github.event_name == 'push'
+        run: cargo publish --workspace
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
