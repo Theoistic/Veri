@@ -6,15 +6,21 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
+repository = "https://github.com/Theoistic/Veri"
+homepage = "https://theoistic.github.io/Veri/"
+readme = "README.md"
+keywords = ["language", "interpreter", "mathematics", "proof", "llm"]
+categories = ["compilers", "mathematics"]
+# No licence is chosen yet, and crates.io refuses a crate without one.
 publish = false
 
 # No third-party crates, in any dependency table. The test `no_third_party`
 # in crates/verilang-cli/tests/repo_rules.rs enforces it.
 [workspace.dependencies]
-verilang-core = { path = "crates/verilang-core" }
+verilang-core = { path = "crates/verilang-core", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

@@ -4,6 +4,11 @@ description = "Veri: numbers, syntax, checker, interpreter, search, prove, algeb
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
 publish.workspace = true
 
 [features]
