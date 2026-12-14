@@ -30,8 +30,8 @@
 //!   Any other symbol
 //!   left is `symbols_left`, naming the first in alphabetical order, as
 //!   everywhere else. A formula deeper than `FORMULA_DEPTH` levels is
-//!   `cannot_estimate` (a choice: the walk is recursive, and the parser's
-//!   nesting limit bounds every other tree the engine walks).
+//!   `cannot_estimate`. Written expressions and formula values have separate
+//!   depth limits. The combined tree is evaluated iteratively.
 //! - **`estimate expr`.** First the exact path: exact arithmetic, the exact
 //!   cases of the functions (`exp(0)`, `log(1)`, `sin(0)`, `cos(0)`, square
 //!   roots of squares) and exact powers; an exact value is its own
@@ -148,6 +148,34 @@ enum Node {
     Abs(Box<Node>),
 }
 
+impl Node {
+    /// Produce operands before their parent, visiting the left operand first.
+    /// A failed operand can stop the walk before its sibling consumes budget.
+    fn postorder(&self) -> impl Iterator<Item = &Node> {
+        let mut pending = vec![(self, false)];
+        std::iter::from_fn(move || {
+            loop {
+                let (node, visited) = pending.pop()?;
+                if visited {
+                    return Some(node);
+                }
+                match node {
+                    Node::Const(_) | Node::Var | Node::Pi => return Some(node),
+                    Node::Neg(arg) | Node::Abs(arg) | Node::Fun { arg, .. } => {
+                        pending.push((node, true));
+                        pending.push((arg, false));
+                    }
+                    Node::Bin { lhs, rhs, .. } => {
+                        pending.push((node, true));
+                        pending.push((rhs, false));
+                        pending.push((lhs, false));
+                    }
+                }
+            }
+        })
+    }
+}
+
 /// Why the tree has no bounds.
 #[derive(Clone, Debug)]
 enum EvalErr {
@@ -256,48 +284,87 @@ impl Compiler<'_, '_> {
         self.unknown.is_some_and(|s| e.reads(s))
     }
 
-    /// The tree of `e`. The recursion follows the depth of the checked tree, which the
-    /// parser bounds.
-    fn compile(&mut self, e: &CheckedExpr) -> Result<Node, Unknown> {
-        match &e.kind {
-            CheckedKind::Number { value, .. } => Ok(Node::Const(value.clone())),
-            CheckedKind::Local(s) if Some(*s) == self.unknown => Ok(Node::Var),
-            CheckedKind::Unary {
-                op: UnaryOp::Neg,
-                arg,
-                ..
-            } if numeric(&arg.ty) => Ok(Node::Neg(Box::new(self.compile(arg)?))),
-            CheckedKind::Binary {
-                op,
-                op_span,
-                lhs,
-                rhs,
-            } if numeric(&lhs.ty) && numeric(&rhs.ty) && arith(*op).is_some() => {
-                let depends = self.reads_unknown(e);
-                let l = self.compile(lhs)?;
-                let r = self.compile(rhs)?;
-                Ok(Node::Bin {
-                    op: arith(*op).unwrap_or(Op::Add),
-                    lhs: Box::new(l),
-                    rhs: Box::new(r),
-                    at: *op_span,
-                    depends,
-                })
-            }
-            CheckedKind::Call(call) => match (self.call_plan(e, call), call.args.as_slice()) {
-                (Plan::Fun(f), [arg]) => {
-                    let a = self.compile(&arg.expr)?;
-                    Ok(self.fun_node(e, call, f, a))
-                }
-                (Plan::Abs, [arg]) => Ok(Node::Abs(Box::new(self.compile(&arg.expr)?))),
-                _ => self.constant(e),
-            },
-            _ => self.constant(e),
+    /// Compile left to right. A leaf can itself be a deep formula or invoke
+    /// the interpreter, so keep the surrounding expression off the native stack.
+    fn compile(&mut self, root: &CheckedExpr) -> Result<Node, Unknown> {
+        enum Work<'a> {
+            Visit(&'a CheckedExpr),
+            Neg,
+            Abs,
+            Fun(&'a CheckedExpr, &'a crate::check::Call, Function),
+            Bin(Op, Span, bool),
         }
+        let mut work = vec![Work::Visit(root)];
+        let mut values = Vec::new();
+        while let Some(task) = work.pop() {
+            let node = match task {
+                Work::Visit(e) => match &e.kind {
+                    CheckedKind::Number { value, .. } => Node::Const(value.clone()),
+                    CheckedKind::Local(s) if Some(*s) == self.unknown => Node::Var,
+                    CheckedKind::Unary {
+                        op: UnaryOp::Neg,
+                        arg,
+                        ..
+                    } if numeric(&arg.ty) => {
+                        work.push(Work::Neg);
+                        work.push(Work::Visit(arg));
+                        continue;
+                    }
+                    CheckedKind::Binary {
+                        op,
+                        op_span,
+                        lhs,
+                        rhs,
+                    } if numeric(&lhs.ty) && numeric(&rhs.ty) && arith(*op).is_some() => {
+                        work.push(Work::Bin(
+                            arith(*op).ok_or(Unknown::Unsupported)?,
+                            *op_span,
+                            self.reads_unknown(e),
+                        ));
+                        work.push(Work::Visit(rhs));
+                        work.push(Work::Visit(lhs));
+                        continue;
+                    }
+                    CheckedKind::Call(call) => {
+                        match (self.call_plan(e, call), call.args.as_slice()) {
+                            (Plan::Fun(f), [arg]) => {
+                                work.push(Work::Fun(e, call, f));
+                                work.push(Work::Visit(&arg.expr));
+                                continue;
+                            }
+                            (Plan::Abs, [arg]) => {
+                                work.push(Work::Abs);
+                                work.push(Work::Visit(&arg.expr));
+                                continue;
+                            }
+                            _ => self.constant(e)?,
+                        }
+                    }
+                    _ => self.constant(e)?,
+                },
+                Work::Neg => Node::Neg(Box::new(values.pop().ok_or(Unknown::Unsupported)?)),
+                Work::Abs => Node::Abs(Box::new(values.pop().ok_or(Unknown::Unsupported)?)),
+                Work::Fun(e, call, f) => {
+                    self.fun_node(e, call, f, values.pop().ok_or(Unknown::Unsupported)?)
+                }
+                Work::Bin(op, at, depends) => {
+                    let rhs = Box::new(values.pop().ok_or(Unknown::Unsupported)?);
+                    let lhs = Box::new(values.pop().ok_or(Unknown::Unsupported)?);
+                    Node::Bin {
+                        op,
+                        lhs,
+                        rhs,
+                        at,
+                        depends,
+                    }
+                }
+            };
+            values.push(node);
+        }
+        values.pop().ok_or(Unknown::Unsupported)
     }
 
-    /// How a call is compiled. Kept out of [`Compiler::compile`], whose
-    /// frame is on the stack once per level of nesting (guide section 3.2).
+    /// How a call is compiled.
     #[inline(never)]
     fn call_plan(&self, e: &CheckedExpr, call: &crate::check::Call) -> Plan {
         let row = match call.callee {
@@ -516,28 +583,28 @@ fn exact(
     b: &mut Budget,
     cap: Option<usize>,
 ) -> Result<Option<Rat>, BudgetError> {
-    // The children are computed in this small frame and combined in frames
-    // of their own, so the recursion fits a 1 MB stack (guide section 3.2).
-    Ok(match node {
-        Node::Const(r) => capped(r.clone(), cap),
-        Node::Pi => None,
-        Node::Var => x.cloned(),
-        Node::Neg(a) => exact(a, x, b, cap)?.map(|v| v.neg()),
-        Node::Abs(a) => exact(a, x, b, cap)?.map(|v| v.abs()),
-        Node::Fun { f, arg, .. } => match exact(arg, x, b, cap)? {
-            Some(a) => exact_fun(*f, &a, b, cap)?,
-            None => None,
-        },
-        Node::Bin { op, lhs, rhs, .. } => {
-            let Some(l) = exact(lhs, x, b, cap)? else {
-                return Ok(None);
-            };
-            let Some(r) = exact(rhs, x, b, cap)? else {
-                return Ok(None);
-            };
-            exact_bin(*op, &l, &r, b, cap)?
-        }
-    })
+    let mut values: Vec<Rat> = Vec::new();
+    for part in node.postorder() {
+        let value = match part {
+            Node::Const(r) => capped(r.clone(), cap),
+            Node::Pi => None,
+            Node::Var => x.cloned(),
+            Node::Neg(_) => values.pop().map(|v| v.neg()),
+            Node::Abs(_) => values.pop().map(|v| v.abs()),
+            Node::Fun { f, .. } => {
+                let arg = values.pop().ok_or(BudgetError::Steps)?;
+                exact_fun(*f, &arg, b, cap)?
+            }
+            Node::Bin { op, .. } => {
+                let r = values.pop().ok_or(BudgetError::Steps)?;
+                let l = values.pop().ok_or(BudgetError::Steps)?;
+                exact_bin(*op, &l, &r, b, cap)?
+            }
+        };
+        let Some(value) = value else { return Ok(None) };
+        values.push(value);
+    }
+    Ok(values.pop())
 }
 
 #[inline(never)]
@@ -605,49 +672,27 @@ fn exact_bin(
 /// added, a power with a fractional exponent of a root, a division by zero or the root of
 /// a negative number, which the bounds then report).
 fn exact_root(node: &Node, b: &mut Budget) -> Result<Option<ExactValue>, BudgetError> {
-    // Iterative, children before their node: the tree can be twice the parser's nesting
-    // limit deep, and these values are large (guide section 3.2).
-    enum Work<'n> {
-        Visit(&'n Node),
-        Combine(&'n Node),
-    }
-    let mut work = vec![Work::Visit(node)];
     let mut values: Vec<Option<ExactValue>> = Vec::new();
-    while let Some(w) = work.pop() {
-        match w {
-            Work::Visit(n) => match n {
-                Node::Const(r) => values.push(Some(ExactValue::Rat(r.clone()))),
-                Node::Pi | Node::Var => values.push(None),
-                Node::Neg(a) | Node::Abs(a) | Node::Fun { arg: a, .. } => {
-                    work.push(Work::Combine(n));
-                    work.push(Work::Visit(a));
+    for n in node.postorder() {
+        let value = match n {
+            Node::Const(r) => Some(ExactValue::Rat(r.clone())),
+            Node::Pi | Node::Var => None,
+            Node::Bin { op, .. } => {
+                let r = values.pop().flatten();
+                let l = values.pop().flatten();
+                match (l, r) {
+                    (Some(l), Some(r)) => exact_root_bin(*op, &l, &r, b)?,
+                    _ => None,
                 }
-                Node::Bin { lhs, rhs, .. } => {
-                    work.push(Work::Combine(n));
-                    work.push(Work::Visit(rhs));
-                    work.push(Work::Visit(lhs));
-                }
-            },
-            Work::Combine(n) => {
-                let v = match n {
-                    Node::Bin { op, .. } => {
-                        let r = values.pop().flatten();
-                        let l = values.pop().flatten();
-                        match (l, r) {
-                            (Some(l), Some(r)) => exact_root_bin(*op, &l, &r, b)?,
-                            _ => None,
-                        }
-                    }
-                    _ => match (n, values.pop().flatten()) {
-                        (Node::Neg(_), Some(a)) => Some(a.neg()),
-                        (Node::Abs(_), Some(a)) => Some(a.abs()),
-                        (Node::Fun { f, .. }, Some(a)) => exact_root_fun(*f, &a, b)?,
-                        _ => None,
-                    },
-                };
-                values.push(v);
             }
-        }
+            _ => match (n, values.pop().flatten()) {
+                (Node::Neg(_), Some(a)) => Some(a.neg()),
+                (Node::Abs(_), Some(a)) => Some(a.abs()),
+                (Node::Fun { f, .. }, Some(a)) => exact_root_fun(*f, &a, b)?,
+                _ => None,
+            },
+        };
+        values.push(value);
     }
     Ok(values.pop().flatten())
 }
@@ -775,36 +820,35 @@ fn numeric_err(e: NumericError, depends: bool, at: Span, written: &str, found: S
     }
 }
 
-/// Bounds on the tree with the unknown in `x`. The children are bounded in
-/// this small frame and combined in frames of their own, so the recursion
-/// fits a 1 MB stack (guide section 3.2).
+/// Bounds on the tree with the unknown in `x`. A compiled expression may
+/// wrap a formula value, each up to 200 levels deep. On ARM64 a recursive
+/// debug build used nearly 5 KiB per level before doing interval arithmetic.
 fn bounds(
     node: &Node,
     x: Option<&Ball>,
     p: &Precision,
     m: &mut Meter<'_>,
 ) -> Result<Ball, EvalErr> {
-    match node {
-        Node::Const(r) => Ok(Ball::point(r.clone())),
-        Node::Pi => numeric::elementary::pi(p, m)
-            .map_err(|err| numeric_err(err, false, Span::new(0, 0), "pi", String::new())),
-        Node::Var => match x {
-            Some(b) => Ok(b.clone()),
-            // No unknown in a value estimate: the compiler never makes `Var` there.
-            None => Err(EvalErr::Budget(BudgetError::Steps)),
-        },
-        Node::Neg(a) => Ok(bounds(a, x, p, m)?.neg()),
-        Node::Abs(a) => Ok(bounds(a, x, p, m)?.abs()),
-        Node::Fun { arg, .. } => {
-            let a = bounds(arg, x, p, m)?;
-            fun_bounds(node, a, p, m)
-        }
-        Node::Bin { lhs, rhs, .. } => {
-            let l = bounds(lhs, x, p, m)?;
-            let r = bounds(rhs, x, p, m)?;
-            bin_bounds(node, l, r, p, m)
-        }
+    let mut values: Vec<Ball> = Vec::new();
+    let missing = || EvalErr::Budget(BudgetError::Steps);
+    for part in node.postorder() {
+        let value = match part {
+            Node::Const(r) => Ball::point(r.clone()),
+            Node::Pi => numeric::elementary::pi(p, m)
+                .map_err(|err| numeric_err(err, false, Span::new(0, 0), "pi", String::new()))?,
+            Node::Var => x.cloned().ok_or_else(missing)?,
+            Node::Neg(_) => values.pop().ok_or_else(missing)?.neg(),
+            Node::Abs(_) => values.pop().ok_or_else(missing)?.abs(),
+            Node::Fun { .. } => fun_bounds(part, values.pop().ok_or_else(missing)?, p, m)?,
+            Node::Bin { .. } => {
+                let r = values.pop().ok_or_else(missing)?;
+                let l = values.pop().ok_or_else(missing)?;
+                bin_bounds(part, l, r, p, m)?
+            }
+        };
+        values.push(value);
     }
+    values.pop().ok_or_else(missing)
 }
 
 /// The bounds of a function node, its argument bounded.

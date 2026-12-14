@@ -375,6 +375,27 @@ fn deep_formulas_fit_a_1_mb_stack() {
     }
 }
 
+/// The written expression and a stored formula can each approach the
+/// nesting limit. Their combined interval walk must fit the same stack.
+#[test]
+fn estimate_wrapping_a_deep_formula_fits_a_1_mb_stack() {
+    let answer = std::thread::Builder::new()
+        .name("nested estimate".into())
+        .stack_size(1 << 20)
+        .spawn(|| {
+            let source = format!(
+                "let f = repeat s from pi for i in 1..180: cos(s)\nanswer estimate {}f{} to 3 digits",
+                "cos(".repeat(180),
+                ")".repeat(180),
+            );
+            answer(&source)
+        })
+        .expect("a thread")
+        .join()
+        .expect("no stack overflow");
+    assert_eq!(answer, "≈ 0.739");
+}
+
 /// Guide section 7: the exact path tries exact arithmetic on exact roots
 /// `a + b * sqrt(d)` first; an exact value is printed with its N digits.
 #[test]
