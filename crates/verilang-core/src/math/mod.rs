@@ -11,7 +11,7 @@
 //!
 //! - **The expression tree.** Before any number is computed, the expression
 //!   (or each side of the equation) is turned into a small tree of its own
-//!   ([`Node`]): number literals, the unknown, `-`, `+`, `-`, `*`, `/`, `^`,
+//!   (`Node`): number literals, the unknown, `-`, `+`, `-`, `*`, `/`, `^`,
 //!   the five functions `sqrt`, `exp`, `log`, `sin`, `cos`, and `abs`. Every
 //!   other part that neither reads the unknown nor contains one of the five
 //!   functions (a name bound by `let`, a call of a user function, of another
@@ -26,10 +26,10 @@
 //!   formula `f`, or the result of `differentiate`) or an exact root is
 //!   walked into the tree: numbers, symbols, sums, differences, products,
 //!   quotients, powers and the six functions, the symbol named like the
-//!   unknown becoming the unknown (guide section 7: "`estimate f = 0 for x
-//!   in a..b` with `f` a named formula works from A1"). Any other symbol
+//!   unknown becoming the unknown. The constant `pi` has its own node.
+//!   Any other symbol
 //!   left is `symbols_left`, naming the first in alphabetical order, as
-//!   everywhere else. A formula deeper than [`FORMULA_DEPTH`] levels is
+//!   everywhere else. A formula deeper than `FORMULA_DEPTH` levels is
 //!   `cannot_estimate` (a choice: the walk is recursive, and the parser's
 //!   nesting limit bounds every other tree the engine walks).
 //! - **`estimate expr`.** First the exact path: exact arithmetic, the exact
@@ -122,6 +122,7 @@ impl Undef {
 enum Node {
     /// An exact number: a literal, or a part the interpreter evaluated.
     Const(Rat),
+    Pi,
     /// The unknown.
     Var,
     /// `-a`.
@@ -370,7 +371,8 @@ impl Compiler<'_, '_> {
             match g.kind() {
                 Kind::Num(_) => {}
                 Kind::Sym(s) => {
-                    if Some(s.name()) != self.unknown_name
+                    if s.name() != "pi"
+                        && Some(s.name()) != self.unknown_name
                         && others.as_deref().is_none_or(|o| s.name() < o)
                     {
                         others = Some(s.name().to_string());
@@ -406,6 +408,7 @@ impl Compiler<'_, '_> {
         // frames of their own (guide section 3.2).
         match f.kind() {
             Kind::Num(r) => Ok((Node::Const(r.clone()), false)),
+            Kind::Sym(s) if s.name() == "pi" => Ok((Node::Pi, false)),
             Kind::Sym(_) => Ok((Node::Var, true)),
             Kind::Neg(a) | Kind::Call(_, a) => {
                 let child = self.formula_node(a, at)?;
@@ -517,6 +520,7 @@ fn exact(
     // of their own, so the recursion fits a 1 MB stack (guide section 3.2).
     Ok(match node {
         Node::Const(r) => capped(r.clone(), cap),
+        Node::Pi => None,
         Node::Var => x.cloned(),
         Node::Neg(a) => exact(a, x, b, cap)?.map(|v| v.neg()),
         Node::Abs(a) => exact(a, x, b, cap)?.map(|v| v.abs()),
@@ -595,8 +599,8 @@ fn exact_bin(
     Ok(capped(v, cap))
 }
 
-/// The exact value of a tree without the unknown in the form `a + b * sqrt(d)` of algebra
-/// stage A1, through the exact arithmetic of `formula` (`formula::ExactValue`), charged; `None` when
+/// The exact value of a tree without the unknown in the form `a + b * sqrt(d)`,
+/// computed with `formula::ExactValue`. Returns `None` when
 /// it has none there (a function away from its exact cases, roots of different numbers
 /// added, a power with a fractional exponent of a root, a division by zero or the root of
 /// a negative number, which the bounds then report).
@@ -613,7 +617,7 @@ fn exact_root(node: &Node, b: &mut Budget) -> Result<Option<ExactValue>, BudgetE
         match w {
             Work::Visit(n) => match n {
                 Node::Const(r) => values.push(Some(ExactValue::Rat(r.clone()))),
-                Node::Var => values.push(None),
+                Node::Pi | Node::Var => values.push(None),
                 Node::Neg(a) | Node::Abs(a) | Node::Fun { arg: a, .. } => {
                     work.push(Work::Combine(n));
                     work.push(Work::Visit(a));
@@ -782,6 +786,8 @@ fn bounds(
 ) -> Result<Ball, EvalErr> {
     match node {
         Node::Const(r) => Ok(Ball::point(r.clone())),
+        Node::Pi => numeric::elementary::pi(p, m)
+            .map_err(|err| numeric_err(err, false, Span::new(0, 0), "pi", String::new())),
         Node::Var => match x {
             Some(b) => Ok(b.clone()),
             // No unknown in a value estimate: the compiler never makes `Var` there.
@@ -1044,6 +1050,11 @@ impl MathEngine for Engine {
         let lhs = c.compile(eq.lhs)?;
         let rhs = c.compile(eq.rhs)?;
         let n = u64::from(digits);
+        let count = match polynomial_count(&lhs, &rhs, eq.range, cx.budget()) {
+            Ok(n) => Some(crate::num::Nat::from_usize(n)),
+            Err(algebra::Fail::NoMethod) => None,
+            Err(algebra::Fail::Budget(e)) => return Err(Unknown::Budget(e)),
+        };
         let mut m = Meter::new(cx.budget());
         let (a, b) = eq.range;
         let found = find_roots(
@@ -1059,7 +1070,7 @@ impl MathEngine for Engine {
                     .into_iter()
                     .map(|(lower, upper)| Enclosure { lower, upper })
                     .collect(),
-                count: None,
+                count,
             }),
             Err(RootsError::CannotEstimate) => Err(Unknown::CannotEstimate),
             Err(RootsError::Eval(Fail::Budget(e))) => Err(Unknown::Budget(e)),
@@ -1076,6 +1087,13 @@ impl MathEngine for Engine {
         algebra::solve(eqs, unknowns, cx)
     }
 
+    fn factor(&self, f: &Formula, cx: &mut Cx<'_>) -> Result<Vec<Formula>, Unknown> {
+        algebra::factor::factors(f, cx.budget()).map_err(algebra_error)
+    }
+    fn partial_fractions(&self, f: &Formula, cx: &mut Cx<'_>) -> Result<Formula, Unknown> {
+        algebra::factor::partial(f, cx.budget()).map_err(algebra_error)
+    }
+
     fn differentiate(
         &self,
         f: &Formula,
@@ -1088,3 +1106,66 @@ impl MathEngine for Engine {
 
 #[cfg(test)]
 mod tests;
+
+// Reuse the compiled constants: a second evaluator pass could call tools twice.
+fn polynomial_count(
+    lhs: &Node,
+    rhs: &Node,
+    range: (&Rat, &Rat),
+    b: &mut Budget,
+) -> algebra::R<usize> {
+    use crate::formula::Poly;
+    use algebra::Fail;
+    let x = Symbol::new("x");
+    let mut todo = vec![(rhs, false), (lhs, false)];
+    let mut done: Vec<Poly> = Vec::new();
+    while let Some((node, visited)) = todo.pop() {
+        algebra::round(b)?;
+        match node {
+            Node::Const(n) => done.push(Poly::constant(n.clone())),
+            Node::Var => done.push(Poly::symbol(x.clone())),
+            Node::Neg(child) if !visited => {
+                todo.push((node, true));
+                todo.push((child, false));
+            }
+            Node::Neg(_) => {
+                let p = done.pop().ok_or(Fail::NoMethod)?;
+                done.push(p.neg(b)?);
+            }
+            Node::Bin { lhs, rhs, .. } if !visited => {
+                todo.push((node, true));
+                todo.push((rhs, false));
+                todo.push((lhs, false));
+            }
+            Node::Bin { op, .. } => {
+                let r = done.pop().ok_or(Fail::NoMethod)?;
+                let l = done.pop().ok_or(Fail::NoMethod)?;
+                done.push(match op {
+                    Op::Add => l.add(&r, b)?,
+                    Op::Sub => l.sub(&r, b)?,
+                    Op::Mul => l.mul(&r, b)?,
+                    Op::Div => l.div_rat(&r.as_constant().ok_or(Fail::NoMethod)?, b)?,
+                    Op::Pow => l.pow(
+                        r.as_constant()
+                            .and_then(|a| a.to_int())
+                            .and_then(|i| i.to_u64())
+                            .ok_or(Fail::NoMethod)?,
+                        b,
+                    )?,
+                });
+            }
+            _ => return Err(Fail::NoMethod),
+        }
+    }
+    let [l, r] = done.as_slice() else {
+        return Err(Fail::NoMethod);
+    };
+    algebra::sturm::count(&l.sub(r, b)?, &x, Some(range), b)
+}
+
+fn algebra_error(e: algebra::Fail) -> Unknown {
+    match e {
+        algebra::Fail::NoMethod => Unknown::Unsupported,
+        algebra::Fail::Budget(b) => Unknown::Budget(b),
+    }
+}

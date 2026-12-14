@@ -1,0 +1,4 @@
+let n = 10
+define moves(t: Int, i: Int) gives Int = (t + 2^(i - 1)) div 2^i
+define direction(i: Int, size: Int) gives Int = if (size - i) mod 2 = 0 then 2 else 1
+answer [[1 + moves(t, i) * direction(i, n) mod 3 for i in 1..n] for t in 0..2^n - 1]

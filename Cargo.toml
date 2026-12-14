@@ -6,7 +6,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.2"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.99"
 repository = "https://github.com/Theoistic/Veri"
@@ -19,7 +19,7 @@ license = "MIT OR Apache-2.0"
 # No third-party crates, in any dependency table. The test `no_third_party`
 # in crates/verilang-cli/tests/repo_rules.rs enforces it.
 [workspace.dependencies]
-verilang-core = { path = "crates/verilang-core", version = "0.1.2" }
+verilang-core = { path = "crates/verilang-core", version = "0.2.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -34,3 +34,8 @@ expect_used = "warn"
 lto = "fat"
 codegen-units = 1
 strip = "symbols"
+
+# Size-sensitive embedding without changing the normal release profile.
+[profile.compact]
+inherits = "release"
+opt-level = "s"

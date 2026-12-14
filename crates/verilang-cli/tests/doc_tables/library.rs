@@ -19,7 +19,7 @@ const DELIVERY_EXCEPTIONS: &[(&str, &str)] = &[
     ),
     (
         "The exact values of `pi` and `exp(1)`",
-        "values that stage A2 makes exact, not functions",
+        "values that algebra makes exact, not functions",
     ),
 ];
 
@@ -180,8 +180,7 @@ fn delivery(cell: &str) -> Delivery {
         "Milestone 2" => Delivery::Milestone2,
         "Milestone 3" => Delivery::Milestone3,
         "Milestone 4" => Delivery::Milestone4,
-        "Algebra stage A1" => Delivery::StageA1,
-        "Algebra stage A2" => Delivery::StageA2,
+        "Algebra" => Delivery::Algebra,
         _ => panic!("the delivery {cell:?} is not understood"),
     }
 }

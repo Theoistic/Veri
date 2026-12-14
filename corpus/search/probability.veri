@@ -1,0 +1,1 @@
+answer probability([i mod 2 = 0 for i in 1..6])

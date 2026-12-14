@@ -1,3 +1,8 @@
 /target
 /veri-vscode/out
 /playground
+/veri-vscode/node_modules
+/site/veri.wasm
+/evaluation/__pycache__/
+/site/manual.json
+/site/programs.js

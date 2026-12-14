@@ -60,9 +60,9 @@ pub enum SigType {
     Offset,
     /// `Weekday`.
     Weekday,
-    /// `Formula`: algebra stage A1.
+    /// `Formula`: algebra.
     Formula,
-    /// `Solutions`: algebra stage A1.
+    /// `Solutions`: algebra.
     Solutions,
     /// `Quantity`: a quantity of any one kind.
     Quantity,
@@ -125,12 +125,12 @@ impl Signature {
         }
     }
 
-    /// Whether a stage after A1 delivers the form. Every form of the table
-    /// is delivered by A1 or earlier, so none is held back now.
+    /// Whether a later release delivers the form. Every form of the table
+    /// is delivered by algebra or earlier, so none is held back now.
     pub fn is_later_stage(&self) -> bool {
         !matches!(
             self.delivery,
-            Delivery::Milestone1 | Delivery::Milestone2 | Delivery::StageA1
+            Delivery::Milestone1 | Delivery::Milestone2 | Delivery::Algebra
         )
     }
 
@@ -320,7 +320,7 @@ pub enum CallProblem {
     /// `not_a_number_here`: `sin`, `cos`, `exp` or `log` turned into a number
     /// outside `estimate`.
     NotANumber,
-    /// A form that a stage after A1 delivers; no row of the table has one.
+    /// A form that a later release delivers; no row of the table has one.
     LaterStage,
 }
 
@@ -373,7 +373,11 @@ pub fn resolve_call(
         && args
             .iter()
             .all(|a| a.is_numeric() || matches!(a, Type::Any));
-    if first.inside_estimate && numeric && delivered.iter().all(|s| s.formula_only()) {
+    if name != "exp"
+        && first.inside_estimate
+        && numeric
+        && delivered.iter().all(|s| s.formula_only())
+    {
         return Some(Err(CallProblem::NotANumber));
     }
     let candidates: Vec<&Signature> = delivered

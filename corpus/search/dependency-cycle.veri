@@ -1,0 +1,1 @@
+answer count a, b, c in 1..1000000000 where a < b and b <= c and c <= a

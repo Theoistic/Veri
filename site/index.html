@@ -1,880 +1,165 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>Veri: a reasoning language for language models</title>
-<meta name="description" content="Veri is a small language that a language model writes and an interpreter runs, so answers on logic, arithmetic and algebra rest on computation and come back with their evidence.">
-<meta property="og:title" content="Veri: a reasoning language for language models">
-<meta property="og:description" content="The model states the problem. The machine computes the answer and says how far to trust it.">
-<meta property="og:type" content="website">
-<!-- The repository's address, for the GitHub links. Empty: worked out from a
-     github.io address when the page is served from GitHub Pages. -->
-<meta name="veri-repo" content="">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231b2530'/%3E%3Cpath d='M7.5 12l7 11 10-15' fill='none' stroke='%238fd69a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<style>
-  /*
-    The page is one sheet of slate. Prose is set in Palatino, the face of
-    mathematics textbooks; programs and results are set in a fixed-width face.
-    Colour is kept for one thing: how far a result can be trusted.
-  */
-  :root {
-    color-scheme: dark;
-    --slate: #1b2530;
-    --well: #121920;
-    --rule: #33414f;
-    --chalk: #eceee6;
-    --dim: #aab5be;
-    --faint: #7f8c98;
-
-    /* Evidence. */
-    --sure: #8fd69a;
-    --refuted: #ff9480;
-    --qualified: #f0c56a;
-    --unknown: #9ba7b3;
-
-    /* Programs: two quiet tones, neither of them an evidence colour. */
-    --word: #9cc7f0;
-    --text: #dcc9a3;
-
-    --serif: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", P052, Georgia, serif;
-    --mono: "Cascadia Code", "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
-
-    --margin: 13rem;
-    --gap: 2.5rem;
-  }
-
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--slate);
-    color: var(--chalk);
-    font: 1.1875rem/1.62 var(--serif);
-    font-variant-numeric: oldstyle-nums;
-    text-rendering: optimizeLegibility;
-  }
-  .wrap { width: min(68rem, 100% - 3rem); margin-inline: auto; }
-  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--faint); }
-  a:hover { text-decoration-color: var(--chalk); }
-  :focus-visible { outline: 2px solid var(--chalk); outline-offset: 3px; }
-  .skip { position: absolute; left: -999rem; }
-  .skip:focus { left: 1rem; top: 1rem; background: var(--well); padding: 0.5rem 0.9rem; z-index: 5; }
-  [hidden] { display: none !important; }
-
-  code, pre { font-family: var(--mono); font-variant-numeric: normal; }
-  :not(pre) > code {
-    font-size: 0.8em;
-    background: var(--well);
-    padding: 0.14em 0.4em;
-    border-radius: 3px;
-    white-space: nowrap;
-  }
-  pre { margin: 0; overflow-x: auto; font-size: 0.9375rem; line-height: 1.6; tab-size: 2; }
-  pre::-webkit-scrollbar { height: 8px; }
-  pre::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 8px; }
-
-  /* Tokens of a program and of a result. */
-  .t-stmt { font-weight: 700; }
-  .t-kw { color: var(--word); }
-  .t-str { color: var(--text); }
-  .t-com { color: var(--faint); font-style: italic; }
-  .o-label { color: var(--faint); }
-  .o-hint { color: var(--word); }
-  .sure { color: var(--sure); }
-  .refuted { color: var(--refuted); }
-  .qualified { color: var(--qualified); }
-  .unknown { color: var(--unknown); }
-
-  /* --------------------------------------------------------------- header */
-  .top { display: flex; align-items: baseline; gap: 2rem; padding: 1.6rem 0; }
-  .brand { font-size: 1.75rem; font-style: italic; text-decoration: none; letter-spacing: 0.01em; }
-  .top nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0.3rem 1.8rem; font-size: 1.05rem; }
-  .top nav a { text-decoration: none; color: var(--dim); }
-  .top nav a:hover { color: var(--chalk); text-decoration: underline; }
-
-  /* ----------------------------------------------------------------- hero */
-  .hero { padding: 4.5rem 0 5.5rem; }
-  h1 { font-size: clamp(2.6rem, 6.4vw, 4.5rem); line-height: 1.06; font-weight: 400; letter-spacing: -0.012em; margin: 0 0 1.6rem; }
-  h1 span { display: block; }
-  .lede { font-size: 1.375rem; line-height: 1.5; color: var(--dim); max-width: 34em; margin: 0 0 2.2rem; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.8rem; margin-bottom: 3.6rem; }
-  .button { display: inline-block; background: var(--chalk); color: var(--slate); padding: 0.62rem 1.25rem; border-radius: 4px; text-decoration: none; font-weight: 700; font-size: 1.05rem; }
-  .button:hover { background: #ffffff; }
-
-  /* One run of the interpreter: who says what, and the verdict. */
-  .run { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; background: var(--well); border-radius: 6px; }
-  .run dl { margin: 0; padding: 1.7rem 1.9rem; display: grid; gap: 1.3rem; }
-  .run dl > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.2rem; align-items: baseline; }
-  .run dt { color: var(--faint); font-style: italic; font-size: 1.05rem; }
-  .run dd { margin: 0; min-width: 0; }
-  .run .q { font-size: 1.3rem; line-height: 1.4; }
-  .run pre { font-size: 1rem; }
-  .run-verdict { border-left: 1px solid var(--rule); padding: 1.7rem 1.9rem; display: flex; flex-direction: column; justify-content: flex-end; }
-  .run-verdict p { margin: 0; }
-  .v-word { font-size: 3.1rem; line-height: 1; font-style: italic; }
-  .v-detail { color: var(--dim); margin-top: 0.6rem !important; font-size: 1.1rem; line-height: 1.35; }
-  .run-verdict.wait > * { opacity: 0; }
-  .run-verdict > * { transition: opacity 0.5s ease; }
-  .caret { display: inline-block; width: 0.55em; height: 1.05em; background: var(--chalk); vertical-align: text-bottom; margin-left: 1px; }
-  .picker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.7rem; margin-top: 1.1rem; font-size: 1.05rem; color: var(--faint); }
-  .picker button { font: inherit; color: var(--dim); background: none; border: 0; padding: 0.2rem 0; cursor: pointer; border-bottom: 1px solid transparent; }
-  .picker button:hover { color: var(--chalk); }
-  .picker button[aria-pressed="true"] { color: var(--chalk); border-bottom-color: var(--chalk); }
-
-  /* ------------------------------------------------------------- sections */
-  section { padding: 4.8rem 0; border-top: 1px solid var(--rule); }
-  h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.14; font-weight: 400; letter-spacing: -0.008em; margin: 0 0 1rem; }
-  .intro { color: var(--dim); max-width: 36em; margin: 0 0 3.2rem; }
-  h3 { font-size: 1.5rem; line-height: 1.25; font-weight: 400; font-style: italic; margin: 0 0 0.5rem; }
-
-  /* The ledger: a margin and a body. The margin says how far to trust the body. */
-  .row { display: grid; grid-template-columns: var(--margin) minmax(0, 1fr); gap: var(--gap); }
-  .group { margin-top: 4rem; }
-  .group:first-of-type { margin-top: 0; }
-  .group-head { margin-bottom: 2rem; }
-  .group-head p { color: var(--dim); max-width: 36em; margin: 0; }
-  .entry { padding: 1.9rem 0; border-top: 1px solid var(--rule); }
-  .mark p { margin: 0; }
-  .mark .v { font-size: 1.6rem; line-height: 1.15; font-style: italic; }
-  .mark .vd { color: var(--dim); font-size: 1rem; line-height: 1.35; margin-top: 0.35rem; }
-  .ask { font-size: 1.3rem; line-height: 1.42; max-width: 33em; margin: 0 0 1.1rem; }
-  .note { color: var(--dim); max-width: 37em; margin: 1.1rem 0 0; font-size: 1.1rem; }
-  .well { background: var(--well); border-radius: 6px; }
-  .well pre { padding: 1rem 1.25rem; }
-  .well pre + pre { border-top: 1px solid var(--rule); }
-
-  /* --------------------------------------------------------------- tables */
-  .table { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-variant-numeric: lining-nums; }
-  th, td { text-align: left; vertical-align: top; padding: 0.95rem 1.5rem 0.95rem 0; border-top: 1px solid var(--rule); }
-  thead th { border-top: 0; font-weight: 400; font-style: italic; color: var(--faint); font-size: 1.05rem; padding-bottom: 0.6rem; }
-  tbody th { font-weight: 400; }
-  td { color: var(--dim); }
-  .kinds th { font-style: italic; font-size: 1.35rem; white-space: nowrap; width: var(--margin); padding-right: var(--gap); }
-  .kinds thead th { font-size: 1.05rem; }
-  .kinds td:last-child { padding-right: 0; }
-  .kinds td:last-child > code { white-space: pre-wrap; background: none; padding: 0; color: var(--chalk); font-size: 0.875rem; }
-  .legend { color: var(--dim); max-width: 38em; margin: 2.2rem 0 0; }
-  .legend + .legend { margin-top: 1rem; }
-  .compare { min-width: 44rem; }
-  .compare tbody th { width: 26%; }
-  .compare td:last-child { color: var(--chalk); padding-right: 0; }
-
-  /* --------------------------------------------------------- written parts */
-  .traits .row { padding: 1.7rem 0; border-top: 1px solid var(--rule); }
-  .traits h3 { margin: 0; }
-  .traits p { margin: 0; max-width: 37em; color: var(--dim); }
-  .traits p + p { margin-top: 1rem; }
-  .traits .well { margin-top: 1.2rem; max-width: 44rem; }
-  .traits .well:first-child { margin-top: 0; }
-  .traits .well + p { margin-top: 1.1rem; }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.2rem; }
-  .pair .well { margin-top: 0; }
-
-  footer { border-top: 1px solid var(--rule); padding: 2.2rem 0 3.5rem; color: var(--faint); font-size: 1.05rem; }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; align-items: baseline; }
-  footer nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; }
-
-  @media (max-width: 54rem) {
-    body { font-size: 1.125rem; }
-    .hero { padding: 2.5rem 0 3.5rem; }
-    section { padding: 3.4rem 0; }
-    .top nav a.wide { display: none; }
-    .run { grid-template-columns: minmax(0, 1fr); }
-    .run dl { padding: 1.2rem; }
-    .run dl > div { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
-    .run-verdict { border-left: 0; border-top: 1px solid var(--rule); padding: 1.2rem; }
-    .v-word { font-size: 2.5rem; }
-    .row { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
-    .group-head > div:first-child { display: none; }
-    .pair { grid-template-columns: minmax(0, 1fr); }
-    .kinds thead { display: none; }
-    .kinds tr { display: block; padding: 1.1rem 0; border-top: 1px solid var(--rule); }
-    .kinds th, .kinds td { display: block; width: auto; border: 0; padding: 0.15rem 0; }
-    .kinds th { font-size: 1.5rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .run-verdict > * { transition: none; }
-  }
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b23">
+<title>Veri — A reasoning language for language models</title>
+<meta name="description" content="Explore interactive Sudoku, Tower of Hanoi and travel puzzles. Run editable Veri programs, exact algebra and proofs in your browser and inspect each result.">
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css?v=0.2.0-rc2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
-<header class="wrap top">
-  <a class="brand" href="#top">Veri</a>
-  <nav aria-label="Sections">
-    <a href="#examples">Examples</a>
-    <a href="#evidence">Evidence</a>
-    <a class="wide" href="#models">For models</a>
-    <a class="wide" href="#embed">Embedding</a>
-    <a data-repo="" href="#top" hidden>GitHub</a>
-  </nav>
-</header>
-
-<main id="main">
-
-<!-- ================================================================= hero -->
-<div class="wrap hero" id="top">
-  <h1><span>The model states.</span><span>The machine computes.</span></h1>
-  <p class="lede">Veri is a small language that a language model writes and an interpreter runs, so that answers on logic, arithmetic and algebra rest on computation and not on recall. Every answer comes back with its evidence.</p>
-  <div class="actions">
-    <a class="button" href="#examples">See the examples</a>
-    <a data-doc="docs/language-design.md" href="../docs/language-design.md">Read the design document</a>
-  </div>
-
-  <div class="run" id="run">
-    <dl>
-      <div><dt>Question</dt><dd class="q" id="run-q">Is the sum of the first n squares always n(n + 1)(2n + 1) / 6?</dd></div>
-      <div><dt>The model writes</dt><dd><pre><code id="run-code" class="veri">prove all n in Nat:
-  sum([i^2 for i in 1..n]) = n * (n + 1) * (2 * n + 1) / 6</code></pre></dd></div>
-      <div><dt>Veri returns</dt><dd><pre><code id="run-out" class="out">prove 1: proved   by induction on n
-evidence: proved</code></pre></dd></div>
-    </dl>
-    <div class="run-verdict" id="run-verdict" aria-live="polite">
-      <p class="v-word sure" id="run-word">proved</p>
-      <p class="v-detail" id="run-detail">by induction on n</p>
-    </div>
-  </div>
-  <div class="picker" id="picker" hidden>
-    <span>Run another:</span>
-    <button type="button" aria-pressed="true">a proof</button>
-    <button type="button" aria-pressed="false">a false claim</button>
-    <button type="button" aria-pressed="false">a letter count</button>
-    <button type="button" aria-pressed="false">an equation</button>
-  </div>
-</div>
-
-<!-- ============================================================= examples -->
-<section id="examples">
-  <div class="wrap">
-    <h2>What a model can hand over</h2>
-    <p class="intro">A model can describe a problem well and still slip on the counting, the search or the algebra. In Veri it states the quantities, the conditions and the question, and the interpreter does the exact part. Each entry below is a question, the program a model would write for it, and the interpreter's actual output. The margin shows what came back with the answer.</p>
-
-    <div class="group">
-      <div class="row group-head"><div></div><div>
-        <h3>Counting and arithmetic</h3>
-        <p>Whole numbers have no size limit, and fractions and decimals are exact. Nothing is rounded unless the program asks for it.</p>
-      </div></div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">computed</p></div>
-        <div>
-          <p class="ask">How many times does the letter r appear in &ldquo;strawberry&rdquo;?</p>
-          <div class="well">
-            <pre><code class="veri">answer count c in "strawberry" where c = "r"</code></pre>
-            <pre><code class="out">answer: 3
-evidence: computed</code></pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">computed</p></div>
-        <div>
-          <p class="ask">Is 0.1 + 0.2 equal to 0.3? What is 2 to the power of 100?</p>
-          <div class="well">
-            <pre><code class="veri">check 0.1 + 0.2 = 0.3
-answer 2^100</code></pre>
-            <pre><code class="out">check 1: true    0.3 = 0.3
-answer: 1267650600228229401496703205376
-evidence: computed</code></pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">computed</p><p class="vd">one check fails, and shows where</p></div>
-        <div>
-          <p class="ask">Three guests pay 10 each for a room. The clerk returns 5; the bellboy keeps 2 and hands 1 back to each guest. Each guest has now paid 9, which makes 27, and the bellboy has 2, which makes 29. Where is the missing dollar?</p>
-          <div class="well">
-            <pre><code class="veri">let paid = 3 * (10 - 1)  -- what the guests are out
-let hotel = 30 - 5  -- what the hotel kept
-let bellboy = 2
-let returned = 3 * 1
-
-check paid = hotel + bellboy  -- where the 27 went
-check paid + returned = 30  -- the original 30, fully accounted for
-check paid + bellboy = 30  -- the sum the puzzle invites
-answer paid - hotel - bellboy  -- money unaccounted for</code></pre>
-            <pre><code class="out">check 1: true    27 = 27
-check 2: true    30 = 30
-check 3: false   29 = 30
-answer: 0
-evidence: computed</code></pre>
-          </div>
-          <p class="note">The program does not solve the riddle for the model. It pins down which sums hold, so the model can say that the bellboy's 2 is already inside the 27.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="group">
-      <div class="row group-head"><div></div><div>
-        <h3>Every possibility</h3>
-        <p>The model does not write loops. It states what a solution looks like, and the evidence says how many cases were covered.</p>
-      </div></div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">exhaustive</p><p class="vd">27 cases</p></div>
-        <div>
-          <p class="ask">Ana, Ben and Cy each own a different pet. Ana does not own the cat. Ben owns neither the dog nor the cat. Cy does not own the fish. Who owns what?</p>
-          <div class="well">
-            <pre><code class="veri">type Pet is cat or dog or fish
-
-answer find ana, ben, cy in Pet
-  where distinct(ana, ben, cy)
-    and ana != cat
-    and ben != dog
-    and ben != cat
-    and cy != fish</code></pre>
-            <pre><code class="out">answer: 1 solution
-  ana = dog, ben = fish, cy = cat
-evidence: exhaustive, 27 cases</code></pre>
-          </div>
-          <p class="note">&ldquo;1 solution&rdquo; is a statement about all 27 assignments, so the model can also say that the answer is the only one.</p>
-        </div>
-      </div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">exhaustive</p><p class="vd">100000000 cases</p></div>
-        <div>
-          <p class="ask">Each letter stands for a different digit, and no number starts with 0. Which digits make SEND + MORE = MONEY?</p>
-          <div class="well">
-            <pre><code class="veri">answer find s, e, n, d, m, o, r, y in 0..9
-  where distinct(s, e, n, d, m, o, r, y)
-    and s != 0
-    and m != 0
-    and 1000 * s + 100 * e + 10 * n + d + 1000 * m + 100 * o + 10 * r + e = 10000 * m + 1000 * o + 100 * n + 10 * e + y</code></pre>
-            <pre><code class="out">answer: 1 solution
-  s = 9, e = 5, n = 6, d = 7, m = 1, o = 0, r = 8, y = 2
-evidence: exhaustive, 100000000 cases</code></pre>
-          </div>
-          <p class="note">The evidence covers all hundred million cases, but almost none of them is tried. After each digit is chosen, the conditions narrow the digits still possible for the other letters.</p>
-        </div>
-      </div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">exhaustive</p><p class="vd">no shorter sequence exists</p></div>
-        <div>
-          <p class="ask">A 3-litre jug and a 5-litre jug stand empty next to a tap. Measure exactly 4 litres.</p>
-          <div class="well">
-            <pre><code class="veri">answer search s from (a: 0, b: 0) until s.b = 4: [
-  (a: 3, b: s.b),  -- fill the small jug
-  (a: s.a, b: 5),  -- fill the large jug
-  (a: 0, b: s.b),  -- empty the small jug
-  (a: s.a, b: 0),  -- empty the large jug
-  (a: s.a - min(s.a, 5 - s.b), b: s.b + min(s.a, 5 - s.b)),  -- pour small into large
-  (a: s.a + min(s.b, 3 - s.a), b: s.b - min(s.b, 3 - s.a))  -- pour large into small
-]</code></pre>
-            <pre><code class="out">answer: 6 moves
-  (a: 0, b: 0) -&gt; (a: 0, b: 5) -&gt; (a: 3, b: 2) -&gt; (a: 0, b: 2) -&gt; (a: 2, b: 0) -&gt; (a: 2, b: 5) -&gt; (a: 3, b: 4)
-evidence: exhaustive, no shorter sequence exists</code></pre>
-          </div>
-          <p class="note">The model lists the states one move away. <code>search</code> explores them level by level and remembers every state it has seen, so the first sequence it finds is the shortest.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="group">
-      <div class="row group-head"><div></div><div>
-        <h3>Every number</h3>
-        <p>A claim about all numbers is settled by a fixed list of decision methods. The program states the claim and never writes a proof. The verdict names the method, or gives the counterexample.</p>
-      </div></div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">proved</p><p class="vd">by cases of n mod 2</p></div>
-        <div>
-          <p class="ask">Is n&sup2; + n even for every natural number n?</p>
-          <div class="well">
-            <pre><code class="veri">prove all n in Nat: (n * n + n) mod 2 = 0</code></pre>
-            <pre><code class="out">prove 1: proved   by cases of n mod 2
-evidence: proved</code></pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">proved</p><p class="vd">by induction on n</p></div>
-        <div>
-          <p class="ask">Is the sum of the first n squares always n(n + 1)(2n + 1) / 6?</p>
-          <div class="well">
-            <pre><code class="veri">prove all n in Nat: sum([i^2 for i in 1..n]) = n * (n + 1) * (2 * n + 1) / 6</code></pre>
-            <pre><code class="out">prove 1: proved   by induction on n
-evidence: proved</code></pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v refuted">refuted</p><p class="vd">fails at n = 5</p></div>
-        <div>
-          <p class="ask">Fermat believed that 2^(2^n) + 1 is prime for every n. Is it?</p>
-          <div class="well">
-            <pre><code class="veri">prove all n in Nat: is_prime(2^(2^n) + 1)</code></pre>
-            <pre><code class="out">prove 1: refuted  fails at n = 5
-evidence: refuted</code></pre>
-          </div>
-          <p class="note">A claim is reported false only when a counterexample has been found. Here it is n = 5: 2^32 + 1 is 641 &times; 6700417.</p>
-        </div>
-      </div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v unknown">unknown</p><p class="vd">no method applies</p></div>
-        <div>
-          <p class="ask">Is (a + b)&sup2; at least 4ab for all natural numbers a and b?</p>
-          <div class="well">
-            <pre><code class="veri">prove all a in Nat, b in Nat: (a + b)^2 &gt;= 4 * a * b</code></pre>
-            <pre><code class="out">prove 1: unknown  no method applies
-evidence: unknown</code></pre>
-          </div>
-          <p class="note">The claim is true, but none of the fixed methods settles it. The interpreter says so and does not guess.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="group">
-      <div class="row group-head"><div></div><div>
-        <h3>Equations</h3>
-        <p><code>solve</code> returns exact answers only, and checks each one in the original equation. An approximation has to be asked for by name.</p>
-      </div></div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">solved</p><p class="vd">x = 1 rejected</p></div>
-        <div>
-          <p class="ask">Solve &radic;(x + 3) = x &minus; 3.</p>
-          <div class="well">
-            <pre><code class="veri">answer solve sqrt(x + 3) = x - 3 for x</code></pre>
-            <pre><code class="out">answer: x = 6
-evidence: solved, complete, checked by substitution (x = 1 rejected)</code></pre>
-          </div>
-          <p class="note">Squaring both sides gives two candidates. Putting each one back into the original equation removes the false one.</p>
-        </div>
-      </div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v unknown">unknown</p><p class="vd">then <span class="qualified">estimated</span>, 6 digits</p></div>
-        <div>
-          <p class="ask">Solve x&#8309; &minus; x &minus; 1 = 0.</p>
-          <div class="well">
-            <pre><code class="veri">answer solve x^5 - x - 1 = 0 for x</code></pre>
-            <pre><code class="out">answer: unknown
-evidence: unknown; no exact method applies, try estimate</code></pre>
-            <pre><code class="veri">answer estimate x^5 - x - 1 = 0 for x in -10..10</code></pre>
-            <pre><code class="out">answer: x ≈ 1.167303
-evidence: estimated, 6 digits; other roots in range not excluded</code></pre>
-          </div>
-          <p class="note"><code>solve</code> never falls back to an approximation by itself. The model asks for an estimate and states a range, and the digits are truncated, never rounded, so every printed digit is a digit of the true value.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="group">
-      <div class="row group-head"><div></div><div>
-        <h3>The outside world</h3>
-        <p>A program has no files or network, and cannot read a clock itself. Anything of that kind is a tool the host declares, or the current moment the host supplies, and the answer says which of them it rests on.</p>
-      </div></div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v qualified">observed</p><p class="vd">from price (3 calls) and stock (3 calls)</p></div>
-        <div>
-          <p class="ask">The host has declared two tools, <code>price</code> and <code>stock</code>. What is the stock of bolts, nuts and washers worth?</p>
-          <div class="well">
-            <pre><code class="veri">let items = ["bolt", "nut", "washer"]
-let value = sum([price(i) * stock(i) for i in items])
-answer value</code></pre>
-            <pre><code class="out">answer: 412.5
-evidence: observed, from price (3 calls) and stock (3 calls)</code></pre>
-          </div>
-          <p class="note">One program plans the whole chain, so the model does not take a turn per call.</p>
-        </div>
-      </div>
-
-      <div class="row entry">
-        <div class="mark"><p class="v sure">computed</p></div>
-        <div>
-          <p class="ask">A task starts on 11 December 2026 and is due 45 days later. What day of the week is that?</p>
-          <div class="well">
-            <pre><code class="veri">let start = date(2026, 12, 11)
-let due = start + 45 days
-answer weekday(due)</code></pre>
-            <pre><code class="out">answer: monday
-evidence: computed</code></pre>
-          </div>
-          <p class="note">Dates and quantities with units are part of the language: <code>60 mph in km/h</code> is exactly <code>96.56064 km/h</code>, and <code>3 km + 2 kg</code> is an error and not a number.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================= evidence -->
-<section id="evidence">
-  <div class="wrap">
-    <h2>What comes back with every answer</h2>
-    <p class="intro">A printed value tells a model nothing about its standing. A Veri result ends with an evidence line, so the model can tell its reader what was computed, what was checked on every case, what was proved and what is only an estimate.</p>
-
-    <div class="table">
-      <table class="kinds">
-        <thead><tr><th scope="col">Evidence</th><th scope="col">What it means</th><th scope="col">As printed</th></tr></thead>
-        <tbody>
-          <tr><th scope="row" class="sure">proved</th><td>True for every value, by a named decision method.</td><td><code>prove 1: proved   by induction on n</code></td></tr>
-          <tr><th scope="row" class="sure">computed</th><td>Worked out directly, with exact numbers.</td><td><code>evidence: computed</code></td></tr>
-          <tr><th scope="row" class="sure">exhaustive</th><td>Every case of a finite range was covered, and the cases are counted.</td><td><code>evidence: exhaustive, 27 cases</code></td></tr>
-          <tr><th scope="row" class="sure">solved</th><td>Found by exact algebra, and each solution checked in the original equation.</td><td><code>evidence: solved, complete, checked by substitution</code></td></tr>
-          <tr><th scope="row" class="qualified">observed</th><td>Rests on what the host's tools returned. They are named and their calls counted.</td><td><code>evidence: observed, from price (3 calls) and stock (3 calls)</code></td></tr>
-          <tr><th scope="row" class="qualified">estimated</th><td>Approximate, and only when the program asks with <code>estimate</code>.</td><td><code>evidence: estimated, 6 digits; other roots in range not excluded</code></td></tr>
-          <tr><th scope="row" class="unknown">unknown</th><td>The interpreter could not establish a result, and says so.</td><td><code>evidence: unknown; no exact method applies, try estimate</code></td></tr>
-          <tr><th scope="row" class="refuted">refuted</th><td>False, with the counterexample that shows it.</td><td><code>prove 1: refuted  fails at n = 40</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="legend">The first seven run from strongest to weakest, and an answer that mixes kinds reports the weakest. On this page <span class="sure">green</span> is established exactly, <span class="qualified">yellow</span> depends on a tool or an approximation, <span class="unknown">grey</span> is not established, and <span class="refuted">red</span> is shown false.</p>
-    <p class="legend">The keyword states the trust. <code>solve</code> and <code>check</code> are exact, <code>estimate</code> is approximate, and <code>prove</code> covers every case. One never quietly turns into another, so the program itself shows what was asked for.</p>
-  </div>
-</section>
-
-<!-- =========================================================== for models -->
-<section id="models">
-  <div class="wrap">
-    <h2>Made to be written by a model</h2>
-    <p class="intro">Veri is built first for small models, well under a billion parameters, which cannot carry long chains of exact reasoning on their own. It does not depend on any model: how a model comes to know the language, by training or by a description in its prompt, is up to whoever embeds the interpreter.</p>
-
-    <div class="traits">
-      <div class="row">
-        <h3>One way to write each thing</h3>
-        <p>Every statement starts with one of nine keywords, layout never changes meaning, and there is one canonical formatting. The core fits on one page. Fewer choices mean fewer ways for a small model to go wrong.</p>
-      </div>
-      <div class="row">
-        <h3>A grammar to decode against</h3>
-        <p><code>veri grammar</code> prints the grammar, generated from the interpreter's own tables, so a host can hold the model to text that parses while it generates.</p>
-      </div>
-      <div class="row">
-        <h3>Errors it can repair</h3>
-        <div>
-          <p>An error is short, points at the place and says what was expected, with the repair when there is an obvious one. The model corrects its program on the next attempt.</p>
-          <div class="pair">
-            <div class="well">
-              <pre><code class="veri">x = 5
-answer x</code></pre>
-              <pre><code class="out">error at line 1, column 1
-  a statement must start with a keyword
-  did you mean: let x = 5</code></pre>
-            </div>
-            <div class="well">
-              <pre><code class="veri">let total = 12 * 7
-answer totl + 1</code></pre>
-              <pre><code class="out">error at line 2, column 8
-  unknown name: totl
-  did you mean: total</code></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="row">
-        <h3>Safe to run, and repeatable</h3>
-        <p>A program reaches nothing but the tools its host declares, within a fixed step and memory budget. There are no random numbers, so the same program always gives the same answer.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================== compare -->
-<section id="compare">
-  <div class="wrap">
-    <h2>Compared with handing the model Python</h2>
-    <p class="intro">Most deployments give the model Python for this job. A purpose-built language has to earn its place against that. This is the case for Veri, and the cost of it.</p>
-
-    <div class="table">
-      <table class="compare">
-        <thead><tr><th scope="col">Need</th><th scope="col">Python as the tool</th><th scope="col">Veri</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Exact arithmetic</th><td>Decimals are binary floats by default: <code>0.1 + 0.2</code> is not <code>0.3</code></td><td>Exact by default; approximation is opt-in and labelled</td></tr>
-          <tr><th scope="row">Searching for a solution</th><td>The model writes the loops</td><td><code>find … where …</code> is one expression</td></tr>
-          <tr><th scope="row">Solving for x</th><td>Needs an external library</td><td><code>solve … for …</code> is one expression, and each solution is checked by substitution</td></tr>
-          <tr><th scope="row">Knowing how far to trust a result</th><td>A printed value</td><td>Every answer carries its evidence</td></tr>
-          <tr><th scope="row">Claims about every case</th><td>Tested on examples at best</td><td>Checked on every case of a finite range, or proved by a named method</td></tr>
-          <tr><th scope="row">Running model-written code safely</th><td>A sandbox around a general-purpose language</td><td>No file or network access exists, and no clock but the one the host supplies; only tools the host declares</td></tr>
-          <tr><th scope="row">Size of what the model must learn</th><td>A large language and library</td><td>A core that fits on one page</td></tr>
-          <tr><th scope="row">Familiarity</th><td>Very high for general models</td><td>None. The model has to be taught the language or shown a description of it. That is the cost, and the language is kept small and regular so that either is practical.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================ embed -->
-<section id="embed">
-  <div class="wrap">
-    <h2>Embedding it</h2>
-    <p class="intro">The interpreter is one Rust library and one command-line tool, with no third-party dependencies. A session is started fresh for each program.</p>
-
-    <div class="traits">
-      <div class="row">
-        <h3>From Rust</h3>
-        <div>
-          <p>Create a session, install the mathematics if the host wants <code>solve</code>, <code>differentiate</code> and <code>estimate</code>, and run the program text.</p>
-          <div class="well"><pre><code>use verilang_core::{Limits, Session};
-
-let mut session = Session::new(Limits::DEFAULT);
-session.install_math(verilang_core::math::engine());
-
-let result = session.run(program);
-println!("{}", result.to_text(program));</code></pre></div>
-        </div>
-      </div>
-      <div class="row">
-        <h3>From the command line</h3>
-        <div>
-          <p><code>veri</code> runs, checks and formats a file, and prints the grammar. On its own it opens an interactive session.</p>
-          <div class="well"><pre><code>veri run program.veri
-veri run --json --steps 100000 program.veri
-veri check program.veri
-veri format program.veri
-veri grammar &gt; veri.gbnf</code></pre></div>
-        </div>
-      </div>
-      <div class="row">
-        <h3>As JSON</h3>
-        <div>
-          <p>What <code>veri run --json</code> prints for the first proof above, laid out over several lines. The empty <code>checks</code> and <code>tool_log</code> lists are left out here.</p>
-          <div class="well"><pre><code>{
-  "ok": true,
-  "answer": null,
-  "proves": [
-    { "n": 1, "result": "proved", "method": "remainder", "detail": "by cases of n mod 2", "line": 1 }
-  ],
-  "evidence": { "kind": "proved", "text": "proved", "tools": [] },
-  "steps_used": 231,
-  "error": null
-}</code></pre></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================ start -->
-<section id="start">
-  <div class="wrap">
-    <h2>Trying it</h2>
-    <p class="intro">Veri builds with a Rust toolchain and nothing else. Write a question as a program, run it, and read the evidence line.</p>
-    <div class="traits">
-      <div class="row">
-        <h3>Build and run</h3>
-        <div>
-          <div class="well"><pre><code>cargo build --release
-./target/release/veri run berry.veri</code></pre>
-            <pre><code class="out">answer: 3
-evidence: computed</code></pre></div>
-          <p>Here <code>berry.veri</code> holds the one-line letter count from the first example.</p>
-        </div>
-      </div>
-      <div class="row">
-        <h3>Where it stands</h3>
-        <div>
-          <p>An early release. The interpreter covers the core language, search, estimates, tools, <code>prove</code> and the first stage of the algebra engine, and passes a corpus of 864 programs with known output. The second algebra stage, with factoring and exact root counts, is not built yet.</p>
-          <p><a data-repo="" href="#top" hidden>Get the source on GitHub</a></p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-</main>
-
-<footer>
-  <div class="wrap">
-    <span>Veri, from the Latin for truth. Licensed under MIT or Apache-2.0.</span>
-    <nav aria-label="Documents">
-      <a data-doc="docs/language-design.md" href="../docs/language-design.md">Design</a>
-      <a data-doc="docs/grammar.md" href="../docs/grammar.md">Grammar</a>
-      <a data-doc="docs/library.md" href="../docs/library.md">Library</a>
-      <a data-doc="docs/units.md" href="../docs/units.md">Units</a>
-      <a data-doc="docs/output.md" href="../docs/output.md">Output</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1.3 7"/></symbol>
+  <symbol id="triangle" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="./mark.svg" width="34" height="34" alt="">Veri</a>
+    <a class="version" href="#docs/roadmap" title="0.2.0 roadmap">v0.2.0</a>
+    <button class="menu icon" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+    <nav id="navigation" aria-label="Main">
+      <a href="#top">Overview</a>
+      <a href="#play">Playground</a>
+      <a href="#puzzles">Puzzles</a>
+      <a href="#examples">Examples</a>
+      <a href="#docs">Docs</a>
+      <a class="github" href="https://github.com/Theoistic/Veri">GitHub <svg><use href="#go"/></svg></a>
     </nav>
   </div>
-</footer>
+</header>
+<main id="main" tabindex="-1" class="wrap">
+  <div id="home">
+    <section class="hero">
+      <div class="intro">
+        <p class="eyebrow"><span></span> A reasoning language for AI</p>
+        <h1>The model states.<br>The machine <em>computes.</em></h1>
+        <p class="lead">Veri lets language models turn questions into small programs. The interpreter computes the answer and shows the evidence behind it.</p>
+        <div class="actions">
+          <a class="button primary" href="#play"><svg><use href="#triangle"/></svg>Try Veri</a>
+          <a class="button" href="#puzzles">Explore puzzles <svg><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <figure id="surface" aria-hidden="true"></figure>
+    </section>
+  </div>
 
-<script>
-(function () {
-  "use strict";
-  var doc = document;
+  <section id="play" aria-label="Interactive playground">
+    <div id="full-tools" hidden>
+      <div>
+        <a class="textlink" id="puzzle-back" hidden href="#puzzles">All puzzles</a>
+        <h1>Playground</h1>
+        <p>Choose a program or write your own. Press Ctrl or ⌘ + Enter to run.</p>
+      </div>
+      <label>Example<select id="sample"></select></label>
+    </div>
+    <div class="section-title">
+      <h2><span class="dot"></span>Live playground</h2>
+      <a href="#examples">All examples <svg><use href="#arrow"/></svg></a>
+    </div>
+    <div class="workspace">
+      <div id="tabs" role="group" aria-label="Sample programs"></div>
+      <div class="panes">
+        <div class="source">
+          <div class="toolbar">
+            <label for="program">Program</label>
+            <span class="feedback" role="status"></span>
+            <button class="icon" id="restore" title="Reset program" aria-label="Reset program"><svg><use href="#reset"/></svg></button>
+            <button class="icon" id="duplicate" title="Copy program" aria-label="Copy program"><svg><use href="#copy"/></svg></button>
+            <button class="primary" id="execute" title="Run (Ctrl or Command + Enter)"><svg><use href="#triangle"/></svg><span>Run</span></button>
+          </div>
+          <div class="editor">
+            <pre id="lines" aria-hidden="true"></pre>
+            <pre id="highlight" aria-hidden="true"></pre>
+            <textarea id="program" aria-label="Veri program" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off"></textarea>
+          </div>
+        </div>
+        <div class="output">
+          <div class="toolbar"><span>Result</span><span id="evidence"></span>
+            <button class="icon" id="copy-result" title="Copy result" aria-label="Copy result" disabled><svg><use href="#copy"/></svg></button>
+          </div>
+          <div id="response" role="status" aria-live="polite"></div>
+          <div id="graph" hidden></div>
+          <div class="measure" id="stats"></div>
+        </div>
+      </div>
+      <div class="caption"><span id="question"></span><span>Runs locally in your browser</span></div>
+    </div>
+    <div id="learn" hidden>
+      <a href="#docs/puzzles">Puzzle guide</a>
+      <a href="#docs/language-reference">Language reference</a>
+      <a href="#docs/library">Function library</a>
+      <a href="#docs/graphs">Graph guide</a>
+      <a href="#docs/output">Understanding results</a>
+    </div>
+    <noscript>Enable JavaScript to run the local interpreter.</noscript>
+  </section>
 
-  // ------------------------------------------------------------ highlighting
-  var STATEMENTS = set("let define type symbol unit tool check answer prove");
-  var WORDS = set(
-    "if find all some count repeat search solve differentiate estimate " +
-    "in where for from until with then else when is otherwise gives of to lowest highest " +
-    "and or not implies div mod contains"
-  );
+  <div id="below">
+    <section class="feature">
+      <div>
+        <p class="eyebrow"><span></span>Constraint propagation</p>
+        <h2>Can twelve jobs fit?</h2>
+        <p>Each job needs its own time slot. Nine must finish in the first eight slots. Veri detects the conflict before trying individual schedules.</p>
+        <a class="textlink" href="#play/capacity">Run the benchmark <svg><use href="#arrow"/></svg></a>
+      </div>
+      <div class="benchmark">
+        <div><strong>8,916,100,448,256</strong>possible assignments · 12¹²</div>
+        <div><strong>280</strong>interpreter steps · Veri 0.2.0</div>
+      </div>
+    </section>
+    <section class="more">
+      <h2>Explore Veri</h2>
+      <div class="cards">
+        <a href="#puzzles"><span>01 / Puzzles</span><h3>Follow the reasoning</h3><p>Replay the Tower of Hanoi, edit a Sudoku grid or reroute a road trip.</p></a>
+        <a href="#docs/output"><span>02 / Evidence</span><h3>Read a result</h3><p>Learn what a proof, an estimate or an exhaustive search tells you.</p></a>
+        <a href="#docs/embedding"><span>03 / Integration</span><h3>Embed the interpreter</h3><p>Start a Rust session or send programs through the command line.</p></a>
+      </div>
+    </section>
+  </div>
 
-  function set(words) {
-    var s = Object.create(null);
-    words.split(" ").forEach(function (w) { s[w] = true; });
-    return s;
-  }
-  function esc(text) {
-    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-  function span(cls, text) {
-    return '<span class="' + cls + '">' + esc(text) + "</span>";
-  }
+  <section id="puzzles" hidden>
+    <p class="eyebrow"><span></span>Interactive collection</p>
+    <h1>Reasoning puzzles</h1>
+    <p class="lead">Move a tower, solve a grid or plan a trip. Open any puzzle to see the Veri behind it, change the inputs and run it again.</p>
+    <a class="textlink" href="#docs/puzzles">How to model a puzzle <svg><use href="#arrow"/></svg></a>
+    <div id="puzzle-filters" role="group" aria-label="Filter puzzles"></div>
+    <div class="cards" id="puzzle-gallery"></div>
+  </section>
+  <section id="examples" hidden>
+    <p class="eyebrow"><span></span>Example gallery</p>
+    <h1>What can Veri do?</h1>
+    <p class="lead">Open a program to run it, inspect the result and change the inputs.</p>
+    <a class="textlink" href="#puzzles">Explore reasoning puzzles <svg><use href="#arrow"/></svg></a>
+    <div id="filters" role="group" aria-label="Filter examples"></div>
+    <div class="cards" id="gallery"></div>
+    <a class="textlink" href="#docs/tour">Read the annotated examples <svg><use href="#arrow"/></svg></a>
+  </section>
 
-  // A Veri program: comments, text and reserved words.
-  function veri(source) {
-    var re = /(--[^\n]*)|("(?:[^"\\\n]|\\.)*"?)|([A-Za-z_][A-Za-z0-9_]*)|([^])/g;
-    var out = "";
-    var m;
-    while ((m = re.exec(source)) !== null) {
-      if (m[1]) out += span("t-com", m[1]);
-      else if (m[2]) out += span("t-str", m[2]);
-      else if (m[3]) {
-        if (STATEMENTS[m[3]]) out += span("t-stmt", m[3]);
-        else if (WORDS[m[3]]) out += span("t-kw", m[3]);
-        else out += esc(m[3]);
-      } else out += esc(m[0]);
-    }
-    return out;
-  }
-
-  // A result: the label of each line, and the verdict words in their colour.
-  function result(source) {
-    return source.split("\n").map(function (line) {
-      var m = /^(answer|evidence|check \d+|prove \d+):(.*)$/.exec(line);
-      if (m) {
-        var rest = esc(m[2])
-          .replace(/\b(true|proved|computed|exhaustive|solved)\b/, '<span class="sure">$1</span>')
-          .replace(/\b(false|refuted)\b/, '<span class="refuted">$1</span>')
-          .replace(/\b(estimated|observed)\b/, '<span class="qualified">$1</span>')
-          .replace(/\bunknown\b/, '<span class="unknown">unknown</span>');
-        return '<span class="o-label">' + m[1] + ":</span>" + rest;
-      }
-      if (/^error\b/.test(line)) return span("refuted", line);
-      if (/^\s+did you mean:/.test(line)) return span("o-hint", line);
-      return esc(line);
-    }).join("\n");
-  }
-
-  doc.querySelectorAll("code.veri").forEach(function (el) { el.innerHTML = veri(el.textContent); });
-  doc.querySelectorAll("code.out").forEach(function (el) { el.innerHTML = result(el.textContent); });
-
-  // ------------------------------------------------------------ the hero run
-  (function () {
-    var RUNS = [
-      {
-        q: "Is the sum of the first n squares always n(n + 1)(2n + 1) / 6?",
-        code: "prove all n in Nat:\n  sum([i^2 for i in 1..n]) = n * (n + 1) * (2 * n + 1) / 6",
-        out: "prove 1: proved   by induction on n\nevidence: proved",
-        word: "proved", kind: "sure", detail: "by induction on n"
-      },
-      {
-        q: "Fermat believed that 2^(2^n) + 1 is prime for every n. Is it?",
-        code: "prove all n in Nat: is_prime(2^(2^n) + 1)",
-        out: "prove 1: refuted  fails at n = 5\nevidence: refuted",
-        word: "refuted", kind: "refuted", detail: "fails at n = 5"
-      },
-      {
-        q: "How many times does the letter r appear in “strawberry”?",
-        code: "answer count c in \"strawberry\" where c = \"r\"",
-        out: "answer: 3\nevidence: computed",
-        word: "computed", kind: "sure", detail: "the answer is 3"
-      },
-      {
-        q: "Solve √(x + 3) = x − 3.",
-        code: "answer solve sqrt(x + 3) = x - 3 for x",
-        out: "answer: x = 6\nevidence: solved, complete, checked by substitution (x = 1 rejected)",
-        word: "solved", kind: "sure", detail: "x = 6, and x = 1 rejected"
-      }
-    ];
-    var q = doc.getElementById("run-q");
-    var code = doc.getElementById("run-code");
-    var out = doc.getElementById("run-out");
-    var verdict = doc.getElementById("run-verdict");
-    var word = doc.getElementById("run-word");
-    var detail = doc.getElementById("run-detail");
-    var picker = doc.getElementById("picker");
-    var buttons = picker.querySelectorAll("button");
-    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var turn = 0;
-
-    // Room for the longest program and result, so nothing below moves.
-    code.parentNode.style.minHeight = "3.2em";
-    out.parentNode.style.minHeight = "3.2em";
-
-    function finish(run) {
-      code.innerHTML = veri(run.code);
-      out.innerHTML = result(run.out);
-      word.textContent = run.word;
-      word.className = "v-word " + run.kind;
-      detail.textContent = run.detail;
-      verdict.classList.remove("wait");
-    }
-
-    // The one moving part of the page: the program is written, the result
-    // lines arrive, and the verdict appears.
-    function play(run) {
-      var mine = ++turn;
-      q.textContent = run.q;
-      if (still) { finish(run); return; }
-      verdict.classList.add("wait");
-      out.innerHTML = "";
-      var typed = 0;
-      var stride = Math.max(1, Math.ceil(run.code.length / 48));
-      (function write() {
-        if (mine !== turn) return;
-        typed = Math.min(run.code.length, typed + stride);
-        code.innerHTML = veri(run.code.slice(0, typed)) + '<span class="caret"></span>';
-        if (typed < run.code.length) setTimeout(write, 24);
-        else setTimeout(answer, 420);
-      })();
-      function answer() {
-        if (mine !== turn) return;
-        code.innerHTML = veri(run.code);
-        var lines = run.out.split("\n");
-        var shown = 0;
-        (function next() {
-          if (mine !== turn) return;
-          shown += 1;
-          out.innerHTML = result(lines.slice(0, shown).join("\n"));
-          if (shown < lines.length) setTimeout(next, 260);
-          else setTimeout(function () { if (mine === turn) finish(run); }, 260);
-        })();
-      }
-    }
-
-    buttons.forEach(function (b, i) {
-      b.addEventListener("click", function () {
-        buttons.forEach(function (other, n) { other.setAttribute("aria-pressed", n === i ? "true" : "false"); });
-        play(RUNS[i]);
-      });
-    });
-    picker.hidden = false;
-    play(RUNS[0]);
-  })();
-
-  // ------------------------------------------------------ links to the source
-  (function () {
-    var repo = doc.querySelector('meta[name="veri-repo"]').content.trim().replace(/\/+$/, "");
-    if (!repo) {
-      var host = /^([^.]+)\.github\.io$/.exec(location.hostname);
-      if (host) {
-        var first = location.pathname.split("/").filter(Boolean)[0];
-        repo = "https://github.com/" + host[1] + "/" + (first || host[1] + ".github.io");
-      }
-    }
-    if (!repo) return; // Opened from a checkout: the relative links work.
-    doc.querySelectorAll("[data-repo]").forEach(function (a) {
-      a.href = repo;
-      a.hidden = false;
-    });
-    doc.querySelectorAll("[data-doc]").forEach(function (a) {
-      a.href = repo + "/blob/HEAD/" + a.dataset.doc;
-    });
-  })();
-})();
+  <div id="docs" hidden>
+    <aside>
+      <label class="lookup"><svg><use href="#search"/></svg><input type="search" id="lookup" placeholder="Search docs" aria-label="Search documentation"><kbd>/</kbd></label>
+      <details id="chapters" open><summary>Documentation</summary><nav id="contents" aria-label="Documentation"></nav></details>
+      <nav id="matches" aria-label="Search results" hidden></nav>
+    </aside>
+    <article id="article"></article>
+  </div>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><img src="./mark.svg" width="25" height="25" alt="">Veri</a>
+  <span>MIT or Apache-2.0</span>
+  <a href="#docs/model-reference">For models</a><a href="#docs/embedding">Embedding</a><a href="#docs/roadmap">Roadmap</a>
+</div></footer>
+<script type="module">
+  import("./app.js?v=0.2.0-rc2").catch(error => {
+    document.getElementById("response").textContent = "Could not load the playground. " + error.message;
+  });
 </script>
 </body>
 </html>

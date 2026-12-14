@@ -255,3 +255,38 @@ fn the_walk_meter_is_disarmed_after_every_run() {
         unmetered(what);
     }
 }
+
+#[test]
+fn formula_domains_survive_calls_and_solution_families() {
+    let mut s = session();
+    s.install_math(crate::math::engine());
+    for (src, expected) in [
+        (
+            "symbol x\ndefine ident(f: Formula) gives Formula = f\nlet unused = ident(x)\nanswer solve ident(x^2/x) = 0 for x",
+            "no solution",
+        ),
+        (
+            "symbol x\ndefine ident(f: Formula) gives Formula = f\nlet unused = ident(x^2/x)\nanswer solve ident(x) = 0 for x",
+            "x = 0",
+        ),
+        (
+            "answer solve [x + 1/(1/y) = 0] for [x,y]",
+            "x = -y, for every y, if y != 0",
+        ),
+        (
+            "symbol a\nanswer solve x + 1/(1/a) = 0 for x",
+            "x = -a, if a != 0",
+        ),
+        (
+            "symbol a\nanswer solve x + (a^-1)^-1 = 0 for x",
+            "x = -a, if a != 0",
+        ),
+    ] {
+        let got = s.run(src).to_text(src);
+        assert_eq!(
+            got.lines().next().unwrap(),
+            format!("answer: {expected}"),
+            "{src}\n{got}"
+        );
+    }
+}

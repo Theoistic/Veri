@@ -93,10 +93,7 @@ fn syntax_literals_come_from_the_tables() {
         });
     }
     for k in KEYWORDS {
-        // `factor` and `pi` are reserved but have no form yet.
-        if k.class != WordClassForTest::ReservedForA2 {
-            assert!(used.contains(k.word), "{} is never used", k.word);
-        }
+        assert!(used.contains(k.word), "{} is never used", k.word);
     }
     for o in OPERATORS {
         assert!(used.contains(o.spelling), "{} is never used", o.spelling);
@@ -105,8 +102,6 @@ fn syntax_literals_come_from_the_tables() {
         assert!(used.contains(*s), "{s} is never used");
     }
 }
-
-use super::super::keyword::WordClass as WordClassForTest;
 
 #[test]
 fn units_are_listed_and_split() {
@@ -470,10 +465,7 @@ fn sampled_programs_are_varied() {
             seen.insert(t);
         }
     }
-    for k in KEYWORDS
-        .iter()
-        .filter(|k| k.class != WordClassForTest::ReservedForA2)
-    {
+    for k in KEYWORDS {
         assert!(seen.contains(k.word), "{} never sampled", k.word);
     }
     for s in SYMBOLS.iter().filter(|s| **s != "%") {

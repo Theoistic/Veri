@@ -4,6 +4,7 @@
 //! Each list is kept as data in one place, `table` and `unit_table`.
 
 mod algebra;
+pub(crate) mod algorithms;
 mod calendar;
 mod call;
 mod collection;

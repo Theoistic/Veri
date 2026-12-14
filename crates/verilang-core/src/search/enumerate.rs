@@ -214,7 +214,14 @@ fn fixed_point(
     if !narrows {
         return Ok(true);
     }
+    let mut passes = 0u32;
     loop {
+        passes = passes.saturating_add(1);
+        // An inconsistent chain can otherwise move bounds one unit at
+        // a time across an arbitrarily large interval.
+        if passes == 16 && super::narrow::inconsistent_cycle(parts, sets, interp)? {
+            return Ok(false);
+        }
         let mut changed = false;
         for p in parts {
             let named = p.named();

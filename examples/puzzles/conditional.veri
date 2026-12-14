@@ -1,0 +1,4 @@
+-- What is the probability of two aces given at least one?
+let both = binomial(4, 2)
+let at_least_one = binomial(52, 2) - binomial(48, 2)
+answer both / at_least_one

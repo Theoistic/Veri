@@ -13,7 +13,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use verilang_cli::{Exit, LimitSettings, run_program};
-use verilang_core::syntax::{Delivery, ERRORS, ErrorKind};
+use verilang_core::syntax::{ERRORS, ErrorKind};
 use verilang_core::testkit::compare_text;
 
 /// One corpus case.
@@ -87,11 +87,6 @@ fn kind_of_case(name: &str) -> Option<ErrorKind> {
         })
         .max_by_key(|row| row.name.len())
         .map(|row| row.kind)
-}
-
-/// The deliveries already made: milestones 1 to 4 and algebra stage A1.
-fn delivered(d: Delivery) -> bool {
-    !matches!(d, Delivery::StageA2)
 }
 
 fn bless() -> bool {
@@ -192,14 +187,9 @@ fn corpus_quantities() {
     run_folder("quantities", |_| true);
 }
 
-/// The cases of `errors/` whose kind is delivered; the rest are skipped and
-/// counted in the summary.
 #[test]
 fn corpus_errors() {
-    run_folder("errors", |case| match kind_of_case(&case.name) {
-        Some(kind) => delivered(kind.info().delivery),
-        None => true,
-    });
+    run_folder("errors", |_| true);
 }
 
 #[test]
@@ -223,8 +213,8 @@ fn corpus_prove() {
 }
 
 #[test]
-fn corpus_algebra_a1() {
-    run_folder("algebra-a1", |_| true);
+fn corpus_algebra() {
+    run_folder("algebra", |_| true);
 }
 
 /// Every case of `errors/` is named after a kind.
@@ -249,7 +239,7 @@ fn every_delivered_error_kind_has_a_case() {
     let names: Vec<String> = cases("errors").into_iter().map(|c| c.name).collect();
     let missing: Vec<&str> = ERRORS
         .iter()
-        .filter(|row| row.kind != ErrorKind::Internal && delivered(row.delivery))
+        .filter(|row| row.kind != ErrorKind::Internal)
         .filter(|row| {
             !names
                 .iter()

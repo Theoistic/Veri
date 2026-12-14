@@ -1,0 +1,11 @@
+-- A square is numbered 1..25. Visit a least-connected next square.
+define row(p: Int) gives Int = (p - 1) div 5
+define col(p: Int) gives Int = (p - 1) mod 5
+define moves(p: Int, seen: List of Int) gives List of Int =
+  [q for q in 1..25 where not (seen contains q)
+    and (row(p) - row(q))^2 + (col(p) - col(q))^2 = 5]
+let tour = repeat path from [1] for i in 2..25:
+  flatten([path,[first(find q in moves(last(path),path)
+    where true lowest length(moves(q,path))).q]])
+check length(unique(tour)) = 25
+answer tour

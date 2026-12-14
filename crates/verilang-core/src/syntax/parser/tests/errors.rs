@@ -681,11 +681,6 @@ fn reserved_name() {
     let h = Some("choose another name");
     assert_eq!(err("let pi = 3"), e(1, 5, "pi is a reserved word", h));
     assert_eq!(err("let in = 3"), e(1, 5, "in is a reserved word", h));
-    assert_eq!(err("answer pi"), e(1, 8, "pi is a reserved word", h));
-    assert_eq!(
-        err("answer factor(12)"),
-        e(1, 8, "factor is a reserved word", h)
-    );
     assert_eq!(err("symbol a, if"), e(1, 11, "if is a reserved word", h));
     assert_eq!(err("answer s.in"), e(1, 10, "in is a reserved word", h));
     assert_eq!(

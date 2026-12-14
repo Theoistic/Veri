@@ -2,7 +2,7 @@
 
 *A lightweight language for logic, reasoning and exact computation, designed to be written by language models.*
 
-Companion to [language-design.md](language-design.md). The design document says what the language is and why. This guide says how the repository is laid out, what each crate and module contains, which interfaces sit between them, and in what order the work is done. It is a draft for implementation.
+Companion to [language-design.md](language-design.md). For the current delivery checklist see the [0.2.0 roadmap](roadmap.md). The module sketches explain design intent. Use the Rust public API and [embedding guide](embedding.md) for current signatures.
 
 Where the two documents disagree, the design document wins and this guide is corrected. Where the design document is silent, this guide makes a decision and marks it **[decision]** so it can be challenged in review. Section 12 lists those decisions, what the language owner has settled, and what is still open.
 
@@ -10,15 +10,14 @@ The language is called Veri. The command is `veri` and source files end in `.ver
 
 ## 1. What is being built
 
-One Rust workspace with three crates:
+One Rust workspace contains two crates.
 
 | Crate | Is | Contains |
 | --- | --- | --- |
-| `verilang-core` | The library a host embeds | Numbers, syntax, checker, interpreter, search, `prove`, host interface |
-| `verilang-math` | An optional library on top of core | Everything mathematical beyond exact arithmetic: algebra, calculus, numerical estimation |
+| `verilang-core` | The library a host embeds | Numbers, syntax, checker, interpreter, search, proofs, host interface and the installable math engine |
 | `verilang-cli` | The binary | `veri`, the command-line tool |
 
-A program is one text. The initial release is milestones 0 to 4 and algebra stage A1; stage A2 ships with it if it is ready, and otherwise follows (section 11).
+Version 0.2.0 covers milestones 0 to 4 and algebra.
 
 ## 2. Repository layout
 
@@ -39,10 +38,9 @@ veri/
 │  └─ output.md               result format, value printing, every error
 ├─ crates/
 │  ├─ verilang-core/
-│  ├─ verilang-math/
 │  └─ verilang-cli/
 ├─ corpus/                    test programs, each with its expected output
-│  ├─ core/  quantities/  search/  estimate/  algebra-a1/  algebra-a2/  tools/  prove/  errors/
+│  ├─ core/  quantities/  search/  estimate/  algebra/  tools/  prove/  errors/
 ├─ veri-vscode/               the VS Code extension
 └─ tools/
    ├─ vectors/                scripts that produce committed test vectors
@@ -71,7 +69,7 @@ corpus/
     unknown-name.expected             error at line 2, column 13 ...
 ```
 
-Every example in the design document is in here, so the specification and the implementation cannot quietly disagree. Each folder belongs to the milestone or stage that delivers it: `core/` and `quantities/` must pass at milestone 1, `search/` and `estimate/` at milestone 2, and so on. Section 9.1 has the table and the rules.
+Every example in the design document is in here, so the specification and the implementation cannot quietly disagree. Each folder belongs to the milestone or feature that delivers it: `core/` and `quantities/` must pass at milestone 1, `search/` and `estimate/` at milestone 2, and so on. Section 9.1 has the table and the rules.
 
 **`veri-vscode/` is the editor extension.** It is a TypeScript project with its own `package.json`, outside the Cargo workspace and outside the zero-dependency rule, which applies to what ships in the interpreter. It contains no language logic of its own:
 
@@ -87,7 +85,7 @@ The extension needs the `veri` binary on the machine and calls it as a subproces
 
 ### 2.2 Dependencies between crates and modules
 
-Between crates there are two edges: `verilang-math` depends on `verilang-core`, and `verilang-cli` depends on both.
+`verilang-cli` depends on `verilang-core`. The math implementation lives in the core crate under `src/math`.
 
 With most of the code in one crate, the compiler does not stop one part from reaching into another. The boundaries that matter are kept as import rules between the top-level modules of `verilang-core`, and a test fails the build when one is broken (section 10).
 
@@ -102,10 +100,9 @@ flowchart BT
         run --> leaf
         session[session] --> run
         testkit[testkit] --> run
+        math[math] --> run
     end
-    math[verilang-math] --> core
-    cli[verilang-cli] --> math
-    cli --> core
+    cli[verilang-cli] --> core
 ```
 
 `unicode` and `fixed_hash` are leaves: they import nothing, and every module may import them. The other rows of the table leave them out.
@@ -122,19 +119,19 @@ flowchart BT
 Two consequences shape the code:
 
 - **`syntax` stays independent of `num`.** Number literals are kept as digit text in the syntax tree and converted by the checker. This keeps the parser, printer and grammar free of everything else. **[decision]**
-- **`verilang-core` cannot call into `verilang-math`**, yet the interpreter must execute `solve`, `differentiate` and `estimate`. `engine.rs` declares a `MathEngine` trait (section 6.9) and a host installs the implementation from `verilang-math`. Without it, those statements report that the capability is not installed.
+- **The interpreter uses a trait boundary.** Hosts install an implementation of `MathEngine` (section 6.9) for `solve`, `factor`, `partial_fractions`, `differentiate` and `estimate`.
 
 ### 2.3 One build
 
 `verilang-core` is always compiled whole. There are no build features apart from `testkit`, so there is one configuration to build and test. **[decision]**
 
-The session reaches `verilang-math` only through `Session::install_math()`. A host that never calls it has no path to that code. The design document's 2 MB size target is measured in CI on a small example host, `crates/verilang-core/examples/minimal_host.rs`, that does not install `verilang-math`; it must stay under 2 MB.
+The host chooses whether to call `Session::install_math()`. CI measures `crates/verilang-core/examples/minimal_host.rs` with the `compact` profile against the 2 MB target.
 
 `testkit` is a feature of `verilang-core` that exposes the seeded generator, the property loops and a comparison function that takes text to the other crates' tests. It adds code and changes none, so it does not create a second configuration to keep working. It does no file I/O: reading the corpus, writing `.expected` files and reading `VERI_BLESS` are in the tests of `verilang-cli`.
 
 ### 2.4 Naming
 
-The language is Veri, the command is `veri`, and source files end in `.veri`. The crates are named `verilang-core`, `verilang-math` and `verilang-cli`, because `veri` and `veri-core` are already taken on crates.io by an unrelated project.
+The language is Veri, the command is `veri`, and source files end in `.veri`. The crates are `verilang-core` and `verilang-cli`.
 
 A different language called Vera exists in the same field. Written material should spell the name out as "Veri" and never shorten the crate prefix to `veri-`.
 
@@ -151,7 +148,7 @@ These are enforced by tests in CI (section 10), not by convention.
 | No third-party crates, including dev-dependencies and build-dependencies | Test: `Cargo.lock` lists exactly the three workspace crates |
 | The module import rules in section 2.2 | Test: a scan of `crate::` paths in `verilang-core` |
 | `unsafe_code = "deny"` workspace-wide; an item that needs `unsafe` is allowed it only with a written justification beside it | Compiler lints and review |
-| No `std::fs`, `std::net`, `std::process`, `std::time`, `std::env` or `std::thread::sleep` in `verilang-core` or `verilang-math`, their tests and `testkit` included | Test: a source scan, with no exceptions |
+| No `std::fs`, `std::net`, `std::process`, `std::time`, `std::env` or `std::thread::sleep` in `verilang-core`, their tests and `testkit` included | Test: a source scan, with no exceptions |
 | No build scripts | Test |
 | `cargo fmt --check` and `cargo clippy -- -D warnings` clean | CI |
 
@@ -242,7 +239,7 @@ There are two classes, and the parser relies on the difference.
 - **Statement keywords** open a statement and may appear only at statement level: `let`, `define`, `type`, `symbol`, `unit`, `check`, `answer`, `tool`, `prove`. Each ends the statement before it.
 - **Expression keywords** open an expression form and extend as far right as they can: `find`, `all`, `some`, `count`, `if`, `repeat`, `search`, `solve`, `differentiate`, `estimate`.
 
-All of them are reserved, together with the structure words (`in`, `where`, `for`, `from`, `until`, `with`, `then`, `else`, `when`, `is`, `otherwise`, `gives`, `of`, `to`, `lowest`, `highest`), the operator words (`and`, `or`, `not`, `implies`, `div`, `mod`, `contains`), `true` and `false`, and `factor` and `pi`, which are reserved for stage A2 so that no program breaks when it gives them their meaning. `e` is an ordinary name; Euler's number is written `exp(1)`. [grammar.md](grammar.md) section 2.4, "Reserved words", is the full list, and the table in `keyword.rs` is its single source in code.
+All of them are reserved, together with the structure words (`in`, `where`, `for`, `from`, `until`, `with`, `then`, `else`, `when`, `is`, `otherwise`, `gives`, `of`, `to`, `lowest`, `highest`), the operator words (`and`, `or`, `not`, `implies`, `div`, `mod`, `contains`), `true` and `false`, and `factor`, `partial_fractions` and `pi`. `e` is an ordinary name; Euler's number is written `exp(1)`. [grammar.md](grammar.md) section 2.4, "Reserved words", is the full list, and the table in `keyword.rs` is its single source in code.
 
 One word is recognised only in its own position and is not reserved: `digits`, directly after `to N` in `estimate`, where `N` is written in plain digits.
 
@@ -420,7 +417,7 @@ verilang-core/src/
     poly.rs       canonical form for polynomials and their fractions
     tidy.rs       constant folding for everything else
     subst.rs      with; the substitution check used to verify solve
-    exact.rs      ExactReal: exact arithmetic on a + b * sqrt(d) (A1); pi, exp(1) and cube roots (A2)
+    exact.rs      ExactReal arithmetic on a + b * sqrt(d)
   budget.rs       Limits; the cost table of section 6.5
   evidence.rs
   host.rs         tool declarations, ToolFn, call log; host units; the host's clock and ClockReading
@@ -506,7 +503,7 @@ The keyword forms give these results. `find` gives a `List` of records, one fiel
 ```rust
 pub enum Value {
     Number(Rat),
-    Exact(Rc<ExactReal>),            // a + b * sqrt(d); algebra stage A1; formula/exact.rs
+    Exact(Rc<ExactReal>),            // a + b * sqrt(d); algebra; formula/exact.rs
     Formula(Rc<Formula>),
     Estimated(Rc<Enclosure>),        // lower and upper Rat bounds; only from estimate directly after answer
     Text(Rc<str>),
@@ -530,7 +527,7 @@ pub enum Value {
 - **Order.** `<` and the other comparisons, `sort`, `min` and `max` are defined for numbers, quantities of one kind, text (in the dictionary order of [library.md](library.md) section 4, "Lists, sets and maps"), dates, times, moments, calendar steps, and the named values of one type (in declaration order). Any other type is `not_comparable`, which the checker reports.
 - **Printing order.** Inside sets and maps the order extends to every value: `false` before `true`, lists and records item by item, sets and maps as their sorted items. A type used as a domain is enumerated in declaration order.
 - `Value` implements `Ord` and `Eq` as the printing order, which agrees with the language's equality and order wherever those are defined, and `Hash` by the same equality: a quantity by its size in the base unit, a moment by its instant. Sets and maps need an order. Every value can be compared this way, because functions are not values.
-- **Compared by printed form.** Two mechanisms must not confuse values that print differently, so they compare by printed form instead. The printed form, wherever it is a key, is the full form that `text(x)` gives, never cut. The two mechanisms are the table of remembered results (section 6.4), whose key is the function and the printed form of each argument, and the seen-set of `search`, plain and `lowest` (section 6.7). Nothing else does. So `label(1 km)` and `label(1000 m)` are two entries, and `(d: 1 km)` and `(d: 1000 m)` are two states.
+- **Keys.** A remembered definition uses its identity and the full printed form of each argument. Calls containing formulas anywhere in the arguments bypass memoisation because the printed form can omit domain exclusions. A search state uses its full printed form.
 - **Truth.** A condition evaluates to `Truth`, not `bool`, because comparing two formulas can be `Unknown`; that is the only way an unknown arises. `check` records `unknown`, and `answer` of such a comparison prints `answer: unknown` with evidence `unknown`. Everywhere else that a condition must be decided (`if`, `where`, `until`, a search goal, `all`, `some`, `count`, `find`, list building, `let`) an unknown is the error `cannot_decide`. So `Value::Bool` holds only true or false.
 - **Ranges.** The ends of a range are whole numbers. A range is accepted wherever a list of whole numbers is: `sum(1..100)`, `length`, `contains`, `for`. `1..10 contains 2.5` is false. The range in `estimate … for x in a..b` is an interval, not a `Range` value, and its ends may be any exact numbers.
 
@@ -555,7 +552,7 @@ pub enum Value {
 - A chain such as `1 < x < 10` stops like `and`: once a link is false, later operands are not evaluated. A check line's detail shows the operands evaluated so far.
 - `all` stops at the first complete case whose condition is false and `some` at the first complete case whose condition is true; no later case is evaluated. Complete cases and the reported case count are set out in section 6.7.
 - Definitions run from their checked tree with pattern matching. The named values of built-in types, such as `monday`, may be `when` patterns.
-- **Remembered definitions.** A call to a `define` with the same arguments as an earlier call in the same run returns the remembered result. The table lives in the interpreter, in `eval/call.rs`, and is built afresh for every `Session::run`. Its key is the function and the printed form of each argument (section 6.3), in a `BTreeMap` or a `HashMap` with the fixed-seed hasher. The table stores the result and only the evidence the body itself adds, which keeps the identities of the enumerations and searches the body evaluated (section 6.6). A call combines that with the evidence of its arguments, exactly as a fresh call would. A definition that the checker marked as able to reach a tool (section 6.1) is never remembered, so every tool call still happens and is logged. A remembered call costs one step. A remembered result is charged to memory once, when stored, with its key. The depth limit applies to the first, real evaluation. So `ways(50)` in the design document runs 51 bodies.
+- **Remembered definitions.** Calls with formula arguments, including nested formulas, are excluded. A call to a `define` with the same arguments as an earlier call in the same run returns the remembered result. The table lives in the interpreter, in `eval/call.rs`, and is built afresh for every `Session::run`. Its key is the function and the printed form of each argument (section 6.3), in a `BTreeMap` or a `HashMap` with the fixed-seed hasher. The table stores the result and only the evidence the body itself adds, which keeps the identities of the enumerations and searches the body evaluated (section 6.6). A call combines that with the evidence of its arguments, exactly as a fresh call would. A definition that the checker marked as able to reach a tool (section 6.1) is never remembered, so every tool call still happens and is logged. A remembered call costs one step. A remembered result is charged to memory once, when stored, with its key. The depth limit applies to the first, real evaluation. So `ways(50)` in the design document runs 51 bodies.
 - `repeat … until` tests the condition on the start value before any step, and the result is the first value that meets it. The test of the start value is round 0. `repeat … for` over an empty domain gives the start value.
 - A fresh interpreter is built for every `Session::run`. Between runs a session keeps only what the host set: tools, units, limits, the clock and the installed math engine.
 - Tool calls go through `host.rs`: arguments are checked against the declaration, the call is counted against `Limits::tool_calls`, the result is checked against the declared type, and the call is logged. A text result that contains a control character other than a line feed or a tab is `tool_wrong_result`.
@@ -629,7 +626,7 @@ pub struct Evidence {
     pub states: Option<Nat>,         // exhaustive: search found that no sequence exists
     pub cheapest: bool,              // exhaustive: search … lowest; no sequence with a lower value exists
     pub digits: Option<u32>,         // estimated
-    pub roots: Option<Nat>,          // K in "exactly K real roots exist"; stage A2
+    pub roots: Option<Nat>,          // K in "exactly K real roots exist"; algebra
     pub all_roots_found: Option<bool>,
     pub rejected: Vec<Value>,        // candidates core rejected by the substitution check
     pub tools: Vec<(Source, u32)>,   // calls per tool, in order of first use;
@@ -656,9 +653,10 @@ Evidence is tracked beside values by the evaluator, not stored inside `Value`, s
   - **Complete cases.** A form is decided only at complete cases, where every binder has a value. `find`, `count` and `some` use narrowing and early tests only to skip branches. `all` does neither: it evaluates its whole condition at each complete case, in order, and stops at the first where it is false. `some` stops at the first complete case where its condition holds. A prefix whose later domain is empty has no complete case and decides nothing, so `all x in 1..3, y in 1..(x - 1): x > 1` is true.
   - **Parts.** The condition is split at its top-level `and`s. For `find`, `count` and `some`, three kinds of part narrow the possible values, and are listed below. For `all`, no part narrows and no part is tested early (above). For `find`, `count` and `some`, every part that does not narrow is tested as soon as all the names it uses are bound, in written order among the parts ready at the same binder, and a failing part ends that branch. This is the early pruning the design document asks for.
   - **Narrowing parts.**
-    1. `distinct(…)` whose arguments are binders: when one of them has a single possible value, that value is removed from the others.
+    1. `distinct(…)` whose arguments are binders: when one of them has a single possible value, that value is removed from the others. When this stalls for 4 to 32 binders sharing at most 64 possible values, `search/narrow/matching.rs` finds a matching covering the binders. An edge survives only when an alternating path or cycle supports it. The check is skipped when all remaining domains are large enough to allow every choice. Matching charges one step per domain and item plus the square of the number of binders.
     2. A single comparison `=`, `<`, `<=`, `>` or `>=` whose two sides are each a sum or difference of terms, where a term, which may carry a leading minus, is a whole-number literal, a binder, or a whole-number literal times a binder, and every binder involved ranges over whole numbers (a range, or a list or set of `Nat` or `Int`). The engine removes from each binder the values that cannot satisfy the comparison whatever the others take. A comparison in which, once like terms are combined, no binder has a coefficient other than zero is not a narrowing part. A chain such as `0 <= y - x <= 3` is split into its links, and each link is a part.
     3. `x = v`, `x != v`, `x = y` or `x != y`, where `x` and `y` are binders over any finite domain and `v` is a literal or a name bound outside the form: the possible values are cut to match. `x = v` keeps those of the binder's possible values that are equal to `v`; it never puts `v` itself in their place, so `find d in [1 km, 2 km] where d = 1000 m` gives `d = 1 km`. `x != v` removes the values equal to `v`; `x = y` keeps in each the values equal to one the other still has; `x != y` removes from each the values equal to the other's when the other has a single possible value.
+  - **Dependency cycles.** At the sixteenth pass of bound propagation, check active integer differences for a negative cycle. A cycle implies no complete assignment. This avoids tightening huge ranges one unit at a time. The check charges per part and per edge in each relaxation pass.
   - **Classifying parts.** A part of kind 1 or 3 that names one binder twice (`distinct(x, x)`, `x != x`) is not a narrowing part; it is tested. Kind 2 combines like terms, so `x + x < 5` narrows. A part narrows only when nothing in it is a formula: kinds 1 and 3 apply only when neither the binders' items nor the value `v` is a formula. Otherwise the part is tested, and may be `cannot_decide`. A part that fits both kind 2 and kind 3 is applied as kind 3.
   - **What kind 2 removes.** Bring the comparison to the form `E op 0`, with `E = c + a1 * x1 + … + ak * xk`: the right side is subtracted from the left, the terms of each binder are combined into one coefficient, and binders whose coefficient is zero are dropped. For each term, its least value is `ai * min(xi)` when `ai > 0` and `ai * max(xi)` when `ai < 0`, and its greatest value the other way round, where `min` and `max` are taken over the binder's possible values. Let `lo` and `hi` be `c` plus the sum of all least values and of all greatest values. For each binder `xj`, let `lo'` be `lo` minus the least value of its term and `hi'` be `hi` minus its greatest value: the least and greatest the rest can take. A value `v` of `xj` stays possible only when `t = aj * v` satisfies: for `=`, `-hi' <= t <= -lo'`; for `<`, `t < -lo'`; for `<=`, `t <= -lo'`; for `>`, `t > -hi'`; for `>=`, `t >= -hi'`. One application computes `lo` and `hi` once, then cuts every binder in written order. All of this is exact whole-number arithmetic.
   - **Repetition.** Before the first binder is assigned and after every assignment, narrowing runs to its fixed point: the narrowing parts are applied in written order, pass after pass, until a whole pass removes no value. If a binder is left with no possible value the branch ends. Only then are the parts that have just become ready tested, in written order. Because every binder is cut to what its parts allow, a narrowing part whose binders all have one possible value either holds or has emptied a binder, so it needs no separate test.
@@ -669,7 +667,7 @@ Evidence is tracked beside values by the evaluator, not stored inside `Value`, s
 - **`find … lowest` and `find … highest`.** All solutions are found as above, then the expression is evaluated for each solution in order, and only those with the lowest (or highest) value are kept, ties in the usual order. `count` takes neither word.
 - **`search`.** Without `lowest`, `search/bfs.rs` searches breadth-first, giving the fewest moves, with a seen-set keyed by printed form (section 6.3) and a parent map for path reconstruction. The goal is tested when a state is taken from the frontier, the start state first; this holds for the plain search and for `search … lowest` alike. Each expanded state costs steps and memory. An exhausted frontier with no goal state is a definite "no sequence exists" with exhaustive evidence.
 - **`search … lowest`.** `search/cheapest.rs` keeps a priority queue ordered by the value of the expression, computed from the state, and among equal values by the order in which states were found (a counter); a `BTreeMap` keyed by the value and the counter does this. It shares with the plain search the seen-set keyed by printed form, so a state found again is not queued again, and the parent map. Each state taken from the queue costs one step, as in the plain search, and the goal is tested when a state is taken from the queue, the start state first. For each next state the expression is computed and compared with its value for the state it came from; a lower value is the error `invalid_argument`, in the wording of [output.md](output.md) section 5, "Errors". The first state taken that meets the goal ends the search. It is the best: the queue gives states in rising order of value, and since no move lowers the value, every state still queued or reachable from one has a value at least as high, so no sequence can end with a lower value. Because the value is computed from the state alone, a state found twice has the same value, and the first parent recorded serves. The result prints in the usual search layout, and the evidence sets `Evidence::cheapest`. An exhausted queue with no goal state is "no sequence exists", as for the plain search.
-- **Formulas.** `formula/` holds the representation, the canonical form for polynomials and their fractions, substitution, exact arithmetic on `a + b * sqrt(d)`, and the checks on candidate solutions. Those checks are the part that has to be right, and they stay in core. `expand` and `simplify` are core functions and need no mathematics crate. Methods that *find* results live in `verilang-math`.
+- **Formulas.** `formula/` holds the representation, the canonical form for polynomials and their fractions, substitution, exact arithmetic on `a + b * sqrt(d)`, and the checks on candidate solutions. Those checks are the part that has to be right, and they stay in core. `expand` and `simplify` are core functions and need no mathematics crate. Methods that *find* results live in `verilang_core::math`.
 - **Checking candidates.** Core substitutes each candidate into the equation as the program wrote it, without reducing it first. A zero denominator there rejects the candidate. Values that core rejects are listed in the evidence; values the method discarded itself are not. An interval answer is checked by substituting every endpoint into the matching equation and testing one point inside every interval and every gap.
 
 ### 6.8 Prove
@@ -688,7 +686,7 @@ verilang-core/src/prove/
   induction.rs    6. induction
 ```
 
-`prove` imports `num`, `syntax` and the run modules, as `search` does. The symbolic methods work on `formula/poly.rs`, the canonical form that `check` and the verification of `solve` already rest on. `prove` does not use the `MathEngine`, so it works in a host that never installs `verilang-math`. `eval` calls `prove::run` for each `prove` statement.
+`prove` imports `num`, `syntax` and the run modules, as `search` does. The symbolic methods work on `formula/poly.rs`, the canonical form that `check` and the verification of `solve` already rest on. `prove` does not use the `MathEngine`, so it works in a host that never installs `verilang_core::math`. `eval` calls `prove::run` for each `prove` statement.
 
 **Two governing rules.**
 
@@ -774,11 +772,11 @@ A `proved` verdict rests on the interpreter's implementation of the named method
 ### 6.9 Engine trait
 
 ```rust
-/// Implemented by verilang-math and installed by the host.
+/// Implemented by verilang_core::math and installed by the host.
 pub trait MathEngine {
     fn solve(&self, eqs: &[Relation], unknowns: &[Symbol], cx: &mut Cx) -> SolveOutcome;   // one of each, or a system
     fn differentiate(&self, f: &Formula, unknown: Symbol, cx: &mut Cx) -> Result<Formula, Unknown>;
-    fn factor(&self, f: &Formula, cx: &mut Cx) -> Result<Vec<Formula>, Unknown>;           // stage A2
+    fn factor(&self, f: &Formula, cx: &mut Cx) -> Result<Vec<Formula>, Unknown>;           // algebra
     fn estimate_value(&self, e: &CheckedExpr, digits: u32, cx: &mut Cx) -> Result<Enclosure, Unknown>;
     fn estimate_roots(&self, eq: &Relation, unknown: Symbol, range: (&Rat, &Rat),
                       digits: u32, cx: &mut Cx) -> EstimateOutcome;
@@ -801,7 +799,7 @@ What core verifies and what it takes on trust from the engine:
 | `solve` candidates | Substitutes each into the equation as written, without reducing it; drops failures, a zero denominator included, and records them in `Evidence::rejected` | `Completeness` only |
 | `solve` interval answers | Substitutes every endpoint into the matching equation; tests one point inside every interval and every gap | That no endpoint is missing |
 | `differentiate` | Nothing further | The result; the rules are exact |
-| `factor` (A2) | Multiplies the factors back and compares canonical forms | Nothing |
+| `factor` | Multiplies the factors back and compares canonical forms | Nothing |
 | `estimate` | Checks that the enclosure is narrow enough for the requested digits | The enclosure itself |
 
 This is the trust split that the design document states: the completeness of `solve`, a derivative, and the digits of `estimate` rest on the mathematics library beside the interpreter. An engine bug can lose solutions or mis-state completeness, but cannot make core report a solution that fails substitution.
@@ -838,31 +836,31 @@ pub struct RunResult {
 - Values print as [output.md](output.md) section 2, "How values are written", says.
 - Text is split into characters by extended grapheme cluster, so a letter with a combining accent, or an emoji sequence, is one character for `length`, `reverse`, `count` and `for`. The Unicode version is 17.0, named in one constant in `unicode`. `=` compares text code point by code point, without normalisation. `contains`, `split`, `replace`, `occurrences`, `starts_with` and `ends_with` match only at character boundaries. `lower` and `upper` use the full case mapping with no language-specific rules: `upper("ß")` is `"SS"`.
 
-## 7. `verilang-math`
+## 7. `verilang_core::math`
 
-Everything mathematical beyond exact arithmetic and formula checking. Depends on `verilang-core`. Implements `MathEngine`. Milestone 0 creates the crate empty and milestone 1 adds an empty `MathEngine` trait; milestone 2 and the algebra stages give the trait its methods and the crate its modules. `solve`, `differentiate` and `estimate` need it; `expand` and `simplify` do not.
+`verilang-core/src/math` implements `MathEngine`. The host installs it for solving, transformations, differentiation and estimation. `expand` and `simplify` work without it.
 
 ```
-verilang-math/src/
-  lib.rs            engine(): the MathEngine implementation
+verilang-core/src/math/
+  mod.rs            engine() and the MathEngine implementation
   numeric/                                                              (milestone 2)
     ball.rs         interval arithmetic over exact rationals
     elementary.rs   sqrt, sin, cos, exp, log with guaranteed bounds
     roots.rs        sign-change scan and refinement
   algebra/
     classify.rs     decides the equation kind; anything unrecognised is Unknown
-    linear.rs       one unknown, with symbols, systems by elimination        (A1)
-    quadratic.rs    quadratic formula, exact square roots                    (A1)
-    rational.rs     unknown in a denominator                                 (A1)
-    radical.rs      unknown under a square root                              (A1)
-    absolute.rs     case split                                               (A1)
-    inequality.rs   interval answers                                         (A1)
-    exponential.rs  equal-base comparison                                    (A1)
-    factor.rs       polynomial factoring over the rationals                  (A2)
-    sturm.rs        exact real-root counting                                 (A2)
-    highdeg.rs      factor, then quadratic on what remains                   (A2)
+    linear.rs       one unknown, with symbols, systems by elimination
+    quadratic.rs    quadratic formula, exact square roots
+    rational.rs     unknown in a denominator
+    radical.rs      unknown under a square root
+    absolute.rs     case split
+    inequality.rs   interval answers
+    exponential.rs  equal-base comparison
+    factor.rs       polynomial factoring over the rationals
+    sturm.rs        exact real-root counting
+    higher.rs       conditional quadratics and two-equation elimination
   calculus/
-    diff.rs         differentiate                                            (A1)
+    diff.rs         differentiate
 ```
 
 Rules for this crate:
@@ -872,12 +870,12 @@ Rules for this crate:
 - A method never verifies its own output; it returns candidates. Verification is core's job (section 6.9).
 - When nothing applies, the outcome is `Unknown` and the report names `estimate` as the next step.
 - `numeric/` never returns a point value. Every operation in `ball.rs` returns bounds that are guaranteed to contain the true value. Printed digits are truncated towards zero, never rounded, so every printed digit is a digit of the true value; there is no exception. The engine first tries to evaluate the expression exactly (exact arithmetic, and `exp(0)`, `log(1)`, `sin(0)`, `cos(0)` and exact square roots); an exact value is printed with its N digits. Otherwise it computes bounds at working precisions of N + 10, N + 20 and N + 40 digits, in that order, a working precision of N + 10 digits meaning that many digits after the decimal point, and stops at the first whose bounds agree on N digits; nothing is printed unless the bounds agree. Two bounds agree on N digits when they truncate to the same N-digit value, and that value is printed. Bounds that both truncate to zero agree, whatever their signs, and print `0.000000` (with N zeros). If the bounds at N + 40 digits, the last working precision, truncate to different N-digit values, the error is `cannot_estimate`, a running error with the wording of [output.md](output.md) section 5, "Errors". A value that truncates to zero prints without a sign ([output.md](output.md) section 2, "How values are written").
-- `sin`, `cos`, `exp`, `log` and `sqrt` can be used inside `estimate` from milestone 2. There they take and give numbers, and the unknown is a number. Their formula forms arrive with stage A1.
-- `numeric/roots.rs` evaluates the expression tree with the unknown bound to an interval, through the `Cx` callback. It reports a root only where both sides of the equation have defined bounds over the whole of the final interval. A change of order across a point where a side is undefined, such as a division by an interval that contains zero, is not a root and is skipped. It does not need canonical formulas, so `estimate` on an inline equation works before stage A1; `estimate f = 0 for x in a..b` with `f` a named formula works from A1, which makes formulas values. The line "exactly N real roots exist" comes from `algebra/sturm.rs` and is absent until stage A2; before that, an evidence line that cannot exclude other roots ends `; other roots in range not excluded`. A scan that finds no root prints `no root found in range`.
+- The engine shares the formula representation with the exact checker.
+- Numerical root search checks that both sides have defined bounds on each reported interval. For a polynomial, `algebra/sturm.rs` independently counts distinct real roots on the closed interval. See [limitations](limitations.md).
 
 ## 8. `verilang-cli`
 
-The only crate allowed to touch files and the standard streams. It starts no process and opens no socket. Depends on `verilang-core` and `verilang-math`. It builds one binary, `veri`, which installs the mathematics library unless a `.setup` file says `without math`.
+`verilang-cli` handles files and standard streams and depends only on `verilang-core`. The example hosts also use the standard streams.
 
 ```
 verilang-cli/src/
@@ -901,11 +899,11 @@ verilang-cli/tests/
 
 ## 9. Testing
 
-All tests use the built-in harness. `verilang-core`'s `testkit` feature supplies what would normally come from third-party crates: a seeded generator (SplitMix64), property loops that print the seed on failure, and a comparison function that takes text. It does no file I/O. The corpus runner, which reads files, is in the tests of `verilang-cli`. `verilang-math` and `verilang-cli` enable `testkit` as a dev-dependency feature. **[decision]**
+All tests use the built-in harness. `verilang-core`'s `testkit` feature supplies what would normally come from third-party crates: a seeded generator (SplitMix64), property loops that print the seed on failure, and a comparison function that takes text. It does no file I/O. The corpus runner, which reads files, is in the tests of `verilang-cli`. `verilang_core::math` and `verilang-cli` enable `testkit` as a dev-dependency feature. **[decision]**
 
 ### 9.1 The corpus
 
-`corpus/` holds one directory per area. Each case is a program file, an `.expected` file with the exact text output, and optionally a `.setup` file. Each folder must pass from the milestone or stage that delivers it:
+`corpus/` holds one directory per area. Each case is a program file, an `.expected` file with the exact text output, and optionally a `.setup` file. Each folder must pass from the milestone or feature that delivers it:
 
 | Folder | Must pass from |
 | --- | --- |
@@ -913,11 +911,10 @@ All tests use the built-in harness. `verilang-core`'s `testkit` feature supplies
 | `search/`, `estimate/` | Milestone 2 |
 | `tools/` | Milestone 3 |
 | `prove/` | Milestone 4 |
-| `algebra-a1/` | Stage A1 |
-| `algebra-a2/` | Stage A2 |
+| `algebra/` | Algebra |
 | `errors/` | Case by case, by the milestone of its error kind |
 
-- **Every example in the design document is a corpus case.** Every case has an explicit name in lower case with hyphens. [grammar.md](grammar.md) section 6, "The design document's examples", gives each example's case name and the milestone or stage that delivers it. Milestone "done when" criteria refer to these.
+- **Every example in the design document is a corpus case.** Every case has an explicit name in lower case with hyphens. [grammar.md](grammar.md) section 6, "The design document's examples", gives each example's case name and the milestone or feature that delivers it. Milestone "done when" criteria refer to these.
 - A `name.setup` file sets limits, whether the mathematics library is installed, tools with canned results, and the clock for its case; `veri run --setup <file>` loads the same file. Its lines are those of [output.md](output.md) section 7, "Command-line behaviour", under "Setup files". Anything the file does not set takes the defaults of `veri run`. **[decision]**
 
 The setup of the design document's chain of tool calls, `tools/chain-of-tool-calls.setup`, is:
@@ -938,7 +935,7 @@ which gives 250 + 112.5 + 50 = 412.5.
 - `VERI_BLESS=1 cargo test` rewrites the `.expected` files. The runner that does this is in `verilang-cli/tests/corpus.rs`. A changed expectation shows in review as a diff, so wording changes to results and errors are deliberate.
 - `corpus/errors/` holds one case per `ErrorKind`, except `internal`, which needs none. Each `ErrorKind` records the milestone that delivers it, and the test asks for a case only for kinds of milestones already delivered.
 - Print-then-parse runs on the corpus folders of milestones already delivered.
-- A case whose output changes at a later stage is removed when that stage is delivered, and the later case replaces it. `estimate-quintic` and `estimate-quintic-a2` are the example: the first is removed when stage A2 is delivered.
+- A changed result replaces the previous expectation after review. For example, `estimate-quintic` includes the exact real-root count.
 - The corpus runner never reads the system clock. A case has a clock only when its setup file has a `now` line, which fixes it to one moment; otherwise `today()` and `now()` are `no_clock`. The cases about the clock are in `tools/`, named `clock-…`.
 - `corpus/` keeps line feeds, by the repository's `.gitattributes`.
 - The performance cases run with `steps` set to 100 000 000.
@@ -952,8 +949,8 @@ which gives 250 + 112.5 + 50 = 412.5.
 | Checker and interpreter | The corpus; budget errors and step counts identical across platforms; remembered and fresh evaluation of definitions give the same results on generated programs |
 | `core::search` | Narrowing gives the same solutions in the same order as plain enumeration of every case, on generated puzzles; `search … lowest` against known cheapest paths |
 | `core::prove` | Each method, and each form of claim (conditions on remainders, remainders in several variables, sign of terms with and without a later start, `Int` variables), against claims with known verdicts, including claims just outside its shape, which it must pass on; every `proved` claim also evaluated as an `all` over a large finite range (0 to 10 000 for one variable over `Nat`, -10 000 to 10 000 over `Int` and `Number`, 0 to 100 for each of several) and required to hold; every false claim in the set refuted with the expected counterexample, or `unknown` where its counterexample lies beyond the values tried |
-| `verilang-math` numeric | `estimate` digits against high-precision reference vectors |
-| `verilang-math` algebra and calculus | Generated equations with known solution sets; every candidate substituted back; equations outside the stated kinds return unknown; derivatives against a reference set |
+| `verilang_core::math` numeric | `estimate` digits against high-precision reference vectors |
+| `verilang_core::math` algebra and calculus | Generated equations with known solution sets; every candidate substituted back; equations outside the stated kinds return unknown; derivatives against a reference set |
 | `verilang-cli` | End-to-end through `Session`; the corpus runner; CLI snapshot tests |
 
 ## 10. Automation and CI
@@ -964,7 +961,7 @@ There is no separate automation crate. The repository rules are ordinary tests i
 | --- | --- |
 | `no_third_party` | `Cargo.lock` lists anything but the three workspace crates, or a build script exists |
 | `module_layering` | A top-level module of `verilang-core` names a `crate::` path outside its row in the table of section 2.2 |
-| `forbidden_api` | `verilang-core` or `verilang-math`, their tests and `testkit` included, names one of the `std` modules listed in section 3. There are no exceptions |
+| `forbidden_api` | `verilang-core`, their tests and `testkit` included, names one of the `std` modules listed in section 3. There are no exceptions |
 | `grammar_is_current` | The committed GBNF, W3C EBNF and TextMate files differ from what the tables generate |
 
 The first three exist from milestone 0; `grammar_is_current` joins at milestone 3, with `veri grammar`.
@@ -973,19 +970,19 @@ CI is whatever the repository's host offers. It has two jobs, one on Windows and
 
 1. `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`
 2. `cargo test --workspace`
-3. A release build of the example host `crates/verilang-core/examples/minimal_host.rs`, which does not install `verilang-math`, with its size compared against the 2 MB target
+3. Build the minimal host with `cargo build --locked --profile compact --example minimal_host` and record its size against the 2 MB target.
 
 The performance tests (section 8) run nightly and on request, and their numbers are tracked against the targets in the design document. The performance targets do not gate a release.
 
 ## 11. Work plan
 
-Each item is sized to be one reviewable series of changes. Items within a milestone are in dependency order. The initial release is milestones 0 to 4 and stage A1; stage A2 ships with it if it is ready, and otherwise follows.
+The following milestones describe implementation order. All recommendations target 0.2.0.
 
 ### Milestone 0: decisions
 
 The four companion documents, [grammar.md](grammar.md), [units.md](units.md), [library.md](library.md) and [output.md](output.md), are accepted. Milestone 0 delivers the repository skeleton and the tables as data.
 
-1. Workspace skeleton: all three crates with empty modules, `verilang-math` empty; `rust-toolchain.toml` and the `.gitattributes` that keeps line feeds in `corpus/`; the rule tests `no_third_party`, `module_layering` and `forbidden_api` working; CI green.
+1. Workspace skeleton with two crates, `rust-toolchain.toml` and the repository rules.
 2. The keyword, operator, library, unit, error and cost tables as data in `keyword.rs`, `library/table.rs`, `library/unit_table.rs`, `syntax/diag.rs` and `budget.rs`. The keyword, library, unit and error tables each have a test in `verilang-cli/tests/doc_tables.rs` that compares them with their document (section 8).
 
 ### Milestone 1: core evaluator
@@ -1010,7 +1007,7 @@ The four companion documents, [grammar.md](grammar.md), [units.md](units.md), [l
 1. Enumeration over several variables with early pruning: the walk, narrowing and the size check extended to several binders, and narrowing kind 1; `find`, `find … lowest` and `find … highest`, and the multi-variable forms of `count`, `all` and `some`.
 2. `search`, and the ordered search `search … lowest` in `search/cheapest.rs`.
 3. The evidence kind `estimated`.
-4. The `MathEngine` methods for `estimate`, unless stage A1 has already added them; in `verilang-math`, `numeric/ball.rs` and the elementary functions `sin`, `cos`, `exp`, `log` and `sqrt` for use inside `estimate`.
+4. The `MathEngine` methods for `estimate` and the numeric implementation in `verilang_core::math`.
 5. `estimate expr`, then `estimate equation for x in a..b`.
 6. Benchmark sets for logic puzzles and state puzzles; the `find` performance target measured.
 
@@ -1025,7 +1022,7 @@ The four companion documents, [grammar.md](grammar.md), [units.md](units.md), [l
 
 ### Milestone 4: prove
 
-Needs milestone 2 and stage A1.
+Needs milestone 2 and algebra.
 
 1. The `prove` statement in the checker: the claim, the domains `Nat`, `Int` and `Number` allowed there; `prove/mod.rs` running the methods in order; `ProveRecord`, the prove line in the text and JSON forms, and the evidence kinds `proved` and `refuted`.
 2. `prove/counter.rs`: the counterexample search with its share of the step budget.
@@ -1039,10 +1036,9 @@ Needs milestone 2 and stage A1.
 
 Done when: an agreed list of claims of each kind gives `proved` with the right method, false claims give `refuted` with their counterexample, and claims outside the methods give `unknown`.
 
-### Algebra stages
+### Algebra
 
-- **A1**, after milestone 1. It does not depend on milestone 2. `Formula` and canonical polynomial form in `verilang-core::formula`; `symbol`, `with`, `expand`, `simplify`; then one module at a time in `verilang-math::algebra` in the order of section 7; `calculus/diff.rs`. A1 also delivers exact arithmetic on values of the form `a + b * sqrt(d)` in `formula/exact.rs`, and `sqrt` then returns the exact root. From A1, `sqrt` and `abs` also take and give a `Formula`, and `sin`, `cos`, `exp` and `log` gain their formula forms. A1 delivers the evidence kinds `solved, complete`, `solved, partial` and `unknown`.
-- **A2**, after A1 and milestone 2, in the initial release only if it is ready: nested and mixed square roots; `factor`; Sturm sequences and the link to `estimate`; higher-degree and symbolic-quadratic solving; partial fractions; `pi`, `exp(1)` and cube roots kept exact, in `formula/exact.rs`.
+Algebra includes exact solving, differentiation, polynomial transformations and root counts. See the [reference](language-reference.md) and [limitations](limitations.md).
 
 ## 12. Decisions, settled questions and open questions
 
@@ -1070,15 +1066,15 @@ These are written into the design document. They are listed here so that nobody 
 
 | Question | Answer |
 | --- | --- |
-| Crates | Three: `verilang-core`, `verilang-math`, `verilang-cli` |
+| Crates | `verilang-core` and `verilang-cli` |
 | Binaries | One binary, `veri` |
 | Name, command, crates, file extension | Veri, `veri`, `verilang-*`, `.veri` |
 | Core syntax | The design document's syntax is the baseline; its formal grammar is grammar.md |
 | Companion documents | grammar.md, units.md, library.md and output.md are accepted as written |
 | A program | One text |
-| Milestones | 0 Decisions, 1 Core evaluator, 2 Search and estimate, 3 Host kit and tooling, 4 Prove (needs 2 and A1); algebra stages A1 Foundations and A2 Polynomials (needs A1 and 2) |
-| Evidence kinds by milestone | Milestone 1 `computed`, `exhaustive` and the combining of kinds; stage A1 `solved, complete`, `solved, partial` and `unknown`; milestone 2 `estimated`; milestone 3 `observed`; milestone 4 `proved` and `refuted` |
-| Initial release | Milestones 0 to 4 and stage A1; stage A2 if it is ready |
+| Milestones | 0 Decisions, 1 Core evaluator, 2 Search and estimate, 3 Host kit and tooling, 4 Proof, plus algebra |
+| Evidence kinds by milestone | Milestone 1 `computed`, `exhaustive` and the combining of kinds; algebra `solved, complete`, `solved, partial` and `unknown`; milestone 2 `estimated`; milestone 3 `observed`; milestone 4 `proved` and `refuted` |
+| Version 0.2.0 | Milestones 0 to 4 and algebra |
 | `prove` | The claim is an `all` form; counterexample search and five decision methods (every case, polynomial identity, cases of a remainder, sign of terms, induction), tried in order; conditions on remainders before `implies`; the verdict line names the method; a claim outside them is `unknown` |
 | Domains in `prove` | Any finite domain that `all` accepts, or `Nat`, `Int` or `Number`; any other type gives `unknown`; elsewhere `Nat`, `Int` and `Number` are `infinite_domain` |
 | Recursion | A `define` may recurse freely; the depth and step budgets stop a runaway |
@@ -1096,8 +1092,8 @@ These are written into the design document. They are listed here so that nobody 
 | Slips such as `==` | Rejected with a hint |
 | One character of text | What a reader sees as one |
 | Unicode | Version 17.0; no normalisation; matching at character boundaries; full case mapping |
-| Exact roots in A1 | `a + b * sqrt(d)`; nested and mixed roots in A2 |
-| `estimate` | In `verilang-math`; only directly after `answer`; digits truncated towards zero |
+| Exact roots | Quadratic surds plus symbolic mixed, nested and cube roots |
+| `estimate` | In `verilang_core::math`; only directly after `answer`; digits truncated towards zero |
 | Results of `find`, `search`, `solve` | A list of records; the list of states on the path; a `Solutions` value |
 | Dates and units | In the starting library |
 | Writing a quantity | A number then a unit: `3 km`, `90 km/h` |
@@ -1121,7 +1117,7 @@ These are written into the design document. They are listed here so that nobody 
 | Chained comparisons | `1 < x < 10` is allowed; `!=` and `contains` do not chain |
 | `-2^2` | `-4` |
 | Membership | `xs contains x`; `x is in xs` is a slip |
-| Reserved words | Every word the core uses, and `factor` and `pi` for stage A2; `e` is an ordinary name and Euler's number is `exp(1)` |
+| Reserved words | See [grammar](grammar.md). Euler’s number is written `exp(1)` |
 | Contextual words | `digits` is not reserved |
 | `reserved_name`, `bad_name`, `unknown_unit` | Reading errors |
 | Several unknowns in `solve` | `solve [eq1, eq2] for [x, y]` |
@@ -1155,13 +1151,13 @@ These are written into the design document. They are listed here so that nobody 
 | Division by zero | An error |
 | Text comparison | Case-sensitive |
 | `sort` on text | Dictionary order: lower-case forms compared code point by code point, then the texts themselves; library.md states it |
-| `sqrt` of a non-square before A1 | An error that points to `estimate` |
+| Square root of a non-square | An exact root or a symbolic expression |
 | Text escapes | `\"`, `\\`, `\n`, `\t` only |
 | Corpus | Explicit case names; optional `.setup` files; error kinds gated by milestone |
-| Language card, training data, model evaluation, comparison against Python | Not part of this project. The language is designed for models but depends on none |
+| Model use | [Language card](model-reference.md) and [evaluation harness](../evaluation/README.md) with no model dependency in the interpreter |
 | VS Code extension | Highlighting, format, errors and run; milestone 3 |
 
-### 12.3 Still open
+### 12.3 Validation for 0.2.0
 
-1. **The claims milestone 4 must settle.** The agreed list of claims of each kind behind milestone 4's "done when" is still to be drawn up. A decision procedure for linear whole-number arithmetic is the one planned further method; it is not specified here.
-2. **Licence.**
+The proof corpus includes bounded affine integer reasoning. See the [roadmap](roadmap.md) for the remaining validation.
+The project uses MIT OR Apache-2.0.

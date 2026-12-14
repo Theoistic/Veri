@@ -1,0 +1,2 @@
+let rolls = flatten([[a + b for b in 1..6] for a in 1..6])
+answer probability([s = 8 for s in rolls where s >= 7])

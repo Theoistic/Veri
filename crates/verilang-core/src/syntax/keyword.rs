@@ -19,8 +19,8 @@ pub enum WordClass {
     Operator,
     /// `true` and `false`.
     Value,
-    /// Reserved until algebra stage A2 gives it a meaning.
-    ReservedForA2,
+    /// Algebra operation or constant.
+    Algebra,
 }
 
 /// One reserved word.
@@ -83,8 +83,9 @@ pub static KEYWORDS: &[Keyword] = &[
     kw("contains", WordClass::Operator),
     kw("true", WordClass::Value),
     kw("false", WordClass::Value),
-    kw("factor", WordClass::ReservedForA2),
-    kw("pi", WordClass::ReservedForA2),
+    kw("factor", WordClass::Algebra),
+    kw("partial_fractions", WordClass::Algebra),
+    kw("pi", WordClass::Algebra),
 ];
 
 /// Words that are not reserved and are recognised only in their own position.
@@ -224,7 +225,7 @@ mod tests {
         assert_eq!(word_class("let"), Some(WordClass::Statement));
         assert_eq!(word_class("estimate"), Some(WordClass::Expression));
         assert_eq!(word_class("contains"), Some(WordClass::Operator));
-        assert_eq!(word_class("pi"), Some(WordClass::ReservedForA2));
+        assert_eq!(word_class("pi"), Some(WordClass::Algebra));
         assert_eq!(word_class("total"), None);
         assert_eq!(word_class("e"), None);
         assert_eq!(word_class("digits"), None);

@@ -1,0 +1,72 @@
+name: Verify Veri
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "25 3 * * *"
+permissions:
+  contents: read
+jobs:
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked --no-fail-fast
+      - run: cargo doc --workspace --locked --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - run: cargo build --locked --profile compact --example minimal_host
+      - shell: pwsh
+        run: |
+          $file = if ($IsWindows) { "minimal_host.exe" } else { "minimal_host" }
+          $bytes = (Get-Item "target/compact/examples/$file").Length
+          "Compact host on $env:RUNNER_OS — $bytes bytes" >> $env:GITHUB_STEP_SUMMARY
+          if ($bytes -gt 2000000) { Write-Warning "Over the 2 MB size target" }
+      - run: cargo build --release --locked
+      - run: python evaluation/score.py --reference
+      - run: python evaluation/score.py --cases evaluation/pilot.jsonl --reference
+      - run: python evaluation/puzzles.py
+      - run: python -m unittest discover -s evaluation
+  editor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: veri-vscode
+      - run: pnpm run compile
+        working-directory: veri-vscode
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: rustup target add wasm32-wasip1
+      - run: cargo build --locked --profile compact --target wasm32-wasip1 --example browser_host
+      - run: cp target/wasm32-wasip1/compact/examples/browser_host.wasm site/veri.wasm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r tools/site-requirements.txt
+      - run: python tools/build-site.py
+      - run: node tools/check-site.mjs
+  performance:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release --locked -p verilang-cli --test perf -- --ignored --nocapture --test-threads=1

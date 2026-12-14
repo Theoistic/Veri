@@ -110,7 +110,7 @@ An exact root prints as `(a + b * sqrt(d)) / c`, with whole numbers `a`, `b`, `c
 | a = 1, b = 1, d = 5, c = 2 | `(1 + sqrt(5)) / 2` |
 | a = 1, b = -1, d = 5, c = 2 | `(1 - sqrt(5)) / 2` |
 
-A value outside this form in stage A1, such as `sqrt(2) + sqrt(3)`, is the error `no_exact_root`.
+Mixed roots such as `sqrt(2) + sqrt(3)` can remain exact symbolic formulas.
 
 ### Estimates
 
@@ -118,7 +118,7 @@ A value outside this form in stage A1, such as `sqrt(2) + sqrt(3)`, is the error
 - An estimate always prints exactly N digits after the point, N being the digits asked for (6 by default), with zeros added if needed.
 - Digits are truncated towards zero, never rounded, so every printed digit is a digit of the true value: the root of `x^5 - x - 1` near 1.1673039 prints `x ≈ 1.167303`, and `-0.5235987…` prints `-0.523598`. This rule has no exception.
 - The engine first tries to evaluate the expression exactly: exact arithmetic, `exp(0)`, `log(1)`, `sin(0)`, `cos(0)` and exact square roots. An exact value is printed with its N digits: `estimate sqrt(9 / 4)` prints `≈ 1.500000`.
-- Otherwise the engine computes bounds at increasing working precisions and prints only when both bounds truncate to the same N-digit value; if they never do, the error is `cannot_estimate` (section 5). The precisions and the rule for when bounds agree are in [implementation-guide.md](implementation-guide.md) section 7, "`verilang-math`".
+- Otherwise the engine computes bounds at increasing working precisions and prints only when both bounds truncate to the same N-digit value; if they never do, the error is `cannot_estimate` (section 5). The precisions and the rule for when bounds agree are in [implementation-guide.md](implementation-guide.md) section 7, "`verilang_core::math`".
 - On an equation, a root is reported only where both sides have defined bounds over the whole of the final interval. A change of order across a point where a side is undefined, such as a division by an interval that contains zero, is not a root and is not printed.
 - A value that truncates to zero prints without a sign: `≈ 0.000000`.
 - An `estimate` form is allowed only directly after `answer`, so an estimate never appears inside a list, a record or a later calculation. Output with `≈` is the one exception to the paste-back rule.
@@ -201,7 +201,7 @@ A prove verdict is padded with spaces to a width of 9 characters when a detail f
 
 | Verdict | Detail |
 | --- | --- |
-| `proved` | The method that settled the claim: `by checking N cases` (`by checking 1 case`) when every variable has a finite domain, `N` being the case count of [implementation-guide.md](implementation-guide.md) section 6.7, "Search and formulas"; `by polynomial identity`; `by cases of n mod 2`, with the variable and the modulus `L` of its cases filled in (`by cases of n mod 4` when a condition `n mod 2 = 1` meets a claim modulo 4; implementation guide section 6.8, "Prove"), and with several variables `by cases of a mod 2 and b mod 2`, joined as the evidence line joins tools; `by sign of terms`, followed by the starts that are not the default, joined with ` and `, with the variable and the start filled in: `by sign of terms from n = 1` when the claim holds from a later start. Over `Int` the claim is proved in two halves, `n >= 0` with the default start 0 and `n < 0` with the default start -1, so a claim that holds from 1 and from -2 gives `by sign of terms from n = 1 and n = -2`; `by induction on n`, with the variable filled in |
+| `proved` | The method that settled the claim: `by checking N cases` (`by checking 1 case`) when every variable has a finite domain, `N` being the case count of [implementation-guide.md](implementation-guide.md) section 6.7, "Search and formulas"; `by polynomial identity`; `by cases of n mod 2`, with the variable and the modulus `L` of its cases filled in (`by cases of n mod 4` when a condition `n mod 2 = 1` meets a claim modulo 4; implementation guide section 6.8, "Prove"), and with several variables `by cases of a mod 2 and b mod 2`, joined as the evidence line joins tools; `by sign of terms`, followed by the starts that are not the default, joined with ` and `, with the variable and the start filled in: `by sign of terms from n = 1` when the claim holds from a later start. Over `Int` the claim is proved in two halves, `n >= 0` with the default start 0 and `n < 0` with the default start -1, so a claim that holds from 1 and from -2 gives `by sign of terms from n = 1 and n = -2`; `by induction on n`, with the variable filled in or `by linear integer constraints` |
 | `refuted` | A value of the domain at which the whole claim, conditions included, is false, from whichever method found it: the counterexample search, every case, cases of a remainder, or a value that sign of terms or induction checks by computation. `fails at n = 2`, or `fails at a = 1, b = 2` for several variables |
 | `unknown` | `no method applies` |
 
@@ -245,9 +245,9 @@ The line is made of these parts, in this order, each left out when it does not a
 - A program with no `answer` reports the weakest evidence among its checks and proves.
 - A refuted prove shows `refuted` on its own prove line. The evidence line then reports the weakest of the other kinds. `evidence: refuted` appears only when a refuted prove is the program's only output.
 - For an inequality, `checked by substitution` means that core substituted every endpoint into the matching equation and tested one point inside every interval and every gap. It trusts the method that no endpoint is missing.
-- The forms that state a root count need the root counting of algebra stage A2. Before it, an equation's line ends `; other roots in range not excluded`, and so does the line of an estimate that finds no root. The design document's `x^5 - x - 1` example prints `estimated, 6 digits; other roots in range not excluded` before stage A2 and `estimated, 6 digits; exactly 1 real root exists, found` from stage A2.
+- Polynomial equations can report the exact number of distinct roots on the closed interval. If the scan misses roots the suffix is `exactly 1 real root exists, not located` or `exactly K real roots exist, some not located`. With no certified count the report says `other roots in range not excluded`.
 - Numbers of cases, states, calls and digits are printed in full, without separators.
-- Milestone 1 delivers `computed`, `exhaustive` and the combining of kinds; stage A1 delivers `solved, complete`, `solved, partial` and `unknown`; milestone 2 delivers `estimated`; milestone 3 `observed`; milestone 4 `proved` and `refuted`.
+- Observed proofs carry the origin of their host data. An early failure without a check or proof has unknown evidence.
 
 ## 5. Errors
 
@@ -378,7 +378,7 @@ Each kind has a stored test case from the milestone that delivers it, except `in
 - `invalid_argument` covers every library argument outside its stated range: `factors needs a whole number of at least 1, found 0`, `time needs an hour from 0 to 23, found 25`, `solution needs one exact, unconditional solution, found 2`. It also covers `to N digits` outside 1 to 1000 (`digits needs a whole number from 1 to 1000, found 0`), a unit factor that is not positive (`a unit factor needs a positive number, found 0`) and a unit exponent of zero (`a unit exponent needs a number other than 0, found 0`), and a `search` whose `lowest` value goes down from a state to one of its next states (`lowest needs a value that never goes down along a move, found … after …`). It is also the error for the same key twice in a map written with `{…}` (`a map needs different keys, found … twice`), for `date + duration` where the duration is not a whole number of days, for `number` given a text that is not a number, as in `number("abc")`, and for a negative value passed or returned where a `Nat` is expected (`… needs a whole number of at least 0, found …`).
 - `not_a_whole_number` is for a value that is not whole where a whole number is expected, a `Nat` or an `Int` included.
 - `invalid_date` is for dates that do not exist, and for date arithmetic that leaves the years 1 to 9999.
-- `no_exact_root` fills in the expression as written: `2^(1 / 5) has no exact value`, with the hint `use: estimate 2^(1 / 5)`. It is also the error for `sqrt` of a negative number at every stage, and for a value outside the exact-root form of stage A1.
+- `no_exact_root` fills in the expression as written: `2^(1 / 5) has no exact value`, with the hint `use: estimate 2^(1 / 5)`. It is also the error for `sqrt` of a negative number at every stage, and for numeric operations requiring a value outside the supported exact forms.
 - `cannot_decide` is for an unknown truth value where a condition must be decided: `if`, `where`, `until`, a search goal, `all`, `some`, `count`, `find`, list building and `let`. `check` records `unknown`, and `answer` prints `unknown`, instead.
 - `symbols_left` is for a formula used where a number is needed while it still has symbols, and for `<` and the other order comparisons on such a formula: `slope still contains the symbol x`.
 - `too_many_cases` is reported before an enumeration starts, and only when its condition gives nothing to cut with, which is always so for `all`. The size check multiplies the sizes of all the form's domains that do not depend on an earlier binder, and refuses when that number is greater than the steps that remain. `N` is that number and `M` the steps that remain. Every other enumeration runs within the budget and ends with `out_of_steps` if it runs out ([implementation-guide.md](implementation-guide.md) section 6.5, "Budgets"). `permutations`, `combinations` and `subsets` whose result would be too large are also `too_many_cases`, with `N` the number of items the result would have.
@@ -454,10 +454,12 @@ A solutions item is `{ "printed": "x = (c - b) / a, if a != 0", "values": [ { "n
 | Record | Structure |
 | --- | --- |
 | Check | `{ "n": 1, "result": "true", "detail": "27 = 27", "line": 6 }`. `result` is `"true"`, `"false"` or `"unknown"`; `detail` is `null` when the line shows none |
-| Prove | `{ "n": 1, "result": "proved", "method": "induction", "detail": "by induction on n", "line": 3 }`. `result` is `"proved"`, `"refuted"` or `"unknown"`. `method` names the method that proved the claim: `"cases"` (every case), `"identity"` (polynomial identity), `"remainder"` (cases of a remainder), `"signs"` (sign of terms) or `"induction"`; it is `null` for `refuted` and `unknown`. `detail` is the detail of the prove line |
+| Prove | `{ "n": 1, "result": "proved", "method": "induction", "detail": "by induction on n", "line": 3 }`. `result` is `"proved"`, `"refuted"` or `"unknown"`. `method` names the method that proved the claim: `"cases"` (every case), `"identity"` (polynomial identity), `"remainder"` (cases of a remainder), `"signs"` (sign of terms) `"induction"` or `"linear"`; it is `null` for `refuted` and `unknown`. `detail` is the detail of the prove line |
 | Evidence | `{ "kind": "observed", "text": "observed, from price (3 calls) and stock (3 calls)", "tools": [ { "name": "price", "calls": 3 }, { "name": "stock", "calls": 3 } ] }`. `kind` is one of `computed`, `exhaustive`, `solved`, `estimated`, `observed`, `proved`, `refuted` and `unknown`; `text` is the evidence line after `evidence: `; `tools` is in order of first use and lists tools only, so the clock appears in `text` alone |
 | Tool-log entry | `{ "n": 1, "tool": "price", "arguments": [ { "type": "text", "value": "bolt" } ], "result": { "type": "number", "num": "5", "den": "2" } }`, numbered from 1 in call order. `result` is `null` for a call that failed |
 | Error | `{ "kind": "unknown_name", "line": 2, "column": 13, "message": "unknown name: paied", "hint": "did you mean: paid" }`. `line` and `column` are `null` for an error with no place, and `hint` is `null` when there is none |
+
+The [version 1 schema](result.schema.json) covers `run --json`. Discover the version through `veri capabilities`. Solved evidence adds `complete`, `verified` and `rejected`. Estimated evidence includes `digits` and can include a decimal string `root_count` and boolean `all_roots_found`. Proof records depending on a host observation carry `observed: true`. A failed program can retain completed statements. An early error without evidence has kind `unknown`.
 
 The tool log lists every call in call order. The text form does not print it.
 
@@ -467,6 +469,11 @@ The tool log lists every call in call order. The text form does not print it.
 
 | Command | Does |
 | --- | --- |
+| `veri --help` and `veri --version` | Show usage or the build version |
+| `veri capabilities` | Emit JSON with commands, keywords, function signatures and schema version |
+| `veri batch` | Read one JSON-encoded program string per line. Flush one run report or transport error per line |
+| `veri check --json -` | Check stdin and emit `ok` and `error`. A file path works in place of `-` |
+| `veri run --json -` | Run a complete stdin program and emit a version 1 report |
 | `veri run <file>` | Runs the program and prints its result. `--json` prints the JSON form. `--setup <file>` loads a setup file, below. The limit flags are under Limits, and the clock flags under Clock, below |
 | `veri check <file>` | Parses and checks the program without running it, and prints `ok` or the one error. It takes `--setup` and the clock flags as `veri run` does |
 | `veri format <file>` | Rewrites the file in place in the canonical layout |

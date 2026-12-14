@@ -174,12 +174,16 @@ pub(crate) fn run_inner<'p>(
 /// The evidence of a program with no answer: the weakest among its checks
 /// and proves; `refuted` only when refuted proves are all there is.
 fn no_answer_evidence(checks: &[CheckRecord], proves: &[ProveRecord]) -> Evidence {
+    if checks.is_empty() && proves.is_empty() {
+        return Evidence::of_kind(EvidenceKind::Unknown);
+    }
     let mut e = Evidence::of_kind(EvidenceKind::Refuted);
     for c in checks {
         e.combine(&c.evidence);
     }
     for p in proves {
         let kind = match p.verdict {
+            Verdict::Proved(_) if p.observed => EvidenceKind::Observed,
             Verdict::Proved(_) => EvidenceKind::Proved,
             Verdict::Refuted(_) => EvidenceKind::Refuted,
             Verdict::Unknown => EvidenceKind::Unknown,

@@ -76,6 +76,7 @@ fn check(n: u32, span: Span, result: Truth, detail: Option<&str>) -> CheckRecord
 
 fn prove(n: u32, verdict: Verdict) -> ProveRecord {
     ProveRecord {
+        observed: false,
         n,
         span: Span::new(0, 0),
         verdict,
@@ -299,6 +300,7 @@ fn prove_records_in_json() {
     let source = "let a = 1\n\nprove all n in Nat: n + 0 = n\n";
     let mut r = result();
     r.proves = vec![ProveRecord {
+        observed: false,
         n: 1,
         span: line_start(source, 3),
         verdict: Verdict::Proved(Method::Induction { variable: id("n") }),

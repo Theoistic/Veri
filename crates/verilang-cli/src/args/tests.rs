@@ -204,10 +204,7 @@ fn usage_errors() {
     assert_eq!(err(&["--json"]), "unknown flag for veri: --json");
     assert_eq!(err(&["run"]), "veri run needs a file");
     assert_eq!(err(&["run", "--json"]), "veri run needs a file");
-    assert_eq!(
-        err(&["run", "-"]),
-        "veri run reads a file, not standard input"
-    );
+    assert!(parse_args(&["run", "-"]).is_ok());
     assert_eq!(
         err(&["run", "a", "b"]),
         "veri run takes one file, found a and b"
@@ -238,18 +235,12 @@ fn usage_errors() {
         "--setup is given twice"
     );
     assert_eq!(err(&["check"]), "veri check needs a file");
-    assert_eq!(
-        err(&["check", "a", "--json"]),
-        "unknown flag for veri check: --json"
-    );
+    assert!(parse_args(&["check", "a", "--json"]).is_ok());
     assert_eq!(
         err(&["check", "a", "--steps", "3"]),
         "unknown flag for veri check: --steps"
     );
-    assert_eq!(
-        err(&["check", "-"]),
-        "veri check reads a file, not standard input"
-    );
+    assert!(parse_args(&["check", "-"]).is_ok());
     assert_eq!(
         err(&["check", "a", "b"]),
         "veri check takes one file, found a and b"
@@ -297,6 +288,7 @@ fn check_command() {
     assert_eq!(
         ok(&["check", "a.veri"]),
         Command::Check(CheckArgs {
+            json: false,
             file: "a.veri".into(),
             setup: None,
             clock: ClockFlags::default(),
@@ -305,6 +297,7 @@ fn check_command() {
     assert_eq!(
         ok(&["check", "--setup", "s", "a.veri"]),
         Command::Check(CheckArgs {
+            json: false,
             file: "a.veri".into(),
             setup: Some("s".into()),
             clock: ClockFlags::default(),
@@ -395,7 +388,9 @@ fn random_arguments_never_panic() {
         let args: Vec<&str> = (0..n).map(|_| *rng.pick(WORDS)).collect();
         // Parsing must return, and a success must name a file where one is needed.
         match parse_args(&args) {
-            Ok(Command::Run(r)) if r.file == "-" => Err(format!("{args:?}: run without a file")),
+            Ok(Command::Run(r)) if r.file.is_empty() => {
+                Err(format!("{args:?}: run without a file"))
+            }
             _ => Ok(()),
         }
     });

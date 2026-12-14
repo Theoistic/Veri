@@ -1,0 +1,80 @@
+{"id": "pilot-1", "mode": "direct", "output": "63 * 4 = 252 km", "raw": "63 * 4 = 252 km", "tokens": 24, "latency_ms": 772.0, "repair": "63 * 4 = 252 km", "repair_raw": "63 * 4 = 252 km", "repair_tokens": 12, "repair_latency_ms": 419.3}
+{"id": "pilot-1", "mode": "python", "output": "252", "raw": "63 * 4", "tokens": 6, "latency_ms": 327.4}
+{"id": "pilot-1", "mode": "veri", "output": "answer 63 * 4", "raw": "answer 63 * 4", "tokens": 8, "latency_ms": 373.0}
+{"id": "pilot-1", "mode": "grammar", "output": "answer 63 * 4", "raw": "answer 63 * 4", "tokens": 8, "latency_ms": 336.6}
+{"id": "pilot-2", "mode": "direct", "output": "12", "raw": "12", "tokens": 3, "latency_ms": 248.6}
+{"id": "pilot-2", "mode": "python", "output": "invalid expression", "raw": "13 - 9 = 4", "tokens": 27, "latency_ms": 841.4, "repair": "invalid expression", "repair_raw": "A ferry leaves at 9 and arrives at 13 on the same day.", "repair_tokens": 18, "repair_latency_ms": 501.0}
+{"id": "pilot-2", "mode": "veri", "output": "answer 13 - 9 = 4", "raw": "answer 13 - 9 = 4", "tokens": 22, "latency_ms": 857.3, "repair": "answer 13 - 9 = 4", "repair_raw": "answer 13 - 9 = 4", "repair_tokens": 11, "repair_latency_ms": 475.4}
+{"id": "pilot-2", "mode": "grammar", "output": "answer 13 - 9", "raw": "answer 13 - 9", "tokens": 8, "latency_ms": 346.8}
+{"id": "pilot-3", "mode": "direct", "output": "117", "raw": "117", "tokens": 4, "latency_ms": 236.0}
+{"id": "pilot-3", "mode": "python", "output": "invalid expression", "raw": "84 km / 217 km / trip", "tokens": 24, "latency_ms": 888.5, "repair": "invalid expression", "repair_raw": "84 km / 217 km / trip", "repair_tokens": 12, "repair_latency_ms": 487.7}
+{"id": "pilot-3", "mode": "veri", "output": "answer 217 - 84 = 133", "raw": "answer 217 - 84 = 133", "tokens": 30, "latency_ms": 995.5, "repair": "answer 217 - 84 = 133", "repair_raw": "answer 217 - 84 = 133", "repair_tokens": 15, "repair_latency_ms": 557.6}
+{"id": "pilot-3", "mode": "grammar", "output": "answer 217 - 84", "raw": "answer 217 - 84", "tokens": 10, "latency_ms": 408.3}
+{"id": "pilot-4", "mode": "direct", "output": "To find the time it will take for the two trains to meet, we need to find the relative speed between them. We can do this by subtracting the speed of the slower train from the speed of the faster train.", "raw": "To find the time it will take for the two trains to meet, we need to find the relative speed between them. We can do this by subtracting the speed of the slower train from the speed of the faster train.", "tokens": 90, "latency_ms": 1630.2, "repair": "To find the time it will take for the two trains to meet, we need to find the relative speed between them. We can do this by subtracting the speed of the slower train from the speed of the faster train.", "repair_raw": "To find the time it will take for the two trains to meet, we need to find the relative speed between them. We can do this by subtracting the speed of the slower train from the speed of the faster train.", "repair_tokens": 45, "repair_latency_ms": 914.0}
+{"id": "pilot-4", "mode": "python", "output": "invalid expression", "raw": "To find the time it takes for the two trains to meet, we need to find their relative speed. We can do this by subtracting the speed of the slower train from the speed of the faster train.", "tokens": 84, "latency_ms": 1632.3, "repair": "invalid expression", "repair_raw": "To find the time it takes for the two trains to meet, we need to find their relative speed. We can do this by subtracting the speed of the slower train from the speed of the faster train.", "repair_tokens": 42, "repair_latency_ms": 913.3}
+{"id": "pilot-4", "mode": "veri", "output": "answer 300 + (52 - 48)", "raw": "answer 300 + (52 - 48)", "tokens": 15, "latency_ms": 450.8}
+{"id": "pilot-4", "mode": "grammar", "output": "answer 300 + (52 - 48)", "raw": "answer 300 + (52 - 48)", "tokens": 15, "latency_ms": 462.4}
+{"id": "pilot-5", "mode": "direct", "output": "150 km / 75 km/h = 2 hours", "raw": "150 km / 75 km/h = 2 hours", "tokens": 56, "latency_ms": 1131.9, "repair": "Driving 150 km at 75 km/h, then resting 30 minutes, takes 150 km / 75 km/h = 2 hours", "repair_raw": "Driving 150 km at 75 km/h, then resting 30 minutes, takes 150 km / 75 km/h = 2 hours", "repair_tokens": 40, "repair_latency_ms": 770.5}
+{"id": "pilot-5", "mode": "python", "output": "invalid expression", "raw": "150 km / 75 km/h = 2 hours", "tokens": 56, "latency_ms": 1266.6, "repair": "invalid expression", "repair_raw": "Driving 150 km at 75 km/h, then resting 30 minutes, takes 150 km / 75 km/h = 2 hours", "repair_tokens": 40, "repair_latency_ms": 818.1}
+{"id": "pilot-5", "mode": "veri", "output": "answer 150 * 75 + 30 * 60", "raw": "answer 150 * 75 + 30 * 60", "tokens": 18, "latency_ms": 567.3}
+{"id": "pilot-5", "mode": "grammar", "output": "answer 150 * 75 + 30 * 60", "raw": "answer 150 * 75 + 30 * 60", "tokens": 18, "latency_ms": 527.7}
+{"id": "pilot-6", "mode": "direct", "output": "1 move", "raw": "1 move", "tokens": 6, "latency_ms": 536.6, "repair": "1 move", "repair_raw": "1 move", "repair_tokens": 3, "repair_latency_ms": 293.9}
+{"id": "pilot-6", "mode": "python", "output": "invalid expression", "raw": "Tower of Hanoi with 5 disks and 3 pegs:", "tokens": 37, "latency_ms": 1040.2, "repair": "invalid expression", "repair_raw": "Tower of Hanoi with 5 disks and 3 pegs: 6 moves", "repair_tokens": 20, "repair_latency_ms": 603.1}
+{"id": "pilot-6", "mode": "veri", "output": "answer 5 * 3", "raw": "answer 5 * 3", "tokens": 7, "latency_ms": 337.2}
+{"id": "pilot-6", "mode": "grammar", "output": "answer 5 * 3", "raw": "answer 5 * 3", "tokens": 7, "latency_ms": 345.8}
+{"id": "pilot-7", "mode": "direct", "output": "28", "raw": "28", "tokens": 3, "latency_ms": 260.3}
+{"id": "pilot-7", "mode": "python", "output": "invalid expression", "raw": "28 / 2 = 14", "tokens": 20, "latency_ms": 849.1, "repair": "invalid expression", "repair_raw": "28 / 2 = 14", "repair_tokens": 10, "repair_latency_ms": 452.7}
+{"id": "pilot-7", "mode": "veri", "output": "answer 9 * 9", "raw": "answer 9 * 9", "tokens": 7, "latency_ms": 442.0}
+{"id": "pilot-7", "mode": "grammar", "output": "answer 9 * 9", "raw": "answer 9 * 9", "tokens": 7, "latency_ms": 352.7}
+{"id": "pilot-8", "mode": "direct", "output": "4", "raw": "4", "tokens": 2, "latency_ms": 204.2}
+{"id": "pilot-8", "mode": "python", "output": "24", "raw": "4 * 3 * 2 * 1", "tokens": 11, "latency_ms": 372.2}
+{"id": "pilot-8", "mode": "veri", "output": "answer 4 * 4 * 4 * 4", "raw": "answer 4 * 4 * 4 * 4", "tokens": 13, "latency_ms": 379.0}
+{"id": "pilot-8", "mode": "grammar", "output": "answer 4 * 4 * 4 * 4", "raw": "answer 4 * 4 * 4 * 4", "tokens": 13, "latency_ms": 449.8}
+{"id": "pilot-9", "mode": "direct", "output": "12", "raw": "12", "tokens": 3, "latency_ms": 218.4}
+{"id": "pilot-9", "mode": "python", "output": "81", "raw": "9 * 9", "tokens": 5, "latency_ms": 285.2}
+{"id": "pilot-9", "mode": "veri", "output": "answer 9 * 9", "raw": "answer 9 * 9", "tokens": 7, "latency_ms": 333.7}
+{"id": "pilot-9", "mode": "grammar", "output": "answer 9 * 9", "raw": "answer 9 * 9", "tokens": 7, "latency_ms": 297.3}
+{"id": "pilot-10", "mode": "direct", "output": "6 options for each switch, so 6 * 6 = 36 possible configurations.", "raw": "6 options for each switch, so 6 * 6 = 36 possible configurations.", "tokens": 40, "latency_ms": 890.3, "repair": "6 options for each switch, so 6 * 6 = 36 possible configurations.", "repair_raw": "6 options for each switch, so 6 * 6 = 36 possible configurations.", "repair_tokens": 20, "repair_latency_ms": 495.2}
+{"id": "pilot-10", "mode": "python", "output": "36", "raw": "6 * 6", "tokens": 5, "latency_ms": 291.7}
+{"id": "pilot-10", "mode": "veri", "output": "answer 6 * 6", "raw": "answer 6 * 6", "tokens": 7, "latency_ms": 402.4}
+{"id": "pilot-10", "mode": "grammar", "output": "answer 6 * 6", "raw": "answer 6 * 6", "tokens": 7, "latency_ms": 342.8}
+{"id": "pilot-11", "mode": "direct", "output": "1", "raw": "1", "tokens": 2, "latency_ms": 195.7}
+{"id": "pilot-11", "mode": "python", "output": "invalid expression", "raw": "137 divided by 9 is 14 with a remainder of 2", "tokens": 36, "latency_ms": 910.4, "repair": "invalid expression", "repair_raw": "137 divided by 9 is 14 with a remainder of 2", "repair_tokens": 18, "repair_latency_ms": 497.6}
+{"id": "pilot-11", "mode": "veri", "output": "answer 137 mod 9", "raw": "answer 137 mod 9", "tokens": 9, "latency_ms": 354.0}
+{"id": "pilot-11", "mode": "grammar", "output": "answer 137 mod 9", "raw": "answer 137 mod 9", "tokens": 9, "latency_ms": 345.3}
+{"id": "pilot-12", "mode": "direct", "output": "12", "raw": "12", "tokens": 3, "latency_ms": 304.2}
+{"id": "pilot-12", "mode": "python", "output": "472", "raw": "8 * 59", "tokens": 6, "latency_ms": 300.0}
+{"id": "pilot-12", "mode": "veri", "output": "answer 59 / 8", "raw": "answer 59 / 8", "tokens": 8, "latency_ms": 374.2}
+{"id": "pilot-12", "mode": "grammar", "output": "answer 59 / 8", "raw": "answer 59 / 8", "tokens": 8, "latency_ms": 334.9}
+{"id": "pilot-13", "mode": "direct", "output": "12", "raw": "12", "tokens": 3, "latency_ms": 247.0}
+{"id": "pilot-13", "mode": "python", "output": "28", "raw": "7 * 4", "tokens": 5, "latency_ms": 306.8}
+{"id": "pilot-13", "mode": "veri", "output": "answer 7 * 4", "raw": "answer 7 * 4", "tokens": 7, "latency_ms": 350.4}
+{"id": "pilot-13", "mode": "grammar", "output": "answer 7 * 4", "raw": "answer 7 * 4", "tokens": 7, "latency_ms": 315.5}
+{"id": "pilot-14", "mode": "direct", "output": "The smaller integer is 51 - 2 = 49.", "raw": "The smaller integer is 51 - 2 = 49.", "tokens": 32, "latency_ms": 727.0, "repair": "The smaller integer is 51 - 2 = 49.", "repair_raw": "The smaller integer is 51 - 2 = 49.", "repair_tokens": 16, "repair_latency_ms": 385.3}
+{"id": "pilot-14", "mode": "python", "output": "invalid expression", "raw": "The two consecutive integers are 29 and 30.", "tokens": 57, "latency_ms": 21847.1, "repair": "invalid expression", "repair_raw": "Two consecutive integers sum to 51. What is the smaller? Your last response was invalid: The two consecutive integers are 29 and 30. Try again. Follow the required format exactly.", "repair_tokens": 43, "repair_latency_ms": 13434.0}
+{"id": "pilot-14", "mode": "veri", "output": "answer 51 - 1", "raw": "answer 51 - 1", "tokens": 8, "latency_ms": 547.9}
+{"id": "pilot-14", "mode": "grammar", "output": "answer 51 - 1", "raw": "answer 51 - 1", "tokens": 8, "latency_ms": 576.8}
+{"id": "pilot-15", "mode": "direct", "output": "To find the area of a square, we can use the formula: Area = side^2. Since the side of the square is 36, we can plug this value into the formula: Area = 36^2.", "raw": "To find the area of a square, we can use the formula: Area = side^2. Since the side of the square is 36, we can plug this value into the formula: Area = 36^2.", "tokens": 96, "latency_ms": 2899.6, "repair": "To find the area of a square, we can use the formula: Area = side^2. Since the side of the square is 36, we can plug this value into the formula: Area = 36^2.", "repair_raw": "To find the area of a square, we can use the formula: Area = side^2. Since the side of the square is 36, we can plug this value into the formula: Area = 36^2.", "repair_tokens": 48, "repair_latency_ms": 1428.7}
+{"id": "pilot-15", "mode": "python", "output": "invalid expression", "raw": "Perimeter = 4 * side length", "tokens": 35, "latency_ms": 1403.7, "repair": "invalid expression", "repair_raw": "The perimeter of a square is 36. The area is 36 * 4 = 144.", "repair_tokens": 26, "repair_latency_ms": 869.1}
+{"id": "pilot-15", "mode": "veri", "output": "answer 36 * 4", "raw": "answer 36 * 4", "tokens": 8, "latency_ms": 509.1}
+{"id": "pilot-15", "mode": "grammar", "output": "answer 36 * 4", "raw": "answer 36 * 4", "tokens": 8, "latency_ms": 469.3}
+{"id": "pilot-16", "mode": "direct", "output": "First, find the position of the runner in second place. Since there are 8 runners, the runner in second place is the 7th runner.", "raw": "First, find the position of the runner in second place. Since there are 8 runners, the runner in second place is the 7th runner.", "tokens": 64, "latency_ms": 1437.2, "repair": "First, find the position of the runner in second place. Since there are 8 runners, the runner in second place is the 7th runner.", "repair_raw": "First, find the position of the runner in second place. Since there are 8 runners, the runner in second place is the 7th runner.", "repair_tokens": 32, "repair_latency_ms": 778.0}
+{"id": "pilot-16", "mode": "python", "output": "invalid expression", "raw": "You are 1 position ahead of the runner in second place.", "tokens": 28, "latency_ms": 1202.2, "repair": "invalid expression", "repair_raw": "You are 1 position ahead of the runner in second place.", "repair_tokens": 14, "repair_latency_ms": 601.3}
+{"id": "pilot-16", "mode": "veri", "output": "answer 1", "raw": "answer 1", "tokens": 4, "latency_ms": 385.6}
+{"id": "pilot-16", "mode": "grammar", "output": "answer 1", "raw": "answer 1", "tokens": 4, "latency_ms": 393.1}
+{"id": "pilot-17", "mode": "direct", "output": "12", "raw": "12", "tokens": 3, "latency_ms": 290.8}
+{"id": "pilot-17", "mode": "python", "output": "invalid expression", "raw": "A complete graph has 6 nodes, so it has 6 edges.", "tokens": 32, "latency_ms": 1054.5, "repair": "invalid expression", "repair_raw": "A complete graph has 6 nodes, so it has 6 edges.", "repair_tokens": 16, "repair_latency_ms": 579.7}
+{"id": "pilot-17", "mode": "veri", "output": "answer 6 * 2", "raw": "answer 6 * 2", "tokens": 7, "latency_ms": 388.6}
+{"id": "pilot-17", "mode": "grammar", "output": "answer 6 * 2", "raw": "answer 6 * 2", "tokens": 7, "latency_ms": 401.4}
+{"id": "pilot-18", "mode": "direct", "output": "8 days * 3 minutes/day = 24 minutes", "raw": "8 days * 3 minutes/day = 24 minutes", "tokens": 42, "latency_ms": 1150.9, "repair": "The clock loses 3 minutes each day for 8 days, so it loses 3 * 8 = 24 minutes.", "repair_raw": "The clock loses 3 minutes each day for 8 days, so it loses 3 * 8 = 24 minutes.", "repair_tokens": 28, "repair_latency_ms": 729.5}
+{"id": "pilot-18", "mode": "python", "output": "invalid expression", "raw": "8 * 30 = 240 minutes", "tokens": 24, "latency_ms": 916.2, "repair": "invalid expression", "repair_raw": "8 * 30 = 240 minutes", "repair_tokens": 12, "repair_latency_ms": 506.2}
+{"id": "pilot-18", "mode": "veri", "output": "answer 8 * 30", "raw": "answer 8 * 30", "tokens": 8, "latency_ms": 442.8}
+{"id": "pilot-18", "mode": "grammar", "output": "answer 8 * 30", "raw": "answer 8 * 30", "tokens": 8, "latency_ms": 420.3}
+{"id": "pilot-19", "mode": "direct", "output": "17 x 8 = 126 metres", "raw": "17 x 8 = 126 metres", "tokens": 16, "latency_ms": 799.9, "repair": "126", "repair_raw": "126", "repair_tokens": 4, "repair_latency_ms": 379.1}
+{"id": "pilot-19", "mode": "python", "output": "136", "raw": "17 * 8", "tokens": 6, "latency_ms": 365.2}
+{"id": "pilot-19", "mode": "veri", "output": "answer 17 * 8", "raw": "answer 17 * 8", "tokens": 8, "latency_ms": 400.1}
+{"id": "pilot-19", "mode": "grammar", "output": "answer 17 * 8", "raw": "answer 17 * 8", "tokens": 8, "latency_ms": 371.6}
+{"id": "pilot-20", "mode": "direct", "output": "3 bacteria after 4 hours", "raw": "3 bacteria after 4 hours", "tokens": 14, "latency_ms": 715.1, "repair": "3 bacteria after 4 hours", "repair_raw": "3 bacteria after 4 hours", "repair_tokens": 7, "repair_latency_ms": 400.8}
+{"id": "pilot-20", "mode": "python", "output": "6", "raw": "3 * 2", "tokens": 5, "latency_ms": 347.3}
+{"id": "pilot-20", "mode": "veri", "output": "answer 3 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2", "raw": "answer 3 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2", "tokens": 48, "latency_ms": 816.9}
+{"id": "pilot-20", "mode": "grammar", "output": "answer 3 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2", "raw": "answer 3 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2", "tokens": 48, "latency_ms": 855.9}

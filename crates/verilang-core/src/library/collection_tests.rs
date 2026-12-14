@@ -510,6 +510,24 @@ fn other_sections_are_not_held_here() {
                 | "permutations"
                 | "combinations"
                 | "subsets"
+                | "probability"
+                | "reachable"
+                | "shortest_path"
+                | "connected"
+                | "has_cycle"
+                | "dependencies"
+                | "topological_sort"
+                | "dependency_layers"
+                | "flatten"
+                | "reshape"
+                | "transpose"
+                | "blocks"
+                | "matmul"
+                | "assignments"
+                | "bidirectional_path"
+                | "cheapest_path"
+                | "astar_path"
+                | "path_cost"
         );
         let overload = signatures().iter().find(|s| s.row == row).unwrap().overload;
         let held = super::call(f.name, row, overload, &[], &mut cx).is_some();
@@ -1141,5 +1159,274 @@ fn get_agrees_with_a_slow_version() {
             (Err(LibError::Problem(a)), Err(LibError::Problem(b))) if a == b => Ok(()),
             (a, b) => Err(format!("{lo}..{hi} at {p}: {a:?} and {b:?}")),
         }
+    });
+}
+
+#[test]
+fn discrete_probability_counts_positions_and_rejects_empty_spaces() {
+    let outcomes = Value::list(vec![
+        Value::Bool(true),
+        Value::Bool(false),
+        Value::Bool(true),
+    ]);
+    assert_eq!(ok("probability", vec![outcomes]), "2/3");
+    assert_eq!(
+        problem(call("probability", vec![Value::list(vec![])])).kind,
+        ErrorKind::EmptyCollection
+    );
+}
+
+#[test]
+fn dependency_planning_preserves_ties_isolates_and_duplicate_edges() {
+    let graph = Value::list(vec![
+        ints(&[1, 3]),
+        ints(&[2, 3]),
+        ints(&[1, 3]),
+        ints(&[3, 4]),
+        ints(&[2, 5]),
+    ]);
+    assert_eq!(
+        ok("dependency_layers", vec![graph.clone(), ints(&[6])]),
+        "[[6, 1, 2], [3, 5], [4]]"
+    );
+    assert_eq!(ok("dependencies", vec![graph.clone(), int(4)]), "[3, 1, 2]");
+    assert_eq!(
+        ok("topological_sort", vec![graph.clone()]),
+        "[1, 2, 3, 5, 4]"
+    );
+    assert_eq!(ok("connected", vec![graph.clone()]), "true");
+    assert_eq!(ok("connected", vec![graph.clone(), ints(&[7])]), "false");
+    assert_eq!(
+        ok("shortest_path", vec![graph.clone(), int(4), int(1)]),
+        "[]"
+    );
+    assert_eq!(ok("reachable", vec![graph.clone(), int(1), int(4)]), "true");
+    assert_eq!(ok("shortest_path", vec![graph, int(8), int(8)]), "[8]");
+    let cycle = Value::list(vec![ints(&[1, 2]), ints(&[2, 1])]);
+    assert_eq!(ok("has_cycle", vec![cycle.clone()]), "true");
+    assert_eq!(
+        problem(call("topological_sort", vec![cycle])).kind,
+        ErrorKind::InvalidArgument
+    );
+    let invalid = Value::list(vec![ints(&[1, 2, 3])]);
+    assert_eq!(
+        problem(call("has_cycle", vec![invalid])).kind,
+        ErrorKind::InvalidArgument
+    );
+}
+
+#[test]
+fn all_three_node_digraphs_match_transitive_closure() {
+    // All 512 edge sets, including loops, cycles and disconnected pairs.
+    for mask in 0..512 {
+        let edge = |i: usize, j: usize| mask & (1 << (3 * i + j)) != 0;
+        let mut edges = Vec::new();
+        let mut dist = [[10; 3]; 3];
+        for (i, row) in dist.iter_mut().enumerate() {
+            for (j, d) in row.iter_mut().enumerate() {
+                if edge(i, j) {
+                    edges.push(ints(&[i as i64, j as i64]));
+                    *d = 1;
+                }
+            }
+        }
+        let graph = Value::list(edges);
+        for k in 0..3 {
+            for i in 0..3 {
+                for j in 0..3 {
+                    dist[i][j] = dist[i][j].min(dist[i][k] + dist[k][j]);
+                }
+            }
+        }
+        let cycle = (0..3).any(|i| dist[i][i] < 10);
+        assert_eq!(ok("has_cycle", vec![graph.clone()]), cycle.to_string());
+        for (i, row) in dist.iter().enumerate() {
+            for (j, &d) in row.iter().enumerate() {
+                let args = vec![graph.clone(), int(i as i64), int(j as i64)];
+                assert_eq!(
+                    ok("reachable", args.clone()),
+                    (i == j || d < 10).to_string()
+                );
+                for operation in ["shortest_path", "bidirectional_path"] {
+                    let Value::List(path) = call(operation, args.clone()).unwrap() else {
+                        panic!("path")
+                    };
+                    assert_eq!(
+                        path.len(),
+                        if i == j {
+                            1
+                        } else if d == 10 {
+                            0
+                        } else {
+                            d + 1
+                        }
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn weighted_routes_match_independent_min_plus_closure() {
+    for mask in 0usize..512 {
+        let mut d = [[1000i64; 3]; 3];
+        let mut edges = Vec::new();
+        let mut costs = Vec::new();
+        for (i, row) in d.iter_mut().enumerate() {
+            for (j, x) in row.iter_mut().enumerate() {
+                if mask & (1 << (i * 3 + j)) != 0 {
+                    let w = ((mask + 5 * i + 3 * j) % 9) as i64;
+                    edges.push(ints(&[i as i64, j as i64]));
+                    costs.push(int(w));
+                    *x = w;
+                }
+            }
+            row[i] = 0;
+        }
+        for k in 0..3 {
+            for i in 0..3 {
+                for j in 0..3 {
+                    d[i][j] = d[i][j].min(d[i][k] + d[k][j]);
+                }
+            }
+        }
+        let graph = Value::list(edges);
+        let weights = Value::list(costs);
+        let heuristics = map((0..3).map(|i| (int(i as i64), int(d[i][2]))).collect());
+        let mut args = vec![graph.clone(), weights.clone(), int(0), int(2)];
+        for method in ["cheapest_path", "astar_path"] {
+            if method == "astar_path" {
+                args.push(heuristics.clone());
+            }
+            let path = call(method, args.clone()).unwrap();
+            if d[0][2] == 1000 {
+                assert_eq!(show(&path), "[]");
+                continue;
+            }
+            let Value::List(xs) = &path else {
+                panic!("expected path")
+            };
+            assert_eq!(xs.first(), Some(&int(0)));
+            assert_eq!(xs.last(), Some(&int(2)));
+            assert_eq!(
+                ok("path_cost", vec![graph.clone(), weights.clone(), path]),
+                d[0][2].to_string()
+            );
+        }
+    }
+}
+
+#[test]
+fn grouping_and_matrix_boundaries() {
+    let a = Value::list(vec![ints(&[1, 2, 3]), ints(&[4, 5, 6])]);
+    let b = call("transpose", vec![a.clone()]).unwrap();
+    assert_eq!(ok("matmul", vec![a.clone(), b]), "[[14, 32], [32, 77]]");
+    assert_eq!(ok("flatten", vec![a.clone()]), "[1, 2, 3, 4, 5, 6]");
+    assert_eq!(ok("reshape", vec![range(1, 6), int(3)]), show(&a));
+    assert_eq!(
+        ok("blocks", vec![a.clone(), int(2), int(1)]),
+        "[[1, 4], [2, 5], [3, 6]]"
+    );
+    let edges = Value::list(vec![ints(&[1, 2])]);
+    for (name, args) in [
+        ("reshape", vec![range(1, 5), int(2)]),
+        ("reshape", vec![range(1, 5), int(0)]),
+        (
+            "transpose",
+            vec![Value::list(vec![ints(&[1]), ints(&[2, 3])])],
+        ),
+        ("blocks", vec![a.clone(), int(2), int(2)]),
+        ("matmul", vec![a.clone(), a]),
+        (
+            "cheapest_path",
+            vec![edges.clone(), ints(&[-1]), int(1), int(2)],
+        ),
+        (
+            "cheapest_path",
+            vec![edges.clone(), ints(&[1, 2]), int(1), int(2)],
+        ),
+        (
+            "astar_path",
+            vec![
+                edges.clone(),
+                ints(&[1]),
+                int(1),
+                int(2),
+                map(vec![(int(1), int(2))]),
+            ],
+        ),
+        ("path_cost", vec![edges.clone(), ints(&[1]), ints(&[2, 1])]),
+        ("path_cost", vec![edges.clone(), ints(&[1]), ints(&[])]),
+        ("assignments", vec![edges.clone(), edges.clone(), int(2)]),
+        ("assignments", vec![edges.clone(), edges.clone(), int(0)]),
+        (
+            "assignments",
+            vec![Value::list(vec![range(1, 65)]), edges.clone(), int(1)],
+        ),
+    ] {
+        assert_eq!(
+            problem(call(name, args)).kind,
+            ErrorKind::InvalidArgument,
+            "{name}"
+        );
+    }
+    let parallel = Value::list(vec![ints(&[1, 2]), ints(&[1, 2])]);
+    assert_eq!(
+        ok("path_cost", vec![parallel, ints(&[9, 2]), ints(&[1, 2])]),
+        "2"
+    );
+    assert!(matches!(
+        call_with(
+            Limits {
+                steps: 1,
+                ..Limits::DEFAULT
+            },
+            "assignments",
+            vec![edges.clone(), edges, int(1)]
+        ),
+        Err(LibError::Budget(_))
+    ));
+}
+
+#[test]
+fn overlapping_groups_match_exhaustive_reference() {
+    property("all different groups", 0xB07D, 400, |rng| {
+        let masks: Vec<_> = (0..4).map(|_| rng.below(16)).collect();
+        let domains = Value::list(
+            masks
+                .iter()
+                .map(|&m| ints(&(0..4).filter(|i| m & (1 << i) != 0).collect::<Vec<_>>()))
+                .collect(),
+        );
+        let groups = Value::list(vec![ints(&[1, 2, 3]), ints(&[2, 3, 4])]);
+        let mut expected = BTreeSet::new();
+        for k in 0..256 {
+            let xs: Vec<i64> = (0..4).map(|i| (k >> (i * 2)) & 3).collect();
+            let [a, b, c, d] = xs[..] else { unreachable!() };
+            if a != b
+                && a != c
+                && b != c
+                && b != d
+                && c != d
+                && xs.iter().zip(&masks).all(|(v, m)| *m & (1 << v) != 0)
+            {
+                expected.insert(ints(&xs));
+            }
+        }
+        for limit in [1, 2, 256] {
+            let Value::List(found) = call(
+                "assignments",
+                vec![domains.clone(), groups.clone(), int(limit)],
+            )
+            .unwrap() else {
+                panic!("expected list")
+            };
+            let actual: BTreeSet<_> = found.iter().cloned().collect();
+            assert_eq!(actual.len(), found.len());
+            assert_eq!(actual.len(), expected.len().min(limit as usize));
+            assert!(actual.is_subset(&expected));
+        }
+        Ok(())
     });
 }

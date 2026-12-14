@@ -20,13 +20,11 @@
 //!
 //! A polynomial `lhs - rhs = N / D` (with `D` free of `x`) goes to `quadratic` when `N` has
 //! degree 2 in `x` and numeric coefficients, and to `linear` when it has degree 1 or 0 (the
-//! degenerate cases), with or without symbols around `x`. A quadratic with symbols around `x`,
-//! or a higher degree, is stage A2: `unknown`. Each module checks the finer shape it needs and
-//! answers `unknown` when the equation does not have it.
+//! degenerate cases). A symbolic quadratic goes to `higher`, and a higher-degree
+//! polynomial goes to `factor` with a separate Sturm count.
 //!
-//! Several relations or several unknowns form a system, which `linear` solves by elimination
-//! when every relation is a linear equation in the unknowns; anything else is `unknown` (a
-//! system with one equation that is not linear is stage A2).
+//! Linear systems use elimination. When one of two equations is linear, `higher`
+//! can also substitute into the other equation and solve for the second variable.
 
 use crate::budget::Budget;
 use crate::engine::{Relation, SolveOutcome};
@@ -51,7 +49,10 @@ pub(super) fn route(eqs: &[Relation], unknowns: &[Symbol], budget: &mut Budget) 
     }
     match (eqs, unknowns) {
         ([eq], [x]) => single(eq, x, budget),
-        _ => linear::solve_system(eqs, unknowns, budget),
+        _ => match linear::solve_system(eqs, unknowns, budget) {
+            Err(Fail::NoMethod) => super::higher::pair(eqs, unknowns, budget),
+            other => other,
+        },
     }
 }
 
@@ -66,7 +67,7 @@ struct Shape {
     exponent: bool,
     /// In a written denominator, or the base of a negative whole power.
     denominator: bool,
-    /// Anywhere no A1 method covers.
+    /// Anywhere no algebra method covers.
     other: bool,
 }
 
@@ -121,12 +122,16 @@ fn scan(f: &Formula, x: &Symbol, budget: &mut Budget) -> R<Shape> {
 }
 
 /// One relation in one unknown.
-fn single(eq: &Relation, x: &Symbol, budget: &mut Budget) -> R<SolveOutcome> {
+pub(super) fn single(eq: &Relation, x: &Symbol, budget: &mut Budget) -> R<SolveOutcome> {
     let lhs = fold_constants(&eq.lhs, budget)?;
     let rhs = fold_constants(&eq.rhs, budget)?;
     let shape = scan(&lhs, x, budget)?.join(scan(&rhs, x, budget)?);
     if shape.other {
-        return Err(Fail::NoMethod);
+        return if eq.rel == Rel::Eq {
+            radical::isolate(&lhs, &rhs, x, budget)
+        } else {
+            Err(Fail::NoMethod)
+        };
     }
     if eq.rel != Rel::Eq {
         if shape.abs || shape.root || shape.exponent || shape.denominator {
@@ -145,7 +150,10 @@ fn single(eq: &Relation, x: &Symbol, budget: &mut Budget) -> R<SolveOutcome> {
         if shape.exponent {
             return Err(Fail::NoMethod);
         }
-        return radical::solve(&lhs, &rhs, eq, x, budget);
+        return match radical::solve(&lhs, &rhs, eq, x, budget) {
+            Err(Fail::NoMethod) => radical::isolate(&lhs, &rhs, x, budget),
+            result => result,
+        };
     }
     if shape.exponent {
         return exponential::solve(&lhs, &rhs, x, budget);
@@ -177,6 +185,8 @@ pub(super) fn polynomial(n: &Poly, d: &Poly, x: &Symbol, budget: &mut Budget) ->
     let numeric = n.symbols().iter().all(|s| s == x) && d.as_constant().is_some();
     match n.degree_in(x) {
         0 | 1 if !numeric => linear::solve_symbolic(n, d, x, budget),
+        2 if !numeric => super::higher::quadratic(n, d, x, budget),
+        3.. if numeric => super::factor::solve(n, x, budget),
         0..=2 if numeric => match poly_roots(n, x, budget)? {
             Roots::Every => Ok(complete_every(x, Vec::new())),
             Roots::Values(v) if v.is_empty() => Ok(complete_none()),

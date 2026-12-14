@@ -5,7 +5,7 @@
 //!   numbers | Always established"): `c1 x + c0 = 0` gives `x = -c0 / c1`. A zero `c1` is the
 //!   degenerate case: `every x` when `c0 = 0`, `no solution` otherwise. Always `Complete`.
 //! - **One unknown, exact roots among the numbers** (the same row: "exact numbers" include the
-//!   roots `a + b * sqrt(d)` of stage A1): when the sides hold parts without symbols whose
+//!   roots `a + b * sqrt(d)` of algebra): when the sides hold parts without symbols whose
 //!   exact values are roots, all with one radicand `d`, each is written `a + b t` with
 //!   `t = sqrt(d)`, and `lhs - rhs = N / D` is taken modulo `t^2 = d`, so `N = A x + B` with `A`
 //!   and `B` of the form `a + b sqrt(d)`; such a value is zero only when `a` and `b` are, `d`
@@ -15,7 +15,7 @@
 //!   multiplies it | Always; the answer states the condition that the divisor is not zero"):
 //!   `lhs - rhs` is the fraction `(A x + B) / D` with `A`, `B`, `D` free of `x`. The answer is
 //!   `x = -B / A` in canonical form, with the condition `f != 0` for each factor `f` of `A` that
-//!   can be named without `factor` (stage A2): each symbol of the monomial common to every term
+//!   can be named without `factor`: each symbol of the monomial common to every term
 //!   of `A`, in alphabetical order, then what is left of `A` if it is not a number. The same is
 //!   added for the written denominators `D`, since the equation means nothing where one is zero
 //!   (design document, "Formulas": "The answer carries every condition it depends on, such as a
@@ -95,7 +95,11 @@ pub(super) fn solve_symbolic(
 /// Adds `f != 0` for each factor of `p` that can be named without factoring, skipping one
 /// already there: each symbol of the monomial common to all terms, then the rest of `p` when
 /// it is not a number, as whole coefficients with no common factor and a positive leading one.
-fn add_conditions(p: &Poly, out: &mut Vec<(Poly, Condition)>, budget: &mut Budget) -> R<()> {
+pub(super) fn add_conditions(
+    p: &Poly,
+    out: &mut Vec<(Poly, Condition)>,
+    budget: &mut Budget,
+) -> R<()> {
     if p.as_constant().is_some() {
         return Ok(());
     }
@@ -143,7 +147,7 @@ fn add_conditions(p: &Poly, out: &mut Vec<(Poly, Condition)>, budget: &mut Budge
 }
 
 /// `p` scaled to whole coefficients with no common factor and a positive leading coefficient.
-fn primitive(p: &Poly, budget: &mut Budget) -> R<Poly> {
+pub(super) fn primitive(p: &Poly, budget: &mut Budget) -> R<Poly> {
     let mut l = Int::one();
     for (_, c) in p.terms() {
         round(budget)?;
@@ -416,4 +420,75 @@ fn replace_roots(
         }
         remake(node, kids)
     })
+}
+
+/// A reciprocal of a fraction moves the inner denominator upstairs.
+/// Recover every written restriction before reporting a parametric family.
+pub(super) fn preserve_domain(
+    eqs: &[Relation],
+    out: &mut SolveOutcome,
+    budget: &mut Budget,
+) -> R<()> {
+    for candidate in &mut out.candidates {
+        let Candidate::Values(a) = candidate else {
+            continue;
+        };
+        // Numeric candidates are checked directly in the unreduced equation.
+        if a.free.is_empty() && !a.values.iter().any(|(_, v)| v.has_symbols()) {
+            let mut external = false;
+            for eq in eqs {
+                for f in [&eq.lhs, &eq.rhs] {
+                    external |= crate::formula::symbols(f, budget)?
+                        .iter()
+                        .any(|s| !a.values.iter().any(|(u, _)| u == s));
+                }
+            }
+            if !external {
+                continue;
+            }
+        }
+        let map = a.values.iter().cloned().collect();
+        let mut guards = Vec::new();
+        for eq in eqs {
+            for side in [&eq.lhs, &eq.rhs] {
+                fold(side, budget, |node, _: Vec<()>, budget| {
+                    let d = match node.kind() {
+                        Kind::Div(_, d) => d,
+                        Kind::Pow(d, e)
+                            if super::rational_value(e, budget)?
+                                .is_some_and(|r| r.is_negative()) =>
+                        {
+                            d
+                        }
+                        _ => return Ok(()),
+                    };
+                    let sub = crate::formula::substitute_all(d, &map, budget)?;
+                    if sub.has_symbols() {
+                        let r = RatFun::from_formula(&sub, budget)?.ok_or(Fail::NoMethod)?;
+                        if !r.is_zero() {
+                            add_conditions(r.numerator(), &mut guards, budget)?;
+                        }
+                    }
+                    Ok(())
+                })?;
+            }
+        }
+        for (p, condition) in guards {
+            let mut seen = false;
+            for c in &a.conditions {
+                if c.op == ConditionOp::Ne
+                    && matches!(c.rhs.kind(), Kind::Num(n) if n.is_zero())
+                    && let Some(r) = RatFun::from_formula(&c.lhs, budget)?
+                    && r.as_poly(budget)?.as_ref() == Some(&p)
+                {
+                    seen = true;
+                    break;
+                }
+            }
+            if !seen {
+                a.conditions.push(condition);
+            }
+        }
+    }
+    Ok(())
 }

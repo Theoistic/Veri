@@ -865,10 +865,10 @@ fn a_body_may_call_a_later_definition() {
     );
 }
 
-// -- Algebra stage A1 ---------------------------------------------------------
+// -- Algebra ---------------------------------------------------------
 
 #[test]
-fn forms_of_stage_a1_check() {
+fn forms_of_algebra_check() {
     for src in [
         "symbol a, b\nanswer a + b",
         "answer solve 3 * x + 7 = 22 for x",
@@ -887,9 +887,9 @@ fn forms_of_stage_a1_check() {
     }
 }
 
-/// Every checking error of the forms of algebra stage A1, with its exact text.
+/// Every checking error of the forms of algebra, with its exact text.
 #[test]
-fn errors_of_stage_a1() {
+fn errors_of_algebra() {
     let cases: &[(&str, &str)] = &[
         (
             "let x = 1\nsymbol x\nanswer 1",

@@ -15,7 +15,7 @@
 //!   in that order.
 
 mod ball;
-mod elementary;
+pub(crate) mod elementary;
 pub mod roots;
 
 #[cfg(test)]

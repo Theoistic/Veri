@@ -182,8 +182,8 @@ const TOOLS: &[&str] = &[
     "lookup(query: Text) gives List of Text",
 ];
 
-/// The design document's programs of algebra stage A1.
-const A1_EXAMPLES: &[&str] = &[
+/// The design document's programs of algebra.
+const ALGEBRA_EXAMPLES: &[&str] = &[
     "answer solve 3 * x + 7 = 22 for x\n",
     "answer solve x^2 - 5 * x + 6 = 0 for x\n",
     "answer solve sqrt(x + 3) = x - 3 for x\n",
@@ -201,8 +201,8 @@ fn every_example_of_the_design_document_checks() {
 }
 
 #[test]
-fn examples_of_stage_a1_check() {
-    for src in A1_EXAMPLES {
+fn examples_of_algebra_check() {
+    for src in ALGEBRA_EXAMPLES {
         let p = ok_with(TOOLS, src);
         let ty = &answer(&p).ty;
         assert_eq!(*ty, Type::Solutions, "{src}");

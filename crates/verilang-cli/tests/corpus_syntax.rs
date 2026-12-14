@@ -20,7 +20,7 @@ const FOLDERS: &[&str] = &[
     "estimate",
     "tools",
     "prove",
-    "algebra-a1",
+    "algebra",
     "errors",
 ];
 

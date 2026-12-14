@@ -1,8 +1,8 @@
 //! Polynomial in one unknown, degree 2: the quadratic formula, square roots kept exact.
 //!
 //! Table row "Polynomial in one unknown, degree 2 | Quadratic formula, with square roots kept
-//! exact | Always | A1": the outcome is `Complete`. Numeric coefficients only; a quadratic with
-//! symbols around the unknown is stage A2 and stays `unknown` (`classify` never sends one here).
+//! exact | Always | Algebra": the outcome is `Complete`. Numeric coefficients only; a quadratic with
+//! symbolic coefficients is handled by `higher`.
 //!
 //! For `a x^2 + b x + c` with `a != 0` and `D = b^2 - 4ac`: no real root when `D < 0`; the
 //! double root `-b / 2a`, reported once, when `D = 0`; otherwise `-b / 2a ± sqrt(D) / 2a`, built

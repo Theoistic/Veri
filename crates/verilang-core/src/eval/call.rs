@@ -192,7 +192,9 @@ impl<'p> Interp<'p> {
     /// remembered.
     #[inline(never)]
     fn memo_key(&self, def: &CheckedDefine, id: DefineId, args: &[Value]) -> Option<MemoKey> {
-        if !self.remember || def.reaches_tool {
+        // Canonical printing erases holes in the domain (x^2/x prints x).
+        // A cached result must preserve the actual tree even inside collections.
+        if !self.remember || def.reaches_tool || args.iter().any(super::formula::has_formula) {
             return None;
         }
         let types = self.types();

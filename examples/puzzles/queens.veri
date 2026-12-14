@@ -1,0 +1,10 @@
+-- Choose a safe column for the next row.
+define safe(p: List of Int, q: Int) gives Bool =
+  not (p contains q) and (all i in 1..length(p):
+    abs(get(p,i) - q) != length(p) + 1 - i)
+let n = 8
+-- Reflect the left half, counting the centre column only once.
+let starts = [[q] for q in 1..((n + 1) div 2)]
+let half = repeat boards from starts for row in 2..n:
+  flatten([[flatten([p,[q]]) for q in 1..n where safe(p,q)] for p in boards])
+answer flatten([half, [[n + 1 - q for q in p] for p in half where get(p,1) <= n div 2]])

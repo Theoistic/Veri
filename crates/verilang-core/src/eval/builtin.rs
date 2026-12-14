@@ -123,6 +123,34 @@ impl Interp<'_> {
         if function.clock {
             return self.call_clock(function.name, call.name.span, ev);
         }
+        // A mixed radical may still be a formula at a numeric call site.
+        // Preserve supported symbolic operations. Other numeric routines
+        // must fail with a user diagnostic before dispatch.
+        if let [Value::Formula(f)] = args.as_slice()
+            && matches!(function.name, "sqrt" | "abs")
+            && let Some(func) = crate::formula::Func::from_name(function.name)
+        {
+            let value = self.new_formula(
+                crate::formula::Formula::call(func, f.formula().clone()),
+                e,
+                call.name.span,
+            )?;
+            return Ok((value, ev));
+        }
+        let mut args = args;
+        for (arg, checked) in args.iter_mut().zip(&call.args) {
+            if (checked.check.expected.is_numeric()
+                || matches!(function.name, "sum" | "product" | "min" | "max"))
+                && super::formula::has_formula(arg)
+            {
+                *arg = self.numbers_in(
+                    arg.clone(),
+                    &checked.check.expected,
+                    &checked.expr,
+                    call.name.span,
+                )?;
+            }
+        }
         let program = self.program;
         let types = self.types.clone();
         let limits = *self.budget.limits();

@@ -515,3 +515,29 @@ fn prove_charges_memory_as_all_does() {
     // They differ only by the domain the `check` builds once (64 bytes).
     assert_eq!(all - prove, 64, "{prove} {all}");
 }
+
+#[test]
+fn eliminating_integer_constraints() {
+    for claim in [
+        "all x, y in Int: x < y implies x + 1 <= y",
+        "all x, y in Int: 2 * x + y <= 7 and y >= 2 implies x <= 2",
+        "all x, y in Nat: x + y <= 4 implies y <= 4",
+        "all x, y in Int: x <= y and y <= x implies x = y",
+    ] {
+        assert_eq!(
+            verdict(&format!("prove {claim}\n")),
+            Verdict::Proved(Method::Linear)
+        );
+    }
+    for claim in [
+        "all x, y in Number: x < y implies x + 1 <= y",
+        "all x, y in Int: x < y implies x + 2 <= y",
+        "all x, y in Int: x + y <= 4 implies y <= 4",
+        "all x in Int: x > 5000 implies x >= 5002",
+    ] {
+        assert!(!matches!(
+            verdict(&format!("prove {claim}\n")),
+            Verdict::Proved(_)
+        ));
+    }
+}

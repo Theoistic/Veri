@@ -65,9 +65,9 @@ A reserved word is never a `NAME`. A program cannot use one as the name of a val
 | Structure words | `in` `where` `for` `from` `until` `with` `then` `else` `when` `is` `otherwise` `gives` `of` `to` `lowest` `highest` |
 | Operators | `and` `or` `not` `implies` `div` `mod` `contains` |
 | Values | `true` `false` |
-| Reserved for stage A2 | `factor` `pi` |
+| Algebra | `factor` `partial_fractions` `pi` |
 
-`factor` and `pi` are reserved before stage A2 gives them their meaning, so that no program breaks when it does. `e` is not reserved and is an ordinary name: Euler's number is written `exp(1)` ([library.md](library.md) section 6, "Formulas").
+Use `factor(f)` for polynomial factors and `partial_fractions(f)` for rational functions. `pi` is exact. `e` is not reserved and is an ordinary name: Euler's number is written `exp(1)` ([library.md](library.md) section 6, "Formulas").
 
 One word is not reserved and is recognised only in its own position: `digits`, which is also a library function, is a word only directly after `to N` in `estimate`.
 
@@ -158,7 +158,7 @@ define_body    ::= "=" expr
                  | when_clause+ otherwise_clause?
 when_clause      ::= "when" NAME "is" pattern ":" expr
 otherwise_clause ::= "otherwise" ":" expr
-pattern        ::= "-"? NUMBER | TEXT | "true" | "false" | NAME
+pattern        ::= "-"? NUMBER | TEXT | "true" | "false" | "pi" | NAME
 
 params         ::= param ( "," param )*
 param          ::= NAME ":" type
@@ -239,14 +239,14 @@ postfix     ::= primary ( "." NAME )*
 
 ```
 primary     ::= NUMBER unit_expr?
-              | TEXT | "true" | "false"
+              | TEXT | "true" | "false" | "pi"
               | NAME
               | call
               | "(" expr ")"
               | record | list | list_build | map
               | keyword_form
 
-call        ::= NAME "(" ( expr ( "," expr )* )? ")"
+call        ::= ( NAME | "factor" | "partial_fractions" ) "(" ( expr ( "," expr )* )? ")"
 record      ::= "(" NAME ":" expr ( "," NAME ":" expr )* ")"
 list        ::= "[" ( expr ( "," expr )* )? "]"
 list_build  ::= "[" expr "for" binders ( "where" expr )? "]"
@@ -381,21 +381,20 @@ The grammar is meant to be parsed by a hand-written recursive-descent parser wit
 
 ## 6. The design document's examples
 
-Every example in the design document derives from this grammar. The table gives each program its corpus case name, the milestone or algebra stage that delivers it, and the productions it exercises, so a change to a production shows which examples to re-check. Where one heading holds several programs, each has its own row.
+Every example in the design document derives from this grammar. The table gives each program its corpus case name, the milestone or feature that delivers it, and the productions it exercises, so a change to a production shows which examples to re-check. Where one heading holds several programs, each has its own row.
 
 | Example | Case | Delivered by | Productions beyond `let`, `answer` and arithmetic |
 | --- | --- | --- | --- |
 | Counting letters | `counting-letters` | 1 | `count_expr`, `binders` over `TEXT`, `comparison` |
 | Following the money | `following-the-money` | 1 | `check_stmt`, trailing `COMMENT`, a blank line |
-| Solving for x: `3 * x + 7 = 22` | `solving-for-x-linear` | A1 | `solve_expr`, `relation` |
-| Solving for x: `x^2 - 5 * x + 6 = 0` | `solving-for-x-quadratic` | A1 | `solve_expr`, `power` |
-| Solving for x: `sqrt(x + 3) = x - 3` | `solving-for-x-square-root` | A1 | `solve_expr`, `call` (`sqrt`) |
-| Solving for x: with `symbol a, b, c` | `solving-for-x-symbols` | A1 | `symbol_stmt`, `solve_expr` |
-| When no exact answer exists: `x^5 - x - 1 = 0`, ending `; other roots in range not excluded` | `estimate-quintic` | 2 | `estimate_expr` with equation and range, `unary` in a range |
-| The same program, ending `; exactly 1 real root exists, found` | `estimate-quintic-a2` | A2 | As above |
+| Solving for x: `3 * x + 7 = 22` | `solving-for-x-linear` | Algebra | `solve_expr`, `relation` |
+| Solving for x: `x^2 - 5 * x + 6 = 0` | `solving-for-x-quadratic` | Algebra | `solve_expr`, `power` |
+| Solving for x: `sqrt(x + 3) = x - 3` | `solving-for-x-square-root` | Algebra | `solve_expr`, `call` (`sqrt`) |
+| Solving for x: with `symbol a, b, c` | `solving-for-x-symbols` | Algebra | `symbol_stmt`, `solve_expr` |
+| A quintic with one real root in the given interval | `estimate-quintic` | Algebra | `estimate_expr` with equation and range, `unary` in a range |
 | When no exact answer exists: `sin(x) = 1 / 2` | `estimate-sine` | 2 | `estimate_expr` with equation and range, `call` (`sin`) |
 | `answer estimate sqrt(2)` | `estimate-square-root` | 2 | `estimate_expr` without equation, `call` (`sqrt`) |
-| Rate of change | `rate-of-change` | A1 | `differentiate_expr`, `with`, a `with` operand of a `comparison` in brackets (section 7.3), trailing `COMMENT` |
+| Rate of change | `rate-of-change` | Algebra | `differentiate_expr`, `with`, a `with` operand of a `comparison` in brackets (section 7.3), trailing `COMMENT` |
 | A logic puzzle | `logic-puzzle` | 2 | `type_stmt`, `find_expr`, one `binder_group` with three names, `TYPE_NAME` domain, `!=`, `and`, `call` (`distinct`) |
 | A puzzle in digits | `send-more-money` | 2 | `find_expr`, one `binder_group` with eight names over a range, `call` (`distinct`), `!=`, `and`, a condition line longer than 100 characters with no break point (section 7.4) |
 | Stepping through rounds | `stepping-through-rounds` | 1 | `repeat_expr` with `for` |
@@ -419,7 +418,7 @@ Every example in the design document derives from this grammar. The table gives 
 | Dates and times | `dates-and-times` | 1 | `call`: `date`, `weekday`; `NUMBER unit_expr`: `45 days` |
 | Counting the ways to climb stairs: `define ways(n: Nat) gives Nat` with `when` clauses, then `answer ways(50)` | `counting-stairs` | 1 | `define_stmt`, `when_clause`, `otherwise_clause`, `pattern`, recursive `call`, a blank line |
 
-Each example becomes a corpus case under its name, in the `corpus/` folder for its area ([implementation-guide.md](implementation-guide.md) section 9.1, "The corpus"). `estimate-quintic` and `estimate-quintic-a2` are one program whose output changes at stage A2: when stage A2 is delivered, `estimate-quintic` is removed and `estimate-quintic-a2` replaces it. The release suite holds the examples whose features ship in that release. The round-trip test parses and prints each case once its milestone is delivered.
+Each example becomes a corpus case under its name, in the `corpus/` folder for its area ([implementation-guide.md](implementation-guide.md) section 9.1, "The corpus"). The case `estimate-quintic` includes the exact count. The release suite holds the examples whose features ship in that release. The round-trip test parses and prints each case once its milestone is delivered.
 
 ## 7. Canonical layout
 
@@ -441,7 +440,7 @@ Each example becomes a corpus case under its name, in the `corpus/` folder for i
 - `/` has one space on each side in an expression and in a formula: `(c - b) / a`, `1 / 2`. It has none inside a unit expression: `km/h`. A fraction printed as a value in the output has none either: `7/3`.
 - A unit expression has no spaces inside it: `9.81 m/s^2`, `kg*m/s^2`.
 - A number and its unit have one space between them: `2 h`, `5 km/s`, `45 days`. A program may leave the space out, as in `2h` or `5km/s`; it means the same, and `veri format` puts the space back.
-- The minus sign has no space after it: `-x`, `a - -b`.
+- Consecutive unary minus signs are separated by a space to avoid starting a comment. Other examples include `-x`, `a - -b`.
 - `not` is followed by one space: `not xs contains x`.
 - A colon has no space before it and one after, in every position: `(a: 0)`, `x: Number`, `all n in 1..10: n > 0`, `when x is 0: a`, `otherwise: a`.
 - One space after a comma. None inside brackets.

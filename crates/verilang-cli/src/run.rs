@@ -177,9 +177,11 @@ pub fn configure_with_clock(
 
 /// The `internal` error as the text form prints it.
 pub(crate) fn internal_text() -> String {
-    Diagnostic::nowhere(ErrorKind::Internal, &[])
-        .hint(0, &[])
-        .render("")
+    internal_diagnostic().render("")
+}
+
+pub(crate) fn internal_diagnostic() -> Diagnostic {
+    Diagnostic::nowhere(ErrorKind::Internal, &[]).hint(0, &[])
 }
 
 /// Runs a program: what `veri run` does once its files are read. `setup` is
@@ -243,7 +245,11 @@ pub fn run_program_with_clock(
         }
         Ok(Ok(Err(setup_problem))) => Output::used_wrongly(setup_problem),
         Ok(Err(_)) | Err(_) => Output {
-            stdout: format!("{}\n", internal_text()),
+            stdout: if json {
+                verilang_core::session::failed(internal_diagnostic()).to_json("") + "\n"
+            } else {
+                format!("{}\n", internal_text())
+            },
             stderr: String::new(),
             exit: Exit::Failure,
         },

@@ -347,7 +347,7 @@ impl<'a> Parser<'a> {
                 *w == "not"
                     || matches!(
                         word_class(w),
-                        Some(WordClass::Expression | WordClass::Value | WordClass::ReservedForA2)
+                        Some(WordClass::Expression | WordClass::Value | WordClass::Algebra)
                     )
             }
             TokenKind::TypeName(_) | TokenKind::End => false,

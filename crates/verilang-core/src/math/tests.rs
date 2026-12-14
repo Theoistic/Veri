@@ -34,7 +34,7 @@ fn roots(xs: &[&str]) -> String {
 fn the_design_document_examples() {
     assert_eq!(
         run("answer estimate x^5 - x - 1 = 0 for x in -10..10"),
-        "answer: x ≈ 1.167303\nevidence: estimated, 6 digits; other roots in range not excluded"
+        "answer: x ≈ 1.167303\nevidence: estimated, 6 digits; exactly 1 real root exists, found"
     );
     assert_eq!(
         run("answer estimate sin(x) = 1 / 2 for x in 0..6"),
@@ -281,7 +281,7 @@ fn the_same_steps_every_time() {
     assert!(a > 1000);
 }
 
-/// Guide section 7: from stage A1 a named formula, or a formula from
+/// Guide section 7: a named formula, or a formula from
 /// `differentiate`, is walked with the unknown bound to the interval; any
 /// other symbol left is `symbols_left`. References from Python's `decimal`.
 #[test]

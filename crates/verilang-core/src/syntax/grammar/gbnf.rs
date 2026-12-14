@@ -298,6 +298,10 @@ pub(super) fn emit(g: &Grammar, fitted: &Fitted) -> String {
             .alts
             .iter()
             .map(|alt| {
+                // A bare empty RHS makes llama.cpp consume the next rule.
+                if alt.is_empty() {
+                    return quote("");
+                }
                 alt.iter()
                     .map(|sym| match sym {
                         FSym::Gap(k) => gap(*k).to_string(),

@@ -319,17 +319,19 @@ impl Interp<'_> {
     /// A value of a solution: a number or an exact root when it has no
     /// symbols, otherwise a formula.
     fn solution_value(&mut self, f: &Formula, at: Span) -> Result<Value, Stop> {
-        if f.has_symbols() {
-            let text = formula::formula_text(f, &mut self.budget)
-                .map_err(|e| self.formula_stop(e, at, ""))?;
-            return Ok(Value::Formula(Rc::new(crate::value::FormulaValue::new(
-                f.clone(),
-                &text,
-            ))));
+        if !f.has_symbols() {
+            match formula::exact_value(f, &mut self.budget) {
+                Ok(x) => return Ok(exact_to_value(x)),
+                Err(FormulaError::MixedRoots | FormulaError::NoExactRoot) => {}
+                Err(e) => return Err(self.formula_stop(e, at, "")),
+            }
         }
-        let x =
-            formula::exact_value(f, &mut self.budget).map_err(|e| self.formula_stop(e, at, ""))?;
-        Ok(exact_to_value(x))
+        let text =
+            formula::formula_text(f, &mut self.budget).map_err(|e| self.formula_stop(e, at, ""))?;
+        Ok(Value::Formula(Rc::new(crate::value::FormulaValue::new(
+            f.clone(),
+            &text,
+        ))))
     }
 
     /// `x = 2, y = 1` for the bound unknowns of a candidate.

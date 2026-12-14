@@ -1,4 +1,4 @@
-//! The forms of algebra stage A1: `symbol`, symbols as values, `with`,
+//! The forms of algebra: `symbol`, symbols as values, `with`,
 //! `solve` and `differentiate` (language-design.md, "Formulas"; grammar.md
 //! sections 3 and 4.4; implementation guide sections 6.1 and 6.2).
 //!
@@ -203,6 +203,31 @@ impl Checker<'_> {
     }
 
     /// `differentiate formula for x`.
+    pub(super) fn transform_kind(
+        &mut self,
+        name: &Ident,
+        args: &[ast::Item<Expr>],
+    ) -> (CheckedKind, Type) {
+        self.need_math(name.as_str(), name.span);
+        let [arg] = args else {
+            self.report(Diagnostic::at(
+                ErrorKind::WrongArgumentCount,
+                name.span,
+                &[name.as_str(), "1", &args.len().to_string()],
+            ));
+            return (CheckedKind::Invalid, Type::Any);
+        };
+        let formula = self.expr(&arg.item);
+        self.expect_formula(&formula);
+        (
+            CheckedKind::Algebra(Box::new(Algebra::Transform {
+                formula,
+                partial: name.as_str() == "partial_fractions",
+            })),
+            Type::Formula,
+        )
+    }
+
     pub(super) fn differentiate_kind(
         &mut self,
         e: &Expr,

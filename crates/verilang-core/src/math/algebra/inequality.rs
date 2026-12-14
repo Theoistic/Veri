@@ -2,7 +2,7 @@
 //! its roots.
 //!
 //! Table row "Linear or quadratic inequality | … | Always; the answer is a set of intervals |
-//! A1". `lhs - rhs` must be a polynomial in the unknown alone, numeric coefficients, degree 2 or
+//! algebra". `lhs - rhs` must be a polynomial in the unknown alone, numeric coefficients, degree 2 or
 //! less (no unknown in a denominator: a rational inequality is not in the table). Its distinct
 //! real roots `r1 < … < rk` (k <= 2) split the line into the gaps before, between and after
 //! them. The polynomial has one sign on each gap, read at one rational point inside it (below

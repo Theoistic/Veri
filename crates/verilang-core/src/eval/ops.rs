@@ -323,7 +323,7 @@ impl Interp<'_> {
             (_, Value::Number(a), Value::Number(b)) => {
                 return self.numbers(e, op, at, a, b);
             }
-            // Formulas and exact roots (algebra stage A1).
+            // Formulas and exact roots (algebra).
             (_, Value::Formula(_), Value::Number(_) | Value::Exact(_) | Value::Formula(_))
             | (_, Value::Number(_) | Value::Exact(_), Value::Formula(_)) => {
                 return self.formula_arith(e, op, at, l, r);
@@ -486,7 +486,7 @@ impl Interp<'_> {
                 match a.pow(b, limit) {
                     Ok(r) => r,
                     Err(NumError::DivisionByZero) => return Err(div0(NumError::DivisionByZero)),
-                    // From stage A1 a power of one half is the exact root:
+                    // A power of one half is the exact root:
                     // `2^(1 / 2)` is `sqrt(2)` (library.md section 2). The
                     // exact arithmetic decides, and words any other power
                     // with no exact value as before.

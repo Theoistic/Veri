@@ -195,7 +195,7 @@ fn err_count(terms: u64, per_term: u64, fixed: u64) -> u64 {
 /// `pi` at precision `q`, from the cache when it holds enough digits.
 ///
 /// Machin's formula: `pi = 16·atan(1/5) - 4·atan(1/239)`.
-fn pi(q: &Precision, m: &mut Meter<'_>) -> NumResult<Ball> {
+pub(crate) fn pi(q: &Precision, m: &mut Meter<'_>) -> NumResult<Ball> {
     if let Some((d, b)) = m.constants.pi.clone()
         && d >= q.digits()
     {

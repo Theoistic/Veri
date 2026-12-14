@@ -1,0 +1,14 @@
+-- Each name denotes its house number, from left to right.
+answer find norwegian, blue, milk, green, white, coffee, brit, red, yellow, dunhill, horse, swede, dog, dane, tea, german, prince, beer, master, water, blend, cat, mall, bird, fish in 1..5
+  where distinct(norwegian,brit,swede,dane,german)
+    and distinct(blue,green,white,red,yellow)
+    and distinct(milk,coffee,tea,beer,water)
+    and distinct(dunhill,prince,master,blend,mall)
+    and distinct(horse,dog,cat,bird,fish)
+    and brit = red and swede = dog and dane = tea
+    and green + 1 = white and green = coffee
+    and mall = bird and yellow = dunhill
+    and milk = 3 and norwegian = 1
+    and abs(blend - cat) = 1 and abs(horse - dunhill) = 1
+    and master = beer and german = prince
+    and abs(norwegian - blue) = 1 and abs(blend - water) = 1

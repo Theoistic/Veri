@@ -1,0 +1,8 @@
+let edges = [
+  ["lint", "build"],
+  ["test", "build"],
+  ["test", "review"],
+  ["build", "ship"],
+  ["review", "ship"]
+]
+answer (edges: edges, layers: dependency_layers(edges))

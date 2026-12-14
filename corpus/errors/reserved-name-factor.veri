@@ -1,2 +1,2 @@
-symbol x
-answer factor(x^2 - 1)
+let factor = 3
+answer 1

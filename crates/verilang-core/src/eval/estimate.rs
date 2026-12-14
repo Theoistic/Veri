@@ -587,7 +587,7 @@ mod tests {
         assert!(out("answer estimate sqrt(2)", Some(&f)).starts_with("answer: "));
         let f = Fake::value(Ok(enc("1", "1")));
         assert!(out("answer estimate sqrt(-1) + log(0)", Some(&f)).starts_with("answer: "));
-        // Outside estimate they still are: from stage A1 `sqrt(2)` is the
+        // Outside estimate they still are: `sqrt(2)` is the
         // exact root, and `sqrt(-1)` has none.
         assert_eq!(
             out("answer sqrt(2)", None),
@@ -642,7 +642,7 @@ mod tests {
         assert_eq!(result.steps_used, 2);
         assert_eq!(
             result.to_json(src),
-            "{\"ok\": true, \"answer\": {\"text\": \"≈ 1.414213\", \"value\": {\"type\": \"estimate\", \"digits\": 6, \"printed\": \"1.414213\", \"lower\": {\"type\": \"number\", \"num\": \"1414213\", \"den\": \"1000000\"}, \"upper\": {\"type\": \"number\", \"num\": \"707107\", \"den\": \"500000\"}}}, \"checks\": [], \"proves\": [], \"evidence\": {\"kind\": \"estimated\", \"text\": \"estimated, 6 digits\", \"tools\": []}, \"tool_log\": [], \"clock\": null, \"steps_used\": 2, \"error\": null}"
+            "{\"ok\": true, \"answer\": {\"text\": \"≈ 1.414213\", \"value\": {\"type\": \"estimate\", \"digits\": 6, \"printed\": \"1.414213\", \"lower\": {\"type\": \"number\", \"num\": \"1414213\", \"den\": \"1000000\"}, \"upper\": {\"type\": \"number\", \"num\": \"707107\", \"den\": \"500000\"}}}, \"checks\": [], \"proves\": [], \"evidence\": {\"kind\": \"estimated\", \"text\": \"estimated, 6 digits\", \"digits\": 6, \"tools\": []}, \"tool_log\": [], \"clock\": null, \"steps_used\": 2, \"error\": null}"
         );
     }
 

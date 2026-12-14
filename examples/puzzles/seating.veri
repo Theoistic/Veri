@@ -1,0 +1,3 @@
+answer find ada, ben, cy, dan in 1..4
+  where distinct(ada,ben,cy,dan)
+    and ada + 1 = ben and cy > ben and dan = 1

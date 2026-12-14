@@ -1,0 +1,2 @@
+symbol x
+answer factor(x^4 - 1)

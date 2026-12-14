@@ -1,0 +1,20 @@
+{"id": "pilot-1", "question": "A van goes 63 km per hour for 4 hours. How many km?", "expected": "252", "source": "answer 63 * 4", "evidence": "computed"}
+{"id": "pilot-2", "question": "A ferry leaves at 9 and arrives at 13 on the same day. How many hours?", "expected": "4", "source": "answer 13 - 9", "evidence": "computed"}
+{"id": "pilot-3", "question": "You drove 84 km of a 217 km trip. How many km remain?", "expected": "133", "source": "answer 217 - 84", "evidence": "computed"}
+{"id": "pilot-4", "question": "Two trains approach at 48 and 52 km/h from 300 km apart. How many hours until they meet?", "expected": "3", "source": "answer 300 / (48 + 52)", "evidence": "computed"}
+{"id": "pilot-5", "question": "Driving 150 km at 75 km/h, then resting 30 minutes, takes how many minutes in total?", "expected": "150", "source": "answer 150 / 75 * 60 + 30", "evidence": "computed"}
+{"id": "pilot-6", "question": "How many moves at minimum to solve Tower of Hanoi with five disks and three pegs?", "expected": "31", "source": "answer 2^5 - 1", "evidence": "computed"}
+{"id": "pilot-7", "question": "How many squares on a 9 by 9 Sudoku board are blank after 28 clues?", "expected": "53", "source": "answer 9 * 9 - 28", "evidence": "computed"}
+{"id": "pilot-8", "question": "How many ways can four different people sit in a row?", "expected": "24", "source": "answer 4 * 3 * 2", "evidence": "computed"}
+{"id": "pilot-9", "question": "How many unordered pairs of students can be selected from 9 students?", "expected": "36", "source": "answer 9 * 8 / 2", "evidence": "computed"}
+{"id": "pilot-10", "question": "If each of six switches is either up or down, how many configurations exist?", "expected": "64", "source": "answer 2^6", "evidence": "computed"}
+{"id": "pilot-11", "question": "What is the remainder of 137 divided by 9?", "expected": "2", "source": "answer 137 mod 9", "evidence": "computed"}
+{"id": "pilot-12", "question": "How many full trays of 8 can be filled with 59 eggs?", "expected": "7", "source": "answer 59 div 8", "evidence": "computed"}
+{"id": "pilot-13", "question": "Five red boxes contain seven balls each. Three blue boxes contain four each. How many balls total?", "expected": "47", "source": "answer 5 * 7 + 3 * 4", "evidence": "computed"}
+{"id": "pilot-14", "question": "Two consecutive integers sum to 51. What is the smaller?", "expected": "25", "source": "answer (51 - 1) / 2", "evidence": "computed"}
+{"id": "pilot-15", "question": "The perimeter of a square is 36. What is its area?", "expected": "81", "source": "answer (36 / 4)^2", "evidence": "computed"}
+{"id": "pilot-16", "question": "In a race you pass the runner in second place. What is your position?", "expected": "2", "source": "answer 2", "evidence": "computed"}
+{"id": "pilot-17", "question": "How many edges are in a complete undirected graph of 6 nodes?", "expected": "15", "source": "answer 6 * 5 / 2", "evidence": "computed"}
+{"id": "pilot-18", "question": "A clock loses 3 minutes each day for 8 days. How many minutes does it lose?", "expected": "24", "source": "answer 3 * 8", "evidence": "computed"}
+{"id": "pilot-19", "question": "A rectangular garden is 17 metres by 8 metres. How many metres of fence enclose it?", "expected": "50", "source": "answer 2 * (17 + 8)", "evidence": "computed"}
+{"id": "pilot-20", "question": "A colony of 3 bacteria doubles every hour. How many after 4 hours?", "expected": "48", "source": "answer 3 * 2^4", "evidence": "computed"}

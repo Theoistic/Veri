@@ -1,0 +1,3 @@
+let arrivals = [time(9, 5), time(9, 15), time(9, 32)]
+let ready = time(9, 0) + 10 minutes
+answer first([t for t in arrivals where t >= ready])

@@ -50,11 +50,44 @@ where
 
 /// A whole command line, the arguments after the program name.
 pub fn execute<S: AsRef<str>>(args: &[S], io: &mut dyn Io) -> Output {
+    let success = |stdout| Output {
+        stdout,
+        stderr: String::new(),
+        exit: Exit::Success,
+    };
     match parse_args(args) {
+        Ok(Command::Help) => success(format!("{USAGE}\n")),
+        Ok(Command::Version) => success(format!("veri {}\n", env!("CARGO_PKG_VERSION"))),
+        Ok(Command::Capabilities) => success(crate::batch::capabilities()),
+        Ok(Command::Batch) => {
+            let text = match io.read_stdin() {
+                Ok(s) => s,
+                Err(e) => return Output::used_wrongly(e),
+            };
+            let clock = io.system_clock();
+            let result = on_big_stack(move || {
+                let mut out = Vec::new();
+                crate::batch::stream(text.as_bytes(), &mut out, clock).map(|()| out)
+            });
+            match result {
+                Some(Ok(out)) => success(String::from_utf8_lossy(&out).into_owned()),
+                _ => Output::used_wrongly("batch input or output failed"),
+            }
+        }
         Err(e) => Output::used_wrongly(format!("{e}\n{USAGE}")),
         Ok(Command::Run(run)) => {
             let system = io.system_clock();
-            run_command(&run, &mut |path| io.read_file(path), system)
+            run_command(
+                &run,
+                &mut |path| {
+                    if path == "-" {
+                        io.read_stdin()
+                    } else {
+                        io.read_file(path)
+                    }
+                },
+                system,
+            )
         }
         Ok(Command::Check(check)) => check_command(&check, io),
         Ok(Command::Format(format)) => format_command(&format, io),

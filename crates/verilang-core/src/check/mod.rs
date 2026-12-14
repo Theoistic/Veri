@@ -1,7 +1,7 @@
 //! The checker: resolves every name to a slot and types every expression.
 //!
 //! [`check`] takes a parsed program and what the host set up ([`Scope`]) and
-//! gives a [`CheckedProgram`] (see [`tree`] for its frames and nodes), or the
+//! gives a [`CheckedProgram`] (see `tree` for its frames and nodes), or the
 //! one error to report.
 //!
 //! **Which error.** The checker looks at the whole program and reports the
@@ -47,7 +47,7 @@
 //!   `=`, `!=` and the order comparisons take a formula and a number or two
 //!   formulas.
 //!
-//! The forms of algebra stage A1 are in `algebra.rs`, with their own choices.
+//! The forms of algebra are in `algebra.rs`, with their own choices.
 
 mod algebra;
 mod infer;

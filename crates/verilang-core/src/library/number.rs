@@ -22,10 +22,10 @@
 //! `no_exact_root` is the call written from the argument's value, `sqrt(-2)`,
 //! since the program text is not available here.
 //!
-//! **Exact roots (algebra stage A1).** `sqrt` returns the exact root
+//! **Exact roots (algebra).** `sqrt` returns the exact root
 //! `a + b * sqrt(d)` ([`Value::Exact`]); a negative argument is still
-//! `no_exact_root`, and a root outside the form of stage A1 (a nested or mixed
-//! root) is `no_exact_root` with the hint `use: estimate …`. `abs`, `floor`,
+//! `no_exact_root`, and a root outside the quadratic surd form (a nested or mixed
+//! root) can be stored symbolically. `abs`, `floor`,
 //! `ceiling`, `round`, `min`, `max`, `sum` and `product` take exact roots.
 //! Any other function that needs a fraction and is given an exact root, such
 //! as the places of `round` or `digits`, refuses it: `not_a_whole_number`
@@ -83,6 +83,7 @@ pub(super) fn call(
         "product" => product(args, cx),
         "gcd" => gcd_lcm(name, args, cx, false),
         "lcm" => gcd_lcm(name, args, cx, true),
+        "binomial" | "factorial" => counting(name, args, cx),
         "is_prime" => is_prime(name, args),
         "factors" => factors(name, args),
         "prime_factors" => prime_factors(name, args),
@@ -118,9 +119,10 @@ pub(super) fn precheck(name: &str, row: usize, args: &[Option<Value>]) -> Option
     match name {
         "factors" => at_least(name, literal_number(0)?, 1, FACTORS_NEEDS),
         "prime_factors" => at_least(name, literal_number(0)?, 2, PRIME_FACTORS_NEEDS),
-        "digits" => at_least(name, literal_number(0)?, 0, NAT_NEEDS),
+        "binomial" => (0..2).find_map(|i| at_least(name, literal_number(i)?, 0, NAT_NEEDS)),
+        "factorial" | "digits" => at_least(name, literal_number(0)?, 0, NAT_NEEDS),
         "round" if args.len() == 2 => at_least(name, literal_number(1)?, 0, NAT_NEEDS),
-        // From stage A1 only a negative literal has no root.
+        // Only a negative literal has no root.
         "sqrt" => negative_root(literal_number(0)?),
         "number" => match args.first() {
             Some(Some(Value::Text(t))) => number_syntax(name, t).err(),
@@ -470,7 +472,7 @@ fn exact_fold(
 
 /// `sum` of an empty list of quantities of the kind `dim`: `0` in the base
 /// unit of the kind, such as `0 m`. For the evaluator, which knows the kind
-/// from the argument's type; see [`sum`].
+/// from the argument's type; see `sum`.
 pub fn empty_quantity_sum(dim: &super::unit::Dimension) -> Result<Value, LibError> {
     let q = Quantity::of(Rat::zero(), dim.base_unit()).map_err(quantity_error)?;
     Ok(Value::Quantity(q.into()))
@@ -518,6 +520,45 @@ fn gcd_lcm(name: &str, args: &[Value], cx: &mut LibCx<'_>, lcm: bool) -> Result<
     cx.budget.charge_other_op(&[&ra, &rb, &rr])?;
     cx.budget.check_digits(&rr)?;
     Ok(int_value(r))
+}
+
+// Successive exact divisions keep intermediate results small.
+// No conversion of n to a machine integer is needed.
+fn counting(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    for i in 0..args.len() {
+        whole_arg(name, args, i)?;
+        if let Some(problem) = at_least(name, number_arg(args, i)?, 0, NAT_NEEDS) {
+            return Err(LibError::Problem(problem));
+        }
+    }
+    let n = number_arg(args, 0)?;
+    let combinations = name == "binomial";
+    let end = if combinations {
+        let k = number_arg(args, 1)?;
+        if k > n {
+            return Ok(Value::Number(Rat::zero()));
+        }
+        k.clone().min(n - k)
+    } else {
+        n.clone()
+    };
+    let mut acc = Rat::one();
+    let mut i = Rat::zero();
+    while i < end {
+        cx.budget.charge(1)?;
+        let factor = n - &i;
+        let product = &acc * &factor;
+        cx.budget.charge_other_op(&[n, &i, &acc, &product])?;
+        i = &i + &Rat::one();
+        acc = if combinations {
+            cx.budget.charge_other_op(&[&product, &i])?;
+            product.checked_div(&i).map_err(|_| internal())?
+        } else {
+            product
+        };
+        cx.budget.check_digits(&acc)?;
+    }
+    Ok(Value::Number(acc))
 }
 
 /// `is_prime(n)`: false below 2. Decided by `Nat::is_prime`: proven exact
@@ -637,7 +678,7 @@ fn digits(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibEr
 
 /// The error `no_exact_root` of `sqrt` of a negative number, with the hint
 /// `a negative number has no real square root`; `None` for any other number,
-/// which has an exact root from stage A1.
+/// which has an exact root from algebra.
 fn negative_root(x: &Rat) -> Option<LiteralProblem> {
     if !x.is_negative() {
         return None;
@@ -648,7 +689,7 @@ fn negative_root(x: &Rat) -> Option<LiteralProblem> {
     Some(p)
 }
 
-/// `sqrt(x)`: the exact root (algebra stage A1): `sqrt(8)` is `2 * sqrt(2)`,
+/// `sqrt(x)`: the exact root (algebra): `sqrt(8)` is `2 * sqrt(2)`,
 /// `sqrt(9 / 4)` is `1.5`. Of an exact root, only when the result is again in
 /// the form. Charged as one root operation on the parts, plus one step per
 /// divisor tried when square factors are pulled out.
@@ -665,7 +706,15 @@ fn sqrt(args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
     {
         return Err(LibError::Problem(p));
     }
-    let r = x.sqrt(cx.budget).map_err(|e| exact_error(e, &written))?;
+    let r = match x.sqrt(cx.budget) {
+        Err(FormulaError::MixedRoots) => {
+            use crate::formula::{Formula, Func};
+            let root = Formula::call(Func::Sqrt, Formula::from_exact(&x));
+            return crate::value::formula_value(root, cx.budget)
+                .map_err(super::algebra::formula_error);
+        }
+        other => other.map_err(|e| exact_error(e, &written))?,
+    };
     charge_exact(&[&x, &r], cx)?;
     Ok(exact_to_value(r))
 }

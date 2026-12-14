@@ -7,6 +7,14 @@ on:
     branches: [master]
     paths:
       - "site/**"
+      - "docs/**"
+      - "tools/**"
+      - "corpus/**"
+      - "examples/puzzles/**"
+      - "evaluation/**"
+      - "crates/verilang-core/**"
+      - "Cargo.*"
+      - "rust-toolchain.toml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -27,6 +35,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: rustup target add wasm32-wasip1
+      - run: cargo build --profile compact --locked --target wasm32-wasip1 --example browser_host
+      - run: cp target/wasm32-wasip1/compact/examples/browser_host.wasm site/veri.wasm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r tools/site-requirements.txt
+      - run: python tools/build-site.py
+      - run: node tools/check-site.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -436,6 +436,7 @@ fn method_name(m: &Method) -> &'static str {
         Method::PolynomialIdentity => "identity",
         Method::Remainder { .. } => "remainder",
         Method::Signs { .. } => "signs",
+        Method::Linear => "linear",
         Method::Induction { .. } => "induction",
     }
 }
@@ -445,8 +446,11 @@ fn prove(p: &ProveRecord, r: &RunResult, lines: &Lines) -> String {
         Verdict::Proved(m) => Some(method_name(m)),
         Verdict::Refuted(_) | Verdict::Unknown => None,
     };
-    Object::new()
-        .num("n", p.n)
+    let mut obj = Object::new();
+    if p.observed {
+        obj = obj.bool("observed", true);
+    }
+    obj.num("n", p.n)
         .str("result", super::text::verdict_word(&p.verdict))
         .opt_str("method", method)
         .str("detail", &super::text::prove_detail(&p.verdict, &r.types))
@@ -455,25 +459,44 @@ fn prove(p: &ProveRecord, r: &RunResult, lines: &Lines) -> String {
 }
 
 fn evidence(e: &Evidence) -> String {
-    Object::new()
+    use crate::evidence::EvidenceKind;
+    let mut obj = Object::new()
         .str("kind", e.kind.json_name())
-        .str("text", &e.line())
-        .raw(
-            "tools",
-            &array(e.tools.iter().filter_map(|(source, calls)| {
-                match source {
-                    Source::Tool(name) => Some(
-                        Object::new()
-                            .str("name", name.as_str())
-                            .num("calls", calls)
-                            .end(),
-                    ),
-                    // The clock is in the text, not among the tools.
-                    Source::Clock => None,
-                }
-            })),
-        )
-        .end()
+        .str("text", &e.line());
+    if matches!(
+        e.kind,
+        EvidenceKind::SolvedComplete | EvidenceKind::SolvedPartial
+    ) {
+        obj = obj
+            .bool("complete", e.kind == EvidenceKind::SolvedComplete)
+            .bool("verified", true)
+            .raw("rejected", &array(e.rejected.iter().map(|s| string(s))));
+    }
+    if let Some(n) = e.digits {
+        obj = obj.num("digits", n);
+    }
+    if let Some(k) = &e.roots {
+        obj = obj.str("root_count", &k.to_decimal());
+    }
+    if let Some(all) = e.all_roots_found {
+        obj = obj.bool("all_roots_found", all);
+    }
+    obj.raw(
+        "tools",
+        &array(e.tools.iter().filter_map(|(source, calls)| {
+            match source {
+                Source::Tool(name) => Some(
+                    Object::new()
+                        .str("name", name.as_str())
+                        .num("calls", calls)
+                        .end(),
+                ),
+                // The clock is in the text, not among the tools.
+                Source::Clock => None,
+            }
+        })),
+    )
+    .end()
 }
 
 fn tool_call(c: &ToolCall, types: &Types) -> String {

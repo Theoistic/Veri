@@ -1,18 +1,56 @@
-# Veri
+# Veri 0.2.0
 
-*A lightweight language for logic, reasoning and exact computation, designed to be written by language models.*
+Veri is a small language for exact computation, search and proof. Each program returns an answer with evidence. It can also tell you that no exact method applies.
 
-A small language that a language model writes and an interpreter runs, so that answers on logic, arithmetic and algebra rest on computation and not on recall.
+```veri
+answer solve sqrt(x + 3) = x - 3 for x
+```
 
-The interpreter is written in Rust, in two crates under `crates/`: the core library, which includes the mathematics, and the `veri` command-line tool. `cargo build --release` builds `veri`, and `veri run program.veri` runs a program and prints its answer and evidence; `veri check` checks a program without running it, `veri format` lays it out, `veri grammar` prints the grammar for constrained decoding, and `veri` alone opens an interactive session. `cargo test` runs the unit tests and every corpus case under `corpus/`.
+```text
+answer: x = 6
+evidence: solved, complete, checked by substitution (x = 1 rejected)
+```
 
-Start with the documents:
+Squaring the equation introduces a second candidate. Veri substitutes both values into the original equation and reports which one it rejected.
 
-- [docs/language-design.md](docs/language-design.md): what the language is and why.
-- [docs/grammar.md](docs/grammar.md): the formal grammar.
-- [docs/units.md](docs/units.md): the built-in units and their exact sizes.
-- [docs/library.md](docs/library.md): every built-in function and its behaviour.
-- [docs/output.md](docs/output.md): how results, values and errors are printed.
-- [docs/implementation-guide.md](docs/implementation-guide.md): repository layout, crate contents, interfaces between crates, rules, testing and the work plan.
+## Reasoning puzzles
+
+Try the [interactive collection](https://theoistic.github.io/Veri/#puzzles) or run the [33 Veri programs](examples/puzzles/) locally. Replay the [Tower of Hanoi](examples/puzzles/hanoi.veri), check [Sudoku](examples/puzzles/sudoku.veri) for uniqueness or compare the [shortest](examples/puzzles/route.veri) and [fastest](examples/puzzles/fastest.veri) roads.
+
+The [puzzle guide](docs/puzzles.md) explains the constraints and search strategies. The runtime supplies general operations for grids, assignments and graphs in a separate [algorithms module](crates/verilang-core/src/library/algorithms/). Puzzle rules stay in Veri.
+
+## Run from source
+
+Install Rust through rustup. The repository pins the toolchain. The interpreter and CLI use no third-party Rust crates.
+
+```sh
+cargo build --release --locked
+cargo run --release --locked -- run examples/puzzles/hanoi.veri
+cargo run --release --locked -- run examples/quartic.veri
+cargo run --release --locked -- run --json examples/draw.veri
+cargo test --workspace --locked
+```
+
+Use `cargo install --locked --path crates/verilang-cli` for a local `veri` command. Run `veri` for the interactive prompt or `veri --help` for all commands.
+
+## What's in 0.2.0
+
+- Algebra adds polynomial factoring, partial fractions, exact real-root counts, symbolic quadratics, higher-degree equations and two-equation elimination.
+- Proofs can use linear integer constraints. `binomial`, `factorial` and `probability` support exact counting and finite probability.
+- [Graphs and scheduling](docs/graphs.md) cover paths, connectivity, dependency cycles, parallel tasks and assignment puzzles.
+- The [browser playground](docs/embedding.md#local-browser-build) includes editable examples, dependency diagrams, run statistics and a searchable manual.
+- Hosts can use stdin, structured checks, capability discovery and a persistent JSON Lines interface.
+- The [0.2.0 roadmap](docs/roadmap.md) tracks delivery and remaining validation, including the [model evaluation](evaluation/README.md).
+
+## Guides
+
+| Goal | Start here |
+| --- | --- |
+| Run a first program | [Quickstart](docs/quickstart.md) and [examples](examples/) |
+| Write Veri | [Language reference](docs/language-reference.md), [library](docs/library.md), [units](docs/units.md) |
+| Understand results | [Limitations](docs/limitations.md), [output](docs/output.md), [JSON schema v1](docs/result.schema.json) |
+| Generate programs | [Model reference](docs/model-reference.md), [grammar](docs/grammar.md), [GBNF](grammar/veri.gbnf) |
+| Build a host | [Embedding](docs/embedding.md) and [VS Code extension](veri-vscode/README.md) |
+| Contribute | [Language design](docs/language-design.md) and [implementation guide](docs/implementation-guide.md) |
 
 Veri is licensed under either the [MIT licence](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your choice.

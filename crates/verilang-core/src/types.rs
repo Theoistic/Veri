@@ -34,7 +34,7 @@ pub enum Type {
     Text,
     /// `true` or `false`.
     Bool,
-    /// A formula: an expression with symbols (algebra stage A1). A `Number`
+    /// A formula: an expression with symbols (algebra). A `Number`
     /// is accepted where a `Formula` is expected, and a `Formula` where a
     /// `Number` is needed, turned into a number when the program runs
     /// (`symbols_left` if a symbol is left).

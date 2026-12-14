@@ -8,12 +8,7 @@
 //!
 //! - Flags and the file may come in any order; each flag at most once; a
 //!   flag's value is the next argument (`--steps 5000`, not `--steps=5000`).
-//! - `-` names standard input only for `veri format`, the one command the
-//!   document gives it to; `veri run -` and `veri check -` are usage errors.
-//! - `veri check` also takes `--setup <file>`, so that a program with `tool`
-//!   statements can be checked against the tools the setup declares.
-//! - The document gives no help or version command, so there is none; a
-//!   usage error is followed by [`USAGE`] on standard error.
+//! - The standard input marker works for running, checking and formatting.
 //! - A limit flag wins over the same limit in a setup file: the flag changes
 //!   one limit "for a single run", the setup file is the case's standing
 //!   configuration. The clock flags win over a setup file's `now` line in
@@ -30,16 +25,26 @@ use crate::clock::{ClockFlags, parse_offset};
 /// What `main` prints on standard error after a usage error.
 pub const USAGE: &str = "usage:
   veri run [--json] [--setup <file>] [--now <moment> | --offset <hours>] [--steps N] [--memory N] [--tool-calls N] [--depth N] [--digits N] <file>
-  veri check [--setup <file>] [--now <moment> | --offset <hours>] <file>
+  veri check [--json] [--setup <file>] [--now <moment> | --offset <hours>] <file>
   veri format <file>
   veri format -
   veri format --check <file>
   veri grammar [--ebnf | --textmate]
+  veri batch | capabilities | --version | --help
+  Use - as the program file to read standard input.
   veri [--now <moment> | --offset <hours>]";
 
 /// One command line, read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Command {
+    /// Print command usage.
+    Help,
+    /// Print the package version.
+    Version,
+    /// Describe the interpreter for a host.
+    Capabilities,
+    /// Stream JSON strings in and JSON reports out.
+    Batch,
     /// `veri run <file>`.
     Run(RunArgs),
     /// `veri check <file>`.
@@ -70,6 +75,8 @@ pub struct RunArgs {
 /// The arguments of `veri check`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CheckArgs {
+    /// Return a structured diagnostic.
+    pub json: bool,
     /// The program file.
     pub file: String,
     /// `--setup <file>`.
@@ -231,6 +238,10 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
         return Ok(Command::Repl(ClockFlags::default()));
     };
     match command {
+        "--help" | "-h" if rest.is_empty() => Ok(Command::Help),
+        "--version" | "-V" if rest.is_empty() => Ok(Command::Version),
+        "capabilities" if rest.is_empty() => Ok(Command::Capabilities),
+        "batch" if rest.is_empty() => Ok(Command::Batch),
         "run" => run(rest),
         "check" => check(rest),
         "format" => format(rest),
@@ -313,13 +324,10 @@ fn take_file(cmd: &str, file: &mut Option<String>, arg: &str) -> Result<(), Usag
     Ok(())
 }
 
-/// The file of `cmd`, which must be given and must not be `-`.
+/// The required program file or standard input marker.
 fn need_file(cmd: &str, file: Option<String>) -> Result<String, UsageError> {
-    match file {
+    match file.filter(|f| !f.is_empty()) {
         None => Err(UsageError::new(format!("veri {cmd} needs a file"))),
-        Some(f) if f == "-" => Err(UsageError::new(format!(
-            "veri {cmd} reads a file, not standard input"
-        ))),
         Some(f) => Ok(f),
     }
 }
@@ -402,7 +410,12 @@ fn check(args: &[&str]) -> Result<Command, UsageError> {
     let mut file = None;
     let mut i = 0;
     while let Some(&arg) = args.get(i) {
-        if arg == "--setup" {
+        if arg == "--json" {
+            if out.json {
+                return Err(twice(arg));
+            }
+            out.json = true;
+        } else if arg == "--setup" {
             i = setup_flag(args, i, &mut out.setup)?;
         } else if let Some(at) = clock_flag(args, i, &mut out.clock)? {
             i = at;

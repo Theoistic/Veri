@@ -247,7 +247,7 @@ fn errors_as_printed() {
         rendered("sqrt", "sqrt(-4)", &[int(-4)]),
         "error at line 1, column 8\n  sqrt(-4) has no exact value\n  a negative number has no real square root"
     );
-    // From algebra stage A1 the root of a non-square is exact.
+    // The root of a non-square is exact.
     assert_eq!(says("sqrt", &[int(2)]), "sqrt(2)");
     assert_eq!(says("sqrt", &[int(8)]), "2 * sqrt(2)");
     assert_eq!(
@@ -821,9 +821,24 @@ fn later_forms_and_other_sections_are_not_held_here() {
         types: &types,
         units: &units,
     };
+    let text_start = crate::library::FUNCTIONS
+        .iter()
+        .position(|f| f.name == "length")
+        .unwrap();
     for (row, f) in crate::library::FUNCTIONS.iter().enumerate() {
         let mine = super::call(f.name, row, 0, &[], &mut cx).is_some();
-        let expected = row <= 20 && f.delivery == crate::syntax::Delivery::Milestone1;
+        let expected = row < text_start && f.delivery == crate::syntax::Delivery::Milestone1;
         assert_eq!(mine, expected, "{}", f.signature);
     }
+}
+
+#[test]
+fn counting_without_enumerating() {
+    assert_eq!(says("factorial", &[int(0)]), "1");
+    assert_eq!(says("factorial", &[int(21)]), "51090942171709440000");
+    assert_eq!(says("binomial", &[int(3), int(4)]), "0");
+    assert_eq!(
+        says("binomial", &[int(100), int(50)]),
+        "100891344545564193334812497256"
+    );
 }

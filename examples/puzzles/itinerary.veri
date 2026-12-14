@@ -1,0 +1,4 @@
+let start = time(8, 30)
+let driving = 150 km / 75 km/h + 90 km / 60 km/h
+let fuel = (150 + 90) * 6 / 100
+answer (arrival: start + driving + 30 minutes, litres: fuel, cost: fuel * 1.5)

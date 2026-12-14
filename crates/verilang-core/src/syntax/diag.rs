@@ -5,7 +5,7 @@
 //! holds them as tables and nothing else spells them out. A test in
 //! `verilang-cli/tests/doc_tables` compares the tables with the documents.
 
-/// The milestone or algebra stage that delivers a part of the language.
+/// The milestone or feature that delivers a part of the language.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Delivery {
     /// Milestone 1: the core evaluator.
@@ -16,10 +16,8 @@ pub enum Delivery {
     Milestone3,
     /// Milestone 4: prove.
     Milestone4,
-    /// Algebra stage A1.
-    StageA1,
-    /// Algebra stage A2.
-    StageA2,
+    /// Algebra.
+    Algebra,
 }
 
 /// When an error is reported.
@@ -195,7 +193,7 @@ pub struct ErrorInfo {
     pub hints: &'static [&'static str],
 }
 
-use Delivery::{Milestone1 as M1, Milestone2 as M2, Milestone3 as M3, StageA1 as A1};
+use Delivery::{Algebra, Milestone1 as M1, Milestone2 as M2, Milestone3 as M3};
 use Phase::{Checking, Reading, Running};
 
 /// One row, written short.
@@ -634,7 +632,7 @@ pub static ERRORS: &[ErrorInfo] = &[
         K::CannotDecide,
         "cannot_decide",
         Running,
-        A1,
+        Algebra,
         &["cannot decide whether …"],
         &["give the symbols values with: with"],
     ),
@@ -642,7 +640,7 @@ pub static ERRORS: &[ErrorInfo] = &[
         K::SymbolsLeft,
         "symbols_left",
         Running,
-        A1,
+        Algebra,
         &["… still contains the symbol …"],
         &["give it a value with: with … = …"],
     ),

@@ -1,0 +1,1 @@
+answer binomial(4, 2) / binomial(10, 2)

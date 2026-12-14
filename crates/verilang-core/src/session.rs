@@ -242,7 +242,7 @@ fn internal() -> Diagnostic {
 ///
 /// Decision: its evidence is `unknown`, since nothing was established; the
 /// text form does not print it, and the JSON form carries it.
-fn failed(error: Diagnostic) -> RunResult {
+pub fn failed(error: Diagnostic) -> RunResult {
     RunResult {
         answer: None,
         layout: Layout::Value,

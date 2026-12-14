@@ -19,7 +19,7 @@ fn class_named(name: &str) -> WordClass {
         "Structure words" => WordClass::Structure,
         "Operators" => WordClass::Operator,
         "Values" => WordClass::Value,
-        "Reserved for stage A2" => WordClass::ReservedForA2,
+        "Algebra" => WordClass::Algebra,
         other => panic!("grammar.md 2.4: unknown class row {other:?}"),
     }
 }
@@ -58,7 +58,7 @@ fn document_keywords(grammar: &str) -> Vec<(String, WordClass)> {
         );
         for word in spans {
             assert!(
-                !word.is_empty() && word.chars().all(|c| c.is_ascii_lowercase()),
+                !word.is_empty() && word.chars().all(|c| c.is_ascii_lowercase() || c == '_'),
                 "grammar.md 2.4, row {:?}: {word:?} is not a lower-case word",
                 row[0]
             );
@@ -325,7 +325,10 @@ fn symbols_match_section_2_7() {
 #[test]
 fn every_operator_is_a_keyword_or_a_symbol() {
     for o in OPERATORS {
-        if o.spelling.chars().all(|c| c.is_ascii_lowercase()) {
+        if o.spelling
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c == '_')
+        {
             assert!(
                 word_class(o.spelling).is_some(),
                 "operator {:?} at level {} is not in KEYWORDS",
@@ -381,7 +384,7 @@ fn quoted_words_of_the_productions_are_keywords() {
         "grammar.md 3 and 4: no quoted text found"
     );
     for q in &quoted {
-        if !q.is_empty() && q.chars().all(|c| c.is_ascii_lowercase()) {
+        if !q.is_empty() && q.chars().all(|c| c.is_ascii_lowercase() || c == '_') {
             assert!(
                 word_class(q).is_some() || POSITION_WORDS.contains(&q.as_str()),
                 "grammar.md 3 or 4 uses {q:?}, which is neither in KEYWORDS nor in POSITION_WORDS"
@@ -394,10 +397,7 @@ fn quoted_words_of_the_productions_are_keywords() {
             );
         }
     }
-    for k in KEYWORDS
-        .iter()
-        .filter(|k| k.class != WordClass::ReservedForA2)
-    {
+    for k in KEYWORDS {
         assert!(
             quoted.iter().any(|q| q == k.word),
             "{:?} is in KEYWORDS but no production of grammar.md 3 or 4 uses it",

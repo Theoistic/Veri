@@ -1,0 +1,9 @@
+-- Great-circle distance in km on a sphere of radius 6371 km.
+-- Solve the haversine relation for the shorter arc.
+let lat_a = 51.5
+let lat_b = 48.86
+let longitude_gap = 2.48
+let a = (lat_b - lat_a) * pi / 360
+let b = longitude_gap * pi / 360
+let k = sin(a)^2 + cos(lat_a * pi / 180) * cos(lat_b * pi / 180) * sin(b)^2
+answer estimate sin(x / 12742)^2 = k for x in 0..20015

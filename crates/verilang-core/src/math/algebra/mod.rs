@@ -1,4 +1,4 @@
-//! The methods behind `solve` (algebra stage A1).
+//! The methods behind `solve` (algebra).
 //!
 //! One module per kind of the design document's "Exact solving" table; [`classify`] decides
 //! the kind of each equation from its positive shape and routes it, and everything it does not
@@ -10,7 +10,9 @@
 //! | Linear system | `linear` (elimination) | `Complete`: one solution, none, or a family |
 //! | Linear or quadratic inequality | `inequality` | `Complete`, intervals |
 //! | Absolute values | `absolute` (case split) | `Complete` |
-//! | Polynomial of degree 2 | `quadratic` | `Complete` |
+//! | Polynomial of degree 2 | `quadratic` or `higher` | `Complete` under the printed conditions |
+//! | Higher-degree polynomial | `factor` and `sturm` | By distinct real-root count |
+//! | Two equations, one linear | `higher` | As for the reduced equation |
 //! | Unknown in a denominator | `rational` | as the resulting polynomial: `Complete` for degree 2 or less |
 //! | Unknown under a square root | `radical` | as the resulting polynomial: `Complete` for degree 2 or less |
 //! | Exponential with an exact answer | `exponential` | `Complete` when the method applies |
@@ -29,11 +31,14 @@
 mod absolute;
 mod classify;
 mod exponential;
+pub(crate) mod factor;
+mod higher;
 mod inequality;
 mod linear;
 mod quadratic;
 mod radical;
 mod rational;
+pub(crate) mod sturm;
 
 #[cfg(test)]
 pub(crate) mod tests;
@@ -68,7 +73,10 @@ pub(crate) fn solve_with(
     unknowns: &[Symbol],
     budget: &mut Budget,
 ) -> Result<SolveOutcome, Unknown> {
-    match classify::route(eqs, unknowns, budget) {
+    match classify::route(eqs, unknowns, budget).and_then(|mut out| {
+        linear::preserve_domain(eqs, &mut out, budget)?;
+        Ok(out)
+    }) {
         Ok(outcome) => Ok(outcome),
         Err(Fail::NoMethod) => Ok(SolveOutcome::unknown()),
         Err(Fail::Budget(e)) => Err(Unknown::Budget(e)),
@@ -96,7 +104,7 @@ impl From<FormulaError> for Fail {
         match e {
             FormulaError::Budget(b) => Fail::Budget(b),
             FormulaError::TooLarge => Fail::Budget(BudgetError::Digits),
-            // A value error (a written division by zero, a root outside the form of A1) or a
+            // A value error (a written division by zero, a root outside the quadratic surd form) or a
             // bug: no exact method applies, which is never a wrong answer.
             _ => Fail::NoMethod,
         }
@@ -242,7 +250,7 @@ pub(crate) fn difference(lhs: &Formula, rhs: &Formula, budget: &mut Budget) -> R
 // Polynomials in one unknown with numeric coefficients.
 
 /// The coefficients of `p` in `x`, constant term first, when `p` has no other symbol (`None`
-/// otherwise). A degree above 2 is stage A2: [`Fail::NoMethod`].
+/// otherwise). A degree above 2 is handled separately: [`Fail::NoMethod`].
 pub(crate) fn numeric_coefficients(
     p: &Poly,
     x: &Symbol,
@@ -279,7 +287,7 @@ pub(crate) enum Roots {
 }
 
 /// The real roots of `p`, a polynomial in `x` alone of degree 2 or less: the linear rule or the
-/// quadratic formula. Another symbol, or a higher degree (stage A2), is [`Fail::NoMethod`].
+/// quadratic formula. Another symbol, or a higher degree, is [`Fail::NoMethod`].
 pub(crate) fn poly_roots(p: &Poly, x: &Symbol, budget: &mut Budget) -> R<Roots> {
     let Some(c) = numeric_coefficients(p, x, budget)? else {
         return Err(Fail::NoMethod);

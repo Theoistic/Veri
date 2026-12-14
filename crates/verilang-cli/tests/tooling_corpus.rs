@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 
 use verilang_cli::{Exit, check_program, format_text, format_with_units, parse_setup};
 use verilang_core::library::UnitRegistry;
-use verilang_core::syntax::{Delivery, ERRORS, ErrorKind, Phase, UnitNames, lex, parse_unit_body};
+use verilang_core::syntax::{ERRORS, ErrorKind, Phase, UnitNames, lex, parse_unit_body};
 
 /// One corpus case.
 struct Case {
@@ -85,7 +85,7 @@ const PROGRAM_FOLDERS: &[&str] = &[
     "estimate",
     "tools",
     "prove",
-    "algebra-a1",
+    "algebra",
 ];
 
 /// The unit spellings a case is read with: the built-in ones and those of
@@ -411,13 +411,8 @@ fn check_prove() {
 }
 
 #[test]
-fn check_algebra_a1() {
-    check_folder("algebra-a1");
-}
-
-/// The deliveries whose error cases the checker must already give.
-fn delivered(d: Delivery) -> bool {
-    !matches!(d, Delivery::StageA2)
+fn check_algebra() {
+    check_folder("algebra");
 }
 
 #[test]
@@ -429,9 +424,6 @@ fn check_errors() {
             continue;
         };
         let info = kind.info();
-        if !delivered(info.delivery) {
-            continue;
-        }
         let (out, exit) = check_case(&case);
         let ok = match info.phase {
             Phase::Reading | Phase::Checking => {

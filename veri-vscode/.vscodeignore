@@ -3,3 +3,5 @@ out/**/*.map
 tsconfig.json
 node_modules/**
 **/*.ts
+
+pnpm-lock.yaml

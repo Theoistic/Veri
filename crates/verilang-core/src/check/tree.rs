@@ -221,7 +221,9 @@ impl CheckedExpr {
                     f(value);
                 }
                 Algebra::Solve { relations, .. } => relations.iter().for_each(f),
-                Algebra::Differentiate { formula, .. } => f(formula),
+                Algebra::Transform { formula, .. } | Algebra::Differentiate { formula, .. } => {
+                    f(formula)
+                }
             },
         }
     }
@@ -422,7 +424,7 @@ pub enum CheckedKind {
         /// The unit to show it in, resolved.
         unit: CompoundUnit,
     },
-    /// A form of algebra stage A1: a symbol, `with`, `solve` or
+    /// A form of algebra: a symbol, `with`, `solve` or
     /// `differentiate`.
     Algebra(Box<Algebra>),
     /// Stands for an expression that did not check. Never part of a
@@ -430,7 +432,7 @@ pub enum CheckedKind {
     Invalid,
 }
 
-/// The forms of algebra stage A1 (language-design.md, "Formulas").
+/// The forms of algebra (language-design.md, "Formulas").
 #[derive(Clone, Debug)]
 pub enum Algebra {
     /// A symbol used as a value: a formula of type `Formula`. A symbol is
@@ -438,6 +440,13 @@ pub enum Algebra {
     /// `differentiate` or `estimate`, from the start of that statement to the
     /// end of the program (grammar.md section 3).
     Symbol(Symbol),
+    /// A verified univariate polynomial or rational transformation.
+    Transform {
+        /// Input to the transformation.
+        formula: CheckedExpr,
+        /// True for partial fractions, false for factoring.
+        partial: bool,
+    },
     /// `formula with NAME = value`: every `NAME` in the formula replaced by
     /// the value. The result has the type `Formula`.
     With {

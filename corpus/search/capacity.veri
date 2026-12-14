@@ -1,0 +1,12 @@
+-- Nine jobs need distinct slots among the first eight.
+answer find a, b, c, d, e, f, g, h, i, j, k, l in 1..12
+  where distinct(a, b, c, d, e, f, g, h, i, j, k, l)
+    and a <= 8
+    and b <= 8
+    and c <= 8
+    and d <= 8
+    and e <= 8
+    and f <= 8
+    and g <= 8
+    and h <= 8
+    and i <= 8

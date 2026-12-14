@@ -5,13 +5,14 @@
 //! command line into a [`Command`], and [`setup`] turns the text of a
 //! `.setup` file into a [`Setup`] (output.md section 7, "Command-line
 //! behaviour"), [`clock`] sets the clock `today()` and `now()` read, and
-//! [`run`], [`check`], [`format`] and [`grammar`] carry out
+//! [`run`], [`check`], [`mod@format`] and [`grammar`] carry out
 //! their commands from text to text; [`command`] reads a whole command line,
-//! reaching files only through an [`Io`]; [`repl`] is the interactive
+//! reaching files only through an [`Io`]; [`repl()`] is the interactive
 //! prompt over a line reader and a writer. `main.rs` does the reading and
 //! writing.
 
 pub mod args;
+pub mod batch;
 pub mod check;
 pub mod clock;
 pub mod command;

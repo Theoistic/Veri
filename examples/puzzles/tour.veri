@@ -1,0 +1,5 @@
+-- Rows and columns are towns. Return to town 1.
+let km = [[0,10,15,20],[10,0,35,25],[15,35,0,30],[20,25,30,0]]
+let tours = [flatten([[1],p,[1]]) for p in permutations(2..4)]
+answer find trip in tours where true
+  lowest sum([get(get(km,get(trip,i)),get(trip,i+1)) for i in 1..4])

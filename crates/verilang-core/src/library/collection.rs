@@ -3,7 +3,7 @@
 //! The functions of library.md section 4, "Lists, sets and maps": `get` (list,
 //! text and map forms), `first`, `last`, `sort`, `unique`, `distinct` (both
 //! forms), `tally`, `set`, `list`, `keys`, `values`, `union`, `intersection`,
-//! `difference`, `permutations`, `combinations` and `subsets`. The list forms
+//! `difference`, `permutations`, `combinations`, `subsets`, finite probability and graph operations. The list forms
 //! of `length` and `reverse`, and `min` and `max`, are rows of sections 2 and
 //! 3 and live in their files. `library/call.rs` states the calling convention.
 //!
@@ -47,6 +47,7 @@
 //! written in the program, which only the evaluator has.
 
 use std::cmp::Ordering;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
@@ -103,6 +104,14 @@ pub(super) fn call(
         ("permutations", _) => permutations(name, args, cx),
         ("combinations", _) => combinations(name, args, cx),
         ("subsets", _) => subsets(name, args, cx),
+        (
+            "reachable" | "shortest_path" | "connected" | "has_cycle" | "dependencies"
+            | "topological_sort" | "dependency_layers" | "flatten" | "reshape" | "transpose"
+            | "blocks" | "matmul" | "assignments" | "bidirectional_path" | "cheapest_path"
+            | "astar_path" | "path_cost",
+            _,
+        ) => super::algorithms::call(name, args, cx),
+        ("probability", _) => probability(name, args, cx),
         _ => return None,
     };
     Some(result)
@@ -138,7 +147,7 @@ pub(super) fn precheck(name: &str, row: usize, args: &[Option<Value>]) -> Option
 
 /// A value of a kind the checker should have refused: a bug in the
 /// interpreter, never a program's error.
-fn unexpected(name: &str) -> LibError {
+pub(super) fn unexpected(name: &str) -> LibError {
     LibError::Problem(LiteralProblem::new(
         ErrorKind::Internal,
         vec![format!("{name} was given a value of the wrong kind")],
@@ -163,7 +172,7 @@ fn empty(name: &str) -> LibError {
 
 /// Refused with `out_of_memory` when `bytes` more would pass the memory
 /// budget: what a value about to be built will at least be charged.
-fn ensure_memory(cx: &LibCx<'_>, bytes: u64) -> Result<(), LibError> {
+pub(super) fn ensure_memory(cx: &LibCx<'_>, bytes: u64) -> Result<(), LibError> {
     let budget = &*cx.budget;
     let remaining = budget
         .limits()
@@ -186,13 +195,13 @@ fn list_bytes(n: u64) -> u64 {
 // Reading arguments.
 
 /// The items of a list argument: a list, or a range read without building it.
-enum Items<'a> {
+pub(super) enum Items<'a> {
     List(&'a [Value]),
     Range(&'a Int, &'a Int),
 }
 
 impl<'a> Items<'a> {
-    fn of(name: &str, value: &'a Value) -> Result<Items<'a>, LibError> {
+    pub(super) fn of(name: &str, value: &'a Value) -> Result<Items<'a>, LibError> {
         match value {
             Value::List(items) => Ok(Items::List(items)),
             Value::Range(lo, hi) => Ok(Items::Range(lo, hi)),
@@ -200,7 +209,7 @@ impl<'a> Items<'a> {
         }
     }
 
-    fn len(&self) -> Int {
+    pub(super) fn len(&self) -> Int {
         match self {
             Items::List(items) => Int::from_usize(items.len()),
             Items::Range(lo, hi) => range_len(lo, hi),
@@ -208,7 +217,7 @@ impl<'a> Items<'a> {
     }
 
     /// The items as a list. A range's list memory is checked first.
-    fn to_vec(&self, cx: &LibCx<'_>) -> Result<Vec<Value>, LibError> {
+    pub(super) fn to_vec(&self, cx: &LibCx<'_>) -> Result<Vec<Value>, LibError> {
         match self {
             Items::List(items) => Ok(items.to_vec()),
             Items::Range(lo, hi) => {
@@ -220,6 +229,24 @@ impl<'a> Items<'a> {
             }
         }
     }
+}
+
+// Each position is one equally likely outcome, including duplicates.
+fn probability(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    let Value::List(items) = only(name, args)? else {
+        return Err(unexpected(name));
+    };
+    if items.is_empty() {
+        return Err(empty(name));
+    }
+    let success = items
+        .iter()
+        .filter(|v| matches!(v, Value::Bool(true)))
+        .count();
+    let ratio = Rat::new(Int::from_usize(success), Int::from_usize(items.len()))
+        .map_err(|_| unexpected(name))?;
+    cx.budget.charge_other_op(&[&ratio])?;
+    Ok(Value::Number(ratio))
 }
 
 fn number(n: Int) -> Value {

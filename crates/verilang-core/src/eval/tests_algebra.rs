@@ -1,4 +1,4 @@
-//! Tests of algebra stage A1 in the evaluator, with a fake engine (the evaluator
+//! Tests of algebra in the evaluator, with a fake engine (the evaluator
 //! does not import `math`): the verification of `solve` candidates,
 //! the completeness mapping, the layouts of `Solutions`, `differentiate`,
 //! formulas and exact roots, and the run-time errors of the stage.
@@ -724,20 +724,8 @@ fn errors_of_formulas_when_the_program_runs() {
             "error at line 1, column 8\n  sqrt(-2 / 3) has no exact value\n  a negative number has no real square root",
         ),
         (
-            "let y = 1 + sqrt(2)\nanswer sqrt(y)",
-            "error at line 2, column 8\n  sqrt(y) has no exact value\n  use: estimate sqrt(y)",
-        ),
-        (
-            "answer sqrt(2) + sqrt(3)",
-            "error at line 1, column 16\n  sqrt(2) + sqrt(3) has no exact value\n  use: estimate sqrt(2) + sqrt(3)",
-        ),
-        (
             "let a = 0 - 4\nanswer sqrt(a)",
             "error at line 2, column 8\n  sqrt(a) has no exact value\n  a negative number has no real square root",
-        ),
-        (
-            "answer 2^(1 / 3)",
-            "error at line 1, column 9\n  2^(1 / 3) has no exact value\n  use: estimate 2^(1 / 3)",
         ),
         (
             "symbol x\nanswer x / 0",
@@ -871,4 +859,43 @@ fn a_formula_value_keeps_its_tree() {
         other => panic!("{other:?}"),
     }
     let _ = Rc::new(0);
+}
+
+#[test]
+fn exact_extensions_stay_symbolic() {
+    for src in [
+        "let y = 1 + sqrt(2)\nanswer sqrt(y)",
+        "answer sqrt(2) + sqrt(3)",
+        "answer 2^(1 / 3)",
+    ] {
+        let got = core(src);
+        assert!(
+            got.starts_with("answer: ") && got.ends_with("evidence: computed"),
+            "{got}"
+        );
+    }
+}
+
+#[test]
+fn mixed_and_nested_radicals_remain_exact() {
+    for expr in [
+        "(sqrt(2) + sqrt(3))^2 = 5 + 2 * sqrt(6)",
+        "sqrt(sqrt(2))^2 = sqrt(2)",
+        "sqrt(sqrt(2)+sqrt(3))^2 = sqrt(2)+sqrt(3)",
+        "(2^(1/3))^3 = 2",
+    ] {
+        assert_eq!(
+            core(&format!("answer {expr}\n")),
+            "answer: true\nevidence: computed",
+            "{expr}"
+        );
+    }
+    for expr in [
+        "floor(sqrt(2)+sqrt(3))",
+        "round(2^(1/3))",
+        "sum([sqrt(2)+sqrt(3)])",
+    ] {
+        let text = core(&format!("answer {expr}\n"));
+        assert!(!text.contains("internal error"), "{expr}: {text}");
+    }
 }

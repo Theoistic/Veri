@@ -96,10 +96,10 @@ impl Function {
         Self { cost, ..self }
     }
 
-    /// Delivered with algebra stage A1.
-    const fn a1(self) -> Self {
+    /// Delivered with algebra.
+    const fn algebra(self) -> Self {
         Self {
-            delivery: Delivery::StageA1,
+            delivery: Delivery::Algebra,
             ..self
         }
     }
@@ -191,6 +191,18 @@ pub static FUNCTIONS: &[Function] = &[
         "lcm(a: Whole, b: Whole)",
         "Whole",
         "The least common multiple, never negative",
+    ),
+    row(
+        "factorial",
+        "factorial(n: Whole)",
+        "Whole",
+        "The product of the integers from 1 through n",
+    ),
+    row(
+        "binomial",
+        "binomial(n: Whole, k: Whole)",
+        "Whole",
+        "The number of k-element subsets of n elements",
     ),
     row(
         "is_prime",
@@ -485,6 +497,132 @@ pub static FUNCTIONS: &[Function] = &[
         "List of List of T",
         "Every subset of a list, by size, smallest first",
     ),
+    row(
+        "probability",
+        "probability(outcomes: List of Bool)",
+        "Number",
+        "Fraction of equally likely outcomes that are true",
+    ),
+    row(
+        "reachable",
+        "reachable(edges: List of List of T, start: T, goal: T)",
+        "Bool",
+        "Whether a directed path exists from start to goal",
+    ),
+    row(
+        "shortest_path",
+        "shortest_path(edges: List of List of T, start: T, goal: T)",
+        "List of T",
+        "A shortest directed path including both ends, or an empty list",
+    ),
+    row(
+        "connected",
+        "connected(edges: List of List of T)",
+        "Bool",
+        "Whether all endpoints are connected ignoring direction",
+    ),
+    row(
+        "connected",
+        "connected(edges: List of List of T, nodes: List of T)",
+        "Bool",
+        "Connectivity including isolated nodes, ignoring direction",
+    ),
+    row(
+        "has_cycle",
+        "has_cycle(edges: List of List of T)",
+        "Bool",
+        "Whether a directed cycle exists",
+    ),
+    row(
+        "dependencies",
+        "dependencies(edges: List of List of T, node: T)",
+        "List of T",
+        "All direct and indirect prerequisites in breadth-first order",
+    ),
+    row(
+        "topological_sort",
+        "topological_sort(edges: List of List of T)",
+        "List of T",
+        "A prerequisite-first ordering, or an error on a cycle",
+    ),
+    row(
+        "topological_sort",
+        "topological_sort(edges: List of List of T, nodes: List of T)",
+        "List of T",
+        "A prerequisite-first ordering including isolated nodes",
+    ),
+    row(
+        "dependency_layers",
+        "dependency_layers(edges: List of List of T)",
+        "List of List of T",
+        "Parallel groups of tasks in prerequisite order",
+    ),
+    row(
+        "dependency_layers",
+        "dependency_layers(edges: List of List of T, nodes: List of T)",
+        "List of List of T",
+        "Parallel groups of tasks including isolated nodes",
+    ),
+    row(
+        "flatten",
+        "flatten(rows: List of List of T)",
+        "List of T",
+        "Concatenate the rows in order",
+    ),
+    row(
+        "reshape",
+        "reshape(xs: List of T, width: Whole)",
+        "List of List of T",
+        "Split into rows of equal positive width",
+    ),
+    row(
+        "transpose",
+        "transpose(rows: List of List of T)",
+        "List of List of T",
+        "Exchange rows and columns of a rectangular grid",
+    ),
+    row(
+        "blocks",
+        "blocks(rows: List of List of T, height: Whole, width: Whole)",
+        "List of List of T",
+        "Partition a rectangle into blocks in reading order",
+    ),
+    row(
+        "matmul",
+        "matmul(a: List of List of Number, b: List of List of Number)",
+        "List of List of Number",
+        "Exact matrix product",
+    ),
+    row(
+        "assignments",
+        "assignments(domains: List of List of T, groups: List of List of Int, limit: Whole)",
+        "List of List of T",
+        "Up to limit assignments with distinct values within each index group",
+    ),
+    row(
+        "bidirectional_path",
+        "bidirectional_path(edges: List of List of T, start: T, goal: T)",
+        "List of T",
+        "Fewest directed hops by searching from both endpoints",
+    ),
+    row(
+        "cheapest_path",
+        "cheapest_path(edges: List of List of T, costs: List of Number, start: T, goal: T)",
+        "List of T",
+        "Minimum total nonnegative edge cost, or an empty list",
+    ),
+    row(
+        "astar_path",
+        "astar_path(edges: List of List of T, costs: List of Number, start: T, goal: T, estimates: Map of T to Number)",
+        "List of T",
+        "Minimum cost with consistent estimates to the goal",
+    ),
+    row(
+        "path_cost",
+        "path_cost(edges: List of List of T, costs: List of Number, path: List of T)",
+        "Number",
+        "Sum the cheapest edge for each consecutive pair of vertices",
+    ),
     // Section 5, "Dates and times".
     row(
         "date",
@@ -618,21 +756,21 @@ pub static FUNCTIONS: &[Function] = &[
         "Formula",
         "Multiplies out the brackets of a formula",
     )
-    .a1(),
+    .algebra(),
     row(
         "simplify",
         "simplify(f: Formula)",
         "Formula",
         "Reduces a formula to its canonical form, or else tidies it",
     )
-    .a1(),
+    .algebra(),
     row(
         "sqrt",
         "sqrt(f: Formula)",
         "Formula",
         "The square root of a formula",
     )
-    .a1()
+    .algebra()
     .estimate(),
     row(
         "abs",
@@ -640,14 +778,14 @@ pub static FUNCTIONS: &[Function] = &[
         "Formula",
         "The absolute value of a formula",
     )
-    .a1(),
+    .algebra(),
     row(
         "sin",
         "sin(f: Formula)",
         "Formula",
         "The sine of a formula, kept as written",
     )
-    .a1()
+    .algebra()
     .estimate(),
     row(
         "cos",
@@ -655,7 +793,7 @@ pub static FUNCTIONS: &[Function] = &[
         "Formula",
         "The cosine of a formula, kept as written",
     )
-    .a1()
+    .algebra()
     .estimate(),
     row(
         "exp",
@@ -663,7 +801,7 @@ pub static FUNCTIONS: &[Function] = &[
         "Formula",
         "The exponential of a formula, kept as written",
     )
-    .a1()
+    .algebra()
     .estimate(),
     row(
         "log",
@@ -671,7 +809,7 @@ pub static FUNCTIONS: &[Function] = &[
         "Formula",
         "The natural logarithm of a formula, kept as written",
     )
-    .a1()
+    .algebra()
     .estimate(),
     row(
         "solution",
@@ -679,7 +817,7 @@ pub static FUNCTIONS: &[Function] = &[
         "Number",
         "The one exact, unconditional solution of a solve",
     )
-    .a1(),
+    .algebra(),
 ];
 
 #[cfg(test)]

@@ -805,6 +805,7 @@ impl Ref {
             ("by cases of", "remainder"),
             ("by sign of terms", "signs"),
             ("by induction", "induction"),
+            ("by linear integer constraints", "linear"),
         ]
         .into_iter()
         .find(|(p, _)| d.starts_with(p))
@@ -1347,7 +1348,57 @@ fn reference_inner(claim: &Claim) -> Result<Ref, Stopped> {
     if let Some(r) = ref_induction(claim)? {
         return Ok(r);
     }
-    Ok(Ref::Unknown)
+    Ok(ref_linear(claim).unwrap_or(Ref::Unknown))
+}
+
+// The generator's only affine premise is v >= 0. Independently
+// check the constant and the slope along each possible direction.
+fn ref_linear(c: &Claim) -> Option<Ref> {
+    let [Cond::Cmp(E::Var(v), Op::Ge, E::Lit(0, 0))] = c.conds.as_slice() else {
+        return None;
+    };
+    if c.vars
+        .iter()
+        .any(|(_, d)| !matches!(d, Dom::Int | Dom::Nat))
+        || c.op == Op::Ne
+    {
+        return None;
+    }
+    let occ = in_comparison(c);
+    let mode = Mode {
+        allowed: &occ,
+        nv: c.vars.len(),
+        item: false,
+        lets: true,
+        whole: true,
+    };
+    let a = poly(&c.lhs, mode, c)?;
+    let b = poly(&c.rhs, mode, c)?;
+    let diff = p_add(&a, &p_scale(&b, Q::int(-1)));
+    let mut constant = 0;
+    for (powers, q) in diff {
+        let n = if matches!(c.op, Op::Le | Op::Lt) {
+            -q.n
+        } else {
+            q.n
+        };
+        match powers.iter().sum::<u32>() {
+            0 => constant = n,
+            1 => {
+                let i = powers.iter().position(|&e| e == 1)?;
+                if n < 0 || c.op == Op::Eq || (i != *v && matches!(c.vars[i].1, Dom::Int)) {
+                    return None;
+                }
+            }
+            _ => return None,
+        }
+    }
+    let holds = match c.op {
+        Op::Eq => constant == 0,
+        Op::Gt | Op::Lt => constant > 0,
+        _ => constant >= 0,
+    };
+    holds.then(|| Ref::Proved("by linear integer constraints".to_string()))
 }
 
 /// Which methods' shapes hold for the claim, by the reference's recognisers

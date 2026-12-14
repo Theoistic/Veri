@@ -23,6 +23,8 @@
 //! until the walk tries its values. Kind 2 is exact whole-number and fraction
 //! arithmetic (`num::Int`, `num::Rat`): no overflow and no floating point.
 
+mod matching;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
@@ -492,7 +494,7 @@ impl Narrowing {
 
     /// One application of the part to `sets`, every binder it names having
     /// a set. Gives whether a value was removed.
-    pub(super) fn apply(&self, sets: &mut Sets, interp: &Interp<'_>) -> Result<bool, Stop> {
+    pub(super) fn apply(&self, sets: &mut Sets, interp: &mut Interp<'_>) -> Result<bool, Stop> {
         match self {
             Narrowing::Distinct(xs) => {
                 // Each argument in written order, looked at as it stands
@@ -507,6 +509,11 @@ impl Narrowing {
                             changed |= modify(sets, j, |p| p.without(&v));
                         }
                     }
+                }
+                // When singleton elimination stalls, check whether every
+                // remaining choice can participate in a full matching.
+                if !changed && (4..=32).contains(&xs.len()) {
+                    changed = matching::prune(xs, sets, interp)?;
                 }
                 Ok(changed)
             }
@@ -908,4 +915,75 @@ fn term(
         }
         _ => None,
     }
+}
+
+// A difference constraint x <= y + k is an edge from y to x of
+// weight k. A negative cycle contradicts the sum of its inequalities.
+// Bellman-Ford with every vertex initially reachable from a zero source.
+// Use only active parts, so a future dependent domain stays unevaluated.
+pub(super) fn inconsistent_cycle(
+    parts: &[Narrowing],
+    sets: &Sets,
+    interp: &mut Interp<'_>,
+) -> Result<bool, Stop> {
+    let mut edges = Vec::new();
+    for part in parts {
+        interp.charge(1)?;
+        match part {
+            Narrowing::Linear {
+                op,
+                constant,
+                terms,
+                named,
+            } => {
+                let [(x, a), (y, b)] = terms.as_slice() else {
+                    continue;
+                };
+                if named.iter().any(|&i| set_of(sets, i).is_none()) {
+                    continue;
+                }
+                let (x, y) = match (a.to_i64(), b.to_i64()) {
+                    (Some(1), Some(-1)) => (*x, *y),
+                    (Some(-1), Some(1)) => (*y, *x),
+                    _ => continue,
+                };
+                let Some(c) = constant.to_i64().map(i128::from) else {
+                    continue;
+                };
+                match op {
+                    CompareOp::Lt => edges.push((y, x, -c - 1)),
+                    CompareOp::Le => edges.push((y, x, -c)),
+                    CompareOp::Gt => edges.push((x, y, c - 1)),
+                    CompareOp::Ge => edges.push((x, y, c)),
+                    CompareOp::Eq => edges.extend([(y, x, -c), (x, y, c)]),
+                    CompareOp::Ne => {}
+                }
+            }
+            Narrowing::EqVar(x, y) if set_of(sets, *x).is_some() && set_of(sets, *y).is_some() => {
+                edges.extend([(*x, *y, 0), (*y, *x, 0)]);
+            }
+            _ => {}
+        }
+    }
+    if edges.is_empty() {
+        return Ok(false);
+    }
+    let mut distance = vec![0i128; sets.len()];
+    for _ in 0..sets.len() {
+        interp.charge(edges.len() as u64)?;
+        let mut changed = false;
+        for &(u, v, k) in &edges {
+            let Some(candidate) = distance[u].checked_add(k) else {
+                return Ok(false);
+            };
+            if candidate < distance[v] {
+                distance[v] = candidate;
+                changed = true;
+            }
+        }
+        if !changed {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }

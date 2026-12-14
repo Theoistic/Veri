@@ -34,7 +34,7 @@ This document is for the developers who will build it. It assumes Rust experienc
 | Name: Veri, from the Latin for truth. Crates are named `verilang-*` | Settled |
 | File extension: `.veri` | Settled |
 | Quantities with units, dates and times | Settled; the unit table is in units.md |
-| Algebra engine: built in, delivered in two stages | Settled |
+| Built-in algebra engine | Settled |
 
 The first milestone is the core evaluator, because it is the part a model can call.
 
@@ -64,7 +64,7 @@ The first release succeeds if the interpreter gives the known answer and evidenc
 - **A backbone for small models.** The model states the problem; the interpreter does the exact work and reports how far the result can be trusted.
 - **Compact and unambiguous.** One way to write each thing, a grammar small enough to enforce during generation, and no meaning carried by layout.
 - **Versatile.** One language covers counting letters, money puzzles, equations, logic puzzles, step-by-step puzzles, chained tool calls and claims about every number.
-- **A built-in algebra engine.** Solving, rearranging, differentiating and, in stage A2, factoring are part of the runtime. Every result is verified exactly before it is reported.
+- **A built-in algebra engine.** Solving, rearranging, differentiating and factoring are part of the runtime.
 - **Self-sufficient.** Everything described here ships with the runtime. Nothing a model needs depends on an outside library.
 - **Exact and repeatable.** Nothing is rounded unless the program asks, and the same program always gives the same answer.
 - **Never a guess.** When the interpreter cannot establish a result, it says unknown.
@@ -188,10 +188,10 @@ answer estimate x^5 - x - 1 = 0 for x in -10..10
 
 ```
 answer: x ≈ 1.167303
-evidence: estimated, 6 digits; other roots in range not excluded
+evidence: estimated, 6 digits; exactly 1 real root exists, found
 ```
 
-This is the output before algebra stage A2. From stage A2 the number of real roots of a polynomial is counted exactly, and the evidence line reads `evidence: estimated, 6 digits; exactly 1 real root exists, found`.
+The exact count covers distinct real roots in the closed interval. The displayed digits are an estimate.
 
 ```
 answer estimate sin(x) = 1 / 2 for x in 0..6
@@ -422,7 +422,7 @@ answer: 20365011074
 evidence: computed
 ```
 
-Algebra stage A2 adds `factor`. It starts with its keyword, and its exact form is fixed with the stage.
+Use `factor(f)` for a univariate polynomial or `partial_fractions(f)` for a rational function. The interpreter verifies both transformations as identities.
 
 ### Values
 
@@ -554,7 +554,7 @@ The evidence line describes the answer: the weakest kind among everything evalua
 - A function or a tool cannot take the name of a library function or of another function. A program can never change what `sum` or `sort` means.
 - Positions count from 1: `get(xs, 1)` is the first item of a list and the first character of text.
 - Comparing text is case-sensitive: `"R" = "r"` is false. `sort` and the order comparisons order text as library.md section 4 (Lists, sets and maps) defines: by their lower-case forms and then by the texts themselves, each code point by code point, so `sort(["banana", "Apple", "cherry"])` is `["Apple", "banana", "cherry"]`.
-- Dividing by zero is an error, as is `sqrt` of a number that has no exact root outside `estimate`. From algebra stage A1, `sqrt(2)` and similar roots are exact values instead, as library.md section 2 (Numbers) states. `sqrt` of a negative number is the error `no_exact_root` at every stage.
+- Dividing by zero is an error. Nonnegative square roots stay exact and negative arguments give `no_exact_root`.
 - Outside text and comments, only ASCII characters are used.
 - `veri format` prints any program in the one canonical layout. Examples always use it: one space on each side of `=` and of `/` in an expression (`(c - b) / a`), none inside a unit (`km/h`), no space after the minus sign, a colon with no space before it and one after, two spaces before a trailing comment, and no alignment into columns. A statement longer than 100 characters is broken by fixed steps, set out in grammar.md section 7 (Canonical layout).
 
@@ -619,6 +619,7 @@ The shapes are stated with one term. A *polynomial expression* is built only fro
 | 4 | Cases of a remainder | The claim is `P mod k = r` or `P mod k = Q mod k`, where `P` and `Q` are whole polynomial expressions in variables over `Nat` or `Int`, `k` is a whole-number literal from 2 to 1000 and `r` is a whole-number literal. Such a polynomial leaves the same remainder modulo `k` when a variable is replaced by a value that differs from it by a multiple of `k`, so each variable takes the cases from 0 to `L - 1`, where `L` is `k`, or with a condition the least common multiple of `k` and the condition's modulus, keeping the cases that meet the condition; the claim is evaluated for every combination of kept cases, and all must hold. `L` is at most 1000, and the number of combinations must pass the size check | `proved   by cases of n mod 2`, or `by cases of a mod 2 and b mod 2`, naming `L` |
 | 5 | Sign of terms | The claim is `P >= Q`, `P > Q`, `P <= Q` or `P < Q`, where `P` and `Q` are whole polynomial expressions in variables over `Nat` or `Int`. It holds if no term of the difference that must be at least zero has a negative coefficient (and, for a strict comparison, its constant term is positive). When exactly one variable occurs in the difference, a later start `n = c` from 1 to 20 is also tried. A variable over `Int` is handled as two halves, `n >= 0` with the default start 0 and `n < 0` with the default start -1. If any half has no start, the method does not apply; otherwise the values below the starts are checked by computation, in the order the implementation guide gives. The detail names the starts that are not the default, joined with ` and `: `from n = 1` for the half `n >= 0`, and `from n = -2` for the half `n < 0`, as in `by sign of terms from n = 1 and n = -2` | `proved   by sign of terms`, or `by sign of terms from n = 1` |
 | 6 | Induction | The claim is `all n in Nat: L = R`, with one variable and no conditions, where `L` and `R` are polynomial expressions in `n` that may also contain two other forms. One is a sum `sum([p for i in a..n])`, whose range ends in exactly `n`, with `a` a whole-number literal no greater than 1 and `p` a polynomial expression in `i` alone. The other is a call `f(n)`, with the claim's variable itself as the argument, to a definition with one `Nat` parameter and the result type `Number`, whose `when` clauses give literal numbers, one of them for 0, and whose `otherwise` clause is `f(n - 1) + q`, `q + f(n - 1)` or `f(n - 1) - q`, with `q` a polynomial expression in `n`. Each sum and call is a term that is added or subtracted; it may be negated, and multiplied or divided by a literal number. The step, which compares `L(n + 1) - L(n)` with `R(n + 1) - R(n)` as a polynomial identity, is tested first; if it holds, the base cases, `n = 0` and each `when` value, are checked by computation | `proved   by induction on n` |
+| 7 | Linear integer constraints | For affine implications over integers, eliminate variables from the premises and each possible failure of the conclusion. Prove the claim only when every failure yields a contradiction | `proved   by linear integer constraints` |
 | | None applies | | `unknown  no method applies` |
 
 - `proved` means a named method established the claim for every value. It rests on the interpreter's implementation of that method and on the polynomial canonical form, which is the same code that `check` and `solve` already rest on. The line always names the method.
@@ -722,7 +723,7 @@ flowchart TD
 | Checker | Names and simple types | Small |
 | Interpreter | Evaluate statements; exact numbers, text, collections; budgets; evidence | Medium |
 | Search, solve and estimate | `find`, `count`, `all` and `some` by enumeration with narrowing; `search` by levels or in order of a value; `solve` by exact algebra; `estimate` by numerical methods with error bounds | Medium |
-| Prove | Counterexample search and the five decision methods | Small |
+| Prove | Counterexample search and the proof methods | Small |
 | Host interface | Tool declarations, argument checking, call log, the host's clock | Small |
 | Command-line tool and library interface | `run`, `check`, `format`, `grammar`, the interactive prompt | Small |
 
@@ -779,35 +780,36 @@ With `lowest expr`, `search` explores states in rising order of `expr`, computed
 
 #### The algebra engine
 
-`solve` and `differentiate` come from a first-party algebra engine that ships with the runtime; `expand` and `simplify` are part of the core. The engine is built in two stages, listed under milestones, and follows one rule throughout: a result may be found by any method, and is verified exactly before it is reported.
+The algebra engine proposes candidates. The interpreter checks every solution against the original relation and multiplies factors back to verify the identity.
 
-| Operation | Found by | Verified by | Stage |
-| --- | --- | --- | --- |
-| `solve` | The methods in the table below | Substituting each solution into the original equation | A1, A2 |
-| `differentiate` | The standard rules | Nothing further; the rules are exact | A1 |
-| `expand`, `simplify` | Reduction to canonical form, in the core | Canonical forms match exactly when the formulas are equal | A1 |
-| `factor` | A factoring algorithm | Multiplying the factors back together | A2 |
+| Operation | Found by | Verified by |
+| --- | --- | --- |
+| `solve` | The methods in the table below | Substituting each solution into the original equation |
+| `differentiate` | The standard rules | Nothing further; the rules are exact |
+| `expand`, `simplify` | Reduction to canonical form, in the core | Canonical forms match exactly when the formulas are equal |
+| `factor` | A factoring algorithm | Multiplying the factors back together |
+| `partial_fractions` | Polynomial division and modular inverses | Recombining the terms and checking the rational identity |
 
-The core holds formulas, the exact checks, exact arithmetic on values of the form `a + b * sqrt(d)`, and `expand` and `simplify`. The methods behind `solve`, `differentiate` and `estimate` live in a separate crate, `verilang-math`, so the part that has to be right stays small. A method that produces a candidate it cannot verify returns `unknown`. Core does not re-verify a derivative or an estimate, so those results rest on the mathematics library as well as the interpreter.
+The core provides formula arithmetic, `expand`, `simplify` and verification. The `verilang_core::math` module implements solving, polynomial transformations, differentiation and estimation. A derivative or an enclosure relies on the installed engine.
 
 #### Exact solving
 
 `solve` uses exact algebra and covers a stated set of equation kinds. A kind is added to this table only when the method can say whether it has found every solution.
 
-| Equation kind | Method | "No other solutions" | Stage |
-| --- | --- | --- | --- |
-| Linear, one unknown | Rearrangement over exact numbers | Always established | A1 |
-| Linear in the unknown, with symbols around it | Collect the unknown and divide by what multiplies it | Always; the answer states the condition that the divisor is not zero | A1 |
-| Linear system | Elimination | Always: one solution, none, or a family with its free unknowns named | A1 |
-| Linear or quadratic inequality | Solve the matching equation, then test each interval between its roots | Always; the answer is a set of intervals | A1 |
-| Absolute values | Split into cases at each point where an absolute value changes sign | Always | A1 |
-| Polynomial in one unknown, degree 2 | Quadratic formula, with square roots kept exact | Always | A1 |
-| Unknown in a denominator | Multiply through, solve the resulting polynomial, discard values that make a denominator zero | As for the resulting polynomial | A1 |
-| Unknown under a square root | Square, solve the resulting polynomial, and let the substitution check remove false roots | As for the resulting polynomial | A1 |
-| Exponential with an exact answer, such as `2^x = 32` | Compare powers of the same base | Always, when the method applies | A1 |
-| Polynomial in one unknown, higher degree | Factoring, then the quadratic formula on what remains | The number of real roots is always counted exactly. `solved, complete` when all are found in exact form; `solved, partial` when some are; `unknown` when none is | A2 |
-| Quadratic in the unknown, with symbols around it | Quadratic formula on formulas | Always; the answer states its conditions | A2 |
-| Two equations, one of them linear | Substitute, then solve the resulting polynomial | As for the resulting polynomial | A2 |
+| Equation kind | Method | "No other solutions" |
+| --- | --- | --- |
+| Linear, one unknown | Rearrangement over exact numbers | Always established |
+| Linear in the unknown, with symbols around it | Collect the unknown and divide by what multiplies it | Always; the answer states the condition that the divisor is not zero |
+| Linear system | Elimination | Always: one solution, none, or a family with its free unknowns named |
+| Linear or quadratic inequality | Solve the matching equation, then test each interval between its roots | Always; the answer is a set of intervals |
+| Absolute values | Split into cases at each point where an absolute value changes sign | Always |
+| Polynomial in one unknown, degree 2 | Quadratic formula, with square roots kept exact | Always |
+| Unknown in a denominator | Multiply through, solve the resulting polynomial, discard values that make a denominator zero | As for the resulting polynomial |
+| Unknown under a square root | Square, solve the resulting polynomial, and let the substitution check remove false roots | As for the resulting polynomial |
+| Exponential with an exact answer, such as `2^x = 32` | Compare powers of the same base | Always, when the method applies |
+| Polynomial in one unknown, higher degree | Factoring, then the quadratic formula on what remains | The number of real roots is always counted exactly. `solved, complete` when all are found in exact form; `solved, partial` when some are; `unknown` when none is |
+| Quadratic in the unknown, with symbols around it | Quadratic formula on formulas | Always; the answer states its conditions |
+| Two equations, one of them linear | Substitute, then solve the resulting polynomial | As for the resulting polynomial |
 | Anything else | None | The answer is `unknown`, and the evidence line reads `unknown; no exact method applies, try estimate` |  |
 
 A problem whose unknowns are whole numbers in a stated range is written with `find`, not `solve`.
@@ -824,7 +826,7 @@ A formula is an expression that contains symbols. It is an ordinary value: it ca
 - `solve` rearranges an equation in which the unknown appears to the first power, whatever symbols surround it. The answer carries every condition it depends on, such as a divisor not being zero.
 - `differentiate` applies the standard rules: sums, products, quotients, powers, the chain rule, and the known derivatives of `sin`, `cos`, `exp` and `log`. The result is exact, and its evidence is `computed`.
 - `with` replaces a symbol by a value and gives a formula. A formula is accepted where a number is needed once it has no symbols left; if it still has one, the error is `symbols_left`. Order comparisons such as `<` on a formula with symbols are the same error.
-- Factoring arrives in algebra stage A2.
+- See the [language reference](language-reference.md) for transformations and their limits.
 
 #### Estimating
 
@@ -832,15 +834,15 @@ A formula is an expression that contains symbols. It is an ordinary value: it ca
 
 - It scans the range for places where the two sides of the equation change order, and narrows in on each until the requested digits are fixed.
 - Functions are evaluated with guaranteed error bounds, using exact fractions internally. `sin`, `cos`, `exp`, `log` and `sqrt` can be used inside `estimate` from milestone 2.
-- Digits are truncated towards zero, never rounded, so every printed digit is a digit of the true value. The engine first tries to evaluate the expression exactly (exact arithmetic, and `exp(0)`, `log(1)`, `sin(0)`, `cos(0)` and exact square roots); an exact value is printed with its N digits. Otherwise it computes bounds at increasing working precisions, up to N + 40 digits after the point, and prints only when both bounds truncate to the same N-digit value; if they never do, the error is `cannot_estimate`. The implementation guide, section 7 (`verilang-math`), gives the precisions. A value that truncates to zero prints without a sign: `0.000000`.
+- Digits are truncated towards zero, never rounded, so every printed digit is a digit of the true value. The engine first tries to evaluate the expression exactly (exact arithmetic, and `exp(0)`, `log(1)`, `sin(0)`, `cos(0)` and exact square roots); an exact value is printed with its N digits. Otherwise it computes bounds at increasing working precisions, up to N + 40 digits after the point, and prints only when both bounds truncate to the same N-digit value; if they never do, the error is `cannot_estimate`. The implementation guide, section 7 (`verilang_core::math`), gives the precisions. A value that truncates to zero prints without a sign: `0.000000`.
 - A root is reported only where both sides of the equation have defined bounds over the whole of the final interval. A change of order across a point where a side is undefined, such as `1 / x` at 0, is not a root and is skipped.
-- From algebra stage A2, for a polynomial, the number of real roots in the range is counted exactly first, so the evidence can state that all were found.
-- Before stage A2, and for any other equation, the evidence says that other roots are not excluded. A scan that finds no root prints `no root found in range`. A root where the two sides touch without crossing, or two roots very close together, can be missed.
+- For a polynomial, the interpreter counts distinct real roots in the range so the evidence can say whether all were found.
+- For other equations, a scan can miss a root where two sides touch or roots are very close. The evidence says that other roots are possible.
 - `solve` never turns into `estimate` by itself. When `solve` answers `unknown` it names `estimate` as the next thing to try, and the model decides.
 
 ### Prove
 
-`prove` is part of the interpreter, in `verilang-core`, and does not need `verilang-math`; the implementation guide, section 6.8 "Prove", gives its module.
+`prove` is part of the interpreter, in `verilang-core`, and does not need `verilang_core::math`; the implementation guide, section 6.8 "Prove", gives its module.
 
 - The methods are tried in the order of the table under Proving. Counterexample search spends at most a tenth of the step budget; the others count their steps against the same budget.
 - A method gives `refuted` only when the whole claim is false at a value of its domain, and shows that value, as the rules under Proving say. A method that does not apply, or applies but cannot establish the claim otherwise, gives no verdict and leaves no trace, and the next is tried.
@@ -874,7 +876,7 @@ The toolchain is written in stable Rust using only the standard library. It ship
 - Stable Rust only. No nightly features.
 - No third-party crates anywhere in the workspace.
 - `unsafe` needs a written justification in review.
-- The mathematics library is installed by the host at run time, with one call on the session. A host that does not install `verilang-math` stays under 2 MB, and a size check in the build confirms it.
+- The mathematics library is installed by the host at run time, with one call on the session. A host that does not install `verilang_core::math` stays under 2 MB, and a size check in the build confirms it.
 - The libraries never open a file. Only the command-line crate may. Nothing in the workspace starts a process or opens a socket.
 
 ### What zero dependencies means we write ourselves
@@ -894,10 +896,9 @@ Each is small and well specified. Tests use Rust's built-in test harness.
 | Crate | Contents | May depend on |
 | --- | --- | --- |
 | `verilang-core` | Numbers, syntax, values, formulas and their exact checks, checker, interpreter, search, prove, host and library interface | Nothing |
-| `verilang-math` | Everything mathematical beyond exact arithmetic: the algebra engine, differentiation, and numerical estimation with error bounds | `verilang-core` |
-| `verilang-cli` | The `veri` command-line tool, the one binary the workspace builds | Both of the above |
+| `verilang-cli` | The `veri` command-line tool | `verilang-core` |
 
-The parts of `verilang-core` are modules with fixed rules about which may use which. The implementation guide lists them. Milestone 0 creates all three crates, `verilang-math` empty, and milestone 1 adds an empty `MathEngine` interface, so that `install_math` and the `without math` setup line exist from the start.
+The library includes an optional math engine in `src/math`. The host installs it with `Session::install_math`. The implementation guide lists the module boundaries.
 
 ### Embedding
 
@@ -931,7 +932,7 @@ These are targets. The team measures the start-up and size targets, and a `count
 | --- | --- |
 | Create a session and run a ten-line program | Under 1 millisecond |
 | A `find` over one million cases with simple conditions | Under 1 second |
-| Size of a host program that does not install `verilang-math` | Under 2 MB |
+| Size of a host program that does not install `verilang_core::math` | Under 2 MB |
 
 ### Command-line surface
 
@@ -959,7 +960,7 @@ These are targets. The team measures the start-up and size targets, and a `count
 
 ## Milestones
 
-Work proceeds in a decision milestone, four delivery milestones and two algebra stages, each with a test that decides whether it is done.
+Work proceeds in a decision milestone, four delivery milestones and algebra, each with a test that decides whether it is done.
 
 | # | Milestone | Delivers | Done when | Needs |
 | --- | --- | --- | --- | --- |
@@ -967,20 +968,19 @@ Work proceeds in a decision milestone, four delivery milestones and two algebra 
 | 1 | Core evaluator | `verilang-core` without search, solve and `prove`, but with `count`, `all` and `some` over a single binder (a range, list, set, text or finite type), with their walk, narrowing by a linear comparison and by an equality or inequality, the classification of parts and the size check; the evidence kinds `computed` and `exhaustive`, and the combining of kinds; definitions that remember their results; `tally`; `veri run`, the JSON writer and `veri run --json`; the library interface | The question suite gives the known answers, including the `counting-letters`, `following-the-money` and `counting-stairs` programs; the start-up and size targets and a `count` over one million cases are measured | 0 |
 | 2 | Search and estimate | `find`, and `count`, `all` and `some` over several variables, with narrowing extended to several binders and narrowing by `distinct`; `lowest` and `highest`; `search`, including ordered search; `estimate` with error bounds, with `sin`, `cos`, `exp`, `log` and `sqrt` inside it; the evidence kind `estimated` | Benchmark sets of logic puzzles and state puzzles give the known answers, including the `logic-puzzle`, `send-more-money`, `sequence-of-moves`, `cheapest-sequence` and `highest-product` programs; every digit `estimate` prints matches a reference; the `find` target is measured | 1 |
 | 3 | Host kit and tooling | Tool declarations and the call log; the evidence kind `observed`; `veri check`; `veri grammar`, `veri format`; the interactive prompt; the VS Code extension | The `chain-of-tool-calls` program runs and returns a correct call log; text sampled from the exported grammar always parses; formatting any example and parsing the result gives the same tree; the VS Code extension highlights, formats, shows errors and runs a file | 2 |
-| 4 | Prove | `prove` with counterexample search and the five decision methods, including cases of a remainder over several variables, sign of terms, and conditions on remainders; the evidence kinds `proved` and `refuted` | An agreed list of claims of each kind gives `proved` with the right method, including the `prove-odd-square`, `prove-odd-sum` and `prove-square-at-least` programs; false claims give `refuted` with their counterexample, and claims outside the methods give `unknown` | 2, A1 |
+| 4 | Prove | `prove` with counterexample search and the proof methods, including cases of a remainder over several variables, sign of terms, and conditions on remainders; the evidence kinds `proved` and `refuted` | An agreed list of claims of each kind gives `proved` with the right method, including the `prove-odd-square`, `prove-odd-sum` and `prove-square-at-least` programs; false claims give `refuted` with their counterexample, and claims outside the methods give `unknown` | 2, Algebra |
 
-### Algebra engine stages
+### Algebra
 
-The algebra engine is built in two stages on top of milestone 1. Each stage is usable when it lands, and each has its own question set. Stage A1 does not depend on milestone 2; stage A2 needs both stage A1 and milestone 2.
+The algebra engine has one corpus covering formulas, transformations, solutions and evidence.
 
-| Stage | Adds | Done when | Needs |
+| Area | Features | Acceptance checks | Depends on |
 | --- | --- | --- | --- |
-| A1 Foundations | Formulas as values with one canonical form; `symbol`, `with`, `expand`, `simplify`; `solve` for the kinds marked A1; rearranging formulas; `differentiate`; `sqrt` and `abs` on formulas; the formula forms of `sin`, `cos`, `exp` and `log`; exact arithmetic on values of the form `a + b * sqrt(d)`, which covers every quadratic-formula answer; the evidence kinds `solved, complete`, `solved, partial` and `unknown` | The stage's question set gives the known answers; every solution passes substitution; rearranged formulas and derivatives match a reference set; equations outside the stated kinds return `unknown` | 1 |
-| A2 Polynomials | `factor`; exact counting of real roots, which lets `estimate` say that all were found; `solve` for the kinds marked A2; partial fractions; nested and mixed square roots; `pi`, `exp(1)` and cube roots kept exact | Every factorisation multiplies back to the original; root counts match a reference, including the x^5 estimate example with the evidence `exactly 1 real root exists, found`; the stage's question set gives the known answers | A1, 2 |
+| Algebra | Formulas, symbolic constants, exact radicals, differentiation, verified solutions, factoring, partial fractions, root counts | Substitution into original equations, multiplication of factors, and independent counts for generated polynomials | 1, 2 |
 
 ### Releases
 
-The initial release contains milestones 0 to 4 and algebra stage A1. Stage A2 ships with it if it is ready, and otherwise follows. The release's question suite holds the examples whose features ship in it, and the performance targets do not gate it.
+The 0.2.0 release covers milestones 0 to 4 and algebra. See the [release roadmap](roadmap.md).
 
 Effort estimates are not included. The team sizes each milestone after reading this document.
 
@@ -993,18 +993,18 @@ The largest risk is that the algebra engine has no natural finish line. No open 
 | Risk | Why it matters | Mitigation |
 | --- | --- | --- |
 | "Source of truth" is overstated | A computed answer is only as right as the interpreter, and a tool result only as right as the tool | Evidence on every answer; a `proved` verdict always names its method; numbers and text functions tested against a second implementation |
-| The algebra engine has no finish line | Algebra systems take decades to mature, and the work could crowd out everything else | Two stages, each with its own test; only the first is required for the initial release; every result is verified or returned as `unknown`; `estimate` covers what exact methods cannot |
-| `estimate` misses a root | A numerical scan cannot see a root where the two sides touch without crossing | The evidence line says so; from stage A2, for polynomials the roots are counted exactly first |
+| Unbounded algebra scope | New methods can crowd out correctness work | The [supported operations](language-reference.md) have dedicated cases and explicit [limits](limitations.md) |
+| `estimate` misses a root | A numerical scan cannot see a root where the two sides touch without crossing | The evidence line says so. For polynomials the roots are counted exactly first |
 | An estimate is read as exact | A model could report six digits as if they were the whole truth | A separate keyword and a separate evidence label; `solve` never falls back to `estimate` |
 | Search blows up | A puzzle with many unknowns or many states has too much to enumerate | Narrowing of the values each binder can still take; conditions tested as early as possible; a size check when a condition gives nothing to cut with; `search` never revisits a state; a refusal that tells the model to narrow the problem |
-| `prove` covers a fixed list of claim shapes | A claim outside them is `unknown` | The methods are chosen for the claims small models state most; the verdict names the method; linear whole-number arithmetic is the planned next method |
+| Limited proof methods | A claim outside them is `unknown` | Each proof names its method. The corpus includes linear integer implications and counterexamples |
 | Zero-dependency cost | Exact arithmetic, bounded function evaluation and Unicode handling are easy to get subtly wrong | Published test vectors; comparison with a second implementation |
 | Formula handling grows without limit | Simplifying and comparing general formulas has no natural stopping point | One canonical form for polynomials and their fractions only; other formulas are just tidied; an undecided comparison answers unknown |
 
-### Open questions
+### Decisions
 
-- [ ] The list of claims milestone 4 must settle, with a decision procedure for linear whole-number arithmetic as the planned further method of `prove`. Blocks milestone 4.
-- [ ] Licence.
+- [x] A proof corpus covering the supported methods including [bounded linear integer reasoning](limitations.md).
+- [x] MIT OR Apache-2.0.
 
 ## Glossary
 

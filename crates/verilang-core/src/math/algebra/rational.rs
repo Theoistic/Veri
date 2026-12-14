@@ -1,7 +1,7 @@
 //! Unknown in a denominator: multiply through, solve the resulting polynomial, discard the
 //! values that make a denominator zero.
 //!
-//! Table row "Unknown in a denominator | … | As for the resulting polynomial | A1". The sides
+//! Table row "Unknown in a denominator | … | As for the resulting polynomial | Algebra". The sides
 //! are fractions of polynomials and some written denominator holds the unknown. `lhs - rhs` is
 //! reduced to `N / D`; the candidates are the real roots of `N` ([`super::cleared_roots`]),
 //! less those that make a denominator written in the equation zero. The method discards those
@@ -11,7 +11,7 @@
 //! to the interpreter's check (guide section 6.7).
 //!
 //! Completeness is that of the resulting polynomial: `Complete` when `N` has degree 2 or less
-//! with numeric coefficients. A higher degree (stage A2), symbols around the unknown (an answer
+//! with numeric coefficients. A higher degree, symbols around the unknown (an answer
 //! would need conditions this module does not derive), or an `N` that is zero, so that every
 //! value where the equation is defined solves it (an answer "every x except …" that the
 //! documents do not show), is `unknown`.

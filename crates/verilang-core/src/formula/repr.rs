@@ -39,7 +39,7 @@ impl fmt::Debug for Symbol {
     }
 }
 
-/// The library functions that have a formula form in stage A1 (library.md section 6).
+/// The library functions that have a formula form (library.md section 6).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Func {
     /// `sqrt`.

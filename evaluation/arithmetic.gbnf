@@ -1,0 +1,4 @@
+# The pilot's one-line subset of Veri. No units, names, decimals or calls.
+root ::= "answer " expr
+expr ::= term (" " ("+" | "-" | "*" | "/" | "div" | "mod" | "^") " " term)*
+term ::= [0-9]+ | "(" expr ")"

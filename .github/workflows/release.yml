@@ -39,6 +39,14 @@ jobs:
           fi
       - name: Package both crates as crates.io would receive them
         run: cargo package --workspace --locked
+      - name: Verify the packaged solver rules out an overbooked schedule
+        run: |
+          target/debug/veri run --json --steps 1000 examples/capacity.veri |
+            jq -e '.ok and .answer.text == "no solutions" and .evidence.kind == "exhaustive"'
+      - name: Verify the packaged solver on the hard Sudoku
+        run: |
+          target/debug/veri run --json examples/puzzles/sudoku-hard.veri |
+            jq -e '.ok and (.answer.value.items | length == 1) and .steps_used <= 1000000'
 
   build:
     needs: check
@@ -73,6 +81,7 @@ jobs:
           name="veri-v$VERSION-${{ matrix.target }}"
           mkdir -p "dist/$name"
           cp README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
+          cp -R examples docs "dist/$name/"
           if [ "${{ runner.os }}" = "Windows" ]; then
             cp "target/${{ matrix.target }}/release/veri.exe" "dist/$name/"
             (cd dist && 7z a -tzip "$name.zip" "$name" > /dev/null)

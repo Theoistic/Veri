@@ -1,4 +1,4 @@
-//! The method behind `differentiate` (algebra stage A1): the standard rules
+//! The method behind `differentiate` (algebra): the standard rules
 //! ([`diff`](self::diff)). Core does not verify a derivative (guide section 6.9), so the
 //! result rests on these rules; the tests check them against a reference set and against
 //! exact difference quotients.

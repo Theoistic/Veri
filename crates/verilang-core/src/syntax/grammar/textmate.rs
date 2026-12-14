@@ -118,7 +118,7 @@ fn class_scope(class: WordClass) -> &'static str {
         WordClass::Structure => "keyword.other.structure",
         WordClass::Operator => "keyword.operator.word",
         WordClass::Value => "constant.language.boolean",
-        WordClass::ReservedForA2 => "keyword.other.reserved",
+        WordClass::Algebra => "keyword.other.reserved",
     }
 }
 
@@ -128,7 +128,7 @@ const CLASSES: [WordClass; 6] = [
     WordClass::Structure,
     WordClass::Operator,
     WordClass::Value,
-    WordClass::ReservedForA2,
+    WordClass::Algebra,
 ];
 
 pub(super) fn emit(g: &Grammar) -> String {

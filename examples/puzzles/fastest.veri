@@ -1,0 +1,4 @@
+let roads = [["A", "B"], ["B", "D"], ["A", "C"], ["C", "D"], ["A", "D"]]
+let minutes = [40, 50, 22, 35, 70]
+let route = astar_path(roads, minutes, "A", "D", {"A": 50, "B": 40, "C": 30, "D": 0})
+answer (edges: roads, costs: minutes, path: route, total: path_cost(roads, minutes, route) * 1 min)

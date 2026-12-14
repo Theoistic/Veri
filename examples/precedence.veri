@@ -1,0 +1,7 @@
+-- Four jobs must occupy different slots. Build must precede test,
+-- which must precede release. Review can only use the first two slots.
+answer find build, test, release, review in 1..4
+  where distinct(build, test, release, review)
+    and build < test
+    and test < release
+    and review <= 2

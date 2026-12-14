@@ -1,0 +1,4 @@
+let edges = [["lint", "build"], ["build", "ship"], ["test", "ship"]]
+check not has_cycle(edges)
+check reachable(edges, "lint", "ship")
+answer dependency_layers(edges)

@@ -167,12 +167,8 @@ fn a_huge_depth_limit_is_an_error_not_a_crash() {
     }
 }
 
-/// `answer` and 101 minus signs runs, but its canonical form writes each
-/// minus sign before a bracket (grammar.md section 7.3), and brackets count
-/// as levels (section 4.1): 202 levels, `too_deep`. The checker's and the
-/// evaluator's recursion follows the tree (101 levels here), not brackets.
+/// Separating consecutive minus signs must not add nesting levels.
 #[test]
-#[ignore = "grammar.md 4.1 and 7.3 conflict near the nesting limit; needs the owner's decision"]
 fn format_keeps_a_program_within_the_nesting_limit() {
     let program = format!("answer {}1\n", "- ".repeat(101));
     let ran = veri(&["run", "p.veri"], &[("p.veri", &program)]);
@@ -443,20 +439,13 @@ fn check_used_wrongly() {
         &format!("veri check needs a file\n{USAGE}\n"),
         Exit::UsedWrongly,
     );
-    let out = veri(&["check", "--json", "p.veri"], &[]);
-    expect(
-        &out,
-        "",
-        &format!("unknown flag for veri check: --json\n{USAGE}\n"),
-        Exit::UsedWrongly,
-    );
-    let out = veri(&["check", "-"], &[]);
-    expect(
-        &out,
-        "",
-        &format!("veri check reads a file, not standard input\n{USAGE}\n"),
-        Exit::UsedWrongly,
-    );
+    let (out, _) = veri_io(&["check", "--json", "-"], &[], Some("answer 1"));
+    expect(&out, "{\"ok\": true, \"error\": null}\n", "", Exit::Success);
+    let (out, _) = veri_io(&["check", "--json", "-"], &[], Some("answer badname"));
+    assert_eq!(out.exit, Exit::Failure);
+    assert!(out.stdout.contains(r#""kind": "unknown_name""#));
+    let (out, _) = veri_io(&["run", "-"], &[], Some("answer 2 + 3"));
+    expect(&out, "answer: 5\nevidence: computed\n", "", Exit::Success);
 }
 
 // -- The clock --------------------------------------------------------------------
@@ -992,5 +981,51 @@ fn prompt_through_the_command_line() {
         "",
         "cannot read standard input: not UTF-8 text\n",
         Exit::UsedWrongly,
+    );
+}
+
+#[test]
+fn host_protocol() {
+    expect(
+        &veri(&["--version"], &[]),
+        &format!("veri {}\n", env!("CARGO_PKG_VERSION")),
+        "",
+        Exit::Success,
+    );
+    assert!(veri(&["--help"], &[]).stdout.contains("veri batch"));
+    let capabilities = veri(&["capabilities"], &[]);
+    for key in [
+        r#""schema_version": 1"#,
+        "partial_fractions",
+        "factorial(n: Whole)",
+    ] {
+        assert!(capabilities.stdout.contains(key), "{key}");
+    }
+    let (bad, _) = veri_io(&["check", "--json", "-"], &[], Some("answer missing"));
+    assert_eq!(bad.exit, Exit::Failure);
+    assert!(
+        bad.stdout
+            .contains(r#""kind": "unknown_name", "line": 1, "column": 8"#)
+    );
+    let (ok, _) = veri_io(&["check", "--json", "-"], &[], Some("answer 1"));
+    expect(&ok, "{\"ok\": true, \"error\": null}\n", "", Exit::Success);
+    let (run, _) = veri_io(
+        &["run", "--json", "-"],
+        &[],
+        Some("answer solve (x-2)*(x^5-x-1)=0 for x"),
+    );
+    assert!(
+        run.stdout
+            .contains(r#""complete": false, "verified": true, "rejected": []"#)
+    );
+    let (estimate, _) = veri_io(
+        &["run", "--json", "-"],
+        &[],
+        Some("answer estimate (x^2-2)^2=0 for x in -2..2"),
+    );
+    assert!(
+        estimate
+            .stdout
+            .contains(r#""root_count": "2", "all_roots_found": false"#)
     );
 }

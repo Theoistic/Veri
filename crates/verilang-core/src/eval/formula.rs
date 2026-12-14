@@ -1,4 +1,4 @@
-//! Formulas and exact roots in the evaluator (algebra stage A1): symbols,
+//! Formulas and exact roots in the evaluator (algebra): symbols,
 //! arithmetic, `with`, `differentiate`, comparisons, and the turning of a
 //! formula into a number where one is needed.
 //!
@@ -182,8 +182,7 @@ impl Interp<'_> {
 
     /// `l op r` where one operand is an exact root and the other a number or
     /// an exact root: an exact value, through the formula code's exact
-    /// arithmetic. A sum of different roots is `no_exact_root`, filled with
-    /// the operation as written.
+    /// arithmetic. Mixed roots and exact cube roots can remain symbolic.
     pub(super) fn exact_arith(
         &mut self,
         e: &CheckedExpr,
@@ -219,7 +218,17 @@ impl Interp<'_> {
                     BinaryOp::Pow => Formula::pow(a, b),
                     _ => return Err(internal("a logic operator on numbers")),
                 };
-                formula::exact_value(&f, &mut self.budget).map_err(|err| fail(self, err))?
+                match formula::exact_value(&f, &mut self.budget) {
+                    Ok(v) => v,
+                    Err(FormulaError::MixedRoots) => return self.new_formula(f, e, at),
+                    Err(FormulaError::NoExactRoot)
+                        if op == BinaryOp::Pow
+                            && y.as_rat().is_some_and(|r| r.denom().to_u64() == Some(3)) =>
+                    {
+                        return self.new_formula(f, e, at);
+                    }
+                    Err(err) => return Err(fail(self, err)),
+                }
             }
         };
         Ok(exact_to_value(v))
@@ -250,6 +259,15 @@ impl Interp<'_> {
             BinaryOp::Pow => Formula::pow(a, b),
             _ => return Err(internal("an operator the checker refuses on formulas")),
         };
+        if !f.has_symbols() && op == BinaryOp::Pow {
+            let expanded = formula::expand(&f, &mut self.budget)
+                .map_err(|err| self.formula_stop(err, at, &e.print()))?;
+            match formula::exact_value(&expanded, &mut self.budget) {
+                Ok(value) => return Ok(exact_to_value(value)),
+                Err(err) if err.is_value_error() => {}
+                Err(err) => return Err(self.formula_stop(err, at, &e.print())),
+            }
+        }
         self.new_formula(f, e, at)
     }
 
@@ -325,9 +343,10 @@ impl Interp<'_> {
         }
     }
 
-    /// A form of algebra stage A1.
+    /// A form of algebra.
     pub(super) fn algebra(&mut self, e: &CheckedExpr, a: &Algebra) -> Out {
         match a {
+            Algebra::Transform { formula, partial } => self.transform(e, formula, *partial),
             Algebra::Symbol(s) => {
                 let v = self.new_formula(Formula::symbol(s.clone()), e, e.span)?;
                 self.charge_value(&v)?;
@@ -373,6 +392,69 @@ impl Interp<'_> {
 
     /// `differentiate formula for x`: the engine's derivative, tidied; its
     /// evidence is `computed` (language-design.md, "Formulas").
+    fn transform(&mut self, e: &CheckedExpr, arg: &CheckedExpr, partial: bool) -> Out {
+        let name = if partial {
+            "partial_fractions"
+        } else {
+            "factor"
+        };
+        let Some(engine) = self.math else {
+            return Err(Diagnostic::at(ErrorKind::MathNotInstalled, e.span, &[name]).into());
+        };
+        let (v, ev) = self.eval(arg)?;
+        let f = as_formula(&v).ok_or_else(|| internal("expected a formula"))?;
+        let mut cb = Callback {
+            interp: self,
+            evidence: Evidence::computed(),
+        };
+        let mut cx = Cx::new(&mut cb);
+        let result = if partial {
+            engine.partial_fractions(&f, &mut cx)
+        } else {
+            engine.factor(&f, &mut cx).and_then(|factors| {
+                factors
+                    .into_iter()
+                    .reduce(Formula::times)
+                    .ok_or(Unknown::Unsupported)
+            })
+        };
+        let extra = Ev::from_evidence(cb.evidence);
+        let g = match result {
+            Ok(g) => g,
+            Err(Unknown::Budget(b)) => return Err(self.formula_stop(b.into(), e.span, &e.print())),
+            Err(Unknown::Stopped(h)) => return Err(h.0),
+            Err(_) => {
+                return Err(Diagnostic::at(ErrorKind::InvalidArgument, e.span, &[])
+                    .message(
+                        0,
+                        &[
+                            name,
+                            if partial {
+                                "a rational function of one variable"
+                            } else {
+                                "a polynomial in one variable"
+                            },
+                            &arg.print(),
+                        ],
+                    )
+                    .into());
+            }
+        };
+        self.charge_bytes(g.memory_bytes())?;
+        let verified = formula::compare_eq(&f, &g, &mut self.budget)
+            .map_err(|err| self.formula_stop(err, e.span, &e.print()))?;
+        if verified != Truth::True {
+            return Err(internal("algebra transformation failed verification"));
+        }
+        let text = formula::print_raw(&g, &mut self.budget)
+            .map_err(|err| self.formula_stop(err, e.span, &e.print()))?;
+        // A transformation may cancel a denominator. Keep the written
+        // domain for later substitution even when the display is shorter.
+        let value = Value::Formula(std::rc::Rc::new(crate::value::FormulaValue::new(f, &text)));
+        self.charge_value(&value)?;
+        Ok((value, ev.combined(&extra)))
+    }
+
     fn differentiate_form(
         &mut self,
         e: &CheckedExpr,
@@ -418,7 +500,7 @@ impl Interp<'_> {
 /// Whether a formula is anywhere in the value. The items of each collection
 /// count against the walk meter (`budget::walk`); once it is spent the
 /// answer is no, and the run ends in `out_of_steps`.
-fn has_formula(v: &Value) -> bool {
+pub(super) fn has_formula(v: &Value) -> bool {
     use crate::budget::walk::tick;
     let n = |len: usize| u64::try_from(len).unwrap_or(u64::MAX);
     match v {

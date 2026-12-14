@@ -69,6 +69,9 @@ impl Checker<'_> {
         // The arguments are checked in this small frame; the rest has a
         // frame of its own that is not on the stack while they nest
         // (guide section 3.2).
+        if matches!(callee.as_str(), "factor" | "partial_fractions") {
+            return self.transform_kind(callee, args);
+        }
         let args: Vec<CheckedExpr> = args.iter().map(|a| self.expr(&a.item)).collect();
         self.call_checked(e, callee, args)
     }

@@ -181,6 +181,9 @@ pub fn expand(f: &Formula, budget: &mut Budget) -> Result<Formula, FormulaError>
 #[derive(Default)]
 pub(super) struct Atoms {
     map: BTreeMap<Symbol, Formula>,
+    // A radical raised to its index is its radicand. Store each
+    // relation after its children so reduction terminates.
+    radicals: Vec<(Symbol, u64, Poly)>,
 }
 
 impl Atoms {
@@ -200,6 +203,23 @@ impl Atoms {
         Ok(RatFun::from_poly(Poly::symbol(s)))
     }
 
+    fn radical(
+        &mut self,
+        f: Formula,
+        radicand: &RatFun,
+        index: u64,
+        b: &mut Budget,
+    ) -> Result<RatFun, FormulaError> {
+        let result = self.atom(f, b)?;
+        if let Some(p) = radicand.as_poly(b)?
+            && let Some(s) = result.numerator().symbols().into_iter().next()
+            && !self.radicals.iter().any(|(key, _, _)| key == &s)
+        {
+            self.radicals.push((s, index, p));
+        }
+        Ok(result)
+    }
+
     /// An exact value as a fraction over the opaque factor `sqrt(d)`.
     fn exact(&mut self, v: &ExactValue, budget: &mut Budget) -> Result<RatFun, FormulaError> {
         match v {
@@ -217,7 +237,7 @@ impl Atoms {
     }
 
     /// The canonical formula of a generalised fraction, its factors put back.
-    fn formula(&self, r: &RatFun, budget: &mut Budget) -> Result<Formula, FormulaError> {
+    fn formula(&mut self, r: &RatFun, budget: &mut Budget) -> Result<Formula, FormulaError> {
         let r = self.reduce_roots(r, budget)?;
         Ok(r.canonical(budget)?.to_formula_with(&|s| self.leaf(s)))
     }
@@ -236,7 +256,7 @@ impl Atoms {
     /// The fraction with every `sqrt(d)^e`, `e >= 2`, replaced by `d^(e div 2) · sqrt(d)^(e mod 2)`,
     /// which is exact. A denominator that becomes zero is [`FormulaError::DivisionByZero`].
     pub(super) fn reduce_roots(
-        &self,
+        &mut self,
         r: &RatFun,
         budget: &mut Budget,
     ) -> Result<RatFun, FormulaError> {
@@ -252,30 +272,68 @@ impl Atoms {
     }
 
     /// [`Atoms::reduce_roots`] on one polynomial; `None` when nothing changes.
-    fn reduce_poly(&self, p: &Poly, budget: &mut Budget) -> Result<Option<Poly>, FormulaError> {
+    fn reduce_poly(&mut self, p: &Poly, budget: &mut Budget) -> Result<Option<Poly>, FormulaError> {
+        let mut reduced = None;
+        for (s, index, radicand) in self.radicals.iter().rev() {
+            let current = reduced.as_ref().unwrap_or(p);
+            budget.charge(1)?;
+            if current.degree_in(s) < *index {
+                continue;
+            }
+            let mut sum = Poly::zero();
+            for (exp, coeff) in current.coefficients_in(s, budget)? {
+                let keep = Poly::term(Monomial::power(s.clone(), exp % index), Rat::one());
+                let power = radicand.pow(exp / index, budget)?;
+                sum = sum.add(&coeff.mul(&keep, budget)?.mul(&power, budget)?, budget)?;
+            }
+            reduced = Some(sum);
+        }
+        let p = reduced.as_ref().unwrap_or(p);
         let needs = p.terms().any(|(m, _)| {
-            m.vars()
+            let mut roots = m
+                .vars()
                 .iter()
-                .any(|(s, e)| *e >= 2 && self.root_radicand(s).is_some())
+                .filter(|(s, _)| self.root_radicand(s).is_some());
+            roots
+                .next()
+                .is_some_and(|(_, e)| *e >= 2 || roots.next().is_some())
         });
         if !needs {
-            return Ok(None);
+            return Ok(reduced);
         }
         let limit = budget.limits().number_digits;
         let mut terms = Vec::with_capacity(p.len());
         for (m, c) in p.terms() {
             let mut mono = Monomial::one();
             let mut coefficient = c.clone();
+            let mut product = Rat::one();
             for (s, e) in m.vars() {
-                let kept = match self.root_radicand(s) {
-                    Some(d) if *e >= 2 => {
-                        let factor = d.pow(&Rat::from_u64(*e / 2), limit)?;
-                        coefficient = &coefficient * &factor;
-                        *e % 2
+                if let Some(d) = self.root_radicand(s) {
+                    let factor = d.pow(&Rat::from_u64(*e / 2), limit)?;
+                    coefficient = &coefficient * &factor;
+                    if e % 2 == 1 {
+                        product = &product * &d;
+                        budget.check_digits(&product)?;
                     }
-                    _ => *e,
-                };
-                mono = mono.mul(&Monomial::power(s.clone(), kept))?;
+                } else {
+                    mono = mono.mul(&Monomial::power(s.clone(), *e))?;
+                }
+            }
+            // Only positive rational radicands can be combined this way.
+            if !product.is_one() {
+                match ExactValue::Rat(product).sqrt(budget)? {
+                    ExactValue::Rat(r) => coefficient = &coefficient * &r,
+                    ExactValue::Real(r) => {
+                        coefficient = &coefficient * r.root_coefficient();
+                        let root = Formula::call(
+                            Func::Sqrt,
+                            Formula::num(Rat::from_int(r.radicand().clone())),
+                        );
+                        let key = Symbol::new(&print_raw(&root, budget)?);
+                        self.map.entry(key.clone()).or_insert(root);
+                        mono = mono.mul(&Monomial::power(key, 1))?;
+                    }
+                }
             }
             terms.push((mono, coefficient));
         }
@@ -320,7 +378,12 @@ fn generalize_fold(
                     }
                 }
                 let arg = atoms.formula(&a, budget)?;
-                atoms.atom(Formula::call(*func, arg), budget)
+                let call = Formula::call(*func, arg);
+                if *func == Func::Sqrt {
+                    atoms.radical(call, &a, 2, budget)
+                } else {
+                    atoms.atom(call, budget)
+                }
             }
             _ => {
                 let (Some(a), Some(b)) = (it.next(), it.next()) else {
@@ -352,7 +415,14 @@ fn generalize_fold(
                         }
                         let base = atoms.formula(&a, budget)?;
                         let exp = atoms.formula(&b, budget)?;
-                        atoms.atom(Formula::pow(base, exp), budget)
+                        let cube = exponent
+                            .is_some_and(|e| e.numer().is_one() && e.denom().to_u64() == Some(3));
+                        let power = Formula::pow(base, exp);
+                        if cube {
+                            atoms.radical(power, &a, 3, budget)
+                        } else {
+                            atoms.atom(power, budget)
+                        }
                     }
                 }
             }

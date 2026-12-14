@@ -1,0 +1,3 @@
+-- The recurrence is given explicitly.
+define fib(n: Int) gives Int = if n < 2 then n else fib(n - 1) + fib(n - 2)
+answer [fib(i) for i in 0..12]

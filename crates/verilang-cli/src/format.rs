@@ -35,7 +35,11 @@ use crate::run::{Output, internal_text};
 /// (the program's own `unit` statements are added as they are met), or the
 /// error that stops the reading.
 pub fn format_with_units(text: &str, units: &UnitNames) -> Result<String, Diagnostic> {
-    parse(text, units).map(|program| print(&program))
+    let formatted = print(&parse(text, units)?);
+    // Neither the file writer nor format-on-save may replace a valid
+    // program with text that crosses the parser's nesting limit.
+    parse(&formatted, units)?;
+    Ok(formatted)
 }
 
 /// The canonical layout of `text`, read with the built-in units, or the

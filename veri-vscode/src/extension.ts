@@ -5,8 +5,7 @@
 //   `veri grammar --textmate` and committed.
 // - Format on save: a formatting provider that runs `veri format -` with the
 //   document's text on standard input.
-// - Errors on save: `veri check <file>`, whose one error is shown at the
-//   line and column of its first line.
+// - Errors on save use the JSON diagnostic from `veri check --json -`.
 // - Veri: Run Current File: `veri run <file>`, output in a panel.
 
 import { spawn } from "child_process";
@@ -96,23 +95,22 @@ function offsetOf(line: string, column: number): number {
   return offset;
 }
 
-// The diagnostic of an error as `veri check` prints it: `error at line L,
-// column C` (or `error` alone), the message, and maybe a hint.
+// Read structured positions, retaining grapheme to UTF-16 conversion.
 function diagnosticOf(text: string, document: vscode.TextDocument): vscode.Diagnostic {
-  const lines = text.split(/\r?\n/).filter((l) => l.length > 0);
-  const place = /^error at line (\d+), column (\d+)$/.exec(lines[0] ?? "");
+  const {error} = JSON.parse(text);
+  if (typeof error?.message !== "string") throw new Error("Missing diagnostic");
   let range = new vscode.Range(0, 0, 0, 0);
-  if (place && document.lineCount > 0) {
-    const line = Math.min(Math.max(Number(place[1]) - 1, 0), document.lineCount - 1);
+  if (Number.isInteger(error.line) && Number.isInteger(error.column)) {
+    const line = Math.min(Math.max(error.line - 1, 0), document.lineCount - 1);
     const lineText = document.lineAt(line).text;
-    const start = new vscode.Position(line, offsetOf(lineText, Number(place[2])));
-    range =
-      document.getWordRangeAtPosition(start) ??
-      new vscode.Range(start, new vscode.Position(line, Math.min(start.character + 1, lineText.length)));
+    const start = new vscode.Position(line, offsetOf(lineText, error.column));
+    range = document.getWordRangeAtPosition(start) ??
+      new vscode.Range(start, new vscode.Position(line, offsetOf(lineText, error.column + 1)));
   }
-  const message = lines.slice(1).map((l) => l.trim()).join("\n") || "error";
+  const message = [error.message, error.hint].filter(Boolean).join("\n");
   const diagnostic = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Error);
   diagnostic.source = "veri";
+  diagnostic.code = error.kind;
   return diagnostic;
 }
 
@@ -121,7 +119,9 @@ async function check(document: vscode.TextDocument, diagnostics: vscode.Diagnost
   if (document.languageId !== LANGUAGE || document.uri.scheme !== "file") {
     return;
   }
-  const ran = await runVeri(["check", document.uri.fsPath], "", folderOf(document));
+  const version = document.version;
+  const ran = await runVeri(["check", "--json", "-"], document.getText(), folderOf(document));
+  if (document.isClosed || version !== document.version) return;
   if (ran.code === null) {
     cannotStart(ran);
     return;
@@ -129,7 +129,12 @@ async function check(document: vscode.TextDocument, diagnostics: vscode.Diagnost
   if (ran.code === 0) {
     diagnostics.delete(document.uri);
   } else if (ran.code === 1) {
-    diagnostics.set(document.uri, [diagnosticOf(ran.stdout, document)]);
+    try {
+      diagnostics.set(document.uri, [diagnosticOf(ran.stdout, document)]);
+    } catch {
+      diagnostics.delete(document.uri);
+      void vscode.window.showWarningMessage("Expected a JSON diagnostic from Veri 0.2.0. Check veri.path.");
+    }
   } else {
     diagnostics.delete(document.uri);
     void vscode.window.showWarningMessage(`veri check: ${ran.stderr.trim()}`);
@@ -140,13 +145,14 @@ async function check(document: vscode.TextDocument, diagnostics: vscode.Diagnost
 // left as it is; `veri check` on save shows why.
 const formatter: vscode.DocumentFormattingEditProvider = {
   async provideDocumentFormattingEdits(document) {
+    const version = document.version;
     const text = document.getText();
     const ran = await runVeri(["format", "-"], text, folderOf(document));
     if (ran.code === null) {
       cannotStart(ran);
       return [];
     }
-    if (ran.code !== 0 || ran.stdout === text) {
+    if (document.isClosed || version !== document.version || ran.code !== 0 || ran.stdout === text) {
       return [];
     }
     const whole = new vscode.Range(document.positionAt(0), document.positionAt(text.length));

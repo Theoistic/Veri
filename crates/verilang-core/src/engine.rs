@@ -8,10 +8,8 @@
 //!
 //! # The methods
 //!
-//! Milestone 2 brings the two methods of `estimate`. The methods of `solve`,
-//! `differentiate` (algebra stage A1) and `factor` (stage A2) are added to
-//! [`MathEngine`] beside them, with their own types in this file. No method
-//! has a default body, so an engine that misses one does not compile.
+//! `MathEngine` provides estimation, solving and differentiation. Polynomial
+//! transformations have default implementations that report unsupported.
 //!
 //! # The callback
 //!
@@ -26,12 +24,9 @@
 //!
 //! # Deviation from the sketch of guide section 6.9
 //!
-//! `estimate_roots` takes one [`Equation`] (both sides as written, the slot
-//! of the unknown and the interval) instead of a `Relation`, a `Symbol` and
-//! a range: before stage A1 there are no formulas, and `Relation` and
-//! `Symbol` belong to `solve`, which brings them. It returns
-//! `Result<EstimateOutcome, Unknown>`, so an outcome is either the roots or
-//! the reason there are none to print.
+//! `estimate_roots` takes one [`Equation`] containing the written sides,
+//! the unknown and its interval. It returns enclosures and an optional
+//! count of distinct real roots.
 //!
 //! `solve` returns `Result<SolveOutcome, Unknown>` instead of a bare
 //! `SolveOutcome`: a budget can run out inside the engine, and that stop must
@@ -85,6 +80,16 @@ pub trait MathEngine {
         unknowns: &[Symbol],
         cx: &mut Cx<'_>,
     ) -> Result<SolveOutcome, Unknown>;
+
+    /// Polynomial factors over the rationals, including any scalar.
+    fn factor(&self, _f: &Formula, _cx: &mut Cx<'_>) -> Result<Vec<Formula>, Unknown> {
+        Err(Unknown::Unsupported)
+    }
+
+    /// Partial fractions of a univariate rational function.
+    fn partial_fractions(&self, _f: &Formula, _cx: &mut Cx<'_>) -> Result<Formula, Unknown> {
+        Err(Unknown::Unsupported)
+    }
 
     /// `differentiate f for x`: the derivative of `f` in `unknown`, by the standard rules.
     /// Core does not verify it, and tidies it before it is used. A formula the rules do not
@@ -270,7 +275,7 @@ pub struct EstimateOutcome {
     /// One enclosure per root found, in rising order.
     pub roots: Vec<Enclosure>,
     /// The exact number of real roots in the interval, when the engine can
-    /// count them (algebra stage A2); `None` before, and then the evidence
+    /// count them. With `None` the evidence
     /// line ends `; other roots in range not excluded`.
     pub count: Option<Nat>,
 }

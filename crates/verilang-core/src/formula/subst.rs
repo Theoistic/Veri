@@ -269,6 +269,32 @@ fn classify(e: FormulaError) -> Result<CandidateCheck, FormulaError> {
     }
 }
 
+// The generalised polynomial identity is valid only on the domain of
+// its two sides. For a closed candidate whose radicals do not fit a
+// quadratic surd, first certify that every subexpression is defined.
+fn defined_radical(f: &Formula, budget: &mut Budget) -> Result<bool, FormulaError> {
+    let mut stack = vec![f];
+    while let Some(node) = stack.pop() {
+        budget.charge(1)?;
+        match node.kind() {
+            Kind::Num(_) | Kind::Neg(_) | Kind::Add(..) | Kind::Sub(..) | Kind::Mul(..) => {}
+            Kind::Div(_, den) if den.as_num().is_some_and(|n| !n.is_zero()) => {}
+            Kind::Pow(_, e)
+                if e.as_num().is_some_and(|n| {
+                    !n.is_negative() && (n.is_whole() || n.denom().to_u64() == Some(3))
+                }) => {}
+            Kind::Call(Func::Sqrt, arg)
+                if matches!(arg.kind(), Kind::Call(Func::Sqrt, _))
+                    || arg.as_num().is_some_and(|n| !n.is_negative()) => {}
+            _ => return Ok(false),
+        }
+        let (a, b) = node.children();
+        stack.extend(a);
+        stack.extend(b);
+    }
+    Ok(true)
+}
+
 /// Substitutes the candidate values into `lhs rel rhs` as the program wrote it, without
 /// reducing it first, and checks the relation (guide sections 6.7 and 6.9).
 ///
@@ -288,19 +314,26 @@ pub fn check_candidate(
     let l = substitute_all(lhs, &map, budget)?;
     let r = substitute_all(rhs, &map, budget)?;
     if !l.has_symbols() && !r.has_symbols() {
-        let lv = match exact_value(&l, budget) {
-            Ok(v) => v,
-            Err(e) => return classify(e),
-        };
-        let rv = match exact_value(&r, budget) {
-            Ok(v) => v,
-            Err(e) => return classify(e),
-        };
-        return Ok(if rel.holds(lv.try_cmp_exact(&rv)?) {
-            CandidateCheck::Holds
-        } else {
-            CandidateCheck::Fails
-        });
+        match (exact_value(&l, budget), exact_value(&r, budget)) {
+            (Ok(lv), Ok(rv)) => {
+                return Ok(if rel.holds(lv.try_cmp_exact(&rv)?) {
+                    CandidateCheck::Holds
+                } else {
+                    CandidateCheck::Fails
+                });
+            }
+            (a, b) => {
+                for e in [a.err(), b.err()].into_iter().flatten() {
+                    if !matches!(e, FormulaError::MixedRoots | FormulaError::NoExactRoot) {
+                        return classify(e);
+                    }
+                }
+                if rel != Rel::Eq || !defined_radical(&l, budget)? || !defined_radical(&r, budget)?
+                {
+                    return Ok(CandidateCheck::Undecided);
+                }
+            }
+        }
     }
     if has_zero_divisor(&l, budget)? || has_zero_divisor(&r, budget)? {
         return Ok(CandidateCheck::ZeroDenominator);

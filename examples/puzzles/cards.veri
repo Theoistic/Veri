@@ -1,0 +1,2 @@
+-- One ace has already been drawn. Three remain in 51 cards.
+answer binomial(3, 2) / binomial(51, 2)

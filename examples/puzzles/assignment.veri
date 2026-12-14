@@ -1,0 +1,3 @@
+let cost = [[9,2,7],[6,4,3],[5,8,1]]
+answer find jobs in permutations(1..3) where true
+  lowest sum([get(get(cost, i), get(jobs,i)) for i in 1..3])

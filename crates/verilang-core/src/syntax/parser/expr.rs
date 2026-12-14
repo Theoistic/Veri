@@ -432,8 +432,17 @@ impl<'a> Parser<'a> {
             TokenKind::Keyword(w) if word_class(w) == Some(WordClass::Expression) => {
                 self.keyword_form()
             }
-            TokenKind::Keyword(w) if word_class(w) == Some(WordClass::ReservedForA2) => {
-                fail(Parser::reserved(w, span))
+            TokenKind::Keyword("pi") => {
+                self.bump();
+                Ok(P::leaf(
+                    ExprKind::Name(super::super::ast::Ident::new("pi", span)),
+                    span,
+                ))
+            }
+            TokenKind::Keyword("factor" | "partial_fractions")
+                if self.tok(i + 1).is_symbol("(") =>
+            {
+                self.call()
             }
             _ => fail(self.expected(Expectation::Expression.phrase())),
         };
@@ -465,7 +474,13 @@ impl<'a> Parser<'a> {
 
     /// `call ::= NAME "(" (expr ("," expr)*)? ")"`
     fn call(&mut self) -> PResult<P> {
-        let callee = self.reference_name()?;
+        let callee = match self.peek().kind {
+            TokenKind::Keyword(w @ ("factor" | "partial_fractions")) => {
+                let i = self.bump();
+                super::super::ast::Ident::new(w, self.span(i))
+            }
+            _ => self.reference_name()?,
+        };
         self.open_bracket();
         self.enter(callee.span)?;
         let (args, h, close) = *self.items(")", None, |p| {

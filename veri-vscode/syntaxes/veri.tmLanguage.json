@@ -75,7 +75,7 @@
     },
     {
       "name": "keyword.other.reserved.veri",
-      "match": "\\b(?:factor|pi)\\b"
+      "match": "\\b(?:factor|partial_fractions|pi)\\b"
     },
     {
       "match": "\\b([a-z][A-Za-z0-9_]*)(?=\\s*\\()",

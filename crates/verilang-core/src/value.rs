@@ -53,8 +53,7 @@ use crate::types::{TypeId, Types};
 pub enum Value {
     /// An exact number.
     Number(Rat),
-    /// An exact root `a + b * sqrt(d)` that is not a fraction (algebra stage
-    /// A1). Its type is `Number`.
+    /// An exact root `a + b * sqrt(d)` that is not a fraction. Its type is `Number`.
     Exact(Rc<ExactReal>),
     /// A formula, with its printed form.
     Formula(Rc<FormulaValue>),

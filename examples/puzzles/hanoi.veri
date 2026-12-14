@@ -1,0 +1,13 @@
+-- A disk's position is its peg number, smallest disk first.
+let n = 4
+define disk(m: Int) gives Int = (m - 1) div 3 + 1
+define peg(m: Int) gives Int = (m - 1) mod 3 + 1
+let start = [1 for i in 1..n]
+let goal = [3 for i in 1..n]
+answer search s from start until s = goal: [
+  [if i = disk(m) then peg(m) else get(s, i) for i in 1..n]
+  for m in 1..(3 * n)
+  where peg(m) != get(s, disk(m))
+    and (all j in 1..(disk(m) - 1):
+      get(s, j) != get(s, disk(m)) and get(s, j) != peg(m))
+]

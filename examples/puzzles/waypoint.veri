@@ -1,0 +1,5 @@
+let roads = [["A", "B"], ["B", "C"], ["A", "C"], ["C", "D"], ["B", "D"]]
+let km = [6, 8, 9, 5, 20]
+let first_leg = cheapest_path(roads, km, "A", "B")
+let second_leg = cheapest_path(roads, km, "B", "D")
+answer (via: "B", km: path_cost(roads, km, first_leg) + path_cost(roads, km, second_leg))

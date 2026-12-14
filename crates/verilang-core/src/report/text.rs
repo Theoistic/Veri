@@ -93,6 +93,7 @@ fn method_detail(m: &Method) -> String {
                 format!("by sign of terms from {}", parts.join(" and "))
             }
         }
+        Method::Linear => "by linear integer constraints".to_owned(),
         Method::Induction { variable } => format!("by induction on {}", variable.as_str()),
     }
 }

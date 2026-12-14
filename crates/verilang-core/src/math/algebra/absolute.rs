@@ -1,6 +1,6 @@
 //! Absolute values: split into cases at each point where an absolute value changes sign.
 //!
-//! Table row "Absolute values | … | Always | A1". Each `abs(A)` whose argument holds the
+//! Table row "Absolute values | … | Always | Algebra". Each `abs(A)` whose argument holds the
 //! unknown has an argument `A` that is a fraction of polynomials in the unknown alone, with no
 //! absolute value or root inside; at most [`MAX_ABS`] different arguments. For every choice of
 //! signs `s_i` (the cases), each `abs(A_i)` is replaced by `s_i A_i`, and the case equation,

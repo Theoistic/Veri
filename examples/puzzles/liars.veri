@@ -1,0 +1,2 @@
+-- Ana says Ben lies. Ben says they are both liars.
+answer find ana, ben in [true, false] where ana = (not ben) and ben = (not ana and not ben)

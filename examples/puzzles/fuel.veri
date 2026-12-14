@@ -1,0 +1,3 @@
+let trip = 420 km
+let litres = trip / 100 km * 6.5
+answer (litres: litres, cost: litres * 1.8)

@@ -38,7 +38,7 @@ pub(super) fn call(
 ) -> Option<Result<Value, LibError>> {
     if !FUNCTIONS
         .get(row)
-        .is_some_and(|f| f.name == name && f.delivery == Delivery::StageA1)
+        .is_some_and(|f| f.name == name && f.delivery == Delivery::Algebra)
     {
         return None;
     }

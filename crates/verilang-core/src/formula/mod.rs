@@ -52,7 +52,7 @@ pub enum FormulaError {
     NegativeRoot,
     /// A root or a power with no exact value, such as `2^(1 / 3)`: `no_exact_root`.
     NoExactRoot,
-    /// A value outside the form `a + b * sqrt(d)` of stage A1, such as `sqrt(2) + sqrt(3)` or a
+    /// A value outside the form `a + b * sqrt(d)` of algebra, such as `sqrt(2) + sqrt(3)` or a
     /// nested root: `no_exact_root` (output.md section 2, "Formulas and exact roots").
     MixedRoots,
     /// `sin`, `cos`, `exp` or `log` at a value where it has no exact value. Only `sin(0)`,

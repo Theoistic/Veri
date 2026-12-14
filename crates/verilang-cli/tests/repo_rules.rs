@@ -680,6 +680,12 @@ fn grammar_is_current() {
     let mut stale = Vec::new();
     for (form, path) in verilang_cli::committed() {
         let want = verilang_cli::grammar_text(form);
+        if path.ends_with(".gbnf") {
+            assert!(
+                want.lines().all(|line| !line.trim_end().ends_with("::=")),
+                "llama.cpp needs a quoted empty string for empty productions"
+            );
+        }
         let file = root.join(&path);
         if fs::read_to_string(&file).ok().as_deref() == Some(want.as_str()) {
             continue;

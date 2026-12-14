@@ -345,7 +345,7 @@ fn expressions(g: &mut Rules) {
     g.syntax(
         "call",
         seq(vec![
-            r("NAME"),
+            alt(vec![r("NAME"), lit("factor"), lit("partial_fractions")]),
             lit("("),
             opt(list_of(r("expr"), ",")),
             lit(")"),
@@ -552,6 +552,7 @@ fn levels(g: &mut Rules, variant: Variant) {
         r("TEXT"),
     ];
     primary.extend(words(WordClass::Value).map(lit));
+    primary.push(lit("pi"));
     if variant == Variant::Open {
         primary.push(r("keyword_form"));
     } else {

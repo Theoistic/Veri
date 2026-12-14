@@ -1,0 +1,16 @@
+-- The cells are numbered 1..16 in reading order.
+let hallways = [
+  [1, 2],
+  [2, 3],
+  [2, 6],
+  [6, 10],
+  [10, 9],
+  [9, 13],
+  [10, 11],
+  [11, 7],
+  [7, 8],
+  [8, 12],
+  [12, 16]
+]
+let edges = flatten([hallways, [reverse(p) for p in hallways]])
+answer (edges: hallways, path: bidirectional_path(edges, 1, 16))

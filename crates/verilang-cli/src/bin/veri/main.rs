@@ -31,6 +31,24 @@ fn main() -> ExitCode {
             }
         }
     }
+    if let Ok(Command::Batch) = parse_args(&args) {
+        let worker = std::thread::Builder::new()
+            .stack_size(verilang_cli::STACK_BYTES)
+            .spawn(|| {
+                verilang_cli::batch::stream(
+                    std::io::stdin().lock(),
+                    std::io::stdout().lock(),
+                    Some(cmd::run::system_seconds),
+                )
+            });
+        return match worker.map(|t| t.join()) {
+            Ok(Ok(Ok(()))) => ExitCode::SUCCESS,
+            _ => {
+                eprintln!("batch input or output failed");
+                ExitCode::FAILURE
+            }
+        };
+    }
     if let Ok(Command::Repl(flags)) = parse_args(&args) {
         return ExitCode::from(cmd::repl::interactive(flags));
     }

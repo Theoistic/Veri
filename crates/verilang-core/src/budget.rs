@@ -321,14 +321,14 @@ impl Budget {
 /// the memory it was charged (`[a, a]` nested forty times). The walks that
 /// visit a value's tree (comparing, ordering, hashing, printing, measuring,
 /// checking a type, writing JSON) count the values they visit here, one unit
-/// each, against an allowance of [`NODES_PER_STEP`] times the run's step
+/// each, against an allowance of `NODES_PER_STEP` times the run's step
 /// limit. The count is separate from the steps: no step count changes.
 ///
 /// `Ord` and `Hash` take no context, so the meter is kept per thread. The
-/// evaluator arms it for a run ([`arm`]) and the guard disarms it however the
+/// evaluator arms it for a run (`arm`) and the guard disarms it however the
 /// run ends; disarmed, walks are not metered. When the allowance is used up,
 /// the walk in progress stops at once with a harmless result and the meter is
-/// [`spent`]: every charge of a [`Budget`] then fails with
+/// `spent`: every charge of a [`Budget`] then fails with
 /// [`BudgetError::Steps`], and the evaluator ends the run with `out_of_steps`,
 /// so no result computed after that escapes.
 pub mod walk {
@@ -365,7 +365,7 @@ pub mod walk {
         }
     }
 
-    /// Arms the meter with an allowance of [`NODES_PER_STEP`] values per
+    /// Arms the meter with an allowance of `NODES_PER_STEP` values per
     /// step of `steps` (saturating) until the guard is dropped.
     pub fn arm(steps: u64) -> Guard {
         arm_nodes(steps.saturating_mul(NODES_PER_STEP))

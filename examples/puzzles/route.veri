@@ -1,0 +1,4 @@
+let roads = [["A", "B"], ["B", "D"], ["A", "C"], ["C", "D"], ["A", "D"]]
+let km = [40, 50, 30, 75, 110]
+let route = cheapest_path(roads, km, "A", "D")
+answer (edges: roads, costs: km, path: route, total: path_cost(roads, km, route) * 1 km)

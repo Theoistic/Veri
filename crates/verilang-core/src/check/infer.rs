@@ -5,7 +5,7 @@
 //! even when the operator fails too; the earliest one is reported.
 //!
 //! The arithmetic rules are in one place, [`Checker::arith_type`]: a new
-//! operand type (the `Formula` of algebra stage A1) is a new arm there.
+//! operand type (the `Formula` of algebra) is a new arm there.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -164,6 +164,7 @@ impl Checker<'_> {
             ExprKind::Number(text) => self.number_node(text, e.span),
             ExprKind::Text(t) => (CheckedKind::Text(Rc::from(&**t)), Type::Text),
             ExprKind::Bool(b) => (CheckedKind::Bool(*b), Type::Bool),
+            ExprKind::Name(id) if id.as_str() == "pi" => self.symbol_value("pi"),
             ExprKind::Name(id) => self.value_name(id),
             ExprKind::Call { callee, args } => self.call(e, callee, args),
             ExprKind::Field { base, field } => self.field(base, field),

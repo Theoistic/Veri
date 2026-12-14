@@ -418,20 +418,13 @@ fn rejected_and_discarded_values() {
 #[test]
 fn outside_the_kinds_is_unknown() {
     for text in [
-        "x^3 - x = 0",
-        "x^3 = 8",
         "sin(x) = 0",
         "exp(x) = 1",
         "log(x) = 0",
-        "sqrt(x) + sqrt(x + 1) = 3",
-        "sqrt(sqrt(x)) = 2",
-        "x^(1 / 3) = 2",
-        "a * x^2 + x = 1",
+        "sqrt(x) + sqrt(x + 1) = x",
         "x^x = 4",
         "2^x = 3",
         "2^x = 3^x",
-        "2^x - 32 = 0",
-        "3 * 2^x = 24",
         "1 / x < 2",
         "a * x < 1",
         "x^3 > 0",
@@ -449,9 +442,6 @@ fn outside_the_kinds_is_unknown() {
         unknown(text);
     }
     for (eqs, us) in [
-        (&["x * y = 1", "x + y = 2"][..], &["x", "y"][..]),
-        (&["x^2 = 1", "y = 1"][..], &["x", "y"][..]),
-        (&["a * x + y = 1", "x - y = 0"][..], &["x", "y"][..]),
         (&["x + y = a", "x + y = b"][..], &["x", "y"][..]),
         (&["x < 1", "y = 1"][..], &["x", "y"][..]),
         (&["x = 1"][..], &["x", "x"][..]),
@@ -976,4 +966,91 @@ fn a_tiny_budget_runs_out_without_panicking() {
         });
         let _ = solve_with(std::slice::from_ref(&rel), &[sym("x")], &mut b);
     }
+}
+
+#[test]
+fn higher_degree_and_scaled_exponentials() {
+    for eq in [
+        "x^3 - x = 0",
+        "x^3 = 8",
+        "x^3 = 2",
+        "x^4 = 2",
+        "a * x^2 + x = 1",
+        "2^x - 32 = 0",
+        "3 * 2^x = 24",
+    ] {
+        let (_, out) = solve1(eq);
+        assert_eq!(out.completeness, Completeness::Complete, "{eq}");
+        assert!(!out.candidates.is_empty());
+    }
+    for eqs in [
+        ["a * x + y = 1", "x - y = 0"],
+        ["x * y = 1", "x + y = 2"],
+        ["x^2 = 1", "y = 1"],
+    ] {
+        assert_eq!(
+            system(&eqs, &["x", "y"]).completeness,
+            Completeness::Complete
+        );
+    }
+}
+
+#[test]
+fn distinct_sturm_counts_match_known_roots_and_multiplicities() {
+    use crate::formula::Poly;
+    let x = sym("x");
+    let mut b = budget();
+    let var = Poly::symbol(x.clone());
+    let positive = var
+        .mul(&var, &mut b)
+        .unwrap()
+        .add(&Poly::constant(Rat::one()), &mut b)
+        .unwrap();
+    for mask in 0..32u32 {
+        let mut p = positive.clone();
+        let mut roots = Vec::new();
+        for i in -2..=2 {
+            if mask & (1 << (i + 2)) == 0 {
+                continue;
+            }
+            let r = Rat::from_i64(i);
+            let term = var.sub(&Poly::constant(r.clone()), &mut b).unwrap();
+            p = p
+                .mul(
+                    &term.pow(if i % 2 == 0 { 2 } else { 3 }, &mut b).unwrap(),
+                    &mut b,
+                )
+                .unwrap();
+            roots.push(r);
+        }
+        assert_eq!(
+            super::sturm::count(&p, &x, None, &mut budget()).unwrap(),
+            roots.len()
+        );
+        for (lo, hi) in [(-2, 2), (-1, 1), (0, 0), (1, 3), (-4, -2)] {
+            let (lo, hi) = (Rat::from_i64(lo), Rat::from_i64(hi));
+            let expected = roots.iter().filter(|r| **r >= lo && **r <= hi).count();
+            assert_eq!(
+                super::sturm::count(&p, &x, Some((&lo, &hi)), &mut budget()).unwrap(),
+                expected,
+                "mask {mask}, {lo}..{hi}"
+            );
+        }
+    }
+}
+
+#[test]
+fn isolated_and_mixed_radicals_are_verified() {
+    for (eq, answer) in [
+        ("sqrt(x) + sqrt(x + 1) = 3", "x = 16/9"),
+        ("sqrt(sqrt(x)) = 2", "x = 16"),
+        ("x^(1 / 3) = 2", "x = 8"),
+        ("-2 = x^(1 / 3)", "x = -8"),
+    ] {
+        complete(eq, &[answer]);
+        let (rel, out) = solve1(eq);
+        assert_eq!(checks(&rel, &out), [CandidateCheck::Holds], "{eq}");
+    }
+    let (rel, out) = solve1("sqrt(x) - sqrt(x + 1) = 3");
+    assert_eq!(checks(&rel, &out), [CandidateCheck::Fails]);
 }

@@ -1932,3 +1932,47 @@ fn huge_ranges_are_never_built() {
         "answer: 2\nevidence: computed",
     );
 }
+
+#[test]
+fn overbooked_slots_are_rejected_before_branching() {
+    let examples = [
+        (
+            "answer find a, b, c, d, e, f, g, h, i in 1..8 where distinct(a, b, c, d, e, f, g, h, i)",
+            300,
+        ),
+        (
+            "answer find a, b, c, d, e, f, g, h, i, j, k, l in 1..12 where distinct(a,b,c,d,e,f,g,h,i,j,k,l) and a <= 8 and b <= 8 and c <= 8 and d <= 8 and e <= 8 and f <= 8 and g <= 8 and h <= 8 and i <= 8",
+            1000,
+        ),
+    ];
+    for (src, budget) in examples {
+        let text = out_steps(src, budget);
+        assert!(
+            text.starts_with("answer: no solutions\nevidence: exhaustive"),
+            "{text}"
+        );
+    }
+    assert!(
+        out("answer count a, b in 1..2, c, d in 1..4 where distinct(a,b,c,d)")
+            .starts_with("answer: 4\n")
+    );
+}
+
+#[test]
+fn precedence_cycles_do_not_scan_a_billion_slots() {
+    for cond in [
+        "a < b and b <= c and c <= a",
+        "a + 2 <= b and b = c and c <= a + 1",
+        "c > b and a >= c and b >= a",
+    ] {
+        let text = out_steps(
+            &format!("answer count a,b,c in 1..1000000000 where {cond}"),
+            250,
+        );
+        assert!(text.starts_with("answer: 0\n"), "{cond}: {text}");
+    }
+    assert!(
+        out("answer count a, b, c in 1..20 where a <= b and b <= c and c <= a")
+            .starts_with("answer: 20\n")
+    );
+}

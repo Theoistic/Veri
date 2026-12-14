@@ -10,7 +10,7 @@
 //! pair of terms multiplied), plus the number costs of coefficients above one limb, and checks
 //! every coefficient against the digit limit. Sizes are bounded by the budget, never by recursion
 //! depth. The polynomial gcd used for reduction recurses once per symbol and is used only when at
-//! most [`MAX_GCD_SYMBOLS`] symbols occur; its result is verified by exact division.
+//! most `MAX_GCD_SYMBOLS` symbols occur; its result is verified by exact division.
 //!
 //! This file, with `prove/`, is what a `proved` verdict rests on.
 
@@ -822,7 +822,7 @@ impl RatFun {
     /// The canonical form (output.md section 2): the fraction reduced by the gcd of numerator
     /// and denominator; a constant denominator divided into the numerator, giving a polynomial
     /// over 1; otherwise whole-number coefficients with no factor common to all of them and a
-    /// positive leading coefficient below. With more than [`MAX_GCD_SYMBOLS`] symbols only the
+    /// positive leading coefficient below. With more than `MAX_GCD_SYMBOLS` symbols only the
     /// common monomial factor is removed.
     pub fn canonical(&self, budget: &mut Budget) -> Result<RatFun, FormulaError> {
         if self.num.is_zero() {
@@ -938,7 +938,7 @@ fn monomial_content(a: &Poly, b: &Poly) -> Poly {
 
 /// The gcd of two polynomials over the rationals, normalised to whole coefficients with no
 /// common factor and a positive leading coefficient; 1 when they have no common factor. `None`
-/// when more than [`MAX_GCD_SYMBOLS`] symbols occur. [`FormulaError::Internal`] means a step
+/// when more than `MAX_GCD_SYMBOLS` symbols occur. [`FormulaError::Internal`] means a step
 /// that must divide exactly did not; callers fall back to the monomial content.
 pub(super) fn poly_gcd(
     a: &Poly,

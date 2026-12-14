@@ -455,7 +455,7 @@ fn depth_500_fits_a_1_mb_stack() {
 }
 
 /// Guide 3.2: the evaluator fits a 1 MB stack (the Windows main thread)
-/// with the default limits, also through the code paths of stage A1:
+/// with the default limits, also through the code paths of algebra:
 /// expressions nested to the parser's limit of 200 levels and formulas
 /// built that deep (calls 500 deep are `depth_500_fits_a_1_mb_stack`).
 /// Each template is run at the deepest nesting the parser accepts, found on
@@ -948,4 +948,37 @@ fn mutated_programs_never_panic() {
         let _ = out_with(&src, limits, &[]);
         Ok(())
     });
+}
+
+#[test]
+fn finite_observations_are_not_replayed() {
+    let src = r#"prove all i in ["bolt", "nut", "washer"]: price(i) > 0"#;
+    let limits = Limits {
+        tool_calls: 3,
+        ..Limits::DEFAULT
+    };
+    let (r, _) = run_full(src, limits, &[PRICE], RunOptions::default()).unwrap();
+    assert!(r.is_ok(), "{:?}", r.error);
+    assert_eq!(r.tool_log.len(), 3);
+    assert_eq!(r.evidence.line(), "observed, from price (3 calls)");
+    assert!(r.proves[0].observed);
+}
+
+#[test]
+fn errors_are_not_counterexamples() {
+    for (src, steps) in [("answer 1 / 0", 100), ("answer 1", 1)] {
+        let (r, _) = run_full(
+            src,
+            Limits {
+                steps,
+                ..Limits::DEFAULT
+            },
+            &[],
+            RunOptions::default(),
+        )
+        .unwrap();
+        assert!(!r.is_ok());
+        assert_eq!(r.evidence.line(), "unknown");
+        assert!(r.to_json(src).contains(r#""kind": "unknown""#));
+    }
 }

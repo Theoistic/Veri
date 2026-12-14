@@ -124,7 +124,7 @@ pub struct Evidence {
     pub searches: BTreeMap<FormId, SearchOutcome>,
     /// Estimated: the digits asked for.
     pub digits: Option<u32>,
-    /// Estimated, on an equation, from stage A2: `K` in "exactly K real
+    /// Estimated, on a polynomial equation: `K` in "exactly K real
     /// roots exist".
     pub roots: Option<Nat>,
     /// Estimated, on an equation: `None` for an estimate of a value;
@@ -390,6 +390,12 @@ impl Evidence {
             }
             (Some(true), Some(k)) => {
                 let _ = write!(out, "; exactly {k} real roots exist, found");
+            }
+            (Some(false), Some(k)) if k.is_one() => {
+                out.push_str("; exactly 1 real root exists, not located")
+            }
+            (Some(false), Some(k)) => {
+                let _ = write!(out, "; exactly {k} real roots exist, some not located");
             }
             (Some(_), _) => out.push_str("; other roots in range not excluded"),
         }

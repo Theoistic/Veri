@@ -1,4 +1,4 @@
-//! `ExactReal`: exact arithmetic on `a + b * sqrt(d)` (A1); `pi`, `exp(1)` and cube roots (A2).
+//! `ExactReal`: exact arithmetic on `a + b * sqrt(d)`.
 //!
 //! `a` and `b` are fractions, `b` is not zero and `d` is a whole number above 1 with no square
 //! factor, so each value has exactly one representation and the derived equality is equality of
@@ -6,9 +6,9 @@
 //! takes and gives. Nothing here uses floating point: signs and comparisons are decided by
 //! squaring whole quantities.
 //!
-//! Stage A1 has no mixed roots: adding values with different `d` is [`FormulaError::MixedRoots`],
-//! which the evaluator reports as `no_exact_root` (output.md section 2, "Formulas and exact
-//! roots"). Products and quotients of two pure roots stay in the form (`sqrt(2) * sqrt(3)` is
+//! Adding values with different `d` gives [`FormulaError::MixedRoots`]. The evaluator
+//! retains the sum symbolically. Products and quotients of pure roots can fit
+//! the quadratic surd form (`sqrt(2) * sqrt(3)` is
 //! `sqrt(6)`), and comparison works between any two values.
 
 use std::cmp::Ordering;
@@ -211,7 +211,7 @@ impl ExactValue {
         }
     }
 
-    /// The radicand both values share, if they can be combined by `+` in stage A1.
+    /// The radicand both values share, if they can be combined by `+` in quadratic surd arithmetic.
     fn common_radicand(&self, other: &ExactValue) -> Result<Option<Int>, FormulaError> {
         match (self.radicand(), other.radicand()) {
             (None, None) => Ok(None),
@@ -439,7 +439,7 @@ impl ExactValue {
 
     /// The exact square root: of a fraction, `sqrt(8)` is `2 * sqrt(2)` and `sqrt(9 / 4)` is
     /// `1.5`; of a value with a root, only when the result is again in the form. A negative
-    /// value is [`FormulaError::NegativeRoot`]; a root outside the form of stage A1 is
+    /// value is [`FormulaError::NegativeRoot`]; a root outside the quadratic surd form is
     /// [`FormulaError::MixedRoots`].
     pub fn sqrt(&self, budget: &mut Budget) -> Result<ExactValue, FormulaError> {
         match self {

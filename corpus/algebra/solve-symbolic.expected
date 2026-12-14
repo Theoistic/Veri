@@ -1,0 +1,2 @@
+answer: x = (-b + sqrt(b^2 - 4 * a * c)) / (2 * a), if a != 0 and b^2 - 4 * a * c >= 0 or x = (-b - sqrt(b^2 - 4 * a * c)) / (2 * a), if a != 0 and b^2 - 4 * a * c >= 0
+evidence: solved, complete, checked by substitution

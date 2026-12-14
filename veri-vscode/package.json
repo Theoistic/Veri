@@ -2,9 +2,11 @@
   "name": "veri",
   "displayName": "Veri",
   "description": "Veri language support: highlighting, format on save, errors on save, and running the current file. Needs the veri binary.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "veri",
   "private": true,
+  "repository": "https://github.com/Theoistic/Veri",
+  "license": "MIT OR Apache-2.0",
   "engines": {
     "vscode": "^1.75.0"
   },

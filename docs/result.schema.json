@@ -1,0 +1,391 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Veri run report v1",
+  "$defs": {
+    "value": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "number"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "num",
+          "den"
+        ],
+        "properties": {
+          "num": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$"
+          },
+          "den": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "kind",
+        "text",
+        "tools"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "unknown",
+            "computed",
+            "exhaustive",
+            "solved",
+            "estimated",
+            "observed",
+            "proved",
+            "refuted"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "calls"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "rejected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "root_count": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "all_roots_found": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "solved"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "complete",
+          "verified",
+          "rejected"
+        ]
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": [
+        "kind",
+        "line",
+        "column",
+        "message",
+        "hint"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "column": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "type": "object",
+  "required": [
+    "ok",
+    "answer",
+    "checks",
+    "proves",
+    "evidence",
+    "tool_log",
+    "clock",
+    "steps_used",
+    "error"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "answer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "text",
+            "value"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/value"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "n",
+          "line",
+          "result",
+          "detail"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "result": {
+            "enum": [
+              "true",
+              "false",
+              "unknown"
+            ]
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "proves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "n",
+          "line",
+          "result",
+          "detail",
+          "method"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "result": {
+            "enum": [
+              "proved",
+              "refuted",
+              "unknown"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "cases",
+                  "identity",
+                  "remainder",
+                  "signs",
+                  "induction",
+                  "linear"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidence"
+    },
+    "tool_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "n",
+          "tool",
+          "arguments",
+          "result"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tool": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/value"
+            }
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/value"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "clock": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "steps_used": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/diagnostic"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "if": {
+    "properties": {
+      "ok": {
+        "const": true
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "error": {
+        "type": "null"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "answer": {
+        "type": "null"
+      },
+      "error": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  }
+}

@@ -18,7 +18,7 @@ use crate::args::{CheckArgs, LimitSettings};
 use crate::clock::ClockOptions;
 use crate::command::{Io, on_big_stack};
 use crate::exit::Exit;
-use crate::run::{Output, configure_with_clock, internal_text, with_setup_name};
+use crate::run::{Output, configure_with_clock, internal_diagnostic, with_setup_name};
 use crate::setup::{Setup, parse_setup};
 
 /// Checks a program: what `veri check` does once its files are read.
@@ -35,6 +35,15 @@ pub fn check_program_with_clock(
     setup: Option<(&str, &str)>,
     clock: &ClockOptions,
 ) -> Output {
+    check_report(program, setup, clock, false)
+}
+
+fn check_report(
+    program: &str,
+    setup: Option<(&str, &str)>,
+    clock: &ClockOptions,
+    json: bool,
+) -> Output {
     let (setup_name, parsed) = match setup {
         None => (String::new(), Setup::default()),
         Some((name, text)) => match parse_setup(text) {
@@ -47,11 +56,17 @@ pub fn check_program_with_clock(
     let work = move || -> Result<Result<(), String>, String> {
         let session = configure_with_clock(&parsed, &LimitSettings::default(), &clock)
             .map_err(|e| with_setup_name(&setup_name, e))?;
-        Ok(session.check(&program).map_err(|d| d.render(&program)))
+        Ok(session
+            .check(&program)
+            .map_err(|d| diagnostic(&d, &program, json)))
     };
     match on_big_stack(work) {
         Some(Ok(Ok(()))) => Output {
-            stdout: "ok\n".to_string(),
+            stdout: if json {
+                "{\"ok\": true, \"error\": null}\n".into()
+            } else {
+                "ok\n".into()
+            },
             stderr: String::new(),
             exit: Exit::Success,
         },
@@ -62,7 +77,7 @@ pub fn check_program_with_clock(
         },
         Some(Err(setup_problem)) => Output::used_wrongly(setup_problem),
         None => Output {
-            stdout: format!("{}\n", internal_text()),
+            stdout: diagnostic(&internal_diagnostic(), "", json) + "\n",
             stderr: String::new(),
             exit: Exit::Failure,
         },
@@ -71,7 +86,11 @@ pub fn check_program_with_clock(
 
 /// `veri check` with its arguments, reading the files through `io`.
 pub fn check_command(args: &CheckArgs, io: &mut dyn Io) -> Output {
-    let program = match io.read_file(&args.file) {
+    let program = match if args.file == "-" {
+        io.read_stdin()
+    } else {
+        io.read_file(&args.file)
+    } {
         Ok(t) => t,
         Err(why) => return Output::used_wrongly(format!("cannot read {}: {why}", args.file)),
     };
@@ -86,9 +105,24 @@ pub fn check_command(args: &CheckArgs, io: &mut dyn Io) -> Output {
         flags: args.clock.clone(),
         system: io.system_clock(),
     };
-    check_program_with_clock(
+    check_report(
         &program,
         setup.as_ref().map(|(name, text)| (*name, text.as_str())),
         &clock,
+        args.json,
     )
+}
+
+fn diagnostic(d: &verilang_core::syntax::Diagnostic, program: &str, json: bool) -> String {
+    if json {
+        verilang_core::report::Object::new()
+            .bool("ok", false)
+            .raw(
+                "error",
+                &verilang_core::report::error_json(Some(d), program),
+            )
+            .end()
+    } else {
+        d.render(program)
+    }
 }

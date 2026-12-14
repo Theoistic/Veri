@@ -1,0 +1,2 @@
+symbol x
+answer solve partial_fractions(x^2 / x) = 0 for x

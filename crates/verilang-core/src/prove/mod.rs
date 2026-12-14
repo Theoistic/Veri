@@ -21,7 +21,7 @@
 //! from the forms the method lists, by an explicit match on the checked tree;
 //! anything else is outside its shape (governing rule 1). Every `refuted`
 //! comes from evaluating the whole claim, conditions included, at a value of
-//! its domain (governing rule 2), through [`walk`] or [`check_at`] here.
+//! its domain (governing rule 2), through `walk` or `check_at` here.
 //!
 //! Decisions where the guide is silent (each also noted at its code):
 //!
@@ -36,6 +36,7 @@ mod cases;
 mod counter;
 mod identity;
 mod induction;
+mod linear;
 mod premise;
 mod remainder;
 mod shape;
@@ -70,6 +71,8 @@ pub struct ProveRecord {
     pub span: Span,
     /// The verdict.
     pub verdict: Verdict,
+    /// Whether the claim depends on a host observation.
+    pub observed: bool,
 }
 
 /// A prove verdict.
@@ -93,6 +96,8 @@ pub enum Method {
     },
     /// `by polynomial identity`.
     PolynomialIdentity,
+    /// Contradiction by eliminating variables over the integers.
+    Linear,
     /// `by cases of a mod 2 and b mod 2`: each variable with its `L`.
     Remainder {
         /// The variables with their moduli, in the claim's order.
@@ -121,12 +126,41 @@ pub fn run(
     span: Span,
     claim: &CheckedExpr,
 ) -> Result<ProveRecord, Stop> {
-    let verdict = verdict(interp, claim)?;
-    Ok(ProveRecord { n, span, verdict })
+    // Do not replay calls to a potentially stateful host when looking for
+    // counterexamples. Treat captured observations like live ones.
+    use crate::check::Callee;
+    let mut observed = false;
+    let mut live = false;
+    claim.visit(&mut |e| {
+        observed |= match &e.kind {
+            CheckedKind::Local(slot) => {
+                interp.slot_evidence(*slot).kind == crate::evidence::EvidenceKind::Observed
+            }
+            CheckedKind::Call(call) => {
+                let reads = match call.callee {
+                    Callee::Tool(_) => true,
+                    Callee::Define(id) => {
+                        interp.program().define(id).is_some_and(|d| d.reaches_tool)
+                    }
+                    Callee::Library { .. } => matches!(call.name.as_str(), "today" | "now"),
+                };
+                live |= reads;
+                reads
+            }
+            _ => false,
+        }
+    });
+    let verdict = verdict(interp, claim, live)?;
+    Ok(ProveRecord {
+        n,
+        span,
+        verdict,
+        observed,
+    })
 }
 
 /// The verdict: the first method that settles the claim, or `unknown`.
-fn verdict(interp: &mut Interp<'_>, expr: &CheckedExpr) -> Result<Verdict, Stop> {
+fn verdict(interp: &mut Interp<'_>, expr: &CheckedExpr, observed: bool) -> Result<Verdict, Stop> {
     let Some(mut claim) = Claim::read(expr) else {
         return Err(internal("a prove claim that is not an all form"));
     };
@@ -139,7 +173,11 @@ fn verdict(interp: &mut Interp<'_>, expr: &CheckedExpr) -> Result<Verdict, Stop>
         form: CaseForm::Prove,
         tried: 0,
     });
-    let found = settle(interp, &claim)?;
+    let found = if observed {
+        cases::every_case(interp, &claim)?
+    } else {
+        settle(interp, &claim)?
+    };
     interp.pop_progress();
     Ok(found.unwrap_or(Verdict::Unknown))
 }
@@ -162,7 +200,10 @@ fn settle(interp: &mut Interp<'_>, claim: &Claim<'_>) -> Result<Option<Verdict>,
     if let Some(v) = signs::signs(interp, claim, &premise)? {
         return Ok(Some(v));
     }
-    induction::induction(interp, claim, &premise)
+    if let Some(v) = induction::induction(interp, claim, &premise)? {
+        return Ok(Some(v));
+    }
+    linear::prove(interp, claim)
 }
 
 /// An internal error: a bug in this module.

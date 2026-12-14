@@ -1,0 +1,2 @@
+let edges = [[1, 2], [1, 3], [2, 4], [3, 4]]
+answer count m in 1..4 where edges contains [1, m] and edges contains [m, 4]

@@ -29,18 +29,20 @@ In the tables, `T`, `K` and `V` stand for any type and `Number` includes whole n
 
 | Function | Gives | Notes | Source |
 | --- | --- | --- | --- |
-| `abs(x: Number)` | `Number` | Also accepts a quantity, and keeps its unit. From stage A1 also takes a `Formula` (section 6) | spec |
+| `abs(x: Number)` | `Number` | Also accepts a quantity, and keeps its unit. Also takes a `Formula` (section 6) | spec |
 | `min(a, b, …)`, `min(xs: List of T)` | `T` | Any type with an order (section 4): numbers, quantities of one kind, text, dates, times, moments, calendar steps, or the named values of one type. An empty list is an error | spec |
 | `max(a, b, …)`, `max(xs: List of T)` | `T` | As `min` | spec |
 | `sum(xs: List of Number)` | `Number` | An empty list gives `0`. Also sums quantities of one kind; an empty list of quantities gives `0` in the base unit of the kind, such as `0 m`. `sum([])` with no item type is `0` | spec |
 | `product(xs: List of Number)` | `Number` | An empty list gives `1` | draft |
 | `gcd(a: Whole, b: Whole)` | `Whole` | Never negative. `gcd(0, 0)` is `0` | spec |
 | `lcm(a: Whole, b: Whole)` | `Whole` | Never negative. `lcm(0, n)` is `0` | draft |
+| `factorial(n: Whole)` | `Whole` | Product from 1 through n, with 0! = 1. Requires n >= 0 | spec |
+| `binomial(n: Whole, k: Whole)` | `Whole` | Number of subsets of size k. Requires nonnegative arguments and returns zero for k > n | spec |
 | `is_prime(n: Whole)` | `Bool` | False for every `n` below 2. Always exact, never probabilistic | spec |
 | `factors(n: Whole)` | `List of Whole` | Every positive divisor in rising order: `factors(12)` is `[1, 2, 3, 4, 6, 12]`. `n` must be at least 1 | spec |
 | `prime_factors(n: Whole)` | `List of Whole` | With repeats, in rising order: `prime_factors(12)` is `[2, 2, 3]`. `n` must be at least 2 | draft |
 | `digits(n: Whole)` | `List of Whole` | Decimal digits, most significant first: `digits(305)` is `[3, 0, 5]`. A negative `n` is an error | spec |
-| `sqrt(x: Number)` | `Number` | Exact when `x` is the square of a whole number or fraction: `sqrt(9 / 4)` is `1.5`. Before stage A1 any other `x` is `no_exact_root`, with a hint that points to `estimate`. From stage A1 it returns the exact root instead, such as `2 * sqrt(2)` for `sqrt(8)`, and also takes a `Formula` (section 6). A negative `x` is `no_exact_root` at every stage, with the hint `a negative number has no real square root` | spec |
+| `sqrt(x: Number)` | `Number` | The exact square root, including symbolic nested roots. Negative arguments give `no_exact_root` | spec |
 | `floor(x: Number)` | `Whole` | The largest whole number not above `x` | draft |
 | `ceiling(x: Number)` | `Whole` | The smallest whole number not below `x` | draft |
 | `round(x: Number)` | `Whole` | To the nearest whole number; a half rounds away from zero, so `round(2.5)` is `3` and `round(-2.5)` is `-3` | draft |
@@ -49,7 +51,7 @@ In the tables, `T`, `K` and `V` stand for any type and `Number` includes whole n
 
 `div` and `mod` are operators, not functions. They accept any two numbers and floor: `7.5 div 2` is `3` and `7.5 mod 2` is `1.5`. They also accept two quantities of one kind: `7 m div 2 m` is `3`, and `7 m mod 2 m` is `1 m`. Any other pair is `wrong_type`. Dividing by zero with `/`, `div` or `mod` is an error.
 
-`^` is an operator too. `a^n` with a whole `n` is exact; a negative `n` gives the reciprocal, `0^0` is `1`, and zero to a negative power is `division_by_zero`. `a^(p / q)` is allowed when the result is an exact fraction: `4^(1 / 2)` is `2` and `(-8)^(1 / 3)` is `-2`. Otherwise it is `no_exact_root`. From stage A1 a power of one half follows `sqrt`: `2^(1 / 2)` is the exact root `sqrt(2)`. A quantity takes whole-number exponents only.
+`^` raises to a power. Negative whole exponents give reciprocals and `0^0` gives `1`. Zero to a negative power is `division_by_zero`. Fractional powers can give exact rationals, square roots or symbolic cube roots. Other unsupported roots give `no_exact_root`. A quantity takes whole-number exponents only.
 
 The digits of a number are the decimal digits of its numerator, plus those of its denominator when that is not 1. Every number result is checked against `Limits::number_digits` (100 000 by default) after it is computed, and one with more digits is the error `number_too_large`; its step cost has been charged already. A power whose result must be too long is refused before it is computed, so `2^2^40` is refused at once; [implementation-guide.md](implementation-guide.md) section 4, "`verilang-core::num`", gives the rule.
 
@@ -97,6 +99,27 @@ Whether one text is inside another is the operator `t contains piece`, not a fun
 | `permutations(xs: List of T)` | `List of List of T` | Every ordering, in the order produced by position. Refused with `too_many_cases` before it starts if the count exceeds the budget | spec |
 | `combinations(xs: List of T, size: Whole)` | `List of List of T` | Every choice of `size` items, each in the list's order. The choices are listed in order of position in the input: `combinations([1, 2, 3], 2)` is `[[1, 2], [1, 3], [2, 3]]`. Refused with `too_many_cases` before it starts if the count exceeds the budget | spec |
 | `subsets(xs: List of T)` | `List of List of T` | All 2^n of them, by size, smallest first, and within one size in order of position: `subsets([1, 2])` is `[[], [1], [2], [1, 2]]`. Refused with `too_many_cases` before it starts if the count exceeds the budget | spec |
+| `probability(outcomes: List of Bool)` | `Number` | Fraction of equally likely outcomes that are true | spec |
+| `reachable(edges: List of List of T, start: T, goal: T)` | `Bool` | Whether a directed path exists from start to goal | spec |
+| `shortest_path(edges: List of List of T, start: T, goal: T)` | `List of T` | A shortest directed path including both ends, or an empty list | spec |
+| `connected(edges: List of List of T)` | `Bool` | Whether all endpoints are connected ignoring direction | spec |
+| `connected(edges: List of List of T, nodes: List of T)` | `Bool` | Connectivity including isolated nodes, ignoring direction | spec |
+| `has_cycle(edges: List of List of T)` | `Bool` | Whether a directed cycle exists | spec |
+| `dependencies(edges: List of List of T, node: T)` | `List of T` | All direct and indirect prerequisites in breadth-first order | spec |
+| `topological_sort(edges: List of List of T)` | `List of T` | A prerequisite-first ordering, or an error on a cycle | spec |
+| `topological_sort(edges: List of List of T, nodes: List of T)` | `List of T` | A prerequisite-first ordering including isolated nodes | spec |
+| `dependency_layers(edges: List of List of T)` | `List of List of T` | Parallel groups of tasks in prerequisite order | spec |
+| `dependency_layers(edges: List of List of T, nodes: List of T)` | `List of List of T` | Parallel groups of tasks including isolated nodes | spec |
+| `flatten(rows: List of List of T)` | `List of T` | Concatenate the rows in order | spec |
+| `reshape(xs: List of T, width: Whole)` | `List of List of T` | Split into rows of equal positive width | spec |
+| `transpose(rows: List of List of T)` | `List of List of T` | Exchange rows and columns of a rectangular grid | spec |
+| `blocks(rows: List of List of T, height: Whole, width: Whole)` | `List of List of T` | Partition a rectangle into blocks in reading order | spec |
+| `matmul(a: List of List of Number, b: List of List of Number)` | `List of List of Number` | Exact matrix product | spec |
+| `assignments(domains: List of List of T, groups: List of List of Int, limit: Whole)` | `List of List of T` | Up to limit assignments with distinct values within each index group | spec |
+| `bidirectional_path(edges: List of List of T, start: T, goal: T)` | `List of T` | Fewest directed hops by searching from both endpoints | spec |
+| `cheapest_path(edges: List of List of T, costs: List of Number, start: T, goal: T)` | `List of T` | Minimum total nonnegative edge cost, or an empty list | spec |
+| `astar_path(edges: List of List of T, costs: List of Number, start: T, goal: T, estimates: Map of T to Number)` | `List of T` | Minimum cost with consistent estimates to the goal | spec |
+| `path_cost(edges: List of List of T, costs: List of Number, path: List of T)` | `Number` | Sum the cheapest edge for each consecutive pair of vertices | spec |
 
 **Equality.** `=` and `!=` are defined between two values of one type; any other pair is `wrong_type`. Quantities are equal when their sizes are equal, whatever the units: `1 km = 1000 m` is true. Moments are equal when they are the same instant. A set keeps the first of two equal items, so `set([1 km, 1000 m])` has one item, `1 km`.
 
@@ -105,6 +128,12 @@ Whether one text is inside another is the operator `t contains piece`, not a fun
 **Dictionary order for text.** Two texts are compared by their lower-case forms, made with the full case mapping that `lower` uses, code point by code point. If those are equal, the texts themselves are compared code point by code point. No other rule applies, such as a rule for accents, and the order does not depend on the machine's settings: `sort(["banana", "Apple", "cherry"])` is `["Apple", "banana", "cherry"]`. `sort`, `min`, `max`, `<` and the order inside sets and maps all use this rule for text.
 
 **Order inside sets and maps.** A set has no order of its own. Wherever one is needed, for printing, for `list` and for `keys`, the printing order is used, so output never depends on how the set was built. The printing order is the order above, extended to every value: `false` before `true`, lists and records item by item, and sets and maps as their sorted items. A type used as a domain is enumerated in declaration order.
+
+### Graphs and finite probability
+
+Each edge is a two-item list `[prerequisite, dependent]`. Edges are directed. Repeated edges count once. Supply a second list to `connected`, `topological_sort` or `dependency_layers` to include isolated nodes. The examples in the [graph guide](graphs.md) show ordering and failure cases.
+
+`probability` divides the number of true entries by the list length. It counts repeated outcomes separately. The empty list gives `empty_collection`.
 
 ## 5. Dates and times
 
@@ -149,7 +178,7 @@ A time has no date, so a program that needs to know the day uses a moment. To sh
 
 ## 6. Formulas
 
-These arrive with algebra stage A1. `expand` and `simplify` are core functions and need no mathematics crate. `solve`, `differentiate` and `estimate` need it.
+`expand` and `simplify` work in the core. `solve`, `differentiate`, `factor`, `partial_fractions` and `estimate` require an installed engine.
 
 | Function | Gives | Notes | Source |
 | --- | --- | --- | --- |
@@ -161,7 +190,7 @@ These arrive with algebra stage A1. `expand` and `simplify` are core functions a
 
 **Inside `estimate`.** From milestone 2, `sin`, `cos`, `exp`, `log` and `sqrt` can be used inside `estimate`, before formulas exist. There they take a number and give a number, and the unknown is a number: `answer estimate sin(x) = 1 / 2 for x in 0..6`. Turning `sin`, `cos`, `exp` or `log` into a number anywhere else is an error at check time.
 
-`pi` is a reserved word, so no program can use it as a name; stage A2 gives it its exact value, and no program breaks when it does. `e` is not reserved: Euler's number is written `exp(1)`, which stage A2 keeps exact.
+`pi` and `exp(1)` remain exact symbolic constants. `e` is available as an ordinary name. See [algebra expressions](language-reference.md) for `factor` and `partial_fractions`.
 
 ## 7. Names the library takes
 
@@ -169,7 +198,7 @@ Every function name above is taken as a function name in every program: a `defin
 
 Values are named separately, and the brackets tell the two apart. A program may write `let time = 1.5 h`, `let year = 2026`, `let today = date(2026, 12, 13)` or `let length = 3 m`, and still call `time(14, 30)`. A function name written without brackets is an error.
 
-A `define` body sees its parameters, named values, every tool and every function, the library's and the program's own, including functions defined later. It does not see top-level `let` names. A call to a `define` whose arguments print the same as those of an earlier call returns the remembered result for one step, unless the definition can reach a tool, `today()` or `now()` ([language-design.md](language-design.md), "Interpreter"). The key of a remembered result is the function and the printed form of each argument, the full form that `text` gives, never cut, so `label(1 km)` and `label(1000 m)` are two entries ([implementation-guide.md](implementation-guide.md) section 6.3, "Values").
+A `define` body sees its parameters, named values, every tool and every function, the library's and the program's own, including functions defined later. It does not see top-level `let` names. A call to a `define` whose arguments print the same as those of an earlier call returns the remembered result for one step, unless an argument contains a formula (its printed form may lose domain restrictions) or the definition can reach a tool, `today()` or `now()` ([language-design.md](language-design.md), "Interpreter"). The key of a remembered result is the function and the printed form of each argument, the full form that `text` gives, never cut, so `label(1 km)` and `label(1000 m)` are two entries ([implementation-guide.md](implementation-guide.md) section 6.3, "Values").
 
 The seven weekday values are values, so a program cannot declare another value called `monday`.
 
@@ -184,7 +213,7 @@ Unit spellings are separate and take no names: `min` is both the function and th
 - Anything random, anything that reads a file or the network. The clock is read only by `today()` and `now()`, from the host (section 5).
 - Floating-point functions. Trigonometry and logarithms exist only inside formulas and `estimate`.
 - Functions that take functions, such as `map` and `filter`. A list is built with `[expr for x in xs where condition]`, which covers both.
-- Statistics beyond `sum`, `min` and `max`. A mean is `sum(xs) / length(xs)`.
+- Statistics beyond `sum`, `min`, `max` and finite `probability`. A mean is `sum(xs) / length(xs)`.
 - Text formatting with patterns. `text` and `join` are the tools.
 
 ## 9. Delivery
@@ -194,5 +223,5 @@ Unit spellings are separate and take no names: `min` is both the function and th
 | Sections 2, 3, 4 | Milestone 1 |
 | Section 5 | Milestone 1, with quantities |
 | `sin`, `cos`, `exp`, `log` and `sqrt` inside `estimate` | Milestone 2 |
-| Section 6, with `solution` and the formula forms of `sqrt`, `abs`, `sin`, `cos`, `exp` and `log` | Algebra stage A1 |
-| The exact values of `pi` and `exp(1)` | Algebra stage A2; `pi` is reserved from milestone 1 |
+| Section 6, with `solution` and the formula forms of `sqrt`, `abs`, `sin`, `cos`, `exp` and `log` | Algebra |
+| The exact values of `pi` and `exp(1)` | Algebra; `pi` is reserved from milestone 1 |

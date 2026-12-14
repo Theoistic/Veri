@@ -531,13 +531,6 @@ impl<'a> Flat<'a> {
         self.depth -= 1;
     }
 
-    /// Prints an expression in brackets whatever its position.
-    fn bracketed(&mut self, e: &'a Expr) {
-        self.w("(");
-        self.expr(e, Ctx::FULL);
-        self.w(")");
-    }
-
     /// Prints an expression's own text, without brackets around it.
     fn inner(&mut self, e: &'a Expr, before_best: bool) {
         let start = self.out.len();
@@ -839,10 +832,9 @@ impl<'a> Flat<'a> {
                 self.w(NEG);
                 if is_neg(arg) {
                     // `--` would start a comment (grammar.md section 2.2).
-                    self.bracketed(arg);
-                } else {
-                    self.expr(arg, Ctx::operand(operand_levels(NEG, true).0));
+                    self.w(" ");
                 }
+                self.expr(arg, Ctx::operand(operand_levels(NEG, true).0));
             }
             UnaryOp::Not => {
                 self.w(NOT);
@@ -891,8 +883,7 @@ impl<'a> Flat<'a> {
                 } => {
                     self.w(NEG);
                     if is_neg(arg) {
-                        self.bracketed(arg);
-                        return;
+                        self.w(" ");
                     }
                     e = arg;
                 }
@@ -3180,17 +3171,17 @@ mod tests {
             // exponent ::= "-" exponent | power
             (pow(num("2"), neg(num("3"))), "2^-3"),
             (pow(num("2"), neg(pow(num("3"), num("2")))), "2^-3^2"),
-            (pow(num("2"), neg(neg(num("3")))), "2^-(-3)"),
+            (pow(num("2"), neg(neg(num("3")))), "2^- -3"),
             (pow(num("2"), neg(mul(a(), b()))), "2^-(a * b)"),
             (pow(num("2"), mul(a(), b())), "2^(a * b)"),
             (pow(field(n("s"), "a"), num("2")), "s.a^2"),
             // the minus sign
-            (neg(neg(x())), "-(-x)"),
+            (neg(neg(x())), "- -x"),
             (neg(add(a(), b())), "-(a + b)"),
             (mul(neg(a()), b()), "-a * b"),
             (neg(mul(a(), b())), "-(a * b)"),
             (mul(a(), neg(b())), "a * -b"),
-            (sub(a(), neg(neg(b()))), "a - -(-b)"),
+            (sub(a(), neg(neg(b()))), "a - - -b"),
             // left grouping
             (sub(sub(a(), b()), x()), "a - b - x"),
             (sub(a(), sub(b(), x())), "a - (b - x)"),
