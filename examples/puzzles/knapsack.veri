@@ -1,5 +1,6 @@
+-- Items 1 to 4: weight in kilograms and value in pounds. The bag holds at most 7 kg.
 let weights = [2,3,4,5]
-let prices = [3,4,5,8]
+let values = [3,4,5,8]
 answer find bag in subsets(1..4)
   where sum([get(weights,i) for i in bag]) <= 7
-  highest sum([get(prices,i) for i in bag])
+  highest sum([get(values,i) for i in bag])

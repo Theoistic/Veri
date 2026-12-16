@@ -1,31 +1,9 @@
--- One worker, twelve slots. Each pair must run in the stated order.
--- Four jobs are due by slot 4 and another four by slot 8.
-answer count pack, ship, archive, report, compile, test, audit, approve, plan, design, draft, review in 1..12
-  where distinct(
-    pack,
-    ship,
-    archive,
-    report,
-    compile,
-    test,
-    audit,
-    approve,
-    plan,
-    design,
-    draft,
-    review
-  )
-    and plan < design
-    and design <= 4
-    and draft < review
-    and review <= 4
-    and design < compile
-    and compile < test
-    and test <= 8
-    and review < audit
-    and audit < approve
-    and approve <= 8
-    and test < pack
-    and pack < ship
-    and approve < archive
-    and archive < report
+-- One worker does twelve jobs, one per slot from 1 to 12.
+-- Each job must wait for the job before it in its chain.
+-- Deadlines: design and review by slot 4, test and approve by slot 8.
+answer count plan, design, draft, review, compile, test, audit, approve, pack, ship, archive, report in 1..12
+  where distinct(plan, design, draft, review, compile, test, audit, approve, pack, ship, archive, report)
+    and plan < design and design < compile and compile < test and test < pack and pack < ship
+    and draft < review and review < audit and audit < approve and approve < archive and archive < report
+    and design <= 4 and review <= 4
+    and test <= 8 and approve <= 8

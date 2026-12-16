@@ -14,9 +14,9 @@ The [comparison script](../evaluation/puzzles.py) checks the same solutions in t
 | Sudoku | Domains and index groups | 3,926 | 10.68 |
 | Hard Sudoku | Individual variables and distinct constraints | 4,168,538 | 141.73 |
 | Hard Sudoku | Domains and index groups | 112,901 | 12.76 |
-| Four disks | Shortest move search | 42,305 | 14.80 |
+| Four disks | Shortest move search | 38,319 | 11.02 |
 | Four disks | Disk move counts | 1,601 | 10.72 |
-| Five disks | Shortest move search | 194,059 | 26.18 |
+| Five disks | Shortest move search | 177,735 | 20.62 |
 | Five disks | Disk move counts | 3,898 | 11.16 |
 
 The hard Sudoku fits the default budget with grouped constraints. The direct Hanoi program exploits the three-peg recurrence and still produces an exponential number of states. Execution steps are interpreter accounting units. Wall time varies by platform and load.

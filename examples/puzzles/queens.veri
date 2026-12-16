@@ -1,10 +1,11 @@
--- Choose a safe column for the next row.
-define safe(p: List of Int, q: Int) gives Bool =
-  not (p contains q) and (all i in 1..length(p):
-    abs(get(p,i) - q) != length(p) + 1 - i)
+-- A queen in row r and column q is safe if no queen in the rows above
+-- shares its column or a diagonal with it.
+define safe(p: List of Int, r: Int, q: Int) gives Bool =
+  not (p contains q) and (all i in 1..(r - 1): abs(get(p,i) - q) != r - i)
 let n = 8
--- Reflect the left half, counting the centre column only once.
+-- Each board lists the queen's column row by row. Place row 1 only in the
+-- left half; mirroring those boards gives the rest without counting any twice.
 let starts = [[q] for q in 1..((n + 1) div 2)]
-let half = repeat boards from starts for row in 2..n:
-  flatten([[flatten([p,[q]]) for q in 1..n where safe(p,q)] for p in boards])
+let half = repeat boards from starts for r in 2..n:
+  flatten([[flatten([p,[q]]) for q in 1..n where safe(p,r,q)] for p in boards])
 answer flatten([half, [[n + 1 - q for q in p] for p in half where get(p,1) <= n div 2]])

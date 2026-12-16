@@ -1,2 +1,5 @@
--- One ace has already been drawn. Three remain in 51 cards.
-answer binomial(3, 2) / binomial(51, 2)
+-- The first card drawn was an ace, so 3 aces remain among 51 cards.
+let aces_left = 4 - 1
+let cards_left = 52 - 1
+-- Ways to draw two of the remaining aces, over ways to draw any two cards.
+answer binomial(aces_left, 2) / binomial(cards_left, 2)

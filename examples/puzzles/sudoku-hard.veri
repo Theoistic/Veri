@@ -9,8 +9,10 @@ let board = [
   [0, 0, 8, 5, 0, 0, 0, 1, 0],
   [0, 9, 0, 0, 0, 0, 4, 0, 0]
 ]
--- Positions are one-based. Stop at two to detect ambiguity.
+-- 0 marks a blank. Cells are numbered 1 to 81, row by row.
+-- Every row, column and 3x3 box holds distinct digits.
 let cells = reshape(1..81, 9)
 let groups = flatten([cells, transpose(cells), blocks(cells, 3, 3)])
 let options = [if n = 0 then 1..9 else [n] for n in flatten(board)]
+-- Ask for up to two solutions: a second one would show the puzzle is ambiguous.
 answer [reshape(a, 9) for a in assignments(options, groups, 2)]

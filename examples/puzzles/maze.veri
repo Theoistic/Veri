@@ -1,16 +1,8 @@
--- The cells are numbered 1..16 in reading order.
-let hallways = [
-  [1, 2],
-  [2, 3],
-  [2, 6],
-  [6, 10],
-  [10, 9],
-  [9, 13],
-  [10, 11],
-  [11, 7],
-  [7, 8],
-  [8, 12],
-  [12, 16]
+-- Rooms 1 to 16 are numbered in reading order on a 4 by 4 grid.
+-- Each corridor joins two rooms and can be walked in either direction.
+let corridors = [
+  [1, 2], [2, 3], [2, 6], [6, 10], [10, 9], [9, 13],
+  [10, 11], [11, 7], [7, 8], [8, 12], [12, 16]
 ]
-let edges = flatten([hallways, [reverse(p) for p in hallways]])
-answer (edges: hallways, path: bidirectional_path(edges, 1, 16))
+let both_ways = flatten([corridors, [reverse(c) for c in corridors]])
+answer (edges: corridors, path: bidirectional_path(both_ways, 1, 16))

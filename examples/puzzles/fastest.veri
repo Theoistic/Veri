@@ -1,4 +1,7 @@
+-- One-way roads towards D and the minutes each one takes.
 let roads = [["A", "B"], ["B", "D"], ["A", "C"], ["C", "D"], ["A", "D"]]
 let minutes = [40, 50, 22, 35, 70]
-let route = astar_path(roads, minutes, "A", "D", {"A": 50, "B": 40, "C": 30, "D": 0})
+-- The fewest minutes each town can possibly be from D.
+let at_least = {"A": 50, "B": 40, "C": 30, "D": 0}
+let route = astar_path(roads, minutes, "A", "D", at_least)
 answer (edges: roads, costs: minutes, path: route, total: path_cost(roads, minutes, route) * 1 min)

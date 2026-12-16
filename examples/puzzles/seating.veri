@@ -1,3 +1,6 @@
+-- Each name stands for that person's seat, 1 to 4 from the left.
 answer find ada, ben, cy, dan in 1..4
-  where distinct(ada,ben,cy,dan)
-    and ada + 1 = ben and cy > ben and dan = 1
+  where distinct(ada, ben, cy, dan)
+    and dan = 1          -- Dan sits in the first seat
+    and ben = ada + 1    -- Ben sits immediately after Ada
+    and cy > ben         -- Cy sits somewhere after Ben

@@ -1,3 +1,4 @@
+-- Each pair [before, after]: the first job must finish before the second starts.
 let edges = [
   ["lint", "build"],
   ["test", "build"],
@@ -5,4 +6,5 @@ let edges = [
   ["build", "ship"],
   ["review", "ship"]
 ]
+-- Jobs in the same layer have nothing left to wait for, so they can run together.
 answer (edges: edges, layers: dependency_layers(edges))

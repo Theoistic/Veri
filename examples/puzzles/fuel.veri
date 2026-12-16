@@ -1,3 +1,5 @@
 let trip = 420 km
-let litres = trip / 100 km * 6.5
-answer (litres: litres, cost: litres * 1.8)
+let per_100_km = 6.5   -- litres of fuel per 100 km
+let price = 1.8        -- per litre
+let litres = trip / 100 km * per_100_km
+answer (litres: litres, cost: litres * price)

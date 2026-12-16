@@ -43,6 +43,8 @@ export async function checkPuzzles(module,reports) {
   }
   for(const p of puzzles) {
     assert.ok(!reports.has(p.id),"Duplicate id "+p.id);
+    assert.ok(p.question && p.ask && p.reply, "Missing question or reply for "+p.id);
+    assert.doesNotMatch(p.ask+p.reply, /—|\*\*|`|^#/m, "Plain text only in "+p.id);
     const file=await readFile(new URL("../examples/puzzles/"+p.id+".veri",import.meta.url),"utf8");
     assert.equal(p.source,file.replaceAll("\r\n","\n"));
     const report=await execute(p.source);

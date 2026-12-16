@@ -1,3 +1,4 @@
+-- Each road runs one way, from the first town to the second; km lists their lengths in the same order.
 let roads = [["A", "B"], ["B", "D"], ["A", "C"], ["C", "D"], ["A", "D"]]
 let km = [40, 50, 30, 75, 110]
 let route = cheapest_path(roads, km, "A", "D")

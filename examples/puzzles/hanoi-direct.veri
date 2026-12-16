@@ -1,4 +1,9 @@
+-- Ten disks start on peg 1 and must all reach peg 3.
 let n = 10
+-- On the shortest route, disk i first moves at turn 2^(i - 1) and then every 2^i turns.
 define moves(t: Int, i: Int) gives Int = (t + 2^(i - 1)) div 2^i
-define direction(i: Int, size: Int) gives Int = if (size - i) mod 2 = 0 then 2 else 1
-answer [[1 + moves(t, i) * direction(i, n) mod 3 for i in 1..n] for t in 0..2^n - 1]
+-- Each disk always steps the same way round the pegs: 1, 3, 2 when its distance
+-- from the largest of the n disks is even, and 1, 2, 3 when it is odd.
+define step(i: Int, n: Int) gives Int = if (n - i) mod 2 = 0 then 2 else 1
+-- The peg of every disk after each turn, from the start to the finish.
+answer [[1 + moves(t, i) * step(i, n) mod 3 for i in 1..n] for t in 0..2^n - 1]

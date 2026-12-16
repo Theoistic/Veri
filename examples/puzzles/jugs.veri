@@ -1,3 +1,4 @@
+-- a is the 3-litre jug, b the 5-litre jug. Both start empty.
 answer search s from (a: 0, b: 0) until s.b = 4: [
   (a: 3, b: s.b),  -- fill the small jug
   (a: s.a, b: 5),  -- fill the large jug

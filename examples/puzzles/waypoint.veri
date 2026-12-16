@@ -1,5 +1,8 @@
+-- Each road runs one way, from the first town to the second; km lists their lengths in the same order.
 let roads = [["A", "B"], ["B", "C"], ["A", "C"], ["C", "D"], ["B", "D"]]
 let km = [6, 8, 9, 5, 20]
-let first_leg = cheapest_path(roads, km, "A", "B")
-let second_leg = cheapest_path(roads, km, "B", "D")
-answer (via: "B", km: path_cost(roads, km, first_leg) + path_cost(roads, km, second_leg))
+let stop = "B"
+-- The trip must pass through the stop, so it is the shortest drive to the stop plus the shortest drive on from it.
+let to_stop = cheapest_path(roads, km, "A", stop)
+let from_stop = cheapest_path(roads, km, stop, "D")
+answer (via: stop, km: path_cost(roads, km, to_stop) + path_cost(roads, km, from_stop))

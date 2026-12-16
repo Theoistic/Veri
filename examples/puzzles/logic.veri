@@ -1,4 +1,7 @@
+-- Each person has a different pet.
 type Pet is cat or dog or fish
 answer find ana, ben, cy in Pet
-  where distinct(ana,ben,cy)
-    and ana != cat and ben != dog and ben != cat and cy != fish
+  where distinct(ana, ben, cy)
+    and ana != cat
+    and ben != dog and ben != cat
+    and cy != fish

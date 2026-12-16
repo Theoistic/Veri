@@ -1,6 +1,6 @@
 # Reasoning puzzles
 
-Open the [puzzle collection](https://theoistic.github.io/Veri/#puzzles) or run a file locally with `veri run examples/puzzles/hanoi.veri`. The playground runs the same source in a browser worker. Change a value and press Run. Reset restores the original. The full result includes the interpreter's evidence and all returned states.
+Open the [puzzle collection](https://theoistic.github.io/Veri/#puzzles) or run a file locally with `veri run examples/puzzles/hanoi.veri`. Each puzzle page shows the question as a person would ask it, the program a model writes for it, the interpreter's result and the reply the model gives from that result. The playground runs the same source in a browser worker. Change a value and press Run. Reset restores the original. The full result includes the interpreter's evidence and all returned states.
 
 ## From a question to a model
 

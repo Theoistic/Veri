@@ -1,7 +1,9 @@
--- Farmer, wolf, goat, cabbage. 0 is left, 1 is right.
+-- State: the bank of [farmer, wolf, goat, cabbage]. 0 is the start bank, 1 the far bank.
+-- Safe when the farmer is with the goat, or the goat is with neither the wolf nor the cabbage.
 define safe(s: List of Int) gives Bool =
   get(s,1) = get(s,3) or
   (get(s,2) != get(s,3) and get(s,4) != get(s,3))
+-- The farmer rows across with one passenger from his bank. Passenger 1 means he goes alone.
 define cross(s: List of Int, passenger: Int) gives List of Int =
   [if i = 1 or i = passenger then 1 - get(s,i) else get(s,i) for i in 1..4]
 answer search s from [0,0,0,0] until s = [1,1,1,1]: [

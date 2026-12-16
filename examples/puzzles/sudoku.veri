@@ -1,3 +1,4 @@
+-- The clues, row by row; 0 is a blank cell.
 let board = [
   [5, 3, 0, 0, 7, 0, 0, 0, 0],
   [6, 0, 0, 1, 9, 5, 0, 0, 0],
@@ -9,8 +10,10 @@ let board = [
   [0, 0, 0, 4, 1, 9, 0, 0, 5],
   [0, 0, 0, 0, 8, 0, 0, 7, 9]
 ]
--- Positions are one-based. Stop at two to detect ambiguity.
+-- Cells are numbered 1 to 81. Each row, column and 3x3 box holds distinct digits.
 let cells = reshape(1..81, 9)
 let groups = flatten([cells, transpose(cells), blocks(cells, 3, 3)])
+-- A blank may be any digit 1 to 9; a clue is fixed.
 let options = [if n = 0 then 1..9 else [n] for n in flatten(board)]
+-- Ask for up to two solutions: one means unique, two means ambiguous.
 answer [reshape(a, 9) for a in assignments(options, groups, 2)]

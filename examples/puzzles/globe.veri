@@ -1,9 +1,11 @@
--- Great-circle distance in km on a sphere of radius 6371 km.
--- Solve the haversine relation for the shorter arc.
+-- Great-circle distance from London (51.5 N) to Paris (48.86 N),
+-- 2.48 degrees of longitude apart, on a spherical Earth of radius 6371 km.
+let radius = 6371
 let lat_a = 51.5
 let lat_b = 48.86
 let longitude_gap = 2.48
-let a = (lat_b - lat_a) * pi / 360
-let b = longitude_gap * pi / 360
-let k = sin(a)^2 + cos(lat_a * pi / 180) * cos(lat_b * pi / 180) * sin(b)^2
-answer estimate sin(x / 12742)^2 = k for x in 0..20015
+let deg = pi / 180
+-- Haversine: sin(d / 2r)^2 = sin(dlat / 2)^2 + cos(lat_a) cos(lat_b) sin(dlon / 2)^2
+let h = sin((lat_b - lat_a) * deg / 2)^2 + cos(lat_a * deg) * cos(lat_b * deg) * sin(longitude_gap * deg / 2)^2
+-- The shorter arc is at most half the circumference, about 20015 km.
+answer estimate sin(x / (2 * radius)) = sqrt(h) for x in 0..20015

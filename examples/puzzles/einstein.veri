@@ -1,14 +1,22 @@
--- Each name denotes its house number, from left to right.
+-- Each name stands for its house number, 1 to 5 from left to right.
 answer find norwegian, blue, milk, green, white, coffee, brit, red, yellow, dunhill, horse, swede, dog, dane, tea, german, prince, beer, master, water, blend, cat, mall, bird, fish in 1..5
   where distinct(norwegian,brit,swede,dane,german)
     and distinct(blue,green,white,red,yellow)
     and distinct(milk,coffee,tea,beer,water)
     and distinct(dunhill,prince,master,blend,mall)
     and distinct(horse,dog,cat,bird,fish)
-    and brit = red and swede = dog and dane = tea
-    and green + 1 = white and green = coffee
-    and mall = bird and yellow = dunhill
-    and milk = 3 and norwegian = 1
-    and abs(blend - cat) = 1 and abs(horse - dunhill) = 1
-    and master = beer and german = prince
-    and abs(norwegian - blue) = 1 and abs(blend - water) = 1
+    and norwegian = 1                 -- the Norwegian lives in the first house
+    and milk = 3                      -- the middle house drinks milk
+    and brit = red                    -- the Brit lives in the red house
+    and swede = dog                   -- the Swede keeps dogs
+    and dane = tea                    -- the Dane drinks tea
+    and green + 1 = white             -- green is just left of white
+    and green = coffee                -- the green house drinks coffee
+    and mall = bird                   -- Pall Mall smoker keeps birds
+    and yellow = dunhill              -- the yellow house smokes Dunhill
+    and master = beer                 -- Bluemaster smoker drinks beer
+    and german = prince               -- the German smokes Prince
+    and abs(norwegian - blue) = 1     -- the Norwegian lives next to blue
+    and abs(blend - cat) = 1          -- Blend smoker lives next to the cats
+    and abs(horse - dunhill) = 1      -- horses live next to Dunhill
+    and abs(blend - water) = 1        -- Blend smoker lives next to water

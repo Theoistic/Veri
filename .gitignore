@@ -6,3 +6,6 @@
 /evaluation/__pycache__/
 /site/manual.json
 /site/programs.js
+/datagen/
+/datagen_v2/
+__pycache__/

@@ -37,7 +37,33 @@ function highlight() {
   }
   block.append(source.slice(end)+"\n");
   $("highlight").replaceChildren(block);
+  $("reply").classList.toggle("stale", !!current?.puzzle && source !== current.source);
   syncScroll();
+}
+// Questions and replies are plain text. Blank lines split paragraphs, "1. " or "- "
+// lines form lists and blocks of digits and dots are grids.
+function prose(body, text) {
+  body.replaceChildren();
+  for (const block of text.trim().split(/\n\s*\n/)) {
+    const lines = block.split("\n");
+    const kind = lines.every(l=>/^\d+\. /.test(l)) ? "ol" : lines.every(l=>/^- /.test(l)) ? "ul"
+      : lines.every(l=>/^[\d. ]+$/.test(l)) ? "pre" : "p";
+    const el = document.createElement(kind);
+    if (kind === "ol" || kind === "ul") for (const line of lines) {
+      const item = document.createElement("li");
+      item.textContent = line.replace(/^(\d+\.|-) /,"");
+      el.append(item);
+    }
+    else el.textContent = block;
+    body.append(el);
+  }
+}
+function showTurns(puzzle) {
+  $("ask").hidden = $("reply").hidden = !puzzle?.ask;
+  if (!puzzle?.ask) return;
+  prose($("ask").querySelector("div"), puzzle.ask);
+  prose($("reply").querySelector("div"), puzzle.reply);
+  $("reply").classList.toggle("stale", program.value !== puzzle.source);
 }
 function syncScroll() {
   $("highlight").scrollTop = $("lines").scrollTop = program.scrollTop;
@@ -262,10 +288,13 @@ async function route() {
     wrapEditor();
     $("puzzle-back").hidden = !puzzle;
     $("tabs").hidden = !!puzzle;
+    showTurns(puzzle && current);
     const heading = $("full-tools").querySelector("h1");
     const intro = $("full-tools").querySelector("p");
     heading.textContent = puzzle ? current.title : "Playground";
     intro.textContent = puzzle ? current.question : "Choose a program or write your own. Press Ctrl or ⌘ + Enter to run.";
+    intro.hidden = !!(puzzle && current.ask);
+    document.querySelector("label[for=program]").textContent = puzzle ? "Model’s program" : "Program";
     if (puzzle) {
       activeLink("puzzles");
       document.title = current.title + " · Veri";

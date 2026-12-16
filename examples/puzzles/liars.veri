@@ -1,2 +1,3 @@
 -- Ana says Ben lies. Ben says they are both liars.
+-- Each person tells the truth exactly when their own statement is true.
 answer find ana, ben in [true, false] where ana = (not ben) and ben = (not ana and not ben)

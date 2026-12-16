@@ -1,7 +1,9 @@
+-- The three trains: when each leaves and when it arrives.
 let trains = [
   (depart: time(8, 45), arrive: time(10, 30)),
   (depart: time(9, 10), arrive: time(10, 15)),
   (depart: time(9, 25), arrive: time(10, 10))
 ]
+-- I reach the station at 09:00 and need five minutes to board.
 let ready = time(9, 0) + 5 minutes
 answer find train in trains where train.depart >= ready lowest train.arrive

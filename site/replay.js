@@ -151,8 +151,12 @@ function sudoku(p,answers,source,sample,run) {
   const valid=(b,min)=>list(b)&&b.length===n&&b.every(r=>list(r)&&r.length===n&&r.every(x=>int(x,n,min)));
   if(!valid(board,0) || !list(answers) || answers.length>2 || !answers.every(b=>valid(b,1))) return;
   const cells=grid(p,n,n===9?"sudoku":"latin");
+  // Draw computed digits in their own layer: browsers differ in how they align placeholders.
+  const solved=[];
   const inputs=board.flat().map((digit,i)=>{
-    const input=el("input");
+    const input=el("input"),cell=el("span",null,"cell"),shown=el("span");
+    shown.setAttribute("aria-hidden","true");
+    solved.push(shown);
     input.setAttribute("aria-label",`Row ${Math.floor(i/n)+1} column ${i%n+1}`);
     input.inputMode="numeric";
     input.maxLength=1;
@@ -164,14 +168,15 @@ function sudoku(p,answers,source,sample,run) {
       input.className=input.value?"given":"";
       clearSolution();
     };
-    cells.append(input);
+    cell.append(input,shown);
+    cells.append(cell);
     return input;
   });
   const apply=el("button","Solve grid"), toggle=el("button","Hide solution"), other=el("button","Second solution");
   const note=el("p","Edit the clues, then solve. Mint digits are computed.","readout");
   let hidden=false,index=0;
   function display() {
-    inputs.forEach((input,i)=>input.placeholder=hidden?"":answers[index]?.[Math.floor(i/n)][i%n]??"");
+    inputs.forEach((input,i)=>solved[i].textContent=hidden||input.value?"":answers[index]?.[Math.floor(i/n)][i%n]??"");
     toggle.textContent=hidden?"Show solution":"Hide solution";
     other.textContent=index?"First solution":"Second solution";
   }

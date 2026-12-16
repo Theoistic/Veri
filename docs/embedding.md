@@ -16,6 +16,53 @@ fn main() {
 
 `Session::check` validates without execution. `Session::run` starts a fresh program each time and retains host configuration. Use `declare_unit`, `declare_tool` and `set_clock` for explicit capabilities. The [minimal host](../crates/verilang-core/examples/minimal_host.rs) omits the math engine. Use `cargo build --profile compact --locked --example minimal_host` for a size-optimised build. The [browser host](../crates/verilang-core/examples/browser_host.rs) installs mathematics.
 
+## Document search with `lookup`
+
+Veri has no search of its own. A host that has one, by embeddings or any other way, declares it as a tool. Programs can then look things up and calculate with what they find.
+
+```rust
+use verilang_core::host::ToolError;
+use verilang_core::{Limits, Session, Value};
+
+/// The host's own search: the matching passages, the best first.
+fn search(query: &str) -> Result<Vec<String>, String> {
+    let passages = ["Pump X200: The warranty is 24 months."];
+    Ok(passages.iter().filter(|p| query.split(' ').all(|w| p.contains(w))).map(|p| p.to_string()).collect())
+}
+
+fn main() {
+    let mut session = Session::new(Limits::DEFAULT);
+    let lookup = |args: &[Value]| {
+        let Some(Value::Text(query)) = args.first() else { return Err(ToolError::new("the query is not a text")) };
+        let found = search(query).map_err(ToolError::new)?;
+        Ok(Value::List(found.iter().map(|p| Value::Text(p.as_str().into())).collect()))
+    };
+    session
+        .declare_tool("lookup(query: Text) gives List of Text", "passages that match the query", lookup)
+        .expect("a valid signature");
+    let src = "answer lookup(\"X200 warranty\")";
+    println!("{}", session.run(src).to_text(src));
+}
+```
+
+```
+answer: ["Pump X200: The warranty is 24 months."]
+evidence: observed, from lookup (1 call)
+```
+
+- The evidence says `observed`: the answer rests on the documents, and Veri did not check them.
+- Return an empty list when nothing matches. The program then prints `answer: []`.
+- Return a `ToolError` when the search itself fails. The program stops with `tool lookup failed:` and its message.
+- The name `search` is taken: it is a Veri keyword. `Limits::tool_calls` bounds the calls of one run.
+- Passages are text for the reader, usually a language model. To calculate with a number from a passage, the model writes a second program with that number.
+
+To try a program without a host, give the tool's results in a file: `veri run ask.veri --setup ask.setup`.
+
+```
+tool lookup(query: Text) gives List of Text
+  "X200 warranty" -> ["Pump X200: The warranty is 24 months."]
+```
+
 ## Subprocess interface
 
 For one program, pass UTF-8 source to `veri run --json -`. For many independent programs, keep `veri batch` open. Write a JSON string per line, escaping newlines in the source. Read one flushed JSON object before writing the next request. A malformed envelope returns `invalid_request`. The next request is independent.

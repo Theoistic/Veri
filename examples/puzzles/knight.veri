@@ -1,11 +1,17 @@
--- A square is numbered 1..25. Visit a least-connected next square.
+-- Squares are numbered 1 to 25, row by row from the top left corner.
+-- A knight moves two squares one way and one square the other.
 define row(p: Int) gives Int = (p - 1) div 5
 define col(p: Int) gives Int = (p - 1) mod 5
-define moves(p: Int, seen: List of Int) gives List of Int =
-  [q for q in 1..25 where not (seen contains q)
-    and (row(p) - row(q))^2 + (col(p) - col(q))^2 = 5]
+-- The squares a knight on p attacks. Veri remembers each result.
+define jumps(p: Int) gives List of Int =
+  [q for q in 1..25 where (row(p) - row(q))^2 + (col(p) - col(q))^2 = 5]
+-- The unvisited squares a knight on p can reach.
+define exits(p: Int, visited: List of Int) gives List of Int =
+  [q for q in jumps(p) where not (visited contains q)]
+-- From the corner, always move to the square with the fewest onward exits.
+-- A tie goes to the lower-numbered square.
 let tour = repeat path from [1] for i in 2..25:
-  flatten([path,[first(find q in moves(last(path),path)
-    where true lowest length(moves(q,path))).q]])
+  flatten([path, [first(find q in exits(last(path), path)
+    where true lowest length(exits(q, path))).q]])
 check length(unique(tour)) = 25
 answer tour

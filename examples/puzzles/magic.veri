@@ -1,5 +1,9 @@
+-- The grid, row by row:  a b c / d e f / g h i
 answer find a,b,c,d,e,f,g,h,i in 1..9
   where distinct(a,b,c,d,e,f,g,h,i)
+    -- rows
     and a+b+c = 15 and d+e+f = 15 and g+h+i = 15
+    -- columns
     and a+d+g = 15 and b+e+h = 15 and c+f+i = 15
+    -- diagonals
     and a+e+i = 15 and c+e+g = 15

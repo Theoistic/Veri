@@ -1,4 +1,5 @@
+-- Two legs of driving with a half-hour break; the car uses 6 litres per 100 km.
 let start = time(8, 30)
 let driving = 150 km / 75 km/h + 90 km / 60 km/h
-let fuel = (150 + 90) * 6 / 100
-answer (arrival: start + driving + 30 minutes, litres: fuel, cost: fuel * 1.5)
+let litres = (150 + 90) * 6 / 100
+answer (arrival: start + driving + 30 minutes, litres: litres, cost: litres * 1.5)

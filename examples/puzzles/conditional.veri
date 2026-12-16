@@ -1,4 +1,5 @@
--- What is the probability of two aces given at least one?
-let both = binomial(4, 2)
-let at_least_one = binomial(52, 2) - binomial(48, 2)
-answer both / at_least_one
+-- Two cards from a 52-card deck with 4 aces. Given at least one ace,
+-- what is the probability that both are aces? Count unordered pairs.
+let both_aces = binomial(4, 2)
+let at_least_one_ace = binomial(52, 2) - binomial(52 - 4, 2)
+answer both_aces / at_least_one_ace

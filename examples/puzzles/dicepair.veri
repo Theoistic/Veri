@@ -1,2 +1,4 @@
-let rolls = flatten([[a + b for b in 1..6] for a in 1..6])
-answer probability([s = 8 for s in rolls where s >= 7])
+-- The 36 equally likely totals of two fair dice.
+let totals = flatten([[a + b for b in 1..6] for a in 1..6])
+-- Keep the totals of at least 7; the chance that one of them is exactly 8.
+answer probability([t = 8 for t in totals where t >= 7])
