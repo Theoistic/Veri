@@ -1,0 +1,8 @@
+answer [
+  pi * 1 m < 4 m,
+  pi * 1 m > 3 m,
+  sqrt(2) * 1 m = sqrt(2) * 100 cm,
+  pi * 1 m = 2 m,
+  pi * 1 km > 3141 m,
+  pi * 1 km < 3142 m
+]

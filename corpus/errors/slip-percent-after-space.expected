@@ -1,0 +1,3 @@
+error at line 1, column 11
+  % is not part of the language
+  write 15%

@@ -1,0 +1,19 @@
+-- sqrt(pi)^2 is decided the same as pi: one value, the first form kept
+check [pi, 1] = [sqrt(pi)^2, 1]
+check (a: pi) = (a: sqrt(pi)^2)
+check set([pi]) = set([sqrt(pi)^2])
+check {pi: 1} = {sqrt(pi)^2: 1}
+check [exp(1) * exp(1)] contains exp(1)^2
+check not distinct(pi, sqrt(pi)^2)
+check length(set([sqrt(2) + sqrt(3), sqrt(3) + sqrt(2)])) = 1
+answer (
+  unique: unique([sqrt(pi)^2, pi, 3]),
+  tally: tally([sqrt(pi)^2, pi, 3]),
+  set: set([pi, sqrt(pi)^2]),
+  position: position([3, sqrt(pi)^2, pi], pi),
+  get: get({pi: 7}, sqrt(pi)^2),
+  union: union(set([pi]), set([sqrt(pi)^2])),
+  intersection: intersection(set([pi, 1]), set([sqrt(pi)^2, 2])),
+  difference: difference(set([pi, 1]), set([sqrt(pi)^2])),
+  path: shortest_path([[pi, 2], [2, sqrt(pi)^2]], 2, pi)
+)

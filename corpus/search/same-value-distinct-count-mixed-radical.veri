@@ -1,0 +1,3 @@
+-- a tested distinct compares a mixed radical, it does not turn it into a number
+check (count a, b, c in [sqrt(2) + sqrt(5), 3, 4] where distinct(a, b, c)) = 6
+answer count a, b in [sqrt(2) + sqrt(5), 3] where distinct(a, b)

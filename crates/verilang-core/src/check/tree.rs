@@ -97,7 +97,10 @@ impl Origin {
     /// The expression in its canonical print, as messages fill it in:
     /// `2^(1 / 5)`, `sin(1)`. Empty if the node cannot be found.
     pub fn print(&self) -> String {
-        self.expr().map(print_expr).unwrap_or_default()
+        match self.expr() {
+            Some(e) => print_expr(e),
+            None => flat_prefix(&self.tree, self.span).unwrap_or_default(),
+        }
     }
 }
 
@@ -137,6 +140,10 @@ impl CheckedExpr {
             CheckedKind::Binary { lhs, rhs, .. } => {
                 f(lhs);
                 f(rhs);
+            }
+            CheckedKind::Flat { first, links } => {
+                f(first);
+                links.iter().for_each(|l| f(&l.rhs));
             }
             CheckedKind::Chain { first, links } => {
                 f(first);
@@ -185,7 +192,9 @@ impl CheckedExpr {
                 ..
             } => {
                 binders.iter().for_each(|b| b.domain.for_each_expr(f));
-                f(body);
+                if let Some(body) = body {
+                    f(body);
+                }
                 if let Some((_, e)) = best {
                     f(e);
                 }
@@ -343,6 +352,17 @@ pub enum CheckedKind {
         /// The right operand.
         rhs: Box<CheckedExpr>,
     },
+    /// A flat chain of one left-grouped level (`ast::ExprKind::Flat`),
+    /// which means the left-grouped tree of [`CheckedKind::Binary`] nodes
+    /// `((first op b) op c) …`. Every walker treats it as that tree, with a
+    /// loop; `prove` and narrowing, which read only the shapes they know,
+    /// leave it to the plain path.
+    Flat {
+        /// The first operand.
+        first: Box<CheckedExpr>,
+        /// Each later operand with its operator; at least one.
+        links: Vec<FlatStep>,
+    },
     /// A comparison or a chain of them, as written: `a = b`, `1 < x < 10`.
     Chain {
         /// The first operand.
@@ -403,8 +423,9 @@ pub enum CheckedKind {
         kind: Quantifier,
         /// The binder groups, in written order.
         binders: Vec<Binder>,
-        /// The condition.
-        body: Box<CheckedExpr>,
+        /// The condition; `None` for a `find` or `count` written with no
+        /// `where`, which takes every case.
+        body: Option<Box<CheckedExpr>>,
         /// `find` only: `lowest` or `highest` and its expression, which has
         /// an order.
         best: Option<(Best, Box<CheckedExpr>)>,
@@ -478,6 +499,80 @@ pub enum Algebra {
         /// The unknown.
         unknown: Symbol,
     },
+}
+
+/// One link of a flat chain: it stands for the node `prefix op rhs` of the
+/// left-grouped tree, whose span runs from the start of the chain's first
+/// operand to the end of `rhs`.
+#[derive(Clone, Debug)]
+pub struct FlatStep {
+    /// The operator.
+    pub op: BinaryOp,
+    /// Where the operator is.
+    pub op_span: Span,
+    /// The operand after the operator.
+    pub rhs: CheckedExpr,
+    /// The type of the node the link stands for.
+    pub ty: Type,
+}
+
+impl CheckedExpr {
+    /// The node of the left-grouped tree that link `k` of the flat chain
+    /// `first`, `links` stands for, `prefix op rhs`, made for the code that
+    /// works on one operator node: an operand that is a leaf (a literal, a
+    /// minus sign before a number, or a name) is itself, any other a stand-in ([`CheckedKind::Invalid`]) with
+    /// its type, span and print, never evaluated. `None` past the end.
+    pub fn flat_node(first: &CheckedExpr, links: &[FlatStep], k: usize) -> Option<CheckedExpr> {
+        let link = links.get(k)?;
+        let prefix = match k.checked_sub(1) {
+            None => first.leaf_or_stand_in(),
+            Some(j) => {
+                let before = links.get(j)?;
+                first.prefix_stand_in(before.rhs.span, before.ty.clone())
+            }
+        };
+        let rhs = link.rhs.leaf_or_stand_in();
+        let mut node = first.prefix_stand_in(link.rhs.span, link.ty.clone());
+        node.kind = CheckedKind::Binary {
+            op: link.op,
+            op_span: link.op_span,
+            lhs: Box::new(prefix),
+            rhs: Box::new(rhs),
+        };
+        Some(node)
+    }
+
+    /// `self` when it is a leaf, otherwise its stand-in.
+    fn leaf_or_stand_in(&self) -> CheckedExpr {
+        match &self.kind {
+            CheckedKind::Number { .. }
+            | CheckedKind::Text(_)
+            | CheckedKind::Bool(_)
+            | CheckedKind::Quantity { .. }
+            | CheckedKind::Local(_)
+            | CheckedKind::NamedValue { .. } => self.clone(),
+            CheckedKind::Unary { arg, .. } if matches!(arg.kind, CheckedKind::Number { .. }) => {
+                self.clone()
+            }
+            _ => self.stand_in(self.span, self.ty.clone()),
+        }
+    }
+
+    /// A stand-in from the start of `self` to the end of `end`.
+    pub(crate) fn prefix_stand_in(&self, end: Span, ty: Type) -> CheckedExpr {
+        self.stand_in(self.span.to(end), ty)
+    }
+
+    /// A stand-in for an expression at `span` of type `ty`: it prints as the
+    /// expression written there and is never evaluated.
+    fn stand_in(&self, span: Span, ty: Type) -> CheckedExpr {
+        CheckedExpr {
+            kind: CheckedKind::Invalid,
+            ty,
+            span,
+            origin: Origin::new(self.origin.tree.clone(), span),
+        }
+    }
 }
 
 /// One link of a comparison chain.
@@ -875,6 +970,50 @@ fn find_expr(program: &ast::Program, span: Span) -> Option<&ast::Expr> {
     found
 }
 
+/// The print of the node of a left-grouped tree that a flat chain of
+/// `program` stands for with exactly this span (`CheckedExpr::flat_node`),
+/// a part of the chain from its first operand: `a + b` of `a + b + c + …`.
+fn flat_prefix(program: &ast::Program, span: Span) -> Option<String> {
+    let mut found = None;
+    for s in &program.statements {
+        if !(s.stmt.span.start <= span.start && span.end <= s.stmt.span.end) {
+            continue;
+        }
+        each_stmt_expr(&s.stmt.kind, &mut |e| {
+            if found.is_none() {
+                found = flat_prefix_in(e, span);
+            }
+        });
+        if found.is_some() {
+            break;
+        }
+    }
+    found
+}
+
+/// [`flat_prefix`] inside `e`. The search follows only nodes whose span
+/// holds the span, so its depth is that of the tree.
+fn flat_prefix_in(e: &ast::Expr, span: Span) -> Option<String> {
+    if !(e.span.start <= span.start && span.end <= e.span.end) {
+        return None;
+    }
+    if let ast::ExprKind::Flat { first, rest } = &e.kind
+        && first.span.start == span.start
+        && let Some(k) = rest.iter().position(|l| l.rhs.span.end == span.end)
+    {
+        return rest
+            .get(..=k)
+            .map(|part| crate::syntax::print_flat_prefix(first, part));
+    }
+    let mut found = None;
+    each_child(e, &mut |c| {
+        if found.is_none() {
+            found = flat_prefix_in(c, span);
+        }
+    });
+    found
+}
+
 fn each_stmt_expr<'a>(stmt: &'a ast::Stmt, f: &mut dyn FnMut(&'a ast::Expr)) {
     match stmt {
         ast::Stmt::Let { value, .. } => f(value),
@@ -927,6 +1066,10 @@ pub(super) fn each_child<'a>(e: &'a ast::Expr, f: &mut dyn FnMut(&'a ast::Expr))
             f(lhs);
             f(rhs);
         }
+        K::Flat { first, rest } => {
+            f(first);
+            rest.iter().for_each(|l| f(&l.rhs));
+        }
         K::Chain { first, rest } => {
             f(first);
             rest.iter().for_each(|l| f(&l.rhs));
@@ -974,7 +1117,9 @@ pub(super) fn each_child<'a>(e: &'a ast::Expr, f: &mut dyn FnMut(&'a ast::Expr))
             ..
         } => {
             binders.iter().for_each(|b| domain(&b.domain, f));
-            f(body);
+            if let Some(x) = body {
+                f(x);
+            }
             if let Some((_, x)) = best {
                 f(x);
             }

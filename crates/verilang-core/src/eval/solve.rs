@@ -322,16 +322,14 @@ impl Interp<'_> {
         if !f.has_symbols() {
             match formula::exact_value(f, &mut self.budget) {
                 Ok(x) => return Ok(exact_to_value(x)),
-                Err(FormulaError::MixedRoots | FormulaError::NoExactRoot) => {}
+                Err(
+                    FormulaError::MixedRoots | FormulaError::NoExactRoot | FormulaError::Unfactored,
+                ) => {}
                 Err(e) => return Err(self.formula_stop(e, at, "")),
             }
         }
-        let text =
-            formula::formula_text(f, &mut self.budget).map_err(|e| self.formula_stop(e, at, ""))?;
-        Ok(Value::Formula(Rc::new(crate::value::FormulaValue::new(
-            f.clone(),
-            &text,
-        ))))
+        crate::value::formula_value(f.clone(), &mut self.budget)
+            .map_err(|e| self.formula_stop(e, at, ""))
     }
 
     /// `x = 2, y = 1` for the bound unknowns of a candidate.

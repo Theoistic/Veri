@@ -1,0 +1,2 @@
+-- true over Int, false over Number: x = 0.5
+prove all x in Number: x > 0 implies x >= 1

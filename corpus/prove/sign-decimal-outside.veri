@@ -1,2 +1,2 @@
--- a decimal puts the claim outside sign of terms
+-- a decimal puts the claim outside sign of terms; it is a linear constraint
 prove all n in Nat: 0.5 * n >= 0

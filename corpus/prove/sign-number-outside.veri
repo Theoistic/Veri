@@ -1,2 +1,2 @@
--- sign of terms takes variables over Nat or Int only
+-- sign of terms takes variables over Nat or Int only; a sum of squares holds for every number
 prove all x in Number: x^2 >= 0

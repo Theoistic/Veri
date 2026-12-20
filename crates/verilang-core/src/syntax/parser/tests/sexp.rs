@@ -193,6 +193,14 @@ pub(crate) fn expr(e: &Expr) -> String {
         ExprKind::Binary { op, lhs, rhs } => {
             format!("({} {} {})", binary(op.kind), expr(lhs), expr(rhs))
         }
+        // The left-grouped tree it stands for.
+        ExprKind::Flat { first, rest } => {
+            let mut s = expr(first);
+            for l in rest {
+                s = format!("({} {} {})", binary(l.op.kind), s, expr(&l.rhs));
+            }
+            s
+        }
         ExprKind::Chain { first, rest } => {
             let mut s = format!("(chain {}", expr(first));
             for l in rest {
@@ -252,7 +260,11 @@ pub(crate) fn expr(e: &Expr) -> String {
                     format!(" {w} {}", expr(e))
                 })
                 .unwrap_or_default();
-            format!("({k} {} {}{b})", binders(bs), expr(body))
+            let body = body
+                .as_ref()
+                .map(|e| format!(" {}", expr(e)))
+                .unwrap_or_default();
+            format!("({k} {}{body}{b})", binders(bs))
         }
         ExprKind::Repeat(r) => {
             let c = match &r.control {

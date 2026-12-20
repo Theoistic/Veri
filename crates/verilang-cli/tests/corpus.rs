@@ -269,3 +269,116 @@ fn case_names_map_to_kinds() {
     assert_eq!(kind_of_case("unknown-unit"), Some(ErrorKind::UnknownUnit));
     assert_eq!(kind_of_case("nonsense"), None);
 }
+
+/// The `.veri` files under `dir`, in name order, each with its setup file's
+/// text when it has one.
+fn programs_under(dir: &Path, out: &mut Vec<(PathBuf, Option<String>)>) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        panic!("cannot read the folder {}", dir.display());
+    };
+    let mut paths: Vec<PathBuf> = entries.filter_map(|e| e.ok().map(|e| e.path())).collect();
+    paths.sort();
+    for p in paths {
+        if p.is_dir() {
+            programs_under(&p, out);
+        } else if p.extension().is_some_and(|e| e == "veri") {
+            let setup = p.with_extension("setup");
+            let setup = setup.exists().then(|| read(&setup));
+            out.push((p, setup));
+        }
+    }
+}
+
+/// The JSON form without its step count, which the walks of kept values
+/// can raise.
+fn without_steps(json: &str) -> String {
+    match json.find("\"steps_used\": ") {
+        Some(at) => {
+            let rest = &json[at..];
+            let end = rest.find(',').unwrap_or(rest.len());
+            format!("{}{}", &json[..at], &rest[end..])
+        }
+        None => json.to_string(),
+    }
+}
+
+/// Runs `program` with its setup on both memory meters (implementation
+/// guide section 6.5): the JSON form without steps and the memory counted at
+/// the end, releasing first, then never releasing. `None` when the setup or
+/// the program does not check.
+fn on_both_meters(program: &str, setup: Option<&str>) -> Option<[(String, u64); 2]> {
+    let parsed = match setup {
+        Some(text) => verilang_cli::parse_setup(text).ok()?,
+        None => verilang_cli::Setup::default(),
+    };
+    let program = program.to_string();
+    let work = move || {
+        let mut out = Vec::new();
+        for releases in [true, false] {
+            let mut session =
+                verilang_cli::run::configure(&parsed, &LimitSettings::default()).ok()?;
+            session.set_stack_allowance(verilang_cli::run::stack_allowance(&session.limits()));
+            let (result, memory) = session.run_metered(&program, releases);
+            out.push((without_steps(&result.to_json(&program)), memory?));
+        }
+        let [a, b]: [(String, u64); 2] = out.try_into().ok()?;
+        Some([a, b])
+    };
+    let thread = std::thread::Builder::new()
+        .stack_size(verilang_cli::run::STACK_BYTES)
+        .spawn(work);
+    match thread.map(std::thread::JoinHandle::join) {
+        Ok(Ok(both)) => both,
+        _ => panic!("a run on its own thread failed"),
+    }
+}
+
+/// The meter that releases at the end of each round never counts more than
+/// that of version one, which never releases, and changes no output but
+/// where version one ran out of memory: every program of the corpus and the
+/// examples, and of the folders in `VERI_RELEASE_DIRS` (separated by `;`).
+#[test]
+fn releasing_memory_never_counts_more_than_version_one() {
+    let root = corpus_root().join("..");
+    let mut dirs = vec![root.join("corpus"), root.join("examples")];
+    if let Ok(extra) = std::env::var("VERI_RELEASE_DIRS") {
+        dirs.extend(
+            extra
+                .split(';')
+                .filter(|d| !d.is_empty())
+                .map(PathBuf::from),
+        );
+    }
+    let mut programs = Vec::new();
+    for d in &dirs {
+        programs_under(d, &mut programs);
+    }
+    let (mut ran, mut skipped, mut lower, mut freed) = (0u32, 0u32, 0u32, 0u32);
+    let (mut total_new, mut total_old) = (0u64, 0u64);
+    let mut bad = Vec::new();
+    for (path, setup) in &programs {
+        let Some([new, old]) = on_both_meters(&read(path), setup.as_deref()) else {
+            skipped += 1;
+            continue;
+        };
+        ran += 1;
+        total_new = total_new.saturating_add(new.1);
+        total_old = total_old.saturating_add(old.1);
+        if new.1 > old.1 {
+            bad.push(format!("{}: memory {} > {}", path.display(), new.1, old.1));
+        } else if new.1 < old.1 {
+            lower += 1;
+        }
+        if new.0 != old.0 {
+            if old.0.contains("\"kind\": \"out_of_memory\"") {
+                freed += 1;
+            } else {
+                bad.push(format!("{}:\n{}\n---\n{}", path.display(), new.0, old.0));
+            }
+        }
+    }
+    eprintln!(
+        "{ran} run ({skipped} do not check), {lower} counted lower, {freed} finished that ran out of memory before; memory at the end {total_new} against {total_old}"
+    );
+    assert!(bad.is_empty(), "{}", bad.join("\n\n"));
+}

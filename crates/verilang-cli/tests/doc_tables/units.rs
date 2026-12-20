@@ -114,14 +114,8 @@ fn doc_kinds(doc: &str) -> Vec<DocKind> {
             || BASE_KIND_CELLS.contains(&built.as_str())
         {
             Vec::new()
-        } else if let Some(x) = built.strip_suffix(" squared") {
-            vec![(one_span(x, &at), 2)]
-        } else if let Some(x) = built.strip_suffix(" cubed") {
-            vec![(one_span(x, &at), 3)]
-        } else if let Some((x, y)) = built.split_once(" per ") {
-            vec![(one_span(x, &at), 1), (one_span(y, &at), -1)]
         } else {
-            panic!("{at}: cannot read the Built from cell {built:?}")
+            built_from_cell(built, &at)
         };
         out.push(DocKind {
             type_name: one_span(&row[1], &at),
@@ -129,6 +123,31 @@ fn doc_kinds(doc: &str) -> Vec<DocKind> {
             name,
             built_from,
         });
+    }
+    out
+}
+
+/// A Built from cell that names kinds: factors joined by ` times `, each a
+/// type name with ` squared` or ` cubed` after it or nothing, and after the
+/// first ` per ` every factor divides: `Mass` per `Length` times `Duration`
+/// squared is kg/(m*s^2).
+fn built_from_cell(cell: &str, at: &str) -> Vec<(String, i8)> {
+    let (above, below) = match cell.split_once(" per ") {
+        Some((a, b)) => (a, Some(b)),
+        None => (cell, None),
+    };
+    let mut out = Vec::new();
+    for (side, sign) in [(Some(above), 1i8), (below, -1i8)] {
+        for factor in side.into_iter().flat_map(|s| s.split(" times ")) {
+            let (name, power) = if let Some(x) = factor.strip_suffix(" squared") {
+                (x, 2)
+            } else if let Some(x) = factor.strip_suffix(" cubed") {
+                (x, 3)
+            } else {
+                (factor, 1)
+            };
+            out.push((one_span(name, at), sign * power));
+        }
     }
     out
 }
@@ -906,13 +925,24 @@ fn hint_units(hint: &str) -> Vec<String> {
         let after = |p: &dyn Fn(&str, &str) -> bool| i > 0 && p(raw[i - 1], words[i - 1]);
         let is_unit = w.contains('_')
             || after(&|raw, _| raw == "use" || raw.ends_with(':'))
-            || after(&|_, w| !w.is_empty() && w.chars().all(|c| c.is_ascii_digit()));
+            || after(&|_, w| {
+                w.chars().any(|c| c.is_ascii_digit())
+                    && w.chars().all(|c| c.is_ascii_digit() || c == '.')
+            });
         if is_unit && !HINT_NON_UNITS.contains(w) {
-            out.push((*w).to_string());
+            // A unit expression names each of its atoms: `mi/us_gallon`,
+            // `ft^2`.
+            for atom in w.split(['/', '*']) {
+                let name = atom.split_once('^').map_or(atom, |(n, _)| n);
+                out.push(name.to_string());
+            }
         }
     }
     out
 }
+
+/// Hints of section 8 that name no unit, with the reason.
+const HINTS_WITHOUT_UNITS: &[(&str, &str)] = &[("write 5%", "a percentage is a number")];
 
 #[test]
 fn every_unit_a_hint_names_is_a_unit() {
@@ -920,14 +950,26 @@ fn every_unit_a_hint_names_is_a_unit() {
         hint_units("say which: tonne (1000 kg), short_ton or long_ton"),
         ["tonne", "kg", "short_ton", "long_ton"]
     );
+    assert_eq!(
+        hint_units("say which: mi/us_gallon or mi/imperial_gallon"),
+        ["mi", "us_gallon", "mi", "imperial_gallon"]
+    );
+    assert_eq!(hint_units("write 0.05 USD"), ["USD"]);
     for r in REJECTED {
         let names = hint_units(r.hint);
-        assert!(!names.is_empty(), "the hint {:?} names no unit", r.hint);
+        let without = HINTS_WITHOUT_UNITS.iter().any(|(h, _)| *h == r.hint);
+        assert_eq!(
+            names.is_empty(),
+            without,
+            "the hint {:?} names no unit, or is listed as naming none",
+            r.hint
+        );
         for name in names {
             assert!(
                 UNITS
                     .iter()
-                    .any(|u| u.symbol == Some(&*name) || u.words.contains(&&*name)),
+                    .any(|u| u.symbol == Some(&*name) || u.words.contains(&&*name))
+                    || CURRENCIES.contains(&&*name),
                 "the hint {:?} names {name:?}, which is not a spelling in UNITS",
                 r.hint
             );

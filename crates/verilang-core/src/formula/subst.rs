@@ -202,6 +202,26 @@ pub fn compare_eq(a: &Formula, b: &Formula, budget: &mut Budget) -> Result<Truth
     }
 }
 
+/// Whether two constants (no symbol but `pi`; values, so defined) differ by a nonzero
+/// number once their parts with no exact value are left as atoms, as [`compare_eq`]
+/// generalises them: `sqrt(pi)^2 + 1 / 10^60` and `sqrt(pi)^2 + 1 / 10^61`. They then differ
+/// by that number whatever the atoms are. The difference is reduced to its canonical form,
+/// which can be costly: the caller bounds it.
+pub fn differ_by_a_number(
+    a: &Formula,
+    b: &Formula,
+    budget: &mut Budget,
+) -> Result<bool, FormulaError> {
+    if !super::only_pi(a) || !super::only_pi(b) {
+        return Ok(false);
+    }
+    let mut atoms = Atoms::default();
+    let x = generalize(a, &mut atoms, budget)?;
+    let y = generalize(b, &mut atoms, budget)?;
+    let d = x.sub(&y, budget)?.canonical(budget)?;
+    Ok(d.as_constant().is_some_and(|c| !c.is_zero()))
+}
+
 /// The order of two formulas with no symbols left, by their exact values. A symbol left is
 /// [`FormulaError::SymbolsLeft`], as for `<` on such a formula (output.md section 5).
 pub fn compare_order(
@@ -324,7 +344,12 @@ pub fn check_candidate(
             }
             (a, b) => {
                 for e in [a.err(), b.err()].into_iter().flatten() {
-                    if !matches!(e, FormulaError::MixedRoots | FormulaError::NoExactRoot) {
+                    if !matches!(
+                        e,
+                        FormulaError::MixedRoots
+                            | FormulaError::NoExactRoot
+                            | FormulaError::Unfactored
+                    ) {
                         return classify(e);
                     }
                 }
@@ -443,7 +468,8 @@ impl Interval {
 }
 
 /// Verifies an answer in intervals for `lhs rel rhs` in the unknown `x` (guide section 6.9):
-/// every endpoint is substituted into the matching equation `lhs = rhs`, which must hold, and
+/// every endpoint is substituted into the matching equation `lhs = rhs`, which must hold or
+/// have a zero denominator there, and
 /// then one point is tested at every endpoint, inside every gap between two endpoints and
 /// beyond the outermost ones: the inequality must hold there exactly when the answer contains
 /// the point. That no endpoint is missing rests on the method. `false` when any test fails or
@@ -491,8 +517,13 @@ pub fn verify_intervals(
             let value = Formula::from_exact(v);
             check_candidate(lhs, rel, rhs, &[(x.clone(), value)], budget)
         };
+    // An endpoint where a denominator is zero is a break point too; it is tested below, and
+    // must then lie outside the answer.
     for e in &ends {
-        if test(e, Rel::Eq, budget)? != CandidateCheck::Holds {
+        if !matches!(
+            test(e, Rel::Eq, budget)?,
+            CandidateCheck::Holds | CandidateCheck::ZeroDenominator
+        ) {
             return Ok(false);
         }
     }

@@ -43,6 +43,10 @@
 //!   reads the progress as it was when the budget ran out. A caller that
 //!   recovers from a `Stop` restores [`Interp::progress_depth`] with
 //!   [`Interp::truncate_progress`].
+//! - [`Interp::mark`], [`Interp::release`], [`Rounds`]: the end of a round
+//!   of a looping form releases what the round built and did not keep
+//!   (`eval/rounds.rs`); [`Interp::clear_slot`] unbinds a binder whose walk
+//!   has ended; [`Interp::charge_pinned`] charges what outlives every round.
 //! - [`Interp::next_form_id`]: a fresh [`FormId`] for each evaluation of an
 //!   enumeration or a search, in evaluation order.
 //! - [`Interp::types`], [`Interp::program`], [`Interp::limits`].
@@ -78,11 +82,15 @@
 mod builtin;
 mod call;
 mod estimate;
+mod flat;
 mod formula;
 mod iterate;
 mod ops;
 mod result;
+mod rounds;
 mod run;
+mod same;
+mod scaled;
 mod solve;
 
 #[cfg(test)]
@@ -92,12 +100,25 @@ mod tests_algebra;
 #[cfg(test)]
 mod tests_corpus;
 #[cfg(test)]
+mod tests_costs;
+#[cfg(test)]
+mod tests_keys;
+#[cfg(test)]
+mod tests_release;
+#[cfg(test)]
+mod tests_same;
+#[cfg(test)]
 mod tests_walk;
 
 pub use result::{CheckRecord, Layout, RunResult, ToolCall};
+pub use rounds::{Mark, Rounds};
+#[cfg(any(test, feature = "testkit"))]
+pub(crate) use run::{RunOptions, run_inner};
 #[cfg(test)]
-pub(crate) use run::{RunOptions, RunStats, run_inner, run_with};
+pub(crate) use run::{RunStats, run_with};
 pub use run::{run, run_with_engine, run_with_stack};
+#[cfg(test)]
+pub(crate) use same::points_separate;
 
 /// The native stack a run may use by default, in bytes: 768 KiB, so that a
 /// run on a 1 MB thread whose caller has used little of it cannot overflow
@@ -110,7 +131,7 @@ use std::rc::Rc;
 use crate::budget::{Budget, BudgetError, Limits, memory, steps};
 use crate::check::{CheckedExpr, CheckedKind, CheckedProgram, Domain, Estimate, Slot};
 use crate::engine::MathEngine;
-use crate::evidence::{Evidence, FormId};
+use crate::evidence::{Evidence, EvidenceKind, FormId};
 use crate::host::{ClockReading, Host, ToolLog};
 use crate::num::{Int, Nat, Rat};
 use crate::syntax::{Diagnostic, ErrorKind, Span};
@@ -186,9 +207,11 @@ pub enum Progress {
 }
 
 /// Evidence tracked beside a value, kept small: `None` is `computed` with
-/// nothing else, which is what almost every value rests on.
+/// nothing else, which is what almost every value rests on. Other evidence
+/// is shared, so that reading a name copies none of it, and combining
+/// evidence with itself costs nothing.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Ev(Option<Box<Evidence>>);
+pub(crate) struct Ev(Option<Rc<Evidence>>);
 
 impl Ev {
     /// `computed`, nothing else.
@@ -200,13 +223,18 @@ impl Ev {
         if e == Evidence::computed() {
             Ev(None)
         } else {
-            Ev(Some(Box::new(e)))
+            Ev(Some(Rc::new(e)))
         }
     }
 
     pub(crate) fn to_evidence(&self) -> Evidence {
         match &self.0 {
-            Some(e) => Evidence::computed().combined(e),
+            Some(e) if matches!(e.kind, EvidenceKind::Proved | EvidenceKind::Refuted) => {
+                Evidence::computed().combined(e)
+            }
+            // `computed` combined with evidence of any other kind is that
+            // evidence.
+            Some(e) => Evidence::clone(e),
             None => Evidence::computed(),
         }
     }
@@ -215,9 +243,18 @@ impl Ev {
     pub(crate) fn combine(&mut self, other: &Ev) {
         match (&mut self.0, &other.0) {
             (_, None) => {}
-            (Some(mine), Some(theirs)) => mine.combine(theirs),
+            // Combining evidence with itself gives it unchanged.
+            (Some(mine), Some(theirs)) if Rc::ptr_eq(mine, theirs) => {}
+            (Some(mine), Some(theirs)) => Rc::make_mut(mine).combine(theirs),
+            // `computed` combined with evidence of any kind but `proved`
+            // and `refuted` is that evidence.
+            (None, Some(theirs))
+                if !matches!(theirs.kind, EvidenceKind::Proved | EvidenceKind::Refuted) =>
+            {
+                self.0 = Some(theirs.clone());
+            }
             (None, Some(theirs)) => {
-                self.0 = Some(Box::new(Evidence::computed().combined(theirs)));
+                self.0 = Some(Rc::new(Evidence::computed().combined(theirs)));
             }
         }
     }
@@ -225,6 +262,11 @@ impl Ev {
     pub(crate) fn combined(mut self, other: &Ev) -> Ev {
         self.combine(other);
         self
+    }
+
+    /// [`Evidence::weight`]; 0 for `computed` with nothing else.
+    pub(crate) fn weight(&self) -> u64 {
+        self.0.as_ref().map_or(0, |e| e.weight())
     }
 }
 
@@ -237,8 +279,9 @@ pub enum Items {
     List(Rc<[Value]>),
     /// The items of a set, in printing order.
     Set(Rc<BTreeSet<Value>>),
-    /// The characters of a text, as a reader sees them.
-    Text(Vec<Rc<str>>),
+    /// The characters of a text, as a reader sees them, and how many there
+    /// are; each is cut from the text when it is taken.
+    Text(Rc<str>, usize),
     /// The values of a type with finitely many values, in declaration order.
     Values(Vec<Value>),
 }
@@ -251,7 +294,7 @@ impl Items {
             Items::Range(lo, hi) => range_len(lo, hi).magnitude(),
             Items::List(items) => Nat::from_usize(items.len()),
             Items::Set(items) => Nat::from_usize(items.len()),
-            Items::Text(chars) => Nat::from_usize(chars.len()),
+            Items::Text(_, n) => Nat::from_usize(*n),
             Items::Values(values) => Nat::from_usize(values.len()),
         }
     }
@@ -265,7 +308,7 @@ impl Items {
     /// ([`Interp::charge_item`]): the numbers of a range, the characters of a
     /// text, the values of a type. The items of a list or set are shared.
     pub fn items_are_new(&self) -> bool {
-        matches!(self, Items::Range(..) | Items::Text(_) | Items::Values(_))
+        matches!(self, Items::Range(..) | Items::Text(..) | Items::Values(_))
     }
 
     /// The items, in order.
@@ -274,7 +317,7 @@ impl Items {
             Items::Range(lo, hi) => ItemsIter::Range(RangeIter::new(lo, hi)),
             Items::List(items) => ItemsIter::Slice(items.iter()),
             Items::Set(items) => ItemsIter::Set(items.iter()),
-            Items::Text(chars) => ItemsIter::Text(chars.iter()),
+            Items::Text(t, _) => ItemsIter::Text(crate::unicode::graphemes(t)),
             Items::Values(values) => ItemsIter::Slice(values.iter()),
         }
     }
@@ -290,7 +333,7 @@ pub enum ItemsIter<'a> {
     /// A set.
     Set(std::collections::btree_set::Iter<'a, Value>),
     /// A text.
-    Text(std::slice::Iter<'a, Rc<str>>),
+    Text(crate::unicode::Graphemes<'a>),
 }
 
 impl Iterator for ItemsIter<'_> {
@@ -301,7 +344,7 @@ impl Iterator for ItemsIter<'_> {
             ItemsIter::Range(r) => r.next().map(|n| Value::Number(Rat::from_int(n))),
             ItemsIter::Slice(s) => s.next().cloned(),
             ItemsIter::Set(s) => s.next().cloned(),
-            ItemsIter::Text(t) => t.next().map(|c| Value::Text(c.clone())),
+            ItemsIter::Text(t) => t.next().map(|c| Value::Text(Rc::from(c))),
         }
     }
 }
@@ -309,9 +352,12 @@ impl Iterator for ItemsIter<'_> {
 /// A value of the current frame with its evidence.
 type Bound = Option<(Value, Ev)>;
 
-/// The key of a remembered result: the definition and the printed form of
-/// each argument.
-type MemoKey = (u32, Vec<String>);
+/// The key of a remembered result: the definition and the key of each
+/// argument (`value::key`).
+type MemoKey = (u32, Box<[u64]>);
+
+/// What the run knows of large values by their allocation (`call::Checked`).
+type Known = crate::value::seen::Seen<call::Checked>;
 
 /// A value and its evidence, or why evaluation stopped.
 pub(crate) type Out = Result<(Value, Ev), Stop>;
@@ -326,8 +372,22 @@ pub struct Interp<'p> {
     frames: Vec<Vec<Bound>>,
     next_form: u32,
     memo: BTreeMap<MemoKey, (Value, Ev)>,
+    /// The keys of the arguments of remembered calls.
+    memo_keys: crate::value::key::Keys,
     /// False only in tests that compare runs without remembered results.
     remember: bool,
+    /// True only in tests that compare the keys with the printed-form keys.
+    printed_keys: bool,
+    /// What the run knows of large values by their allocation: the checks
+    /// they passed, whether they hold no formula (`call::Checked`).
+    known: Known,
+    /// The arguments being read are those of a library function that only
+    /// compares them: a formula with no exact value is kept, not refused
+    /// (`eval/same.rs`).
+    keep_constants: bool,
+    /// False only in tests that compare runs without remembering values by
+    /// their allocation (`value::seen`).
+    identity: bool,
     log: ToolLog,
     /// The host's clock as this run read it: read on the first `today()` or
     /// `now()`, and never again in the run.
@@ -344,6 +404,11 @@ pub struct Interp<'p> {
     stack_base: usize,
     /// How much native stack the run may use, in bytes.
     stack_allowance: usize,
+    /// Values that may outlive every round so far (`Interp::escape`): a round
+    /// in which this changes releases nothing.
+    escapes: u64,
+    /// Values read by walks of kept values since the last release.
+    kept_reads: u64,
 }
 
 /// Where the native stack stands now: the address of a local, as a number.
@@ -378,7 +443,12 @@ impl<'p> Interp<'p> {
             frames: vec![vec![None; size]],
             next_form: 0,
             memo: BTreeMap::new(),
+            memo_keys: crate::value::key::Keys::new(),
             remember: true,
+            printed_keys: false,
+            known: Known::new(call::KNOWN_CAP),
+            keep_constants: false,
+            identity: true,
             log: ToolLog::new(),
             clock: None,
             progress: Vec::new(),
@@ -387,6 +457,8 @@ impl<'p> Interp<'p> {
             math: None,
             stack_base: stack_here(),
             stack_allowance: DEFAULT_STACK_ALLOWANCE,
+            escapes: 0,
+            kept_reads: 0,
         }
     }
 
@@ -460,16 +532,43 @@ impl<'p> Interp<'p> {
     /// Charges the memory of an item taken from `items`, when it is a new
     /// value ([`Items::items_are_new`]).
     pub fn charge_item(&mut self, items: &Items, item: &Value) -> Result<(), Stop> {
+        self.charge_bytes(Self::item_cost(items, item))
+    }
+
+    /// What [`Interp::charge_item`] charges for `item`: its memory when it is
+    /// a new value, otherwise nothing.
+    pub fn item_cost(items: &Items, item: &Value) -> u64 {
         if items.items_are_new() {
-            self.charge_value(item)
+            memory_cost(item)
         } else {
-            Ok(())
+            0
         }
     }
 
     /// The run's meter.
     pub fn budget(&mut self) -> &mut Budget {
         &mut self.budget
+    }
+
+    /// An empty table of keys for a seen-set (`value::key`).
+    pub fn new_keys(&self) -> crate::value::key::Keys {
+        let keys = if self.printed_keys {
+            crate::value::key::Keys::printed()
+        } else {
+            crate::value::key::Keys::new()
+        };
+        if self.identity {
+            keys
+        } else {
+            keys.without_recent()
+        }
+    }
+
+    /// Drops what the run knows of values that have died, so that the
+    /// tables keep no block of theirs (`value::seen`): at the end of a round.
+    pub(crate) fn forget_dead(&mut self) {
+        self.known.sweep();
+        self.memo_keys.sweep();
     }
 
     /// The limits of the run.
@@ -499,6 +598,15 @@ impl<'p> Interp<'p> {
     pub fn charge_bytes(&mut self, bytes: u64) -> Result<(), Stop> {
         self.budget
             .charge_memory(bytes)
+            .map_err(|e| Stop::Budget(e, None))
+    }
+
+    /// Charges `bytes` of memory that outlives every round, pinned
+    /// (`Budget::charge_pinned`): the table of remembered results and the
+    /// keys behind it, the parent links of a seen-set.
+    pub fn charge_pinned(&mut self, bytes: u64) -> Result<(), Stop> {
+        self.budget
+            .charge_pinned(bytes)
             .map_err(|e| Stop::Budget(e, None))
     }
 
@@ -581,8 +689,8 @@ impl<'p> Interp<'p> {
     /// Everywhere else the interpreter counts; here it measures, because a
     /// native stack overflow cannot be caught: calls are bounded by
     /// `Limits::depth`, expressions by the parser's nesting limit, but their
-    /// product (500 calls, each body 200 levels deep) or a host's large
-    /// `depth` can need more stack than the thread has. Every recursion of
+    /// product (10 000 calls by default, each body 200 levels deep) can need
+    /// more stack than the thread has. Every recursion of
     /// the evaluator passes through [`Interp::eval_to`] or [`Interp::cond`]
     /// (or, for the names of a list building, `build_names`), which compare the stack used since the run started with the
     /// session's allowance; past it the run stops with `too_deep_calls`. The
@@ -597,8 +705,8 @@ impl<'p> Interp<'p> {
         stack_here().abs_diff(self.stack_base) > self.stack_allowance
     }
 
-    /// The stop when the stack allowance is used up: `too_deep_calls`, the
-    /// closest wording the error table has, at the call's name or the
+    /// The stop when the stack allowance is used up: `too_deep_calls` with
+    /// the message that names the stack, at the call's name or the
     /// expression.
     #[cold]
     #[inline(never)]
@@ -607,7 +715,7 @@ impl<'p> Interp<'p> {
             CheckedKind::Call(call) => call.name.span,
             _ => e.span,
         };
-        Stop::Budget(BudgetError::Depth, Some(at))
+        Stop::Budget(BudgetError::Stack, Some(at))
     }
 
     /// Checks the nesting of a value built by the evaluator from `items`
@@ -688,8 +796,8 @@ impl<'p> Interp<'p> {
     /// (names, calls, arithmetic, `if`) write their value into the caller's
     /// place and are never inlined; every other form goes through
     /// [`Interp::other_to`]. This keeps the frames that are on the stack once
-    /// per level of calls small: the default depth must fit a 1 MB stack in
-    /// a debug build (implementation guide section 3.2; a test proves it).
+    /// per level of calls small, so that recursion goes deep before the
+    /// stack guard stops it (implementation guide section 3.2).
     #[inline(never)]
     pub(crate) fn eval_to(&mut self, e: &CheckedExpr, dst: &mut Value) -> Result<Ev, Stop> {
         if self.stack_spent() {
@@ -715,6 +823,7 @@ impl<'p> Interp<'p> {
             CheckedKind::Local(_) => Self::read_to,
             CheckedKind::Call(_) => Self::call_to,
             CheckedKind::Binary { op, .. } if !ops::is_logic(*op) => Self::binary_to,
+            CheckedKind::Flat { links, .. } if !flat::is_logic(links) => Self::flat_to,
             CheckedKind::If { .. } => Self::if_to,
             CheckedKind::List(_) | CheckedKind::Record(_) | CheckedKind::Map(_) => {
                 Self::collection_to
@@ -792,6 +901,12 @@ impl<'p> Interp<'p> {
                 let ev = self.binary_to(e, &mut v)?;
                 Ok((v, ev))
             }
+            CheckedKind::Flat { links, .. } if flat::is_logic(links) => self.decided_value(e),
+            CheckedKind::Flat { .. } => {
+                let mut v = Value::Bool(false);
+                let ev = self.flat_to(e, &mut v)?;
+                Ok((v, ev))
+            }
             CheckedKind::List(items) => self.list(e.span, items),
             CheckedKind::Record(fields) => self.record(e.span, fields),
             CheckedKind::Map(entries) => self.map(e.span, entries),
@@ -853,6 +968,8 @@ impl<'p> Interp<'p> {
             | CheckedKind::Unary { op_span, .. }
             | CheckedKind::Contains { op_span, .. } => *op_span,
             CheckedKind::Chain { links, .. } => links.first().map_or(e.span, |l| l.op_span),
+            // The operator of the top node of the tree it stands for.
+            CheckedKind::Flat { links, .. } => links.last().map_or(e.span, |l| l.op_span),
             _ => e.span,
         };
         Diagnostic::at(ErrorKind::CannotDecide, at, &[&printed])
@@ -876,6 +993,9 @@ impl<'p> Interp<'p> {
             CheckedKind::Binary { op, lhs, rhs, .. } if ops::is_logic(*op) => {
                 self.logic(*op, lhs, rhs)
             }
+            CheckedKind::Flat { first, links } if flat::is_logic(links) => {
+                self.flat_logic(first, links)
+            }
             CheckedKind::Unary {
                 op: crate::syntax::ast::UnaryOp::Not,
                 arg,
@@ -890,11 +1010,14 @@ impl<'p> Interp<'p> {
             }
             CheckedKind::Chain { first, links } => self.chain(first, links, None),
             CheckedKind::Contains {
-                collection, item, ..
+                op_span,
+                collection,
+                item,
             } => {
-                let (t, ev, _) = self.contains(collection, item)?;
+                let (t, ev, _) = self.contains(*op_span, collection, item)?;
                 Ok((t, ev))
             }
+            CheckedKind::Call(call) if same::is_truth_call(e) => self.library_truth(e, call),
             _ => {
                 let mut v = Value::Bool(false);
                 let ev = self.kind_to(e, &mut v)?;
@@ -912,7 +1035,8 @@ impl<'p> Interp<'p> {
                     Value::List(items) => Items::List(items),
                     Value::Set(items) => Items::Set(items),
                     Value::Text(t) => {
-                        Items::Text(crate::unicode::graphemes(&t).map(Rc::from).collect())
+                        let n = crate::unicode::grapheme_count(&t);
+                        Items::Text(t, n)
                     }
                     _ => return Err(internal("a domain that is not a collection")),
                 };
@@ -927,11 +1051,11 @@ impl<'p> Interp<'p> {
 
     /// The memory of a remembered result with its key.
     /// The walk of the value stops once `left` bytes are passed.
+    /// The key's own nodes were charged when they were made (`value::key`):
+    /// the entry holds a number per argument, as a list does.
     fn memo_bytes(key: &MemoKey, value: &Value, left: u64) -> u64 {
-        let key_bytes = key.1.iter().fold(memory::VALUE, |sum, text| {
-            let chars = u64::try_from(text.chars().count()).unwrap_or(u64::MAX);
-            sum.saturating_add(chars.saturating_mul(memory::TEXT_CHARACTER))
-        });
+        let args = u64::try_from(key.1.len()).unwrap_or(u64::MAX);
+        let key_bytes = memory::VALUE.saturating_add(args.saturating_mul(memory::LIST_ITEM));
         let value_bytes = match deep_cost(value, left) {
             DeepCost::Bytes(b) => b,
             DeepCost::OverLimit | DeepCost::TooDeep => u64::MAX,
@@ -970,6 +1094,9 @@ impl<'p> Interp<'p> {
             }
             Stop::Budget(BudgetError::Depth, at) => {
                 Diagnostic::new(ErrorKind::TooDeepCalls, at, &[&limits.depth.to_string()])
+            }
+            Stop::Budget(BudgetError::Stack, at) => {
+                Diagnostic::new(ErrorKind::TooDeepCalls, at, &[]).message(1, &[])
             }
             Stop::Budget(BudgetError::Digits, at) => Diagnostic::new(
                 ErrorKind::NumberTooLarge,

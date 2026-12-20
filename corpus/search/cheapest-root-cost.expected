@@ -1,0 +1,3 @@
+answer: 4 moves
+  (n: 1, cost: 0 m) -> (n: 2, cost: sqrt(2) * 1 m) -> (n: 3, cost: sqrt(2) * 2 m) -> (n: 4, cost: sqrt(2) * 3 m) -> (n: 5, cost: sqrt(2) * 4 m)
+evidence: exhaustive, no sequence with a lower value exists

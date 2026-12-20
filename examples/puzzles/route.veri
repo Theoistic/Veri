@@ -1,5 +1,5 @@
--- Each road runs one way, from the first town to the second; km lists their lengths in the same order.
+-- Each road runs one way, from the first town to the second; lengths lists them in kilometres in the same order.
 let roads = [["A", "B"], ["B", "D"], ["A", "C"], ["C", "D"], ["A", "D"]]
-let km = [40, 50, 30, 75, 110]
-let route = cheapest_path(roads, km, "A", "D")
-answer (edges: roads, costs: km, path: route, total: path_cost(roads, km, route) * 1 km)
+let lengths = [40, 50, 30, 75, 110]
+let route = cheapest_path(roads, lengths, "A", "D")
+answer (edges: roads, costs: lengths, path: route, total: path_cost(roads, lengths, route) * 1 km)

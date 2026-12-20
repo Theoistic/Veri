@@ -649,3 +649,103 @@ fn sizes() {
     assert_eq!(Nat::zero().bit_len(), 0);
     assert!(r("1/3").fits_digits(2) && !r("1/3").fits_digits(1));
 }
+
+#[test]
+fn a_copy_of_a_number_shares_its_limbs() {
+    let n = Nat::from_u64(7).pow(1000);
+    let copy = n.clone();
+    assert!(std::rc::Rc::ptr_eq(&n.limbs, &copy.limbs));
+    assert_eq!(copy, n);
+}
+
+#[test]
+fn two_gcd_addition_against_multiply_then_reduce() {
+    // Denominators that share a factor often, so both paths of the two-gcd
+    // method run; and plain random fractions.
+    property("two-gcd addition", 23, 4000, |rng| {
+        let (a, b) = if rng.chance(1, 2) {
+            let g = Int::from_parts(false, rand_nat(rng, 2)).abs();
+            let g = if g.is_zero() { Int::from_i64(6) } else { g };
+            let make = |rng: &mut Rng| -> Rat {
+                let n = rand_int(rng, 3);
+                let k = Int::from_i64(rng.range_i64(1, 1_000_000));
+                let d = &g * &k;
+                Rat::new(n, d).unwrap()
+            };
+            (make(rng), make(rng))
+        } else {
+            (rand_rat(rng, 3), rand_rat(rng, 3))
+        };
+        let fast = Rat::add_general(&a, &b);
+        let reference = Rat::add_reference(&a, &b);
+        check(fast == reference, || format!("{a:?} + {b:?}"))?;
+        check(reduced(&fast), || format!("{a:?} + {b:?} not reduced"))?;
+        check(&a + &b == reference, || format!("{a:?} + {b:?} by +"))?;
+        Ok(())
+    });
+}
+
+#[test]
+fn primality_is_proven_below_the_bound_only() {
+    use super::PROVEN_PRIME_BOUND;
+    let nat = |v: u128| Nat::from_u128(v);
+    assert_eq!(nat(97).proven_prime(), Some(true));
+    assert_eq!(nat(1_000_000_007).proven_prime(), Some(true));
+    assert_eq!(nat(1_000_000_008).proven_prime(), Some(false));
+    // 10^24 + 7 is prime and below the bound.
+    assert_eq!(
+        nat(1_000_000_000_000_000_000_000_007).proven_prime(),
+        Some(true)
+    );
+    // The bound itself is composite: a strong pseudoprime to the bases 2 to
+    // 41, which the strong Lucas test exposes, and that is a proof.
+    assert_eq!(nat(PROVEN_PRIME_BOUND).proven_prime(), Some(false));
+    // 10^30 + 57 is prime: above the bound it passes every test but is not
+    // proven. 10^30 + 1 is composite, which is still proven.
+    let p = &Nat::from_u128(10u128.pow(30)) + &nat(57);
+    assert!(p.is_prime());
+    assert_eq!(p.proven_prime(), None);
+    let c = &Nat::from_u128(10u128.pow(30)) + &nat(1);
+    assert_eq!(c.proven_prime(), Some(false));
+}
+
+#[test]
+fn division_by_one_limb_against_128_bit_division() {
+    use super::div::{div_rem_small, div_rem_small_reference, rem_small};
+    let edges = [
+        1u64,
+        2,
+        3,
+        7,
+        10,
+        (1 << 32) - 1,
+        1 << 32,
+        (1 << 63) - 1,
+        1 << 63,
+        u64::MAX - 1,
+        u64::MAX,
+    ];
+    property("one-limb division", 31, 4000, |rng| {
+        let d = if rng.chance(1, 3) {
+            *rng.pick(&edges)
+        } else {
+            (rng.next_u64() >> rng.below(64)).max(1)
+        };
+        let n = rng.index(6);
+        let u: Vec<u64> = (0..n)
+            .map(|_| match rng.below(5) {
+                0 => 0,
+                1 => u64::MAX,
+                2 => d.wrapping_sub(1),
+                _ => rng.next_u64(),
+            })
+            .collect();
+        let fast = div_rem_small(&u, d);
+        let slow = div_rem_small_reference(&u, d);
+        check(fast == slow, || {
+            format!("{u:?} / {d}: {fast:?} against {slow:?}")
+        })?;
+        check(rem_small(&u, d) == slow.1, || format!("{u:?} mod {d}"))?;
+        Ok(())
+    });
+}

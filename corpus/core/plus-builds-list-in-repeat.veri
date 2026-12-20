@@ -1,0 +1,2 @@
+let xs = repeat acc from [] for i in 1..4000: acc + [i * i]
+answer [length(xs), last(xs)]

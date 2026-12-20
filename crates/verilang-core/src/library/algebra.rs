@@ -4,7 +4,8 @@
 //! (implementation guide section 6.7). `sqrt`, `abs`, `sin`, `cos`, `exp` and
 //! `log` given a formula stay as written inside it (the tree keeps the call);
 //! the formula prints as `simplify` tidies it. `solution(s)` gives the one
-//! exact, unconditional solution of a `solve`.
+//! exact, unconditional solution of a `solve`, and `solution(s, x)` the value of the
+//! unknown `x` in it.
 //!
 //! Each function charges the steps of the formula code it calls (one per node
 //! visited) through `cx.budget`, and the memory of the nodes it builds
@@ -21,12 +22,15 @@ use super::call::{LibCx, LibError};
 use super::precheck::LiteralProblem;
 use super::table::FUNCTIONS;
 use crate::budget::BudgetError;
-use crate::formula::{Formula, FormulaError, Func, expand, simplify};
+use crate::formula::{Formula, FormulaError, Func, Kind, expand, restricts_domain, simplify};
 use crate::syntax::{Delivery, ErrorKind};
 use crate::value::{Value, as_formula, formula_value};
 
 /// What `solution` needs (output.md section 5 writes the message out).
 const SOLUTION_NEEDS: &str = "one exact, unconditional solution";
+
+/// What the second argument of `solution(s, x)` must be.
+const SOLUTION_UNKNOWN: &str = "one of the unknowns of the solve";
 
 /// Calls the function `name` if this file holds it: the rows of section 6.
 pub(super) fn call(
@@ -45,7 +49,7 @@ pub(super) fn call(
     let result = match name {
         "expand" => reduce(args, cx, expand),
         "simplify" => reduce(args, cx, simplify),
-        "solution" => solution(name, args),
+        "solution" => solution(name, args, cx),
         other => apply(Func::from_name(other)?, args, cx),
     };
     Some(result)
@@ -97,7 +101,16 @@ fn reduce(
 ) -> Result<Value, LibError> {
     let f = formula_arg(args)?;
     let r = how(&f, cx.budget).map_err(formula_error)?;
-    new_formula(r, cx)
+    let keep = restricts_domain(&f, cx.budget).map_err(formula_error)?;
+    let v = new_formula(r, cx)?;
+    // A cancelled divisor still excludes its zeros: keep the formula as
+    // written for later substitution, as `partial_fractions` does.
+    match &v {
+        Value::Formula(g) if keep => Ok(Value::Formula(std::rc::Rc::new(
+            crate::value::FormulaValue::with_text_of(f, g),
+        ))),
+        _ => Ok(v),
+    }
 }
 
 /// `sqrt(f)`, `abs(f)`, `sin(f)`, `cos(f)`, `exp(f)`, `log(f)`: the call kept
@@ -108,18 +121,45 @@ fn apply(func: Func, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibErr
     formula_value(r, cx.budget).map_err(formula_error)
 }
 
-/// `solution(s)`: the one exact, unconditional solution.
-fn solution(name: &str, args: &[Value]) -> Result<Value, LibError> {
+/// `solution(s)`: the one exact, unconditional solution; `solution(s, x)`: the value of the
+/// unknown `x` in it.
+fn solution(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
     let Some(Value::Solutions(s)) = args.first() else {
         return Err(internal());
+    };
+    let unknown = match args.get(1) {
+        None => None,
+        Some(v) => match as_formula(v).ok_or_else(internal)?.kind() {
+            Kind::Sym(x) if s.unknowns.contains(x) => Some(x.clone()),
+            _ => {
+                return Err(LibError::Problem(LiteralProblem::new(
+                    ErrorKind::InvalidArgument,
+                    vec![
+                        name.to_string(),
+                        SOLUTION_UNKNOWN.to_string(),
+                        v.full_text(cx.types),
+                    ],
+                )));
+            }
+        },
     };
     let found = if s.unknown {
         "unknown".to_string()
     } else {
         match s.items.as_slice() {
-            [one] => match one.sole_value() {
-                Some(v) if s.unknowns.len() == 1 => return Ok(v.clone()),
-                _ => one.printed.to_string(),
+            [one] => match &unknown {
+                None => match one.sole_value() {
+                    Some(v) if s.unknowns.len() == 1 => return Ok(v.clone()),
+                    _ => one.printed.to_string(),
+                },
+                Some(x) => match one.values.iter().find(|(u, _)| u == x) {
+                    Some((_, v @ (Value::Number(_) | Value::Exact(_))))
+                        if one.free.is_empty() && one.conditions.is_empty() =>
+                    {
+                        return Ok(v.clone());
+                    }
+                    _ => one.printed.to_string(),
+                },
             },
             many => many.len().to_string(),
         }
@@ -261,6 +301,48 @@ mod tests {
         assert_eq!(
             message(run("solution(s: Solutions)", &[cond])),
             "solution needs one exact, unconditional solution, found x = b / a, if a != 0"
+        );
+    }
+
+    #[test]
+    fn solution_of_one_unknown_reads_a_system() {
+        let sym = |n: &str| formula(Formula::symbol(Symbol::new(n)));
+        let pair = |items: Vec<SolutionItem>| {
+            Value::Solutions(Rc::new(Solutions {
+                unknowns: vec![Symbol::new("a"), Symbol::new("b")],
+                system: true,
+                unknown: false,
+                items,
+            }))
+        };
+        let one = SolutionItem {
+            printed: Rc::from("a = 2, b = 1"),
+            values: vec![
+                (Symbol::new("a"), Value::int(2)),
+                (Symbol::new("b"), Value::int(1)),
+            ],
+            free: Vec::new(),
+            conditions: Vec::new(),
+        };
+        let sig = "solution(s: Solutions, x: Formula)";
+        let fit = pair(vec![one.clone()]);
+        assert_eq!(run(sig, &[fit.clone(), sym("a")]).ok(), Some(Value::int(2)));
+        assert_eq!(run(sig, &[fit.clone(), sym("b")]).ok(), Some(Value::int(1)));
+        assert_eq!(
+            message(run(sig, &[fit.clone(), sym("c")])),
+            "solution needs one of the unknowns of the solve, found c"
+        );
+        assert_eq!(
+            message(run(sig, &[fit, Value::int(3)])),
+            "solution needs one of the unknowns of the solve, found 3"
+        );
+        assert_eq!(
+            message(run(sig, &[pair(vec![one.clone(), one]), sym("a")])),
+            "solution needs one exact, unconditional solution, found 2"
+        );
+        assert_eq!(
+            message(run(sig, &[pair(Vec::new()), sym("a")])),
+            "solution needs one exact, unconditional solution, found 0"
         );
     }
 }

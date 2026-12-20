@@ -39,8 +39,9 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 use crate::budget::{Budget, memory, walk};
-use crate::formula::{ExactReal, ExactValue, Formula, FormulaError, Symbol, formula_text};
-use crate::library::{Moment, Quantity, fmt_date, fmt_offset, fmt_time};
+use crate::formula::{ExactReal, ExactValue, Formula, FormulaError, Symbol, formula_text_form};
+use crate::library::scaled::{self, Sized};
+use crate::library::{Moment, Quantity, Scaled, fmt_date, fmt_offset, fmt_time};
 use crate::num::{Int, Rat};
 use crate::syntax::ast::Ident;
 use crate::types::{TypeId, Types};
@@ -65,6 +66,9 @@ pub enum Value {
     Bool(bool),
     /// An exact magnitude and the unit it is shown in.
     Quantity(Rc<Quantity>),
+    /// A quantity whose number is an exact constant: `pi * 9 m^2`. Its type
+    /// is that of the quantity.
+    Scaled(Rc<Scaled>),
     /// A date: year, month, day.
     Date(i32, u8, u8),
     /// A time of day, in seconds since midnight.
@@ -181,6 +185,9 @@ impl Digits {
 pub enum Estimated {
     /// `estimate expr`: `≈ 1.414213`.
     Value(Digits),
+    /// `estimate expr` of a quantity: the number it shows, then its unit as
+    /// printed, `≈ 28.27 m^2`.
+    Quantity(Digits, Rc<str>),
     /// `estimate lhs = rhs for x in a..b`: each root found, in rising
     /// order, `x ≈ 0.523598 or x ≈ 2.617993`; none is
     /// `no root found in range`.
@@ -202,6 +209,7 @@ impl Estimated {
     pub fn printed(&self) -> String {
         match self {
             Estimated::Value(d) => format!("≈ {}", d.printed()),
+            Estimated::Quantity(d, unit) => format!("≈ {} {unit}", d.printed()),
             Estimated::Roots { unknown, roots, .. } => {
                 if roots.is_empty() {
                     NO_ROOT.to_string()
@@ -257,15 +265,36 @@ impl Record {
 pub struct FormulaValue {
     formula: Formula,
     text: Rc<str>,
+    /// The text is the canonical form of a polynomial or a fraction of
+    /// polynomials with a symbol (`formula::formula_text_form`).
+    canonical: bool,
 }
 
 impl FormulaValue {
-    /// A formula with its printed form, `formula::formula_text` of it.
+    /// A formula with its printed form, `formula::formula_text` of it, not
+    /// known to be a canonical form.
     pub fn new(formula: Formula, text: &str) -> FormulaValue {
         FormulaValue {
             formula,
             text: Rc::from(text),
+            canonical: false,
         }
+    }
+
+    /// A formula printed as `other` is, with what is known of that form.
+    pub fn with_text_of(formula: Formula, other: &FormulaValue) -> FormulaValue {
+        FormulaValue {
+            formula,
+            text: other.text.clone(),
+            canonical: other.canonical,
+        }
+    }
+
+    /// Whether the printed form is the canonical form of a polynomial or a
+    /// fraction of polynomials with a symbol: then two formulas that print
+    /// differently are different values, and neither is a number.
+    pub fn canonical(&self) -> bool {
+        self.canonical
     }
 
     /// The tree as it was built.
@@ -396,8 +425,12 @@ pub fn exact_to_value(v: ExactValue) -> Value {
 /// A formula as a value, its printed form computed with `budget`
 /// (`formula::formula_text`, one step per node visited).
 pub fn formula_value(f: Formula, budget: &mut Budget) -> Result<Value, FormulaError> {
-    let text = formula_text(&f, budget)?;
-    Ok(Value::Formula(Rc::new(FormulaValue::new(f, &text))))
+    let (text, canonical) = formula_text_form(&f, budget)?;
+    Ok(Value::Formula(Rc::new(FormulaValue {
+        formula: f,
+        text: Rc::from(text.as_str()),
+        canonical,
+    })))
 }
 
 /// A value as a formula: a formula as it is, a number or an exact root as a
@@ -423,8 +456,22 @@ pub fn value_to_exact(v: &Value) -> Option<ExactValue> {
 // ---------------------------------------------------------------------------
 // What this module needs of quantities.
 
-fn quantity_dimension(q: &Quantity) -> &crate::library::Dimension {
-    q.dimension()
+/// A quantity, with a constant or without, as the order sees it.
+fn sized(v: &Value) -> Option<Sized<'_>> {
+    match v {
+        Value::Quantity(q) => Some(Sized::Plain(q)),
+        Value::Scaled(s) => Some(Sized::Scaled(s)),
+        _ => None,
+    }
+}
+
+/// The dimension of a quantity, with a constant or without.
+fn sized_dimension(v: &Value) -> Option<&crate::library::Dimension> {
+    match v {
+        Value::Quantity(q) => Some(q.dimension()),
+        Value::Scaled(s) => Some(s.dimension()),
+        _ => None,
+    }
 }
 
 fn quantity_amount(q: &Quantity) -> &Rat {
@@ -481,7 +528,7 @@ fn rank(v: &Value) -> u8 {
         Value::Bool(_) => 0,
         Value::Number(_) | Value::Exact(_) => 1,
         Value::Formula(_) => 2,
-        Value::Quantity(_) => 3,
+        Value::Quantity(_) | Value::Scaled(_) => 3,
         Value::Text(_) => 4,
         Value::Date(..) => 5,
         Value::Time(_) => 6,
@@ -680,6 +727,12 @@ fn cmp_shallow<'a>(a: &'a Value, b: &'a Value) -> Shallow<'a> {
         (Value::Formula(a), Value::Formula(b)) => done(a.text.cmp(&b.text)),
         (Value::Solutions(a), Value::Solutions(b)) => done(a.printed().cmp(&b.printed())),
         (Value::Quantity(a), Value::Quantity(b)) => done(a.cmp(b)),
+        (Value::Quantity(_) | Value::Scaled(_), Value::Quantity(_) | Value::Scaled(_)) => {
+            match (sized(a), sized(b)) {
+                (Some(x), Some(y)) => done(scaled::order(x, y)),
+                _ => done(Ordering::Equal),
+            }
+        }
         (Value::Text(a), Value::Text(b)) => done(text_order(a, b)),
         (Value::Date(ay, am, ad), Value::Date(by, bm, bd)) => done((ay, am, ad).cmp(&(by, bm, bd))),
         (Value::Time(a), Value::Time(b)) => done(a.cmp(b)),
@@ -713,6 +766,7 @@ fn cmp_shallow<'a>(a: &'a Value, b: &'a Value) -> Shallow<'a> {
             | Value::Formula(_)
             | Value::Solutions(_)
             | Value::Quantity(_)
+            | Value::Scaled(_)
             | Value::Text(_)
             | Value::Date(..)
             | Value::Time(_)
@@ -868,6 +922,7 @@ impl Hash for Value {
                 Value::Formula(f) => f.text.hash(state),
                 Value::Solutions(s) => s.printed().hash(state),
                 Value::Quantity(q) => q.hash(state),
+                Value::Scaled(q) => q.hash(state),
                 Value::Text(t) => t.hash(state),
                 Value::Date(y, m, d) => (y, m, d).hash(state),
                 Value::Time(t) => t.hash(state),
@@ -924,7 +979,9 @@ impl Hash for Value {
 /// range counts as a list. The items of collections are left to the checker.
 fn same_type(a: &Value, b: &Value) -> bool {
     match (a, b) {
-        (Value::Quantity(x), Value::Quantity(y)) => quantity_dimension(x) == quantity_dimension(y),
+        (Value::Quantity(_) | Value::Scaled(_), Value::Quantity(_) | Value::Scaled(_)) => {
+            sized_dimension(a) == sized_dimension(b)
+        }
         (Value::Named(x, _), Value::Named(y, _)) => x == y,
         (
             Value::Bool(_)
@@ -933,6 +990,7 @@ fn same_type(a: &Value, b: &Value) -> bool {
             | Value::Formula(_)
             | Value::Solutions(_)
             | Value::Quantity(_)
+            | Value::Scaled(_)
             | Value::Text(_)
             | Value::Date(..)
             | Value::Time(_)
@@ -960,8 +1018,11 @@ pub fn equal(a: &Value, b: &Value) -> Option<bool> {
 
 /// The language's order: defined for numbers, quantities of one kind
 /// (calendar steps included), text in dictionary order, dates, times,
-/// moments, and the named values of one type in declaration order. `None`
-/// for any other pair (`not_comparable`, or `wrong_type` for two kinds).
+/// moments, the named values of one type in declaration order, and truth
+/// values, `false` first; lists (a range as the list of its numbers) and
+/// records of one type item by item, which is the printing order there (the
+/// checker allows it only when the items are of ordered types). `None` for
+/// any other pair (`not_comparable`, or `wrong_type` for two kinds).
 pub fn compare(a: &Value, b: &Value) -> Option<Ordering> {
     if !same_type(a, b) {
         return None;
@@ -974,16 +1035,24 @@ pub fn compare(a: &Value, b: &Value) -> Option<Ordering> {
         | Value::Date(..)
         | Value::Time(_)
         | Value::Moment(_)
-        | Value::Named(..) => Some(a.cmp(b)),
-        // The order of formulas needs the budget: the evaluator's.
-        Value::Bool(_)
-        | Value::Formula(_)
-        | Value::Solutions(_)
-        | Value::Offset(_)
+        | Value::Named(..)
+        | Value::Bool(_)
         | Value::List(_)
         | Value::Range(..)
+        | Value::Record(_) => Some(a.cmp(b)),
+        // A constant that is a formula needs the engine: the evaluator's.
+        Value::Scaled(_) => {
+            let exact = |v: &Value| match v {
+                Value::Scaled(s) => scaled::orders_exactly(s),
+                _ => true,
+            };
+            (exact(a) && exact(b)).then(|| a.cmp(b))
+        }
+        // The order of formulas needs the budget: the evaluator's.
+        Value::Formula(_)
+        | Value::Solutions(_)
+        | Value::Offset(_)
         | Value::Set(_)
-        | Value::Record(_)
         | Value::Map(_)
         | Value::Estimated(_) => None,
     }
@@ -1005,6 +1074,8 @@ struct Printer<'a> {
     out: String,
     /// The walk meter ran out: the text is cut short where it stood.
     stopped: bool,
+    /// Some list, set or map was cut.
+    was_cut: bool,
 }
 
 /// What is left to print, in order.
@@ -1055,6 +1126,9 @@ impl<'a> Printer<'a> {
             Value::Text(t) => write_quoted(&mut self.out, t),
             Value::Bool(b) => self.out.push_str(if *b { "true" } else { "false" }),
             Value::Quantity(q) => {
+                let _ = write!(self.out, "{q}");
+            }
+            Value::Scaled(q) => {
                 let _ = write!(self.out, "{q}");
             }
             Value::Date(y, m, d) => self.out.push_str(&fmt_date((*y, *m, *d))),
@@ -1139,6 +1213,7 @@ impl<'a> Printer<'a> {
             each(stack, item);
         }
         if shown < len {
+            self.was_cut = true;
             stack.push(PrintWork::More(len - shown));
         }
     }
@@ -1162,20 +1237,25 @@ pub fn write_quoted(out: &mut String, text: &str) {
 
 impl Value {
     fn print(&self, types: &Types, cut: bool) -> String {
+        self.print_cut(types, cut).0
+    }
+
+    fn print_cut(&self, types: &Types, cut: bool) -> (String, bool) {
         let mut p = Printer {
             types,
             cut,
             out: String::new(),
             stopped: false,
+            was_cut: false,
         };
         p.value(self);
-        p.out
+        (p.out, p.was_cut)
     }
 
     /// The full form: the value as an answer prints it, on one line and
     /// never cut, text quoted. This is what `text(x)` gives for every value
-    /// but a bare text, and the key of the table of remembered results and of
-    /// the seen-set of `search`.
+    /// but a bare text. The keys of the table of remembered results and of
+    /// the seen-set of `search` ([`key`]) tell apart exactly what it does.
     pub fn full_text(&self, types: &Types) -> String {
         self.print(types, false)
     }
@@ -1188,11 +1268,83 @@ impl Value {
         self.print(types, true)
     }
 
+    /// [`Value::answer_text`], and whether anything in it was cut.
+    pub fn answer_text_cut(&self, types: &Types) -> (String, bool) {
+        self.print_cut(types, true)
+    }
+
     /// The value as the JSON form's typed structure needs a part of it
     /// printed, never cut: the same as [`Value::full_text`].
     pub fn json_text(&self, types: &Types) -> String {
         self.full_text(types)
     }
+}
+
+/// Where two values that differ first differ, for a check line whose two
+/// sides print the same once cut (output.md section 3): `first difference at
+/// position 250: 7 and 8`. The positions count from 1 and go down through the
+/// lists, sets, maps and records of the same length on both sides while the
+/// differing parts still print the same; the parts are then printed cut.
+/// `None` when the values are equal or differ at the top.
+pub fn first_difference(a: &Value, b: &Value, types: &Types) -> Option<String> {
+    let mut path: Vec<String> = Vec::new();
+    let (mut a, mut b) = (a, b);
+    let (mut left, mut right) = (a.answer_text(types), b.answer_text(types));
+    while left == right {
+        let found = match (a, b) {
+            (Value::List(x), Value::List(y)) if x.len() == y.len() => {
+                first_unequal(x.iter().zip(y.iter()))
+            }
+            (Value::Set(x), Value::Set(y)) if x.len() == y.len() => {
+                first_unequal(x.iter().zip(y.iter()))
+            }
+            (Value::Record(x), Value::Record(y)) if x.fields().len() == y.fields().len() => {
+                first_unequal(
+                    x.fields()
+                        .iter()
+                        .zip(y.fields().iter())
+                        .map(|((_, p), (_, q))| (p, q)),
+                )
+            }
+            (Value::Map(x), Value::Map(y)) if x.len() == y.len() => {
+                let (i, ((k, p), (l, q))) = x
+                    .iter()
+                    .zip(y.iter())
+                    .enumerate()
+                    .find(|(_, ((k, p), (l, q)))| k != l || p != q)?;
+                path.push((i + 1).to_string());
+                if k != l {
+                    left = format!("{}: {}", k.answer_text(types), p.answer_text(types));
+                    right = format!("{}: {}", l.answer_text(types), q.answer_text(types));
+                    break;
+                }
+                Some((i, (p, q)))
+            }
+            _ => None,
+        };
+        let Some((i, (p, q))) = found else {
+            break;
+        };
+        if !matches!(a, Value::Map(_)) {
+            path.push((i + 1).to_string());
+        }
+        (a, b) = (p, q);
+        (left, right) = (a.answer_text(types), b.answer_text(types));
+    }
+    if path.is_empty() || left == right {
+        return None;
+    }
+    Some(format!(
+        "first difference at position {}: {left} and {right}",
+        path.join(", ")
+    ))
+}
+
+/// The first pair whose two values differ, with its index.
+fn first_unequal<'v>(
+    pairs: impl Iterator<Item = (&'v Value, &'v Value)>,
+) -> Option<(usize, (&'v Value, &'v Value))> {
+    pairs.enumerate().find(|(_, (x, y))| x != y)
 }
 
 /// What `text(x)` gives: a `Text` unchanged and without quotes; any other
@@ -1320,6 +1472,13 @@ pub fn memory_cost(value: &Value) -> u64 {
         }
         Value::Quantity(q) => number_bytes(quantity_amount(q))
             .saturating_add(usize_to_u64(quantity_atoms(q)).saturating_mul(memory::UNIT_ATOM)),
+        // Charging decision: its rational part as a quantity, and its factor
+        // as the value it is.
+        Value::Scaled(s) => number_bytes(quantity_amount(s.amount()))
+            .saturating_add(
+                usize_to_u64(quantity_atoms(s.amount())).saturating_mul(memory::UNIT_ATOM),
+            )
+            .saturating_add(memory_cost(s.factor())),
         Value::Moment(m) => number_bytes(m.time()),
         Value::List(items) => usize_to_u64(items.len()).saturating_mul(memory::LIST_ITEM),
         Value::Set(items) => usize_to_u64(items.len()).saturating_mul(memory::LIST_ITEM),
@@ -1330,6 +1489,9 @@ pub fn memory_cost(value: &Value) -> u64 {
             .saturating_mul(memory::NUMBER_LIMB),
         Value::Estimated(e) => match &**e {
             Estimated::Value(d) => int_bytes(d.scaled()),
+            Estimated::Quantity(d, unit) => int_bytes(d.scaled()).saturating_add(
+                usize_to_u64(unit.chars().count()).saturating_mul(memory::TEXT_CHARACTER),
+            ),
             Estimated::Roots { roots, .. } => roots
                 .iter()
                 .fold(0u64, |s, d| s.saturating_add(int_bytes(d.scaled()))),
@@ -1518,6 +1680,43 @@ fn deep_walk(value: &Value, max_bytes: u64, capped: bool) -> DeepCost {
     DeepCost::Bytes(total)
 }
 
+/// The cost of a value a round keeps (implementation guide section 6.5,
+/// "Budgets"): [`memory_cost_deep`], but at most `cap`, with the values the
+/// walk read. Each value read adds at least 16 bytes, and a value's items are
+/// read only while the sum is within `cap`, so the walk reads at most about
+/// `cap / 8` values. The walk meter is not used: the caller charges these
+/// reads as steps. A text, a formula or the result of `solve` counts one
+/// read per byte of its text besides, since its cost is measured on it.
+/// Iterative.
+pub fn kept_cost(value: &Value, cap: u64) -> (u64, u64) {
+    let mut total = 0u64;
+    let mut read = 1u64;
+    let mut stack: Vec<&Value> = vec![value];
+    while let Some(v) = stack.pop() {
+        let measured = match v {
+            Value::Text(t) => t.len(),
+            Value::Formula(f) => f.text.len(),
+            Value::Scaled(s) => match s.factor() {
+                Value::Formula(f) => f.text.len(),
+                _ => 0,
+            },
+            Value::Solutions(s) => s.printed().len(),
+            _ => 0,
+        };
+        read = read.saturating_add(usize_to_u64(measured));
+        total = total.saturating_add(memory_cost(v));
+        if total >= cap {
+            return (cap, read);
+        }
+        each_inner(v, |inner| {
+            read = read.saturating_add(1);
+            stack.push(inner);
+            true
+        });
+    }
+    (total, read)
+}
+
 /// How many values lie inside `v` at any depth, counted as a tree: a value
 /// shared at several places counts at each. This is the most any one
 /// printing of the value visits (the text form, the full form, the JSON
@@ -1569,6 +1768,7 @@ pub fn item_count(value: &Value) -> u64 {
         | Value::Solutions(_)
         | Value::Bool(_)
         | Value::Quantity(_)
+        | Value::Scaled(_)
         | Value::Date(..)
         | Value::Time(_)
         | Value::Moment(_)
@@ -1578,6 +1778,9 @@ pub fn item_count(value: &Value) -> u64 {
         | Value::Estimated(_) => 0,
     }
 }
+
+pub mod key;
+pub mod seen;
 
 #[cfg(test)]
 mod tests;

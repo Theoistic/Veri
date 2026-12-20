@@ -1,0 +1,1 @@
+answer [sort([true, false, true]), [min(true, false), max(true, false)]]

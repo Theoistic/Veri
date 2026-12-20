@@ -29,24 +29,26 @@ In the tables, `T`, `K` and `V` stand for any type and `Number` includes whole n
 
 | Function | Gives | Notes | Source |
 | --- | --- | --- | --- |
-| `abs(x: Number)` | `Number` | Also accepts a quantity, and keeps its unit. Also takes a `Formula` (section 6) | spec |
-| `min(a, b, …)`, `min(xs: List of T)` | `T` | Any type with an order (section 4): numbers, quantities of one kind, text, dates, times, moments, calendar steps, or the named values of one type. An empty list is an error | spec |
+| `abs(x: Number)` | `Number` | Also accepts a quantity, and keeps its unit; of a quantity with a constant the sign of the constant is decided as an order is (below). Also takes a `Formula` (section 6) | spec |
+| `min(a, b, …)`, `min(xs: List of T)` | `T` | Any type with an order (section 4): numbers, quantities of one kind, text, dates, times, moments, calendar steps, the named values of one type, truth values, and lists and records of these. An empty list is an error | spec |
 | `max(a, b, …)`, `max(xs: List of T)` | `T` | As `min` | spec |
 | `sum(xs: List of Number)` | `Number` | An empty list gives `0`. Also sums quantities of one kind; an empty list of quantities gives `0` in the base unit of the kind, such as `0 m`. `sum([])` with no item type is `0` | spec |
 | `product(xs: List of Number)` | `Number` | An empty list gives `1` | draft |
+| `mean(xs: List of Number)` | `Number` | The exact mean: `mean([1, 2, 4])` is `7/3`. Also takes quantities of one kind, and gives the mean in the unit of the first item; the mean of temperatures is a temperature, worked out from their differences. An empty list is an error | draft |
+| `median(xs: List of Number)` | `Number` | The middle item in the order of `sort`, or the mean of the two middle items when the count is even: `median([5, 1, 4, 2])` is `3`. Also takes quantities of one kind, as `mean` does. An empty list is an error | draft |
 | `gcd(a: Whole, b: Whole)` | `Whole` | Never negative. `gcd(0, 0)` is `0` | spec |
 | `lcm(a: Whole, b: Whole)` | `Whole` | Never negative. `lcm(0, n)` is `0` | draft |
 | `factorial(n: Whole)` | `Whole` | Product from 1 through n, with 0! = 1. Requires n >= 0 | spec |
 | `binomial(n: Whole, k: Whole)` | `Whole` | Number of subsets of size k. Requires nonnegative arguments and returns zero for k > n | spec |
-| `is_prime(n: Whole)` | `Bool` | False for every `n` below 2. Always exact, never probabilistic | spec |
+| `is_prime(n: Whole)` | `Bool` | False for every `n` below 2. Always exact, never probabilistic: proven for every `n` below 3317044064679887385961981 (about `3.3 * 10^24`). Above that bound `false` is still proven, but a number that would be `true` is `invalid_argument`, `is_prime needs a whole number below 3317044064679887385961981 to prove it prime, found …` | spec |
 | `factors(n: Whole)` | `List of Whole` | Every positive divisor in rising order: `factors(12)` is `[1, 2, 3, 4, 6, 12]`. `n` must be at least 1 | spec |
 | `prime_factors(n: Whole)` | `List of Whole` | With repeats, in rising order: `prime_factors(12)` is `[2, 2, 3]`. `n` must be at least 2 | draft |
 | `digits(n: Whole)` | `List of Whole` | Decimal digits, most significant first: `digits(305)` is `[3, 0, 5]`. A negative `n` is an error | spec |
-| `sqrt(x: Number)` | `Number` | The exact square root, including symbolic nested roots. Negative arguments give `no_exact_root` | spec |
-| `floor(x: Number)` | `Whole` | The largest whole number not above `x` | draft |
-| `ceiling(x: Number)` | `Whole` | The smallest whole number not below `x` | draft |
-| `round(x: Number)` | `Whole` | To the nearest whole number; a half rounds away from zero, so `round(2.5)` is `3` and `round(-2.5)` is `-3` | draft |
-| `round(x: Number, places: Whole)` | `Number` | To that many decimal places, same rule. `round(3.14159, 2)` is `3.14` | draft |
+| `sqrt(x: Number)` | `Number` | The exact square root, including symbolic nested roots. Negative arguments give `no_exact_root`. Also takes a quantity whose kind has only even powers, and halves them: `sqrt(9 m^2)` is `3 m`, `sqrt(6.25 km^2)` is `2.5 km`. A unit with an odd power, such as `km*m`, is first shown in the base unit of the kind. A shown number with no rational root gives a quantity with a constant: `sqrt(2 m^2)` is `sqrt(2) * 1 m`, and `sqrt(pi * 4 m^2)` is `sqrt(pi) * 2 m`. A negative quantity is `no_exact_root`; a kind with an odd power is `wrong_type` | spec |
+| `floor(x: Number)` | `Whole` | The largest whole number not above `x`. Also accepts a quantity, and keeps its unit: `floor(7.9 m)` is `7 m` | draft |
+| `ceiling(x: Number)` | `Whole` | The smallest whole number not below `x`. Also accepts a quantity, and keeps its unit | draft |
+| `round(x: Number)` | `Whole` | To the nearest whole number; a half rounds away from zero, so `round(2.5)` is `3` and `round(-2.5)` is `-3`. Also accepts a quantity, and keeps its unit | draft |
+| `round(x: Number, places: Whole)` | `Number` | To that many decimal places, same rule. `round(3.14159, 2)` is `3.14`. Also accepts a quantity and rounds the number it shows: `round(7 lb in kg, 2)` is `3.18 kg` | draft |
 | `number(t: Text)` | `Number` | Reads text written as a number literal, with an optional leading minus. Any other text, such as `number("abc")`, is `invalid_argument` | spec |
 
 `div` and `mod` are operators, not functions. They accept any two numbers and floor: `7.5 div 2` is `3` and `7.5 mod 2` is `1.5`. They also accept two quantities of one kind: `7 m div 2 m` is `3`, and `7 m mod 2 m` is `1 m`. Any other pair is `wrong_type`. Dividing by zero with `/`, `div` or `mod` is an error.
@@ -55,7 +57,9 @@ In the tables, `T`, `K` and `V` stand for any type and `Number` includes whole n
 
 The digits of a number are the decimal digits of its numerator, plus those of its denominator when that is not 1. Every number result is checked against `Limits::number_digits` (100 000 by default) after it is computed, and one with more digits is the error `number_too_large`; its step cost has been charged already. A power whose result must be too long is refused before it is computed, so `2^2^40` is refused at once; [implementation-guide.md](implementation-guide.md) section 4, "`verilang-core::num`", gives the rule.
 
-Rounding is the only way a program loses precision, and it has to ask. The evidence stays `computed`, because the rounded value is itself exact.
+A quantity may carry an exact constant ([units.md](units.md) section 1). `floor`, `ceiling` and `round` of one give an ordinary quantity in its unit: `round(pi * (3 m)^2, 2)` is `28.27 m^2`. `sum` and `mean` take such quantities, as does `text` (with places, the number rounded first: `text(pi * 1 m, 3)` is `"3.142 m"`); `min`, `max`, `sort` and `median` order a constant that is an exact root exactly and refuse one that is a formula, as they refuse such constants without a unit. `hours_minutes` and date and time arithmetic need a fraction: `date(2026, 1, 1) + pi * 1 day` is `no_exact_root`. `estimate` also takes a quantity: `estimate pi * (3 m)^2 to 2 digits` is `≈ 28.27 m^2` ([output.md](output.md) section 2, "Estimates").
+
+Rounding is the only way a program loses precision, and it has to ask. The evidence stays `computed`, because the rounded value is itself exact. `floor`, `ceiling`, `round` and the order comparisons also decide a constant with no exact value, such as `round(pi * 3, 2)` (`9.42`) or `sqrt(2) + sqrt(3) > 3`, from the mathematics library's guaranteed bounds, refined until they decide; if they never do, as for two equal values, the error is the one without the library.
 
 ## 3. Text
 
@@ -66,7 +70,7 @@ Rounding is the only way a program loses precision, and it has to ask. The evide
 | `upper(t: Text)` | `Text` | Unicode full upper-case mapping, as `lower`: `upper("ß")` is `"SS"` | spec |
 | `reverse(t: Text)` | `Text` | Character by character, so an accented letter stays whole. Also reverses a list | spec |
 | `split(t: Text, separator: Text)` | `List of Text` | Empty pieces are kept: `split("a,,b", ",")` is `["a", "", "b"]`. An empty `separator` is an error | spec |
-| `join(xs: List of Text, separator: Text)` | `Text` | `join(["a", "b"], "-")` is `"a-b"` | spec |
+| `join(xs: List of Text, separator: Text)` | `Text` | `join(["a", "b"], "-")` is `"a-b"`. Two texts are joined with `+`: `"a" + "b"` is `"ab"` | spec |
 | `occurrences(t: Text, piece: Text)` | `Whole` | Counted left to right without overlap: `occurrences("aaaa", "aa")` is `2`. An empty `piece` is an error | spec |
 | `words(t: Text)` | `List of Text` | Splits on runs of spaces, tabs and line breaks; no empty pieces | draft |
 | `trim(t: Text)` | `Text` | Removes spaces, tabs and line breaks from both ends | draft |
@@ -74,6 +78,7 @@ Rounding is the only way a program loses precision, and it has to ask. The evide
 | `starts_with(t: Text, piece: Text)` | `Bool` | | draft |
 | `ends_with(t: Text, piece: Text)` | `Bool` | | draft |
 | `text(x: T)` | `Text` | The value as an answer would print it, on one line and never cut. A `Text` argument is returned unchanged, without quotes; text inside a collection keeps its quotes | spec |
+| `text(x: Number, places: Whole)` | `Text` | Exactly `places` digits after the point, rounded as `round` rounds and padded with zeros: `text(3.5, 2)` is `"3.50"`, `text(2 / 3, 3)` is `"0.667"`, `text(7, 0)` is `"7"`. Also takes a quantity, written with its unit: `text(12.5 USD, 2)` is `"12.50 USD"`. `places` is from 0 to 1000 | draft |
 
 Whether one text is inside another is the operator `t contains piece`, not a function.
 
@@ -87,6 +92,7 @@ Whether one text is inside another is the operator `t contains piece`, not a fun
 | `first(xs: List of T)`, `last(xs: List of T)` | `T` | An empty list is an error | draft |
 | `sort(xs: List of T)` | `List of T` | Rising order, for any type with an order (below). Equal items keep their original order | spec |
 | `unique(xs: List of T)` | `List of T` | Removes later duplicates, keeping first appearances in order | spec |
+| `position(xs: List of T, x: T)`, `position(t: Text, piece: Text)` | `Whole` | Counts from 1: the first item equal to `x`, or the first character of the first occurrence of `piece`, matched as `contains` matches. `position("abcdefghijklmnopqrstuvwxyz", "e")` is `5`, which turns a letter into a number. An item or piece that is not there is an error, as a missing key of `get` is. Test first with `xs contains x` | draft |
 | `distinct(a, b, …)`, `distinct(xs: List of T)` | `Bool` | True when no two values are equal | spec |
 | `tally(xs: List of T)` | `Map of T to Int` | How many times each value occurs: `tally(["a", "b", "a"])` is `{"a": 2, "b": 1}`. An empty list gives `{}` | spec |
 | `set(xs: List of T)` | `Set of T` | | spec |
@@ -110,7 +116,7 @@ Whether one text is inside another is the operator `t contains piece`, not a fun
 | `topological_sort(edges: List of List of T, nodes: List of T)` | `List of T` | A prerequisite-first ordering including isolated nodes | spec |
 | `dependency_layers(edges: List of List of T)` | `List of List of T` | Parallel groups of tasks in prerequisite order | spec |
 | `dependency_layers(edges: List of List of T, nodes: List of T)` | `List of List of T` | Parallel groups of tasks including isolated nodes | spec |
-| `flatten(rows: List of List of T)` | `List of T` | Concatenate the rows in order | spec |
+| `flatten(rows: List of List of T)` | `List of T` | Concatenate the rows in order. Two lists are joined with `+`: `[1, 2] + [3]` is `[1, 2, 3]` | spec |
 | `reshape(xs: List of T, width: Whole)` | `List of List of T` | Split into rows of equal positive width | spec |
 | `transpose(rows: List of List of T)` | `List of List of T` | Exchange rows and columns of a rectangular grid | spec |
 | `blocks(rows: List of List of T, height: Whole, width: Whole)` | `List of List of T` | Partition a rectangle into blocks in reading order | spec |
@@ -123,7 +129,9 @@ Whether one text is inside another is the operator `t contains piece`, not a fun
 
 **Equality.** `=` and `!=` are defined between two values of one type; any other pair is `wrong_type`. Quantities are equal when their sizes are equal, whatever the units: `1 km = 1000 m` is true. Moments are equal when they are the same instant. A set keeps the first of two equal items, so `set([1 km, 1000 m])` has one item, `1 km`.
 
-**Order.** `<` and the other comparisons, `sort`, `min` and `max` are defined for numbers, quantities of one kind, text, dates, times, moments, calendar steps, and the named values of one type, in declaration order. Any other type is `not_comparable`.
+**Formulas with no canonical form.** A formula printed as a polynomial or a fraction of polynomials in its symbols is in canonical form: two that print differently are different values (`x` and `2 * x`). Any other formula, one with `sin`, `cos`, `exp`, `log` or a root in it, can be stored in two forms that are one value: `sin(x) * 2` and `2 * sin(x)`, `pi` and `sqrt(pi)^2`; so can a constant such as `sqrt(2) + sqrt(3)`, and a quantity whose number holds one, such as `pi * 2 m`. Wherever a result depends on whether two values are the same (`=` and `!=` on lists, records, sets and maps, `contains`, `distinct`, `unique`, `tally`, `set`, `position`, `get` on a map, `union`, `intersection`, `difference`, the nodes of the graph functions and the values of `assignments`, the keys of a map written with `{…}`, a `when` pattern), two such forms are decided as `=` decides them, item by item. Decided the same, they are one value, and the first one met is kept: `unique([sqrt(pi)^2, pi])` is `[sqrt(pi)^2]`. Not decided, a truth value is `unknown`, as for `pi = sqrt(pi^2)` (`distinct(pi, sqrt(pi^2))`, `[sin(x)^2 + cos(x)^2] = [1]`), and any other result is `cannot_decide`: `unique([pi, sqrt(pi^2)])` gives `cannot decide whether pi = sqrt(pi^2)`. `=` tells two formulas with a symbol apart when they take different values at a point where both are defined, so `set([x, sin(x)])` has two members, while `unique([sin(x)^2 + cos(x)^2, 1])` is `cannot_decide`.
+
+**Order.** `<` and the other comparisons, `sort`, `min` and `max` are defined for numbers, quantities of one kind, text, dates, times, moments, calendar steps, the named values of one type, in declaration order, and truth values, `false` before `true`. Two lists compare item by item, the shorter first when it is the start of the other, and a range as the list of its numbers; two records of one type compare field by field in their written order. Both need items or fields of types with an order: `sort([(age: p.age, name: p.name) for p in people])` sorts by age and then by name. Any other type, sets and maps among them, is `not_comparable`. `sort` is stable.
 
 **Dictionary order for text.** Two texts are compared by their lower-case forms, made with the full case mapping that `lower` uses, code point by code point. If those are equal, the texts themselves are compared code point by code point. No other rule applies, such as a rule for accents, and the order does not depend on the machine's settings: `sort(["banana", "Apple", "cherry"])` is `["Apple", "banana", "cherry"]`. `sort`, `min`, `max`, `<` and the order inside sets and maps all use this rule for text.
 
@@ -151,6 +159,9 @@ Each edge is a two-item list `[prerequisite, dependent]`. Edges are directed. Re
 | `date(m: Moment)`, `time(m: Moment)` | `Date`, `Time` | In the moment's own offset | draft |
 | `is_leap_year(year: Whole)` | `Bool` | | draft |
 | `days_in_month(year: Whole, month: Whole)` | `Whole` | | draft |
+| `years_between(a: Date, b: Date)` | `Whole` | The largest `k` with `a + k years <= b`, clamped to the end of the month as `+` is, so an age is `years_between(born, on)`. When `b` is before `a`, it is `-k` for the largest `k` with `a - k years >= b` | draft |
+| `months_between(a: Date, b: Date)` | `Whole` | As `years_between`, in months: `months_between(date(2026, 1, 31), date(2026, 2, 28))` is `1` | draft |
+| `hours_minutes(d: Duration)` | `(hours: Whole, minutes: Number)` | The whole hours and the minutes left over, which may have a fraction: `hours_minutes(7 h + 25 min)` is `(hours: 7, minutes: 25)`. A negative duration is an error | draft |
 | `today()` | `Date` | The current date, in the offset of the host's clock (below) | spec |
 | `now()` | `Moment` | The current moment, in the offset of the host's clock (below) | spec |
 
@@ -170,6 +181,8 @@ Arithmetic on dates and times uses operators:
 
 Date arithmetic whose result leaves the years 1 to 9999, on a date or on the date of a moment, is `invalid_date`.
 
+A gap between two times of day that may pass midnight is `(later - earlier) mod 1 day`: from `time(22, 30)` to `time(1, 15)` it is `165 min`.
+
 A time has no date, so a program that needs to know the day uses a moment. To show a moment in another offset, call `at_offset(m, offset(1))`. `in` converts units and nothing else, so `moment in offset(1)` is the error `not_a_unit`, with the hint `to change the offset write: at_offset(…, offset(…))` ([units.md](units.md) section 8, "Names that are rejected with a hint").
 
 `Weekday` is a built-in type with seven named values. They are reserved in the same way as any declared named value: a program cannot declare another `monday`. They may be used as `when` patterns.
@@ -187,6 +200,7 @@ A time has no date, so a program that needs to know the day uses a moment. To sh
 | `sqrt(f: Formula)`, `abs(f: Formula)` | `Formula` | The formula forms of the functions in section 2 | spec |
 | `sin(f: Formula)`, `cos(f: Formula)`, `exp(f: Formula)`, `log(f: Formula)` | `Formula` | Stay as written inside a formula. `log` is the natural logarithm | spec |
 | `solution(s: Solutions)` | `Number` | The one exact, unconditional solution of a `solve`. Any other result of `solve` is `invalid_argument` | spec |
+| `solution(s: Solutions, x: Formula)` | `Number` | The value of the unknown `x` in the one exact, unconditional solution of a `solve`: `solution(fit, a)`. Any other result of `solve`, or an `x` that is not one of its unknowns, is `invalid_argument` | spec |
 
 **Inside `estimate`.** From milestone 2, `sin`, `cos`, `exp`, `log` and `sqrt` can be used inside `estimate`, before formulas exist. There they take a number and give a number, and the unknown is a number: `answer estimate sin(x) = 1 / 2 for x in 0..6`. Turning `sin`, `cos`, `exp` or `log` into a number anywhere else is an error at check time.
 
@@ -213,7 +227,7 @@ Unit spellings are separate and take no names: `min` is both the function and th
 - Anything random, anything that reads a file or the network. The clock is read only by `today()` and `now()`, from the host (section 5).
 - Floating-point functions. Trigonometry and logarithms exist only inside formulas and `estimate`.
 - Functions that take functions, such as `map` and `filter`. A list is built with `[expr for x in xs where condition]`, which covers both.
-- Statistics beyond `sum`, `min`, `max` and finite `probability`. A mean is `sum(xs) / length(xs)`.
+- Statistics beyond `sum`, `min`, `max`, `mean`, `median` and finite `probability`.
 - Text formatting with patterns. `text` and `join` are the tools.
 
 ## 9. Delivery

@@ -1,0 +1,2 @@
+symbol x
+answer factor(expand((x^2 + 1001) * (x^2 + 1003)))

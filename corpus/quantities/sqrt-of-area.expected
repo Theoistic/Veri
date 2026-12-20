@@ -1,0 +1,4 @@
+check 1: true    3 m = 3 m
+check 2: true    4 m^2/s = 4 m^2/s
+answer: [2.5 km, 5 m]
+evidence: computed

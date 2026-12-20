@@ -1,0 +1,2 @@
+symbol x
+answer factor(expand((x - 1001)^2 * (7 * x + 1) * (x^2 + 5)))

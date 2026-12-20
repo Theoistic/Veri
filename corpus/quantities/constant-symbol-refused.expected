@@ -1,0 +1,3 @@
+error at line 2, column 10
+  x still contains the symbol x
+  give it a value with: with x = …

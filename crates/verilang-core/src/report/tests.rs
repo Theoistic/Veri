@@ -70,6 +70,7 @@ fn check(n: u32, span: Span, result: Truth, detail: Option<&str>) -> CheckRecord
         span,
         result,
         detail: detail.map(str::to_string),
+        full_detail: None,
         evidence: Evidence::computed(),
     }
 }
@@ -658,4 +659,19 @@ fn no_trailing_spaces_and_one_json_line() {
         }
         Ok(())
     });
+}
+
+#[test]
+fn an_estimate_of_a_quantity_adds_its_unit() {
+    use crate::value::{Digits, Estimated};
+    let v = Value::Estimated(Rc::new(Estimated::Quantity(
+        Digits::new(Int::from_i64(2827), 2),
+        Rc::from("m^2"),
+    )));
+    let types = crate::types::Types::new();
+    assert_eq!(v.answer_text(&types), "≈ 28.27 m^2");
+    same(
+        r#"{"type": "estimate", "digits": 2, "printed": "28.27", "lower": {"type": "number", "num": "2827", "den": "100"}, "upper": {"type": "number", "num": "707", "den": "25"}, "unit": "m^2"}"#,
+        &value_json(&v, &types),
+    );
 }

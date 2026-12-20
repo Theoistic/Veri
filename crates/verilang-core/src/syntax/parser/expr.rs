@@ -9,7 +9,8 @@
 //! range it is below `..`, which does not repeat.
 
 use super::super::ast::{
-    BinaryOp, ChainLink, CompareOp, ContainsOp, Expr, ExprKind, Item, Node, Trivia, UnaryOp,
+    BinaryOp, ChainLink, CompareOp, ContainsOp, Expr, ExprKind, FlatLink, Item, Node, Trivia,
+    UnaryOp,
 };
 use super::super::diag::{Diagnostic, ErrorKind, Expectation};
 use super::super::keyword::{Grouping, OPERATORS, Operator, WordClass, word_class};
@@ -34,6 +35,73 @@ impl P {
             h: 0,
         }
     }
+}
+
+#[cfg(any(test, feature = "testkit"))]
+thread_local! {
+    /// Test only (`testkit::force_flat`): when set, every chain of three or
+    /// more terms of one left-grouped level is read as a `Flat` node,
+    /// whatever its length, so that a test shows the flat chain means what
+    /// the tree means. Off unless a test sets it, on its own thread.
+    pub(crate) static FORCE_FLAT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether a chain of `links` operators is read as a `Flat` node however
+/// short it is: only under the test switch [`FORCE_FLAT`].
+fn forced_flat(links: usize) -> bool {
+    #[cfg(any(test, feature = "testkit"))]
+    {
+        links >= 2 && FORCE_FLAT.with(std::cell::Cell::get)
+    }
+    #[cfg(not(any(test, feature = "testkit")))]
+    {
+        let _ = links;
+        false
+    }
+}
+
+/// The level of a binary operator in the table.
+fn binary_level(op: BinaryOp) -> u8 {
+    let spelling = match op {
+        BinaryOp::Add | BinaryOp::Sub => "+",
+        BinaryOp::Mul | BinaryOp::Div | BinaryOp::IntDiv | BinaryOp::Mod => "*",
+        BinaryOp::Pow => "^",
+        BinaryOp::And => "and",
+        BinaryOp::Or => "or",
+        BinaryOp::Implies => "implies",
+    };
+    level(spelling, false)
+}
+
+/// The first operand of a flat chain of `level` that starts with `e`: the
+/// operand at the bottom of `e`'s left spine of operators of that level (a
+/// bracketed chain, `(a - b) - c`, whose brackets are not in the tree). The
+/// operators and operands of the spine are added to `out`, in written order,
+/// so the chain is the one that its print reads back as.
+fn unspine(mut e: Box<Expr>, level: u8, out: &mut Vec<FlatLink>) -> Box<Expr> {
+    let mut spine: Vec<FlatLink> = Vec::new();
+    loop {
+        match std::mem::replace(&mut e.kind, ExprKind::Bool(false)) {
+            ExprKind::Binary { op, lhs, rhs } if binary_level(op.kind) == level => {
+                spine.push(FlatLink { op, rhs: *rhs });
+                e = lhs;
+            }
+            ExprKind::Flat { first, rest }
+                if rest
+                    .first()
+                    .is_some_and(|l| binary_level(l.op.kind) == level) =>
+            {
+                spine.extend(rest.into_iter().rev());
+                e = first;
+            }
+            kind => {
+                e.kind = kind;
+                break;
+            }
+        }
+    }
+    out.extend(spine.into_iter().rev());
+    e
 }
 
 /// The spelling of a reserved word or a symbol.
@@ -158,7 +226,7 @@ impl<'a> Parser<'a> {
                 Grouping::Left => match row.spelling {
                     "in" => self.convert(lhs, at),
                     "with" => self.with(lhs, at),
-                    _ => self.binary(lhs, row, at, row.level.saturating_add(1)),
+                    _ => self.left_run(lhs, row.level),
                 },
                 Grouping::Right => self.binary(lhs, row, at, row.level),
                 Grouping::Prefix => break,
@@ -243,6 +311,88 @@ impl<'a> Parser<'a> {
             )),
             h,
         })
+    }
+
+    /// The operators of one left-grouped level after `first`, `a + b - c`,
+    /// read in one loop: the left-grouped tree of `Binary` nodes when it fits
+    /// the nesting limit, built and checked as one operator at a time would
+    /// be; otherwise one `Flat` node, of one level plus its deepest operand
+    /// (see the module comment of `parser`). The error of a tree that does
+    /// not fit is kept when the flat chain would not fit either.
+    #[inline(never)]
+    fn left_run(&mut self, first: P, level: u8) -> PResult<P> {
+        let mut links: Vec<(BinaryOp, Span, P)> = Vec::new();
+        let mut tree_h = first.h;
+        let mut widest = first.h;
+        let mut flat = false;
+        loop {
+            let t = self.peek();
+            let Some(row) = infix_row(t).filter(|r| r.level == level) else {
+                break;
+            };
+            let Some(op) = binary_op(row.spelling) else {
+                break;
+            };
+            let at = t.span;
+            self.bump();
+            self.enter(at)?;
+            let rhs = self.expr_bp(level.saturating_add(1))?;
+            self.leave();
+            tree_h = tree_h.max(rhs.h).saturating_add(1);
+            widest = widest.max(rhs.h);
+            links.push((op, at, rhs));
+            flat = flat || self.height(tree_h, at).is_err();
+            if flat {
+                self.height(widest.saturating_add(1), at)?;
+            }
+        }
+        let merge = match &first.e.kind {
+            ExprKind::Flat { rest, .. } => rest
+                .first()
+                .is_some_and(|l| binary_level(l.op.kind) == level),
+            // In the second reading a bracketed chain of the level continues
+            // the chain, so the chain its print reads back as is the same.
+            ExprKind::Binary { op, .. } => self.flat_all && binary_level(op.kind) == level,
+            _ => false,
+        };
+        let all = self.flat_all && links.len() >= 2;
+        if flat || merge || all || forced_flat(links.len()) {
+            let mut end = first.e.span;
+            let start = first.e.span;
+            let mut rest = Vec::with_capacity(links.len());
+            let head = unspine(first.e, level, &mut rest);
+            rest.extend(links.into_iter().map(|(op, at, rhs)| {
+                end = rhs.e.span;
+                FlatLink {
+                    op: Node::new(op, at),
+                    rhs: *rhs.e,
+                }
+            }));
+            return Ok(P {
+                e: Box::new(Node::new(
+                    ExprKind::Flat { first: head, rest },
+                    start.to(end),
+                )),
+                h: widest.saturating_add(1),
+            });
+        }
+        let mut acc = first;
+        for (op, at, rhs) in links {
+            let span = acc.e.span.to(rhs.e.span);
+            let h = acc.h.max(rhs.h).saturating_add(1);
+            acc = P {
+                e: Box::new(Node::new(
+                    ExprKind::Binary {
+                        op: Node::new(op, at),
+                        lhs: acc.e,
+                        rhs: rhs.e,
+                    },
+                    span,
+                )),
+                h,
+            };
+        }
+        Ok(acc)
     }
 
     /// `comparison`: a chain of comparisons, or one `!=`, or one `contains`.

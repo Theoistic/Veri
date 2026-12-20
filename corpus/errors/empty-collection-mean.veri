@@ -1,0 +1,2 @@
+let xs = [x for x in [1, 2] where x > 5]
+answer mean(xs)

@@ -216,8 +216,10 @@ impl Walk<'_> {
                 ..
             } => {
                 self.binders(binders)?;
-                self.truth(body)?;
-                self.expr(body)?;
+                if let Some(body) = body {
+                    self.truth(body)?;
+                    self.expr(body)?;
+                }
                 if let Some((_, b)) = best {
                     self.expr(b)?;
                 }

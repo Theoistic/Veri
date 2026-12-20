@@ -1,0 +1,2 @@
+-- false at 11, a literal of the claim, tried after the other methods
+prove all x in Int: x >= 11 implies x >= 12

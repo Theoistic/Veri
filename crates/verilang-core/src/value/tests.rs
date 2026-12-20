@@ -300,8 +300,37 @@ fn language_equality_and_order() {
         None
     );
     assert_eq!(equal(&Value::Bool(true), &Value::Bool(true)), Some(true));
-    assert_eq!(compare(&Value::Bool(false), &Value::Bool(true)), None);
-    assert_eq!(compare(&ints(&[1]), &ints(&[2])), None);
+    assert_eq!(
+        compare(&Value::Bool(false), &Value::Bool(true)),
+        Some(Ordering::Less)
+    );
+    assert_eq!(compare(&ints(&[1]), &ints(&[2])), Some(Ordering::Less));
+    // Item by item; a prefix first.
+    assert_eq!(
+        compare(&ints(&[1, 2]), &ints(&[1])),
+        Some(Ordering::Greater)
+    );
+    assert_eq!(compare(&ints(&[1, 5]), &ints(&[2])), Some(Ordering::Less));
+    assert_eq!(compare(&ints(&[]), &ints(&[0])), Some(Ordering::Less));
+    // A range as the list of its numbers.
+    assert_eq!(
+        compare(&range(1, 3), &ints(&[1, 2, 3])),
+        Some(Ordering::Equal)
+    );
+    assert_eq!(compare(&range(1, 3), &ints(&[1, 3])), Some(Ordering::Less));
+    // Records of one type field by field, in their written order.
+    let person = |a: i64, b: &str| rec(&[("age", Value::int(a)), ("name", Value::text(b))]);
+    assert_eq!(
+        compare(&person(30, "a"), &person(20, "z")),
+        Some(Ordering::Greater)
+    );
+    assert_eq!(
+        compare(&person(30, "a"), &person(30, "b")),
+        Some(Ordering::Less)
+    );
+    let set_of = |n: i64| Value::Set(Rc::new([Value::int(n)].into_iter().collect()));
+    assert_eq!(compare(&set_of(1), &set_of(2)), None);
+    assert_eq!(compare(&map(&[]), &map(&[])), None);
     assert_eq!(compare(&Value::Offset(0), &Value::Offset(60)), None);
     assert_eq!(compare(&Value::int(1), &frac(3, 2)), Some(Ordering::Less));
     assert_eq!(
@@ -474,6 +503,11 @@ fn printing_order_is_a_total_order_consistent_with_eq_and_hash() {
                 (Value::Date(..), Value::Date(..))
                 | (Value::Named(..), Value::Named(..))
                 | (Value::Time(_), Value::Time(_)) => lang,
+                (Value::Bool(x), Value::Bool(y)) => x.cmp(y),
+                // Item by item, the printing order (checked above); the
+                // checker allows it only for items of ordered types.
+                (Value::List(_) | Value::Range(..), Value::List(_) | Value::Range(..))
+                | (Value::Record(_), Value::Record(_)) => lang,
                 _ => return Err(format!("compare defined on {a:?} {b:?}")),
             };
             if expected != lang {

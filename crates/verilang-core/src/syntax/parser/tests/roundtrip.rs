@@ -169,6 +169,10 @@ fn for_each_expr(e: &Expr, f: &mut dyn FnMut(&Expr)) {
             each(first);
             rest.iter().for_each(|l| each(&l.rhs));
         }
+        ExprKind::Flat { first, rest } => {
+            each(first);
+            rest.iter().for_each(|l| each(&l.rhs));
+        }
         ExprKind::Contains {
             collection, item, ..
         } => {
@@ -202,7 +206,9 @@ fn for_each_expr(e: &Expr, f: &mut dyn FnMut(&Expr)) {
             ..
         } => {
             domains(binders, &mut each);
-            each(body);
+            if let Some(x) = body {
+                each(x);
+            }
             if let Some((_, x)) = best {
                 each(x);
             }
@@ -552,7 +558,9 @@ fn quantified(rng: &mut Rng, kind: Quantifier, depth: u32) -> Expr {
     node(ExprKind::Quantified {
         kind,
         binders: binders(rng, d),
-        body: boxed(rng, d),
+        // `find` and `count` may have no `where`.
+        body: (matches!(kind, Quantifier::All | Quantifier::Some) || rng.chance(2, 3))
+            .then(|| boxed(rng, d)),
         best,
     })
 }

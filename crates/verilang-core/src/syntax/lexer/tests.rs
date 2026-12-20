@@ -78,7 +78,10 @@ fn every_symbol_lexes_alone_and_longest_first() {
     assert_eq!(kinds("<="), [sym("<="), End]);
     assert_eq!(kinds("< ="), [sym("<"), sym("="), End]);
     assert_eq!(kinds("!="), [sym("!="), End]);
-    assert_eq!(kinds("..."), [sym(".."), sym("."), End]);
+    assert_eq!(
+        error("..."),
+        "error at line 1, column 1\n  ... is not part of the language\n  write a range with two points: a..b"
+    );
     assert_eq!(kinds("s.a"), [name("s"), sym("."), name("a"), End]);
     assert_eq!(kinds("<=="), [sym("<="), sym("="), End]);
 }
@@ -130,11 +133,92 @@ fn malformed_numbers() {
         ("1.2.3", "error at line 1, column 1\n  not a number: 1.2.3"),
         ("1e5.5", "error at line 1, column 1\n  not a number: 1e5.5"),
         ("5.e3", "error at line 1, column 1\n  not a number: 5.e3"),
-        ("1...5", "error at line 1, column 4\n  not a number: .5"),
+        (
+            "1...5",
+            "error at line 1, column 2\n  ... is not part of the language\n  write a range with two points: 1..5",
+        ),
         ("1.5_", "error at line 1, column 1\n  not a number: 1.5_"),
     ];
     for (source, expected) in cases {
         assert_eq!(error(source), expected, "{source:?}");
+    }
+}
+
+#[test]
+fn thousands_separators() {
+    let hint = "for separate items put a space after the comma";
+    assert_eq!(
+        error("answer [1,500]"),
+        format!("error at line 1, column 9\n  not a number: 1,500\n  write 1500 or 1_500; {hint}")
+    );
+    assert_eq!(
+        error("answer [1,000,000]"),
+        format!(
+            "error at line 1, column 9\n  not a number: 1,000,000\n  write 1000000 or 1_000_000; {hint}"
+        )
+    );
+    assert_eq!(
+        error("answer [100,200,300]"),
+        format!(
+            "error at line 1, column 9\n  not a number: 100,200,300\n  write 100200300 or 100_200_300; {hint}"
+        )
+    );
+    assert_eq!(
+        error("answer max(1,000, 5)"),
+        format!("error at line 1, column 12\n  not a number: 1,000\n  write 1000 or 1_000; {hint}")
+    );
+    // Lists and calls, as before.
+    for ok in [
+        "[1,2,3]",
+        "[10,20]",
+        "[0,100]",
+        "[1, 500]",
+        "f(1, 000)",
+        "[1000,500]",
+        "[1,5000]",
+        "[1,50]",
+        "[1.5,500]",
+        "[1_0,500]",
+        "x1,500",
+    ] {
+        assert_eq!(error(ok), "(no error)", "{ok}");
+    }
+    assert_eq!(
+        kinds("[1,2]"),
+        [sym("["), num("1"), sym(","), num("2"), sym("]"), End]
+    );
+}
+
+#[test]
+fn two_minus_signs_between_operands() {
+    let slip = "-- is not part of the language\n  write 5 - -3, or put a space before -- to start a comment";
+    for (source, column) in [
+        ("answer 5--3", 9),
+        ("answer a--b", 9),
+        ("answer f(x)--(y)", 12),
+        ("answer xs[1]--\"a\"", 13),
+        ("answer 5%--.5", 10),
+        ("answer x_--x", 10),
+        ("answer \"a\"---1", 11),
+    ] {
+        assert_eq!(
+            error(source),
+            format!("error at line 1, column {column}\n  {slip}"),
+            "{source}"
+        );
+    }
+    // Comments, as before.
+    for source in [
+        "answer x -- note",
+        "answer x  -- note",
+        "answer x --note",
+        "answer x-- note",
+        "answer x--",
+        "--5\nanswer 1",
+        "answer 5--\n3",
+        "answer 5--+3",
+    ] {
+        assert_eq!(error(source), "(no error)", "{source}");
     }
 }
 
@@ -147,7 +231,21 @@ fn percent_rules() {
     assert_eq!(error("15%x"), slip(3));
     assert_eq!(error("15%(2)"), slip(3));
     assert_eq!(error("a % b"), slip(3));
-    assert_eq!(error("15 %"), slip(4));
+    // `%` that is not between two operands stands for a percentage.
+    let percent = |col: usize, hint: &str| {
+        format!("error at line 1, column {col}\n  % is not part of the language\n  {hint}")
+    };
+    assert_eq!(error("15 %"), percent(4, "write 15%"));
+    assert_eq!(error("x%"), percent(2, "for a percentage write: x / 100"));
+    assert_eq!(
+        error("(x + 1) % + 2"),
+        percent(9, "for a percentage write: (x + 1) / 100")
+    );
+    assert_eq!(
+        error("0.25 in %"),
+        percent(9, "to show a percentage multiply by 100")
+    );
+    assert_eq!(error("x % y"), slip(3));
     assert_eq!(error("%"), slip(1));
     assert_eq!(error("15%%"), slip(4));
     assert_eq!(kinds("15%+1"), [num("15%"), sym("+"), num("1"), End]);
@@ -184,13 +282,19 @@ fn text_errors() {
         error("answer \"a\tb\""),
         "error at line 1, column 10\n  character not allowed here: U+0009\n  write a line break as \\n and a tab as \\t"
     );
+    // A raw line break: the text is reported as not closed, at its quote.
     assert_eq!(
         error("answer \"a\nb\""),
-        "error at line 1, column 10\n  character not allowed here: U+000A\n  write a line break as \\n and a tab as \\t"
+        "error at line 1, column 8\n  text is not closed\n  add a closing \""
     );
     assert_eq!(
         error("answer \"a\r\nb\""),
-        "error at line 1, column 10\n  character not allowed here: U+000A\n  write a line break as \\n and a tab as \\t"
+        "error at line 1, column 8\n  text is not closed\n  add a closing \""
+    );
+    // A lone carriage return is a control character.
+    assert_eq!(
+        error("answer \"a\rb\""),
+        "error at line 1, column 10\n  character not allowed here: U+000D\n  write a line break as \\n and a tab as \\t"
     );
     assert_eq!(
         error("answer \"a\u{85}b\""),
@@ -204,12 +308,36 @@ fn text_errors() {
 
 #[test]
 fn characters_outside_text() {
-    for c in ['@', '#', '~', '`', '\\', '?', '&', '|', '_'] {
+    for c in ['@', '~', '`', '\\', '?', '&', '|', '_'] {
         let source = format!("a {c} b");
         assert_eq!(
             error(&source),
             format!("error at line 1, column 3\n  character not allowed here: {c}"),
             "{c}"
+        );
+    }
+    // `#` and `//` start a comment in other languages.
+    assert_eq!(
+        error("a # b"),
+        "error at line 1, column 3\n  # is not part of the language\n  a comment starts with --"
+    );
+    assert_eq!(
+        error("7 // 2"),
+        "error at line 1, column 3\n  // is not part of the language\n  use div; a comment starts with --"
+    );
+    // A character with a plain form gets it as its hint.
+    for (c, plain) in [
+        ('≤', "<="),
+        ('÷', "/"),
+        ('²', "^2"),
+        ('√', "sqrt(…)"),
+        ('“', "\""),
+    ] {
+        assert_eq!(
+            error(&format!("a {c} b")),
+            format!(
+                "error at line 1, column 3\n  character not allowed here: {c}\n  write {plain} instead"
+            )
         );
     }
     // A symbol directly before a character beyond ASCII.
@@ -320,10 +448,10 @@ fn comments_and_blank_lines() {
     assert_eq!(end.comments.len(), 1);
     assert_eq!(&*end.comments[0].text, " at the end");
     assert!(!end.comments[0].same_line);
-    // `a--b` is `a` and a comment.
-    let tokens = lex("a--b").unwrap();
+    // `a-- b` is `a` and a comment; `a--b` is a slip (see above).
+    let tokens = lex("a--b".replace("--", "-- ").as_str()).unwrap();
     assert_eq!(tokens.len(), 2);
-    assert_eq!(&*tokens[1].comments[0].text, "b");
+    assert_eq!(&*tokens[1].comments[0].text, " b");
     assert!(tokens[1].comments[0].same_line);
     assert_eq!(
         kinds("a - -b"),

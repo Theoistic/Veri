@@ -1,0 +1,3 @@
+symbol c
+let fit = solve [a + b = 3, a - b = 1] for [a, b]
+answer solution(fit, c)

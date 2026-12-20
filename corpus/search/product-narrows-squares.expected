@@ -1,0 +1,5 @@
+answer: 3 solutions
+  x = 0, y = 25
+  x = 7, y = 24
+  x = 15, y = 20
+evidence: exhaustive, 1002001 cases

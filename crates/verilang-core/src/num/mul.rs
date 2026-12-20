@@ -16,7 +16,8 @@ pub(super) fn mul(a: &[u64], b: &[u64]) -> Vec<u64> {
         return Vec::new();
     }
     if short.len() < KARATSUBA_THRESHOLD {
-        return schoolbook(long, short);
+        // The short operand outside, so the inner loop runs over the long one.
+        return schoolbook(short, long);
     }
     if long.len() >= 2 * short.len() {
         // Unbalanced: multiply `short` by pieces of `long` of its own length.

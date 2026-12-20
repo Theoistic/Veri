@@ -65,7 +65,7 @@ tool lookup(query: Text) gives List of Text
 
 ## Subprocess interface
 
-For one program, pass UTF-8 source to `veri run --json -`. For many independent programs, keep `veri batch` open. Write a JSON string per line, escaping newlines in the source. Read one flushed JSON object before writing the next request. A malformed envelope returns `invalid_request`. The next request is independent.
+For one program, pass UTF-8 source to `veri run --json -`. For many independent programs, keep `veri batch` open. Write a JSON string per line, escaping newlines in the source. Read one flushed JSON object before writing the next request. A malformed envelope, a line that is not UTF-8 or an empty line returns `invalid_request`. The next request is independent. `veri batch` takes `--setup`, the limit flags and the clock flags of `veri run`, `--no-clock` included, and applies them to every request. As in `veri run`, a run's native stack counts against its memory limit, with a floor of 64 MiB ([output.md](output.md) section 7, "Limits").
 
 ```python
 import json, subprocess
@@ -91,6 +91,8 @@ node tools/check-site.mjs
 python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
+The browser host sets a call depth of 500 instead of the default 10 000. The interpreter's stack guard measures the native stack, and in a browser the WebAssembly engine keeps its own call stack, which the guard cannot see, so there only the count keeps deep recursion from overflowing it.
+
 The manual build uses Mistune to render the Markdown files. The same build generates the puzzle programs from `examples/puzzles/`. Rerun it after editing a chapter or puzzle. Open [the local playground](http://127.0.0.1:8000/#play). A web worker runs each program in a fresh WASI instance with stdin, stdout and stderr. The page stops it after 15 seconds.
 
 ## Check the packaged editor extension on Windows
@@ -98,7 +100,7 @@ The manual build uses Mistune to render the Markdown files. The same build gener
 With the release CLI built, the VS Code command on PATH and the packaged VSIX available, run the following from the repository root in PowerShell.
 
 ```powershell
-./tools/check-editor.ps1 -Package veri-vscode/veri-0.2.0.vsix
+./tools/check-editor.ps1 -Package veri-vscode/veri-0.3.0.vsix
 ```
 
 The script expands the VSIX into a new directory under `target` and launches VS Code with its own user data, extensions directory and sample workspace. The [editor test](../tools/editor-test.cjs) checks file recognition, formatting on save, the diagnostic span for an unknown name, clearing the diagnostic after a fix and the run command.

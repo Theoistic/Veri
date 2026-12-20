@@ -1,0 +1,2 @@
+let b = true
+answer 1 = not b

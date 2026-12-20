@@ -1,2 +1,2 @@
--- true, but the start would be 21, beyond the starts tried
+-- the start would be 21, beyond the starts tried; the difference is (n - 21)^2, a sum of squares
 prove all n in Nat: n^2 + 441 >= 42 * n

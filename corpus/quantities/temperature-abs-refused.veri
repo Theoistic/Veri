@@ -1,0 +1,2 @@
+let low = -5 degF
+answer abs(low)

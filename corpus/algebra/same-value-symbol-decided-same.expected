@@ -1,0 +1,6 @@
+check 1: true    [sin(x) * cos(x)] = [cos(x) * sin(x)]
+check 2: true    [1] = [1]
+check 3: true
+check 4: true    [exp(x) * exp(x)] contains exp(x)^2
+answer: (unique: [sin(x) * cos(x)], number: [1], set: set([exp(x) * exp(x)]), position: 1, union: set([sin(x) * 2]))
+evidence: computed

@@ -1,0 +1,2 @@
+-- constants closer than the fixed bounds are told apart, each pair as = decides it
+answer length(unique([sqrt(pi)^2 + 1 / 10^i for i in 1..100]))

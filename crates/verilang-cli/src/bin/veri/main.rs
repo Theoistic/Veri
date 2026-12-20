@@ -31,18 +31,33 @@ fn main() -> ExitCode {
             }
         }
     }
-    if let Ok(Command::Batch) = parse_args(&args) {
+    if let Ok(Command::Batch(batch)) = parse_args(&args) {
+        let setup = match &batch.setup {
+            None => None,
+            Some(name) => match cmd::run::read_file(name) {
+                Ok(t) => Some((name.clone(), t)),
+                Err(why) => {
+                    return used_wrongly(format!("cannot read {name}: {why}"));
+                }
+            },
+        };
         let worker = std::thread::Builder::new()
             .stack_size(verilang_cli::STACK_BYTES)
-            .spawn(|| {
-                verilang_cli::batch::stream(
+            .spawn(move || {
+                let setup = setup.as_ref().map(|(n, t)| (n.as_str(), t.as_str()));
+                let session =
+                    verilang_cli::batch::session(&batch, setup, Some(cmd::run::system_seconds))
+                        .map_err(Some)?;
+                verilang_cli::batch::stream_with(
                     std::io::stdin().lock(),
                     std::io::stdout().lock(),
-                    Some(cmd::run::system_seconds),
+                    session,
                 )
+                .map_err(|_| None::<String>)
             });
         return match worker.map(|t| t.join()) {
             Ok(Ok(Ok(()))) => ExitCode::SUCCESS,
+            Ok(Ok(Err(Some(setup_problem)))) => used_wrongly(setup_problem),
             _ => {
                 eprintln!("batch input or output failed");
                 ExitCode::FAILURE
@@ -54,6 +69,15 @@ fn main() -> ExitCode {
     }
     let out = execute(&args, &mut cmd::SystemIo);
     finish(&out)
+}
+
+/// Nothing on standard output, `message` on standard error, exit code 2.
+fn used_wrongly(message: String) -> ExitCode {
+    finish(&Output {
+        stdout: String::new(),
+        stderr: format!("{message}\n"),
+        exit: Exit::UsedWrongly,
+    })
 }
 
 /// Writes the output and gives the exit code. A stream that cannot be

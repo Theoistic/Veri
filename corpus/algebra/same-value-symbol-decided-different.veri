@@ -1,0 +1,12 @@
+-- polynomials in their canonical form are compared by it, as before
+symbol x, y
+check [x] != [2 * x]
+check distinct(x, y, x^2)
+check not [x, 2 * x] contains x^2
+answer (
+  unique: unique([x, y, x^2, 2 * x]),
+  set: set([x, 2 * x]),
+  map: {x: 1, 2 * x: 2},
+  position: position([x, 2 * x], 2 * x),
+  union: union(set([x]), set([2 * x]))
+)

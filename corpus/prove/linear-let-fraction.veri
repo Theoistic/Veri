@@ -1,0 +1,2 @@
+let h = 1 / 2
+prove all x in Int: x >= 4 implies h * x >= 2

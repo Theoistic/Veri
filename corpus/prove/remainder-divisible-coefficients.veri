@@ -1,0 +1,3 @@
+-- 41^3 cases would need more steps than remain; the two sides differ by 0
+prove all a, b, c in Int: (a + b + c) mod 41 = (c + b + a) mod 41
+answer 1

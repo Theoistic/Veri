@@ -1,0 +1,5 @@
+define f(n: Formula) gives Number
+  when n is 0: 1
+  otherwise: 2
+
+answer [f(sqrt(pi)^2 - pi), f(pi)]

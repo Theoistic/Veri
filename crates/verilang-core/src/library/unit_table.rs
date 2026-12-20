@@ -45,6 +45,16 @@ pub enum Kind {
     TemperatureChange,
     /// Calendar step, base unit `months`. Not a duration.
     CalendarStep,
+    /// Energy, base unit `J`, which is `kg*m^2/s^2`.
+    Energy,
+    /// Power, base unit `W`, which is `J/s`.
+    Power,
+    /// Pressure, base unit `Pa`, which is `J/m^3`.
+    Pressure,
+    /// Data, base unit `bit`.
+    Data,
+    /// Data rate, base unit `bit/s`.
+    DataRate,
 }
 
 /// One row of the table of kinds, units.md section 2.
@@ -100,6 +110,27 @@ pub static KINDS: &[KindRow] = &[
         "m/s",
         &[(Kind::Length, 1), (Kind::Duration, -1)],
     ),
+    kind(
+        Kind::Energy,
+        "Energy",
+        "Energy",
+        "J",
+        &[(Kind::Mass, 1), (Kind::Length, 2), (Kind::Duration, -2)],
+    ),
+    kind(
+        Kind::Power,
+        "Power",
+        "Power",
+        "W",
+        &[(Kind::Mass, 1), (Kind::Length, 2), (Kind::Duration, -3)],
+    ),
+    kind(
+        Kind::Pressure,
+        "Pressure",
+        "Pressure",
+        "Pa",
+        &[(Kind::Mass, 1), (Kind::Length, -1), (Kind::Duration, -2)],
+    ),
     kind(Kind::Temperature, "Temperature", "Temperature", "K", &[]),
     kind(
         Kind::TemperatureChange,
@@ -114,6 +145,14 @@ pub static KINDS: &[KindRow] = &[
         "Quantity in months",
         "months",
         &[],
+    ),
+    kind(Kind::Data, "Data", "Data", "bit", &[]),
+    kind(
+        Kind::DataRate,
+        "Data rate",
+        "DataRate",
+        "bit/s",
+        &[(Kind::Data, 1), (Kind::Duration, -1)],
     ),
 ];
 
@@ -168,6 +207,7 @@ const fn scale(
 }
 
 use Kind::{Area, CalendarStep, Duration, Length, Mass, Speed, TemperatureChange, Volume};
+use Kind::{Data, DataRate, Energy, Power, Pressure};
 
 /// Every built-in unit except the currencies, in the order of units.md
 /// sections 3 to 7.
@@ -265,6 +305,88 @@ pub static UNITS: &[Unit] = &[
     ),
     // 3. Metric, area. Base `m^2`.
     u(Some("ha"), &["hectare", "hectares"], Area, 10_000, 1),
+    // 3. Metric, speed. Base `m/s`.
+    u(Some("kph"), &[], Speed, 5, 18),
+    // 3. Metric, energy. Base `J`.
+    u(Some("J"), &["joule", "joules"], Energy, 1, 1),
+    u(Some("kJ"), &["kilojoule", "kilojoules"], Energy, 1000, 1),
+    u(Some("Wh"), &["watt_hour", "watt_hours"], Energy, 3600, 1),
+    u(
+        Some("kWh"),
+        &["kilowatt_hour", "kilowatt_hours"],
+        Energy,
+        3_600_000,
+        1,
+    ),
+    u(Some("cal"), &["calorie", "calories"], Energy, 523, 125),
+    u(
+        Some("kcal"),
+        &["kilocalorie", "kilocalories"],
+        Energy,
+        4184,
+        1,
+    ),
+    // 3. Metric, power. Base `W`.
+    u(Some("W"), &["watt", "watts"], Power, 1, 1),
+    u(Some("kW"), &["kilowatt", "kilowatts"], Power, 1000, 1),
+    // 3. Metric, pressure. Base `Pa`.
+    u(Some("Pa"), &["pascal", "pascals"], Pressure, 1, 1),
+    u(
+        Some("kPa"),
+        &["kilopascal", "kilopascals"],
+        Pressure,
+        1000,
+        1,
+    ),
+    u(None, &["bar", "bars"], Pressure, 100_000, 1),
+    // 3. Metric, data. Base `bit`.
+    u(None, &["bit", "bits"], Data, 1, 1),
+    u(Some("kbit"), &["kilobit", "kilobits"], Data, 1000, 1),
+    u(Some("Mbit"), &["megabit", "megabits"], Data, 1_000_000, 1),
+    u(
+        Some("Gbit"),
+        &["gigabit", "gigabits"],
+        Data,
+        1_000_000_000,
+        1,
+    ),
+    u(Some("B"), &["byte", "bytes"], Data, 8, 1),
+    u(Some("kB"), &["kilobyte", "kilobytes"], Data, 8000, 1),
+    u(Some("MB"), &["megabyte", "megabytes"], Data, 8_000_000, 1),
+    u(
+        Some("GB"),
+        &["gigabyte", "gigabytes"],
+        Data,
+        8_000_000_000,
+        1,
+    ),
+    u(
+        Some("TB"),
+        &["terabyte", "terabytes"],
+        Data,
+        8_000_000_000_000,
+        1,
+    ),
+    u(Some("KiB"), &["kibibyte", "kibibytes"], Data, 8192, 1),
+    u(Some("MiB"), &["mebibyte", "mebibytes"], Data, 8_388_608, 1),
+    u(
+        Some("GiB"),
+        &["gibibyte", "gibibytes"],
+        Data,
+        8_589_934_592,
+        1,
+    ),
+    u(
+        Some("TiB"),
+        &["tebibyte", "tebibytes"],
+        Data,
+        8_796_093_022_208,
+        1,
+    ),
+    // 3. Metric, data rate. Base `bit/s`.
+    u(Some("kbps"), &[], DataRate, 1000, 1),
+    u(Some("Mbps"), &[], DataRate, 1_000_000, 1),
+    u(Some("Gbps"), &[], DataRate, 1_000_000_000, 1),
     // 4. Time. Base `s`.
     u(
         None,
@@ -429,6 +551,8 @@ pub static UNITS: &[Unit] = &[
     // 6. Speed. Base `m/s`.
     u(Some("mph"), &[], Speed, 1397, 3125),
     u(Some("kn"), &["knot", "knots"], Speed, 463, 900),
+    // 6. Pressure. Base `Pa`.
+    u(Some("psi"), &[], Pressure, 8_896_443_230_521, 1_290_320_000),
     // 7. Temperature. Base `K`.
     scale("K", &["kelvin"], Ratio::ONE, Ratio::ZERO),
     scale(
@@ -506,6 +630,70 @@ pub static REJECTED: &[Rejected] = &[
     Rejected {
         spellings: &["l"],
         hint: "use L for litre",
+    },
+    Rejected {
+        spellings: &["kmh"],
+        hint: "use km/h",
+    },
+    Rejected {
+        spellings: &["mpg"],
+        hint: "say which: mi/us_gallon or mi/imperial_gallon",
+    },
+    Rejected {
+        spellings: &["tsp"],
+        hint: "use us_teaspoon",
+    },
+    Rejected {
+        spellings: &["tbsp"],
+        hint: "use us_tablespoon",
+    },
+    Rejected {
+        spellings: &["gal"],
+        hint: "say which: us_gallon or imperial_gallon",
+    },
+    Rejected {
+        spellings: &["floz"],
+        hint: "say which: us_fluid_ounce or imperial_fluid_ounce",
+    },
+    Rejected {
+        spellings: &["yr", "yrs"],
+        hint: "use year",
+    },
+    Rejected {
+        spellings: &["sqft"],
+        hint: "use ft^2",
+    },
+    Rejected {
+        spellings: &["sqm"],
+        hint: "use m^2",
+    },
+    Rejected {
+        spellings: &["cc"],
+        hint: "use cm^3",
+    },
+    Rejected {
+        spellings: &["pct", "percent"],
+        hint: "write 5%",
+    },
+    Rejected {
+        spellings: &["dollar", "dollars", "buck", "bucks"],
+        hint: "use USD",
+    },
+    Rejected {
+        spellings: &["euro", "euros"],
+        hint: "use EUR",
+    },
+    Rejected {
+        spellings: &["cent", "cents"],
+        hint: "write 0.05 USD",
+    },
+    Rejected {
+        spellings: &["C"],
+        hint: "use degC",
+    },
+    Rejected {
+        spellings: &["F"],
+        hint: "use degF",
     },
 ];
 
@@ -607,6 +795,7 @@ mod tests {
             Kind::Temperature,
             Kind::TemperatureChange,
             Kind::CalendarStep,
+            Kind::Data,
         ];
         for kind in single {
             let row = KINDS

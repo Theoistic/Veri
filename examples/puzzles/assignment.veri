@@ -1,5 +1,5 @@
 -- Row w lists what worker w charges for jobs 1, 2 and 3.
 let cost = [[9,2,7],[6,4,3],[5,8,1]]
 -- jobs gives each worker's job in turn. A permutation gives every job to exactly one worker.
-answer find jobs in permutations(1..3) where true
+answer find jobs in permutations(1..3)
   lowest sum([get(get(cost, w), get(jobs, w)) for w in 1..3])

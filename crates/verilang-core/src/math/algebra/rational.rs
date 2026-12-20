@@ -10,14 +10,16 @@
 //! itself discards x = 1 … so it is not listed") needs this reading rather than leaving them
 //! to the interpreter's check (guide section 6.7).
 //!
-//! Completeness is that of the resulting polynomial: `Complete` when `N` has degree 2 or less
-//! with numeric coefficients. A higher degree, symbols around the unknown (an answer
+//! Completeness is that of the resulting polynomial: `N` with numeric coefficients of degree 2
+//! or less is `Complete`; of a higher degree it is solved as a higher-degree polynomial
+//! ([`super::real_roots`]), `Partial` when its Sturm count shows real roots not found exactly
+//! and `unknown` when none is found. Symbols around the unknown (an answer
 //! would need conditions this module does not derive), or an `N` that is zero, so that every
 //! value where the equation is defined solves it (an answer "every x except …" that the
 //! documents do not show), is `unknown`.
 
 use crate::budget::Budget;
-use crate::engine::{Relation, SolveOutcome};
+use crate::engine::{Completeness, Relation, SolveOutcome};
 use crate::formula::{Formula, Symbol};
 
 use super::{Fail, R, cleared_roots, complete_values};
@@ -32,7 +34,12 @@ pub(super) fn solve(
     budget: &mut Budget,
 ) -> R<SolveOutcome> {
     match cleared_roots(lhs, rhs, rel, x, budget)? {
-        Some(values) => Ok(complete_values(x, &values)),
-        None => Err(Fail::NoMethod),
+        Some((values, true)) => Ok(complete_values(x, &values)),
+        Some((values, false)) if !values.is_empty() => {
+            let mut out = complete_values(x, &values);
+            out.completeness = Completeness::Partial;
+            Ok(out)
+        }
+        _ => Err(Fail::NoMethod),
     }
 }

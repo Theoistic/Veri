@@ -1,0 +1,2 @@
+let d = distinct(pi, sqrt(pi^2))
+answer [d]

@@ -1,0 +1,2 @@
+-- x^3 - 2 has a real root that is not found exactly, so no break point list is complete
+answer solve x^3 - 2 > 0 for x

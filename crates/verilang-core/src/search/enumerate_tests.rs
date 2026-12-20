@@ -173,13 +173,21 @@ mod slow {
         NeV(usize, V),
         EqB(usize, usize),
         NeB(usize, usize),
+        /// Kind 4: `c + sum of terms  op  0`, each term a coefficient and
+        /// its binders with their powers, and the binders written.
+        Prod {
+            op: CompareOp,
+            c: Rat,
+            terms: Vec<(Rat, Vec<(usize, u64)>)>,
+            names: Vec<usize>,
+        },
     }
 
     impl P {
         fn names(&self) -> Vec<usize> {
             match self {
                 P::Distinct(xs) => xs.clone(),
-                P::Lin { names, .. } => names.clone(),
+                P::Lin { names, .. } | P::Prod { names, .. } => names.clone(),
                 P::EqV(x, _) | P::NeV(x, _) => vec![*x],
                 P::EqB(x, y) | P::NeB(x, y) => vec![*x, *y],
             }
@@ -192,6 +200,38 @@ mod slow {
         whole: Vec<bool>,
         parts: Vec<P>,
         tests: Vec<Vec<&'e CheckedExpr>>,
+        /// For each binder, whether its domain is a range, once computed.
+        range: Vec<bool>,
+        /// Kind 4 and the bound: the sets each was last applied to, and
+        /// whether it removed a value then.
+        memo: std::cell::RefCell<std::collections::BTreeMap<usize, SlowApplied>>,
+        /// The run follows a value of the last binder: no bound there.
+        at_last: std::cell::Cell<bool>,
+        /// Per level, the tested parts and the parts of kind 4 bound there,
+        /// in written order.
+        order: Vec<Vec<Item<'e>>>,
+        /// `find … lowest` or `highest` with its bound: the expression as
+        /// a polynomial, lowest or not, the best so far, where its part is,
+        /// and whether it changed since it was last applied.
+        bound: Option<SlowBound>,
+    }
+
+    type SlowApplied = (Vec<Vec<Value>>, bool);
+
+    #[derive(Clone, Copy)]
+    enum Item<'e> {
+        Test(&'e CheckedExpr),
+        Check(usize),
+    }
+
+    struct SlowBound {
+        c: Rat,
+        terms: Vec<(Rat, Vec<(usize, u64)>)>,
+        names: Vec<usize>,
+        lowest: bool,
+        best: Option<Rat>,
+        at: Option<usize>,
+        pending: bool,
     }
 
     impl Cx<'_> {
@@ -331,6 +371,10 @@ mod slow {
         if op == CompareOp::Ne {
             return None;
         }
+        lin_part(cx, l, op, r).or_else(|| prod_part(cx, l, op, r))
+    }
+
+    fn lin_part(cx: &Cx<'_>, l: &CheckedExpr, op: CompareOp, r: &CheckedExpr) -> Option<P> {
         let (c1, a1, mut n1) = side(cx, l)?;
         let (c2, a2, n2) = side(cx, r)?;
         n1.extend(n2);
@@ -348,6 +392,171 @@ mod slow {
             c: &c1 - &c2,
             a,
             names: n1,
+        })
+    }
+
+    /// A polynomial read from a sum of products: the constant, each term
+    /// by its powers, the binders written, and whether a term was written
+    /// with two or more binder factors.
+    type Pl = (
+        Rat,
+        std::collections::BTreeMap<Vec<(usize, u64)>, Rat>,
+        Vec<usize>,
+        bool,
+    );
+
+    fn pfactor(
+        cx: &Cx<'_>,
+        e: &CheckedExpr,
+        minus_ok: bool,
+        out: &mut (Rat, Vec<(usize, u64)>, u64),
+    ) -> Option<()> {
+        match &e.kind {
+            CheckedKind::Unary {
+                op: UnaryOp::Neg,
+                arg,
+                ..
+            } if minus_ok => {
+                out.0 = out.0.neg();
+                pfactor(cx, arg, false, out)
+            }
+            CheckedKind::Number { .. } => {
+                out.0 = &out.0 * &whole_lit(e)?;
+                Some(())
+            }
+            CheckedKind::Local(_) => {
+                out.1.push((cx.var(e)?, 1));
+                out.2 += 1;
+                Some(())
+            }
+            CheckedKind::Binary {
+                op: BinaryOp::Pow,
+                lhs,
+                rhs,
+                ..
+            } => {
+                let i = cx.var(lhs)?;
+                let k = whole_lit(rhs)?.to_int()?.to_u64()?;
+                out.2 += k;
+                if k > 0 {
+                    out.1.push((i, k));
+                }
+                Some(())
+            }
+            _ => None,
+        }
+    }
+
+    fn pproduct(
+        cx: &Cx<'_>,
+        e: &CheckedExpr,
+        out: &mut (Rat, Vec<(usize, u64)>, u64),
+    ) -> Option<()> {
+        match &e.kind {
+            CheckedKind::Binary {
+                op: BinaryOp::Mul,
+                lhs,
+                rhs,
+                ..
+            } => {
+                pproduct(cx, lhs, out)?;
+                pproduct(cx, rhs, out)
+            }
+            _ => pfactor(cx, e, true, out),
+        }
+    }
+
+    fn psum(cx: &Cx<'_>, e: &CheckedExpr, sign: &Rat, out: &mut Pl) -> Option<()> {
+        match &e.kind {
+            CheckedKind::Binary {
+                op: op @ (BinaryOp::Add | BinaryOp::Sub),
+                lhs,
+                rhs,
+                ..
+            } => {
+                psum(cx, lhs, sign, out)?;
+                let s2 = if *op == BinaryOp::Add {
+                    sign.clone()
+                } else {
+                    sign.neg()
+                };
+                psum(cx, rhs, &s2, out)
+            }
+            _ => {
+                let (e, minus) = match &e.kind {
+                    CheckedKind::Unary {
+                        op: UnaryOp::Neg,
+                        arg,
+                        ..
+                    } => (&**arg, true),
+                    _ => (e, false),
+                };
+                let mut t = (Rat::one(), Vec::new(), 0u64);
+                pproduct(cx, e, &mut t)?;
+                if minus {
+                    t.0 = t.0.neg();
+                }
+                if t.2 >= 2 {
+                    out.3 = true;
+                }
+                // Powers of one binder together.
+                let mut powers: Vec<(usize, u64)> = Vec::new();
+                for (i, k) in t.1 {
+                    match powers.iter_mut().find(|(j, _)| *j == i) {
+                        Some((_, m)) => *m += k,
+                        None => powers.push((i, k)),
+                    }
+                }
+                powers.sort_unstable();
+                let coef = sign * &t.0;
+                if powers.is_empty() {
+                    out.0 = &out.0 + &coef;
+                } else {
+                    let entry = out.1.entry(powers).or_insert_with(Rat::zero);
+                    *entry = &*entry + &coef;
+                }
+                Some(())
+            }
+        }
+    }
+
+    /// The polynomial of `e`, `sign` times, added to `out`; its binders
+    /// must be whole.
+    fn poly_of(cx: &Cx<'_>, e: &CheckedExpr, sign: &Rat, out: &mut Pl) -> Option<()> {
+        psum(cx, e, sign, out)?;
+        e.visit(&mut |x| {
+            if let Some(i) = cx.var(x) {
+                out.2.push(i);
+            }
+        });
+        out.2.sort_unstable();
+        out.2.dedup();
+        if out.2.iter().any(|i| !cx.whole[*i]) {
+            return None;
+        }
+        Some(())
+    }
+
+    fn terms_of(pl: &Pl) -> Vec<(Rat, Vec<(usize, u64)>)> {
+        pl.1.iter()
+            .filter(|(_, c)| !c.is_zero())
+            .map(|(f, c)| (c.clone(), f.clone()))
+            .collect()
+    }
+
+    fn prod_part(cx: &Cx<'_>, l: &CheckedExpr, op: CompareOp, r: &CheckedExpr) -> Option<P> {
+        let mut pl: Pl = (Rat::zero(), Default::default(), Vec::new(), false);
+        poly_of(cx, l, &Rat::one(), &mut pl)?;
+        poly_of(cx, r, &Rat::one().neg(), &mut pl)?;
+        let terms = terms_of(&pl);
+        if !pl.3 || terms.is_empty() {
+            return None;
+        }
+        Some(P::Prod {
+            op,
+            c: pl.0,
+            terms,
+            names: pl.2,
         })
     }
 
@@ -457,6 +666,7 @@ mod slow {
                 }
                 ch
             }
+            P::Prod { .. } => unreachable!("kind 4 is applied by apply_prod"),
             P::Lin { op, c, a, .. } => {
                 if a.iter()
                     .enumerate()
@@ -512,19 +722,368 @@ mod slow {
         }
     }
 
-    fn fixed_point(cx: &Cx<'_>, interp: &mut Interp<'_>, s: &mut S) -> Result<bool, Stop> {
+    fn rpow(x: &Rat, k: u64) -> Rat {
+        (0..k).fold(Rat::one(), |a, _| &a * x)
+    }
+
+    fn rmin(xs: &[Rat]) -> Rat {
+        xs.iter().min().unwrap().clone()
+    }
+
+    fn rmax(xs: &[Rat]) -> Rat {
+        xs.iter().max().unwrap().clone()
+    }
+
+    /// The interval of `x^k` for `x` from `lo` to `hi`, as the guide says.
+    fn power_interval(lo: &Rat, hi: &Rat, k: u64) -> (Rat, Rat) {
+        if k % 2 == 1 || !lo.is_negative() {
+            (rpow(lo, k), rpow(hi, k))
+        } else if !(hi.signum() > 0) {
+            (rpow(hi, k), rpow(lo, k))
+        } else {
+            let m = if lo.neg() > *hi { lo.neg() } else { hi.clone() };
+            (Rat::zero(), rpow(&m, k))
+        }
+    }
+
+    fn times(a: &(Rat, Rat), b: &(Rat, Rat)) -> (Rat, Rat) {
+        let ps = [&a.0 * &b.0, &a.0 * &b.1, &a.1 * &b.0, &a.1 * &b.1];
+        (rmin(&ps), rmax(&ps))
+    }
+
+    fn meets(op: CompareOp, lo: &Rat, hi: &Rat) -> bool {
+        match op {
+            CompareOp::Le => !(lo.signum() > 0),
+            CompareOp::Lt => lo.is_negative(),
+            CompareOp::Ge => !hi.is_negative(),
+            CompareOp::Gt => hi.signum() > 0,
+            CompareOp::Eq => !(lo.signum() > 0) && !hi.is_negative(),
+            CompareOp::Ne => true,
+        }
+    }
+
+    /// Kind 4 ("What kind 4 removes"), value by value.
+    fn apply_prod(
+        p: &P,
+        s: &mut S,
+        range: &[bool],
+        _interp: &mut Interp<'_>,
+    ) -> Result<bool, Stop> {
+        let P::Prod { op, c, terms, .. } = p else {
+            unreachable!()
+        };
+        let ends = |s: &S, i: usize| {
+            let v = s[i].as_ref().unwrap();
+            (
+                v.iter().map(num).min().unwrap(),
+                v.iter().map(num).max().unwrap(),
+            )
+        };
+        for (_, fs) in terms {
+            if fs.iter().any(|(i, _)| s[*i].as_ref().unwrap().is_empty()) {
+                return Ok(false);
+            }
+        }
+        let pw: Vec<Vec<(Rat, Rat)>> = terms
+            .iter()
+            .map(|(_, fs)| {
+                fs.iter()
+                    .map(|(i, k)| {
+                        let (l, h) = ends(s, *i);
+                        power_interval(&l, &h, *k)
+                    })
+                    .collect()
+            })
+            .collect();
+        let iv: Vec<(Rat, Rat)> = terms
+            .iter()
+            .zip(&pw)
+            .map(|((a, _), ps)| {
+                let prod = ps
+                    .iter()
+                    .fold((Rat::one(), Rat::one()), |acc, x| times(&acc, x));
+                times(&(a.clone(), a.clone()), &prod)
+            })
+            .collect();
+        let lo = iv.iter().fold(c.clone(), |acc, x| &acc + &x.0);
+        let hi = iv.iter().fold(c.clone(), |acc, x| &acc + &x.1);
+        let mut held: Vec<usize> = terms
+            .iter()
+            .flat_map(|(_, fs)| fs.iter().map(|(i, _)| *i))
+            .collect();
+        held.sort_unstable();
+        held.dedup();
+        let mut ch = false;
+        for j in held {
+            let mut r1 = lo.clone();
+            let mut r2 = hi.clone();
+            let mut holding: Vec<(u64, (Rat, Rat))> = Vec::new();
+            for (t, ((a, fs), ps)) in terms.iter().zip(&pw).enumerate() {
+                let Some(at) = fs.iter().position(|(i, _)| *i == j) else {
+                    continue;
+                };
+                r1 = &r1 - &iv[t].0;
+                r2 = &r2 - &iv[t].1;
+                let mut prod = (a.clone(), a.clone());
+                for (n, x) in ps.iter().enumerate() {
+                    if n != at {
+                        prod = times(&prod, x);
+                    }
+                }
+                holding.push((fs[at].1, prod));
+            }
+            let enclosure = |v: &Rat| {
+                let mut l = r1.clone();
+                let mut h = r2.clone();
+                for (k, (p1, p2)) in &holding {
+                    let w = rpow(v, *k);
+                    let ps = [&w * p1, &w * p2];
+                    l = &l + &rmin(&ps);
+                    h = &h + &rmax(&ps);
+                }
+                meets(*op, &l, &h)
+            };
+            let set = s[j].as_mut().unwrap();
+            let before = set.len();
+            if holding.len() == 1 {
+                let ok: Vec<bool> = set.iter().map(|v| enclosure(&num(v))).collect();
+                if range[j] {
+                    match (ok.iter().position(|b| *b), ok.iter().rposition(|b| *b)) {
+                        (Some(f), Some(l)) => {
+                            *set = set[f..=l].to_vec();
+                        }
+                        _ => set.clear(),
+                    }
+                } else {
+                    let mut it = ok.iter();
+                    set.retain(|_| *it.next().unwrap());
+                }
+            } else if set.len() == 1 && !enclosure(&num(&set[0])) {
+                set.clear();
+            }
+            ch |= set.len() != before;
+        }
+        Ok(ch)
+    }
+
+    /// A solution's values given to the bound: one step, then the part
+    /// `E <= best` (`>=` for highest) put last or replaced when `E` is
+    /// better.
+    fn take_bound(cx: &mut Cx<'_>, interp: &mut Interp<'_>, values: &[Rat]) -> Result<(), Stop> {
+        let Some(b) = cx.bound.as_mut() else {
+            return Ok(());
+        };
+        let _ = &interp;
+        let mut e = b.c.clone();
+        for (a, fs) in &b.terms {
+            let mut t = a.clone();
+            for (i, k) in fs {
+                t = &t * &rpow(&values[*i], *k);
+            }
+            e = &e + &t;
+        }
+        let better = match &b.best {
+            None => true,
+            Some(x) => {
+                if b.lowest {
+                    e < *x
+                } else {
+                    e > *x
+                }
+            }
+        };
+        if !better {
+            return Ok(());
+        }
+        let op = if b.lowest {
+            CompareOp::Le
+        } else {
+            CompareOp::Ge
+        };
+        let c = &b.c - &e;
+        let linear = b.terms.iter().all(|(_, fs)| fs.len() == 1 && fs[0].1 == 1);
+        let part = if linear {
+            let mut a = vec![Rat::zero(); cx.slots.len()];
+            for (k, fs) in &b.terms {
+                a[fs[0].0] = k.clone();
+            }
+            P::Lin {
+                op,
+                c,
+                a,
+                names: b.names.clone(),
+            }
+        } else {
+            P::Prod {
+                op,
+                c,
+                terms: b.terms.clone(),
+                names: b.names.clone(),
+            }
+        };
+        b.best = Some(e);
+        b.pending = true;
+        let k = match b.at {
+            Some(k) => {
+                cx.parts[k] = part;
+                k
+            }
+            None => {
+                b.at = Some(cx.parts.len());
+                cx.parts.push(part);
+                cx.parts.len() - 1
+            }
+        };
+        cx.memo.borrow_mut().remove(&k);
+        Ok(())
+    }
+
+    /// Whether `e` can only give a value: the guide's list for the bound.
+    fn plain_expr(e: &CheckedExpr, slots: &[Slot], interp: &Interp<'_>) -> bool {
+        let mut ok = true;
+        e.visit(&mut |x| {
+            let fine = match &x.kind {
+                CheckedKind::Local(s) => {
+                    slots.contains(s) || interp.slot_evidence(*s) == Evidence::computed()
+                }
+                CheckedKind::Call(call) => match call.callee {
+                    Callee::Library { .. } => {
+                        let f = call.callee.function().unwrap();
+                        f.name != "today" && f.name != "now"
+                    }
+                    _ => false,
+                },
+                CheckedKind::Number { .. }
+                | CheckedKind::Text(_)
+                | CheckedKind::Bool(_)
+                | CheckedKind::Quantity { .. }
+                | CheckedKind::NamedValue { .. }
+                | CheckedKind::Field { .. }
+                | CheckedKind::Unary { .. }
+                | CheckedKind::Binary { .. }
+                | CheckedKind::Chain { .. }
+                | CheckedKind::Contains { .. }
+                | CheckedKind::List(_)
+                | CheckedKind::Record(_)
+                | CheckedKind::Map(_)
+                | CheckedKind::Range { .. }
+                | CheckedKind::If { .. } => true,
+                _ => false,
+            };
+            ok = ok && fine;
+        });
+        ok
+    }
+
+    /// One application of any part.
+    fn apply_any(cx: &Cx<'_>, p: &P, s: &mut S, interp: &mut Interp<'_>) -> Result<bool, Stop> {
+        match p {
+            P::Prod { .. } => apply_prod(p, s, &cx.range, interp),
+            _ => Ok(apply(p, s, interp)),
+        }
+    }
+
+    /// Whether part `k` is remembered: kind 4 or the bound.
+    fn tracked(cx: &Cx<'_>, k: usize) -> bool {
+        matches!(cx.parts[k], P::Prod { .. }) || cx.bound.as_ref().and_then(|b| b.at) == Some(k)
+    }
+
+    /// The second stage: the bound and kind 4.
+    fn second(cx: &Cx<'_>, k: usize, _s: &S) -> bool {
+        cx.bound.as_ref().and_then(|b| b.at) == Some(k) || matches!(cx.parts[k], P::Prod { .. })
+    }
+
+    fn snapshot(cx: &Cx<'_>, k: usize, s: &S) -> Vec<Vec<Value>> {
+        cx.parts[k]
+            .names()
+            .iter()
+            .map(|i| s[*i].clone().unwrap())
+            .collect()
+    }
+
+    /// Last applied to these very sets, and removed nothing.
+    fn quiet(cx: &Cx<'_>, k: usize, s: &S) -> bool {
+        tracked(cx, k)
+            && cx
+                .memo
+                .borrow()
+                .get(&k)
+                .is_some_and(|(snap, removed)| !removed && *snap == snapshot(cx, k, s))
+    }
+
+    /// One application of part `k`, remembered when tracked.
+    fn apply_k(cx: &Cx<'_>, k: usize, s: &mut S, interp: &mut Interp<'_>) -> Result<bool, Stop> {
+        interp.charge(1)?;
+        let snap = snapshot(cx, k, s);
+        let ch = apply_any(cx, &cx.parts[k], s, interp)?;
+        if tracked(cx, k) {
+            cx.memo.borrow_mut().insert(k, (snap, ch));
+        }
+        Ok(ch)
+    }
+
+    fn second_stage(cx: &Cx<'_>, interp: &mut Interp<'_>, s: &mut S) -> Result<bool, Stop> {
+        if cx.all {
+            return Ok(true);
+        }
+        let mut removed = false;
+        for k in 0..cx.parts.len() {
+            let names = cx.parts[k].names();
+            if names.iter().any(|i| s[*i].is_none()) {
+                continue;
+            }
+            if !second(cx, k, s) || quiet(cx, k, s) {
+                continue;
+            }
+            removed |= apply_k(cx, k, s, interp)?;
+            if names.iter().any(|i| s[*i].as_ref().unwrap().is_empty()) {
+                return Ok(false);
+            }
+        }
+        if removed {
+            return fixed_point_all(cx, interp, s, true);
+        }
+        Ok(true)
+    }
+
+    /// The first run at `level`: everything when nothing is tested there.
+    fn fixed_point(
+        cx: &Cx<'_>,
+        interp: &mut Interp<'_>,
+        s: &mut S,
+        level: usize,
+    ) -> Result<bool, Stop> {
+        fixed_point_all(cx, interp, s, cx.tests[level].is_empty())
+    }
+
+    fn fixed_point_all(
+        cx: &Cx<'_>,
+        interp: &mut Interp<'_>,
+        s: &mut S,
+        all: bool,
+    ) -> Result<bool, Stop> {
         if cx.all {
             return Ok(true);
         }
         loop {
             let mut changed = false;
-            for p in &cx.parts {
+            let order: Vec<usize> = (0..cx.parts.len())
+                .filter(|k| !tracked(cx, *k))
+                .chain((0..cx.parts.len()).filter(|k| tracked(cx, *k)))
+                .collect();
+            for k in order {
+                let p = &cx.parts[k];
                 let names = p.names();
                 if names.iter().any(|i| s[*i].is_none()) {
                     continue;
                 }
-                interp.charge(1)?;
-                changed |= apply(p, s, interp);
+                if (!all && second(cx, k, s)) || quiet(cx, k, s) {
+                    continue;
+                }
+                if cx.at_last.get() && cx.bound.as_ref().and_then(|b| b.at) == Some(k) {
+                    continue;
+                }
+                changed |= apply_k(cx, k, s, interp)?;
                 if names.iter().any(|i| s[*i].as_ref().unwrap().is_empty()) {
                     return Ok(false);
                 }
@@ -546,7 +1105,7 @@ mod slow {
         kind: Quantifier,
         cx: Cx<'e>,
         binders: &'a [Binder],
-        body: &'e CheckedExpr,
+        body: Option<&'e CheckedExpr>,
         vars: Vec<Var>,
         dependent: Vec<bool>,
         fixed: Vec<Option<Rc<Items>>>,
@@ -558,12 +1117,36 @@ mod slow {
     }
 
     impl W<'_, '_> {
-        fn tests(&mut self, interp: &mut Interp<'_>, level: usize) -> Result<bool, Stop> {
-            for p in self.cx.tests[level].clone() {
-                let (b, e) = interp.truth_of(p)?;
-                self.ev.combine(&e);
-                if !b {
-                    return Ok(false);
+        /// The tested parts at `level` in written order, with each part of
+        /// kind 4 whose binders are all bound there at its written place.
+        fn tests(
+            &mut self,
+            interp: &mut Interp<'_>,
+            level: usize,
+            s: &mut S,
+        ) -> Result<bool, Stop> {
+            for item in self.cx.order[level].clone() {
+                match item {
+                    Item::Test(p) => {
+                        let (b, e) = interp.truth_of(p)?;
+                        self.ev.combine(&e);
+                        if !b {
+                            return Ok(false);
+                        }
+                    }
+                    Item::Check(k) => {
+                        if quiet(&self.cx, k, s) {
+                            continue;
+                        }
+                        apply_k(&self.cx, k, s, interp)?;
+                        if self.cx.parts[k]
+                            .names()
+                            .iter()
+                            .any(|i| s[*i].as_ref().unwrap().is_empty())
+                        {
+                            return Ok(false);
+                        }
+                    }
                 }
             }
             Ok(true)
@@ -589,6 +1172,15 @@ mod slow {
             if i == n {
                 match self.kind {
                     Quantifier::Find => {
+                        let values: Vec<Rat> = self
+                            .current
+                            .iter()
+                            .map(|v| match v {
+                                Value::Number(r) => r.clone(),
+                                _ => Rat::zero(),
+                            })
+                            .collect();
+                        take_bound(&mut self.cx, interp, &values)?;
                         let rec = Value::record(self.case());
                         interp.charge_value(&rec)?;
                         self.found.push(self.current.clone());
@@ -603,7 +1195,8 @@ mod slow {
                         return Ok(true);
                     }
                     Quantifier::All => {
-                        let (b, e) = interp.truth_of(self.body)?;
+                        let body = self.body.expect("an all has a condition");
+                        let (b, e) = interp.truth_of(body)?;
                         self.ev.combine(&e);
                         if !b {
                             self.witness = Some(self.case());
@@ -624,6 +1217,7 @@ mod slow {
                         for (j, v) in self.vars.iter().enumerate() {
                             if v.group == g {
                                 s[j] = Some(set.clone());
+                                self.cx.range[j] = matches!(it, Items::Range(..));
                             }
                         }
                         Rc::new(it)
@@ -644,10 +1238,17 @@ mod slow {
                 self.current[i] = v.clone();
                 let mut child = s.clone();
                 child[i] = Some(vec![v]);
-                if !fixed_point(&self.cx, interp, &mut child)? {
+                self.cx.at_last.set(i + 1 == n);
+                if !fixed_point(&self.cx, interp, &mut child, i + 1)? {
                     continue;
                 }
-                if !self.tests(interp, i + 1)? {
+                if !self.tests(interp, i + 1, &mut child)? {
+                    continue;
+                }
+                if i + 1 < n
+                    && !self.cx.tests[i + 1].is_empty()
+                    && !second_stage(&self.cx, interp, &mut child)?
+                {
                     continue;
                 }
                 if self.go(interp, i + 1, child, Some(items.clone()))? {
@@ -655,6 +1256,258 @@ mod slow {
                 }
             }
             Ok(false)
+        }
+    }
+
+    // -- Fewest values first, as plainly ------------------------------------------
+
+    /// Whether the walk gives values fewest first (section 6.7).
+    fn fewest_applies(cx: &Cx<'_>, binders: &[Binder], fixed: &[Option<Rc<Items>>]) -> bool {
+        let n = cx.slots.len();
+        !cx.all
+            && n >= 2
+            && !cx.parts.is_empty()
+            && cx.tests.iter().all(|t| t.is_empty())
+            && cx.parts.iter().all(|p| {
+                !matches!(
+                    p,
+                    P::EqV(_, V::Name(_)) | P::NeV(_, V::Name(_)) | P::Prod { .. }
+                )
+            })
+            && binders.iter().zip(fixed).all(|(b, f)| {
+                let whole = matches!(b.item, Type::Nat | Type::Int);
+                let named = matches!(b.item, Type::Named(_));
+                match f.as_deref() {
+                    Some(Items::Range(..)) => true,
+                    Some(Items::List(_) | Items::Set(_)) => whole || named,
+                    Some(Items::Values(_)) => named,
+                    _ => false,
+                }
+            })
+    }
+
+    /// Narrowing to its fixed point, applying in each pass, in written order,
+    /// only the parts marked dirty: at first those in `dirty`, then those
+    /// naming a binder that lost a value.
+    fn propagate(
+        cx: &Cx<'_>,
+        interp: &mut Interp<'_>,
+        s: &mut S,
+        mut dirty: Vec<bool>,
+    ) -> Result<bool, Stop> {
+        while dirty.iter().any(|d| *d) {
+            for k in 0..cx.parts.len() {
+                if !dirty[k] {
+                    continue;
+                }
+                dirty[k] = false;
+                let p = &cx.parts[k];
+                let names = p.names();
+                let before: Vec<Vec<Value>> =
+                    names.iter().map(|i| s[*i].clone().unwrap()).collect();
+                interp.charge(1)?;
+                apply_any(cx, p, s, interp)?;
+                for (i, b) in names.iter().zip(before) {
+                    if s[*i].as_ref().unwrap() == &b {
+                        continue;
+                    }
+                    if s[*i].as_ref().unwrap().is_empty() {
+                        return Ok(false);
+                    }
+                    for (w, q) in cx.parts.iter().enumerate() {
+                        if q.names().contains(i) {
+                            dirty[w] = true;
+                        }
+                    }
+                }
+            }
+        }
+        Ok(s.iter().flatten().all(|v| !v.is_empty()))
+    }
+
+    /// Whether the sets still allow a case earlier, in written order, than
+    /// the one at positions `best`.
+    fn could_beat(s: &S, doms: &[Vec<Value>], best: &[usize]) -> bool {
+        for i in 0..best.len() {
+            let least = s[i]
+                .as_ref()
+                .unwrap()
+                .iter()
+                .filter_map(|v| doms[i].iter().position(|x| x == v))
+                .min();
+            match least {
+                None => return false,
+                Some(l) if l < best[i] => return true,
+                Some(l) if l > best[i] => return false,
+                _ => {}
+            }
+        }
+        false
+    }
+
+    struct Fewest {
+        doms: Vec<Vec<Value>>,
+        items: Vec<Rc<Items>>,
+        found: Vec<(Vec<usize>, Vec<Value>)>,
+        best: Option<(Vec<usize>, Vec<Value>)>,
+    }
+
+    impl W<'_, '_> {
+        fn fewest_go(
+            &mut self,
+            interp: &mut Interp<'_>,
+            f: &mut Fewest,
+            s: S,
+            assigned: &mut Vec<bool>,
+        ) -> Result<(), Stop> {
+            let n = self.vars.len();
+            let mut pick: Option<usize> = None;
+            for i in 0..n {
+                if !assigned[i]
+                    && pick
+                        .is_none_or(|p| s[i].as_ref().unwrap().len() < s[p].as_ref().unwrap().len())
+                {
+                    pick = Some(i);
+                }
+            }
+            let Some(i) = pick else {
+                // A complete case.
+                let positions: Vec<Vec<usize>> = (0..n)
+                    .map(|j| {
+                        let v = &s[j].as_ref().unwrap()[0];
+                        (0..f.doms[j].len())
+                            .filter(|p| f.doms[j][*p] == *v)
+                            .collect()
+                    })
+                    .collect();
+                match self.kind {
+                    Quantifier::Count => {
+                        self.count += positions.iter().map(|p| p.len() as u64).product::<u64>();
+                    }
+                    Quantifier::Some => {
+                        let first: Vec<usize> = positions.iter().map(|p| p[0]).collect();
+                        let own = first
+                            .iter()
+                            .enumerate()
+                            .map(|(j, p)| f.doms[j][*p].clone())
+                            .collect();
+                        f.best = Some((first, own));
+                    }
+                    _ => {
+                        if self.cx.bound.is_some() {
+                            let values: Vec<Rat> = (0..n)
+                                .map(|j| match &s[j].as_ref().unwrap()[0] {
+                                    Value::Number(r) => r.clone(),
+                                    _ => Rat::zero(),
+                                })
+                                .collect();
+                            take_bound(&mut self.cx, interp, &values)?;
+                        }
+                        let mut all: Vec<Vec<usize>> = vec![vec![]];
+                        for ps in &positions {
+                            all = all
+                                .iter()
+                                .flat_map(|pre| {
+                                    ps.iter().map(move |p| {
+                                        let mut x = pre.clone();
+                                        x.push(*p);
+                                        x
+                                    })
+                                })
+                                .collect();
+                        }
+                        for k in all {
+                            let own: Vec<Value> = k
+                                .iter()
+                                .enumerate()
+                                .map(|(j, p)| f.doms[j][*p].clone())
+                                .collect();
+                            let rec = Value::record(
+                                self.vars
+                                    .iter()
+                                    .zip(&own)
+                                    .map(|(v, x)| (v.name.clone(), x.clone()))
+                                    .collect(),
+                            );
+                            interp.charge_value(&rec)?;
+                            f.found.push((k, own));
+                        }
+                    }
+                }
+                return Ok(());
+            };
+            assigned[i] = true;
+            let single = s[i].as_ref().unwrap().len() == 1;
+            for v in s[i].clone().unwrap() {
+                let mut child = s.clone();
+                child[i] = Some(vec![v.clone()]);
+                if let Some((b, _)) = &f.best
+                    && !could_beat(&child, &f.doms, b)
+                {
+                    continue;
+                }
+                interp.bump_progress();
+                interp.charge_item(&f.items[i], &v)?;
+                interp.charge_case()?;
+                let mut dirty: Vec<bool> = self
+                    .cx
+                    .parts
+                    .iter()
+                    .map(|p| !single && p.names().contains(&i))
+                    .collect();
+                if let Some(b) = self.cx.bound.as_mut()
+                    && b.pending
+                {
+                    b.pending = false;
+                    if let Some(k) = b.at {
+                        dirty[k] = true;
+                    }
+                }
+                if !propagate(&self.cx, interp, &mut child, dirty)? {
+                    continue;
+                }
+                if let Some((b, _)) = &f.best
+                    && !could_beat(&child, &f.doms, b)
+                {
+                    continue;
+                }
+                self.fewest_go(interp, f, child, assigned)?;
+            }
+            assigned[i] = false;
+            Ok(())
+        }
+
+        fn fewest(&mut self, interp: &mut Interp<'_>, mut s: S) -> Result<(), Stop> {
+            let n = self.vars.len();
+            let items: Vec<Rc<Items>> = self
+                .vars
+                .iter()
+                .map(|v| self.fixed[v.group].clone().unwrap())
+                .collect();
+            let doms = items.iter().map(|it| it.values().collect()).collect();
+            let all = vec![true; self.cx.parts.len()];
+            if !propagate(&self.cx, interp, &mut s, all)? {
+                return Ok(());
+            }
+            let mut f = Fewest {
+                doms,
+                items,
+                found: Vec::new(),
+                best: None,
+            };
+            self.fewest_go(interp, &mut f, s, &mut vec![false; n])?;
+            f.found.sort_by(|a, b| a.0.cmp(&b.0));
+            self.found = f.found.into_iter().map(|(_, own)| own).collect();
+            if let Some((_, own)) = f.best {
+                self.witness = Some(
+                    self.vars
+                        .iter()
+                        .zip(own)
+                        .map(|(v, x)| (v.name.clone(), x))
+                        .collect(),
+                );
+            }
+            Ok(())
         }
     }
 
@@ -695,13 +1548,31 @@ mod slow {
                 .collect(),
             parts: Vec::new(),
             tests: vec![Vec::new(); n + 1],
+            range: vars
+                .iter()
+                .map(|v| matches!(fixed[v.group].as_deref(), Some(Items::Range(..))))
+                .collect(),
+            bound: None,
+            memo: Default::default(),
+            at_last: Default::default(),
+            order: vec![Vec::new(); n + 1],
         };
         if *kind != Quantifier::All {
             let mut parts = Vec::new();
-            split_and(body, &mut parts);
+            if let Some(body) = body {
+                split_and(body, &mut parts);
+            }
             for p in parts {
                 match classify(&cx, p) {
-                    Some(ps) => cx.parts.extend(ps),
+                    Some(ps) => {
+                        for part in ps {
+                            if matches!(part, P::Prod { .. }) {
+                                let level = part.names().iter().max().map_or(0, |i| i + 1);
+                                cx.order[level].push(Item::Check(cx.parts.len()));
+                            }
+                            cx.parts.push(part);
+                        }
+                    }
                     None => {
                         let mut slots = std::collections::BTreeSet::new();
                         p.slots_read(&mut slots);
@@ -711,8 +1582,40 @@ mod slow {
                             .max()
                             .unwrap_or(0);
                         cx.tests[level].push(p);
+                        cx.order[level].push(Item::Test(p));
                     }
                 }
+            }
+        }
+        // The bound of `lowest` and `highest` (section 6.7, "The bound").
+        if let Some((which, e)) = best {
+            let mut pl: Pl = (Rat::zero(), Default::default(), Vec::new(), false);
+            let shaped = poly_of(&cx, e, &Rat::one(), &mut pl).is_some();
+            let terms = terms_of(&pl);
+            let plain_tests = cx
+                .tests
+                .iter()
+                .flatten()
+                .all(|t| plain_expr(t, &cx.slots, interp));
+            let plain_domains = binders.iter().zip(&dependent).all(|(b, d)| {
+                !*d || b
+                    .domain
+                    .expr()
+                    .is_some_and(|x| plain_expr(x, &cx.slots, interp))
+            });
+            let ready = pl.2.iter().all(|i| {
+                cx.parts.iter().any(|p| p.names().contains(i)) || fixed[vars[*i].group].is_some()
+            });
+            if shaped && !terms.is_empty() && plain_tests && plain_domains && ready {
+                cx.bound = Some(SlowBound {
+                    c: pl.0,
+                    terms,
+                    names: pl.2,
+                    lowest: *which == Best::Lowest,
+                    best: None,
+                    at: None,
+                    pending: false,
+                });
             }
         }
         let mut cases = Nat::one();
@@ -745,7 +1648,7 @@ mod slow {
             kind: *kind,
             cx,
             binders,
-            body,
+            body: body.as_deref(),
             current: vec![Value::Bool(false); n],
             vars,
             dependent,
@@ -756,7 +1659,12 @@ mod slow {
             witness: None,
         };
         let _ = &w.dependent;
-        if fixed_point(&w.cx, interp, &mut s)? && w.tests(interp, 0)? {
+        if fewest_applies(&w.cx, binders, &w.fixed) {
+            w.fewest(interp, s)?;
+        } else if fixed_point(&w.cx, interp, &mut s, 0)?
+            && w.tests(interp, 0, &mut s)?
+            && (n == 0 || w.cx.tests[0].is_empty() || second_stage(&w.cx, interp, &mut s)?)
+        {
             w.go(interp, 0, s, None)?;
         }
         let value = match kind {
@@ -846,7 +1754,7 @@ mod reference {
         vars: Vec<Var>,
         fixed: Vec<Option<Rc<Items>>>,
         parts: Vec<&'e CheckedExpr>,
-        body: &'e CheckedExpr,
+        body: Option<&'e CheckedExpr>,
         all: bool,
         current: Vec<Value>,
         record: RefRecord,
@@ -895,7 +1803,8 @@ mod reference {
             }
             if i == n {
                 if self.all {
-                    let (b, e) = interp.truth_of(self.body)?;
+                    let body = self.body.expect("an all has a condition");
+                    let (b, e) = interp.truth_of(body)?;
                     self.ev.combine(&e);
                     if !b {
                         self.witness = Some(
@@ -1003,7 +1912,9 @@ mod reference {
             ev.combine(&Evidence::exhaustive_cases(form, cases));
         }
         let mut parts = Vec::new();
-        split_and(body, &mut parts);
+        if let Some(body) = body {
+            split_and(body, &mut parts);
+        }
         let infos = binder_infos(binders, &vars);
         let part_info = parts
             .iter()
@@ -1022,7 +1933,7 @@ mod reference {
             vars,
             fixed,
             parts,
-            body,
+            body: body.as_deref(),
             all,
             current: vec![Value::Bool(false); n],
             record: RefRecord {
@@ -1649,17 +2560,32 @@ fn step_count_tested_part() {
 fn step_count_kind_3_and_distinct() {
     // type statement: 1. answer, find: 2. Domain `Pet` (a type): no node.
     // Parts: distinct(a, b) kind 1, `a != cat` kind 3.
+    // Every part narrows, so values are given fewest first.
     // Before the first value: pass 1: distinct (1, nothing single), a != cat
-    // (1, removes cat): changed; pass 2: 2 steps, no change. 4 steps.
-    // a = dog (1 case): pass 1: distinct removes dog from b (1), a != cat
-    // (1); pass 2: 2. 4 steps. b over {cat, fish}: each 1 case and a pass
-    // of 2: 3 + 3 = 6. So a = dog costs 1 + 4 + 6 = 11, and a = fish the
-    // same: 22. Total 1 + 2 + 4 + 22 = 29.
+    // (1, removes cat from a); pass 2: both again, as a lost a value (2),
+    // no change. 4 steps.
+    // a has 2 values, b 3: a first. a = dog (1 case): the parts naming a:
+    // distinct removes dog from b (1), a != cat (1); pass 2: distinct, as b
+    // lost a value (1). b over {cat, fish}: each 1 case and distinct (1):
+    // 2 + 2. So a = dog costs 1 + 3 + 4 = 8, and a = fish the same: 16.
+    // Total 1 + 2 + 4 + 16 = 23.
     assert_eq!(
         steps_of(
             "type Pet is cat or dog or fish\nanswer find a, b in Pet where distinct(a, b) and a != cat"
         ),
-        1 + AROUND + 4 + 22
+        1 + AROUND + 4 + 16
+    );
+    // With a part that is tested, here `true` (1 step, before the first
+    // value), the walk is in written order, as before the first value
+    // above, then: a = dog (1 case): pass 1: distinct removes dog from b (1),
+    // a != cat (1); pass 2: 2 steps, no change. b over {cat, fish}: each 1
+    // case and a pass of 2: 3 + 3. So a = dog costs 1 + 4 + 6 = 11, and
+    // a = fish the same: 22. Total 1 + 2 + 1 + 4 + 22 = 30.
+    assert_eq!(
+        steps_of(
+            "type Pet is cat or dog or fish\nanswer find a, b in Pet where distinct(a, b) and a != cat and true"
+        ),
+        1 + AROUND + 1 + 4 + 22
     );
 }
 
@@ -1788,10 +2714,11 @@ fn tight_budget_corpus_cases() {
         1000,
         "error at line 1, column 7\n  10000 cases is more than the budget of 992 steps\n  narrow the ranges or add a condition",
     );
+    // A product narrows (kind 4), so the size check no longer applies.
     same_steps(
         "answer find x in 1..100, y in 1..100 where x * y = 7",
         1000,
-        "error at line 1, column 8\n  10000 cases is more than the budget of 992 steps\n  narrow the ranges or add a condition",
+        "answer: 2 solutions\n  x = 1, y = 7\n  x = 7, y = 1\nevidence: exhaustive, 10000 cases",
     );
     same_steps(
         "answer some x in 1..1000, y in 1..1000: x + y = 2000",
@@ -1975,4 +2902,132 @@ fn precedence_cycles_do_not_scan_a_billion_slots() {
         out("answer count a, b, c in 1..20 where a <= b and b <= c and c <= a")
             .starts_with("answer: 20\n")
     );
+}
+
+// -- Fewest values first ----------------------------------------------------------------------
+
+/// Forms whose every part narrows, with the output the walk in written
+/// order gives (recorded from it): repeats in a list, empty domains, no, one
+/// and many solutions, `lowest` and `highest` ties, and the witness of a
+/// `some`.
+#[test]
+fn fewest_first_keeps_the_written_order_output() {
+    for (src, expected) in [
+        (
+            "answer find x in [3, 1, 3, 2], y in 1..3 where x != y and x + y <= 5",
+            "answer: 8 solutions\n  x = 3, y = 1\n  x = 3, y = 2\n  x = 1, y = 2\n  x = 1, y = 3\n  x = 3, y = 1\n  x = 3, y = 2\n  x = 2, y = 1\n  x = 2, y = 3\nevidence: exhaustive, 12 cases",
+        ),
+        (
+            "answer count x in [2, 2, 1], y in [1, 2, 2] where x = y",
+            "answer: 5\nevidence: computed",
+        ),
+        (
+            "check some y in 1..4, x in [3, 1, 3]: x + y = 5 and y != 1\nanswer 1",
+            "check 1: true    holds at y = 2, x = 3\nanswer: 1\nevidence: computed",
+        ),
+        (
+            "answer find a, b in 1..4 where a + b = 5 lowest a * b",
+            "answer: 2 solutions\n  a = 1, b = 4\n  a = 4, b = 1\nevidence: exhaustive, 16 cases",
+        ),
+        (
+            "answer find a, b, c in 1..3 where distinct(a, b, c) highest a + b",
+            "answer: 2 solutions\n  a = 2, b = 3, c = 1\n  a = 3, b = 2, c = 1\nevidence: exhaustive, 27 cases",
+        ),
+        (
+            "answer find x in 1..5, y in [] where x = 2",
+            "answer: no solutions\nevidence: exhaustive, 0 cases",
+        ),
+        (
+            "answer find x in 1..3, y in 4..6 where x + y = 20",
+            "answer: no solutions\nevidence: exhaustive, 9 cases",
+        ),
+        (
+            "answer find x in 1..3, y in 4..6 where x + y = 9",
+            "answer: 1 solution\n  x = 3, y = 6\nevidence: exhaustive, 9 cases",
+        ),
+        (
+            "type Pet is cat or dog or fish\ncheck some a in [fish, dog, fish], b in Pet: a != b and b != cat\nanswer 1",
+            "check 1: true    holds at a = fish, b = dog\nanswer: 1\nevidence: computed",
+        ),
+    ] {
+        same(src, expected);
+        let real = run_mode(Mode::Real, src, Limits::DEFAULT).unwrap();
+        let slow = run_mode(Mode::Slow, src, Limits::DEFAULT).unwrap();
+        assert_eq!(real.steps_used, slow.steps_used, "{src}");
+    }
+}
+
+/// A hard sudoku written with one binder per cell, which the walk in
+/// written order cannot finish within the default budget (4.1 million
+/// steps).
+#[test]
+fn hard_sudoku_with_one_binder_per_cell_within_the_default_budget() {
+    let board = "8..........36......7..9.2...5...7.......457.....1...3...1....68..85...1..9....4..";
+    let cell = |r: usize, c: usize| format!("c{r}{c}");
+    let mut binders = Vec::new();
+    for (k, ch) in board.chars().enumerate() {
+        let d = match ch {
+            '.' => "1..9".to_string(),
+            _ => format!("[{ch}]"),
+        };
+        binders.push(format!("{} in {d}", cell(k / 9, k % 9)));
+    }
+    let mut parts = Vec::new();
+    for i in 0..9 {
+        let row: Vec<String> = (0..9).map(|c| cell(i, c)).collect();
+        let col: Vec<String> = (0..9).map(|r| cell(r, i)).collect();
+        let (r0, c0) = (i / 3 * 3, i % 3 * 3);
+        let bx: Vec<String> = (0..9).map(|k| cell(r0 + k / 3, c0 + k % 3)).collect();
+        for g in [row, col, bx] {
+            parts.push(format!("distinct({})", g.join(", ")));
+        }
+    }
+    let src = format!(
+        "answer find {} where {}",
+        binders.join(", "),
+        parts.join(" and ")
+    );
+    let r = run(&src, Limits::DEFAULT).unwrap();
+    let text = render(&src, &r);
+    assert!(
+        text.starts_with("answer: 1 solution\n  c00 = 8, c01 = 1, c02 = 2, c03 = 7, c04 = 5, c05 = 3, c06 = 6, c07 = 4, c08 = 9"),
+        "{text}"
+    );
+    assert!(r.steps_used < 400_000, "{}", r.steps_used);
+}
+
+/// A part that does not narrow, a name bound outside the form, a dependent
+/// domain or a text domain keeps the walk in written order: the steps are
+/// the slow walk's in written order.
+#[test]
+fn fewest_first_falls_back_to_written_order() {
+    for src in [
+        "answer find a, b in 1..4 where a + b = 5 and a mod 2 = 0",
+        "let v = 3\nanswer find a, b in 1..4 where a + b = 5 and a = v",
+        "answer find a in 1..4, b in a..4 where a + b = 5",
+        "answer find a in \"abc\", b in [\"a\", \"b\"] where a = b",
+        "answer all a, b in 1..3: a + b > 1",
+    ] {
+        let real = run_mode(Mode::Real, src, Limits::DEFAULT).unwrap();
+        let slow = run_mode(Mode::Slow, src, Limits::DEFAULT).unwrap();
+        assert_eq!(render(src, &real), render(src, &slow), "{src}");
+        assert_eq!(real.steps_used, slow.steps_used, "{src}");
+    }
+}
+
+/// A form evaluated again and again over a long list, whose inner `some`
+/// stops at its first case: the result and steps are what they were (the
+/// work no longer grows with the list at each evaluation).
+#[test]
+fn an_inner_form_over_a_long_list_costs_its_cases() {
+    let src = "let xs = [i for i in 1..20000]\nanswer count i in 1..300 where (some x in xs: x * 1 = 1) = (i > 0) and (some y in xs: y = 1)";
+    let r = run(src, Limits::DEFAULT).unwrap();
+    assert!(
+        render(src, &r).starts_with("answer: 300\n"),
+        "{}",
+        render(src, &r)
+    );
+    let real = run_mode(Mode::Real, src, Limits::DEFAULT).unwrap();
+    let slow = run_mode(Mode::Slow, src, Limits::DEFAULT).unwrap();
+    assert_eq!(real.steps_used, slow.steps_used);
 }

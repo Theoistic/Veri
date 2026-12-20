@@ -613,8 +613,7 @@ fn keyword_forms(g: &mut Rules) {
         seq(vec![
             lit("find"),
             r("binders"),
-            lit("where"),
-            r("expr"),
+            opt(seq(vec![lit("where"), r("expr")])),
             opt(seq(vec![
                 alt(vec![lit("lowest"), lit("highest")]),
                 r("expr"),
@@ -631,14 +630,25 @@ fn keyword_forms(g: &mut Rules) {
     );
     g.syntax(
         "count_expr",
-        seq(vec![lit("count"), r("binders"), lit("where"), r("expr")]),
+        seq(vec![
+            lit("count"),
+            r("binders"),
+            opt(seq(vec![lit("where"), r("expr")])),
+        ]),
     );
     g.syntax("binders", list_of(r("binder_group"), ","));
     g.syntax(
         "binder_group",
         seq(vec![list_of(r("DECL_NAME"), ","), lit("in"), r("domain")]),
     );
-    g.syntax("domain", alt(vec![r("range_expr"), r("TYPE_NAME")]));
+    // Closed: a `find` or `count` with no `where` in a domain would take the
+    // binder groups after it, so a keyword form stands there only in
+    // brackets, as the formatter prints it.
+    g.syntax_noted(
+        "domain",
+        alt(vec![r(&format!("range_expr{CLOSED}")), r("TYPE_NAME")]),
+        "no keyword form that ends in an expr",
+    );
     g.syntax(
         "repeat_expr",
         seq(vec![

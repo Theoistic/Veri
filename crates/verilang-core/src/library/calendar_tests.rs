@@ -30,6 +30,7 @@ fn type_of(v: &Value) -> Type {
         Value::Time(_) => Type::Time,
         Value::Moment(_) => Type::Moment,
         Value::Offset(_) => Type::Offset,
+        Value::Quantity(q) => Type::Quantity(q.dimension().clone()),
         other => panic!("no type for {other:?}"),
     }
 }
@@ -733,4 +734,115 @@ fn a_unit_counts_its_atoms() {
     };
     assert_eq!(area.unit().to_string(), "m^2");
     assert_eq!(area.unit().atom_count(), 1);
+}
+
+// ---------------------------------------------------------------------------
+// years_between, months_between, hours_minutes
+
+fn between(name: &str, a: (i64, i64, i64), b: (i64, i64, i64)) -> String {
+    ok(name, &[date_v(a.0, a.1, a.2), date_v(b.0, b.1, b.2)])
+}
+
+#[test]
+fn whole_calendar_steps_between_two_dates() {
+    let y = |a, b| between("years_between", a, b);
+    let m = |a, b| between("months_between", a, b);
+    assert_eq!(y((1990, 6, 15), (2026, 6, 14)), "35");
+    assert_eq!(y((1990, 6, 15), (2026, 6, 15)), "36");
+    assert_eq!(y((2026, 6, 15), (2026, 6, 15)), "0");
+    // A birthday on 29 February comes on 28 February, as `+ 1 year` clamps.
+    assert_eq!(y((2000, 2, 29), (2001, 2, 27)), "0");
+    assert_eq!(y((2000, 2, 29), (2001, 2, 28)), "1");
+    assert_eq!(y((2000, 2, 29), (2004, 2, 28)), "3");
+    assert_eq!(y((2000, 2, 29), (2004, 2, 29)), "4");
+    assert_eq!(m((2026, 1, 31), (2026, 2, 28)), "1");
+    assert_eq!(m((2026, 1, 31), (2026, 3, 30)), "1");
+    assert_eq!(m((2026, 1, 31), (2026, 3, 31)), "2");
+    assert_eq!(m((2026, 1, 15), (2026, 1, 31)), "0");
+    // Backwards: counted down from the first date.
+    assert_eq!(y((2026, 6, 15), (1990, 6, 15)), "-36");
+    assert_eq!(y((2026, 6, 14), (1990, 6, 15)), "-35");
+    assert_eq!(m((2026, 3, 31), (2026, 2, 28)), "-1");
+    assert_eq!(m((2001, 2, 28), (2001, 1, 30)), "0");
+    assert_eq!(y((1, 1, 1), (9999, 12, 31)), "9998");
+    assert_eq!(m((9999, 12, 31), (1, 1, 1)), "-119987");
+}
+
+#[test]
+fn steps_between_agree_with_counting_one_step_at_a_time() {
+    use super::date::add_months;
+    let brute = |a: (i32, u8, u8), b: (i32, u8, u8), step: i64| -> i64 {
+        let dir = if b >= a { 1 } else { -1 };
+        let mut k = 0i64;
+        loop {
+            let next = add_months(a, &Int::from_i64(dir * (k + 1) * step));
+            match next {
+                Ok(d) if (dir == 1 && d <= b) || (dir == -1 && d >= b) => k += 1,
+                _ => return dir * k,
+            }
+        }
+    };
+    property("steps_between", 0xDA7E, 400, |rng| {
+        let pick = |rng: &mut crate::testkit::Rng| {
+            let y = rng.range_i64(1995, 2010);
+            let m = rng.range_i64(1, 12);
+            let last = i64::from(super::date::days_in_month(y, u8::try_from(m).unwrap()));
+            let d = if rng.chance(1, 3) {
+                last
+            } else {
+                rng.range_i64(1, last)
+            };
+            (
+                i32::try_from(y).unwrap(),
+                u8::try_from(m).unwrap(),
+                u8::try_from(d).unwrap(),
+            )
+        };
+        let (a, b) = (pick(rng), pick(rng));
+        for step in [1, 12] {
+            let got = steps_between(a, b, step).map_err(|e| format!("{e:?}"))?;
+            let want = brute(a, b, step);
+            if got != want {
+                return Err(format!("{a:?} {b:?} step {step}: {got}, not {want}"));
+            }
+        }
+        Ok(())
+    });
+}
+
+fn duration(n: &str, unit: &str) -> Value {
+    let u = CompoundUnit::builtin(unit).unwrap();
+    let Value::Number(v) = num(n) else {
+        unreachable!()
+    };
+    Value::Quantity(Rc::new(Quantity::of(v, u).unwrap()))
+}
+
+#[test]
+fn hours_minutes_splits_a_duration() {
+    let sum = match (duration("7", "h"), duration("25", "min")) {
+        (Value::Quantity(a), Value::Quantity(b)) => Value::Quantity(Rc::new(a.add(&b).unwrap())),
+        _ => unreachable!(),
+    };
+    assert_eq!(ok("hours_minutes", &[sum]), "(hours: 7, minutes: 25)");
+    assert_eq!(
+        ok("hours_minutes", &[duration("0", "s")]),
+        "(hours: 0, minutes: 0)"
+    );
+    assert_eq!(
+        ok("hours_minutes", &[duration("90.5", "min")]),
+        "(hours: 1, minutes: 30.5)"
+    );
+    assert_eq!(
+        ok("hours_minutes", &[duration("2", "d")]),
+        "(hours: 48, minutes: 0)"
+    );
+    assert_eq!(
+        ok("hours_minutes", &[duration("59", "s")]),
+        "(hours: 0, minutes: 59/60)"
+    );
+    assert_eq!(
+        rendered("hours_minutes", &[duration("-5", "min")]),
+        "error at line 1, column 8\n  hours_minutes needs a duration of at least 0, such as abs(d), found -5 min"
+    );
 }

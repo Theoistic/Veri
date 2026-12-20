@@ -86,6 +86,51 @@ fn unknown_function_suggests_a_definition() {
     );
 }
 
+#[test]
+fn unknown_function_names_of_other_languages_come_first() {
+    let hint = |src: &str| err(src).rsplit("\n  ").next().map(str::to_string);
+    assert_eq!(
+        hint("answer len([1])").as_deref(),
+        Some("did you mean: length")
+    );
+    assert_eq!(hint("answer str(1)").as_deref(), Some("did you mean: text"));
+    assert_eq!(
+        hint("answer ceil(1)").as_deref(),
+        Some("did you mean: ceiling")
+    );
+    assert_eq!(hint("answer print(1)").as_deref(), Some("use answer"));
+    assert_eq!(
+        hint("answer range(5)").as_deref(),
+        Some("write 0..4; a range includes both ends")
+    );
+    assert_eq!(
+        hint("let n = 3\nanswer range(2, n)").as_deref(),
+        Some("write 2..n - 1; a range includes both ends")
+    );
+    // No name the table answers is a library function, or the row would
+    // never be given.
+    for row in crate::syntax::FUNCTION_ALIASES {
+        for name in row.written {
+            assert!(
+                !crate::library::is_library_function(name),
+                "{name} is a library function"
+            );
+        }
+    }
+}
+
+#[test]
+fn hints_for_a_text_or_a_solved_system_where_another_value_is_meant() {
+    same(
+        "answer sort(\"cab\")",
+        "error at line 1, column 8\n  expected List of T, found Text\n  for the characters write: [c for c in \"cab\"]",
+    );
+    same(
+        "symbol a\nlet fit = solve a + 1 = 3 for a\nanswer fit.a",
+        "error at line 3, column 12\n  fit has no field a\n  write solution(fit, a)",
+    );
+}
+
 // -- unknown_type -------------------------------------------------------------
 
 #[test]
@@ -325,16 +370,31 @@ fn unit_or_name() {
 }
 
 #[test]
-fn unit_or_name_after_a_star_has_no_hint() {
+fn unit_or_name_after_a_star() {
     same(
         "let s = 2\nanswer 10 kg*s",
-        "error at line 2, column 14\n  s is both a unit and a name here",
+        "error at line 2, column 14\n  s is both a unit and a name here\n  add brackets: (10 kg) * s",
     );
 }
 
 #[test]
-fn a_name_directly_after_a_number_is_always_a_unit() {
-    ok("let h = 2\nanswer 10 h + 1 h");
+fn unit_or_name_directly_after_a_number() {
+    same(
+        "let h = 2\nanswer 10 h + 1 h",
+        "error at line 2, column 11\n  h is both a unit and a name here\n  to multiply write: 10 * h",
+    );
+    same(
+        "answer find m in 1..3 where 2m = 4 m",
+        "error at line 1, column 30\n  m is both a unit and a name here\n  to multiply write: 2 * m",
+    );
+    same(
+        "let s = 1\nanswer 3 s^2",
+        "error at line 2, column 10\n  s is both a unit and a name here\n  to multiply write: 3 * s^2",
+    );
+    // Not in scope: a unit, as before.
+    ok("answer 10 h + 1 h");
+    ok("let a = find h in 1..2 where h > 1\nanswer 2 h");
+    ok("let total = 2 h\nanswer total");
 }
 
 // -- wrong_type ---------------------------------------------------------------
@@ -351,7 +411,31 @@ fn wrong_type() {
 fn wrong_type_operators() {
     same(
         "answer \"a\" + 1",
+        "error at line 1, column 12\n  expected Text, found Int\n  write text(1)",
+    );
+    same(
+        "answer \"Total: \" + (2 + 3)",
+        "error at line 1, column 18\n  expected Text, found Number\n  write text(2 + 3)",
+    );
+    same(
+        "answer \"a\" - \"b\"",
         "error at line 1, column 12\n  expected Number, found Text",
+    );
+    same(
+        "answer [1] + 2",
+        "error at line 1, column 12\n  expected List of Int, found Int",
+    );
+    same(
+        "answer [1] + [\"a\"]",
+        "error at line 1, column 12\n  expected List of Int, found List of Text",
+    );
+    same(
+        "answer [1] - [1]",
+        "error at line 1, column 12\n  expected Number, found List of Int",
+    );
+    same(
+        "answer sqrt(9 m)",
+        "error at line 1, column 8\n  expected Number, found Length",
     );
     same(
         "answer 1 + \"a\"",
@@ -726,21 +810,42 @@ fn a_placed_error_comes_before_no_output() {
 #[test]
 fn not_comparable() {
     same(
-        "check true < false",
-        "error at line 1, column 12\n  values of type Bool cannot be compared",
+        "check set([1]) < set([2])",
+        "error at line 1, column 16\n  values of type Set of Int cannot be compared",
     );
     same(
+        "answer find x in 1..3 where x > 1 lowest [set([x])]",
+        "error at line 1, column 42\n  values of type List of Set of Int cannot be compared",
+    );
+    same(
+        "answer sort([{1: 2}, {3: 4}])",
+        "error at line 1, column 8\n  values of type Map of Int to Int cannot be compared",
+    );
+    same(
+        "answer max([(a: 1, b: set([2]))])",
+        "error at line 1, column 8\n  values of type (a: Int, b: Set of Int) cannot be compared",
+    );
+    same(
+        "answer search s from 0 until s = 3 lowest set([s]): [s + 1]",
+        "error at line 1, column 43\n  values of type Set of Number cannot be compared",
+    );
+}
+
+/// Lists, records and truth values have an order (library.md section 4).
+#[test]
+fn ordered_lists_records_and_truth_values() {
+    for src in [
+        "check false < true",
+        "check [1, 2] < [1, 3]",
+        "check 1..3 <= [1, 2, 3]",
+        "check (age: 3, name: \"a\") > (age: 2, name: \"z\")",
+        "answer sort([[2], [1, 5], []])",
+        "answer max([(score: 3, name: \"b\"), (score: 5, name: \"a\")])",
+        "answer min([true, false])",
         "answer find x in 1..3 where x > 1 lowest [x]",
-        "error at line 1, column 42\n  values of type List of Int cannot be compared",
-    );
-    same(
-        "answer sort([true, false])",
-        "error at line 1, column 8\n  values of type Bool cannot be compared",
-    );
-    same(
-        "answer search s from 0 until s = 3 lowest s > 1: [s + 1]",
-        "error at line 1, column 43\n  values of type Bool cannot be compared",
-    );
+    ] {
+        ok(src);
+    }
 }
 
 // -- math_not_installed -------------------------------------------------------
@@ -844,7 +949,7 @@ fn the_error_with_the_earliest_position_is_reported() {
     // The operator comes before the unknown name on its right.
     same(
         "answer \"a\" + 1 + zzz",
-        "error at line 1, column 12\n  expected Number, found Text",
+        "error at line 1, column 12\n  expected Text, found Int\n  write text(1)",
     );
     // An error in a later definition body comes after an earlier statement's.
     same(
@@ -985,4 +1090,86 @@ fn solve_and_differentiate_need_the_mathematics_library() {
     );
     // expand and simplify are core functions.
     assert!(run(&scope_without_math(), "symbol x\nanswer expand(x)").is_ok());
+}
+
+// -- the state of repeat and search -----------------------------------------
+
+#[test]
+fn an_empty_start_takes_its_item_type_from_the_step() {
+    let s = "let xs = repeat s from [] for i in 1..1: [\"a\"]\n";
+    same(
+        &format!("{s}answer [x + 1 for x in xs]"),
+        "error at line 2, column 11\n  expected Text, found Int\n  write text(1)",
+    );
+    same(
+        &format!("{s}answer sum(xs)"),
+        "error at line 2, column 8\n  expected List of Number, found List of Text",
+    );
+    same(
+        &format!("{s}answer flatten([xs, [1]])"),
+        "error at line 2, column 21\n  expected List of Text, found List of Int",
+    );
+    same(
+        "define f(n: Nat) gives List of Nat = repeat s from [] for i in 1..1: [\"a\"]\nanswer f(1)",
+        "error at line 1, column 38\n  expected List of Nat, found List of Text",
+    );
+    same(
+        "let p = search s from [] until length(s) > 0: [[\"a\"]]\nanswer [x + 1 for x in get(p, 2)]",
+        "error at line 2, column 11\n  expected Text, found Int\n  write text(1)",
+    );
+}
+
+#[test]
+fn a_state_that_nests_deeper_each_round_is_refused() {
+    same(
+        "answer repeat s from [] for i in 1..3: [s]",
+        "error at line 1, column 40\n  expected List of List of Any, found List of List of List of Any",
+    );
+    same(
+        "answer repeat s from [] for i in 1..40: [s, s]",
+        "error at line 1, column 41\n  expected List of List of Any, found List of List of List of Any",
+    );
+}
+
+#[test]
+fn ordinary_states_still_check() {
+    for src in [
+        "answer repeat acc from [] for i in 1..5: flatten([acc, [i]])",
+        "answer repeat s from 5 for r in 1..10: 2 * s - 3",
+        "answer repeat s from (a: 0, b: []) for i in 1..3: (a: s.a + i, b: flatten([s.b, [i]]))",
+        "answer repeat s from (a: [], b: [], c: []) for i in 1..3: (a: [1], b: s.a, c: s.b)",
+        "answer repeat m from {} for i in 1..3: {\"k\": i}",
+        "answer repeat s from [] for i in 1..3: [[]]",
+        "answer repeat s from [] for i in 1..3: s",
+        "answer search s from (x: 0, y: 0) until s.x = 2: [(x: s.x + 1, y: s.y)]",
+        "answer search s from [] until length(s) = 2: [flatten([s, [1]])]",
+    ] {
+        ok(src);
+    }
+}
+
+// -- when patterns ------------------------------------------------------------
+
+#[test]
+fn a_when_pattern_the_parameter_can_never_be() {
+    same(
+        "define f(n: Nat) gives Nat\n  when n is -1: 1\n  otherwise: 3\nanswer f(0)",
+        "error at line 2, column 13\n  n needs a whole number of at least 0, found -1",
+    );
+    same(
+        "define f(n: Int) gives Nat\n  when n is 0.5: 1\n  otherwise: 3\nanswer f(0)",
+        "error at line 2, column 13\n  n needs a whole number, found 0.5",
+    );
+    ok("define f(n: Int) gives Nat\n  when n is -1: 1\n  otherwise: 3\nanswer f(0)");
+}
+
+#[test]
+fn the_same_when_pattern_twice() {
+    same(
+        "define f(n: Nat) gives Nat\n  when n is 0: 1\n  when n is 0: 2\n  otherwise: 3\nanswer f(0)",
+        "error at line 3, column 13\n  n needs different when patterns, found 0 twice",
+    );
+    ok(
+        "define f(a: Nat, b: Nat) gives Nat\n  when a is 0: 1\n  when b is 0: 2\n  otherwise: 3\nanswer f(0, 0)",
+    );
 }

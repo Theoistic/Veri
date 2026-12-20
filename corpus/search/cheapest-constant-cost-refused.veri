@@ -1,0 +1,4 @@
+answer search s from (n: 1, cost: 0 m) until s.n = 5 lowest s.cost: [
+  (n: s.n + 1, cost: s.cost + pi * 1 m),
+  (n: 2 * s.n, cost: s.cost + 3 m)
+]

@@ -1,0 +1,2 @@
+-- every coefficient of 41 * a * b * c - 41 is a multiple of 41, but 41 is no remainder modulo 41
+prove all a, b, c in Int: 41 * a * b * c mod 41 = 41

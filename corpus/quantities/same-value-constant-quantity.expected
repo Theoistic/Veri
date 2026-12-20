@@ -1,0 +1,5 @@
+check 1: true    [exp(1)^2 * 1 m] = [exp(1)^2 * 100 cm]
+check 2: unknown cannot decide whether [pi * 2 m] = [sqrt(pi^2 * 4 m^2)]
+check 3: true    [pi * 2 m] != [pi * 3 m]
+answer: [exp(1)^2 * 1 m, pi * 2 m, pi * 3 m, 3 m]
+evidence: computed

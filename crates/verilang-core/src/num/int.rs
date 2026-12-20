@@ -100,6 +100,18 @@ impl Int {
         }
     }
 
+    /// The sign and the magnitude, borrowed when it is held in the general form, so the
+    /// general paths do not copy their operands.
+    fn parts(&self) -> (bool, std::borrow::Cow<'_, Nat>) {
+        match &self.repr {
+            Repr::Small(v) => (
+                *v < 0,
+                std::borrow::Cow::Owned(Nat::from_u64(v.unsigned_abs())),
+            ),
+            Repr::Big(neg, mag) => (*neg, std::borrow::Cow::Borrowed(mag)),
+        }
+    }
+
     /// The sign (`true` for negative) and the magnitude, always as a [`Nat`]. Allocates for a
     /// small value; the tests use it to force the general path.
     pub(super) fn to_parts(&self) -> (bool, Nat) {
@@ -264,6 +276,15 @@ impl Int {
         }
     }
 
+    /// The sign and the shared limbs of a value outside the `i64` range; `None` for a value
+    /// held inline. Two numbers holding the same limbs and sign are the same number.
+    pub fn shared_limbs(&self) -> Option<(bool, &std::rc::Rc<[u64]>)> {
+        match &self.repr {
+            Repr::Small(_) => None,
+            Repr::Big(neg, mag) => Some((*neg, &mag.limbs)),
+        }
+    }
+
     /// The bit length of the magnitude; 0 for zero.
     pub fn bit_len(&self) -> u64 {
         match &self.repr {
@@ -311,8 +332,8 @@ impl Int {
 
     /// The general path of [`Int::div_rem_trunc`].
     pub(super) fn div_rem_trunc_big(&self, d: &Int) -> Result<(Int, Int), NumError> {
-        let (an, am) = self.to_parts();
-        let (bn, bm) = d.to_parts();
+        let (an, am) = self.parts();
+        let (bn, bm) = d.parts();
         let (q, r) = am.div_rem(&bm)?;
         Ok((Int::from_parts(an != bn, q), Int::from_parts(an, r)))
     }
@@ -352,7 +373,7 @@ impl Int {
                 u128::from(b.unsigned_abs()),
             ));
         }
-        Int::from_parts(false, gcd(&self.magnitude(), &other.magnitude()))
+        Int::from_parts(false, gcd(&self.parts().1, &other.parts().1))
     }
 
     /// The least common multiple, never negative; `lcm(0, n) = 0`.
@@ -383,10 +404,10 @@ impl Int {
 
     /// The general path of `+`, on sign and magnitude.
     pub(super) fn add_big(a: &Int, b: &Int) -> Int {
-        let (an, am) = a.to_parts();
-        let (bn, bm) = b.to_parts();
+        let (an, am) = a.parts();
+        let (bn, bm) = b.parts();
         if an == bn {
-            return Int::from_parts(an, &am + &bm);
+            return Int::from_parts(an, &*am + &*bm);
         }
         match am.cmp(&bm) {
             Ordering::Less => Int::from_parts(bn, bm.abs_diff(&am)),
@@ -396,15 +417,15 @@ impl Int {
 
     /// The general path of `*`.
     pub(super) fn mul_big(a: &Int, b: &Int) -> Int {
-        let (an, am) = a.to_parts();
-        let (bn, bm) = b.to_parts();
-        Int::from_parts(an != bn, &am * &bm)
+        let (an, am) = a.parts();
+        let (bn, bm) = b.parts();
+        Int::from_parts(an != bn, &*am * &*bm)
     }
 
     /// The general path of comparison.
     pub(super) fn cmp_big(a: &Int, b: &Int) -> Ordering {
-        let (an, am) = a.to_parts();
-        let (bn, bm) = b.to_parts();
+        let (an, am) = a.parts();
+        let (bn, bm) = b.parts();
         let a_zero = am.is_zero();
         let b_zero = bm.is_zero();
         let sa = if a_zero {

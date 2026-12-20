@@ -1,0 +1,3 @@
+error at line 2, column 10
+  h is both a unit and a name here
+  to multiply write: 2 * h

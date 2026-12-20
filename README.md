@@ -1,4 +1,4 @@
-# Veri 0.2.0
+# Veri 0.3.0
 
 Veri is a small language for exact computation, search and proof. Each program returns an answer with evidence. It can also tell you that no exact method applies.
 
@@ -33,14 +33,15 @@ cargo test --workspace --locked
 
 Use `cargo install --locked --path crates/verilang-cli` for a local `veri` command. Run `veri` for the interactive prompt or `veri --help` for all commands.
 
-## What's in 0.2.0
+## What's in 0.3.0
 
-- Algebra adds polynomial factoring, partial fractions, exact real-root counts, symbolic quadratics, higher-degree equations and two-equation elimination.
-- Proofs can use linear integer constraints. `binomial`, `factorial` and `probability` support exact counting and finite probability.
-- [Graphs and scheduling](docs/graphs.md) cover paths, connectivity, dependency cycles, parallel tasks and assignment puzzles.
-- The [browser playground](docs/embedding.md#local-browser-build) includes editable examples, dependency diagrams, run statistics and a searchable manual.
-- Hosts can use stdin, structured checks, capability discovery and a persistent JSON Lines interface.
-- The [0.2.0 roadmap](docs/roadmap.md) tracks delivery and remaining validation, including the [model evaluation](evaluation/README.md).
+- Quantities may carry an exact constant: with `r = 3 m`, `pi * r^2` is `pi * 9 m^2`. `estimate` takes quantities and prints the unit.
+- `find`, `count` and `some` narrow with comparisons of products such as `x * y = 36`, and `find … lowest` skips branches that cannot beat the best solution so far.
+- A `define` may recurse 10,000 calls deep by default, and a long chain of operators no longer hits the nesting limit.
+- `factor` splits off rational roots of any size. `solve` handles more inequalities and systems, and `prove` covers sums of squares and wider linear and remainder shapes.
+- Sets, map keys, `unique` and `distinct` no longer count two forms of one value as two: `distinct(pi, sqrt(pi^2))` is `unknown`, as `pi = sqrt(pi^2)` is.
+- The library adds `mean`, `median`, `years_between`, `hours_minutes` and units for energy, power, pressure and data.
+- The [release notes](docs/release-notes.md) list every change and what to check when moving from 0.2.0. The [0.3.0 roadmap](docs/roadmap.md) tracks delivery and remaining validation, including the [model evaluation](evaluation/README.md).
 
 ## Guides
 

@@ -1,0 +1,2 @@
+answer: (sorted: [1 m, sqrt(2) * 1 m, 2 m], largest: sqrt(3) * 1 m, kept: set([sqrt(2) * 1 m]))
+evidence: computed

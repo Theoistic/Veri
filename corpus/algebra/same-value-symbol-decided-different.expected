@@ -1,0 +1,5 @@
+check 1: true    [x] != [2 * x]
+check 2: true
+check 3: true
+answer: (unique: [x, y, x^2, 2 * x], set: set([2 * x, x]), map: {2 * x: 2, x: 1}, position: 2, union: set([2 * x, x]))
+evidence: computed

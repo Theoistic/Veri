@@ -1,0 +1,1 @@
+prove all x in Int: 0 <= x <= 10 implies 2 * x <= 20

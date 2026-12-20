@@ -1,0 +1,6 @@
+answer [
+  round(sqrt(2), 3),
+  ceiling(sqrt(10^30 + 1)),
+  round(sqrt(9 / 4)),
+  floor(sqrt(1000000007 * 1000000009))
+]

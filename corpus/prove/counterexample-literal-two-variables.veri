@@ -1,0 +1,1 @@
+prove all x, y in Nat: x >= 30 and y >= 40 implies x + y > 70

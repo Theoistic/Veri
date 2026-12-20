@@ -1,3 +1,3 @@
 error at line 1, column 8
-  cannot fix 6 digits of sin(1)^2 + cos(1)^2
-  ask for fewer digits
+  cannot fix 6 digits of sin(1)^2 + cos(1)^2, which is too close to 1
+  write it in exact form, or use round(sin(1)^2 + cos(1)^2, 6)

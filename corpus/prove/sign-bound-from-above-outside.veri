@@ -1,0 +1,2 @@
+-- a bound from above is not a bound of sign of terms
+prove all x in Int: x <= 5 implies x^2 + x + 1 > 0

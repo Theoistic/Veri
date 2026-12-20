@@ -1,0 +1,4 @@
+-- the steps after compare_eq have a share per pair: past it the pair is unknown
+answer exp(1) * exp(2) * exp(3) * exp(4) * exp(5) * exp(6) * exp(7) * exp(8) * exp(9) * exp(10) * exp(11) * exp(12) * exp(13) * exp(14) * exp(15) * exp(16) * exp(17) * exp(18) * exp(19) * exp(20) * exp(21) * exp(22) * exp(23) * exp(24) * exp(25) * exp(26) * exp(27) * exp(28) * exp(29) * exp(30) * exp(31) * exp(32) * exp(33) * exp(34) * exp(35) * exp(36) * exp(37) * exp(38) * exp(39) * exp(40) * exp(41) * exp(42) * exp(43) * exp(44) * exp(45) * exp(46) * exp(47) * exp(48) * exp(49) * exp(50) * exp(51) * exp(52) * exp(53) * exp(54) * exp(55) * exp(56) * exp(57) * exp(58) * exp(59) * exp(60) * exp(61) * exp(62) * exp(63) * exp(64) = exp(
+  2080
+)

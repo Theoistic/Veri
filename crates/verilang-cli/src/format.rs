@@ -24,7 +24,7 @@
 //!   none of them.
 
 use verilang_core::library::UnitRegistry;
-use verilang_core::syntax::{Diagnostic, UnitNames, parse, print};
+use verilang_core::syntax::{Diagnostic, ErrorKind, UnitNames, parse, print};
 
 use crate::args::{FormatArgs, Input};
 use crate::command::{Io, on_big_stack};
@@ -37,9 +37,14 @@ use crate::run::{Output, internal_text};
 pub fn format_with_units(text: &str, units: &UnitNames) -> Result<String, Diagnostic> {
     let formatted = print(&parse(text, units)?);
     // Neither the file writer nor format-on-save may replace a valid
-    // program with text that crosses the parser's nesting limit.
-    parse(&formatted, units)?;
-    Ok(formatted)
+    // program with text that crosses the parser's nesting limit. Only the
+    // brackets the layout adds can do that (grammar.md section 7.3), and
+    // then the program is left as written.
+    match parse(&formatted, units) {
+        Ok(_) => Ok(formatted),
+        Err(d) if d.kind == ErrorKind::TooDeep => Ok(text.to_string()),
+        Err(d) => Err(d),
+    }
 }
 
 /// The canonical layout of `text`, read with the built-in units, or the
@@ -101,5 +106,31 @@ pub fn format_command(args: &FormatArgs, io: &mut dyn Io) -> Output {
             }
             quiet(Exit::Success)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_text;
+
+    /// `1 + if true then 1 else …`, `n` times: two levels each, and one
+    /// more pair of brackets each in the canonical layout.
+    fn nested_ifs(n: usize) -> String {
+        format!("answer {}1\n", "1 + if true then 1 else ".repeat(n))
+    }
+
+    #[test]
+    fn brackets_the_layout_adds_never_make_a_valid_program_fail() {
+        // Within the limit as written, beyond it with the layout's brackets:
+        // left as written.
+        let program = nested_ifs(100);
+        assert_eq!(format_text(&program), Ok(program));
+        // Shallow enough for the brackets: formatted.
+        let formatted = format_text(&nested_ifs(3)).unwrap();
+        assert!(formatted.starts_with("answer 1 + (if true then 1 else 1 + (if"));
+        // Beyond the limit as written: the error, in the program's own text.
+        let deep = nested_ifs(101);
+        let error = format_text(&deep).unwrap_err();
+        assert!(error.starts_with("error at line 1, column 2410\n  nested deeper"));
     }
 }

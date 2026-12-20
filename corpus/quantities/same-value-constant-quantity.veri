@@ -1,0 +1,5 @@
+-- a quantity whose number holds a constant, compared as = compares it
+check [exp(1) * exp(1) * 1 m] = [exp(1)^2 * 100 cm]
+check [pi * 2 m] = [sqrt(pi^2 * 4 m^2)]
+check [pi * 2 m] != [3 * pi * 1 m]
+answer unique([exp(1) * exp(1) * 1 m, exp(1)^2 * 100 cm, pi * 2 m, 3 * pi * 1 m, 3 m])

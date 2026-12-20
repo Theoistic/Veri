@@ -14,6 +14,7 @@
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
+use std::rc::Rc;
 
 use crate::num::Nat;
 use crate::syntax::ast::Ident;
@@ -112,16 +113,18 @@ impl Source {
 ///
 /// The guide's sketch keeps `states` and `cheapest` as two fields beside a
 /// set of searches; here each search keeps its own [`SearchOutcome`], so that
-/// combining by identity also keeps each search's state count once.
+/// combining by identity also keeps each search's state count once. The
+/// case counts and searches are shared, so that copying evidence copies
+/// neither, and combining evidence with what it already holds costs little.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Evidence {
     /// The kind.
     pub kind: EvidenceKind,
     /// Exhaustive: each evaluation of a `find`, `all` or `some` the value
     /// rests on, with its case count. `N cases` is the sum of the counts.
-    pub cases: BTreeMap<FormId, Nat>,
+    pub cases: Rc<BTreeMap<FormId, Nat>>,
     /// Exhaustive: each evaluation of a `search` the value rests on.
-    pub searches: BTreeMap<FormId, SearchOutcome>,
+    pub searches: Rc<BTreeMap<FormId, SearchOutcome>>,
     /// Estimated: the digits asked for.
     pub digits: Option<u32>,
     /// Estimated, on a polynomial equation: `K` in "exactly K real
@@ -150,8 +153,8 @@ impl Evidence {
     pub fn of_kind(kind: EvidenceKind) -> Evidence {
         Evidence {
             kind,
-            cases: BTreeMap::new(),
-            searches: BTreeMap::new(),
+            cases: Rc::new(BTreeMap::new()),
+            searches: Rc::new(BTreeMap::new()),
             digits: None,
             roots: None,
             all_roots_found: None,
@@ -177,14 +180,14 @@ impl Evidence {
     /// its case count.
     pub fn exhaustive_cases(form: FormId, cases: Nat) -> Evidence {
         let mut e = Evidence::of_kind(EvidenceKind::Exhaustive);
-        e.cases.insert(form, cases);
+        Rc::make_mut(&mut e.cases).insert(form, cases);
         e
     }
 
     /// `exhaustive` from one evaluation of a `search`.
     pub fn exhaustive_search(form: FormId, outcome: SearchOutcome) -> Evidence {
         let mut e = Evidence::of_kind(EvidenceKind::Exhaustive);
-        e.searches.insert(form, outcome);
+        Rc::make_mut(&mut e.searches).insert(form, outcome);
         e
     }
 
@@ -214,23 +217,8 @@ impl Evidence {
     /// with [`Evidence::set_tools`].
     pub fn combine(&mut self, other: &Evidence) {
         self.kind = self.kind.weaker(other.kind);
-        for (form, count) in &other.cases {
-            match self.cases.get_mut(form) {
-                Some(mine) => {
-                    if *count > *mine {
-                        *mine = count.clone();
-                    }
-                }
-                None => {
-                    self.cases.insert(*form, count.clone());
-                }
-            }
-        }
-        for (form, outcome) in &other.searches {
-            self.searches
-                .entry(*form)
-                .or_insert_with(|| outcome.clone());
-        }
+        combine_cases(&mut self.cases, &other.cases);
+        combine_searches(&mut self.searches, &other.searches);
         self.digits = match (self.digits, other.digits) {
             (Some(a), Some(b)) => Some(a.min(b)),
             (a, b) => a.or(b),
@@ -253,6 +241,27 @@ impl Evidence {
                 None => self.tools.push((tool.clone(), *calls)),
             }
         }
+    }
+
+    /// What this evidence holds besides its kind, in bytes by the table of
+    /// [`crate::budget::memory`]: a map entry and a number per evaluation and
+    /// per tool it names, and a text per rejected candidate. A looping form keeps what
+    /// its evidence gains in a round (`eval/rounds.rs`), since the evidence
+    /// outlives the round.
+    pub fn weight(&self) -> u64 {
+        use crate::budget::memory;
+        let len = |n: usize| u64::try_from(n).unwrap_or(u64::MAX);
+        let entries = len(self.cases.len())
+            .saturating_add(len(self.searches.len()))
+            .saturating_add(len(self.tools.len()));
+        let rejected = self.rejected.iter().fold(0u64, |sum, r| {
+            sum.saturating_add(memory::VALUE)
+                .saturating_add(len(r.len()).saturating_mul(memory::TEXT_CHARACTER))
+        });
+        let entry = memory::MAP_ENTRY
+            .saturating_add(memory::VALUE)
+            .saturating_add(2 * memory::NUMBER_LIMB);
+        entries.saturating_mul(entry).saturating_add(rejected)
     }
 
     /// [`Evidence::combine`], by value.
@@ -399,6 +408,58 @@ impl Evidence {
             }
             (Some(_), _) => out.push_str("; other roots in range not excluded"),
         }
+    }
+}
+
+/// The case counts of [`Evidence::combine`]: the larger count of each form.
+/// Shared counts, or counts already held, are left as they are.
+fn combine_cases(mine: &mut Rc<BTreeMap<FormId, Nat>>, theirs: &Rc<BTreeMap<FormId, Nat>>) {
+    if Rc::ptr_eq(mine, theirs) || theirs.is_empty() {
+        return;
+    }
+    if mine.is_empty() {
+        *mine = theirs.clone();
+        return;
+    }
+    let held = theirs
+        .iter()
+        .all(|(form, count)| mine.get(form).is_some_and(|m| m >= count));
+    if held {
+        return;
+    }
+    let mine = Rc::make_mut(mine);
+    for (form, count) in theirs.iter() {
+        match mine.get_mut(form) {
+            Some(m) => {
+                if *count > *m {
+                    *m = count.clone();
+                }
+            }
+            None => {
+                mine.insert(*form, count.clone());
+            }
+        }
+    }
+}
+
+/// The searches of [`Evidence::combine`]: each form's first outcome.
+fn combine_searches(
+    mine: &mut Rc<BTreeMap<FormId, SearchOutcome>>,
+    theirs: &Rc<BTreeMap<FormId, SearchOutcome>>,
+) {
+    if Rc::ptr_eq(mine, theirs) || theirs.is_empty() {
+        return;
+    }
+    if mine.is_empty() {
+        *mine = theirs.clone();
+        return;
+    }
+    if theirs.keys().all(|form| mine.contains_key(form)) {
+        return;
+    }
+    let mine = Rc::make_mut(mine);
+    for (form, outcome) in theirs.iter() {
+        mine.entry(*form).or_insert_with(|| outcome.clone());
     }
 }
 

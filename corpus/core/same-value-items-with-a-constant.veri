@@ -1,0 +1,5 @@
+-- items that differ in a plain part are never compared
+answer [
+  length(unique([[i, sqrt(pi^2)] for i in 1..3000])),
+  length(set([(a: sqrt(2) + sqrt(3), b: i) for i in 1..3000]))
+]

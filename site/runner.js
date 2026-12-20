@@ -2,7 +2,7 @@ import { run } from "./wasi.js";
 
 self.onmessage = async ({data}) => {
   try {
-    const response = await fetch("./veri.wasm?v=0.2.0-rc2");
+    const response = await fetch("./veri.wasm?v=0.3.0");
     if (!response.ok) throw Error("The interpreter could not be loaded.");
     const module = await WebAssembly.compile(await response.arrayBuffer());
     const start = performance.now();

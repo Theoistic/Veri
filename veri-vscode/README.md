@@ -11,14 +11,14 @@ The extension has no language logic of its own. It runs the `veri` binary, which
 
 ## Build and install
 
-Use Node.js 24, pnpm 11 and a matching Veri 0.2.0 executable.
+Use Node.js 24, pnpm 11 and a matching Veri 0.3.0 executable.
 
 ```
 cd veri-vscode
 pnpm install --frozen-lockfile
 pnpm run compile
 npx @vscode/vsce package
-code --install-extension veri-0.2.0.vsix
+code --install-extension veri-0.3.0.vsix
 ```
 
 To try it without packaging, open this folder in VS Code and press F5.

@@ -6,7 +6,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.99"
 repository = "https://github.com/Theoistic/Veri"
@@ -19,7 +19,7 @@ license = "MIT OR Apache-2.0"
 # No third-party crates, in any dependency table. The test `no_third_party`
 # in crates/verilang-cli/tests/repo_rules.rs enforces it.
 [workspace.dependencies]
-verilang-core = { path = "crates/verilang-core", version = "0.2.0" }
+verilang-core = { path = "crates/verilang-core", version = "0.3.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

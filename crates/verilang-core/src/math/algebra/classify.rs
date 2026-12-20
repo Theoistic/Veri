@@ -8,7 +8,7 @@
 //! | Where `x` occurs | Kind | Module |
 //! | --- | --- | --- |
 //! | inside `sin`, `cos`, `exp` or `log`, in a power with a symbolic or non-half fractional exponent | none | `unknown` |
-//! | the relation is `<`, `<=`, `>` or `>=`, and nowhere above or below | inequality | `inequality` |
+//! | the relation is `<`, `<=`, `>` or `>=`, under no root and in no exponent | inequality | `inequality` |
 //! | inside `abs` (and under no root, in no exponent) | absolute values | `absolute` |
 //! | inside `sqrt` or a power `S^(k / 2)` (and in no exponent) | square root | `radical` |
 //! | in an exponent | exponential | `exponential` |
@@ -24,7 +24,9 @@
 //! polynomial goes to `factor` with a separate Sturm count.
 //!
 //! Linear systems use elimination. When one of two equations is linear, `higher`
-//! can also substitute into the other equation and solve for the second variable.
+//! can also substitute into the other equation and solve for the second variable; failing
+//! that, an equation linear in one unknown with a numeric coefficient is substituted into the
+//! others, in a system of up to four equations in the unknowns alone.
 
 use crate::budget::Budget;
 use crate::engine::{Relation, SolveOutcome};
@@ -50,7 +52,10 @@ pub(super) fn route(eqs: &[Relation], unknowns: &[Symbol], budget: &mut Budget) 
     match (eqs, unknowns) {
         ([eq], [x]) => single(eq, x, budget),
         _ => match linear::solve_system(eqs, unknowns, budget) {
-            Err(Fail::NoMethod) => super::higher::pair(eqs, unknowns, budget),
+            Err(Fail::NoMethod) => match super::higher::pair(eqs, unknowns, budget) {
+                Err(Fail::NoMethod) => super::higher::substitute(eqs, unknowns, budget),
+                other => other,
+            },
             other => other,
         },
     }
@@ -134,11 +139,17 @@ pub(super) fn single(eq: &Relation, x: &Symbol, budget: &mut Budget) -> R<SolveO
         };
     }
     if eq.rel != Rel::Eq {
-        if shape.abs || shape.root || shape.exponent || shape.denominator {
+        if shape.root || shape.exponent {
             return Err(Fail::NoMethod);
         }
-        let p = polynomial_of(&lhs, &rhs, budget)?;
-        return inequality::solve(&p, eq.rel, x, budget);
+        if !shape.abs && !shape.denominator {
+            let p = polynomial_of(&lhs, &rhs, budget)?;
+            match inequality::solve(&p, eq.rel, x, budget) {
+                Err(Fail::NoMethod) => {}
+                other => return other,
+            }
+        }
+        return inequality::cases(&lhs, &rhs, eq.rel, x, budget);
     }
     if shape.abs {
         if shape.root || shape.exponent {

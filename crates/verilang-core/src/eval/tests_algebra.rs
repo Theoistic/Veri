@@ -711,8 +711,8 @@ fn errors_of_formulas_when_the_program_runs() {
             "error at line 2, column 42\n  cannot decide whether n * sin(x) = sin(x)\n  give the symbols values with: with",
         ),
         (
-            "symbol x\nlet t = x = sin(x)\nanswer 1",
-            "error at line 2, column 11\n  cannot decide whether x = sin(x)\n  give the symbols values with: with",
+            "symbol x\nlet t = sin(x)^2 + cos(x)^2 = 1\nanswer 1",
+            "error at line 2, column 29\n  cannot decide whether sin(x)^2 + cos(x)^2 = 1\n  give the symbols values with: with",
         ),
         // `no_exact_root` fills in the call as written, not its values.
         (
@@ -726,6 +726,15 @@ fn errors_of_formulas_when_the_program_runs() {
         (
             "let a = 0 - 4\nanswer sqrt(a)",
             "error at line 2, column 8\n  sqrt(a) has no exact value\n  a negative number has no real square root",
+        ),
+        // A root whose number is too large to factor says so, not that it has no value.
+        (
+            "answer sqrt(2^127 - 1)",
+            "error at line 1, column 8\n  cannot find the exact form of sqrt(2^127 - 1): the number is too large to factor\n  use: estimate sqrt(2^127 - 1)",
+        ),
+        (
+            "let n = 2^127 - 1\nanswer 3 + sqrt(n)",
+            "error at line 2, column 12\n  cannot find the exact form of sqrt(n): the number is too large to factor\n  use: estimate sqrt(n)",
         ),
         (
             "symbol x\nanswer x / 0",
@@ -744,8 +753,8 @@ fn errors_of_formulas_when_the_program_runs() {
             "error at line 1, column 9\n  a range needs a whole number, found sqrt(2)",
         ),
         (
-            "answer sqrt(2) * 1 km",
-            "error at line 1, column 16\n  sqrt(2) * 1 km has no exact value\n  use: estimate sqrt(2) * 1 km",
+            "answer date(2026, 1, 1) + sqrt(2) * 1 day",
+            "error at line 1, column 25\n  the number of a quantity must be an exact fraction, found sqrt(2) * 1 day\n  round it first: round(sqrt(2) * 1 day)",
         ),
     ];
     for (src, want) in cases {
@@ -898,4 +907,37 @@ fn mixed_and_nested_radicals_remain_exact() {
         let text = core(&format!("answer {expr}\n"));
         assert!(!text.contains("internal error"), "{expr}: {text}");
     }
+}
+
+#[test]
+fn rounding_a_constant_without_the_engine_is_as_before() {
+    // The bounds come from the engine: without it, the errors of exact evaluation.
+    assert_eq!(
+        core("answer round(pi * 3, 2)"),
+        "error at line 1, column 8\n  pi * 3 still contains the symbol pi\n  give it a value with: with pi = …"
+    );
+    assert_eq!(
+        core("answer floor(sqrt(2) + sqrt(3))"),
+        "error at line 1, column 8\n  sqrt(2) + sqrt(3) has no exact value\n  use: estimate sqrt(2) + sqrt(3)"
+    );
+    assert_eq!(
+        core("answer sqrt(2) + sqrt(3) > 3"),
+        "error at line 1, column 26\n  sqrt(2) + sqrt(3) has no exact value\n  use: estimate sqrt(2) + sqrt(3)"
+    );
+    // The square root of a fraction needs only the whole square root.
+    assert_eq!(
+        core(
+            "answer [floor(sqrt(10^24 + 1)), round(sqrt(2), 5), ceiling(sqrt(16)), round(sqrt(-0))]"
+        ),
+        "answer: [1000000000000, 1.41421, 4, 0]\nevidence: computed"
+    );
+    // A formula with an exact value rounds as its number does.
+    assert_eq!(
+        core("symbol x\nanswer round(x^2 / 3 with x = 2, 1)"),
+        "answer: 1.3\nevidence: computed"
+    );
+    assert_eq!(
+        core("let a = -4\nanswer floor(sqrt(a))"),
+        "error at line 2, column 14\n  sqrt(a) has no exact value\n  a negative number has no real square root"
+    );
 }

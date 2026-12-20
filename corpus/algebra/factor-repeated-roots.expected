@@ -1,0 +1,2 @@
+answer: (7 * x + 1) * (x - 1001) * (x - 1001) * (x^2 + 5)
+evidence: computed

@@ -245,7 +245,7 @@ fn random_evidence(rng: &mut Rng) -> Evidence {
     for _ in 0..rng.below(4) {
         // The same identity always carries the same count.
         let form = rng.below(6) as u32;
-        e.cases
+        std::rc::Rc::make_mut(&mut e.cases)
             .insert(FormId(form), Nat::from_u64(u64::from(form) * 7 + 1));
     }
     let names = ["a", "b", "c", "d"];
@@ -296,4 +296,23 @@ fn combining_is_associative_and_commutative_in_kind_and_cases() {
         }
         Ok(())
     });
+}
+
+#[test]
+fn combining_shared_evidence_copies_nothing() {
+    let mut big = Evidence::proved();
+    for form in 0..1000 {
+        big.combine(&cases(form, 2));
+    }
+    let copy = big.clone();
+    assert!(Rc::ptr_eq(&copy.cases, &big.cases));
+    let mut again = big.clone();
+    again.combine(&big);
+    assert!(Rc::ptr_eq(&again.cases, &big.cases));
+    let mut held = big.clone();
+    held.combine(&cases(3, 2));
+    assert!(Rc::ptr_eq(&held.cases, &big.cases));
+    let from_computed = Evidence::computed().combined(&big);
+    assert!(Rc::ptr_eq(&from_computed.cases, &big.cases));
+    assert_eq!(from_computed.line(), "exhaustive, 2000 cases");
 }

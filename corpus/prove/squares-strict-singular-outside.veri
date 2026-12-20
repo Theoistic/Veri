@@ -1,0 +1,2 @@
+-- true, but the matrix of (a - b)^2 + 1 is singular, so not definite
+prove all a, b in Number: (a - b)^2 + 1 > 0

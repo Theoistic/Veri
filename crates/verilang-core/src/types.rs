@@ -512,6 +512,60 @@ fn walk_tick(n: usize) -> bool {
 /// The walk follows `expected`, whose depth the parser bounds; a part of the
 /// value whose kind does not fit `expected` is left to the checker and passes.
 pub fn conform(value: &Value, expected: &Type) -> Result<(), ConformError> {
+    conform_with(value, expected, &mut Unremembered)
+}
+
+/// What a run knows of values that passed [`conform`] (the cache is `value::seen`, kept by
+/// the evaluator).
+pub trait Passed {
+    /// Whether `value`, a list, set, map or record, passed against `expected` before.
+    fn passed(&mut self, value: &Value, expected: &Type) -> bool;
+    /// Notes that `value`, a list, set, map or record, passed against `expected`, its whole
+    /// walk done.
+    fn pass(&mut self, value: &Value, expected: &Type);
+}
+
+/// Remembers nothing.
+struct Unremembered;
+
+impl Passed for Unremembered {
+    fn passed(&mut self, _: &Value, _: &Type) -> bool {
+        false
+    }
+    fn pass(&mut self, _: &Value, _: &Type) {}
+}
+
+/// The walk of one collection of `n` values in [`conform_with`]: a collection that passed
+/// before counts one value against the walk meter, not its walk; a walk that passes, the meter
+/// not spent, is noted. Only passes are remembered, so a failure is found, and reported, as
+/// without the memory.
+fn conform_items(
+    value: &Value,
+    expected: &Type,
+    memo: &mut dyn Passed,
+    n: usize,
+    walk: impl FnOnce(&mut dyn Passed) -> Result<(), ConformError>,
+) -> Result<(), ConformError> {
+    if memo.passed(value, expected) {
+        walk_tick(1);
+        return Ok(());
+    }
+    if !walk_tick(n) {
+        return Ok(());
+    }
+    walk(memo)?;
+    if !crate::budget::walk::spent() {
+        memo.pass(value, expected);
+    }
+    Ok(())
+}
+
+/// [`conform`], with what is known of values that passed before.
+pub fn conform_with(
+    value: &Value,
+    expected: &Type,
+    memo: &mut dyn Passed,
+) -> Result<(), ConformError> {
     match (expected, value) {
         (Type::Int, Value::Number(n)) => {
             if n.is_whole() {
@@ -542,34 +596,31 @@ pub fn conform(value: &Value, expected: &Type) -> Result<(), ConformError> {
         // (`budget::walk`); once it is spent the check passes, and the run
         // ends in `out_of_steps`.
         (Type::List(item), Value::List(items)) => {
-            if !walk_tick(items.len()) {
-                return Ok(());
-            }
-            items.iter().try_for_each(|v| conform(v, item))
+            conform_items(value, expected, memo, items.len(), |m| {
+                items.iter().try_for_each(|v| conform_with(v, item, m))
+            })
         }
         (Type::Set(item), Value::Set(items)) => {
-            if !walk_tick(items.len()) {
-                return Ok(());
-            }
-            items.iter().try_for_each(|v| conform(v, item))
+            conform_items(value, expected, memo, items.len(), |m| {
+                items.iter().try_for_each(|v| conform_with(v, item, m))
+            })
         }
         (Type::Map(k, v), Value::Map(entries)) => {
-            if !walk_tick(entries.len().saturating_mul(2)) {
-                return Ok(());
-            }
-            entries.iter().try_for_each(|(key, val)| {
-                conform(key, k)?;
-                conform(val, v)
+            let n = entries.len().saturating_mul(2);
+            conform_items(value, expected, memo, n, |m| {
+                entries.iter().try_for_each(|(key, val)| {
+                    conform_with(key, k, m)?;
+                    conform_with(val, v, m)
+                })
             })
         }
         (Type::Record(fields), Value::Record(record)) => {
-            if !walk_tick(record.fields().len()) {
-                return Ok(());
-            }
-            fields
-                .iter()
-                .zip(record.fields().iter())
-                .try_for_each(|((_, t), (_, v))| conform(v, t))
+            conform_items(value, expected, memo, record.fields().len(), |m| {
+                fields
+                    .iter()
+                    .zip(record.fields().iter())
+                    .try_for_each(|((_, t), (_, v))| conform_with(v, t, m))
+            })
         }
         (
             Type::Number
@@ -643,7 +694,9 @@ pub fn common(a: &Type, b: &Type) -> Option<Type> {
 /// Whether `<`, `sort`, `min`, `max`, `lowest` and `highest` are defined on
 /// the type (implementation guide, section 6.3, "Order"): numbers,
 /// quantities of one kind (calendar steps included), text, dates, times,
-/// moments and the named values of one type. Any other type is
+/// moments, the named values of one type and truth values (`false` first);
+/// a list (a range included) or a record whose items or fields are of such
+/// types, item by item. Any other type is
 /// `not_comparable`. [`Type::Any`] has an order, because an empty list has
 /// nothing to compare. A formula has none here: `<` on formulas is allowed
 /// by the checker on its own (a formula with symbols left is then
@@ -655,21 +708,17 @@ pub fn has_order(t: &Type) -> bool {
         | Type::Nat
         | Type::Int
         | Type::Text
+        | Type::Bool
         | Type::Quantity(_)
         | Type::Date
         | Type::Time
         | Type::Moment
         | Type::Named(_)
+        | Type::Range
         | Type::Any => true,
-        Type::Bool
-        | Type::Formula
-        | Type::Solutions
-        | Type::Offset
-        | Type::List(_)
-        | Type::Set(_)
-        | Type::Map(..)
-        | Type::Record(_)
-        | Type::Range => false,
+        Type::List(item) => has_order(item),
+        Type::Record(fields) => fields.iter().all(|(_, t)| has_order(t)),
+        Type::Formula | Type::Solutions | Type::Offset | Type::Set(_) | Type::Map(..) => false,
     }
 }
 

@@ -205,7 +205,7 @@ function sudoku(p,answers,source,sample,run) {
 
 // Only offer edits when a plain literal still drives the displayed result.
 function costEditor(p,source,answer,run) {
-  const pattern=/^let km = \[([0-9., ]+)\]$/m;
+  const pattern=/^let lengths = \[([0-9., ]+)\]$/m;
   const match=source.match(pattern);
   if (!match || match[1].split(",").map(Number).join()!==answer.costs.join()) return;
   const form=el("form",null,"costs");
@@ -231,7 +231,7 @@ function costEditor(p,source,answer,run) {
       form.querySelector("small").textContent="Use whole numbers or decimals such as 2.5.";
       return;
     }
-    run(source.replace(pattern,"let km = ["+values.join(", ")+"]"));
+    run(source.replace(pattern,"let lengths = ["+values.join(", ")+"]"));
   };
   form.append(el("small"));
   p.append(form);

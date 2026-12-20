@@ -80,8 +80,9 @@ impl Session {
     /// with `too_deep_calls` instead of overflowing its thread's stack (see
     /// [`Session::run`]). A host that runs the session on a thread with a
     /// larger stack may raise it to that stack's size less a margin of at
-    /// least 256 KiB (the command-line interpreter uses a 1 GiB stack and an
-    /// allowance 16 MiB smaller).
+    /// least 256 KiB (the command-line interpreter uses a 1 GiB stack and
+    /// allows the run's memory limit of it, from 64 MiB up to 16 MiB less
+    /// than the stack).
     pub fn set_stack_allowance(&mut self, bytes: usize) {
         self.stack_allowance = bytes;
     }
@@ -186,7 +187,8 @@ impl Session {
 
     /// Parses and checks a program.
     fn checked(&self, program_text: &str) -> Result<CheckedProgram, Diagnostic> {
-        let program = parse(program_text, &self.units.unit_names())?;
+        let program = parse(program_text, &self.units.unit_names())
+            .map_err(|d| crate::check::reading_hint(d, program_text))?;
         check(&program, program_text, &self.scope())
     }
 
@@ -230,6 +232,33 @@ impl Session {
         }));
         outcome.unwrap_or_else(|_| failed(internal()))
     }
+
+    /// Feature `testkit`: [`Session::run`], on the memory meter that releases
+    /// at the end of each round when `releases`, or on that of version one,
+    /// which never releases; with the memory counted when the run ended, or
+    /// `None` when the program did not check.
+    #[cfg(any(test, feature = "testkit"))]
+    pub fn run_metered(&mut self, program_text: &str, releases: bool) -> (RunResult, Option<u64>) {
+        let options = crate::eval::RunOptions {
+            stack_allowance: self.stack_allowance,
+            releases,
+            ..crate::eval::RunOptions::default()
+        };
+        let limits = self.limits;
+        match self.checked(program_text) {
+            Ok(checked) => {
+                let (r, stats) = crate::eval::run_inner(
+                    &checked,
+                    &mut self.host,
+                    limits,
+                    options,
+                    self.math.as_deref(),
+                );
+                (r, Some(stats.memory))
+            }
+            Err(d) => (failed(d), None),
+        }
+    }
 }
 
 /// The `internal` error.
@@ -259,6 +288,8 @@ pub fn failed(error: Diagnostic) -> RunResult {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_chains;
 #[cfg(test)]
 mod tests_clock;
 #[cfg(test)]

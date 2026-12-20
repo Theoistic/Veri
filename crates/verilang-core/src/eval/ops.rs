@@ -16,6 +16,7 @@ use crate::truth::Truth;
 use crate::types::{Accept, Type};
 use crate::value::{Value, compare, equal, item_count, range_contains};
 
+use super::same::{Bounds, has_open};
 use super::{Ev, Interp, Out, Stop, internal};
 use crate::budget::steps;
 
@@ -24,6 +25,19 @@ use crate::budget::steps;
 /// checker words the same error for literal keys.
 const MAP_WHAT: &str = "a map";
 const MAP_NEEDS: &str = "different keys";
+
+/// Whether an expression is a power `a ^ b`.
+pub(super) fn is_power(e: &CheckedExpr) -> bool {
+    matches!(
+        &e.kind,
+        crate::check::CheckedKind::Binary {
+            op: BinaryOp::Pow,
+            ..
+        }
+    )
+}
+/// Items of the left operand of `+` on two lists or texts per step charged.
+const JOIN_ITEMS_PER_STEP: u64 = 64;
 
 /// Whether the operator is `and`, `or` or `implies`.
 pub(super) fn is_logic(op: BinaryOp) -> bool {
@@ -66,6 +80,14 @@ fn level_five(n: usize) -> &'static str {
         .map_or("?", |o| o.spelling)
 }
 
+/// Whether a value is a list, range, set, map or record.
+fn is_collection(v: &Value) -> bool {
+    matches!(
+        v,
+        Value::List(_) | Value::Range(..) | Value::Set(_) | Value::Map(_) | Value::Record(_)
+    )
+}
+
 /// A quantity's result as a value: a plain number when no dimension is left.
 fn measure_value(m: Measure) -> Value {
     match m {
@@ -79,6 +101,7 @@ fn shown_number(v: &Value) -> Option<&Rat> {
     match v {
         Value::Number(n) | Value::Time(n) => Some(n),
         Value::Quantity(q) => Some(q.value()),
+        Value::Scaled(q) => Some(q.amount().value()),
         _ => None,
     }
 }
@@ -167,8 +190,25 @@ impl Interp<'_> {
         b: &Value,
         sides: Option<(&CheckedExpr, &CheckedExpr)>,
     ) -> Result<Truth, Stop> {
+        if super::scaled::is_scaled(a) || super::scaled::is_scaled(b) {
+            return self.compare_scaled(op, at, a, b, sides);
+        }
         if matches!(a, Value::Formula(_)) || matches!(b, Value::Formula(_)) {
             return self.compare_formulas(op, at, a, b, sides);
+        }
+        // Two collections of different stored forms, one holding a constant
+        // with no canonical form: item by item, each as `=` decides it
+        // (`eval/same.rs`). Equal stored forms are one value.
+        if matches!(op, CompareOp::Eq | CompareOp::Ne)
+            && is_collection(a)
+            && let Some(eq) = equal(a, b)
+        {
+            let t = if !eq && (has_open(a, &mut self.known) || has_open(b, &mut self.known)) {
+                self.same_value(a, b, &mut Bounds::default(), at)?
+            } else {
+                Truth::from_bool(eq)
+            };
+            return Ok(if op == CompareOp::Eq { t } else { t.not() });
         }
         self.compare_values(op, a, b)
     }
@@ -181,9 +221,8 @@ impl Interp<'_> {
         b: &Value,
     ) -> Result<Truth, Stop> {
         let charged = match (a, b) {
-            (Value::Number(x), Value::Number(y)) | (Value::Time(x), Value::Time(y)) => {
-                self.budget.charge_add_like(&[x, y])
-            }
+            (Value::Number(x), Value::Number(y)) => self.budget.charge_add_op(x, y, y),
+            (Value::Time(x), Value::Time(y)) => self.budget.charge_add_like(&[x, y]),
             // Charging decision: quantities by their sizes in base units.
             (Value::Quantity(x), Value::Quantity(y)) => self
                 .budget
@@ -211,10 +250,12 @@ impl Interp<'_> {
 
     /// `collection contains item`: the truth, its evidence, and the two
     /// operands for a check line's detail. Charged as a library call
-    /// (charging decision): 1, plus the items of both operands; 1 for a
-    /// range.
+    /// (charging decision): 1, plus the items of both operands, for a list
+    /// or text; for a set or map a tree search, `1 + ceil(log2(n + 1))`
+    /// plus the items of the item sought; 1 for a range.
     pub(super) fn contains(
         &mut self,
+        at: Span,
         collection: &CheckedExpr,
         item: &CheckedExpr,
     ) -> Result<(Truth, Ev, [Value; 2]), Stop> {
@@ -223,6 +264,9 @@ impl Interp<'_> {
         ev.combine(&iev);
         let cost = match &c {
             Value::Range(..) => steps::CONTAINS_ON_RANGE,
+            Value::Set(_) | Value::Map(_) => {
+                steps::lookup(item_count(&c)).saturating_add(item_count(&i))
+            }
             _ => steps::library(item_count(&c).saturating_add(item_count(&i)), 0),
         };
         self.charge(cost)?;
@@ -235,7 +279,38 @@ impl Interp<'_> {
             (Value::Text(hay), Value::Text(needle)) => crate::library::contains_piece(hay, needle),
             _ => return Err(internal("contains on a value that holds nothing")),
         };
+        // No item of the same stored form: one of another form may still be
+        // the same value when a constant with no canonical form is involved.
+        if !found
+            && !matches!(c, Value::Text(_))
+            && (has_open(&i, &mut self.known) || has_open(&c, &mut self.known))
+        {
+            let t = self.contains_same(&c, &i, at)?;
+            return Ok((t, ev, [c, i]));
+        }
         Ok((Truth::from_bool(found), ev, [c, i]))
+    }
+
+    /// `contains` where a constant with no canonical form is involved: true
+    /// when an item (a key of a map) is decided the same as `x`, false when
+    /// every one is decided different, otherwise unknown. A list is read in
+    /// order; a set or map is searched by stored form first.
+    fn contains_same(&mut self, c: &Value, x: &Value, at: Span) -> Result<Truth, Stop> {
+        let mut cache = Bounds::default();
+        let (found, unknown) = match c {
+            Value::List(items) => self.match_in(x, items.iter(), &mut cache, at)?,
+            Value::Set(items) if items.contains(x) => return Ok(Truth::True),
+            Value::Set(items) => self.match_in(x, items.iter(), &mut cache, at)?,
+            Value::Map(entries) if entries.contains_key(x) => return Ok(Truth::True),
+            Value::Map(entries) => self.match_in(x, entries.keys(), &mut cache, at)?,
+            Value::Range(lo, hi) => return self.range_contains_constant(lo, hi, x, at),
+            _ => return Err(internal("contains on a value that holds nothing")),
+        };
+        Ok(match (found, unknown) {
+            (Some(_), _) => Truth::True,
+            (None, Some(_)) => Truth::Unknown,
+            (None, None) => Truth::False,
+        })
     }
 
     // -- Arithmetic -----------------------------------------------------------
@@ -256,13 +331,36 @@ impl Interp<'_> {
         let (v, ev) = self.eval(arg)?;
         let out = match v {
             Value::Number(n) => Value::Number(n.neg()),
-            Value::Quantity(q) => Value::Quantity(Rc::new(q.neg())),
+            // `-5 degC` is a reading as written; a temperature value in
+            // `degC` or `degF` cannot be negated (units.md section 7).
+            Value::Quantity(q)
+                if matches!(arg.kind, crate::check::CheckedKind::Quantity { .. }) =>
+            {
+                Value::Quantity(Rc::new(q.neg()))
+            }
+            Value::Quantity(q) => {
+                let at = match &e.kind {
+                    crate::check::CheckedKind::Unary { op_span, .. } => *op_span,
+                    _ => e.span,
+                };
+                Value::Quantity(Rc::new(
+                    q.checked_neg()
+                        .map_err(|err| Stop::from(err.diagnostic(at)))?,
+                ))
+            }
             Value::Formula(_) | Value::Exact(_) => {
                 let at = match &e.kind {
                     crate::check::CheckedKind::Unary { op_span, .. } => *op_span,
                     _ => e.span,
                 };
                 self.negate_algebra(e, at, &v)?
+            }
+            Value::Scaled(_) => {
+                let at = match &e.kind {
+                    crate::check::CheckedKind::Unary { op_span, .. } => *op_span,
+                    _ => e.span,
+                };
+                self.scaled_neg(e, at, &v)?
             }
             _ => return Err(internal("minus before a value that is no number")),
         };
@@ -277,9 +375,12 @@ impl Interp<'_> {
     #[allow(clippy::question_mark)]
     #[inline(never)]
     pub(super) fn binary_to(&mut self, e: &CheckedExpr, dst: &mut Value) -> Result<Ev, Stop> {
-        let crate::check::CheckedKind::Binary { lhs, rhs, .. } = &e.kind else {
+        let crate::check::CheckedKind::Binary { op, lhs, rhs, .. } = &e.kind else {
             return Err(internal("an operator expected"));
         };
+        if *op == BinaryOp::Mod && is_power(lhs) {
+            return self.power_mod_to(e, dst);
+        }
         let mut l = Value::Bool(false);
         let mut ev = match self.eval_to(lhs, &mut l) {
             Ok(ev) => ev,
@@ -297,7 +398,12 @@ impl Interp<'_> {
 
     /// `l op r`, `r` being in `dst`, into `dst`; the result's memory charged.
     #[inline(never)]
-    fn arith_to(&mut self, e: &CheckedExpr, l: &Value, dst: &mut Value) -> Result<(), Stop> {
+    pub(super) fn arith_to(
+        &mut self,
+        e: &CheckedExpr,
+        l: &Value,
+        dst: &mut Value,
+    ) -> Result<(), Stop> {
         let crate::check::CheckedKind::Binary { op, op_span, .. } = &e.kind else {
             return Err(internal("an operator expected"));
         };
@@ -305,6 +411,106 @@ impl Interp<'_> {
         self.charge_value(&v)?;
         *dst = v;
         Ok(())
+    }
+
+    /// `(a ^ b) mod m`. When `a` and `b` are whole numbers with `b >= 0`
+    /// and `m` is a whole number above 0, by modular exponentiation: the
+    /// value of the power taken `mod m`, without building the power. Each
+    /// multiplication done is charged, as a product of numbers of the size
+    /// of `m` and the division of the result by `m`, before the work. In
+    /// every other case the power is computed first, then `mod`, as
+    /// without this path.
+    #[inline(never)]
+    pub(super) fn power_mod_to(&mut self, e: &CheckedExpr, dst: &mut Value) -> Result<Ev, Stop> {
+        use crate::check::CheckedKind as K;
+        let K::Binary {
+            op_span,
+            lhs: pow,
+            rhs: modulus,
+            ..
+        } = &e.kind
+        else {
+            return Err(internal("an operator expected"));
+        };
+        let K::Binary {
+            op_span: pow_at,
+            lhs: base,
+            rhs: exp,
+            ..
+        } = &pow.kind
+        else {
+            return Err(internal("a power expected"));
+        };
+        // The power's node step, as when it is evaluated.
+        self.charge(steps::NODE)?;
+        let (a, mut ev) = self.eval(base)?;
+        let (b, bev) = self.eval(exp)?;
+        ev.combine(&bev);
+        let whole = |v: &Value| match v {
+            Value::Number(n) => n.to_int(),
+            _ => None,
+        };
+        let fast = whole(&a).zip(whole(&b)).filter(|(_, b)| !b.is_negative());
+        let Some((_, b_int)) = fast else {
+            // The power as it would be computed, then `mod`.
+            let p = self.arith(pow, BinaryOp::Pow, *pow_at, &a, &b)?;
+            self.charge_value(&p)?;
+            let (m, mev) = self.eval(modulus)?;
+            ev.combine(&mev);
+            let r = self.arith(e, BinaryOp::Mod, *op_span, &p, &m)?;
+            self.charge_value(&r)?;
+            *dst = r;
+            return Ok(ev);
+        };
+        let (m, mev) = self.eval(modulus)?;
+        ev.combine(&mev);
+        let m_nat = whole(&m)
+            .filter(|m| m.signum() > 0)
+            .and_then(|m| m.to_nat());
+        let Some(m_nat) = m_nat else {
+            let p = self.arith(pow, BinaryOp::Pow, *pow_at, &a, &b)?;
+            self.charge_value(&p)?;
+            let r = self.arith(e, BinaryOp::Mod, *op_span, &p, &m)?;
+            self.charge_value(&r)?;
+            *dst = r;
+            return Ok(ev);
+        };
+        let (Value::Number(a_rat), Value::Number(m_rat)) = (&a, &m) else {
+            return Err(internal("numbers expected"));
+        };
+        // The base reduced, floored, so a negative `a` gives what the power
+        // would: `(a mod m)^b mod m`.
+        let start = a_rat
+            .mod_floor(m_rat)
+            .map_err(|_| internal("mod by a positive number"))?;
+        self.budget
+            .charge_div_mod_op(a_rat, m_rat, &start)
+            .map_err(|e| Stop::Budget(e, None))?;
+        let k = u64::try_from(m_nat.limbs()).unwrap_or(u64::MAX);
+        let e_nat = b_int.magnitude();
+        let ones = e_nat
+            .as_limbs()
+            .iter()
+            .map(|l| u64::from(l.count_ones()))
+            .sum::<u64>();
+        let mults = e_nat.bit_len().saturating_add(ones);
+        // At least 1 per multiplication, so every round of the loop is
+        // charged even when the numbers fit in one limb.
+        let each = if k <= 1 {
+            1
+        } else {
+            steps::number_product(k, k)
+                .saturating_add(steps::number_product(k.saturating_mul(2), k))
+        };
+        self.charge(mults.saturating_mul(each))?;
+        let base_nat = start.numer().magnitude();
+        let r = base_nat
+            .mod_pow(&e_nat, &m_nat)
+            .map_err(|_| internal("mod by a positive number"))?;
+        let out = Value::Number(Rat::from_int(crate::num::Int::from(r)));
+        self.charge_value(&out)?;
+        *dst = out;
+        Ok(ev)
     }
 
     /// `l op r` over every pair of types the checker accepts.
@@ -332,28 +538,17 @@ impl Interp<'_> {
             | (_, Value::Number(_), Value::Exact(_)) => {
                 return self.exact_arith(e, op, at, l, r);
             }
-            // A formula next to a quantity is a number there.
-            (_, Value::Formula(_), Value::Quantity(_)) => {
-                let crate::check::CheckedKind::Binary { lhs, .. } = &e.kind else {
-                    return Err(internal("an operator expected"));
-                };
-                let n = self.number_from(l.clone(), lhs, at)?;
-                return self.arith(e, op, at, &n, r);
+            // A quantity with a constant, or a constant next to a quantity.
+            _ if super::scaled::takes(l, r) => {
+                let v = self.scaled_arith(e, op, at, l, r)?;
+                if let Value::Scaled(s) = &v {
+                    self.check_digits(s.amount().value(), at)?;
+                }
+                return Ok(v);
             }
-            (_, Value::Quantity(_), Value::Formula(_)) => {
-                let crate::check::CheckedKind::Binary { rhs, .. } = &e.kind else {
-                    return Err(internal("an operator expected"));
-                };
-                let n = self.number_from(r.clone(), rhs, at)?;
-                return self.arith(e, op, at, l, &n);
-            }
-            // The amount of a quantity is a fraction: an exact root there has
-            // no exact value (a choice; the documents are silent).
-            (_, Value::Exact(_), Value::Quantity(_)) | (_, Value::Quantity(_), Value::Exact(_)) => {
-                let printed = e.print();
-                return Err(Diagnostic::at(ErrorKind::NoExactRoot, at, &[&printed])
-                    .hint(0, &[&printed])
-                    .into());
+            // Two texts or two lists joined.
+            (B::Add, Value::Text(_) | Value::List(_) | Value::Range(..), _) => {
+                return self.joined(l, r);
             }
             // Dates, times and moments.
             (B::Sub, Value::Date(ay, am, ad), Value::Date(by, bm, bd)) => Value::Quantity(Rc::new(
@@ -453,6 +648,40 @@ impl Interp<'_> {
         Ok(out)
     }
 
+    /// `l + r` for two texts or two lists (a range as the list of its
+    /// numbers), charged before it is built: 1, plus 1 per item (character)
+    /// of `r`, plus 1 per 64 items of `l`, rounded up (implementation guide
+    /// section 6.5).
+    fn joined(&mut self, l: &Value, r: &Value) -> Result<Value, Stop> {
+        let (left, right) = (item_count(l), item_count(r));
+        let cost = 1u64
+            .saturating_add(right)
+            .saturating_add(left.div_ceil(JOIN_ITEMS_PER_STEP));
+        self.charge(cost)?;
+        if let (Value::Text(a), Value::Text(b)) = (l, r) {
+            let mut t = String::with_capacity(a.len().saturating_add(b.len()));
+            t.push_str(a);
+            t.push_str(b);
+            return Ok(Value::text(&t));
+        }
+        if let (Value::List(a), Value::List(b)) = (l, r) {
+            // Built in place, at its size: a join does not hold the room of
+            // the joined list twice.
+            return Ok(Value::List(a.iter().chain(b.iter()).cloned().collect()));
+        }
+        let mut items: Vec<Value> = Vec::new();
+        for side in [l, r] {
+            match side {
+                Value::List(xs) => items.extend(xs.iter().cloned()),
+                Value::Range(lo, hi) => items.extend(
+                    crate::value::RangeIter::new(lo, hi).map(|n| Value::Number(Rat::from_int(n))),
+                ),
+                _ => return Err(internal("+ on a list and a value that is no list")),
+            }
+        }
+        Ok(Value::list(items))
+    }
+
     fn charge_add_like(&mut self, numbers: &[&Rat]) -> Result<(), Stop> {
         self.budget
             .charge_add_like(numbers)
@@ -509,7 +738,10 @@ impl Interp<'_> {
             }
         };
         let charged = match op {
-            BinaryOp::Add | BinaryOp::Sub => self.budget.charge_add_like(&[a, b, &r]),
+            BinaryOp::Add | BinaryOp::Sub => self.budget.charge_add_op(a, b, &r),
+            BinaryOp::Mul | BinaryOp::Div => self.budget.charge_product_op(a, b, &r),
+            BinaryOp::IntDiv | BinaryOp::Mod => self.budget.charge_div_mod_op(a, b, &r),
+            // A power by the size of its result.
             _ => self.budget.charge_other_op(&[a, b, &r]),
         };
         charged.map_err(|e| Stop::Budget(e, None))?;
@@ -531,6 +763,7 @@ impl Interp<'_> {
                 self.check_digits(c.value(), at)?;
                 Value::Quantity(Rc::new(c))
             }
+            Value::Scaled(_) => self.scaled_convert(at, value, &v, unit)?,
             // A plain number in a unit with no dimension stays the number:
             // the result has the type `Number`.
             Value::Number(_) | Value::Exact(_) => v.clone(),
@@ -595,12 +828,28 @@ impl Interp<'_> {
     pub(super) fn map(&mut self, at: Span, entries: &[(CheckedExpr, CheckedExpr)]) -> Out {
         let mut out = BTreeMap::new();
         let mut ev = Ev::computed();
+        // The keys written so far that hold a constant with no canonical
+        // form, and whether any does.
+        let mut constant_keys = false;
         for (ke, ve) in entries {
             let (k, kev) = self.eval(ke)?;
             ev.combine(&kev);
             let (v, vev) = self.eval(ve)?;
             ev.combine(&vev);
-            if out.contains_key(&k) {
+            let constant = has_open(&k, &mut self.known);
+            let twice = if out.contains_key(&k) {
+                true
+            } else if constant || constant_keys {
+                match self.match_in(&k, out.keys(), &mut Bounds::default(), ke.span)? {
+                    (Some(_), _) => true,
+                    (None, Some(other)) => return Err(self.undecided_stop(ke.span, other, &k)),
+                    (None, None) => false,
+                }
+            } else {
+                false
+            };
+            constant_keys |= constant;
+            if twice {
                 let found = format!("{} twice", k.answer_text(self.types()));
                 return Err(Diagnostic::at(ErrorKind::InvalidArgument, ke.span, &[])
                     .message(0, &[MAP_WHAT, MAP_NEEDS, &found])

@@ -265,6 +265,14 @@ fn leaf(v: &Value, types: &Types) -> String {
             .raw("amount", &number(q.value()))
             .str("unit", &q.unit().to_string())
             .end(),
+        // A quantity with a constant: the quantity's form for its rational
+        // part, and the factor as an exact number is written.
+        Value::Scaled(q) => Object::new()
+            .str("type", "quantity")
+            .raw("amount", &number(q.amount().value()))
+            .str("unit", &q.unit().to_string())
+            .raw("factor", &leaf(q.factor(), types))
+            .end(),
         Value::Date(y, m, d) => date(*y, *m, *d),
         Value::Time(t) => time(t),
         Value::Moment(m) => {
@@ -338,6 +346,12 @@ fn solutions(s: &Solutions, types: &Types) -> String {
 /// An estimate: `{"type": "estimate", "digits": 6, "printed": "1.414213",
 /// "lower": …, "upper": …}`.
 fn estimate(d: &Digits) -> String {
+    estimate_object(d).end()
+}
+
+/// The fields of [`estimate`], for an estimate of a quantity to add its
+/// unit to.
+fn estimate_object(d: &Digits) -> Object {
     let (lower, upper) = d.bounds();
     Object::new()
         .str("type", "estimate")
@@ -345,7 +359,6 @@ fn estimate(d: &Digits) -> String {
         .str("printed", &d.printed())
         .raw("lower", &number(&lower))
         .raw("upper", &number(&upper))
-        .end()
 }
 
 /// The answer of an `estimate`: an estimate, or for an equation the
@@ -355,6 +368,9 @@ fn estimate(d: &Digits) -> String {
 fn estimated(e: &Estimated) -> String {
     match e {
         Estimated::Value(d) => estimate(d),
+        // An estimate of a quantity: the estimate of its number, and the
+        // unit as printed.
+        Estimated::Quantity(d, unit) => estimate_object(d).str("unit", unit).end(),
         Estimated::Roots { unknown, roots, .. } => Object::new()
             .str("type", "solutions")
             .raw("unknowns", &array([string(unknown.as_str())]))
@@ -424,7 +440,7 @@ fn check(c: &CheckRecord, lines: &Lines) -> String {
     Object::new()
         .num("n", c.n)
         .str("result", super::text::truth_word(c.result))
-        .opt_str("detail", c.detail.as_deref())
+        .opt_str("detail", c.full_detail.as_deref().or(c.detail.as_deref()))
         .num("line", lines.line_of(c.span))
         .end()
 }
@@ -436,7 +452,9 @@ fn method_name(m: &Method) -> &'static str {
         Method::PolynomialIdentity => "identity",
         Method::Remainder { .. } => "remainder",
         Method::Signs { .. } => "signs",
-        Method::Linear => "linear",
+        Method::Linear | Method::LinearNumbers => "linear",
+        Method::Divisible { .. } => "remainder",
+        Method::Squares => "squares",
         Method::Induction { .. } => "induction",
     }
 }

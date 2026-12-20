@@ -1,0 +1,2 @@
+-- true over Int, but a^2 + b^2 - a - b is negative at a = b = 1/2
+prove all a, b in Int: a^2 + b^2 >= a + b

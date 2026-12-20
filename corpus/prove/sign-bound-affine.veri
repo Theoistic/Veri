@@ -1,0 +1,2 @@
+-- an affine difference is left to linear constraints
+prove all x in Int: x > 0 implies x >= 1

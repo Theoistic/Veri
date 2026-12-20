@@ -8,12 +8,12 @@
 //! | --- | --- | --- |
 //! | Linear, one unknown; linear with symbols around the unknown | `linear` | `Complete` (conditions `d != 0` on the symbols for each divisor) |
 //! | Linear system | `linear` (elimination) | `Complete`: one solution, none, or a family |
-//! | Linear or quadratic inequality | `inequality` | `Complete`, intervals |
+//! | Inequality in one unknown | `inequality` | `Complete`, intervals, when every break point is found |
 //! | Absolute values | `absolute` (case split) | `Complete` |
 //! | Polynomial of degree 2 | `quadratic` or `higher` | `Complete` under the printed conditions |
-//! | Higher-degree polynomial | `factor` and `sturm` | By distinct real-root count |
-//! | Two equations, one linear | `higher` | As for the reduced equation |
-//! | Unknown in a denominator | `rational` | as the resulting polynomial: `Complete` for degree 2 or less |
+//! | Higher-degree polynomial | `factor` (rational roots, Kronecker) and `sturm` | By distinct real-root count |
+//! | Equations, one linear in an unknown | `higher` | As for the reduced equation |
+//! | Unknown in a denominator | `rational` | as the resulting polynomial |
 //! | Unknown under a square root | `radical` | as the resulting polynomial: `Complete` for degree 2 or less |
 //! | Exponential with an exact answer | `exponential` | `Complete` when the method applies |
 //!
@@ -46,7 +46,7 @@ pub(crate) mod tests;
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
-use crate::budget::{Budget, BudgetError, steps};
+use crate::budget::{Budget, BudgetError, Limits, steps, walk};
 use crate::engine::{
     Assignment, Candidate, Completeness, Condition, Cx, Relation, SolveOutcome, Unknown,
 };
@@ -73,12 +73,15 @@ pub(crate) fn solve_with(
     unknowns: &[Symbol],
     budget: &mut Budget,
 ) -> Result<SolveOutcome, Unknown> {
-    match classify::route(eqs, unknowns, budget).and_then(|mut out| {
+    // The methods work on half the steps left: when that runs out, the answer is `unknown`
+    // and the program goes on.
+    match within_share(budget, 2, |budget| {
+        let mut out = classify::route(eqs, unknowns, budget)?;
         linear::preserve_domain(eqs, &mut out, budget)?;
         Ok(out)
     }) {
-        Ok(outcome) => Ok(outcome),
-        Err(Fail::NoMethod) => Ok(SolveOutcome::unknown()),
+        Ok(Some(outcome)) => Ok(outcome),
+        Ok(None) | Err(Fail::NoMethod) => Ok(SolveOutcome::unknown()),
         Err(Fail::Budget(e)) => Err(Unknown::Budget(e)),
     }
 }
@@ -118,6 +121,38 @@ pub(crate) type R<T> = Result<T, Fail>;
 pub(crate) fn round(budget: &mut Budget) -> R<()> {
     budget.charge(steps::ENGINE_ROUND)?;
     Ok(())
+}
+
+/// Runs a method on `1 / divisor` of the steps left: its result, or `None` when that share of
+/// the steps, or the digit limit, runs out inside it. The steps it used are charged to
+/// `budget` either way, so the caller goes on with the rest and gives up only on what the
+/// method would have found.
+pub(crate) fn within_share<T>(
+    budget: &mut Budget,
+    divisor: u64,
+    method: impl FnOnce(&mut Budget) -> R<T>,
+) -> R<Option<T>> {
+    let share = budget.steps_remaining() / divisor.max(1);
+    let limits = Limits {
+        steps: budget.steps_used().saturating_add(share),
+        ..*budget.limits()
+    };
+    let mut inner = Budget::new(limits);
+    inner.charge(budget.steps_used())?;
+    inner.charge_memory(budget.memory_used())?;
+    let result = method(&mut inner);
+    budget.charge(
+        inner
+            .steps_used()
+            .saturating_sub(budget.steps_used())
+            .min(share),
+    )?;
+    budget.charge_memory(inner.memory_used().saturating_sub(budget.memory_used()))?;
+    match result {
+        Ok(v) => Ok(Some(v)),
+        Err(Fail::Budget(BudgetError::Steps | BudgetError::Digits)) if !walk::spent() => Ok(None),
+        Err(e) => Err(e),
+    }
 }
 
 // ---------------------------------------------------------------------------------------
@@ -304,6 +339,18 @@ pub(crate) fn poly_roots(p: &Poly, x: &Symbol, budget: &mut Budget) -> R<Roots> 
     }
 }
 
+/// The real roots of `p`, a polynomial in `x` alone of any degree, and whether they are all of
+/// them: [`poly_roots`] for degree 2 or less (always all), the factors and a Sturm count above
+/// ([`factor::real_roots`]). Another symbol is [`Fail::NoMethod`].
+pub(crate) fn real_roots(p: &Poly, x: &Symbol, budget: &mut Budget) -> R<(Roots, bool)> {
+    if p.degree_in(x) > 2 && p.symbols().iter().all(|s| s == x) {
+        let (values, count) = factor::real_roots(p, x, budget)?;
+        let all = values.len() == count;
+        return Ok((Roots::Values(values), all));
+    }
+    Ok((poly_roots(p, x, budget)?, true))
+}
+
 /// Sorts exact values into rising order and drops repeats.
 pub(crate) fn sort_distinct(values: &mut Vec<ExactValue>, budget: &mut Budget) -> R<()> {
     let n = u64::try_from(values.len()).unwrap_or(u64::MAX);
@@ -425,9 +472,9 @@ pub(crate) fn complete_none() -> SolveOutcome {
 
 /// The candidates of a polynomial equation in `x` alone found by clearing the denominators of
 /// `rel`: the roots of the numerator of the reduced fraction `lhs - rhs`, less the values that
-/// make a denominator written in `rel` zero. `None` when every value is a root of the
-/// numerator. Another symbol, a higher degree or a side that is not a fraction of polynomials
-/// is [`Fail::NoMethod`].
+/// make a denominator written in `rel` zero, and whether the roots are all of them
+/// ([`real_roots`]). `None` when every value is a root of the numerator. Another symbol or a
+/// side that is not a fraction of polynomials is [`Fail::NoMethod`].
 ///
 /// Where every written denominator is non-zero, the unreduced denominator of `lhs - rhs` is
 /// non-zero too (it is a product of written denominators and of numerators of written
@@ -440,7 +487,7 @@ pub(crate) fn cleared_roots(
     rel: &Relation,
     x: &Symbol,
     budget: &mut Budget,
-) -> R<Option<Vec<ExactValue>>> {
+) -> R<Option<(Vec<ExactValue>, bool)>> {
     let Some(f) = difference(lhs, rhs, budget)? else {
         return Err(Fail::NoMethod);
     };
@@ -448,9 +495,9 @@ pub(crate) fn cleared_roots(
     if f.denominator().symbols().iter().any(|s| s != x) {
         return Err(Fail::NoMethod);
     }
-    match poly_roots(f.numerator(), x, budget)? {
-        Roots::Every => Ok(None),
-        Roots::Values(values) => {
+    match real_roots(f.numerator(), x, budget)? {
+        (Roots::Every, _) => Ok(None),
+        (Roots::Values(values), all) => {
             let mut kept = Vec::new();
             for v in values {
                 round(budget)?;
@@ -458,7 +505,7 @@ pub(crate) fn cleared_roots(
                     kept.push(v);
                 }
             }
-            Ok(Some(kept))
+            Ok(Some((kept, all)))
         }
     }
 }

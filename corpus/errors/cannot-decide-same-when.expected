@@ -1,0 +1,2 @@
+error at line 5, column 8
+  cannot decide whether sqrt(pi^2) - pi = 0

@@ -1,0 +1,2 @@
+let scores = [(name: "Ann", score: 7), (name: "Bo", score: 9), (name: "Cy", score: 9)]
+answer max([(score: r.score, name: r.name) for r in scores])

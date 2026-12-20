@@ -1,0 +1,1 @@
+prove all x in Int: not x > 3 implies x <= 3

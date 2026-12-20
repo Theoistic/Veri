@@ -1,0 +1,2 @@
+answer: (x - 1001) * (x - 1003) * (x - 1007)
+evidence: computed

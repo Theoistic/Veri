@@ -126,16 +126,18 @@ fn an_error_while_running() {
 /// same through a setup file.
 #[test]
 fn a_huge_depth_limit_is_an_error_not_a_crash() {
-    // One level per body reaches the depth limit itself; twenty levels per
-    // body use up the stack allowance first. Where the guard stops depends
-    // on the build's frame sizes, so only the message is compared.
+    // One level per body may reach the depth limit itself, which gives the
+    // count's message; twenty levels per body use up the stack allowance
+    // first, which gives the guard's. Where the guard stops depends on the
+    // build's frame sizes, so the first may give either message, and the
+    // place is not compared.
     let one = "define f(n: Int) gives Int = 1 + f(n + 1)\nanswer f(0)\n".to_string();
     let twenty = format!(
         "define f(n: Int) gives Int = {}f(n + 1){}\nanswer f(0)\n",
         "(1 + ".repeat(20),
         ")".repeat(20)
     );
-    for program in [one, twenty] {
+    for (program, counted) in [(one, true), (twenty, false)] {
         let by_flags = veri(
             &[
                 "run",
@@ -155,11 +157,15 @@ fn a_huge_depth_limit_is_an_error_not_a_crash() {
             ],
         );
         for out in [by_flags, by_setup] {
+            let by_guard = out
+                .stdout
+                .ends_with("\n  calls nested deeper than the stack allows\n");
+            let by_count = out
+                .stdout
+                .ends_with("\n  calls nested deeper than 1000000\n");
             assert!(
                 out.stdout.starts_with("error at line 1, column ")
-                    && out
-                        .stdout
-                        .ends_with("\n  calls nested deeper than 1000000\n"),
+                    && (by_guard || (counted && by_count)),
                 "{program}{out:?}"
             );
             assert_eq!(out.exit, Exit::Failure);
@@ -704,6 +710,7 @@ fn the_prompt_reads_the_clock() {
         flags: ClockFlags {
             now: None,
             offset_minutes: Some(60),
+            no_clock: false,
         },
         system: Some(fixed_clock),
     };
@@ -862,6 +869,9 @@ fn grammar_forms() {
     let out = veri(&["grammar", "--textmate"], &[]);
     assert_eq!(out.stdout, grammar_text(GrammarForm::TextMate));
     assert!(out.stdout.starts_with("{\n  \"name\": \"Veri\""));
+    let out = veri(&["grammar", "--model"], &[]);
+    assert_eq!(out.stdout, grammar_text(GrammarForm::Model));
+    assert!(out.stdout.contains("\nroot ::= ") && out.stdout.contains("\"answer \""));
     // The built-in units are listed.
     for form in [GrammarForm::Gbnf, GrammarForm::Ebnf, GrammarForm::TextMate] {
         let text = grammar_text(form);
@@ -878,7 +888,7 @@ fn grammar_used_wrongly() {
     expect(
         &out,
         "",
-        &format!("--ebnf and --textmate cannot be used together\n{USAGE}\n"),
+        &format!("--ebnf, --textmate and --model cannot be used together\n{USAGE}\n"),
         Exit::UsedWrongly,
     );
     let out = veri(&["grammar", "--gbnf"], &[]);
@@ -935,8 +945,15 @@ fn prompt_drops_a_line_with_an_error() {
 
 #[test]
 fn prompt_continues_a_statement_over_lines() {
-    let out = prompt("answer count c in \"strawberry\"\n  where c = \"r\"\n");
+    let out = prompt("answer count c in \"strawberry\" where\n  c = \"r\"\n");
     assert_eq!(out, "answer: 3\nevidence: computed\n");
+    // A `count` with no `where` is whole: it runs, and a `where` on the next
+    // line runs the text again.
+    let out = prompt("answer count c in \"strawberry\"\n  where c = \"r\"\n");
+    assert_eq!(
+        out,
+        "answer: 10\nevidence: computed\nanswer: 3\nevidence: computed\n"
+    );
     let out = prompt("answer max(1,\n2)\n");
     assert_eq!(out, "answer: 2\nevidence: computed\n");
     // An empty line ends the wait and shows why the text does not read.
@@ -1028,4 +1045,143 @@ fn host_protocol() {
             .stdout
             .contains(r#""root_count": "2", "all_roots_found": false"#)
     );
+}
+
+#[test]
+fn no_clock_takes_the_clock_away() {
+    let error = "error at line 1, column 8\n  today needs a clock, and the host gives none\n  write the date or time from the question into the program\n";
+    let setup = format!("now {MOMENT}\n");
+    let files = [("p.veri", "answer today()\n"), ("s.setup", setup.as_str())];
+    for args in [
+        &["run", "--no-clock", "p.veri"][..],
+        &["check", "--no-clock", "p.veri"][..],
+        &["run", "--no-clock", "--setup", "s.setup", "p.veri"][..],
+    ] {
+        expect(&veri_with_clock(args, &files), error, "", Exit::Failure);
+    }
+    let (out, _) = veri_io(&["--no-clock"], &[], Some("answer today()\n"));
+    expect(&out, error, "", Exit::Success);
+    let mut io = fake(&[], Some("\"answer now()\"\n"));
+    io.clock = Some(fixed_clock);
+    let out = execute(&["batch", "--no-clock"], &mut io);
+    assert!(
+        out.stdout.contains(r#""kind": "no_clock""#),
+        "{}",
+        out.stdout
+    );
+    let out = veri_with_clock(&["run", "--no-clock", "--now", MOMENT, "p.veri"], &files);
+    expect(
+        &out,
+        "",
+        &format!("--no-clock cannot be used with --now or --offset\n{USAGE}\n"),
+        Exit::UsedWrongly,
+    );
+}
+
+#[test]
+fn batch_applies_its_flags_to_every_request() {
+    let stdin = "\"answer sum([i for i in 1..100])\"\n\"answer 2\"\n";
+    let (out, _) = veri_io(&["batch", "--steps", "5"], &[], Some(stdin));
+    let lines: Vec<&str> = out.stdout.lines().collect();
+    assert_eq!(lines.len(), 2, "{}", out.stdout);
+    assert!(
+        lines[0].contains(r#""kind": "out_of_steps""#),
+        "{}",
+        lines[0]
+    );
+    assert!(lines[1].contains(r#""text": "2""#), "{}", lines[1]);
+    let setup = "tool price(item: Text) gives Number\n  \"bolt\" -> 2.5\n";
+    let stdin =
+        "\"answer price(\\\"bolt\\\")\"\n\"answer today()\"\n\"answer price(\\\"nut\\\")\"\n";
+    let (out, _) = veri_io(
+        &["batch", "--setup", "s.setup", "--now", MOMENT],
+        &[("s.setup", setup)],
+        Some(stdin),
+    );
+    let lines: Vec<&str> = out.stdout.lines().collect();
+    assert_eq!(lines.len(), 3, "{}", out.stdout);
+    assert!(lines[0].contains(r#""text": "2.5""#), "{}", lines[0]);
+    assert!(
+        lines[1].contains(r#""text": "date(2026, 12, 13)""#),
+        "{}",
+        lines[1]
+    );
+    assert!(lines[2].contains("no result given for"), "{}", lines[2]);
+    let (out, _) = veri_io(&["batch", "--json"], &[], Some(""));
+    expect(
+        &out,
+        "",
+        &format!("unknown flag for veri batch: --json\n{USAGE}\n"),
+        Exit::UsedWrongly,
+    );
+    let (out, _) = veri_io(&["batch", "--setup", "missing.setup"], &[], Some(""));
+    expect(
+        &out,
+        "",
+        "cannot read missing.setup: no such file\n",
+        Exit::UsedWrongly,
+    );
+    let (out, _) = veri_io(
+        &["batch", "--setup", "bad.setup"],
+        &[("bad.setup", "steps many\n")],
+        Some(""),
+    );
+    assert_eq!(out.exit, Exit::UsedWrongly);
+    assert!(
+        out.stderr.starts_with("bad.setup: line 1"),
+        "{}",
+        out.stderr
+    );
+    assert!(USAGE.contains(
+        "\n  veri batch [--setup <file>] [--now <moment> | --offset <hours> | --no-clock] [--steps N] [--memory N] [--tool-calls N] [--depth N] [--digits N]\n"
+    ));
+}
+
+#[test]
+fn the_stack_allowance_follows_the_memory_limit() {
+    use verilang_cli::{STACK_ALLOWANCE, STACK_FLOOR, stack_allowance};
+    let mib = |n: u64| Limits {
+        memory_bytes: n << 20,
+        ..Limits::DEFAULT
+    };
+    assert_eq!(stack_allowance(&Limits::DEFAULT), 64 << 20);
+    assert_eq!(stack_allowance(&mib(1)), STACK_FLOOR);
+    assert_eq!(stack_allowance(&mib(300)), 300 << 20);
+    assert_eq!(stack_allowance(&mib(1 << 20)), STACK_ALLOWANCE);
+    // A recursion that needs more stack than the memory limit stops with
+    // too_deep_calls, and runs once --memory is raised.
+    let mut sums = String::from("f(n - 1)");
+    for j in 0..95 {
+        sums = format!("sum([{sums} for j{j} in 1..1])");
+    }
+    let program = format!(
+        "define f(n: Nat) gives Nat\n  when n is 0: 1\n  otherwise: {sums}\nanswer f(150)\n"
+    );
+    let files = [("p.veri", program.as_str())];
+    let out = veri(&["run", "p.veri"], &files);
+    assert_eq!(out.exit, Exit::Failure);
+    assert!(
+        out.stdout
+            .ends_with("\n  calls nested deeper than the stack allows\n"),
+        "{}",
+        out.stdout
+    );
+    let out = veri(&["run", "--memory", "1024", "p.veri"], &files);
+    expect(&out, "answer: 1\nevidence: computed\n", "", Exit::Success);
+}
+
+#[test]
+fn no_clock_reproduces_the_corpus_cases_without_a_clock() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../corpus/errors/");
+    for case in ["no-clock", "no-clock-now"] {
+        let read = |ext: &str| {
+            std::fs::read_to_string(format!("{dir}{case}.{ext}"))
+                .expect("a corpus file")
+                .replace("\r\n", "\n")
+        };
+        let files = [("p.veri", read("veri"))];
+        let files: Vec<(&str, &str)> = files.iter().map(|(n, t)| (*n, t.as_str())).collect();
+        let out = veri_with_clock(&["run", "--no-clock", "p.veri"], &files);
+        assert_eq!(out.stdout, read("expected"), "{case}");
+    }
 }

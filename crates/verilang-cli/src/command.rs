@@ -59,18 +59,30 @@ pub fn execute<S: AsRef<str>>(args: &[S], io: &mut dyn Io) -> Output {
         Ok(Command::Help) => success(format!("{USAGE}\n")),
         Ok(Command::Version) => success(format!("veri {}\n", env!("CARGO_PKG_VERSION"))),
         Ok(Command::Capabilities) => success(crate::batch::capabilities()),
-        Ok(Command::Batch) => {
+        Ok(Command::Batch(batch)) => {
+            let setup = match &batch.setup {
+                None => None,
+                Some(name) => match io.read_file(name) {
+                    Ok(t) => Some((name.clone(), t)),
+                    Err(why) => return Output::used_wrongly(format!("cannot read {name}: {why}")),
+                },
+            };
             let text = match io.read_stdin() {
                 Ok(s) => s,
                 Err(e) => return Output::used_wrongly(e),
             };
             let clock = io.system_clock();
             let result = on_big_stack(move || {
+                let setup = setup.as_ref().map(|(n, t)| (n.as_str(), t.as_str()));
+                let session = crate::batch::session(&batch, setup, clock).map_err(Some)?;
                 let mut out = Vec::new();
-                crate::batch::stream(text.as_bytes(), &mut out, clock).map(|()| out)
+                crate::batch::stream_with(text.as_bytes(), &mut out, session)
+                    .map(|()| out)
+                    .map_err(|_| None::<String>)
             });
             match result {
                 Some(Ok(out)) => success(String::from_utf8_lossy(&out).into_owned()),
+                Some(Err(Some(setup_problem))) => Output::used_wrongly(setup_problem),
                 _ => Output::used_wrongly("batch input or output failed"),
             }
         }

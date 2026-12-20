@@ -264,6 +264,13 @@ fn arithmetic_types() {
         ("answer 26.2 miles in km", "Length"),
         ("answer repeat s from 5 for r in 1..10: 2 * s - 3", "Number"),
         ("answer [x * 2 for x in 1..3 where x > 1]", "List of Number"),
+        ("answer \"a\" + \"b\"", "Text"),
+        ("answer [1] + [2]", "List of Int"),
+        ("answer [1] + [2.5]", "List of Number"),
+        ("answer (1..3) + (4..5)", "List of Int"),
+        ("answer [] + [\"a\"]", "List of Text"),
+        ("answer sqrt(9 m^2)", "Length"),
+        ("answer sqrt(16 m^4/s^2)", "Quantity in m^2/s"),
     ] {
         let p = ok(src);
         assert_eq!(answer(&p).ty.written(&p.types), ty, "{src}");
@@ -401,7 +408,7 @@ fn conditions_keep_their_shape() {
         lhs,
         rhs,
         ..
-    } = &body.kind
+    } = &body.as_ref().unwrap().kind
     else {
         panic!("an and")
     };

@@ -4,7 +4,7 @@
 use super::super::super::ast::{ExprKind, Stmt};
 use super::super::super::span::Span;
 use super::super::{parse_tool_signature, parse_unit_body};
-use super::{sexp, sx, tree, units};
+use super::{kind, sexp, sx, tree, units};
 
 /// The tree of one `answer` statement.
 fn a(expr: &str) -> String {
@@ -444,8 +444,9 @@ fn ambiguity_rows() {
     // `1..10` against decimals.
     assert_eq!(a("1..10"), "(.. 1 10)");
     assert_eq!(a("1.5..2.5"), "(.. 1.5 2.5)");
-    // `a--b` is a comment.
-    assert_eq!(a("a--b"), "a");
+    // `a-- b` is a comment; `a--b` is a slip.
+    assert_eq!(a("a-- b"), "a");
+    assert_eq!(kind("answer a--b"), "slip");
     assert_eq!(a("a - -b"), "(- a (neg b))");
 }
 
@@ -467,4 +468,29 @@ fn parse_works_on_its_own_copy_of_the_units() {
     assert!(!u.is_known("foo"));
     // A spelling is known from the next statement on.
     assert_eq!(super::kind("unit foo = 2 foo"), "unknown_unit");
+}
+
+#[test]
+fn find_and_count_without_where() {
+    assert_eq!(a("count x in xs"), "(count (x in xs))");
+    assert_eq!(
+        a("find x in 1..9 lowest x"),
+        "(find (x in (.. 1 9)) lowest x)"
+    );
+    assert_eq!(a("find x in xs where true"), "(find (x in xs) true)");
+    assert_eq!(a("count x in xs = 3"), "(chain (count (x in xs)) = 3)");
+    // A comma starts another binder group only before names and `in`.
+    assert_eq!(a("[count x in xs, 2]"), "[(count (x in xs)) 2]");
+    assert_eq!(
+        a("[count x in xs, y in ys]"),
+        "[(count (x in xs) (y in ys))]"
+    );
+    assert_eq!(a("f(count x in xs, y)"), "(call f (count (x in xs)) y)");
+    assert_eq!(a("[(count x in xs), 2]"), "[(count (x in xs)) 2]");
+    // Errors as before: a value after the binders, a `:` in place of `where`,
+    // and `all` and `some` still need their `:`.
+    assert_eq!(kind("answer count x in xs y"), "side_by_side");
+    assert_eq!(kind("answer count x in xs, 3 where x > 1"), "expected");
+    assert_eq!(kind("answer all x in xs"), "expected");
+    assert_eq!(kind("answer some x in xs"), "expected");
 }

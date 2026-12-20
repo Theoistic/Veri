@@ -1,4 +1,4 @@
-# Evaluation protocol for 0.2.0
+# Evaluation protocol for 0.3.0
 
 The 102 public questions are a small integration benchmark. They cover exact numbers, units, counting, probability, graph paths, algebra and proof. Run from the repository root with Python 3.10 or later.
 
@@ -52,7 +52,7 @@ python evaluation/compare.py questions.jsonl attempts.jsonl --repair
 python evaluation/score.py --cases evaluation/pilot.jsonl --predictions attempts.jsonl
 ```
 
-The [runner](compare.py) uses ChatML with one example, seed 42, temperature zero, a 48-token limit per attempt, no prompt caching and a newline stop. It retries only invalid integer format, invalid arithmetic syntax or evaluation, and invalid or nonnumeric Veri results. It has no answer key. The Python mode interprets numeric literals and bounded arithmetic operators in an AST. It never runs arbitrary generated code. The constrained mode uses [arithmetic.gbnf](arithmetic.gbnf). The full grammar was too slow for this run.
+The [runner](compare.py) uses ChatML with one example, seed 42, temperature zero, a 48-token limit per attempt, no prompt caching and a newline stop. It retries only invalid integer format, invalid arithmetic syntax or evaluation, and invalid or nonnumeric Veri results. It has no answer key. The Python mode interprets numeric literals and bounded arithmetic operators in an AST. It never runs arbitrary generated code. The constrained mode uses [arithmetic.gbnf](arithmetic.gbnf). The full grammar is too slow to use; see the timing below.
 
 Rescore both recorded runs without a model, check the reference programs and compare equivalent puzzle formulations with the following commands.
 
@@ -62,3 +62,20 @@ python evaluation/score.py --cases evaluation/pilot.jsonl --predictions evaluati
 python evaluation/score.py --cases evaluation/pilot.jsonl --reference
 python evaluation/puzzles.py
 ```
+
+## Time the grammars
+
+The [timing of constrained decoding](../docs/evaluation.md#constrained-decoding-speed) used llama.cpp 0.8.0-dev (commit 0893ec9, CUDA 12 build) on Windows with these GGUF files.
+
+| Model | SHA-256 |
+| --- | --- |
+| LFM2.5-230M-Q4_0.gguf | `430fbec5b1b355e9bb12cd0638c9f2a8f21fedd6eafb4103e42c7e88887daa73` |
+| LFM2.5-1.2B-Instruct-Q8_0.gguf | `c40c8a9239dbc2d8874c5508110b9b1f3d325376eecffdba7bce2dcb49a0207c` |
+
+```sh
+veri grammar --model > model.gbnf
+veri grammar > full.gbnf
+llama-server -m MODEL.gguf --host 127.0.0.1 --port 8080 -ngl 99 -c 4096 -np 1 --no-webui
+```
+
+Each request goes to `/completion` with `stream` on, `temperature` 0, `seed` 1, `cache_prompt` off, `n_predict` 200 and the grammar text in `grammar`. A request without a grammar also sets `ignore_eos`. The prompt is one question followed by "Answer with a Veri program." and "Program:". Tokens per second are the server's own `predicted_per_second`. The time to the first token is measured at the client. A request with no token after 180 seconds counts as a timeout, and the server needs a restart after one.

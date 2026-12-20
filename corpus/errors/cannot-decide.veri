@@ -1,2 +1,2 @@
 symbol x
-answer if sin(x) = cos(x) then 1 else 0
+answer if sin(x)^2 + cos(x)^2 = 1 then 1 else 0

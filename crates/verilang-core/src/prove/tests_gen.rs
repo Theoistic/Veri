@@ -893,6 +893,7 @@ fn check_claim(c: &Claim, stats: &mut Stats, left: Option<&'static str>) -> Resu
         Ref::Refuted(_) => "refuted".to_string(),
         Ref::Unknown => "unknown".to_string(),
         Ref::Error => "error".to_string(),
+        Ref::Unpredictable => "unpredictable".to_string(),
     };
     *stats.verdicts.entry(key).or_default() += 1;
     if expected == Ref::Error {
@@ -901,7 +902,7 @@ fn check_claim(c: &Claim, stats: &mut Stats, left: Option<&'static str>) -> Resu
         }
         return Ok(());
     }
-    if got != expected.text() {
+    if expected != Ref::Unpredictable && got != expected.text() {
         return Err(format!(
             "{src}\nexpected (reference):\n{}\ngot:\n{got}",
             expected.text()
@@ -1009,4 +1010,317 @@ fn generated_sign_claims() {
 fn generated_induction_claims() {
     let s = run_form("induction", 0x14_d0c7, 600, gen_induction);
     assert!(s.verdicts.get("proved induction").copied().unwrap_or(0) > 100);
+}
+
+// -- The shapes added in 0.2.1 --------------------------------------------------
+
+/// `c · x` for a coefficient `c`, written as a product, a quotient or a
+/// decimal.
+fn coef_term(rng: &mut Rng, c: Q, v: usize) -> E {
+    let x = E::Var(v);
+    if c == Q::int(1) && rng.chance(1, 2) {
+        return x;
+    }
+    if !c.is_int() && rng.chance(1, 2) {
+        let (n, d) = parts(c);
+        return E::Div(b(mul(lit(n), x)), b(E::Lit(d, 0)));
+    }
+    if c == Q::new(1, 2) && rng.chance(1, 2) {
+        return mul(E::Lit(5, 1), x);
+    }
+    mul(coef_e(c), x)
+}
+
+/// A random affine side in the claim's variables.
+fn affine_side(rng: &mut Rng, nv: usize) -> E {
+    let mut e = lit(rng.range_i64(-6, 6));
+    for v in 0..nv {
+        if rng.chance(2, 3) {
+            let c = if rng.chance(1, 4) {
+                Q::new(
+                    i128::from(rng.range_i64(-5, 5)),
+                    i128::from(rng.range_i64(2, 3)),
+                )
+            } else {
+                Q::int(rng.range_i64(-3, 3))
+            };
+            if c.is_zero() {
+                continue;
+            }
+            let t = coef_term(rng, c, v);
+            e = if rng.chance(1, 2) {
+                E::Add(b(e), b(t))
+            } else {
+                E::Add(b(t), b(e))
+            };
+        }
+    }
+    e
+}
+
+fn rand_op(rng: &mut Rng) -> Op {
+    *rng.pick(&[Op::Eq, Op::Ne, Op::Lt, Op::Le, Op::Gt, Op::Ge])
+}
+
+/// Affine conditions and comparison over `Nat`, `Int`, `Number` and ranges
+/// with literal ends; often true by construction (the comparison a sum of
+/// positive multiples of the conditions).
+fn gen_linear(rng: &mut Rng) -> Claim {
+    let nv = if rng.chance(1, 2) { 1 } else { 2 };
+    let mut vars = Vec::new();
+    for k in 0..nv {
+        let d = match rng.below(5) {
+            0 => Dom::Nat,
+            1 | 2 => Dom::Int,
+            3 => Dom::Number,
+            _ => {
+                let lo = rng.range_i64(-5, 5);
+                // Small enough with two variables for the search's share.
+                let len = if nv == 1 {
+                    rng.range_i64(30, 400)
+                } else {
+                    rng.range_i64(5, 40)
+                };
+                Dom::Range(lo, lo + len)
+            }
+        };
+        vars.push((NAMES[k + 1], d));
+    }
+    let mut c = base_claim(vars);
+    for _ in 0..rng.below(3) {
+        let x = affine_side(rng, nv);
+        let y = affine_side(rng, nv);
+        c.conds.push(Cond::Cmp(x, rand_op(rng), y));
+    }
+    c.op = rand_op(rng);
+    if rng.chance(1, 2) && !c.conds.is_empty() {
+        // The comparison: a condition `x op y` scaled, the constant moved.
+        let Some(Cond::Cmp(x, op, y)) = c.conds.first().cloned() else {
+            unreachable!()
+        };
+        let k = rng.range_i64(1, 3);
+        let shift = rng.range_i64(-2, 2);
+        c.lhs = E::Add(b(mul(lit(k), x)), b(lit(shift)));
+        c.rhs = mul(lit(k), y);
+        c.op = if rng.chance(3, 4) { op } else { rand_op(rng) };
+    } else {
+        c.lhs = affine_side(rng, nv);
+        c.rhs = affine_side(rng, nv);
+    }
+    c
+}
+
+/// Quadratic differences: sums of squares of affine forms, plus a constant,
+/// over `Nat`, `Int` and `Number`.
+fn gen_squares(rng: &mut Rng) -> Claim {
+    let nv = if rng.chance(1, 2) { 1 } else { 2 };
+    let doms: Vec<(&'static str, Dom)> = (0..nv)
+        .map(|k| (NAMES[k + 1], *rng.pick(&[Dom::Nat, Dom::Int, Dom::Number])))
+        .collect();
+    let mut c = base_claim(doms);
+    let mut d = P::new();
+    for _ in 0..rng.range_i64(1, 2) {
+        let mut l = p_const(Q::int(rng.range_i64(-3, 3)), nv);
+        for v in 0..nv {
+            l = p_add(&l, &p_scale(&p_var(v, nv), Q::int(rng.range_i64(-2, 2))));
+        }
+        d = p_add(&d, &p_mul(&l, &l));
+    }
+    let shift = *rng.pick(&[
+        Q::int(0),
+        Q::int(1),
+        Q::int(-1),
+        Q::new(1, 4),
+        Q::new(-1, 4),
+    ]);
+    d = p_add(&d, &p_const(shift, nv));
+    if rng.chance(1, 5) {
+        // A linear term, which may leave the form semidefinite or not.
+        d = p_add(&d, &p_scale(&p_var(0, nv), Q::int(rng.range_i64(-2, 2))));
+    }
+    // Split D = L - R between the sides.
+    let mut l = P::new();
+    let mut r = P::new();
+    for (e, k) in &d {
+        let t: P = [(e.clone(), *k)].into_iter().collect();
+        if rng.chance(1, 2) {
+            l = p_add(&l, &t);
+        } else {
+            r = p_add(&r, &p_scale(&t, Q::int(-1)));
+        }
+    }
+    c.op = *rng.pick(&[Op::Ge, Op::Gt, Op::Le, Op::Lt]);
+    let (big, small) = (e_of_poly(&l, rng, false), e_of_poly(&r, rng, false));
+    if matches!(c.op, Op::Ge | Op::Gt) {
+        c.lhs = big;
+        c.rhs = small;
+    } else {
+        c.lhs = small;
+        c.rhs = big;
+    }
+    c
+}
+
+/// Sign of terms with a bound `x >= c` or `x > c` (either way round).
+fn gen_bounded(rng: &mut Rng) -> Claim {
+    let mut c = gen_signs(rng);
+    c.conds.clear();
+    let v = 0;
+    let bound = lit(rng.range_i64(-8, 25));
+    c.conds.push(match rng.below(4) {
+        0 => Cond::Cmp(E::Var(v), Op::Ge, bound),
+        1 => Cond::Cmp(E::Var(v), Op::Gt, bound),
+        2 => Cond::Cmp(bound, Op::Le, E::Var(v)),
+        _ => Cond::Cmp(bound, Op::Lt, E::Var(v)),
+    });
+    c
+}
+
+/// Conditions and comparisons on remainders that the first shape does not
+/// take: `!=`, a polynomial inside the condition, a remainder out of range.
+fn gen_remainder_atoms(rng: &mut Rng) -> Claim {
+    let mut c = gen_remainder(rng);
+    let nv = c.vars.len();
+    let vars: Vec<usize> = (0..nv).collect();
+    let k = rng.range_i64(2, 6);
+    let atom = |rng: &mut Rng| {
+        let p = rand_poly(rng, &vars, 2, true, 0);
+        Cond::Cmp(
+            E::Mod(b(p), b(E::Lit(k, 0))),
+            *rng.pick(&[Op::Eq, Op::Ne]),
+            lit(rng.range_i64(-1, k)),
+        )
+    };
+    match rng.below(3) {
+        0 => c.op = Op::Ne,
+        1 => c.conds.push(atom(rng)),
+        _ => {
+            c.conds.push(atom(rng));
+            c.op = *rng.pick(&[Op::Eq, Op::Ne]);
+        }
+    }
+    c
+}
+
+/// Claims false only at a literal or next to one.
+fn gen_literal(rng: &mut Rng) -> Claim {
+    let nv = if rng.chance(2, 3) { 1 } else { 2 };
+    let doms: Vec<(&'static str, Dom)> = (0..nv)
+        .map(|k| (NAMES[k + 1], *rng.pick(&[Dom::Nat, Dom::Int, Dom::Number])))
+        .collect();
+    let mut c = base_claim(doms);
+    let l = if rng.chance(1, 2) {
+        rng.range_i64(11, 60)
+    } else {
+        -rng.range_i64(11, 60)
+    };
+    let x = E::Var(0);
+    match rng.below(4) {
+        0 => {
+            c.conds.push(Cond::Cmp(x.clone(), Op::Ge, lit(l)));
+            c.op = Op::Ge;
+            c.lhs = x;
+            c.rhs = lit(l + rng.range_i64(0, 2));
+        }
+        1 => {
+            c.op = Op::Ne;
+            c.lhs = x;
+            c.rhs = lit(l + rng.range_i64(-1, 1));
+        }
+        2 => {
+            c.op = Op::Ne;
+            c.lhs = E::Pow(b(x), b(E::Lit(2, 0)));
+            c.rhs = lit(l * l);
+        }
+        _ => {
+            c.op = *rng.pick(&[Op::Lt, Op::Le, Op::Ne]);
+            c.lhs = rand_poly(rng, &[0], 2, true, 0);
+            c.rhs = lit(l);
+        }
+    }
+    c
+}
+
+/// A mutation of a claim of the newer forms, and the method whose shape it
+/// leaves.
+fn mutate_new(
+    rng: &mut Rng,
+    form: &str,
+    mut c: Claim,
+) -> Option<(Claim, &'static str, &'static str)> {
+    let x = E::Var(0);
+    Some(match form {
+        "linear" => {
+            let y = E::Var(c.vars.len() - 1);
+            wrap(&mut c.lhs, |s| E::Add(b(s), b(mul(x, y))));
+            (c, "linear", "a product of variables")
+        }
+        "squares" => {
+            if rng.chance(1, 2) {
+                wrap(&mut c.lhs, |s| {
+                    E::Add(b(s), b(E::Pow(b(x), b(E::Lit(3, 0)))))
+                });
+                (c, "squares", "a cube")
+            } else {
+                c.conds.push(Cond::Cmp(x, Op::Ge, lit(0)));
+                (c, "squares", "a condition")
+            }
+        }
+        "bounded" => {
+            if let Some(Cond::Cmp(_, op, _)) = c.conds.first_mut() {
+                *op = Op::Le;
+            }
+            (c, "signs", "a bound from above")
+        }
+        _ => return None,
+    })
+}
+
+fn run_new(name: &str, seed: u64, cases: u32, gen_fn: fn(&mut Rng) -> Claim) -> Stats {
+    let mut stats = Stats::default();
+    property(name, seed, cases, |rng| {
+        let c = gen_fn(rng);
+        check_claim(&c, &mut stats, None)?;
+        if let Some((m, left, what)) = mutate_new(rng, name, c) {
+            *stats.mutations.entry(what).or_default() += 1;
+            check_claim(&m, &mut stats, Some(left))?;
+        }
+        Ok(())
+    });
+    eprintln!("{}", stats.summary(name));
+    stats
+}
+
+fn count(s: &Stats, key: &str) -> u64 {
+    s.verdicts.get(key).copied().unwrap_or(0)
+}
+
+#[test]
+fn generated_linear_claims() {
+    let s = run_new("linear", 0x11_9ea2, 500, gen_linear);
+    assert!(count(&s, "proved linear") > 100, "{:?}", s.verdicts);
+}
+
+#[test]
+fn generated_square_claims() {
+    let s = run_new("squares", 0x50_5a7e, 500, gen_squares);
+    assert!(count(&s, "proved squares") > 100, "{:?}", s.verdicts);
+}
+
+#[test]
+fn generated_bounded_sign_claims() {
+    let s = run_new("bounded", 0xb0_04d5, 500, gen_bounded);
+    assert!(count(&s, "proved signs") > 60, "{:?}", s.verdicts);
+}
+
+#[test]
+fn generated_remainder_atoms() {
+    let s = run_new("atoms", 0xa7_0a5d, 400, gen_remainder_atoms);
+    assert!(count(&s, "proved remainder") > 60, "{:?}", s.verdicts);
+}
+
+#[test]
+fn generated_literal_counterexamples() {
+    let s = run_new("literals", 0x11_7e4a, 400, gen_literal);
+    assert!(count(&s, "refuted") > 150, "{:?}", s.verdicts);
 }

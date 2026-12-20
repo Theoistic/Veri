@@ -1,0 +1,13 @@
+-- constants the fixed bounds do not reach are told apart by the engine bounds
+check 2^(1 / 3) != 7
+check distinct(sqrt(pi^4), 10)
+check reachable([[sqrt(pi^4), 2]], sqrt(pi^4), 2)
+check sqrt(pi)^2 + 1 / 10^60 != sqrt(pi)^2 + 1 / 10^61
+answer (
+  unique: unique([2^(1 / 3), 7]),
+  set: set([sqrt(pi^4), 10]),
+  exp: unique([exp(1)^4, 7]),
+  root: unique([pi^(1 / 3), 3]),
+  tally: tally([2^(1 / 3), 2^(1 / 3), 5]),
+  position: position([0, 2^(1 / 3) + pi], 2^(1 / 3) + pi)
+)

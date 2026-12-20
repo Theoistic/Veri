@@ -1,0 +1,2 @@
+-- from the bound 0, the start 2 is found; 0 and 1 are checked
+prove all x in Int: x >= 0 implies x^2 + 2 >= 3 * x

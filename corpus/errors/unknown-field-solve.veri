@@ -1,0 +1,3 @@
+symbol a
+let fit = solve a + 1 = 3 for a
+answer fit.a

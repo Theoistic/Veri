@@ -1,1 +1,1 @@
-check true < false
+check set([1]) < set([2])

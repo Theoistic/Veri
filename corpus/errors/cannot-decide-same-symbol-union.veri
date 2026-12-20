@@ -1,0 +1,2 @@
+symbol x
+answer union(set([sin(x)^2 + cos(x)^2]), set([1]))

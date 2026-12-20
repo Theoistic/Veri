@@ -1,0 +1,2 @@
+-- L = lcm(27, 64) = 1728 is above 1000
+prove all n in Int: n^3 mod 27 != 2 or n mod 64 = 1

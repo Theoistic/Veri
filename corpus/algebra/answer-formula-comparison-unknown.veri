@@ -1,2 +1,2 @@
 symbol x
-answer sin(x) = cos(x)
+answer sin(x)^2 + cos(x)^2 = 1

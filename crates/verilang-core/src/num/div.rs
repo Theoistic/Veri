@@ -29,7 +29,93 @@ pub(super) fn div_rem(u: &[u64], v: &[u64]) -> Option<(Vec<u64>, Vec<u64>)> {
 }
 
 /// Division by one limb `d > 0`: the quotient, trimmed, and the remainder.
+///
+/// The divisor is normalised (shifted so its top bit is set) and each limb is divided with a
+/// precomputed reciprocal (Möller and Granlund, "Improved division by invariant integers",
+/// 2011, algorithm 4): a few multiplications per limb instead of a 128-bit division.
 pub(super) fn div_rem_small(u: &[u64], d: u64) -> (Vec<u64>, u64) {
+    let d = d.max(1);
+    let s = d.leading_zeros();
+    let dn = d << s;
+    let v = reciprocal(dn);
+    let mut q = vec![0u64; u.len()];
+    // The dividend shifted left by `s`, a limb at a time from the top; what is shifted out of
+    // the top limb starts the remainder, and is below `dn`.
+    let mut rem = match (s, u.last()) {
+        (0, _) | (_, None) => 0,
+        (_, Some(&top)) => top >> (64 - s),
+    };
+    for i in (0..u.len()).rev() {
+        let l = u.get(i).copied().unwrap_or(0);
+        let below = if s == 0 || i == 0 {
+            0
+        } else {
+            u.get(i - 1).copied().unwrap_or(0) >> (64 - s)
+        };
+        let shifted = if s == 0 { l } else { (l << s) | below };
+        let (qi, r) = div_2by1(rem, shifted, dn, v);
+        if let Some(cell) = q.get_mut(i) {
+            *cell = qi;
+        }
+        rem = r;
+    }
+    trim(&mut q);
+    (q, rem >> s)
+}
+
+/// `u mod d` for one limb `d > 0`, as [`div_rem_small`] without building the quotient.
+pub(super) fn rem_small(u: &[u64], d: u64) -> u64 {
+    let d = d.max(1);
+    let s = d.leading_zeros();
+    let dn = d << s;
+    let v = reciprocal(dn);
+    let mut rem = match (s, u.last()) {
+        (0, _) | (_, None) => 0,
+        (_, Some(&top)) => top >> (64 - s),
+    };
+    for i in (0..u.len()).rev() {
+        let l = u.get(i).copied().unwrap_or(0);
+        let below = if s == 0 || i == 0 {
+            0
+        } else {
+            u.get(i - 1).copied().unwrap_or(0) >> (64 - s)
+        };
+        let shifted = if s == 0 { l } else { (l << s) | below };
+        rem = div_2by1(rem, shifted, dn, v).1;
+    }
+    rem >> s
+}
+
+/// `floor((2^128 - 1) / d) - 2^64` for a normalised `d` (top bit set).
+pub(super) fn reciprocal(d: u64) -> u64 {
+    // The quotient is in [2^64, 2^65) for d >= 2^63; dropping the top bit subtracts 2^64.
+    (u128::MAX / u128::from(d.max(1 << 63))) as u64
+}
+
+/// `(<u1, u0> div d, <u1, u0> mod d)` for a normalised `d`, `u1 < d`, and `v` its
+/// [`reciprocal`] (Möller and Granlund, algorithm 4).
+pub(super) fn div_2by1(u1: u64, u0: u64, d: u64, v: u64) -> (u64, u64) {
+    let p = u128::from(v)
+        .wrapping_mul(u128::from(u1))
+        .wrapping_add((u128::from(u1) << 64) | u128::from(u0));
+    let q0 = p as u64;
+    let mut q1 = ((p >> 64) as u64).wrapping_add(1);
+    let mut r = u0.wrapping_sub(q1.wrapping_mul(d));
+    if r > q0 {
+        q1 = q1.wrapping_sub(1);
+        r = r.wrapping_add(d);
+    }
+    if r >= d {
+        q1 = q1.wrapping_add(1);
+        r = r.wrapping_sub(d);
+    }
+    (q1, r)
+}
+
+/// Division by one limb with a 128-bit division per limb: the tests' reference for
+/// [`div_rem_small`].
+#[cfg(test)]
+pub(super) fn div_rem_small_reference(u: &[u64], d: u64) -> (Vec<u64>, u64) {
     let d = u128::from(d.max(1));
     let mut q = vec![0u64; u.len()];
     let mut rem = 0u128;

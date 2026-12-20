@@ -1,0 +1,3 @@
+error at line 1, column 72
+  cannot decide whether a != b
+  give the symbols values with: with

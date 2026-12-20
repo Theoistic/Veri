@@ -1,7 +1,7 @@
 -- Road distances in km between towns 1 to 4. Row a, column b is the distance from a to b.
 let km = [[0,10,15,20],[10,0,35,25],[15,35,0,30],[20,25,30,0]]
 -- Every tour starts at town 1, visits towns 2, 3 and 4 once in some order, and returns to town 1.
-let tours = [flatten([[1], p, [1]]) for p in permutations(2..4)]
+let tours = [[1] + p + [1] for p in permutations(2..4)]
 -- Choose the tours whose four legs add up to the fewest km.
-answer find trip in tours where true
+answer find trip in tours
   lowest sum([get(get(km, get(trip, leg)), get(trip, leg + 1)) for leg in 1..4])

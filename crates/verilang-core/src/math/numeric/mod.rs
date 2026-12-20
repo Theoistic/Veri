@@ -15,6 +15,7 @@
 //!   in that order.
 
 mod ball;
+pub(in crate::math) mod closed;
 pub(crate) mod elementary;
 pub mod roots;
 

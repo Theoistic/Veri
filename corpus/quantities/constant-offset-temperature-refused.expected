@@ -1,0 +1,3 @@
+error at line 1, column 16
+  the number of a quantity must be an exact fraction, found pi * 1 delta_degC
+  round it first: round(pi * 1 delta_degC)

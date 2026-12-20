@@ -1,2 +1,2 @@
--- false at 11, beyond the values tried; the half n >= 0 has no start for 11 - n
+-- false at 11, beyond the small values; 11 is a literal of the claim, tried after the other methods
 prove all n in Int: n < 11

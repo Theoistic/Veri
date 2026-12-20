@@ -1,0 +1,3 @@
+error at line 1, column 61
+  pi * 1 m has no exact value
+  use: estimate pi * 1 m

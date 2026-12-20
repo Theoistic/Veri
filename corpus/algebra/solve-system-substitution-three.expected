@@ -1,0 +1,4 @@
+answer: 2 solutions
+  x = (7 - sqrt(17)) / 4, y = (3 - sqrt(17)) / 4, z = (7 + sqrt(17)) / 2
+  x = (7 + sqrt(17)) / 4, y = (3 + sqrt(17)) / 4, z = (7 - sqrt(17)) / 2
+evidence: solved, complete, checked by substitution

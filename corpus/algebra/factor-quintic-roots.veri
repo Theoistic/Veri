@@ -1,0 +1,2 @@
+symbol x
+answer factor(expand((x - 21) * (x - 22) * (x - 23) * (x - 24) * (x - 25)))

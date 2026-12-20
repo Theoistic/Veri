@@ -266,6 +266,8 @@ fn reading_errors_print_as_expected() {
             }
             Err(d) => {
                 parse_failures += 1;
+                // The hint a session adds from the library, as it runs.
+                let d = verilang_core::check::reading_hint(d, &case.program);
                 let actual = format!("{}\n", d.render(&case.program));
                 if &actual != expected {
                     failures.push(format!(

@@ -1,0 +1,2 @@
+-- the rational roots are found directly, however large
+answer solve (x - 1001) * (x - 1003) * (x - 1007) = 0 for x

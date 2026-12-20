@@ -19,6 +19,7 @@
 //! A formula prints with [`formula_text`]: the canonical form when it is a polynomial or a
 //! fraction of polynomials, otherwise the tidied form (output.md section 2).
 
+mod bounds;
 mod exact;
 mod poly;
 mod repr;
@@ -28,14 +29,16 @@ mod tidy;
 #[cfg(test)]
 mod tests;
 
+pub use bounds::{SharedBounds, const_bounds, const_bounds_shared, only_pi};
 pub use exact::{ExactReal, ExactValue};
 pub use poly::{Monomial, Poly, RatFun};
 pub use repr::{Formula, Func, Kind, Symbol, print_raw};
 pub use subst::{
-    Bound, CandidateCheck, Interval, Rel, check_candidate, compare_eq, compare_order, exact_value,
-    rational_between, substitute_all, symbols, verify_intervals, with_symbol,
+    Bound, CandidateCheck, Interval, Rel, check_candidate, compare_eq, compare_order,
+    differ_by_a_number, exact_value, rational_between, substitute_all, symbols, verify_intervals,
+    with_symbol,
 };
-pub use tidy::{expand, simplify, tidy};
+pub use tidy::{expand, restricts_domain, simplify, simplify_form, tidy};
 
 use crate::budget::{Budget, BudgetError};
 use crate::num::NumError;
@@ -52,6 +55,10 @@ pub enum FormulaError {
     NegativeRoot,
     /// A root or a power with no exact value, such as `2^(1 / 3)`: `no_exact_root`.
     NoExactRoot,
+    /// A square root whose radicand is too large to factor within the budget, so its exact form
+    /// `k * sqrt(m)` is not found: `no_exact_root` with the message `cannot find the exact form
+    /// of …: the number is too large to factor`. Otherwise treated as [`FormulaError::NoExactRoot`].
+    Unfactored,
     /// A value outside the form `a + b * sqrt(d)` of algebra, such as `sqrt(2) + sqrt(3)` or a
     /// nested root: `no_exact_root` (output.md section 2, "Formulas and exact roots").
     MixedRoots,
@@ -103,6 +110,14 @@ impl FormulaError {
 /// once tidied, is a polynomial or a fraction of polynomials (`-2 * x + 10`, `(c - b) / a`),
 /// otherwise the tidied formula (`sin(x) + 1`). Charges one step per node visited.
 pub fn formula_text(f: &Formula, budget: &mut Budget) -> Result<String, FormulaError> {
-    let s = simplify(f, budget)?;
-    print_raw(&s, budget)
+    formula_text_form(f, budget).map(|(t, _)| t)
+}
+
+/// [`formula_text`], and whether that text is the canonical form of a polynomial or a fraction
+/// of polynomials that still has a symbol: then two formulas that print differently are
+/// different values, and neither is a number.
+pub fn formula_text_form(f: &Formula, budget: &mut Budget) -> Result<(String, bool), FormulaError> {
+    let (s, canonical) = simplify_form(f, budget)?;
+    let canonical = canonical && s.has_symbols();
+    Ok((print_raw(&s, budget)?, canonical))
 }

@@ -1,0 +1,5 @@
+let a = 3 m
+let b = 4 m
+check sqrt(9 m^2) = 3 m
+check sqrt(16 m^4/s^2) = 4 m^2/s
+answer [sqrt(6.25 km^2), sqrt(a^2 + b^2)]

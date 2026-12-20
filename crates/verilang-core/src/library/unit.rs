@@ -253,6 +253,8 @@ pub enum BaseKind {
     TemperatureChange,
     /// Calendar step, base unit `months`.
     CalendarStep,
+    /// Data, base unit `bit`.
+    Data,
     /// One currency, by its code: built in, or declared as three capitals.
     Currency(Rc<str>),
     /// One family of units declared without a factor, by the last spelling
@@ -272,6 +274,7 @@ impl BaseKind {
             BaseKind::Temperature => "K",
             BaseKind::TemperatureChange => "delta_K",
             BaseKind::CalendarStep => "months",
+            BaseKind::Data => "bit",
             BaseKind::Currency(c) => c,
             BaseKind::Declared(n) => n,
         }
@@ -308,7 +311,14 @@ impl Dimension {
             Kind::Temperature => Some(BaseKind::Temperature),
             Kind::TemperatureChange => Some(BaseKind::TemperatureChange),
             Kind::CalendarStep => Some(BaseKind::CalendarStep),
-            Kind::Area | Kind::Volume | Kind::Speed => None,
+            Kind::Data => Some(BaseKind::Data),
+            Kind::Area
+            | Kind::Volume
+            | Kind::Speed
+            | Kind::Energy
+            | Kind::Power
+            | Kind::Pressure
+            | Kind::DataRate => None,
         };
         if let Some(b) = base(kind) {
             return Dimension::base(b);
@@ -384,6 +394,19 @@ impl Dimension {
         self.parts
             .iter()
             .any(|(k, _)| matches!(k, BaseKind::CalendarStep))
+    }
+
+    /// The square root of the kind, every exponent halved: `Length` for
+    /// `Area`. `None` when an exponent is odd.
+    pub fn half(&self) -> Option<Dimension> {
+        let mut out = Vec::with_capacity(self.parts.len());
+        for (k, e) in &self.parts {
+            if e % 2 != 0 {
+                return None;
+            }
+            out.push((k.clone(), e / 2));
+        }
+        Some(Dimension::normalized(out))
     }
 
     /// The product, with every exponent checked against [`MAX_EXPONENT`].
@@ -470,6 +493,15 @@ impl Dimension {
     /// the order of the parts. `sum` of an empty list of quantities gives 0
     /// in it (output.md section 2): `0 m`, `0 m/s`, `0 USD`.
     pub fn base_unit(&self) -> CompoundUnit {
+        // A built kind whose base unit is one named unit: `J`, `W`, `Pa`.
+        if let Some(unit) = KINDS
+            .iter()
+            .filter(|row| !row.built_from.is_empty())
+            .find(|row| Dimension::of_kind(row.kind) == *self)
+            .and_then(|row| CompoundUnit::builtin(row.base_unit))
+        {
+            return unit;
+        }
         let atoms = self
             .parts
             .iter()
@@ -766,6 +798,12 @@ impl CompoundUnit {
         }
     }
 
+    /// True for a scale with an offset, `degC` or `degF`: a quantity in it
+    /// takes no exact constant (units.md section 7).
+    pub fn has_offset(&self) -> bool {
+        !self.offset().is_zero()
+    }
+
     /// True for a temperature scale.
     pub fn is_temperature(&self) -> bool {
         matches!(self.atoms.as_slice(), [a] if a.def.is_temperature())
@@ -774,6 +812,22 @@ impl CompoundUnit {
     /// True for a temperature scale without offset: `K`.
     fn is_absolute_temperature(&self) -> bool {
         matches!(self.atoms.as_slice(), [a] if a.def.is_temperature() && a.def.offset.is_zero())
+    }
+
+    /// The unit with every exponent halved: `m` for `m^2`. `None` when an
+    /// exponent is odd.
+    pub fn half(&self) -> Option<CompoundUnit> {
+        let mut atoms = Vec::with_capacity(self.atoms.len());
+        for a in &self.atoms {
+            if a.exp % 2 != 0 {
+                return None;
+            }
+            atoms.push(Atom {
+                exp: a.exp / 2,
+                ..a.clone()
+            });
+        }
+        Some(CompoundUnit { atoms })
     }
 
     /// True when there are no atoms.
@@ -1497,6 +1551,22 @@ impl Quantity {
     /// `abs(self)`, in the same unit; a temperature reading too.
     pub fn abs(&self) -> Quantity {
         self.with_value(self.value.abs())
+    }
+
+    /// `-self` as a program writes it: a temperature only in `K`, since a
+    /// reading in `degC` or `degF` reflected around its scale's zero means
+    /// nothing (units.md section 7). The error names the number first, as
+    /// `-1 * t` would.
+    pub fn checked_neg(&self) -> Result<Quantity, QuantityError> {
+        self.scale_check(true)?;
+        Ok(self.neg())
+    }
+
+    /// `abs(self)` as a program writes it: a temperature only in `K`, as
+    /// [`Quantity::checked_neg`].
+    pub fn checked_abs(&self) -> Result<Quantity, QuantityError> {
+        self.scale_check(false)?;
+        Ok(self.abs())
     }
 
     fn with_value(&self, value: Rat) -> Quantity {

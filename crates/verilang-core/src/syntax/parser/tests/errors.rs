@@ -44,7 +44,12 @@ fn expected() {
     );
     assert_eq!(
         err("answer a = not b"),
-        e(1, 12, "expected an expression, found not", None)
+        e(
+            1,
+            12,
+            "expected an expression, found not",
+            Some("put brackets around it: (not b)")
+        )
     );
     assert_eq!(
         err("answer a + Pet"),
@@ -394,11 +399,67 @@ fn missing_statement_keyword() {
 #[test]
 fn a_number_and_a_name_on_the_next_line() {
     // Line breaks have no meaning (grammar.md section 1), so a name after a
-    // number is a unit even on the next line.
+    // number is a unit even on the next line; but when that reading fails at
+    // the name and the line before is a whole statement, the keyword is
+    // missing.
+    let m = "a statement must start with a keyword";
     assert_eq!(
         err("let x = 1\ny = 2"),
-        e(2, 1, "unknown unit: y", Some("to multiply write: 1 * y"))
+        e(2, 1, m, Some("did you mean: let y = 2"))
     );
+    assert_eq!(
+        err("let x = 1\nreturn x"),
+        e(2, 1, m, Some("did you mean: answer x"))
+    );
+    assert_eq!(
+        err("let x = 1\nprint(\"hi\")"),
+        e(2, 1, m, Some("did you mean: answer \"hi\""))
+    );
+    assert_eq!(
+        err("let x = 2\nassert x > 1"),
+        e(2, 1, m, Some("did you mean: check x > 1"))
+    );
+    let def = "a function is written: define f(x: Number) gives Number = …";
+    assert_eq!(
+        err("let x = 1\ndef f(x):\n  return x"),
+        e(2, 1, m, Some(def))
+    );
+    // An answer already given: no second one is suggested.
+    assert_eq!(err("answer 1\nreturn 2"), e(2, 1, m, None));
+    // A suggestion that would not parse is left out.
+    assert_eq!(err("let x = 1\ny = 2 +"), e(2, 1, m, None));
+    // Not at the start of a line, or the line before is not whole: as before.
+    assert_eq!(
+        err("let x = 1 y = 2"),
+        e(1, 11, "unknown unit: y", Some("to multiply write: 1 * y"))
+    );
+    assert_eq!(
+        err("let x = 1 +\n2 y"),
+        e(2, 3, "unknown unit: y", Some("to multiply write: 2 * y"))
+    );
+    // A valid unit on the next line still continues the number.
+    assert_eq!(err("let x = 1\n  km\nanswer x"), "(no error)");
+}
+
+#[test]
+fn line_one_suggestions_that_parse() {
+    let m = "a statement must start with a keyword";
+    assert_eq!(err("return 3"), e(1, 1, m, Some("did you mean: answer 3")));
+    assert_eq!(
+        err("def f(x):"),
+        e(
+            1,
+            1,
+            m,
+            Some("a function is written: define f(x: Number) gives Number = …")
+        )
+    );
+    assert_eq!(
+        err("assert 1 < 2"),
+        e(1, 1, m, Some("did you mean: check 1 < 2"))
+    );
+    assert_eq!(err("print(1, 2)"), e(1, 1, m, None));
+    assert_eq!(err("x = 1 +"), e(1, 1, m, None));
 }
 
 #[test]
@@ -454,7 +515,12 @@ fn side_by_side() {
     );
     assert_eq!(
         err("answer x [1]"),
-        e(1, 10, "two values side by side: x [1]", h)
+        e(
+            1,
+            10,
+            "two values side by side: x [1]",
+            Some("write get(x, 1); positions count from 1")
+        )
     );
     assert_eq!(
         err("answer if a then b else c d"),
@@ -539,7 +605,12 @@ fn not_a_unit() {
     );
     assert_eq!(
         err("answer 5 in xs"),
-        e(1, 13, &m("xs"), Some("for inches write: 5 inch"))
+        e(
+            1,
+            13,
+            &m("xs"),
+            Some("to test membership write: xs contains 5")
+        )
     );
     assert_eq!(
         err("answer m in offset(1)"),
@@ -761,4 +832,93 @@ fn lexer_errors_come_through() {
     assert_eq!(kind("answer \"a"), "unclosed_text");
     assert_eq!(kind("answer 1.2.3"), "bad_number");
     assert_eq!(kind("answer @"), "unexpected_character");
+}
+
+/// The hints of `parser/hints.rs`, for the forms of other languages.
+#[test]
+fn forms_of_other_languages() {
+    let cases: &[(&str, &str)] = &[
+        // Indexing.
+        (
+            "let m = 1\nanswer m[\"a\"]",
+            "two values side by side: m [\"a\"]\n  write get(m, \"a\"); positions count from 1",
+        ),
+        (
+            "answer g[r][c]",
+            "two values side by side: g [r]\n  write get(g, r); positions count from 1",
+        ),
+        // `if` in place of `where`.
+        (
+            "answer [x for x in 1..10 if x > 3]",
+            "two values side by side: 10 if\n  use where",
+        ),
+        (
+            "answer count c in \"abc\" if c = \"a\"",
+            "two values side by side: \"abc\" if\n  use where",
+        ),
+        (
+            "answer sum(i for i in 1..3)",
+            "expected , or ), found for\n  put the list in brackets: sum([i for i in 1..3])",
+        ),
+        // Capitals.
+        (
+            "answer True",
+            "expected an expression, found True\n  write true",
+        ),
+        (
+            "answer true AND false",
+            "expected the end of the statement, found AND\n  use and",
+        ),
+        (
+            "answer NOT true",
+            "expected an expression, found NOT\n  use not",
+        ),
+        (
+            "Answer 1",
+            "a statement must start with a keyword\n  did you mean: answer 1",
+        ),
+        (
+            "LET x = 1",
+            "a statement must start with a keyword\n  did you mean: let x = 1",
+        ),
+        // Other languages.
+        (
+            "answer if c then 1 elif d then 2 else 3",
+            "elif is not part of the language\n  write: else if",
+        ),
+        (
+            "answer 15% of 200",
+            "expected the end of the statement, found of\n  write 15% * 200",
+        ),
+        (
+            "answer mod(7, 2)",
+            "expected an expression, found mod\n  mod is an operator: a mod b",
+        ),
+        // A unit after a name.
+        (
+            "answer start + i days",
+            "two values side by side: i days\n  to give a unit to a value write: i * 1 day",
+        ),
+        (
+            "answer (5) km",
+            "two values side by side: 5 km\n  to give a unit to a value write: 5 * 1 km",
+        ),
+        // Reserved words as names.
+        (
+            "answer (count: 3)",
+            "count is a reserved word\n  choose another name",
+        ),
+        // A range on `solve`.
+        (
+            "answer solve x^2 = 4 for x in 1..10",
+            "in must be followed by a unit, found 1\n  solve takes no range; use find for whole numbers or estimate for a numerical root",
+        ),
+    ];
+    for (source, expected) in cases {
+        let got = err(source);
+        let (_, rest) = got.split_once("\n  ").unwrap_or(("", &got));
+        assert_eq!(rest, *expected, "{source:?}");
+    }
+    // An `if` outside a binder keeps the plain hint.
+    assert!(err("answer x if c").ends_with("add an operator, or brackets for a call"));
 }

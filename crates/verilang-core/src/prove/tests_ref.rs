@@ -772,6 +772,9 @@ pub(super) enum Ref {
     Proved(String),
     Unknown,
     Error,
+    /// The reference does not predict the output: a budget share may run
+    /// out first (only soundness is checked).
+    Unpredictable,
 }
 
 impl Ref {
@@ -791,6 +794,7 @@ impl Ref {
             Ref::Proved(d) => format!("prove 1: proved   {d}\nevidence: proved"),
             Ref::Unknown => "prove 1: unknown  no method applies\nevidence: unknown".to_string(),
             Ref::Error => "error".to_string(),
+            Ref::Unpredictable => "unpredictable".to_string(),
         }
     }
 
@@ -806,6 +810,9 @@ impl Ref {
             ("by sign of terms", "signs"),
             ("by induction", "induction"),
             ("by linear integer constraints", "linear"),
+            ("by linear constraints", "linear"),
+            ("by a sum of squares", "squares"),
+            ("by coefficients divisible by", "remainder"),
         ]
         .into_iter()
         .find(|(p, _)| d.starts_with(p))
@@ -880,19 +887,25 @@ fn named(claim: &Claim, vals: &[Q]) -> Vec<(String, Q)> {
 fn remainders(claim: &Claim) -> Option<Vec<(usize, i64, i64)>> {
     let mut out: Vec<(usize, i64, i64)> = Vec::new();
     for c in &claim.conds {
-        let Cond::Rem { var, h, r } = c else {
-            return None;
+        // `v mod h = r` written as a comparison is the same condition.
+        let (var, h, r) = match c {
+            Cond::Rem { var, h, r } => (*var, *h, *r),
+            Cond::Cmp(E::Mod(x, k), Op::Eq, r) => match (&**x, &**k, signed_whole(r)) {
+                (E::Var(v), E::Lit(h, 0), Some(r)) => (*v, *h, r),
+                _ => return None,
+            },
+            Cond::Cmp(..) => return None,
         };
-        if !matches!(claim.vars[*var].1, Dom::Nat | Dom::Int) {
+        if !matches!(claim.vars[var].1, Dom::Nat | Dom::Int) {
             return None;
         }
-        if !(2..=1000).contains(h) || *r < 0 || r >= h {
+        if !(2..=1000).contains(&h) || r < 0 || r >= h {
             return None;
         }
-        if out.iter().any(|(v, _, _)| v == var) {
+        if out.iter().any(|(v, _, _)| *v == var) {
             return None;
         }
-        out.push((*var, *h, *r));
+        out.push((var, h, r));
     }
     Some(out)
 }
@@ -941,13 +954,26 @@ fn join_tools(parts: &[String]) -> String {
     }
 }
 
-fn ref_remainder(claim: &Claim) -> Result<Option<Ref>, Stopped> {
-    if claim.op != Op::Eq {
-        return Ok(None);
+/// `x mod k` with `k` a whole-number literal from 2 to 1000.
+fn modulus(e: &E) -> Option<(E, i64)> {
+    match e {
+        E::Mod(x, k) => match &**k {
+            E::Lit(k, 0) if (2..=1000).contains(k) => Some(((**x).clone(), *k)),
+            _ => None,
+        },
+        _ => None,
     }
-    let Some(rems) = remainders(claim) else {
-        return Ok(None);
-    };
+}
+
+fn is_signed_whole(e: &E) -> bool {
+    match e {
+        E::Lit(_, 0) => true,
+        E::Neg(x) => matches!(**x, E::Lit(_, 0)),
+        _ => false,
+    }
+}
+
+fn ref_remainder(claim: &Claim) -> Result<Option<Ref>, Stopped> {
     if claim
         .vars
         .iter()
@@ -955,24 +981,23 @@ fn ref_remainder(claim: &Claim) -> Result<Option<Ref>, Stopped> {
     {
         return Ok(None);
     }
-    let modulus = |e: &E| -> Option<(E, i64)> {
-        match e {
-            E::Mod(x, k) => match &**k {
-                E::Lit(k, 0) if (2..=1000).contains(k) => Some(((**x).clone(), *k)),
-                _ => None,
-            },
-            _ => None,
+    type First = (Vec<(usize, i64, i64)>, E, i64, Option<E>);
+    let first = || -> Option<First> {
+        if claim.op != Op::Eq {
+            return None;
         }
+        let rems = remainders(claim)?;
+        let (p, k) = modulus(&claim.lhs)?;
+        let q = match modulus(&claim.rhs) {
+            Some((q, k2)) if k2 == k => Some(q),
+            Some(_) => return None,
+            None if is_signed_whole(&claim.rhs) => None,
+            None => return None,
+        };
+        Some((rems, p, k, q))
     };
-    let Some((p, k)) = modulus(&claim.lhs) else {
-        return Ok(None);
-    };
-    let q = match (&claim.rhs, modulus(&claim.rhs)) {
-        (_, Some((q, k2))) if k2 == k => Some(q),
-        (_, Some(_)) => return Ok(None),
-        (E::Lit(_, 0), None) => None,
-        (E::Neg(x), None) if matches!(**x, E::Lit(_, 0)) => None,
-        _ => return Ok(None),
+    let Some((rems, p, k, q)) = first() else {
+        return ref_widened(claim);
     };
     let all: Vec<usize> = (0..claim.vars.len()).collect();
     let m = Mode {
@@ -1007,6 +1032,77 @@ fn ref_remainder(claim: &Claim) -> Result<Option<Ref>, Stopped> {
     }))
 }
 
+/// The second shape of cases of a remainder: every condition and the
+/// comparison is an atom on remainders; every variable takes 0 to `L - 1`.
+fn ref_widened(claim: &Claim) -> Result<Option<Ref>, Stopped> {
+    let all: Vec<usize> = (0..claim.vars.len()).collect();
+    let m = Mode {
+        allowed: &all,
+        nv: claim.vars.len(),
+        item: false,
+        lets: true,
+        whole: true,
+    };
+    let atom = |x: &E, op: Op, y: &E| -> Option<i64> {
+        if !matches!(op, Op::Eq | Op::Ne) {
+            return None;
+        }
+        let (x, y) = if modulus(x).is_none() { (y, x) } else { (x, y) };
+        let (p, k) = modulus(x)?;
+        poly(&p, m, claim)?;
+        match modulus(y) {
+            Some((q, k2)) if k2 == k => {
+                poly(&q, m, claim)?;
+            }
+            Some(_) => return None,
+            None if is_signed_whole(y) => {}
+            None => return None,
+        }
+        Some(k)
+    };
+    let mut ks = Vec::new();
+    for c in &claim.conds {
+        let k = match c {
+            Cond::Rem { h, .. } if (2..=1000).contains(h) => Some(*h),
+            Cond::Rem { .. } => None,
+            Cond::Cmp(x, op, y) => atom(x, *op, y),
+        };
+        let Some(k) = k else {
+            return Ok(None);
+        };
+        ks.push(k);
+    }
+    let Some(k) = atom(&claim.lhs, claim.op, &claim.rhs) else {
+        return Ok(None);
+    };
+    ks.push(k);
+    let mut l = 1i64;
+    for k in ks {
+        l = l / gcd(i128::from(l), i128::from(k)) as i64 * k;
+        if l > 1000 {
+            return Ok(None);
+        }
+    }
+    let combos = (l as f64).powi(claim.vars.len() as i32);
+    if combos > 5000.0 {
+        return Ok(Some(Ref::Unpredictable));
+    }
+    let lists: Vec<Vec<Q>> = claim
+        .vars
+        .iter()
+        .map(|_| (0..l).map(Q::int).collect())
+        .collect();
+    let parts: Vec<String> = claim
+        .vars
+        .iter()
+        .map(|(n, _)| format!("{n} mod {l}"))
+        .collect();
+    Ok(Some(match first_false(claim, &lists)? {
+        Some(vals) => Ref::Refuted(named(claim, &vals)),
+        None => Ref::Proved(format!("by cases of {}", join_tools(&parts))),
+    }))
+}
+
 fn passes(p: &P, strict: bool) -> bool {
     p.values().all(|c| !c.is_neg())
         && (!strict
@@ -1022,6 +1118,9 @@ fn ref_signs(claim: &Claim) -> Result<Option<Ref>, Stopped> {
         Op::Lt => (false, true),
         Op::Eq | Op::Ne => return Ok(None),
     };
+    if remainders(claim).is_none() {
+        return ref_bounded(claim, strict, pos);
+    }
     if !symbolic_conditions(claim) {
         return Ok(None);
     }
@@ -1345,60 +1444,530 @@ fn reference_inner(claim: &Claim) -> Result<Ref, Stopped> {
     if let Some(r) = ref_signs(claim)? {
         return Ok(r);
     }
+    if let Some(r) = ref_squares(claim) {
+        return Ok(r);
+    }
     if let Some(r) = ref_induction(claim)? {
         return Ok(r);
     }
-    Ok(ref_linear(claim).unwrap_or(Ref::Unknown))
+    if let Some(r) = ref_linear(claim) {
+        return Ok(r);
+    }
+    ref_literals(claim)
 }
 
-// The generator's only affine premise is v >= 0. Independently
-// check the constant and the slope along each possible direction.
-fn ref_linear(c: &Claim) -> Option<Ref> {
-    let [Cond::Cmp(E::Var(v), Op::Ge, E::Lit(0, 0))] = c.conds.as_slice() else {
-        return None;
-    };
-    if c.vars
-        .iter()
-        .any(|(_, d)| !matches!(d, Dom::Int | Dom::Nat))
-        || c.op == Op::Ne
-    {
-        return None;
+/// A literal of a bound: `Lit(n, 0)` or `-` before one.
+fn signed_whole(e: &E) -> Option<i64> {
+    match e {
+        E::Lit(n, 0) => Some(*n),
+        E::Neg(x) => match &**x {
+            E::Lit(n, 0) => Some(-*n),
+            _ => None,
+        },
+        _ => None,
     }
-    let occ = in_comparison(c);
-    let mode = Mode {
+}
+
+/// Sign of terms with a bound premise `v >= c` (`v > c`, `c <= v`, `c < v`)
+/// and a difference in `v` alone of degree at least 2.
+fn ref_bounded(claim: &Claim, strict: bool, pos: bool) -> Result<Option<Ref>, Stopped> {
+    let [Cond::Cmp(x, op, y)] = claim.conds.as_slice() else {
+        return Ok(None);
+    };
+    let (v, c, gt) = match (x, op, y) {
+        (E::Var(v), Op::Ge | Op::Gt, c) => (*v, c, *op == Op::Gt),
+        (c, Op::Le | Op::Lt, E::Var(v)) => (*v, c, *op == Op::Lt),
+        _ => return Ok(None),
+    };
+    let Some(c) = signed_whole(c) else {
+        return Ok(None);
+    };
+    let dom = claim.vars[v].1;
+    if !matches!(dom, Dom::Nat | Dom::Int) {
+        return Ok(None);
+    }
+    let mut s = if gt { c + 1 } else { c };
+    if dom == Dom::Nat {
+        s = s.max(0);
+    }
+    let occ = in_comparison(claim);
+    if occ
+        .iter()
+        .any(|w| !matches!(claim.vars[*w].1, Dom::Nat | Dom::Int))
+    {
+        return Ok(None);
+    }
+    let nv = claim.vars.len();
+    let m = Mode {
         allowed: &occ,
-        nv: c.vars.len(),
+        nv,
         item: false,
         lets: true,
         whole: true,
     };
-    let a = poly(&c.lhs, mode, c)?;
-    let b = poly(&c.rhs, mode, c)?;
-    let diff = p_add(&a, &p_scale(&b, Q::int(-1)));
-    let mut constant = 0;
-    for (powers, q) in diff {
-        let n = if matches!(c.op, Op::Le | Op::Lt) {
-            -q.n
-        } else {
-            q.n
-        };
-        match powers.iter().sum::<u32>() {
-            0 => constant = n,
-            1 => {
-                let i = powers.iter().position(|&e| e == 1)?;
-                if n < 0 || c.op == Op::Eq || (i != *v && matches!(c.vars[i].1, Dom::Int)) {
-                    return None;
+    let (Some(p), Some(q)) = (poly(&claim.lhs, m, claim), poly(&claim.rhs, m, claim)) else {
+        return Ok(None);
+    };
+    let d = if pos {
+        p_add(&p, &p_scale(&q, Q::int(-1)))
+    } else {
+        p_add(&q, &p_scale(&p, Q::int(-1)))
+    };
+    if p_vars(&d) != vec![v] || d.keys().all(|e| e.iter().sum::<u32>() < 2) {
+        return Ok(None);
+    }
+    let found = (0..=20).find(|t| {
+        let r = p_add(&p_var(v, nv), &p_const(Q::int(s + t), nv));
+        passes(&p_compose(&d, v, &r, nv), strict)
+    });
+    let Some(t) = found else {
+        return Ok(None);
+    };
+    let start = s + t;
+    if start > s && occ.iter().any(|w| *w != v) {
+        return Ok(None);
+    }
+    for val in s..start {
+        let mut vals = Vec::new();
+        let mut empty = false;
+        for (k, (_, d)) in claim.vars.iter().enumerate() {
+            vals.push(if k == v {
+                Q::int(val)
+            } else {
+                match d {
+                    Dom::Range(lo, hi) => {
+                        if lo > hi {
+                            empty = true;
+                        }
+                        Q::int(*lo)
+                    }
+                    _ => Q::zero(),
                 }
+            });
+        }
+        if empty {
+            continue;
+        }
+        if !holds(claim, &vals)? {
+            return Ok(Some(Ref::Refuted(named(claim, &vals))));
+        }
+    }
+    Ok(Some(Ref::Proved(if start == 0 {
+        "by sign of terms".to_string()
+    } else {
+        format!("by sign of terms from {} = {start}", claim.vars[v].0)
+    })))
+}
+
+/// The determinant of a square matrix, by expansion along the first row.
+fn det(m: &[Vec<Q>]) -> Q {
+    match m.len() {
+        0 => Q::int(1),
+        1 => m[0][0],
+        n => {
+            let mut total = Q::zero();
+            for j in 0..n {
+                let minor: Vec<Vec<Q>> = m[1..]
+                    .iter()
+                    .map(|row| {
+                        row.iter()
+                            .enumerate()
+                            .filter(|(c, _)| *c != j)
+                            .map(|(_, x)| *x)
+                            .collect()
+                    })
+                    .collect();
+                let t = m[0][j].mul(det(&minor));
+                total = if j % 2 == 0 {
+                    total.add(t)
+                } else {
+                    total.sub(t)
+                };
+            }
+            total
+        }
+    }
+}
+
+/// Sum of squares, by Sylvester's criteria: semidefinite when every
+/// principal minor is at least 0, definite when every leading one is
+/// positive.
+fn ref_squares(claim: &Claim) -> Option<Ref> {
+    let (pos, strict) = match claim.op {
+        Op::Ge => (true, false),
+        Op::Gt => (true, true),
+        Op::Le => (false, false),
+        Op::Lt => (false, true),
+        Op::Eq | Op::Ne => return None,
+    };
+    if !claim.conds.is_empty() {
+        return None;
+    }
+    let occ = in_comparison(claim);
+    if occ
+        .iter()
+        .any(|w| !matches!(claim.vars[*w].1, Dom::Nat | Dom::Int | Dom::Number))
+    {
+        return None;
+    }
+    let nv = claim.vars.len();
+    let m = Mode {
+        allowed: &occ,
+        nv,
+        item: false,
+        lets: true,
+        whole: false,
+    };
+    let p = poly(&claim.lhs, m, claim)?;
+    let q = poly(&claim.rhs, m, claim)?;
+    let d = if pos {
+        p_add(&p, &p_scale(&q, Q::int(-1)))
+    } else {
+        p_add(&q, &p_scale(&p, Q::int(-1)))
+    };
+    let vs = p_vars(&d);
+    let n = vs.len();
+    let mut mat = vec![vec![Q::zero(); n + 1]; n + 1];
+    let half = Q::new(1, 2);
+    for (e, c) in &d {
+        let mut ix: Vec<usize> = Vec::new();
+        for (k, a) in e.iter().enumerate() {
+            for _ in 0..*a {
+                ix.push(vs.iter().position(|w| *w == k)?);
+            }
+        }
+        match ix.as_slice() {
+            [] => mat[n][n] = *c,
+            [i] => {
+                mat[*i][n] = c.mul(half);
+                mat[n][*i] = c.mul(half);
+            }
+            [i, j] if i == j => mat[*i][*i] = *c,
+            [i, j] => {
+                mat[*i][*j] = c.mul(half);
+                mat[*j][*i] = c.mul(half);
             }
             _ => return None,
         }
     }
-    let holds = match c.op {
-        Op::Eq => constant == 0,
-        Op::Gt | Op::Lt => constant > 0,
-        _ => constant >= 0,
+    let size = n + 1;
+    let ok = if strict {
+        (1..=size).all(|k| {
+            let lead: Vec<Vec<Q>> = mat[..k].iter().map(|r| r[..k].to_vec()).collect();
+            let v = det(&lead);
+            !v.is_neg() && !v.is_zero()
+        })
+    } else {
+        (1u32..(1 << size)).all(|mask| {
+            let idx: Vec<usize> = (0..size).filter(|i| mask & (1 << i) != 0).collect();
+            let sub: Vec<Vec<Q>> = idx
+                .iter()
+                .map(|i| idx.iter().map(|j| mat[*i][*j]).collect())
+                .collect();
+            !det(&sub).is_neg()
+        })
     };
-    holds.then(|| Ref::Proved("by linear integer constraints".to_string()))
+    ok.then(|| Ref::Proved("by a sum of squares".to_string()))
+}
+
+/// A row `a·x + c >= 0`, or `> 0` when strict.
+#[derive(Clone, Debug)]
+struct LRow {
+    a: Vec<i128>,
+    c: i128,
+    strict: bool,
+}
+
+/// `x - y` as whole coefficients and a constant, fractions cleared; `None`
+/// when it is not of degree at most 1.
+fn affine(claim: &Claim, x: &E, y: &E) -> Option<(Vec<i128>, i128)> {
+    let all: Vec<usize> = (0..claim.vars.len()).collect();
+    let nv = claim.vars.len();
+    let m = Mode {
+        allowed: &all,
+        nv,
+        item: false,
+        lets: true,
+        whole: false,
+    };
+    let d = p_add(
+        &poly(x, m, claim)?,
+        &p_scale(&poly(y, m, claim)?, Q::int(-1)),
+    );
+    let mut l: i128 = 1;
+    for c in d.values() {
+        let (_, den) = c.parts();
+        l = l / gcd(l, den) * den;
+    }
+    let mut a = vec![0i128; nv];
+    let mut k = 0i128;
+    for (e, c) in &d {
+        let (num, den) = c.parts();
+        let v = num * (l / den);
+        match e.iter().sum::<u32>() {
+            0 => k = v,
+            1 => a[e.iter().position(|x| *x == 1)?] = v,
+            _ => return None,
+        }
+    }
+    Some((a, k))
+}
+
+/// The systems (an `or` of `and`s) of `d op 0`.
+fn lsystems(a: &[i128], c: i128, op: Op) -> Vec<Vec<LRow>> {
+    let pos = |strict| LRow {
+        a: a.to_vec(),
+        c,
+        strict,
+    };
+    let neg = |strict| LRow {
+        a: a.iter().map(|x| -x).collect(),
+        c: -c,
+        strict,
+    };
+    match op {
+        Op::Ge => vec![vec![pos(false)]],
+        Op::Gt => vec![vec![pos(true)]],
+        Op::Le => vec![vec![neg(false)]],
+        Op::Lt => vec![vec![neg(true)]],
+        Op::Eq => vec![vec![pos(false), neg(false)]],
+        Op::Ne => vec![vec![pos(true)], vec![neg(true)]],
+    }
+}
+
+fn negate(op: Op) -> Op {
+    match op {
+        Op::Eq => Op::Ne,
+        Op::Ne => Op::Eq,
+        Op::Lt => Op::Ge,
+        Op::Le => Op::Gt,
+        Op::Gt => Op::Le,
+        Op::Ge => Op::Lt,
+    }
+}
+
+/// A row over whole variables only: strict becomes `>= 1`, and the
+/// coefficients are divided by their gcd, the constant rounded down; any
+/// other row is divided by the gcd of all its numbers.
+fn tighten_row(r: &mut LRow, whole: &[bool]) {
+    let integral = r.a.iter().zip(whole).all(|(x, w)| *x == 0 || *w);
+    if integral && r.strict {
+        r.c -= 1;
+        r.strict = false;
+    }
+    let mut g = r.a.iter().fold(0, |g, x| gcd(g, *x));
+    if !integral {
+        g = gcd(g, r.c);
+    }
+    if g > 1 {
+        for x in &mut r.a {
+            *x /= g;
+        }
+        r.c = if integral { r.c.div_euclid(g) } else { r.c / g };
+    }
+}
+
+/// Whether eliminating the variables in order leaves a false row.
+fn refuted_system(mut rows: Vec<LRow>, whole: &[bool]) -> bool {
+    for i in 0..whole.len() {
+        rows.iter_mut().for_each(|r| tighten_row(r, whole));
+        let (zero, rest): (Vec<LRow>, Vec<LRow>) = rows.into_iter().partition(|r| r.a[i] == 0);
+        let mut next = zero;
+        for p in rest.iter().filter(|r| r.a[i] > 0) {
+            for q in rest.iter().filter(|r| r.a[i] < 0) {
+                if next.len() >= 128 {
+                    return false;
+                }
+                let (u, w) = (-q.a[i], p.a[i]);
+                next.push(LRow {
+                    a: p.a.iter().zip(&q.a).map(|(x, y)| x * u + y * w).collect(),
+                    c: p.c * u + q.c * w,
+                    strict: p.strict || q.strict,
+                });
+            }
+        }
+        rows = next;
+    }
+    rows.iter_mut().for_each(|r| tighten_row(r, whole));
+    rows.iter().any(|r| r.c < 0 || (r.strict && r.c <= 0))
+}
+
+/// Linear constraints: conditions and comparison affine, refuted system by
+/// system after negating the comparison.
+fn ref_linear(c: &Claim) -> Option<Ref> {
+    let nv = c.vars.len();
+    let mut bounds = Vec::new();
+    let mut whole = Vec::new();
+    for (i, (_, d)) in c.vars.iter().enumerate() {
+        let unit = |s: i128, k: i128| {
+            let mut a = vec![0; nv];
+            a[i] = s;
+            LRow {
+                a,
+                c: k,
+                strict: false,
+            }
+        };
+        match d {
+            Dom::Nat => bounds.push(unit(1, 0)),
+            Dom::Int | Dom::Number => {}
+            Dom::Range(lo, hi) => {
+                bounds.push(unit(1, -i128::from(*lo)));
+                bounds.push(unit(-1, i128::from(*hi)));
+            }
+        }
+        whole.push(*d != Dom::Number);
+    }
+    let mut systems: Vec<Vec<LRow>> = vec![Vec::new()];
+    let mut parts: Vec<(E, Op, E)> = Vec::new();
+    for cd in &c.conds {
+        let Cond::Cmp(x, op, y) = cd else {
+            return None;
+        };
+        parts.push((x.clone(), *op, y.clone()));
+    }
+    parts.push((c.lhs.clone(), negate(c.op), c.rhs.clone()));
+    for (x, op, y) in &parts {
+        let (a, k) = affine(c, x, y)?;
+        let alts = lsystems(&a, k, *op);
+        let mut next = Vec::new();
+        for s in &systems {
+            for t in &alts {
+                let mut u = s.clone();
+                u.extend(t.iter().cloned());
+                next.push(u);
+            }
+        }
+        systems = next;
+    }
+    for s in systems {
+        let mut rows = bounds.clone();
+        rows.extend(s);
+        if !refuted_system(rows, &whole) {
+            return None;
+        }
+    }
+    let numbers = c.vars.iter().any(|(_, d)| *d == Dom::Number);
+    Some(Ref::Proved(
+        if numbers {
+            "by linear constraints"
+        } else {
+            "by linear integer constraints"
+        }
+        .to_string(),
+    ))
+}
+
+/// The whole-number literals of `e`, read with a `-` before them.
+fn literals_of(e: &E, out: &mut Vec<i64>) {
+    match e {
+        E::Lit(n, 0) => out.push(*n),
+        E::Neg(x) if matches!(**x, E::Lit(_, 0)) => {
+            if let E::Lit(n, 0) = **x {
+                out.push(-n);
+            }
+        }
+        E::Lit(..) | E::Var(_) | E::I | E::Let(_) => {}
+        E::Neg(x) | E::Abs(x) => literals_of(x, out),
+        E::Add(x, y) | E::Sub(x, y) | E::Mul(x, y) | E::Pow(x, y) | E::Div(x, y) | E::Mod(x, y) => {
+            literals_of(x, out);
+            literals_of(y, out);
+        }
+        E::Sum(item, start, end) => {
+            literals_of(item, out);
+            out.push(*start);
+            literals_of(end, out);
+        }
+        E::F(_, args) => args.iter().for_each(|a| literals_of(a, out)),
+    }
+}
+
+fn uses_sums_or_calls(e: &E) -> bool {
+    match e {
+        E::Sum(..) | E::F(..) => true,
+        E::Lit(..) | E::Var(_) | E::I | E::Let(_) => false,
+        E::Neg(x) | E::Abs(x) => uses_sums_or_calls(x),
+        E::Add(x, y) | E::Sub(x, y) | E::Mul(x, y) | E::Pow(x, y) | E::Div(x, y) | E::Mod(x, y) => {
+            uses_sums_or_calls(x) || uses_sums_or_calls(y)
+        }
+    }
+}
+
+/// The second part of the counterexample search: `L - 1`, `L` and `L + 1`
+/// for each literal `L` in ascending order, added to each variable's small
+/// values; the combinations of small values only are skipped.
+fn ref_literals(claim: &Claim) -> Result<Ref, Stopped> {
+    if claim.vars.iter().any(|(_, d)| matches!(d, Dom::Range(..))) {
+        return Ok(Ref::Unknown);
+    }
+    let mut lits = Vec::new();
+    for c in &claim.conds {
+        match c {
+            Cond::Rem { h, r, .. } => {
+                lits.push(*h);
+                lits.push(*r);
+            }
+            Cond::Cmp(x, _, y) => {
+                literals_of(x, &mut lits);
+                literals_of(y, &mut lits);
+            }
+        }
+    }
+    literals_of(&claim.lhs, &mut lits);
+    literals_of(&claim.rhs, &mut lits);
+    lits.sort_unstable();
+    lits.dedup();
+    let mut lists = Vec::new();
+    let mut added = false;
+    let mut large = false;
+    for (_, d) in &claim.vars {
+        let mut list = search_values(*d);
+        let small = list.len();
+        for l in &lits {
+            for x in [l - 1, *l, l + 1] {
+                if *d == Dom::Nat && x < 0 {
+                    continue;
+                }
+                let q = Q::int(x);
+                if !list.contains(&q) {
+                    list.push(q);
+                    added = true;
+                    large |= x.abs() > 300;
+                }
+            }
+        }
+        lists.push((list, small));
+    }
+    if !added {
+        return Ok(Ref::Unknown);
+    }
+    let calls =
+        !claim.defs.is_empty() || uses_sums_or_calls(&claim.lhs) || uses_sums_or_calls(&claim.rhs);
+    let combos: usize = lists.iter().map(|(l, _)| l.len()).product();
+    if (calls && large) || combos > 2500 {
+        return Ok(Ref::Unpredictable);
+    }
+    let mut idx = vec![0usize; lists.len()];
+    loop {
+        if idx.iter().zip(&lists).any(|(i, (_, n))| i >= n) {
+            let vals: Vec<Q> = idx.iter().zip(&lists).map(|(i, (l, _))| l[*i]).collect();
+            if !holds(claim, &vals)? {
+                return Ok(Ref::Refuted(named(claim, &vals)));
+            }
+        }
+        let mut k = idx.len();
+        loop {
+            if k == 0 {
+                return Ok(Ref::Unknown);
+            }
+            k -= 1;
+            idx[k] += 1;
+            if idx[k] < lists[k].0.len() {
+                break;
+            }
+            idx[k] = 0;
+        }
+    }
 }
 
 /// Which methods' shapes hold for the claim, by the reference's recognisers
@@ -1434,6 +2003,7 @@ pub(super) fn shape_holds(claim: &Claim, method: &str) -> bool {
                 )
                 .is_some()
         }
+        "squares" => ref_squares(claim).is_some(),
         "remainder" | "signs" | "induction" => {
             // A verdict of the reference's method means its shape held.
             let r = match method {

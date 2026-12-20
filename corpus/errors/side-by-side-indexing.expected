@@ -1,0 +1,3 @@
+error at line 2, column 10
+  two values side by side: xs [1]
+  write get(xs, 1); positions count from 1

@@ -1,0 +1,2 @@
+let alphabet = "abcdefghijklmnopqrstuvwxyz"
+answer [position(alphabet, c) for c in "veri"]

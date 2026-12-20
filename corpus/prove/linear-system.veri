@@ -1,0 +1,1 @@
+prove all x, y in Int: x + y = 10 and x - y = 2 implies x = 6 and y = 4

@@ -521,6 +521,45 @@ impl Rat {
         if a.den == b.den {
             return Rat::reduce(&a.num + &b.num, a.den.clone());
         }
+        // The two-gcd method (Knuth, TAOCP vol. 2, 4.5.1): with g = gcd(b, d),
+        // a/b + c/d = (a·(d/g) + c·(b/g)) / (b·d/g), and only g can still share a
+        // factor with that numerator. So adding a small fraction to a large one
+        // is linear in the large one's size.
+        let g = a.den.gcd(&b.den);
+        if g.is_one() {
+            // gcd(a·d + c·b, b·d) = 1 when b and d are coprime: already reduced.
+            let num = &(&a.num * &b.den) + &(&b.num * &a.den);
+            if num.is_zero() {
+                return Rat::zero();
+            }
+            return Rat {
+                num,
+                den: &a.den * &b.den,
+            };
+        }
+        let exact = |x: &Int, y: &Int| -> Int {
+            if y.is_one() {
+                x.clone()
+            } else {
+                x.div_rem_trunc(y).map(|(q, _)| q).unwrap_or_default()
+            }
+        };
+        let (b1, d1) = (exact(&a.den, &g), exact(&b.den, &g));
+        let t = &(&a.num * &d1) + &(&b.num * &b1);
+        if t.is_zero() {
+            return Rat::zero();
+        }
+        let g2 = t.gcd(&g);
+        Rat {
+            num: exact(&t, &g2),
+            den: &b1 * &exact(&b.den, &g2),
+        }
+    }
+
+    /// The general path of `+` as it was before the two-gcd method: multiply,
+    /// then reduce. The tests' reference for [`Rat::add_general`].
+    #[cfg(test)]
+    pub(super) fn add_reference(a: &Rat, b: &Rat) -> Rat {
         let num = &(&a.num * &b.den) + &(&b.num * &a.den);
         Rat::reduce(num, &a.den * &b.den)
     }

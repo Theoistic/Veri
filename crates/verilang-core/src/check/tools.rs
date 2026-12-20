@@ -116,7 +116,11 @@ impl Checker<'_> {
         } else {
             let candidates = self.function_candidates();
             let mut d = Diagnostic::at(ErrorKind::UnknownFunction, callee.span, &[name]);
-            if let Some(near) = nearest(name, candidates.iter().map(|s| &**s)) {
+            if let Some(alias) = crate::syntax::function_alias(name) {
+                d = d.hint_text(alias_hint(alias, e));
+            } else if let Some(near) =
+                crate::syntax::nearest_spelling(name, candidates.iter().map(|s| &**s))
+            {
                 d = d.hint(0, &[near]);
             }
             self.report(d);
@@ -240,7 +244,15 @@ impl Checker<'_> {
         let literals: Vec<Option<Value>> = args.iter().map(CheckedExpr::literal).collect();
         if !approximate && let Some(p) = check_literals(chosen.row, &literals, &self.types) {
             let spans: Vec<Span> = args.iter().map(|a| a.span).collect();
-            let p = p.written_as(&crate::syntax::print_expr(e));
+            let mut p = p.written_as(&crate::syntax::print_expr(e));
+            // The hint of `missing_key` shows the arguments as written, as
+            // the evaluator's does.
+            if p.kind == ErrorKind::MissingKey
+                && let Some((_, fills)) = &mut p.hint
+                && fills.is_empty()
+            {
+                *fills = args.iter().map(CheckedExpr::print).collect();
+            }
             self.report(p.diagnostic(callee.span, &spans));
         }
         if crate::library::FUNCTIONS
@@ -280,11 +292,8 @@ impl Checker<'_> {
                 );
             }
             CallProblem::WrongType { expected, found } => {
-                self.report(Diagnostic::at(
-                    ErrorKind::WrongType,
-                    at,
-                    &[&expected, &found],
-                ));
+                let d = Diagnostic::at(ErrorKind::WrongType, at, &[&expected, &found]);
+                self.report(wrong_argument_hint(d, name, &found, e));
             }
             CallProblem::NotOrdered(t) => {
                 let w = t.written(&self.types);
@@ -355,6 +364,12 @@ impl Checker<'_> {
         let param_ty = sig.params.get(param).map_or(Type::Any, |(_, t)| t.clone());
         if !matches!(param_ty, Type::Any) && common(&param_ty, &pattern_ty).is_none() {
             self.mismatch(&param_ty, &pattern_ty, w.pattern.span);
+        } else if let Some(p) =
+            whole_literal_problem(w.param.as_str(), &param_ty, &pattern, &self.types)
+        {
+            // A number the parameter can never be: `when n is -1` or
+            // `when n is 0.5` for a `Nat`.
+            self.report(p.diagnostic(w.pattern.span, &[]));
         }
         Some(When {
             param,
@@ -384,5 +399,84 @@ impl Checker<'_> {
                 Some((Value::Named(ty, pos), Type::Named(ty)))
             }
         }
+    }
+}
+
+/// The hint of a row of `FUNCTION_ALIASES` for the call `e`. Only `range`
+/// fills anything in: the range its arguments give, counted as Python
+/// counts, so `range(1, 10)` gives `1..9`; `a..b` for any other arguments.
+fn alias_hint(alias: &crate::syntax::FunctionAlias, e: &Expr) -> String {
+    let printed: Vec<String> = match &e.kind {
+        ast::ExprKind::Call { args, .. } => args
+            .iter()
+            .map(|a| crate::syntax::print_expr(&a.item))
+            .collect(),
+        _ => Vec::new(),
+    };
+    let below = |hi: &str| match hi.parse::<i64>().ok().and_then(|n| n.checked_sub(1)) {
+        Some(n) => n.to_string(),
+        None => format!("{hi} - 1"),
+    };
+    let range = match printed.as_slice() {
+        [hi] => format!("0..{}", below(hi)),
+        [lo, hi] => format!("{lo}..{}", below(hi)),
+        _ => "a..b".to_string(),
+    };
+    alias.filled(&[&range])
+}
+
+/// The functions that take a list, to which a program often gives a text.
+const LIST_FUNCTIONS: &[&str] = &["tally", "sort", "unique", "distinct"];
+
+/// The hint of `wrong_type` for an argument of the call `e` to `name` of
+/// type `found`: a text where a list is expected, or the result of `solve`.
+fn wrong_argument_hint(d: Diagnostic, name: &str, found: &str, e: &Expr) -> Diagnostic {
+    let first = match &e.kind {
+        ast::ExprKind::Call { args, .. } => {
+            args.first().map(|a| crate::syntax::print_expr(&a.item))
+        }
+        _ => None,
+    };
+    let Some(first) = first else {
+        return d;
+    };
+    if found == "Text" && LIST_FUNCTIONS.contains(&name) {
+        d.hint(1, &[&first])
+    } else if found == "Solutions" {
+        d.hint(2, &[&first])
+    } else {
+        d
+    }
+}
+
+/// The hint `did you mean: …` of `expected`.
+const EXPECTED_DID_YOU_MEAN: usize = 4;
+
+/// A reading error at a capitalised word directly followed by `(` whose
+/// lower-case form is a library function, as in `Sum([1, 2])`, gets the
+/// hint `did you mean: sum`. The parser cannot give it, since the library
+/// is not known there. Any other error is returned as it is.
+pub fn reading_hint(d: Diagnostic, source: &str) -> Diagnostic {
+    if d.kind != ErrorKind::Expected || d.suggestion.is_some() {
+        return d;
+    }
+    let Some(span) = d.span else {
+        return d;
+    };
+    let rest = source.get(span.start as usize..).unwrap_or("");
+    let len = rest
+        .bytes()
+        .take_while(|b| b.is_ascii_alphanumeric() || *b == b'_')
+        .count();
+    let word = rest.get(..len).unwrap_or("");
+    let called = rest.get(len..).is_some_and(|r| r.starts_with('('));
+    if !called || !word.starts_with(|c: char| c.is_ascii_uppercase()) {
+        return d;
+    }
+    let lower = word.to_ascii_lowercase();
+    if crate::library::is_library_function(&lower) {
+        d.hint(EXPECTED_DID_YOU_MEAN, &[&lower])
+    } else {
+        d
     }
 }

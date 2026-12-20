@@ -1,3 +1,4 @@
-error at line 1, column 8
-  10000 cases is more than the budget of 992 steps
-  narrow the ranges or add a condition
+answer: 2 solutions
+  x = 1, y = 7
+  x = 7, y = 1
+evidence: exhaustive, 10000 cases

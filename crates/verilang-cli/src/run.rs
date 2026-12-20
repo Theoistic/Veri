@@ -30,9 +30,10 @@
 //! - A call with no canned line fails with `no result given for …`, the
 //!   arguments printed in full and joined by `, ` (output.md section 7).
 //! - The interpreter runs on a thread with a 1 GiB stack (reserved, not
-//!   committed: only what a run touches takes memory), and a run may use
-//!   all of it but 16 MiB ([`STACK_ALLOWANCE`]) before it stops with
-//!   `too_deep_calls`. If that thread cannot be started or ends by
+//!   committed: only what a run touches takes memory), and a run may use as
+//!   much of it as its memory limit, at least [`STACK_FLOOR`] and at most
+//!   all of it but 16 MiB ([`STACK_ALLOWANCE`]), before it stops with
+//!   `too_deep_calls` ([`stack_allowance`]). If that thread cannot be started or ends by
 //!   unwinding, the output is the `internal` error and the exit code 1.
 //! - A file that cannot be read gives `cannot read <file>: <why>` on
 //!   standard error, with `no such file` and `not UTF-8 text` for the two
@@ -85,6 +86,18 @@ pub const STACK_BYTES: usize = 1024 * 1024 * 1024;
 /// holds what a run does after its last check of the stack, and the
 /// command's own frames below the run.
 pub const STACK_ALLOWANCE: usize = STACK_BYTES - 16 * 1024 * 1024;
+
+/// The least native stack a run may use, whatever its memory limit.
+pub const STACK_FLOOR: usize = 64 * 1024 * 1024;
+
+/// The native stack a run with this memory limit may use: the memory limit,
+/// so that the stack too is inside the memory budget, but at least
+/// [`STACK_FLOOR`] and at most [`STACK_ALLOWANCE`].
+pub fn stack_allowance(limits: &Limits) -> usize {
+    usize::try_from(limits.memory_bytes)
+        .unwrap_or(usize::MAX)
+        .clamp(STACK_FLOOR, STACK_ALLOWANCE)
+}
 
 /// The limits of a run: the defaults, then the setup file's, then the flags'.
 pub fn limits(setup: &Setup, flags: &LimitSettings) -> Limits {
@@ -220,7 +233,7 @@ pub fn run_program_with_clock(
     let work = move || -> Result<(String, bool), String> {
         let mut session = configure_with_clock(&parsed, &flags, &clock)
             .map_err(|e| with_setup_name(&setup_name, e))?;
-        session.set_stack_allowance(STACK_ALLOWANCE);
+        session.set_stack_allowance(stack_allowance(&session.limits()));
         let result = session.run(&program);
         let text = if json {
             result.to_json(&program)

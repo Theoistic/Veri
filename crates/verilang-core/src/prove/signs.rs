@@ -1,5 +1,8 @@
 //! 5. Sign of terms (implementation guide section 6.8).
 //!
+//! A claim `v >= c implies C` (one bound on the only variable of `D`, `D` of
+//! degree at least 2) is taken by [`bounded`]: the bound sets the start.
+//!
 //! The closed shape: the claim is `all …: C` or `all …: H implies C` with
 //! conditions on remainders (`premise.rs`), each on a variable that occurs in
 //! `C`; `C` is `P >= Q`, `P > Q`, `P <= Q` or `P < Q`, where `P` and `Q` are
@@ -36,16 +39,16 @@
 //!   not pass has no later start (the substitutions keep every variable in
 //!   the polynomial, so it never has exactly one).
 
-use crate::check::Slot;
+use crate::check::{CheckedExpr, CheckedKind, Slot};
 use crate::eval::{Interp, Stop};
 use crate::formula::{Poly, Symbol};
 use crate::num::Rat;
-use crate::syntax::ast::CompareOp;
+use crate::syntax::ast::{BinaryOp, CompareOp};
 use crate::value::Value;
 
 use super::identity::occurring;
 use super::premise::Premise;
-use super::shape::{Ctx, build, compile, formula_outcome, single_comparison};
+use super::shape::{Ctx, build, compile, formula_outcome, signed_whole_literal, single_comparison};
 use super::{Claim, Kind, Method, Verdict, check_at};
 
 /// Whether `p` passes: no negative coefficient, and for a strict comparison a
@@ -115,7 +118,7 @@ pub(super) fn signs(
     premise: &Premise<'_>,
 ) -> Result<Option<Verdict>, Stop> {
     let Premise::Shaped { c, .. } = premise else {
-        return Ok(None);
+        return bounded(interp, claim);
     };
     let Some((lhs, op, rhs)) = single_comparison(c) else {
         return Ok(None);
@@ -272,5 +275,154 @@ pub(super) fn signs(
     {
         from.push((name, i32::try_from(s).unwrap_or(i32::MIN)));
     }
+    Ok(Some(Verdict::Proved(Method::Signs { from })))
+}
+
+/// `v >= c`, `v > c`, `c <= v` or `c < v` with `v` a variable of the claim
+/// over `Nat` or `Int` and `c` a whole-number literal: the variable and the
+/// least whole value that meets it.
+fn bound(claim: &Claim<'_>, e: &CheckedExpr) -> Option<(usize, i64)> {
+    let (l, op, r) = single_comparison(e)?;
+    let (v, c, strict) = match (&l.kind, op, &r.kind) {
+        (CheckedKind::Local(s), CompareOp::Ge | CompareOp::Gt, _) => (*s, r, op == CompareOp::Gt),
+        (_, CompareOp::Le | CompareOp::Lt, CheckedKind::Local(s)) => (*s, l, op == CompareOp::Lt),
+        _ => return None,
+    };
+    let i = claim.var_of(v)?;
+    let kind = claim.vars.get(i)?.kind;
+    if !matches!(kind, Kind::Nat | Kind::Int) {
+        return None;
+    }
+    let mut start = signed_whole_literal(c)?.to_int()?.to_i64()?;
+    if strict {
+        start = start.checked_add(1)?;
+    }
+    if kind == Kind::Nat {
+        start = start.max(0);
+    }
+    // The start is printed as a 32-bit number, and later starts add 20.
+    (i32::try_from(start).ok()? < i32::MAX - 20).then_some((i, start))
+}
+
+/// Sign of terms with a bound: the claim is `all …: v >= c implies C` (or
+/// `v > c`, `c <= v`, `c < v`), `v` over `Nat` or `Int`, `c` a whole-number
+/// literal, `C` as in the shape above, and `v` the only variable of `D`.
+/// The bound sets the start `s` (`c`, or `c + 1` for a strict bound, and
+/// not below 0 over `Nat`); below it the condition is false and the claim
+/// holds. The first `t` from 0 to 20 at which `D` with `m + s + t` for `v`
+/// passes gives the start `s + t`; the values from `s` to the start minus 1
+/// are checked by computation, ascending. The detail names the start when
+/// it is not 0. `D` must have degree at least 2.
+fn bounded(interp: &mut Interp<'_>, claim: &Claim<'_>) -> Result<Option<Verdict>, Stop> {
+    let CheckedKind::Binary {
+        op: BinaryOp::Implies,
+        lhs: h,
+        rhs: c,
+        ..
+    } = &claim.body.kind
+    else {
+        return Ok(None);
+    };
+    let Some((ix, s)) = bound(claim, h) else {
+        return Ok(None);
+    };
+    let Some((lhs, op, rhs)) = single_comparison(c) else {
+        return Ok(None);
+    };
+    let (pos_side, strict) = match op {
+        CompareOp::Ge => (true, false),
+        CompareOp::Gt => (true, true),
+        CompareOp::Le => (false, false),
+        CompareOp::Lt => (false, true),
+        CompareOp::Eq | CompareOp::Ne => return Ok(None),
+    };
+    let none = Premise::Shaped {
+        conds: Vec::new(),
+        c,
+    };
+    let Some(vars) = occurring(claim, &none, c) else {
+        return Ok(None);
+    };
+    let mut in_c = Vec::with_capacity(vars.len());
+    for (slot, _) in &vars {
+        let Some(i) = claim.var_of(*slot) else {
+            return Ok(None);
+        };
+        if !matches!(
+            claim.vars.get(i).map(|v| v.kind),
+            Some(Kind::Nat | Kind::Int)
+        ) {
+            return Ok(None);
+        }
+        in_c.push(i);
+    }
+    let all = claim.slots();
+    let ctx = Ctx {
+        vars: &vars,
+        forbidden: &all,
+        lets: true,
+        whole: true,
+    };
+    let (Some(cp), Some(cq)) = (compile(lhs, &ctx, interp), compile(rhs, &ctx, interp)) else {
+        return Ok(None);
+    };
+    let Some(p) = build(&cp, interp.budget())? else {
+        return Ok(None);
+    };
+    let Some(q) = build(&cq, interp.budget())? else {
+        return Ok(None);
+    };
+    let d = if pos_side {
+        formula_outcome(p.sub(&q, interp.budget()))?
+    } else {
+        formula_outcome(q.sub(&p, interp.budget()))?
+    };
+    let Some(d) = d else {
+        return Ok(None);
+    };
+    let Some(var) = claim.vars.get(ix) else {
+        return Ok(None);
+    };
+    let sym = super::shape::symbol_of(var.slot);
+    let syms = d.symbols();
+    // An affine `D` is left to linear constraints, which proved such claims
+    // before this route existed.
+    if syms.len() != 1 || !syms.contains(&sym) || d.terms().all(|(m, _)| m.degree() < 2) {
+        return Ok(None);
+    }
+    let mut start = None;
+    for t in 0..=20i64 {
+        let Some(q) = shifted(&sym, s + t, interp)? else {
+            return Ok(None);
+        };
+        let Some(moved) = substitute(&d, &sym, &q, interp)? else {
+            return Ok(None);
+        };
+        if passes(&moved, strict) {
+            start = Some(s + t);
+            break;
+        }
+    }
+    let Some(start) = start else {
+        return Ok(None);
+    };
+    if start > s && in_c.iter().any(|i| *i != ix) {
+        // A variable occurs in C but not in D: its value is not given.
+        return Ok(None);
+    }
+    for v in s..start {
+        let mut given: Vec<Option<Value>> = vec![None; claim.vars.len()];
+        if let Some(g) = given.get_mut(ix) {
+            *g = Some(Value::int(v));
+        }
+        if let Some(case) = check_at(interp, claim, &given)? {
+            return Ok(Some(Verdict::Refuted(case)));
+        }
+    }
+    let from = if start == 0 {
+        Vec::new()
+    } else {
+        vec![(var.name.clone(), i32::try_from(start).unwrap_or(i32::MAX))]
+    };
     Ok(Some(Verdict::Proved(Method::Signs { from })))
 }

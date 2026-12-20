@@ -1,0 +1,1 @@
+prove all a, b in Int: (a^2 + b^2) mod 4 != 3

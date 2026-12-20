@@ -7,7 +7,7 @@
 <title>Veri — A reasoning language for language models</title>
 <meta name="description" content="Explore interactive Sudoku, Tower of Hanoi and travel puzzles. Run editable Veri programs, exact algebra and proofs in your browser and inspect each result.">
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=0.2.0-rc2">
+<link rel="stylesheet" href="./style.css?v=0.3.0">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,7 +23,7 @@
 <header>
   <div class="wrap bar">
     <a class="brand" href="#top"><img src="./mark.svg" width="34" height="34" alt="">Veri</a>
-    <a class="version" href="#docs/roadmap" title="0.2.0 roadmap">v0.2.0</a>
+    <a class="version" href="#docs/roadmap" title="0.3.0 roadmap">v0.3.0</a>
     <button class="menu icon" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
     <nav id="navigation" aria-label="Main">
       <a href="#top">Overview</a>
@@ -121,7 +121,7 @@
       </div>
       <div class="benchmark">
         <div><strong>8,916,100,448,256</strong>possible assignments · 12¹²</div>
-        <div><strong>280</strong>interpreter steps · Veri 0.2.0</div>
+        <div><strong>280</strong>interpreter steps · Veri 0.3.0</div>
       </div>
     </section>
     <section class="more">
@@ -166,7 +166,7 @@
   <a href="#docs/model-reference">For models</a><a href="#docs/embedding">Embedding</a><a href="#docs/roadmap">Roadmap</a>
 </div></footer>
 <script type="module">
-  import("./app.js?v=0.2.0-rc2").catch(error => {
+  import("./app.js?v=0.3.0").catch(error => {
     document.getElementById("response").textContent = "Could not load the playground. " + error.message;
   });
 </script>

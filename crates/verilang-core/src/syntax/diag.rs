@@ -240,6 +240,8 @@ pub static ERRORS: &[ErrorInfo] = &[
             "only plain ASCII outside text and comments",
             // For a control character inside text.
             "write a line break as \\n and a tab as \\t",
+            // For a character of `PLAIN_FORMS`, with its plain form.
+            "write … instead",
         ],
     ),
     row(
@@ -264,7 +266,8 @@ pub static ERRORS: &[ErrorInfo] = &[
         Reading,
         M1,
         &["not a number: …"],
-        &[],
+        // For a comma written as a thousands separator.
+        &["write … or …; for separate items put a space after the comma"],
     ),
     // The hints of `slip` are those of [`SLIPS`], one per slip.
     row(
@@ -287,8 +290,17 @@ pub static ERRORS: &[ErrorInfo] = &[
             // After `prove`, where the claim must be an `all` form.
             "expected all, found …",
         ],
-        // After `prove`.
-        &["use check for a claim about given values"],
+        // After `prove`; then the hints of `parser/hints.rs`, and the
+        // capitalised library function of `check::reading_hint`.
+        &[
+            "use check for a claim about given values",
+            "put the list in brackets: …",
+            "write …",
+            "use …",
+            "did you mean: …",
+            "write … * …",
+            "put brackets around it: (…)",
+        ],
     ),
     row(
         K::UnclosedBracket,
@@ -308,8 +320,15 @@ pub static ERRORS: &[ErrorInfo] = &[
         Reading,
         M1,
         &["a statement must start with a keyword"],
-        // When one fits.
-        &["did you mean: let …", "did you mean: answer …"],
+        // When one fits and the text suggested parses; the fourth for `def`.
+        &[
+            "did you mean: let …",
+            "did you mean: answer …",
+            "did you mean: check …",
+            "a function is written: define f(x: Number) gives Number = …",
+            // A statement keyword written with capitals.
+            "did you mean: …",
+        ],
     ),
     row(
         K::SideBySide,
@@ -317,7 +336,13 @@ pub static ERRORS: &[ErrorInfo] = &[
         Reading,
         M1,
         &["two values side by side: … …"],
-        &["add an operator, or brackets for a call"],
+        // Otherwise, before `[`, before `if` in a binder, and before a unit.
+        &[
+            "add an operator, or brackets for a call",
+            "write get(…, …); positions count from 1",
+            "use where",
+            "to give a unit to a value write: … * 1 …",
+        ],
     ),
     row(
         K::ChainNotAllowed,
@@ -342,12 +367,13 @@ pub static ERRORS: &[ErrorInfo] = &[
         Reading,
         M1,
         &["in must be followed by a unit, found …"],
-        // The first that applies: before `offset(`; after a bare number;
-        // otherwise.
+        // The first that applies: after `solve … for x`; before `offset(`;
+        // before what can start a value; after a bare number.
         &[
+            "solve takes no range; use find for whole numbers or estimate for a numerical root",
             "to change the offset write: at_offset(…, offset(…))",
-            "for inches write: … inch",
             "to test membership write: … contains …",
+            "for inches write: … inch",
         ],
     ),
     row(
@@ -407,7 +433,8 @@ pub static ERRORS: &[ErrorInfo] = &[
         Checking,
         M1,
         &["… has no field …"],
-        &["did you mean: …"],
+        // Then for the result of `solve`.
+        &["did you mean: …", "write solution(…, …)"],
     ),
     row(
         K::NameTaken,
@@ -435,7 +462,12 @@ pub static ERRORS: &[ErrorInfo] = &[
         Checking,
         M1,
         &["… is both a unit and a name here"],
-        &["add brackets: (…) / …"],
+        // After `/`, after `*`, and directly after a number.
+        &[
+            "add brackets: (…) / …",
+            "add brackets: (…) * …",
+            "to multiply write: … * …",
+        ],
     ),
     row(
         K::WrongType,
@@ -443,7 +475,13 @@ pub static ERRORS: &[ErrorInfo] = &[
         Checking,
         M1,
         &["expected …, found …"],
-        &[],
+        // `text + x` with `x` no text; for a text given where a list is
+        // expected; and for the result of `solve` given to `get`.
+        &[
+            "write text(…)",
+            "for the characters write: [c for c in …]",
+            "write solution(…, …)",
+        ],
     ),
     row(
         K::WrongArgumentCount,
@@ -613,11 +651,19 @@ pub static ERRORS: &[ErrorInfo] = &[
         "no_exact_root",
         Running,
         M1,
-        &["… has no exact value"],
+        &[
+            "… has no exact value",
+            // A constant where a quantity's number must be a fraction.
+            "the number of a quantity must be an exact fraction, found …",
+            // A square root whose number is too large to factor.
+            "cannot find the exact form of …: the number is too large to factor",
+        ],
         &[
             "use: estimate …",
             // For the square root of a negative number.
             "a negative number has no real square root",
+            // A constant where a quantity's number must be a fraction.
+            "round it first: round(…)",
         ],
     ),
     row(
@@ -657,8 +703,16 @@ pub static ERRORS: &[ErrorInfo] = &[
         "cannot_estimate",
         Running,
         M2,
-        &["cannot fix … digits of …"],
-        &["ask for fewer digits"],
+        &[
+            "cannot fix … digits of …",
+            // Bounds that straddle one digit boundary.
+            "cannot fix … digits of …, which is too close to …",
+        ],
+        &[
+            "ask for fewer digits",
+            // When fewer digits meet the same boundary.
+            "write it in exact form, or use round(…, N)",
+        ],
     ),
     // The message is the first entry, then at most one of the endings
     // appended directly: the innermost `repeat`, `search` or enumeration in
@@ -694,7 +748,11 @@ pub static ERRORS: &[ErrorInfo] = &[
         "too_deep_calls",
         Running,
         M1,
-        &["calls nested deeper than N"],
+        // The count's stop; the stack guard's stop.
+        &[
+            "calls nested deeper than N",
+            "calls nested deeper than the stack allows",
+        ],
         &[],
     ),
     row(
@@ -772,6 +830,11 @@ pub static SLIPS: &[Slip] = &[
         written: &["**"],
         hint: "use ^",
     },
+    // Directly between two operands; anywhere else `--` starts a comment.
+    Slip {
+        written: &["--"],
+        hint: "write 5 - -3, or put a space before -- to start a comment",
+    },
     // Anywhere except as the last character of a number.
     Slip {
         written: &["%"],
@@ -799,6 +862,143 @@ pub static SLIPS: &[Slip] = &[
         written: &["°"],
         hint: "use degC, degF",
     },
+    // The forms of other languages. A `…` is filled from the program.
+    // `%` after a name or `)` with no operand after it.
+    Slip {
+        written: &["x%"],
+        hint: "for a percentage write: … / 100",
+    },
+    // `%` after a number and a space.
+    Slip {
+        written: &["15 %"],
+        hint: "write …%",
+    },
+    Slip {
+        written: &["in %"],
+        hint: "to show a percentage multiply by 100",
+    },
+    Slip {
+        written: &["//"],
+        hint: "use div; a comment starts with --",
+    },
+    Slip {
+        written: &["#"],
+        hint: "a comment starts with --",
+    },
+    Slip {
+        written: &["..."],
+        hint: "write a range with two points: …",
+    },
+    // Found by the parser, at a `NAME` that is an error where it stands.
+    Slip {
+        written: &["elif"],
+        hint: "write: else if",
+    },
+];
+
+/// A function name of another language, and the hint that gives the Veri
+/// form (output.md section 5, "Checking the program"). It is consulted
+/// before the nearest spelling, for `unknown_function`, and for `mod` and
+/// `div` written as calls, which the parser reports.
+#[derive(Clone, Copy, Debug)]
+pub struct FunctionAlias {
+    /// The names, as the program writes them.
+    pub written: &'static [&'static str],
+    /// The hint. A `…` is filled from the call: for `range`, the range.
+    pub hint: &'static str,
+}
+
+/// The function names of other languages, in the order of output.md.
+pub static FUNCTION_ALIASES: &[FunctionAlias] = &[
+    FunctionAlias {
+        written: &["len", "size"],
+        hint: "did you mean: length",
+    },
+    FunctionAlias {
+        written: &["str", "string"],
+        hint: "did you mean: text",
+    },
+    FunctionAlias {
+        written: &["int", "float", "num"],
+        hint: "did you mean: number",
+    },
+    FunctionAlias {
+        written: &["ceil"],
+        hint: "did you mean: ceiling",
+    },
+    FunctionAlias {
+        written: &["avg", "average"],
+        hint: "did you mean: mean",
+    },
+    FunctionAlias {
+        written: &["index", "index_of", "find_index"],
+        hint: "did you mean: position",
+    },
+    FunctionAlias {
+        written: &["pow"],
+        hint: "write a ^ b",
+    },
+    FunctionAlias {
+        written: &["mod"],
+        hint: "mod is an operator: a mod b",
+    },
+    FunctionAlias {
+        written: &["div"],
+        hint: "div is an operator: a div b",
+    },
+    FunctionAlias {
+        written: &["append", "concat"],
+        hint: "join two lists with +",
+    },
+    FunctionAlias {
+        written: &["map", "filter"],
+        hint: "write [expr for x in xs where condition]",
+    },
+    FunctionAlias {
+        written: &["print", "return"],
+        hint: "use answer",
+    },
+    FunctionAlias {
+        written: &["substring", "slice"],
+        hint: "write [get(xs, i) for i in a..b]",
+    },
+    FunctionAlias {
+        written: &["range"],
+        hint: "write …; a range includes both ends",
+    },
+];
+
+impl FunctionAlias {
+    /// The hint with its places filled in order.
+    pub fn filled(&self, fills: &[&str]) -> String {
+        fill(self.hint, fills)
+    }
+}
+
+/// The alias row for the function name `name`, if there is one.
+pub fn function_alias(name: &str) -> Option<&'static FunctionAlias> {
+    FUNCTION_ALIASES
+        .iter()
+        .find(|row| row.written.contains(&name))
+}
+
+/// Characters beyond ASCII that stand for an operator or a value, with the
+/// plain form the hint `write … instead` of `unexpected_character` gives.
+pub static PLAIN_FORMS: &[(char, &str)] = &[
+    ('≤', "<="),
+    ('≥', ">="),
+    ('≠', "!="),
+    ('×', "*"),
+    ('÷', "/"),
+    ('−', "-"),
+    ('²', "^2"),
+    ('³', "^3"),
+    ('√', "sqrt(…)"),
+    ('π', "pi"),
+    ('“', "\""),
+    ('”', "\""),
+    ('‘', "\""),
+    ('’', "\""),
 ];
 
 // ---------------------------------------------------------------------------
@@ -917,10 +1117,16 @@ impl Diagnostic {
     /// assert_eq!(d.suggestion.as_deref(), Some("write: xs contains x"));
     /// ```
     pub fn slip(span: Span, slip: &str, written: &str) -> Diagnostic {
+        Diagnostic::slip_filled(span, slip, written, &[])
+    }
+
+    /// As [`Diagnostic::slip`], with the places of the hint filled from
+    /// `fills`.
+    pub fn slip_filled(span: Span, slip: &str, written: &str, fills: &[&str]) -> Diagnostic {
         let hint = SLIPS
             .iter()
             .find(|row| row.written.contains(&slip))
-            .map(|row| row.hint.to_string());
+            .map(|row| fill(row.hint, fills));
         Diagnostic {
             suggestion: hint,
             ..Diagnostic::at(ErrorKind::Slip, span, &[written])
@@ -1098,6 +1304,40 @@ pub fn nearest<'a>(
     written: &str,
     candidates: impl IntoIterator<Item = &'a str>,
 ) -> Option<&'a str> {
+    nearest_within(written, candidates, NEAREST_LIMIT)
+}
+
+/// The written length from which [`nearest_spelling`] allows two edits.
+pub const LONG_SPELLING: usize = 6;
+
+/// As [`nearest`], for function names and unit spellings, where a short
+/// word is near too many others: within edit distance 1, or 2 when
+/// `written` has at least `LONG_SPELLING` characters.
+///
+/// ```
+/// use verilang_core::syntax::nearest_spelling;
+/// assert_eq!(nearest_spelling("lenght", ["min", "length"]), Some("length"));
+/// assert_eq!(nearest_spelling("len", ["min"]), None);
+/// assert_eq!(nearest_spelling("mx", ["max"]), Some("max"));
+/// ```
+pub fn nearest_spelling<'a>(
+    written: &str,
+    candidates: impl IntoIterator<Item = &'a str>,
+) -> Option<&'a str> {
+    let limit = if written.chars().count() >= LONG_SPELLING {
+        2
+    } else {
+        1
+    };
+    nearest_within(written, candidates, limit)
+}
+
+/// [`nearest`] with the greatest distance `limit`.
+fn nearest_within<'a>(
+    written: &str,
+    candidates: impl IntoIterator<Item = &'a str>,
+    limit: usize,
+) -> Option<&'a str> {
     let written: Vec<char> = written.chars().collect();
     let mut best: Option<(usize, &'a str)> = None;
     let mut chars = Vec::new();
@@ -1108,7 +1348,7 @@ pub fn nearest<'a>(
             continue;
         }
         // A later candidate must be strictly nearer to replace the best.
-        let limit = best.map_or(NEAREST_LIMIT, |(d, _)| d.saturating_sub(1));
+        let limit = best.map_or(limit, |(d, _)| d.saturating_sub(1));
         let distance = osa(&written, &chars, limit);
         if distance <= limit {
             best = Some((distance, candidate));
@@ -1510,6 +1750,44 @@ mod tests {
             }
             Ok(())
         });
+    }
+
+    #[test]
+    fn nearest_spelling_allows_two_edits_only_for_long_words() {
+        // `len` is two edits from `min`, and `tsp` from `t`.
+        assert_eq!(nearest_spelling("len", ["min", "max"]), None);
+        assert_eq!(nearest_spelling("tsp", ["t"]), None);
+        assert_eq!(nearest_spelling("kmm", ["km"]), Some("km"));
+        assert_eq!(nearest_spelling("lenght", ["length"]), Some("length"));
+        assert_eq!(nearest_spelling("lengthh", ["lngth"]), Some("lngth"));
+        assert_eq!(nearest_spelling("summ", ["sum"]), Some("sum"));
+        assert_eq!(nearest_spelling("sum", ["sum"]), None);
+    }
+
+    #[test]
+    fn every_alias_and_plain_form_is_filled_as_written() {
+        for alias in FUNCTION_ALIASES {
+            assert!(!alias.written.is_empty(), "{}", alias.hint);
+            assert_eq!(alias.filled(&[]), alias.hint);
+            for name in alias.written {
+                assert_eq!(function_alias(name).map(|a| a.hint), Some(alias.hint));
+            }
+        }
+        assert_eq!(
+            function_alias("range")
+                .map(|a| a.filled(&["1..9"]))
+                .as_deref(),
+            Some("write 1..9; a range includes both ends")
+        );
+        for (c, plain) in PLAIN_FORMS {
+            assert!(!c.is_ascii() && !plain.is_empty(), "{c}");
+        }
+        let d = Diagnostic::slip_filled(Span::at(0), "x%", "%", &["rate"]);
+        assert_eq!(d.message, "% is not part of the language");
+        assert_eq!(
+            d.suggestion.as_deref(),
+            Some("for a percentage write: rate / 100")
+        );
     }
 
     #[test]

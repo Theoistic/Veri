@@ -348,6 +348,37 @@ fn check_records_hold_the_detail() {
     assert_eq!(r.checks[1].span.start, 21);
 }
 
+#[test]
+fn cut_sides_that_print_the_same_show_where_they_differ() {
+    let src = "let xs = [i for i in 1..300]\n\
+               let ys = [if i = 250 then 8 else i for i in 1..300]\n\
+               check xs = ys\ncheck xs = xs\ncheck [xs] = [ys]\n\
+               check {1: xs} = {2: ys}\ncheck {1: xs} = {1: ys}\n\
+               check [1, 2] = [1, 3]\ncheck xs contains 400\nanswer 0";
+    let r = result(src);
+    let detail = |i: usize| r.checks[i].detail.as_deref().unwrap_or("");
+    let note = "; first difference at position 250: 250 and 8";
+    assert!(
+        detail(0).ends_with(&format!("... 200 more]{note}")),
+        "{}",
+        detail(0)
+    );
+    assert!(detail(1).ends_with("... 200 more]"), "{}", detail(1));
+    assert!(detail(2).ends_with("; first difference at position 1, 250: 250 and 8"));
+    assert!(!detail(3).contains("first difference"), "{}", detail(3));
+    assert!(detail(4).ends_with("; first difference at position 1, 250: 250 and 8"));
+    assert_eq!(detail(5), "[1, 2] = [1, 3]");
+    assert_eq!(r.checks[5].full_detail, None);
+    // The JSON form carries every item and no note.
+    let full = r.checks[0].full_detail.as_deref().unwrap_or("");
+    assert!(!full.contains("more") && !full.contains("first difference"));
+    assert!(full.contains(", 249, 250, 251,") && full.contains(", 249, 8, 251,"));
+    let json = r.to_json(src);
+    assert!(json.contains(full) && !json.contains("first difference"));
+    let contains = r.checks[6].full_detail.as_deref().unwrap_or("");
+    assert!(contains.ends_with(", 299, 300] contains 400"), "{contains}");
+}
+
 // -- Definitions ------------------------------------------------------------------
 
 #[test]
@@ -530,16 +561,6 @@ fn nesting_at_the_limits_fits_a_1_mb_stack() {
             "{name} at {n} levels:\n{out}"
         );
     }
-}
-
-#[test]
-fn depth_501_is_too_deep_calls() {
-    let src =
-        "define down(n: Int) gives Int = if n = 0 then 0 else 1 + down(n - 1)\n\nanswer down(500)";
-    assert_eq!(
-        out(src),
-        "error at line 1, column 58\n  calls nested deeper than 500"
-    );
 }
 
 // -- Running errors -----------------------------------------------------------------
@@ -981,4 +1002,133 @@ fn errors_are_not_counterexamples() {
         assert_eq!(r.evidence.line(), "unknown");
         assert!(r.to_json(src).contains(r#""kind": "unknown""#));
     }
+}
+
+#[test]
+fn a_text_domain_is_walked_character_by_character() {
+    same(
+        "let t = \"ae\u{301}\u{1F44D}\u{1F3FD}b\"\nanswer [count c in t where c = \"b\", length([c for c in t])]",
+        "answer: [1, 4]\nevidence: computed",
+    );
+    same(
+        "answer some c in \"xyz\": c = \"y\"",
+        "answer: true\nevidence: exhaustive, 3 cases",
+    );
+}
+
+// -- `+` on texts and lists ------------------------------------------------------
+
+#[test]
+fn plus_joins_texts_and_lists() {
+    same(
+        "answer \"a\" + \"b\" + \"\"",
+        "answer: \"ab\"\nevidence: computed",
+    );
+    same(
+        "answer [1, 2] + [3]",
+        "answer: [1, 2, 3]\nevidence: computed",
+    );
+    same(
+        "answer (1..2) + [2.5] + (3..2)",
+        "answer: [1, 2, 2.5]\nevidence: computed",
+    );
+    same("answer [] + []", "answer: []\nevidence: computed");
+}
+
+/// `1 + right + ceil(left / 64)` beyond the node: the `+` node and the read
+/// of `y` cost one step each, the join the rest.
+#[test]
+fn plus_on_lists_and_texts_is_charged_by_the_right_operand() {
+    let base = |rest: &str| format!("let x = {rest}\nlet y = [7, 8]\n");
+    let list = steps(&format!("{}answer x + y", base("1..130")));
+    let alone = steps(&format!("{}answer x", base("1..130")));
+    assert_eq!(list - alone, 2 + 1 + 2 + 3);
+    let text = |l: &str, r: &str| format!("let x = \"{l}\"\nlet y = \"{r}\"\n");
+    let joined = steps(&format!("{}answer x + y", text("abc", "de\u{301}f")));
+    let alone = steps(&format!("{}answer x", text("abc", "de\u{301}f")));
+    assert_eq!(joined - alone, 2 + 1 + 3 + 1);
+    // Appending one item a round is cheap: 4000 rounds fit the default
+    // budget, the copies and the walks of the kept state (one step per 64
+    // items each) included.
+    let built = result("answer length(repeat acc from [] for i in 1..4000: acc + [i])");
+    assert!(built.error.is_none());
+    assert!(built.steps_used < 300_000, "{}", built.steps_used);
+}
+
+#[test]
+fn plus_on_a_huge_range_runs_out_of_steps_before_it_is_built() {
+    let r = run_full(
+        "answer length((1..10^15) + [1])",
+        limits_steps(10_000),
+        &[],
+        RunOptions::default(),
+    );
+    let Ok((r, _)) = r else {
+        panic!("checked");
+    };
+    assert!(r.error.is_some());
+}
+
+/// `-t` and `abs(t)` of a temperature in `degC` or `degF` are refused as
+/// `t * 2` is; in `K`, for changes and for a written reading they stay.
+#[test]
+fn minus_and_abs_of_a_temperature_scale() {
+    same(
+        "let t = 5 degC\nanswer -t",
+        "error at line 2, column 8\n  cannot combine Number and Temperature\n  use delta_degC for a change in temperature",
+    );
+    same(
+        "let t = 5 degF\nanswer abs(t)",
+        "error at line 2, column 8\n  cannot combine Temperature and Number\n  use delta_degC for a change in temperature",
+    );
+    same("answer -5 degC", "answer: -5 degC\nevidence: computed");
+    same("let t = 5 K\nanswer -t", "answer: -5 K\nevidence: computed");
+    same(
+        "let d = 5 delta_degF\nanswer abs(-d)",
+        "answer: 5 delta_degF\nevidence: computed",
+    );
+}
+
+#[test]
+fn sqrt_of_a_quantity() {
+    same("answer sqrt(9 m^2)", "answer: 3 m\nevidence: computed");
+    same(
+        "let a = 3 m\nlet b = 4 m\nanswer sqrt(a^2 + b^2)",
+        "answer: 5 m\nevidence: computed",
+    );
+    same(
+        "let a = 1 m\nanswer sqrt(a^2 + a^2)",
+        "answer: sqrt(2) * 1 m\nevidence: computed",
+    );
+    same(
+        "answer sqrt(-4 m^2)",
+        "error at line 1, column 8\n  sqrt(-4 m^2) has no exact value\n  a negative number has no real square root",
+    );
+    // A kind with an odd power, known only when the program runs.
+    same(
+        "let n = 3\nanswer sqrt((2 m)^n)",
+        "error at line 2, column 8\n  expected Number, found Volume",
+    );
+    // A unit with an odd power of an even kind: shown in the base unit.
+    same(
+        "answer sqrt(0.9 L / cm)",
+        "answer: 0.3 m\nevidence: computed",
+    );
+}
+
+/// Lists, records and truth values compare item by item.
+#[test]
+fn order_of_lists_records_and_truth_values() {
+    same(
+        "answer sort([(age: 3, name: \"b\"), (age: 1, name: \"z\"), (age: 3, name: \"a\")])",
+        "answer: [(age: 1, name: \"z\"), (age: 3, name: \"a\"), (age: 3, name: \"b\")]\nevidence: computed",
+    );
+    same(
+        "answer [max([[1, 2], [1, 2, 0], [0, 9]]), min([[1, 2], [1]])]",
+        "answer: [[1, 2, 0], [1]]\nevidence: computed",
+    );
+    same(
+        "answer find x in 1..3 where x > 0 highest [x mod 2, x]",
+        "answer: 1 solution\n  x = 3\nevidence: exhaustive, 3 cases",
+    );
 }

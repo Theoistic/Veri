@@ -11,13 +11,22 @@
 //!   "counting every level of the expression tree". A level is a node of the
 //!   tree that holds other expressions, plus a pair of brackets: `x` is 0
 //!   levels, `(x)` and `-x` are 1, `f(g(x))` is 2. A leaf adds nothing. The
-//!   tree nests a left-grouped chain (`a + b + c` is `(a + b) + c`), so a chain
-//!   of 201 `+` is too deep; every later pass recurses over the tree, and a
-//!   deeper tree could exhaust the stack there, or when it is dropped. A
-//!   comparison chain, a list and a call are one level whatever their length.
-//!   Types count the same way (`List of List of …`), so no input can make the
-//!   parser recurse more than 200 levels. The error points at the operator,
-//!   bracket or keyword that opens level 201.
+//!   tree nests a left-grouped chain (`a + b + c` is `(a + b) + c`); every
+//!   later pass recurses over the tree, and a deeper tree could exhaust the
+//!   stack there, or when it is dropped. So a chain of one left-grouped binary
+//!   level whose tree would pass the limit is one `Flat` node instead, one
+//!   level plus its deepest operand, which every pass walks with a loop; a
+//!   chain that fits keeps its tree, so a program the limit accepted reads as
+//!   before. A program that is still too deep is read a second time, with
+//!   every chain of three or more terms of those levels a `Flat` node
+//!   whatever its length (a bracketed chain of the level continuing it); if
+//!   that reading succeeds its tree is the program's, otherwise the error is
+//!   that of the first reading. Only a program the first reading refuses can
+//!   get a tree from the second, so every program read before keeps its
+//!   tree. A comparison chain, a list and a call are one level whatever
+//!   their length. Types count the same way (`List of List of …`), so no input
+//!   can make the parser recurse more than 200 levels. The error points at the
+//!   operator, bracket or keyword that opens level 201.
 //! - **Comments.** grammar.md section 7.1. A statement's leading comments are
 //!   those on lines of their own above its keyword, followed by every comment
 //!   inside it that no item takes, in order. Its trailing comment is the one
@@ -42,15 +51,23 @@
 //!   a token on the same line that could start a value, after a statement
 //!   that ends in a value, is `side_by_side`; anything else is `expected the
 //!   end of the statement, found …`. Line breaks still have no meaning inside
-//!   a statement: in `let x = 1` then `y = 2` on the next line, `y` directly
-//!   follows a number and is read as a unit (`unknown_unit`).
+//!   a statement, but they guide the diagnosis of one that fails: when the
+//!   error is at a name that starts a line and the tokens before it are a
+//!   whole statement, as in `let x = 1` then `y = 2` on the next line, the
+//!   error is `missing_statement_keyword` at that name, not `unknown_unit`.
 //! - **`not_a_unit` hints.** In a type there is no value before `in`, so no
 //!   hint is given. When nothing that could start a value follows `in` (the
 //!   end, a keyword, `)`), the membership hint has nothing to name and is left
-//!   out; the inches hint after a bare number still applies.
+//!   out; the inches hint after a bare number still applies. When something
+//!   that could start a value follows, the membership hint is given, after a
+//!   bare number too.
+//! - **Other languages.** The hints for their forms (`xs[1]`, `True`,
+//!   `elif`, `sum(i for i in xs)`) are given by `hints.rs` once the error is
+//!   found, from the tokens around it.
 
 mod expr;
 mod form;
+mod hints;
 mod names;
 mod stmt;
 mod unit;
@@ -58,6 +75,8 @@ mod unit;
 #[cfg(test)]
 mod tests;
 
+#[cfg(any(test, feature = "testkit"))]
+pub(crate) use expr::FORCE_FLAT;
 pub use names::UnitNames;
 
 use super::ast::{Comment, Program, Statement, Stmt, ToolSignature, Trivia, UnitDecl};
@@ -91,7 +110,43 @@ fn fail<T>(d: Diagnostic) -> PResult<T> {
 pub fn parse(source: &str, units: &UnitNames) -> Result<Program, Diagnostic> {
     let tokens = lex(source)?;
     let mut parser = Parser::new(source, tokens, units.clone());
-    parser.program().map_err(|d| *d)
+    let d = match parser.program() {
+        Ok(program) => return Ok(program),
+        Err(d) => d,
+    };
+    if d.kind == ErrorKind::TooDeep
+        && second_reading()
+        && let Ok(tokens) = lex(source)
+    {
+        // The second reading (see the module comment): every chain of three
+        // or more terms of a left-grouped binary level is one flat level.
+        let mut flat = Parser::new(source, tokens, units.clone());
+        flat.flat_all = true;
+        if let Ok(program) = flat.program() {
+            return Ok(program);
+        }
+    }
+    Err(parser.refine(*d))
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Test only: when cleared, a program the first reading finds too deep
+    /// is not read again, so a test can compare with the first reading's
+    /// error.
+    pub(crate) static SECOND_READING: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
+/// Whether a program the first reading finds too deep is read again.
+fn second_reading() -> bool {
+    #[cfg(test)]
+    {
+        SECOND_READING.with(std::cell::Cell::get)
+    }
+    #[cfg(not(test))]
+    {
+        true
+    }
 }
 
 /// Reads what a host passes to `Session::declare_tool`: the `tool_signature`
@@ -147,6 +202,13 @@ pub(super) struct Parser<'a> {
     answer_seen: bool,
     /// How many speculative reads are under way.
     speculating: u32,
+    /// The token after the binders of the last `find` or `count` read with
+    /// no `where`: `expected where` when the reading fails at a `:` there.
+    whereless_end: Option<usize>,
+    /// True in the second reading of a program the first found too deep:
+    /// every chain of three or more terms of a left-grouped binary level is
+    /// read as a flat node (see the module comment).
+    flat_all: bool,
 }
 
 impl<'a> Parser<'a> {
@@ -162,6 +224,8 @@ impl<'a> Parser<'a> {
             last_value: 0,
             answer_seen: false,
             speculating: 0,
+            whereless_end: None,
+            flat_all: false,
         }
     }
 
@@ -266,6 +330,11 @@ impl<'a> Parser<'a> {
         {
             return self.unclosed(open);
         }
+        let what = if t.is_symbol(":") && self.whereless_end == Some(self.pos) {
+            "where"
+        } else {
+            what
+        };
         Diagnostic::at(ErrorKind::Expected, t.span, &[what, &self.found(self.pos)])
     }
 
@@ -479,7 +548,9 @@ impl<'a> Parser<'a> {
             let first = self.pos;
             let blank_before = !statements.is_empty() && t.blank_line_before();
             let mut leading = self.take_leading(first, true);
-            let stmt = self.statement()?;
+            let stmt = self
+                .statement()
+                .map_err(|d| self.missing_keyword_on_new_line(first, d))?;
             let last = self.pos.saturating_sub(1);
             let ends_in_value = matches!(
                 stmt.kind,
@@ -542,18 +613,92 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// `missing_statement_keyword` at the next token, with `did you mean:
-    /// let …` for `NAME = …`, or `did you mean: answer …` for what could
-    /// start a value when the program has no answer yet.
+    /// `missing_statement_keyword` at the next token.
     fn missing_keyword(&self) -> Diagnostic {
-        let i = self.pos;
+        self.missing_keyword_at(self.pos, self.answer_seen)
+    }
+
+    /// `missing_statement_keyword` at token `i`, after an answer when
+    /// `answer_seen`. The hint is offered only when the text it suggests
+    /// parses: `did you mean: let …` for `NAME = …`; `did you mean: answer …`
+    /// for `return e`, `print(e)` or what could start a value, when the
+    /// program has no answer yet; `did you mean: check …` for `assert c`;
+    /// the way to write a function for `def`.
+    fn missing_keyword_at(&self, i: usize, answer_seen: bool) -> Diagnostic {
         let t = self.tok(i);
         let d = Diagnostic::at(ErrorKind::MissingStatementKeyword, t.span, &[]);
         let line = self.line_text(i);
-        if matches!(t.kind, TokenKind::Name(_)) && self.tok(i + 1).is_symbol("=") {
-            d.hint(0, &[line])
-        } else if self.starts_value(i) && !self.answer_seen {
+        let rest = line
+            .get(t.written(self.src).len()..)
+            .unwrap_or("")
+            .trim_start_matches([' ', '\t']);
+        let parses = |text: String| parse(&text, &self.units).is_ok();
+        let answer = |e: &str| !answer_seen && parses(format!("answer {e}"));
+        match t.name() {
+            Some(_) if self.tok(i + 1).is_symbol("=") => {
+                if parses(format!("let {line}")) {
+                    return d.hint(0, &[line]);
+                }
+                return d;
+            }
+            Some("def") => return d.hint(3, &[]),
+            Some("return") => {
+                return if answer(rest) { d.hint(1, &[rest]) } else { d };
+            }
+            Some("print") => {
+                let inner = rest
+                    .strip_prefix('(')
+                    .and_then(|r| r.strip_suffix(')'))
+                    .map_or(rest, str::trim);
+                return if answer(inner) {
+                    d.hint(1, &[inner])
+                } else {
+                    d
+                };
+            }
+            Some("assert") => {
+                let fits = parses(format!("check {rest}"));
+                return if fits { d.hint(2, &[rest]) } else { d };
+            }
+            _ => {}
+        }
+        if self.starts_value(i) && answer(line) {
             d.hint(1, &[line])
+        } else {
+            d
+        }
+    }
+
+    /// For the error `d` while reading the statement that starts at token
+    /// `first`: when it is at a name that starts a new line, and the tokens
+    /// before that name are a whole statement, the statement keyword is
+    /// missing there (`let x = 1` then `y = 2`). Line breaks are used for
+    /// this diagnosis only; the program fails either way.
+    fn missing_keyword_on_new_line(&self, first: usize, d: Box<Diagnostic>) -> Box<Diagnostic> {
+        let Some(at) = d.span.map(|s| s.start) else {
+            return d;
+        };
+        let Some(j) = (first + 1..self.toks.len()).find(|&j| self.span(j).start >= at) else {
+            return d;
+        };
+        let t = self.tok(j);
+        if t.span.start != at || t.name().is_none() || !self.starts_line(j) {
+            return d;
+        }
+        let Some(head) = self.toks.get(first..j) else {
+            return d;
+        };
+        let mut toks = head.to_vec();
+        toks.push(Token {
+            kind: TokenKind::End,
+            span: Span::new(at, at),
+            comments: Vec::new(),
+            blank_before: false,
+        });
+        let mut before = Parser::new(self.src, toks, self.units.clone());
+        before.answer_seen = self.answer_seen;
+        if before.statement().is_ok() && before.peek().is_end() {
+            Box::new(self.missing_keyword_at(j, before.answer_seen))
         } else {
             d
         }

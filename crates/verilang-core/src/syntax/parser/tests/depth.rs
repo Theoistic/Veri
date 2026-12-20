@@ -119,22 +119,40 @@ fn lists_calls_and_forms() {
     );
 }
 
+/// Whether the answer of `source` is read as a flat chain.
+fn is_flat(source: &str) -> bool {
+    use crate::syntax::ast::{ExprKind, Stmt};
+    tree(source)
+        .statements
+        .iter()
+        .any(|s| matches!(&s.stmt.kind, Stmt::Answer(e) if matches!(e.kind, ExprKind::Flat { .. })))
+}
+
 #[test]
-fn left_grouped_chains_count_as_levels() {
-    // `a + b + c` is `(a + b) + c`: each operator is one level of the tree.
+fn left_grouped_chains_are_flat_past_the_limit() {
+    // `a + b + c` is `(a + b) + c`: each operator is one level of the tree,
+    // and a chain whose tree fits is read as that tree.
     let ok = format!("answer 1{}", " + 1".repeat(200));
     assert_eq!(kind(&ok), "ok");
-    let deep = format!("answer 1{}", " + 1".repeat(201));
-    // The 201st `+`.
-    assert_eq!(err(&deep), too_deep(8 + 1 + 4 * 200 + 1));
-    assert_eq!(
-        kind(&format!("answer 1{}", " + 1".repeat(100_000))),
-        "too_deep"
-    );
-    assert_eq!(
-        kind(&format!("answer a{}", " and a".repeat(100_000))),
-        "too_deep"
-    );
+    assert!(!is_flat(&ok));
+    // One more and the tree would not fit: one flat node, of one level.
+    let long = format!("answer 1{}", " + 1".repeat(201));
+    assert!(is_flat(&long));
+    for (first, op) in [
+        ("1", " - 1"),
+        ("1", " * 1"),
+        ("1", " div 1"),
+        ("a", " and a"),
+        ("a", " or a"),
+    ] {
+        let long = format!("answer {first}{}", op.repeat(100_000));
+        assert_eq!(kind(&long), "ok", "{op}");
+        assert!(is_flat(&long), "{op}");
+    }
+    // A level of mixed operators: `+` and `-`, `*`, `/`, `div` and `mod`.
+    let mixed = format!("answer 1{}", " + 2 - 3".repeat(150));
+    assert!(is_flat(&mixed));
+    // Postfix and conversion chains build other nodes and keep the limit.
     assert_eq!(
         kind(&format!("answer a{}", ".a".repeat(100_000))),
         "too_deep"
@@ -143,21 +161,47 @@ fn left_grouped_chains_count_as_levels() {
         kind(&format!("answer a{}", " in km".repeat(100_000))),
         "too_deep"
     );
-    // Brackets and a chain add up.
-    let mixed = format!(
-        "answer {}1{}{}",
-        "(".repeat(150),
-        " + 1".repeat(50),
-        ")".repeat(150)
+    // Brackets and a flat chain add up: the chain is one level.
+    let inside = |brackets: usize, terms: usize| {
+        format!(
+            "answer {}1{}{}",
+            "(".repeat(brackets),
+            " + 1".repeat(terms),
+            ")".repeat(brackets)
+        )
+    };
+    assert_eq!(kind(&inside(150, 50)), "ok");
+    assert_eq!(kind(&inside(150, 51)), "ok");
+    assert_eq!(kind(&inside(199, 1_000)), "ok");
+    // At 200 brackets the chain is level 201, at its first operator.
+    assert_eq!(err(&inside(200, 1_000)), too_deep(8 + 200 + 1 + 1));
+    // An operand that is too deep is still too deep.
+    let deep_operand = format!(
+        "answer 1{} + {}x{}",
+        " + 1".repeat(300),
+        "(".repeat(200),
+        ")".repeat(200)
     );
-    assert_eq!(kind(&mixed), "ok");
-    let mixed = format!(
-        "answer {}1{}{}",
-        "(".repeat(150),
-        " + 1".repeat(51),
-        ")".repeat(150)
+    assert_eq!(kind(&deep_operand), "too_deep");
+}
+
+/// A bracketed chain of the same level is part of the flat chain it
+/// starts, as its print reads back: the tree after `format` is the same.
+#[test]
+fn a_bracketed_chain_joins_the_flat_chain() {
+    let long = " + 1".repeat(300);
+    let bracketed = format!("answer (1 + 2){long}");
+    let written = format!("answer 1 + 2{long}");
+    assert_eq!(tree(&bracketed), tree(&written));
+    let inner = format!("answer (1{long}) + 2");
+    let joined = format!("answer 1{long} + 2");
+    assert_eq!(tree(&inner), tree(&joined));
+    // Another level stays an operand.
+    let product = format!("answer (1 + 2){}", " * 3".repeat(300));
+    assert_ne!(
+        tree(&product),
+        tree(&format!("answer 1 + 2{}", " * 3".repeat(300)))
     );
-    assert_eq!(kind(&mixed), "too_deep");
 }
 
 #[test]

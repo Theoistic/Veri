@@ -54,6 +54,87 @@ pub(super) fn quadratic(n: &Poly, d: &Poly, x: &Symbol, b: &mut Budget) -> R<Sol
     })
 }
 
+/// The most unknowns [`substitute`] takes.
+const MAX_SUBSTITUTED: usize = 4;
+
+/// A system of as many equations as unknowns, in the unknowns alone, where some equation is
+/// `k u + R = 0` with `k` a non-zero number and `R` a polynomial free of `u`: `u = -R / k`
+/// replaces `u` in the other equations, and what remains is solved by [`classify::route`] (by
+/// [`classify::single`] when one equation is left), which applies this again while it can.
+/// The equation is equivalent to `u = -R / k` everywhere, so the reduced system holds exactly
+/// where the original does, and its completeness is the original's. Each solution gives `u`
+/// its value back; the interpreter substitutes every solution into every equation as written.
+pub(super) fn substitute(eqs: &[Relation], vars: &[Symbol], b: &mut Budget) -> R<SolveOutcome> {
+    if eqs.len() != vars.len() || eqs.len() < 2 || vars.len() > MAX_SUBSTITUTED {
+        return Err(Fail::NoMethod);
+    }
+    for eq in eqs {
+        round(b)?;
+        let mut names = crate::formula::symbols(&eq.lhs, b)?;
+        names.extend(crate::formula::symbols(&eq.rhs, b)?);
+        if eq.rel != Rel::Eq || names.iter().any(|s| !vars.contains(s)) {
+            return Err(Fail::NoMethod);
+        }
+    }
+    for (i, line) in eqs.iter().enumerate() {
+        let Some(f) = difference(&line.lhs, &line.rhs, b)? else {
+            continue;
+        };
+        let Some(p) = f.as_poly(b)? else { continue };
+        for u in vars {
+            round(b)?;
+            let mut parts = p.coefficients_in(u, b)?;
+            if parts.keys().any(|e| *e > 1) {
+                continue;
+            }
+            let Some(k) = parts.remove(&1).and_then(|t| t.as_constant()) else {
+                continue;
+            };
+            if k.is_zero() {
+                continue;
+            }
+            let sub = parts
+                .remove(&0)
+                .unwrap_or_default()
+                .div_rat(&k.neg(), b)?
+                .to_formula();
+            let rest: Vec<Symbol> = vars.iter().filter(|v| *v != u).cloned().collect();
+            let mut reduced = Vec::new();
+            for (j, other) in eqs.iter().enumerate() {
+                if j != i {
+                    reduced.push(Relation {
+                        lhs: with_symbol(&other.lhs, u, &sub, b)?,
+                        rhs: with_symbol(&other.rhs, u, &sub, b)?,
+                        rel: Rel::Eq,
+                    });
+                }
+            }
+            let solved = match (reduced.as_slice(), rest.as_slice()) {
+                ([one], [y]) => classify::single(one, y, b),
+                _ => classify::route(&reduced, &rest, b),
+            };
+            let mut out = match solved {
+                Err(Fail::NoMethod) => continue,
+                other => other?,
+            };
+            for candidate in &mut out.candidates {
+                let Candidate::Values(a) = candidate else {
+                    return Err(Fail::NoMethod);
+                };
+                let mut value = sub.clone();
+                for (s, v) in &a.values {
+                    value = with_symbol(&value, s, v, b)?;
+                }
+                a.values.push((u.clone(), value));
+                a.values
+                    .sort_by_key(|(s, _)| vars.iter().position(|v| v == s));
+            }
+            return Ok(out);
+        }
+    }
+    Err(Fail::NoMethod)
+}
+
 pub(super) fn pair(eqs: &[Relation], vars: &[Symbol], b: &mut Budget) -> R<SolveOutcome> {
     let [u, v] = vars else {
         return Err(Fail::NoMethod);

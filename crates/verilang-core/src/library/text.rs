@@ -281,6 +281,17 @@ pub fn contains_piece(t: &str, piece: &str) -> bool {
     piece.is_empty() || !find_matches(t, piece).is_empty()
 }
 
+/// The number of characters of `t` before the first occurrence of `piece`
+/// at character boundaries, as `contains` matches; `Some(0)` for the empty
+/// piece. For `position`.
+pub(super) fn first_match(t: &str, piece: &str) -> Option<usize> {
+    if piece.is_empty() {
+        return Some(0);
+    }
+    let (start, _) = *find_matches(t, piece).first()?;
+    boundaries(t).binary_search(&start).ok()
+}
+
 /// `starts_with`: the empty piece starts every text (a choice).
 fn starts_with(t: &str, piece: &str) -> bool {
     if piece.is_empty() {
@@ -514,6 +525,10 @@ fn printed_len(
             }
             Value::Quantity(q) => {
                 cx.budget.charge_other_op(&[q.value()])?;
+                to_u64(v.full_text(types).len())
+            }
+            Value::Scaled(q) => {
+                cx.budget.charge_other_op(&[q.amount().value()])?;
                 to_u64(v.full_text(types).len())
             }
             Value::Time(t) => {

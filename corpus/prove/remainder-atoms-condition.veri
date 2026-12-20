@@ -1,0 +1,2 @@
+-- a condition on a polynomial's remainder; L = 5
+prove all n in Int: (n + 3) mod 5 = 0 implies n mod 5 = 2

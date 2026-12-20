@@ -1,0 +1,3 @@
+error at line 2, column 25
+  the number of a quantity must be an exact fraction, found d
+  round it first: round(d)

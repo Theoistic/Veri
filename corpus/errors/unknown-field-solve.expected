@@ -1,0 +1,3 @@
+error at line 3, column 12
+  fit has no field a
+  write solution(fit, a)

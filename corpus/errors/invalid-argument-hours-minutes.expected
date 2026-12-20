@@ -1,0 +1,2 @@
+error at line 1, column 8
+  hours_minutes needs a duration of at least 0, such as abs(d), found -90 min

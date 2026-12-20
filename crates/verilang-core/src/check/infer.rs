@@ -25,8 +25,8 @@ use crate::value::Value;
 use super::Checker;
 use super::tree::Callee;
 use super::tree::{
-    Binder, Bound, CheckedExpr, CheckedKind, Domain, Estimate, EstimateEquation, Link, Origin,
-    RANGE_WHAT, Repeat, RepeatControl, Search,
+    Binder, Bound, CheckedExpr, CheckedKind, Domain, Estimate, EstimateEquation, FlatStep, Link,
+    Origin, RANGE_WHAT, Repeat, RepeatControl, Search,
 };
 
 /// The digits of an `estimate` that says none (language-design.md).
@@ -83,6 +83,46 @@ fn widen(t: &Type) -> Type {
     }
 }
 
+/// The state type `state` with each unknown item type ([`Type::Any`], from an
+/// empty start such as `[]` or `{}`) filled in from the step's type `step`,
+/// which `state` accepts; every other part of `state` is kept.
+fn fill_state(state: &Type, step: &Type) -> Type {
+    match (state, step) {
+        (Type::Any, t) => widen(t),
+        (Type::List(a), Type::List(b)) => Type::list(fill_state(a, b)),
+        (Type::List(a), Type::Range) => Type::list(fill_state(a, &Type::Number)),
+        (Type::Set(a), Type::Set(b)) => Type::set(fill_state(a, b)),
+        (Type::Map(ak, av), Type::Map(bk, bv)) => Type::map(fill_state(ak, bk), fill_state(av, bv)),
+        (Type::Record(a), Type::Record(b)) if a.len() == b.len() => Type::Record(
+            a.iter()
+                .zip(b.iter())
+                .map(|((n, at), (_, bt))| (n.clone(), fill_state(at, bt)))
+                .collect::<Vec<_>>()
+                .into(),
+        ),
+        (other, _) => other.clone(),
+    }
+}
+
+/// How many unknown item types ([`Type::Any`]) a type has.
+fn unknowns(t: &Type) -> usize {
+    match t {
+        Type::Any => 1,
+        Type::List(x) | Type::Set(x) => unknowns(x),
+        Type::Map(k, v) => unknowns(k).saturating_add(unknowns(v)),
+        Type::Record(fields) => fields
+            .iter()
+            .fold(0, |n, (_, t)| n.saturating_add(unknowns(t))),
+        _ => 0,
+    }
+}
+
+/// How many times the step of a `repeat` or `search` may be checked again
+/// with a filled-in state type, in one program, so that nested forms cannot
+/// make the check take exponential time; past it a form whose
+/// state type is not settled is refused.
+const ALL_STATE_RECHECKS: u32 = 1024;
+
 /// Why an arithmetic operator does not apply.
 enum ArithError {
     /// `wrong_type`: expected, found.
@@ -91,6 +131,9 @@ enum ArithError {
     WrongKind(String, Type),
     /// An error of the unit rules.
     Unit(crate::library::QuantityError),
+    /// `text + x` with `x` of this type, no text: `wrong_type` with the hint
+    /// `write text(x)`.
+    NotText(Type),
 }
 
 /// The error of a temperature multiplied or divided by a number, when the
@@ -170,6 +213,7 @@ impl Checker<'_> {
             ExprKind::Field { base, field } => self.field(base, field),
             ExprKind::Unary { op, arg } => self.unary(e, *op, arg),
             ExprKind::Binary { op, lhs, rhs } => self.binary(op.kind, op.span, lhs, rhs),
+            ExprKind::Flat { first, rest } => self.flat(first, rest),
             ExprKind::Chain { first, rest } => self.chain(first, rest),
             ExprKind::Contains {
                 op,
@@ -370,6 +414,8 @@ impl Checker<'_> {
                     )
                 {
                     d = d.hint(0, &[near]);
+                } else if matches!(base.ty, Type::Solutions) {
+                    d = d.hint(1, &[&printed, field.as_str()]);
                 }
                 self.report(d);
                 (CheckedKind::Invalid, Type::Any)
@@ -422,7 +468,58 @@ impl Checker<'_> {
     ) -> (CheckedKind, Type) {
         let lhs = self.expr(lhs);
         let rhs = self.expr(rhs);
-        let ty = match op {
+        let ty = self.binary_type(op, op_span, &lhs, &rhs);
+        (
+            CheckedKind::Binary {
+                op,
+                op_span,
+                lhs: Box::new(lhs),
+                rhs: Box::new(rhs),
+            },
+            ty,
+        )
+    }
+
+    /// A flat chain, checked as the left-grouped tree it stands for: the
+    /// operands in written order, each node's type after its right operand,
+    /// with the errors that tree gives. Iterative, however long the chain.
+    fn flat(&mut self, first: &Expr, rest: &[ast::FlatLink]) -> (CheckedKind, Type) {
+        let first = self.expr(first);
+        let mut links: Vec<FlatStep> = Vec::with_capacity(rest.len());
+        for link in rest {
+            let rhs = self.expr(&link.rhs);
+            let prefix = links
+                .last()
+                .map(|before| first.prefix_stand_in(before.rhs.span, before.ty.clone()));
+            let lhs = prefix.as_ref().unwrap_or(&first);
+            let ty = self.binary_type(link.op.kind, link.op.span, lhs, &rhs);
+            links.push(FlatStep {
+                op: link.op.kind,
+                op_span: link.op.span,
+                rhs,
+                ty,
+            });
+        }
+        let ty = links.last().map_or(Type::Any, |l| l.ty.clone());
+        (
+            CheckedKind::Flat {
+                first: Box::new(first),
+                links,
+            },
+            ty,
+        )
+    }
+
+    /// The type of `lhs op rhs`, with the error when the operator does not
+    /// apply.
+    fn binary_type(
+        &mut self,
+        op: BinaryOp,
+        op_span: Span,
+        lhs: &CheckedExpr,
+        rhs: &CheckedExpr,
+    ) -> Type {
+        match op {
             BinaryOp::And | BinaryOp::Or | BinaryOp::Implies => {
                 let bad = [&lhs.ty, &rhs.ty]
                     .into_iter()
@@ -436,35 +533,36 @@ impl Checker<'_> {
                     None => Type::Bool,
                 }
             }
-            BinaryOp::Pow => self.power_type(&lhs, &rhs, op_span),
+            BinaryOp::Pow => self.power_type(lhs, rhs, op_span),
             _ => match self.arith_type(op, &lhs.ty, &rhs.ty) {
-                Ok(t) => match temperature_scaled(op, &lhs, &rhs) {
+                Ok(t) => match temperature_scaled(op, lhs, rhs) {
                     Some(err) => {
                         self.report(err.diagnostic(op_span));
                         Type::Any
                     }
                     None => t,
                 },
+                Err(ArithError::NotText(found)) => {
+                    let (e, f) = (Type::Text.written(&self.types), found.written(&self.types));
+                    let printed = rhs.print();
+                    self.report(
+                        Diagnostic::at(ErrorKind::WrongType, op_span, &[&e, &f])
+                            .hint(0, &[&printed]),
+                    );
+                    Type::Any
+                }
                 Err(err) => {
                     self.arith_error(err, op_span);
                     Type::Any
                 }
             },
-        };
-        (
-            CheckedKind::Binary {
-                op,
-                op_span,
-                lhs: Box::new(lhs),
-                rhs: Box::new(rhs),
-            },
-            ty,
-        )
+        }
     }
 
     fn arith_error(&mut self, err: ArithError, at: Span) {
         match err {
             ArithError::Wrong(e, f) => self.wrong_type(&e, &f, at),
+            ArithError::NotText(f) => self.wrong_type(&Type::Text, &f, at),
             ArithError::WrongKind(e, f) => {
                 let f = f.written(&self.types);
                 self.report(Diagnostic::at(ErrorKind::WrongType, at, &[&e, &f]));
@@ -483,6 +581,26 @@ impl Checker<'_> {
         }
         let unit = ArithError::Unit;
         let formula_or_number = |t: &Type| t.is_numeric() || *t == Type::Formula;
+        // `+` joins two texts, and two lists with a range as a list of whole
+        // numbers (language-design.md, "Syntax rules").
+        let as_list = |t: &Type| match t {
+            Type::Range => Some(Type::list(Type::Int)),
+            Type::List(_) => Some(t.clone()),
+            _ => None,
+        };
+        if op == B::Add {
+            match (l, as_list(l)) {
+                (Type::Text, _) if *r == Type::Text => return Ok(Type::Text),
+                (Type::Text, _) => return Err(ArithError::NotText(r.clone())),
+                (_, Some(a)) => {
+                    let Some(b) = as_list(r) else {
+                        return Err(ArithError::Wrong(a, r.clone()));
+                    };
+                    return common(&a, &b).ok_or(ArithError::Wrong(a, b));
+                }
+                _ => {}
+            }
+        }
         match (l, r) {
             // Formulas, with a number as a formula (guide section 6.2).
             (Type::Formula, b) | (b, Type::Formula) if formula_or_number(b) => match op {
@@ -914,8 +1032,11 @@ impl Checker<'_> {
         };
         let mark = self.begin_scope();
         let binders = self.binders(binders, prove);
-        let body = self.expr(body);
-        self.expect_bool(&body);
+        let body = body.as_ref().map(|body| {
+            let body = self.expr(body);
+            self.expect_bool(&body);
+            Box::new(body)
+        });
         let best = best.as_ref().map(|(which, x)| {
             let x = self.expr(x);
             self.expect_order(&x);
@@ -937,7 +1058,7 @@ impl Checker<'_> {
             CheckedKind::Quantified {
                 kind: *kind,
                 binders,
-                body: Box::new(body),
+                body,
                 best,
             },
             ty,
@@ -957,9 +1078,78 @@ impl Checker<'_> {
         }
     }
 
+    /// The state type to check the step of a `repeat` or `search` again
+    /// with, after a pass gave a step (or move) of type `step` that `state`
+    /// accepts; `None` when the state type is settled, or refused
+    /// (`wrong_type` at `at`) because it does not settle. After the first
+    /// re-check (`pass` 0 is the first pass) a re-check must leave fewer
+    /// unknown item types than before, so the passes end; a state that only
+    /// grows, as with a step `[s]` from `[]`, is refused.
+    fn next_state(&mut self, state: &Type, step: &Type, at: Span, pass: u32) -> Option<Type> {
+        let next = fill_state(state, step);
+        if next == *state {
+            if state.involves_any() && !step.involves_any() {
+                self.mismatch(state, step, at);
+            }
+            return None;
+        }
+        let shrinks = pass == 0 || unknowns(&next) < unknowns(state);
+        if !shrinks || self.state_rechecks >= ALL_STATE_RECHECKS {
+            self.mismatch(state, step, at);
+            return None;
+        }
+        self.state_rechecks = self.state_rechecks.saturating_add(1);
+        Some(next)
+    }
+
+    /// Forgets what a pass over a `repeat` or `search` reported and the
+    /// slots it took, before the pass is made again.
+    fn undo_pass(&mut self, errors: usize, slot: u32) {
+        self.errors.truncate(errors);
+        self.next_slot = slot;
+    }
+
     fn repeat(&mut self, r: &ast::Repeat) -> (CheckedKind, Type) {
         let start = self.expr(&r.start);
-        let state_ty = widen(&start.ty);
+        let mut state_ty = widen(&start.ty);
+        let (errors, slot) = (self.errors.len(), self.next_slot);
+        let mut pass = 0;
+        loop {
+            let (state, control, step) = self.repeat_pass(r, &state_ty);
+            let next = if accepts(&state_ty, &step.ty).is_accepted() {
+                self.next_state(&state_ty, &step.ty, step.span, pass)
+            } else {
+                self.mismatch(&state_ty, &step.ty, step.span);
+                None
+            };
+            match next {
+                Some(t) => {
+                    self.undo_pass(errors, slot);
+                    state_ty = t;
+                    pass += 1;
+                }
+                None => {
+                    return (
+                        CheckedKind::Repeat(Box::new(Repeat {
+                            state,
+                            start,
+                            control,
+                            step,
+                        })),
+                        state_ty,
+                    );
+                }
+            }
+        }
+    }
+
+    /// One pass over the parts of a `repeat` after its start, with the state
+    /// of type `state_ty`.
+    fn repeat_pass(
+        &mut self,
+        r: &ast::Repeat,
+        state_ty: &Type,
+    ) -> (Bound, RepeatControl, CheckedExpr) {
         let mark = self.begin_scope();
         let (state, control) = match &r.control {
             ast::RepeatControl::For { name, domain } => {
@@ -985,24 +1175,55 @@ impl Checker<'_> {
             }
         };
         let step = self.expr(&r.step);
-        if !accepts(&state_ty, &step.ty).is_accepted() {
-            self.mismatch(&state_ty, &step.ty, step.span);
-        }
         self.end_scope(mark);
-        (
-            CheckedKind::Repeat(Box::new(Repeat {
-                state,
-                start,
-                control,
-                step,
-            })),
-            state_ty,
-        )
+        (state, control, step)
     }
 
     fn search(&mut self, s: &ast::Search) -> (CheckedKind, Type) {
         let start = self.expr(&s.start);
-        let state_ty = widen(&start.ty);
+        let mut state_ty = widen(&start.ty);
+        let (errors, slot) = (self.errors.len(), self.next_slot);
+        let mut pass = 0;
+        loop {
+            let (state, goal, lowest, moves, settled) = self.search_pass(s, &state_ty, pass);
+            match settled {
+                Some(t) => {
+                    self.undo_pass(errors, slot);
+                    state_ty = t;
+                    pass += 1;
+                }
+                None => {
+                    return (
+                        CheckedKind::Search(Box::new(Search {
+                            state,
+                            start,
+                            goal,
+                            lowest,
+                            moves,
+                        })),
+                        Type::list(state_ty),
+                    );
+                }
+            }
+        }
+    }
+
+    /// One pass over the parts of a `search` after its start, with the state
+    /// of type `state_ty`; last, the state type to make pass `pass + 1` with.
+    #[allow(clippy::type_complexity)]
+    fn search_pass(
+        &mut self,
+        s: &ast::Search,
+        state_ty: &Type,
+        pass: u32,
+    ) -> (
+        Bound,
+        CheckedExpr,
+        Option<CheckedExpr>,
+        CheckedExpr,
+        Option<Type>,
+    ) {
+        let mut next = None;
         let mark = self.begin_scope();
         let state = Bound {
             name: s.state.clone(),
@@ -1019,9 +1240,11 @@ impl Checker<'_> {
         match &moves.ty {
             Type::Any => {}
             Type::List(t) => {
-                if !accepts(&state_ty, t).is_accepted() {
-                    let t = (**t).clone();
-                    self.mismatch(&state_ty, &t, moves.span);
+                let t = (**t).clone();
+                if accepts(state_ty, &t).is_accepted() {
+                    next = self.next_state(state_ty, &t, moves.span, pass);
+                } else {
+                    self.mismatch(state_ty, &t, moves.span);
                 }
             }
             other => {
@@ -1030,16 +1253,7 @@ impl Checker<'_> {
             }
         }
         self.end_scope(mark);
-        (
-            CheckedKind::Search(Box::new(Search {
-                state,
-                start,
-                goal,
-                lowest,
-                moves,
-            })),
-            Type::list(state_ty),
-        )
+        (state, goal, lowest, moves, next)
     }
 
     fn estimate(&mut self, e: &Expr, est: &ast::Estimate, allowed: bool) -> (CheckedKind, Type) {
@@ -1080,7 +1294,7 @@ impl Checker<'_> {
         let was_inside = std::mem::replace(&mut self.in_estimate, true);
         let mark = self.begin_scope();
         let (value, equation) = match &est.equation {
-            None => (self.expr(&est.value), None),
+            None => (self.estimate_value(&est.value), None),
             Some(eq) => {
                 let range = match &eq.range.kind {
                     ExprKind::Range { lo, hi } => {
@@ -1113,7 +1327,10 @@ impl Checker<'_> {
                 )
             }
         };
-        self.expect_number(&value);
+        // A number, or for a value a quantity: `≈ 28.27 m^2`.
+        if equation.is_some() || !matches!(value.ty, Type::Quantity(_)) {
+            self.expect_number(&value);
+        }
         self.end_scope(mark);
         self.in_estimate = was_inside;
         // The unknown is a symbol from the start of the statement to the end
@@ -1126,6 +1343,32 @@ impl Checker<'_> {
             })),
             Type::Number,
         )
+    }
+
+    /// The value of `estimate expr`, checked as inside `estimate`, where
+    /// `sin`, `cos`, `exp`, `log` and `sqrt` take numbers approximately.
+    /// When that gives a quantity or an error, the value is checked again as
+    /// outside `estimate`; if that gives no error, and a quantity unless the
+    /// first check failed, it is the value: the evaluator computes it exactly
+    /// before its number is fixed (`pi * 9 m^2`, `exp(1) * 1 kg`,
+    /// `sqrt(2 m^2) / 1 m`).
+    fn estimate_value(&mut self, value: &Expr) -> CheckedExpr {
+        let mark = self.errors.len();
+        let first = self.expr(value);
+        let after = self.errors.len();
+        if !matches!(first.ty, Type::Quantity(_)) && after == mark {
+            return first;
+        }
+        let inside = std::mem::replace(&mut self.in_estimate, false);
+        let plain = self.expr(value);
+        self.in_estimate = inside;
+        let quantity = matches!(plain.ty, Type::Quantity(_)) || after > mark;
+        if quantity && self.errors.len() == after {
+            self.errors.truncate(mark);
+            return plain;
+        }
+        self.errors.truncate(after);
+        first
     }
 
     /// `wrong_type` unless a number is given. A formula is accepted where a
@@ -1148,19 +1391,18 @@ impl Checker<'_> {
             if !self.is_value_name(term.name.as_str()) {
                 continue;
             }
-            let mut d =
-                Diagnostic::at(ErrorKind::UnitOrName, term.name.span, &[term.name.as_str()]);
-            if *op == UnitOp::Div {
-                let head = ast::Node::new(
-                    ast::UnitTerms {
-                        first: terms.first.clone(),
-                        rest: terms.rest.get(..i).map(<[_]>::to_vec).unwrap_or_default(),
-                    },
-                    unit.span,
-                );
-                let inside = format!("{before} {}", print_unit(&head));
-                d = d.hint(0, &[&inside, &print_unit_rest(terms, i)]);
-            }
+            let head = ast::Node::new(
+                ast::UnitTerms {
+                    first: terms.first.clone(),
+                    rest: terms.rest.get(..i).map(<[_]>::to_vec).unwrap_or_default(),
+                },
+                unit.span,
+            );
+            let inside = format!("{before} {}", print_unit(&head));
+            // `add brackets: (…) / …`, or with `*`.
+            let n = if *op == UnitOp::Div { 0 } else { 1 };
+            let d = Diagnostic::at(ErrorKind::UnitOrName, term.name.span, &[term.name.as_str()])
+                .hint(n, &[&inside, &print_unit_rest(terms, i)]);
             self.report(d);
             return;
         }
@@ -1168,6 +1410,23 @@ impl Checker<'_> {
 
     fn quantity(&mut self, e: &Expr, number: &str, unit: &UnitExpr) -> (CheckedKind, Type) {
         let n = self.number(number, e.span);
+        let first = &unit.kind.first;
+        if self.is_value_name(first.name.as_str()) {
+            // A number directly followed by a spelling that is also a value
+            // name here (grammar.md section 4.3): never a silent choice.
+            let term = ast::Node::new(
+                ast::UnitTerms {
+                    first: first.clone(),
+                    rest: Vec::new(),
+                },
+                first.name.span,
+            );
+            let name = first.name.as_str();
+            let d = Diagnostic::at(ErrorKind::UnitOrName, first.name.span, &[name])
+                .hint(2, &[number, &print_unit(&term)]);
+            self.report(d);
+            return (CheckedKind::Invalid, Type::Any);
+        }
         self.unit_or_name(number, unit);
         let resolved = match self.units.resolve(unit) {
             Ok(r) => r,

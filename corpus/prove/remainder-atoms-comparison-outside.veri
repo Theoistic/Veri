@@ -1,0 +1,2 @@
+-- a remainder compared with < is not an atom
+prove all n in Int: n^2 mod 4 < 2

@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "verilang-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "verilang-core",
 ]
 
 [[package]]
 name = "verilang-core"
-version = "0.2.0"
+version = "0.3.0"

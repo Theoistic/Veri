@@ -1,0 +1,5 @@
+-- a domain of formulas is never narrowed by stored form
+symbol x
+check (count a, b in [sin(x) * 2, 2 * sin(x)] where distinct(a, b)) = 0
+check (count a, b in [x, sin(x)] where distinct(a, b)) = 2
+answer find a, b in [sin(x)^2 + cos(x)^2, 1] where distinct(a, b)

@@ -17,7 +17,7 @@ pub enum Cost {
     Sort,
     /// `is_prime`: 1, plus the cube of the number of decimal digits.
     IsPrime,
-    /// `factors` and `prime_factors`: 1, plus the whole part of the square root.
+    /// `factors` and `prime_factors`: 1, plus 1 per trial division and divisor.
     Factors,
 }
 
@@ -181,6 +181,32 @@ pub static FUNCTIONS: &[Function] = &[
         "The product of a list of numbers, 1 for an empty list",
     ),
     row(
+        "mean",
+        "mean(xs: List of Number)",
+        "Number",
+        "The exact mean of a non-empty list of numbers",
+    ),
+    row(
+        "mean",
+        "mean(xs: List of Quantity)",
+        "Quantity",
+        "The mean of quantities of one kind, in the unit of the first",
+    )
+    .notes(),
+    row(
+        "median",
+        "median(xs: List of Number)",
+        "Number",
+        "The middle item, or the mean of the two middle items",
+    ),
+    row(
+        "median",
+        "median(xs: List of Quantity)",
+        "Quantity",
+        "The median of quantities of one kind, in the unit of the first",
+    )
+    .notes(),
+    row(
         "gcd",
         "gcd(a: Whole, b: Whole)",
         "Whole",
@@ -239,17 +265,39 @@ pub static FUNCTIONS: &[Function] = &[
     )
     .estimate(),
     row(
+        "sqrt",
+        "sqrt(q: Quantity)",
+        "Quantity",
+        "The exact square root of a quantity whose kind has even powers",
+    )
+    .notes()
+    .estimate(),
+    row(
         "floor",
         "floor(x: Number)",
         "Whole",
         "The largest whole number not above the argument",
     ),
     row(
+        "floor",
+        "floor(q: Quantity)",
+        "Quantity",
+        "The shown number of a quantity floored, in its own unit",
+    )
+    .notes(),
+    row(
         "ceiling",
         "ceiling(x: Number)",
         "Whole",
         "The smallest whole number not below the argument",
     ),
+    row(
+        "ceiling",
+        "ceiling(q: Quantity)",
+        "Quantity",
+        "The shown number of a quantity raised to a whole number, in its own unit",
+    )
+    .notes(),
     row(
         "round",
         "round(x: Number)",
@@ -262,6 +310,20 @@ pub static FUNCTIONS: &[Function] = &[
         "Number",
         "Rounded to that many decimal places, a half away from zero",
     ),
+    row(
+        "round",
+        "round(q: Quantity)",
+        "Quantity",
+        "The shown number of a quantity rounded, in its own unit",
+    )
+    .notes(),
+    row(
+        "round",
+        "round(q: Quantity, places: Whole)",
+        "Quantity",
+        "The shown number of a quantity rounded to that many places, in its own unit",
+    )
+    .notes(),
     row(
         "number",
         "number(t: Text)",
@@ -375,6 +437,19 @@ pub static FUNCTIONS: &[Function] = &[
         "Text",
         "The value as an answer would print it",
     ),
+    row(
+        "text",
+        "text(x: Number, places: Whole)",
+        "Text",
+        "The number with exactly that many digits after the point",
+    ),
+    row(
+        "text",
+        "text(q: Quantity, places: Whole)",
+        "Text",
+        "The quantity with exactly that many digits after the point",
+    )
+    .notes(),
     // Section 4, "Lists, sets and maps".
     row(
         "get",
@@ -418,6 +493,18 @@ pub static FUNCTIONS: &[Function] = &[
         "unique(xs: List of T)",
         "List of T",
         "The list without later duplicates",
+    ),
+    row(
+        "position",
+        "position(xs: List of T, x: T)",
+        "Whole",
+        "The position of the first item equal to x, counting from 1",
+    ),
+    row(
+        "position",
+        "position(t: Text, piece: Text)",
+        "Whole",
+        "The position of the first occurrence of a piece, counting from 1",
     ),
     row(
         "distinct",
@@ -736,6 +823,24 @@ pub static FUNCTIONS: &[Function] = &[
         "The number of days in a month of a year",
     ),
     row(
+        "years_between",
+        "years_between(a: Date, b: Date)",
+        "Whole",
+        "The whole calendar years from one date to another",
+    ),
+    row(
+        "months_between",
+        "months_between(a: Date, b: Date)",
+        "Whole",
+        "The whole calendar months from one date to another",
+    ),
+    row(
+        "hours_minutes",
+        "hours_minutes(d: Duration)",
+        "(hours: Whole, minutes: Number)",
+        "A duration as whole hours and the minutes left over",
+    ),
+    row(
         "today",
         "today()",
         "Date",
@@ -816,6 +921,13 @@ pub static FUNCTIONS: &[Function] = &[
         "solution(s: Solutions)",
         "Number",
         "The one exact, unconditional solution of a solve",
+    )
+    .algebra(),
+    row(
+        "solution",
+        "solution(s: Solutions, x: Formula)",
+        "Number",
+        "The value of the unknown x in the one exact, unconditional solution of a solve",
     )
     .algebra(),
 ];

@@ -1,0 +1,4 @@
+let r = 3 m
+let area = pi * r^2
+check area / pi = 9 m^2
+answer (area: area, in_cm: area in cm^2, ratio: area / 1 m^2, rounded: round(area, 2))

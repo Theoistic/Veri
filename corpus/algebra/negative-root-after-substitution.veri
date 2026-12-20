@@ -1,0 +1,3 @@
+symbol x
+let f = sqrt(x)^2
+answer (f with x = -1) = -1

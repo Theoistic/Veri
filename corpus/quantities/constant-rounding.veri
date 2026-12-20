@@ -1,0 +1,8 @@
+answer (
+  floor: floor(pi * 1 m),
+  ceiling: ceiling(pi * 1 m),
+  round: round(-pi * 1 m),
+  places: round(sqrt(2) * 1 km, 3),
+  text: text(pi * 1 m, 3),
+  printed: text(pi * 1 m)
+)

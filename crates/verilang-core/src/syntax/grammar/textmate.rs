@@ -100,12 +100,21 @@ fn rule(name: &str, pattern: String) -> Json {
     Json::Obj(vec![("name", sc(name)), ("match", Json::Str(pattern))])
 }
 
+/// What may stand directly before and after a `--` that is the slip of
+/// grammar.md section 2.2 rather than a comment: an operand on each side.
+const DASHES_BEFORE: &str = "[A-Za-z0-9_)\\]\"%]";
+const DASHES_AFTER: &str = "[A-Za-z0-9(\\[\"\\-.]";
+
 /// A pattern for a slip as grammar.md section 2.8 writes it.
 fn slip_pattern(written: &str) -> String {
     match written {
         "!" => "!(?!=)".to_string(),
+        "--" => format!("(?<={DASHES_BEFORE})--(?={DASHES_AFTER})"),
         "'text'" => "'[^'\\n]*'?".to_string(),
         "x is in xs" => "\\bis\\s+in\\b".to_string(),
+        // The other slips at `%` are the `%` of the row `use mod`.
+        "x%" | "15 %" | "in %" => regex_escape("%"),
+        "elif" => "\\belif\\b".to_string(),
         other => regex_escape(other),
     }
 }
@@ -154,7 +163,8 @@ pub(super) fn emit(g: &Grammar) -> String {
         format!("(?<![A-Za-z0-9_.])({number})(?:\\s*({unit_term}(?:[*/]{unit_term})*))?")
     };
 
-    let mut patterns = vec![rule("comment.line.double-dash", "--.*$".to_string())];
+    let comment = format!("(?<!{DASHES_BEFORE})--.*$|--(?!{DASHES_AFTER}).*$");
+    let mut patterns = vec![rule("comment.line.double-dash", comment)];
     patterns.push(Json::Obj(vec![
         ("name", sc("string.quoted.double")),
         ("begin", s("\"")),
@@ -167,10 +177,15 @@ pub(super) fn emit(g: &Grammar) -> String {
             ]),
         ),
     ]));
-    let slips: Vec<String> = SLIPS
+    let mut slips: Vec<String> = Vec::new();
+    for pattern in SLIPS
         .iter()
         .flat_map(|slip| slip.written.iter().map(|w| slip_pattern(w)))
-        .collect();
+    {
+        if !slips.contains(&pattern) {
+            slips.push(pattern);
+        }
+    }
     patterns.push(rule("invalid.illegal.slip", slips.join("|")));
     let mut number_rule = vec![("match", Json::Str(number_with_unit))];
     let mut captures = vec![("1", Json::Obj(vec![("name", sc("constant.numeric"))]))];

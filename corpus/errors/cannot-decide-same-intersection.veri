@@ -1,0 +1,1 @@
+answer intersection(set([pi, 1]), set([sqrt(pi^2), 1]))

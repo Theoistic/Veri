@@ -1,0 +1,2 @@
+symbol x
+answer position([sin(x)^2 + cos(x)^2, 2], 1)

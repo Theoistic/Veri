@@ -2,7 +2,7 @@
 
 *A lightweight language for logic, reasoning and exact computation, designed to be written by language models.*
 
-This is the formal grammar of Veri, all of it: every program described in [language-design.md](language-design.md) derives from it. The lexer, parser, printer and exported grammar are built from it. `veri grammar` prints it as GBNF; `veri grammar --ebnf` prints W3C EBNF and `veri grammar --textmate` a TextMate grammar.
+This is the formal grammar of Veri, all of it: every program described in [language-design.md](language-design.md) derives from it. The lexer, parser, printer and exported grammar are built from it. `veri grammar` prints it as GBNF; `veri grammar --ebnf` prints W3C EBNF and `veri grammar --textmate` a TextMate grammar. `veri grammar --model` prints a GBNF profile for generation that accepts programs in the canonical layout of section 7 only ([implementation-guide.md](implementation-guide.md) section 5.4).
 
 Status: Draft for implementation.
 
@@ -39,7 +39,7 @@ Outside text and comments, a program contains only printable ASCII characters, s
 COMMENT ::= "--" (any character except a line break)*
 ```
 
-A comment is not a token of the grammar: the productions never mention it. The parser attaches each comment to the syntax tree, and the printer puts it back (section 7.1). Because `--` always starts a comment, two minus signs must be separated: `a - -b`, never `a--b`. The formatter always prints the space.
+A comment is not a token of the grammar: the productions never mention it. The parser attaches each comment to the syntax tree, and the printer puts it back (section 7.1). Two minus signs must be separated: `a - -b`, never `a--b`. A `--` directly after an operand character (a letter, digit, `_`, `)`, `]`, `"` or `%`) and directly before a character that can start an operand (a letter, digit, `(`, `[`, `"`, `-` or `.`) is a slip (section 2.8), as in `5--3`; any other `--` starts a comment, so `x -- note`, `x --note` and `x-- note` are comments. The formatter always prints the space.
 
 ### 2.3 Names
 
@@ -91,6 +91,7 @@ PLAIN_NUMBER ::= a NUMBER whose text is [0-9]+
 - `1..10` is the number `1`, the range operator, and the number `10`. A point followed by a second point is never part of a number.
 - The exponent letter is a lower-case `e` followed directly by a digit or a minus sign. `2e3` is always a number. `2 e` is the number `2` followed by the name `e`, which is read as a unit and gives `unknown_unit` with the hint `to multiply write: 2 * e`.
 - `%` is part of a number only when it directly follows its digits and is not directly followed by a digit, a letter or `(`. Any other `%` is a slip (section 2.8).
+- A comma is never part of a number, and a comma that looks like a thousands separator is an error, not two numbers: one to three digits not starting with `0`, directly followed by one or more groups of `,` and exactly three digits, the last group not followed by a digit. `[1,500]`, `[1,000,000]` and `[100,200,300]` are `bad_number`; `[1,2,3]`, `[10,20]`, `[0,100]` and `[1, 500]` are lists.
 - A number has no sign. `-7` is the minus operator applied to `7`.
 - `PLAIN_NUMBER` is not a separate token. It is a `NUMBER` written with plain digits: no point, exponent, underscore or `%`. It is required in two places, a unit exponent (section 4.3) and the `N` of `to N digits` (section 4.4). Any other `NUMBER` there is the error `expected`, with the message `expected a whole number, found …`.
 
@@ -101,7 +102,7 @@ TEXT   ::= '"' ( ESCAPE | any character except '"', '\' and a control character 
 ESCAPE ::= '\"' | '\\' | '\n' | '\t'
 ```
 
-Text is always in double quotes. A backslash followed by anything other than the four escapes is an error. A control character is one of U+0000 to U+001F and U+007F to U+009F; this includes the line feed and the tab, so a text literal never contains a raw line break or tab and writes `\n` and `\t` instead. A raw control character inside a text literal is the error `unexpected_character`, with the hint `write a line break as \n and a tab as \t`. A tool result cannot contain a control character other than a line feed or a tab, so every text value can be written with these four escapes.
+Text is always in double quotes. A backslash followed by anything other than the four escapes is an error. A control character is one of U+0000 to U+001F and U+007F to U+009F; this includes the line feed and the tab, so a text literal never contains a raw line break or tab and writes `\n` and `\t` instead. A raw line break inside a text literal is the error `unclosed_text` at the opening quote, with the hint `add a closing "`. Any other raw control character inside a text literal is the error `unexpected_character`, with the hint `write a line break as \n and a tab as \t`. A tool result cannot contain a control character other than a line feed or a tab, so every text value can be written with these four escapes.
 
 ### 2.7 Symbols
 
@@ -118,7 +119,7 @@ The lexer takes the longest symbol that matches: `<=` is one token, and `..` is 
 
 ### 2.8 Slips
 
-These are not part of the language. The lexer, or for `is in` the parser, recognises them only to give a one-line hint, and the program is rejected with the error `slip`.
+These are not part of the language. The lexer, or for `is in` and `elif` the parser, recognises them only to give a one-line hint, and the program is rejected with the error `slip`. A `…` in a hint is filled from the program: `x%` gives `for a percentage write: x / 100`.
 
 | Written | Hint |
 | --- | --- |
@@ -126,12 +127,20 @@ These are not part of the language. The lexer, or for `is in` the parser, recogn
 | `&&`, `\|\|` | `use and, or` |
 | `!` not followed by `=` | `use not` |
 | `**` | `use ^` |
-| `%` anywhere except as the last character of a number (section 2.5), as in `15%3` or `a % b` | `use mod` |
+| `--` directly between two operands, as in `5--3` (section 2.2) | `write 5 - -3, or put a space before -- to start a comment` |
+| `%` between two operands, as in `15%3` or `a % b`, and anywhere not listed below except as the last character of a number (section 2.5) | `use mod` |
 | `'text'` | `use double quotes` |
 | `;` anywhere outside text and comments | `statements need no terminator` |
 | `x is in xs`: `is` followed by `in` in an expression | `write: xs contains x` |
 | `$`, `€`, `£` | `use the currency code after the number: 5 USD` |
 | `°`, as in `°C` or `°F` | `use degC, degF` |
+| `x%`, after a name or a closing bracket, with no operand after it | `for a percentage write: … / 100` |
+| `15 %`, after a number and a space | `write …%` |
+| `in %` | `to show a percentage multiply by 100` |
+| `//` | `use div; a comment starts with --` |
+| `#` | `a comment starts with --` |
+| `...` | `write a range with two points: …` |
+| `elif`, where the parser stops at it | `write: else if` |
 
 ## 3. Statements
 
@@ -158,7 +167,7 @@ define_body    ::= "=" expr
                  | when_clause+ otherwise_clause?
 when_clause      ::= "when" NAME "is" pattern ":" expr
 otherwise_clause ::= "otherwise" ":" expr
-pattern        ::= "-"? NUMBER | TEXT | "true" | "false" | "pi" | NAME
+pattern        ::= "-"? NUMBER | TEXT | "true" | "false" | NAME
 
 params         ::= param ( "," param )*
 param          ::= NAME ":" type
@@ -234,6 +243,7 @@ postfix     ::= primary ( "." NAME )*
 - After `in` or `with`, nothing tighter can continue the expression. `d in km * 2` is an error; the program writes `(d in km) * 2`.
 - `with` replaces one symbol. Several are written one after another: `f with x = 1 with y = 2`. A comma-separated list would be ambiguous inside a call's arguments.
 - An expression nests at most 200 levels deep, counting every level of the expression tree: brackets, operators and keyword forms. A deeper one is the reading error `too_deep` (`nested deeper than 200 levels`).
+- A chain of one level that groups to the left (`+` and `-`; `*`, `/`, `div` and `mod`; `and`; `or`) is a tree that nests one level per operator, `a + b + c` being `(a + b) + c`. A flat chain counts as one level plus its deepest operand. The parser reads a program in two steps. First it builds every chain as its tree, except a chain whose tree, at the depth where it stands, would pass 200 levels, which it reads flat. If the program is still too deep, it reads it again with every chain of three or more terms flat, a bracketed chain of the same level joining the chain it starts (`(a + b) + c` is one chain of three terms). If that reading fits, the program is read so; otherwise the error is the one of the first reading, at its place. So a program reads exactly when it fits with each such chain counted as one level, and `1 + 1 + … + 1` may have any number of terms, wherever it stands. It means exactly what the tree means: the same order of evaluation, the same stop of `and` and `or`, the same result and the same errors. `^`, the prefix operators, `in`, `with`, `.field` and `else if` keep the limit.
 
 ### 4.2 Primary expressions
 
@@ -270,13 +280,13 @@ unit_term   ::= UNIT_NAME ( "^" "-"? PLAIN_NUMBER )?
 A unit position is one of exactly three places: directly after a `NUMBER`, directly after the `in` operator, and directly after `in` in a type (`Quantity in km/h`, `Money in USD`, section 4.5).
 
 - `NUMBER unit_expr` is a quantity: `3 km`, `90 km/h`, `9.81 m/s^2`, `5 USD`.
-- A `NAME` or `TYPE_NAME` directly after a `NUMBER` is always read as a unit. If it is not a known unit spelling, the error is `unknown_unit`, a reading error. Its hint is the first that applies: the hint of [units.md](units.md) section 8, "Names that are rejected with a hint"; `did you mean: …` for a known spelling that differs only in case, or, when the spelling written has at least three characters, is within edit distance 2 of it; otherwise `to multiply write: 3 * x`. So `3 Km` gives `did you mean: km`, and `3 x` gives `to multiply write: 3 * x`. The `N` of `to N digits` is not an expression, so `digits` after it is not a unit.
+- A `NAME` or `TYPE_NAME` directly after a `NUMBER` is always read as a unit. If it is not a known unit spelling, the error is `unknown_unit`, a reading error. Its hint is the first that applies: the hint of [units.md](units.md) section 8, "Names that are rejected with a hint"; `did you mean: …` for a known spelling that differs only in case, or, when the spelling written has at least three characters, is within edit distance 1 of it, or 2 when it has at least six; otherwise `to multiply write: 3 * x`. So `3 Km` gives `did you mean: km`, and `3 x` gives `to multiply write: 3 * x`. The `N` of `to N digits` is not an expression, so `digits` after it is not a unit.
 - A number ending in `%` cannot take a unit.
 - After the first unit, a `*` or `/` continues the unit only if the next token is a known unit spelling that is not directly followed by `(`. A name followed by `(` is always a call. In `2 m * 3 m` the `*` is ordinary multiplication, because `3` is not a unit; in `5 USD * min(a, b)` it multiplies by the result of `min`. Deciding this takes up to three tokens of look-ahead: the operator, the spelling, and whether `(` follows.
-- After `in`, in an expression or in a type, a known unit spelling must follow. Anything else is the error `not_a_unit` (`in must be followed by a unit, found …`). It has three hints, and gives the first that applies: before `offset(`, `to change the offset write: at_offset(…, offset(…))`; after a bare number, `for inches write: … inch`; otherwise `to test membership write: … contains …`. The `…` are filled in from the program. Only two spellings after `in` count as a misspelt unit and are `unknown_unit` instead, with the hint above: one listed in units.md section 8, "Names that are rejected with a hint", and one that differs from a known unit only in case, as in `d in Km`. Edit distance is not used after `in`, so `x in xs` and `x in set` are `not_a_unit` with the membership hint. `in` converts units and nothing else: a moment is shown in another offset with the library function `at_offset`.
+- After `in`, in an expression or in a type, a known unit spelling must follow. Anything else is the error `not_a_unit` (`in must be followed by a unit, found …`). It has four hints, and gives the first that applies: after `solve … for x`, `solve takes no range; use find for whole numbers or estimate for a numerical root`; before `offset(`, `to change the offset write: at_offset(…, offset(…))`; before a name, a number, a text or a bracket, `to test membership write: … contains …`; after a bare number, `for inches write: … inch`. The `…` are filled in from the program. Only two spellings after `in` count as a misspelt unit and are `unknown_unit` instead, with the hint above: one listed in units.md section 8, "Names that are rejected with a hint", and one that differs from a known unit only in case, as in `d in Km`. Edit distance is not used after `in`, so `x in xs` and `x in set` are `not_a_unit` with the membership hint. `in` converts units and nothing else: a moment is shown in another offset with the library function `at_offset`.
 - A unit exponent is a `PLAIN_NUMBER` with an optional minus sign, and is not zero. A zero exponent is `invalid_argument`, reported before the program runs.
 - Whether a spelling is a known unit comes from the unit table: the built-in units, those the host declared, and those declared earlier in the program with `unit`. This is the one place where parsing depends on declarations. Everything else in the grammar is fixed: nothing a program declares changes how it is parsed.
-- A name directly after a number is always a unit, whatever names are in scope. The error `unit_or_name` applies only to a spelling after `*` or `/` that would continue a unit and is also a name in scope. Its hint asks for brackets: in `10 km/h` with a variable `h`, the hint is `add brackets: (10 km) / h`. The program writes that or renames the variable.
+- A name directly after a number is always read as a unit. When that spelling is also a value name in scope, the checker reports `unit_or_name` instead of choosing: after `let h = 5`, `2 h` gives the hint `to multiply write: 2 * h`. The same error applies to a spelling after `*` or `/` that would continue a unit and is also a name in scope. Its hint asks for brackets: in `10 km/h` with a variable `h`, the hint is `add brackets: (10 km) / h`, and in `10 kg*s` with a variable `s`, `add brackets: (10 kg) * s`. The program writes that or renames the variable.
 - A unit cannot follow a name or a bracket. A computed value gets a unit by multiplying: `x * 1 km`.
 
 ### 4.4 Keyword forms
@@ -290,8 +300,8 @@ keyword_form ::= if_expr | find_expr | all_expr | some_expr | count_expr
 
 if_expr      ::= "if" expr "then" expr "else" expr
 
-find_expr    ::= "find"  binders "where" expr ( ( "lowest" | "highest" ) expr )?
-count_expr   ::= "count" binders "where" expr
+find_expr    ::= "find"  binders ( "where" expr )? ( ( "lowest" | "highest" ) expr )?
+count_expr   ::= "count" binders ( "where" expr )?
 all_expr     ::= "all"   binders ":" expr
 some_expr    ::= "some"  binders ":" expr
 
@@ -315,7 +325,8 @@ estimate_expr      ::= "estimate" word_expr
 
 - `else` is required, so an `if` never has two readings.
 - `find x, y in Pet` gives both names the same domain. `find x in 1..9, y in Pet` gives each its own.
-- `lowest` and `highest` follow the condition of a `find`, and `lowest` follows the goal of a `search`. `count` takes neither. The expression after `lowest` or `highest` is an `expr`: in a `find` it ends at the end of the form, and in a `search` at the `:`. What they select is given in [language-design.md](language-design.md), "Search, solve and estimate".
+- The `where` of `find` and `count` is optional: with none, every case of the domains counts, as with `where true`. `find x in 1..9 lowest (x - 4)^2` and `count x in xs` need no condition.
+- `lowest` and `highest` follow the condition of a `find`, or its binders when it has none, and `lowest` follows the goal of a `search`. `count` takes neither. The expression after `lowest` or `highest` is an `expr`: in a `find` it ends at the end of the form, and in a `search` at the `:`. What they select is given in [language-design.md](language-design.md), "Search, solve and estimate".
 - The word `in` that ends a binder group is part of the binder. It is never the unit operator there, because a binder name is not an expression.
 - A domain is a `range_expr` or a `TYPE_NAME`, told apart by the capital letter.
 - The domain of `find`, `count`, `all`, `some`, list building and `repeat … for` must be finite: a range, list, set, text, or a type with finitely many values. `Nat`, `Int`, `Number` and `Text` there are the error `infinite_domain` (`… has infinitely many values`, hint `use a range such as 1..100, or prove for every value`). The one exception is the claim of a `prove` statement, whose domains section 3 gives.
@@ -347,7 +358,7 @@ In the second alternative the `TYPE_NAME` is not `Map`, `Quantity` or `Money`; e
 | `Pet` | A type declared with `type` |
 | `List of Number`, `Set of Text` | A list or set of that type |
 | `Map of Text to Number` | A map from keys to values |
-| `Length`, `Mass`, `Duration`, `Area`, `Volume`, `Speed`, `Temperature`, `TemperatureChange` | A quantity of that kind |
+| `Length`, `Mass`, `Duration`, `Area`, `Volume`, `Speed`, `Energy`, `Power`, `Pressure`, `Temperature`, `TemperatureChange`, `Data`, `DataRate` | A quantity of that kind |
 | `Quantity in km/h`, `Quantity in apples`, `Quantity in months`, `Quantity in EUR/USD` | A quantity of the same kind as that unit, in any unit of the kind |
 | `Money in USD` | A quantity of money in one currency |
 | `(a: Number, b: Number)` | A record |
@@ -371,13 +382,13 @@ The grammar is meant to be parsed by a hand-written recursive-descent parser wit
 | `:` in records, maps, typed parameters, after binders and in clauses | Each is read in its own position: after a name inside `(`, after a key inside `{`, after a parameter name, after a binder list, a `repeat` or `search` header, a `when` pattern or `otherwise` |
 | `(` as record against brackets | Two tokens of look-ahead: `(`, `NAME`, `:` is a record |
 | A keyword form inside a larger expression | It extends as far to the right as its production allows. `2 * count x in xs where x > 0 + 1` counts where `x > 0 + 1`, while `differentiate f for x * 2` is `(differentiate f for x) * 2`; brackets end a form early |
-| `,` after a binder domain | It starts another binder group. A domain is a `range_expr` or a `TYPE_NAME`, neither of which contains a comma outside brackets |
-| A name directly after a number | Always a unit. An unknown spelling is `unknown_unit`, never a name beside a number |
+| `,` after a binder domain | It starts another binder group. A domain is a `range_expr` or a `TYPE_NAME`, neither of which contains a comma outside brackets. In a `find` or `count` with no `where`, it does so only when names and `in` follow, so `[count x in xs, 2]` is a list of two items |
+| A name directly after a number | Always a unit. An unknown spelling is `unknown_unit`, and one that is also a variable is `unit_or_name`; never a name beside a number |
 | `*` or `/` after a unit | It continues the unit only if the next token is a known unit spelling not directly followed by `(`. Up to three tokens of look-ahead |
 | A unit continued after `*` or `/` by a spelling that is also a variable | The error `unit_or_name`, which asks for brackets; never a silent choice |
 | `1..10` against decimals | A point is part of a number only when a digit follows it |
 | `15%3` against `15%` | `%` belongs to a number only when no digit, letter or `(` follows it directly; otherwise it is a slip |
-| `a--b` | A comment. Write `a - -b` |
+| `a--b` | The slip `--` (section 2.2): write `a - -b`. `a -- note` and `a-- note` are comments |
 
 ## 6. The design document's examples
 
@@ -451,6 +462,8 @@ Each example becomes a corpus case under its name, in the `corpus/` folder for i
 
 - Brackets whose removal leaves the parsed tree unchanged are removed.
 - Brackets are always printed around a keyword form used as an operand.
+- Brackets are always printed around an item of a list, record, map or call that ends with a `find` or `count` with no `where`, `lowest` or `highest`, which would otherwise take a binder group after the comma: `[(count x in xs), y in km]`.
+- When the brackets of this layout would nest a program deeper than 200 levels (section 4.1), `veri format` leaves the program as written.
 - Brackets are always printed around a `with` or `in` expression that is an operand of another operator: `check (slope with x = 4) > 0` stays as written, and `(d in km) * 2` keeps its brackets. A `with` or `in` that follows another groups to the left without brackets: `f with x = 1 with y = 2`.
 
 ### 7.4 Breaking long statements

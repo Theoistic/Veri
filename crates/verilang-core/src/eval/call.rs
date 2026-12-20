@@ -3,7 +3,8 @@
 //!
 //! **Remembered results** (implementation guide section 6.4): a call of a
 //! definition whose arguments print the same (`Value::full_text`) as those
-//! of an earlier call in the run gives the earlier result. The table stores
+//! of an earlier call in the run gives the earlier result; the keys
+//! (`value::key`) tell that apart without printing. The table stores
 //! the result with only the evidence the body itself adds (the parameters
 //! are bound with no evidence of their own), so the identities of the
 //! enumerations and searches the body evaluated stay with it; the call
@@ -19,10 +20,11 @@ use crate::check::{
 use crate::evidence::Evidence;
 use crate::library::whole_literal_problem;
 use crate::syntax::{Diagnostic, ErrorKind, Span};
-use crate::types::{ConformError, Type, Types, conform};
+use crate::types::{ConformError, Passed, Type, Types, conform, conform_with};
+use crate::value::key::SHARE_AT;
 use crate::value::{NESTING_CAP, Nesting, Value, drop_deep, equal, probe_nesting, tree_nodes};
 
-use super::{Ev, Interp, MemoKey, Out, Stop, internal};
+use super::{Ev, Interp, Known, MemoKey, Out, Stop, internal};
 
 /// The error of a value that fails its run-time check (implementation guide
 /// section 6.2): `not_a_whole_number`, or `invalid_argument` for a negative
@@ -50,6 +52,95 @@ enum Begun<'p> {
     /// The body of a definition is to be evaluated: this expression, with
     /// the evidence of the arguments.
     Body(&'p CheckedExpr, Ev),
+}
+
+/// What a run knows of a large list, set, map or record by the allocation
+/// that holds it, while that lives (`value::seen`; implementation guide
+/// section 6.5): the types it passed the run-time check against, and whether
+/// it holds no formula. Only what a whole walk found is noted, never what a
+/// walk cut short by the walk meter gave.
+#[derive(Debug, Default)]
+pub(super) struct Checked {
+    passed: Vec<Type>,
+    pub(super) no_formula: bool,
+    /// It holds no constant without a canonical form (`eval/same.rs`).
+    pub(super) no_open: bool,
+}
+
+/// The most entries the run's table of checked values holds.
+pub(super) const KNOWN_CAP: usize = 64;
+
+/// The most types one value is noted to have passed.
+const TYPES_PER_VALUE: usize = 8;
+
+/// Whether `v` is a collection large enough to be remembered: at least
+/// `SHARE_AT` items, as for keys (`value::key`).
+pub(super) fn is_large(v: &Value) -> bool {
+    match v {
+        Value::List(x) => x.len() >= SHARE_AT,
+        Value::Set(x) => x.len() >= SHARE_AT,
+        Value::Map(x) => x.len() >= SHARE_AT,
+        Value::Record(r) => r.fields().len() >= SHARE_AT,
+        _ => false,
+    }
+}
+
+/// Notes that the large collection `v` holds no formula.
+pub(super) fn note_no_formula(known: &mut Known, v: &Value) {
+    match known.get_mut(v) {
+        Some(c) => c.no_formula = true,
+        None => known.insert(
+            v,
+            Checked {
+                no_formula: true,
+                ..Checked::default()
+            },
+        ),
+    }
+}
+
+/// Notes that the large collection `v` holds no constant without a canonical
+/// form.
+pub(super) fn note_no_open(known: &mut Known, v: &Value) {
+    match known.get_mut(v) {
+        Some(c) => c.no_open = true,
+        None => known.insert(
+            v,
+            Checked {
+                no_open: true,
+                ..Checked::default()
+            },
+        ),
+    }
+}
+
+/// The run's table of checked values, as `conform` reads it.
+struct PassedIn<'a>(&'a mut Known);
+
+impl Passed for PassedIn<'_> {
+    fn passed(&mut self, v: &Value, t: &Type) -> bool {
+        is_large(v) && self.0.get(v).is_some_and(|c| c.passed.contains(t))
+    }
+
+    fn pass(&mut self, v: &Value, t: &Type) {
+        if !is_large(v) {
+            return;
+        }
+        match self.0.get_mut(v) {
+            Some(c) => {
+                if c.passed.len() < TYPES_PER_VALUE && !c.passed.contains(t) {
+                    c.passed.push(t.clone());
+                }
+            }
+            None => self.0.insert(
+                v,
+                Checked {
+                    passed: vec![t.clone()],
+                    ..Checked::default()
+                },
+            ),
+        }
+    }
 }
 
 /// A call of a definition whose body is being evaluated.
@@ -95,7 +186,7 @@ impl<'p> Interp<'p> {
         let Some(def) = program.define(id) else {
             return Err(internal("a call of a definition that does not exist"));
         };
-        let key = self.memo_key(def, id, &args);
+        let key = self.memo_key(def, id, &args)?;
         if let Some(k) = &key
             && let Some(body_ev) = self.recall(k, dst)
         {
@@ -106,7 +197,7 @@ impl<'p> Interp<'p> {
             .enter()
             .map_err(|e| Stop::Budget(e, Some(call.name.span)))?;
         self.push_frame(def, args);
-        let Some(ret) = self.choose(def)? else {
+        let Some(ret) = self.choose(def, call.name.span)? else {
             return Err(self.no_match(call));
         };
         self.pending.push(Pending { def, ret, key });
@@ -159,16 +250,28 @@ impl<'p> Interp<'p> {
     /// The arguments in order, each with its run-time check, which points at
     /// the function name.
     #[inline(never)]
-    fn arguments(&mut self, call: &Call) -> Result<(Vec<Value>, Ev), Stop> {
+    pub(super) fn arguments(&mut self, call: &Call) -> Result<(Vec<Value>, Ev), Stop> {
+        let keep = super::same::compares(call);
         let mut values = Vec::with_capacity(call.args.len());
         let mut ev = Ev::computed();
+        // `floor`, `ceiling` and `round` decide a formula themselves.
+        let mut rounding = super::formula::is_rounding(call);
         for Arg { expr, check } in &call.args {
-            let (v, aev) = self.eval(expr)?;
+            let (v, aev) = if rounding {
+                self.rounded_arg(expr)?
+            } else {
+                self.eval(expr)?
+            };
             ev.combine(&aev);
             // A formula where a number is needed becomes a number (guide
             // section 6.2); `symbols_left` points at the function name.
-            let v = if check.accept == crate::types::Accept::CheckNumber {
-                self.numbers_in(v, &check.expected, expr, call.name.span)?
+            let v = if std::mem::take(&mut rounding) && matches!(v, Value::Formula(_)) {
+                v
+            } else if check.accept == crate::types::Accept::CheckNumber {
+                let before = std::mem::replace(&mut self.keep_constants, keep);
+                let r = self.numbers_in(v, &check.expected, expr, call.name.span);
+                self.keep_constants = before;
+                r?
             } else {
                 v
             };
@@ -178,27 +281,67 @@ impl<'p> Interp<'p> {
         Ok((values, ev))
     }
 
-    /// A value's run-time check against the type it is passed or returned as.
-    fn run_check(&self, v: &Value, check: &RunCheck, what: &str, at: Span) -> Result<(), Stop> {
+    /// A value's run-time check against the type it is passed or returned as;
+    /// a large collection that passed against that type before, and is still
+    /// alive, is not walked again (`Checked`).
+    fn run_check(&mut self, v: &Value, check: &RunCheck, what: &str, at: Span) -> Result<(), Stop> {
         if !check.is_needed() {
             return Ok(());
         }
-        conform(v, &check.expected).map_err(|e| conform_error(what, e, self.types(), at))
+        conform_with(v, &check.expected, &mut PassedIn(&mut self.known))
+            .map_err(|e| conform_error(what, e, self.types(), at))
     }
 
     // -- Definitions ----------------------------------------------------------
 
     /// The key of a call's remembered result, when the definition is
-    /// remembered.
+    /// remembered: the work of the keys charged as steps, and the memory of
+    /// the nodes they add to the table (`value::key`).
     #[inline(never)]
-    fn memo_key(&self, def: &CheckedDefine, id: DefineId, args: &[Value]) -> Option<MemoKey> {
+    fn memo_key(
+        &mut self,
+        def: &CheckedDefine,
+        id: DefineId,
+        args: &[Value],
+    ) -> Result<Option<MemoKey>, Stop> {
+        if !self.remember || def.reaches_tool {
+            return Ok(None);
+        }
+        let mut ids = Vec::with_capacity(args.len());
+        let (mut units, mut bytes, mut formula) = (0u64, 0u64, false);
+        let held = self.memo_keys.held();
+        let per_step = crate::budget::walk::NODES_PER_STEP;
+        // The units the steps left can pay for: the walk stops past them.
+        let affordable = self
+            .budget
+            .steps_remaining()
+            .saturating_add(1)
+            .saturating_mul(per_step)
+            .saturating_sub(1);
+        for a in args {
+            let left = affordable.saturating_sub(units);
+            let Some(k) = self.memo_keys.key(a, &self.types, left) else {
+                // More than the steps left: they are all used.
+                let all = self.budget.steps_remaining().saturating_add(1);
+                return self.charge(all).map(|()| None);
+            };
+            units = units.saturating_add(k.units);
+            bytes = bytes.saturating_add(k.bytes);
+            formula |= k.formula;
+            ids.push(k.id);
+        }
+        if self.memo_keys.held() != held {
+            // The table now holds a clone of a large argument.
+            self.escape();
+        }
+        self.charge(units / per_step)?;
+        self.charge_pinned(bytes)?;
         // Canonical printing erases holes in the domain (x^2/x prints x).
         // A cached result must preserve the actual tree even inside collections.
-        if !self.remember || def.reaches_tool || args.iter().any(super::formula::has_formula) {
-            return None;
+        if formula {
+            return Ok(None);
         }
-        let types = self.types();
-        Some((id.0, args.iter().map(|a| a.full_text(types)).collect()))
+        Ok(Some((id.0, ids.into())))
     }
 
     /// The remembered result of `key` into `dst`, with the evidence its body
@@ -217,7 +360,11 @@ impl<'p> Interp<'p> {
             .limits()
             .memory_bytes
             .saturating_sub(self.budget.memory_used());
-        self.charge_bytes(Self::memo_bytes(&key, v, left))?;
+        self.charge_pinned(Self::memo_bytes(&key, v, left))?;
+        if ev.weight() > 0 {
+            // The table holds evidence that no charge counts.
+            self.escape();
+        }
         self.memo.insert(key, (v.clone(), ev.clone()));
         Ok(())
     }
@@ -236,7 +383,11 @@ impl<'p> Interp<'p> {
     /// What the body returns: the expression, the first `when` clause that
     /// matches, or `otherwise`; `None` when nothing matches.
     #[inline(never)]
-    fn choose<'d>(&self, def: &'d CheckedDefine) -> Result<Option<&'d Returned>, Stop> {
+    fn choose<'d>(
+        &mut self,
+        def: &'d CheckedDefine,
+        at: Span,
+    ) -> Result<Option<&'d Returned>, Stop> {
         match &def.body {
             DefineBody::Expr(ret) => Ok(Some(ret)),
             DefineBody::Clauses { whens, otherwise } => {
@@ -246,6 +397,19 @@ impl<'p> Interp<'p> {
                     };
                     if equal(arg, &w.pattern) == Some(true) {
                         return Ok(Some(&w.value));
+                    }
+                    // A constant with no canonical form is decided as `=`
+                    // decides it (`eval/same.rs`); a pattern is a literal.
+                    if super::same::is_open(arg) {
+                        let arg = arg.clone();
+                        let cache = &mut super::same::Bounds::default();
+                        match self.same_value(&arg, &w.pattern, cache, at)? {
+                            crate::truth::Truth::True => return Ok(Some(&w.value)),
+                            crate::truth::Truth::Unknown => {
+                                return Err(self.undecided_stop(at, &arg, &w.pattern));
+                            }
+                            crate::truth::Truth::False => {}
+                        }
                     }
                 }
                 Ok(otherwise.as_ref())
@@ -277,6 +441,7 @@ impl<'p> Interp<'p> {
     /// A tool call: counted against the budget, its result checked against
     /// the declared type, logged; its value is `observed`.
     fn call_tool(&mut self, call: &Call, id: ToolId, args: Vec<Value>, ev: Ev) -> Out {
+        super::scaled::tool_arguments(call, &args)?;
         let program = self.program;
         let index = id.0 as usize;
         let Some(decl) = program.tool(id) else {
@@ -287,6 +452,8 @@ impl<'p> Interp<'p> {
                 "the host's tools differ from the checked program's",
             ));
         }
+        // The log keeps the arguments and the result past every round.
+        self.escape();
         // The log keeps the arguments and the result, and the JSON form
         // writes each once: their trees are counted against the walk meter
         // when they are logged, so that writing the log is bounded.
@@ -411,6 +578,7 @@ fn check_numbers(
     match v {
         Value::Number(n) | Value::Time(n) => f(n),
         Value::Quantity(q) => f(q.value()),
+        Value::Scaled(q) => f(q.amount().value()),
         Value::List(items) => items.iter().try_for_each(|x| check_numbers(x, f)),
         Value::Set(items) => items.iter().try_for_each(|x| check_numbers(x, f)),
         Value::Map(entries) => entries.iter().try_for_each(|(k, x)| {

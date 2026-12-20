@@ -1,0 +1,12 @@
+-- pi and sqrt(pi^2) are not decided: a truth value about them is unknown
+check [pi] = [sqrt(pi^2)]
+check [pi] != [sqrt(pi^2)]
+check (a: pi) = (a: sqrt(pi^2))
+check set([pi]) = set([sqrt(pi^2)])
+check {pi: 1} = {sqrt(pi^2): 1}
+check [pi] contains sqrt(pi^2)
+check distinct([0, sqrt(pi^2) - pi])
+check reachable([[pi, 2]], sqrt(pi^2), 2)
+check [pi, 1] = [sqrt(pi^2), 2]
+check 1..3 contains sqrt(5 + 2 * sqrt(6)) - sqrt(2) - sqrt(3) + 1
+answer distinct(pi, sqrt(pi^2))

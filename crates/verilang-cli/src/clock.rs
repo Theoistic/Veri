@@ -9,7 +9,8 @@
 //! - **the system clock**, shown at the offset `--offset <hours>` gives, or
 //!   at offset 0 (UTC) without the flag. Nothing detects the machine's time
 //!   zone;
-//! - **none**: `today()` and `now()` are then the error `no_clock`.
+//! - **none**, as `--no-clock` asks: `today()` and `now()` are then the
+//!   error `no_clock`.
 //!
 //! This module never reads the system clock itself: whoever calls it passes
 //! a [`SystemClock`], and only `main.rs` has one. The corpus runner and the
@@ -18,8 +19,8 @@
 //!
 //! Decisions where the documents are silent:
 //!
-//! - **Precedence.** `--now` or `--offset` replaces a setup file's `now`
-//!   line, as a limit flag wins over the same limit in a setup file; with
+//! - **Precedence.** `--now`, `--offset` or `--no-clock` replaces a setup
+//!   file's `now` line, as a limit flag wins over the same limit in a setup file; with
 //!   neither flag the setup file's line is used; with none of the three the
 //!   system clock at offset 0, when there is one.
 //! - **Reading `--now`.** The text is run as `answer <text>` in a session
@@ -44,8 +45,8 @@ use crate::setup::SetupLine;
 /// Reads the system clock: the whole seconds since 1970-01-01 00:00:00 UTC.
 pub type SystemClock = fn() -> i64;
 
-/// The clock flags of `veri run`, `veri check` and the interactive prompt.
-/// At most one of the two is set.
+/// The clock flags of `veri run`, `veri check`, `veri batch` and the
+/// interactive prompt. At most one of the three is set.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ClockFlags {
     /// `--now <moment>`: the clock fixed to this moment, as written.
@@ -53,6 +54,8 @@ pub struct ClockFlags {
     /// `--offset <hours>`: the system clock shown at this offset, in minutes
     /// from UTC.
     pub offset_minutes: Option<i32>,
+    /// `--no-clock`: no clock at all, not even a setup file's `now` line.
+    pub no_clock: bool,
 }
 
 /// Where a command's clock comes from: its flags, and the system clock if
@@ -117,6 +120,9 @@ pub(crate) fn set_clock(
     setup_now: Option<&SetupLine>,
     clock: &ClockOptions,
 ) -> Result<(), String> {
+    if clock.flags.no_clock {
+        return Ok(());
+    }
     if let Some(text) = &clock.flags.now {
         let reading = fixed_reading(scratch, "--now", text)?;
         session.set_clock(move || reading.clone());

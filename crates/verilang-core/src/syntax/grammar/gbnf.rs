@@ -32,10 +32,13 @@ const HEADER: &str = "\
 #   like such a declared unit continues the unit when the program is read,
 #   which the grammar does not know: `unit apple` then `2 m * apple ^ x` is
 #   accepted here and rejected when read (wider).
+# - A comment may follow a token directly. Where `--` stands directly between
+#   two operands, as in `5--3`, it is accepted here as a comment and rejected
+#   when read (wider).
 ";
 
 /// A literal in double quotes.
-fn quote(s: &str) -> String {
+pub(super) fn quote(s: &str) -> String {
     let mut out = String::from("\"");
     for c in s.chars() {
         match c {
@@ -229,7 +232,7 @@ fn except(g: &Grammar, base: &Term, words: &Term) -> String {
 }
 
 /// A character-level term. `nested` asks for brackets around alternatives.
-fn term(g: &Grammar, t: &Term, nested: bool) -> String {
+pub(super) fn term(g: &Grammar, t: &Term, nested: bool) -> String {
     match t {
         Term::Seq(xs) => {
             let parts: Vec<String> = xs.iter().map(|x| term(g, x, true)).collect();
@@ -269,7 +272,7 @@ fn gap(gap: Gap) -> &'static str {
 
 /// The token and fragment rules `t` refers to, in grammar order, added to
 /// `used`.
-fn refs(g: &Grammar, t: &Term, used: &mut Vec<String>, depth: u32) {
+pub(super) fn refs(g: &Grammar, t: &Term, used: &mut Vec<String>, depth: u32) {
     if depth > 32 {
         return;
     }

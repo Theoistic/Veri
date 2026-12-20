@@ -1,0 +1,17 @@
+-- pi and 2 * pi are told apart: every operation answers as before
+check distinct(pi, 2 * pi)
+check [pi, 2] != [2 * pi, 2]
+check set([pi]) != set([2 * pi])
+check not set([pi, 1]) contains 2 * pi
+check exp(1) != 3
+answer (
+  unique: unique([pi, 2 * pi, 3]),
+  tally: tally([pi, 2 * pi, pi]),
+  set: set([2 * pi, pi, 3]),
+  position: position([pi, 2 * pi], 2 * pi),
+  get: get({pi: 1, 2 * pi: 2}, 2 * pi),
+  union: union(set([pi]), set([2 * pi])),
+  intersection: intersection(set([pi, 1]), set([2 * pi, 1])),
+  difference: difference(set([pi, 1]), set([2 * pi])),
+  apart: set([exp(1), 3])
+)

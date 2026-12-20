@@ -11,7 +11,7 @@ define exits(p: Int, visited: List of Int) gives List of Int =
 -- From the corner, always move to the square with the fewest onward exits.
 -- A tie goes to the lower-numbered square.
 let tour = repeat path from [1] for i in 2..25:
-  flatten([path, [first(find q in exits(last(path), path)
-    where true lowest length(exits(q, path))).q]])
+  path + [first(find q in exits(last(path), path)
+    lowest length(exits(q, path))).q]
 check length(unique(tour)) = 25
 answer tour

@@ -80,6 +80,10 @@ fn the_design_documents_examples() {
         ),
         (
             "prove all n in Nat: is_prime(n * n + n + 41)\n",
+            "prove 1: refuted  fails at n = 40\nevidence: refuted",
+        ),
+        (
+            "prove all n in Nat: n * n != 1225\n",
             "prove 1: unknown  no method applies\nevidence: unknown",
         ),
         (
@@ -139,8 +143,20 @@ fn json_records() {
             "\"result\": \"refuted\", \"method\": null, \"detail\": \"fails at n = 5\"",
         ),
         (
-            "prove all n in Nat: is_prime(n * n + n + 41)\n",
+            "prove all n in Nat: n * n != 1225\n",
             "\"result\": \"unknown\", \"method\": null, \"detail\": \"no method applies\"",
+        ),
+        (
+            "prove all a, b in Number: a^2 + b^2 >= 2 * a * b\n",
+            "\"method\": \"squares\", \"detail\": \"by a sum of squares\"",
+        ),
+        (
+            "prove all a, b, c in Int: (a + b + c) mod 41 = (c + b + a) mod 41\n",
+            "\"method\": \"remainder\", \"detail\": \"by coefficients divisible by 41\"",
+        ),
+        (
+            "prove all x in Number: x > 0 implies 2 * x > 0\n",
+            "\"method\": \"linear\", \"detail\": \"by linear constraints\"",
         ),
     ];
     for (src, part) in cases {
@@ -265,11 +281,12 @@ fn the_search_uses_a_tenth_of_the_steps() {
     );
 }
 
-/// After the share is used, the budget left is the run's: every case that
-/// passes its size check but runs out is `out_of_steps`, named for `prove`.
+/// After the search's share is used, every other method runs until a
+/// hundredth of the step limit is left: every case that passes its size
+/// check but reaches that point gives no verdict, and the program goes on.
 #[test]
 fn out_of_steps_in_prove() {
-    let src = "prove all n in 1..5000: n * n >= 0\n";
+    let src = "prove all n in 1..5000: n * n >= 0\nanswer 1\n";
     let got = out_limits(
         src,
         Limits {
@@ -277,11 +294,11 @@ fn out_of_steps_in_prove() {
             ..Limits::DEFAULT
         },
     );
-    assert!(
-        got.contains("step budget used up after 30000 steps in prove, ")
-            && got.contains(" cases tried"),
-        "{got}"
+    assert_eq!(
+        got,
+        "prove 1: unknown  no method applies\nanswer: 1\nevidence: computed"
     );
+    let src = "prove all n in 1..5000: n * n >= 0\n";
     // The size check makes every case not apply, which is no error.
     assert_eq!(
         out_limits(
@@ -335,7 +352,7 @@ fn proves_do_not_change_the_evidence_of_an_answer() {
             "prove 1: refuted  fails at n = 2\nprove 2: refuted  fails at n = 3\nevidence: refuted",
         ),
         (
-            "prove all n in Nat: 2^n > n^2\nprove all n in Nat: is_prime(n * n + n + 41)\n",
+            "prove all n in Nat: 2^n > n^2\nprove all n in Nat: n * n != 1225\n",
             "prove 1: refuted  fails at n = 2\nprove 2: unknown  no method applies\nevidence: unknown",
         ),
     ]);
@@ -354,8 +371,9 @@ fn open_cases_do_not_apply() {
         "prove all x in Number: x * 1e1 = 10 * x\n",
         // A variable that cancels in D, with a value to check below a start.
         "prove all n, k in Nat: n^2 + k >= n + k\n",
-        // A let bound to a fraction in a whole polynomial.
-        "let h = 1 / 2\nprove all n in Nat: n^2 + h >= n\n",
+        // A let bound to a fraction in a whole polynomial, with a cube so
+        // that no sum of squares applies.
+        "let h = 1 / 2\nprove all n in Nat: n^3 + h >= n\n",
         // A dependent finite domain beside Nat.
         "prove all n in Nat, k in 0..n: k <= n\n",
         // A sum under a minus before a bracket holding more than the term.
@@ -470,8 +488,15 @@ fn literal_spellings() {
     assert_eq!(spelling("_"), Spelling::Other);
 }
 
-/// The memory a program charges, with a large step budget.
+/// The memory a program charges, with a large step budget, on the meter of
+/// version one, which never releases: what the forms charge as they go.
 fn memory_of(src: &str) -> u64 {
+    memory_with(src, false)
+}
+
+/// [`memory_of`], on the meter that releases at the end of each round when
+/// `releases`.
+fn memory_with(src: &str, releases: bool) -> u64 {
     let limits = Limits {
         steps: 100_000_000,
         ..Limits::DEFAULT
@@ -480,7 +505,11 @@ fn memory_of(src: &str) -> u64 {
     let mut host = Host::new();
     let program = parse(src, &units.unit_names()).unwrap();
     let checked = check(&program, src, &Scope::new(limits)).unwrap();
-    let (r, stats) = run_with(&checked, &mut host, limits, RunOptions::default());
+    let options = RunOptions {
+        releases,
+        ..RunOptions::default()
+    };
+    let (r, stats) = run_with(&checked, &mut host, limits, options);
     assert!(r.error.is_none(), "{}", to_text(&r, src));
     stats.memory
 }
@@ -511,9 +540,20 @@ fn prove_charges_memory_as_all_does() {
     // Over `Int` the search gives the values -10..10 in another order; the
     // memory of each case is the same.
     let all = memory_of("check all a, b in -10..10: (a + b)^2 >= 0");
-    let prove = memory_of("prove all a, b in Int: (a + b)^2 >= 0 or a = 11");
+    let prove = memory_of("prove all a, b in Int: (a + b)^2 >= 0 or a = 9");
     // They differ only by the domain the `check` builds once (64 bytes).
     assert_eq!(all - prove, 64, "{prove} {all}");
+    // With releases, each case is released when the next begins: a larger
+    // domain adds nothing to either.
+    for form in ["check", "prove"] {
+        let at = |r: &str| {
+            memory_with(
+                &format!("{form} all a, b, c in {r}: a * b + c != 1000"),
+                true,
+            )
+        };
+        assert_eq!(at("-20..20"), at("-10..10"), "{form}");
+    }
 }
 
 #[test]

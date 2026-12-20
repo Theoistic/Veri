@@ -47,7 +47,8 @@ use crate::value::Value;
 pub trait MathEngine {
     /// `estimate e to N digits`: bounds on the value of `e`, which reads no
     /// unknown. An exact value is the point enclosure. The bounds must agree
-    /// on `digits` digits (guide section 7); core checks that they do.
+    /// on `digits` digits (guide section 7); core checks that they do, and
+    /// bounds that never agree are those of the last working precision.
     fn estimate_value(
         &self,
         e: &CheckedExpr,
@@ -80,6 +81,13 @@ pub trait MathEngine {
         unknowns: &[Symbol],
         cx: &mut Cx<'_>,
     ) -> Result<SolveOutcome, Unknown>;
+
+    /// Bounds on a constant formula whose only symbol is `pi` (`pi * 3`, `sqrt(2) + sqrt(3)`),
+    /// at `digits` digits after the point; an exact value is the point enclosure. Core refines
+    /// them to decide `round`, `floor`, `ceiling` and the order comparisons (guide section 6.9).
+    fn enclose(&self, _f: &Formula, _digits: u64, _cx: &mut Cx<'_>) -> Result<Enclosure, Unknown> {
+        Err(Unknown::Unsupported)
+    }
 
     /// Polynomial factors over the rationals, including any scalar.
     fn factor(&self, _f: &Formula, _cx: &mut Cx<'_>) -> Result<Vec<Formula>, Unknown> {

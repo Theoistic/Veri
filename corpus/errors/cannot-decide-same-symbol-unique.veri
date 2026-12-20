@@ -1,0 +1,2 @@
+symbol x
+answer unique([sin(x)^2 + cos(x)^2, 1])

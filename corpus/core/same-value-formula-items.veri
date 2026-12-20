@@ -1,0 +1,8 @@
+-- formulas with a symbol are told apart by their values at the points of the operation
+symbol x, y
+answer [
+  length(unique([sin(x) * i for i in 1..1000])),
+  length(set([sqrt(x + i) for i in 1..1000])),
+  length(tally([[i, sin(x)] for i in 1..1000])),
+  length(unique([sin(x) * i + cos(y) for i in 1..300]))
+]

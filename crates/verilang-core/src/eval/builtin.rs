@@ -14,16 +14,49 @@ use crate::evidence::Evidence;
 use crate::library::{Cost, FUNCTIONS, LibCx, LibError, LiteralProblem, call as library_call};
 use crate::syntax::Span;
 use crate::syntax::{Diagnostic, ErrorKind};
+use crate::truth::Truth;
 use crate::types::Type;
 use crate::value::{Value, item_count};
 
 use super::{Ev, Interp, Out, Stop, internal};
 
+/// Whether `name` reads a list, range, set or map given first at a fixed
+/// cost rather than per item: `get`, `first`, `last` and `length` on any of
+/// them, and `sum`, `min` and `max` on a range, which are computed in
+/// closed form. Text is walked, and keeps the ordinary cost.
+fn fixed_cost(name: &str, args: &[Value]) -> bool {
+    match (name, args.first()) {
+        ("get" | "first" | "last" | "length", Some(v)) => {
+            matches!(
+                v,
+                Value::List(_) | Value::Range(..) | Value::Set(_) | Value::Map(_)
+            )
+        }
+        ("sum" | "min" | "max", Some(Value::Range(..))) => args.len() == 1,
+        _ => false,
+    }
+}
+
 /// The library cost of a call, charged before it: the fixed part and the
 /// items given for the ordinary cost, or the function's own cost.
-fn cost_before(cost: Cost, args: &[Value]) -> u64 {
+fn cost_before(name: &str, cost: Cost, args: &[Value]) -> u64 {
     let first = args.first();
     match cost {
+        Cost::Standard if fixed_cost(name, args) => {
+            // The collection read at a fixed cost (a map by a tree search),
+            // and the items of any other argument, such as a key.
+            let rest = args
+                .iter()
+                .skip(1)
+                .fold(0u64, |sum, a| sum.saturating_add(item_count(a)));
+            let read = match first {
+                Some(Value::Map(m)) if name == "get" => {
+                    steps::lookup(u64::try_from(m.len()).unwrap_or(u64::MAX))
+                }
+                _ => steps::LIBRARY_CALL,
+            };
+            read.saturating_add(rest)
+        }
         Cost::Standard => {
             let given = args
                 .iter()
@@ -38,15 +71,9 @@ fn cost_before(cost: Cost, args: &[Value]) -> u64 {
             };
             steps::is_prime(digits)
         }
-        Cost::Factors => {
-            let root = match first {
-                Some(Value::Number(n)) => {
-                    n.numer().magnitude().isqrt().to_u64().unwrap_or(u64::MAX)
-                }
-                _ => 0,
-            };
-            steps::factors(root)
-        }
+        // The trial divisions and divisors are charged by the function as
+        // it makes them.
+        Cost::Factors => steps::factors(0, 0),
     }
 }
 
@@ -106,7 +133,8 @@ impl Interp<'_> {
     }
 
     /// A call of the library function at `row`, form `overload`, with
-    /// checked arguments.
+    /// checked arguments. A truth value that depends on two values no
+    /// method decides is `cannot_decide` (`eval/same.rs`).
     pub(super) fn call_library(
         &mut self,
         e: &CheckedExpr,
@@ -116,12 +144,59 @@ impl Interp<'_> {
         args: Vec<Value>,
         ev: Ev,
     ) -> Out {
+        let (v, ev, undecided) = self.call_library_with(e, call, row, overload, args, ev)?;
+        match undecided {
+            Some((a, b)) => Err(self.undecided_stop(call.name.span, &a, &b)),
+            None => Ok((v, ev)),
+        }
+    }
+
+    /// A call of a library function that gives a truth value, as a
+    /// condition: unknown when it depends on two values no method decides.
+    pub(super) fn library_truth(
+        &mut self,
+        e: &CheckedExpr,
+        call: &Call,
+    ) -> Result<(Truth, Ev), Stop> {
+        let crate::check::Callee::Library { row, overload } = call.callee else {
+            return Err(internal("a library call expected"));
+        };
+        let (args, ev) = self.arguments(call)?;
+        let (v, ev, undecided) = self.call_library_with(e, call, row, overload, args, ev)?;
+        if undecided.is_some() {
+            return Ok((Truth::Unknown, ev));
+        }
+        super::ops::truth_of_value(&v).map(|t| (t, ev))
+    }
+
+    /// [`Interp::call_library`], with the pair of values that a truth value
+    /// depends on and no method decides, if any. Any other result that
+    /// depends on such a pair is `cannot_decide` here.
+    fn call_library_with(
+        &mut self,
+        e: &CheckedExpr,
+        call: &Call,
+        row: usize,
+        overload: usize,
+        args: Vec<Value>,
+        ev: Ev,
+    ) -> Result<(Value, Ev, Option<super::same::Pair>), Stop> {
         let Some(function) = FUNCTIONS.get(row) else {
             return Err(internal("a library row that does not exist"));
         };
-        self.charge(cost_before(function.cost, &args))?;
+        let fixed = fixed_cost(function.name, &args);
+        self.charge(cost_before(function.name, function.cost, &args))?;
         if function.clock {
-            return self.call_clock(function.name, call.name.span, ev);
+            let (v, ev) = self.call_clock(function.name, call.name.span, ev)?;
+            return Ok((v, ev, None));
+        }
+        // Values compared that hold a constant with no canonical form
+        // (`eval/same.rs`).
+        let (args, undecided) = self.same_args(function.name, overload, args, call.name.span)?;
+        if let Some((a, b)) = &undecided
+            && !super::same::gives_truth(function.name)
+        {
+            return Err(self.undecided_stop(call.name.span, a, b));
         }
         // A mixed radical may still be a formula at a numeric call site.
         // Preserve supported symbolic operations. Other numeric routines
@@ -135,20 +210,34 @@ impl Interp<'_> {
                 e,
                 call.name.span,
             )?;
-            return Ok((value, ev));
+            return Ok((value, ev, None));
+        }
+        // A quantity with a constant (`eval/scaled.rs`).
+        if let Some(v) = self.scaled_call(e, call, row, overload, &args, &ev)? {
+            return Ok((v, ev, None));
         }
         let mut args = args;
+        if let Some(v) = self.round_formula(function.name, call, &mut args)? {
+            return Ok((v, ev, None));
+        }
         for (arg, checked) in args.iter_mut().zip(&call.args) {
             if (checked.check.expected.is_numeric()
-                || matches!(function.name, "sum" | "product" | "min" | "max"))
-                && super::formula::has_formula(arg)
+                || matches!(
+                    function.name,
+                    "sum" | "product" | "min" | "max" | "sort" | "median"
+                ))
+                && super::formula::has_formula(arg, &mut self.known)
             {
-                *arg = self.numbers_in(
+                let keep = super::same::compares(call);
+                let before = std::mem::replace(&mut self.keep_constants, keep);
+                let r = self.numbers_in(
                     arg.clone(),
                     &checked.check.expected,
                     &checked.expr,
                     call.name.span,
-                )?;
+                );
+                self.keep_constants = before;
+                *arg = r?;
             }
         }
         let program = self.program;
@@ -182,15 +271,23 @@ impl Interp<'_> {
             return Err(Stop::Budget(crate::budget::BudgetError::Steps, None));
         }
         let v = result?;
-        if function.cost == Cost::Standard {
+        // A fixed-cost read returns an item that is shared, not built.
+        if function.cost == Cost::Standard && !fixed {
             self.charge(item_count(&v).saturating_mul(steps::LIBRARY_ITEM))?;
         }
         self.charge_deep(&v, call.name.span)?;
         match &v {
             Value::Number(n) => self.check_digits(n, call.name.span)?,
             Value::Quantity(q) => self.check_digits(q.value(), call.name.span)?,
+            Value::Scaled(q) => self.check_digits(q.amount().value(), call.name.span)?,
             _ => {}
         }
-        Ok((v, ev))
+        // Two values decided the same make `distinct` false, whatever
+        // else is undecided.
+        let undecided = match v {
+            Value::Bool(false) if function.name == "distinct" => None,
+            _ => undecided,
+        };
+        Ok((v, ev, undecided))
     }
 }

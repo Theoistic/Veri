@@ -1,0 +1,12 @@
+check 1: unknown cannot decide whether [pi] = [sqrt(pi^2)]
+check 2: unknown cannot decide whether [pi] != [sqrt(pi^2)]
+check 3: unknown cannot decide whether (a: pi) = (a: sqrt(pi^2))
+check 4: unknown cannot decide whether set([pi]) = set([sqrt(pi^2)])
+check 5: unknown cannot decide whether {pi: 1} = {sqrt(pi^2): 1}
+check 6: unknown cannot decide whether [pi] contains sqrt(pi^2)
+check 7: unknown cannot decide whether distinct([0, sqrt(pi^2) - pi])
+check 8: unknown cannot decide whether reachable([[pi, 2]], sqrt(pi^2), 2)
+check 9: false   [pi, 1] = [sqrt(pi^2), 2]
+check 10: unknown cannot decide whether 1..3 contains sqrt(5 + 2 * sqrt(6)) - sqrt(2) - sqrt(3) + 1
+answer: unknown
+evidence: unknown

@@ -1,0 +1,2 @@
+symbol x
+answer partial_fractions(1 / expand((x - 1001) * (x - 1003) * (x - 1007)))

@@ -1,0 +1,2 @@
+symbol x
+answer factor(expand((x - 1001) * (x - 1003) * (x - 1007)))

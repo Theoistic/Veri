@@ -28,6 +28,7 @@ use crate::budget::{Budget, BudgetError};
 use crate::check::{CheckedExpr, CheckedKind, Estimate};
 use crate::engine::{Cx, Enclosure, Equation, Evaluator, Halt, Unknown};
 use crate::evidence::{Evidence, EvidenceKind};
+use crate::formula::Formula;
 use crate::num::{Int, Rat};
 use crate::syntax::{Diagnostic, ErrorKind, Span};
 use crate::value::{Digits, Estimated, Value};
@@ -41,6 +42,11 @@ const ESTIMATE_WORD: &str = "estimate";
 /// The documents give no wording; this follows the library's pattern.
 const LOG_WHAT: &str = "log";
 const LOG_NEEDS: &str = "a number above 0";
+
+/// The precisions, in digits after the point, at which core asks the engine
+/// for bounds on a constant to decide `round`, `floor`, `ceiling` or an
+/// order: doubling up to 1040, the highest working precision of `estimate`.
+const REFINE_DIGITS: [u64; 7] = [20, 40, 80, 160, 320, 640, 1040];
 
 /// The interpreter as the engine's callback, gathering the evidence of what
 /// it evaluates.
@@ -101,6 +107,61 @@ fn number_of(v: &Value) -> Option<Rat> {
 }
 
 impl<'p> Interp<'p> {
+    /// The engine's bounds on the constant `f` (no symbol but `pi`), refined
+    /// at the precisions of [`REFINE_DIGITS`], each plus `extra`, until
+    /// `decide` gives an answer from them. `None` with no engine, for a
+    /// formula the engine cannot bound, or when the bounds never decide, as
+    /// for two equal values: the caller then reports what it would without.
+    /// The engine's work is charged as for `estimate`.
+    pub(super) fn refine<T>(
+        &mut self,
+        f: &Formula,
+        extra: u64,
+        at: Span,
+        decide: impl FnMut(&Enclosure) -> Option<T>,
+    ) -> Result<Option<T>, Stop> {
+        self.refine_at(f, &REFINE_DIGITS, extra, at, decide)
+    }
+
+    /// [`Interp::refine`] at the precisions `levels`, each plus `extra`.
+    pub(super) fn refine_at<T>(
+        &mut self,
+        f: &Formula,
+        levels: &[u64],
+        extra: u64,
+        at: Span,
+        mut decide: impl FnMut(&Enclosure) -> Option<T>,
+    ) -> Result<Option<T>, Stop> {
+        let Some(engine) = self.math else {
+            return Ok(None);
+        };
+        for &digits in levels {
+            let mut cb = Callback {
+                interp: self,
+                evidence: Evidence::computed(),
+            };
+            let bounds = engine.enclose(f, digits.saturating_add(extra), &mut Cx::new(&mut cb));
+            match bounds {
+                Ok(e) => {
+                    if let Some(t) = decide(&e) {
+                        return Ok(Some(t));
+                    }
+                    if e.lower == e.upper {
+                        return Ok(None);
+                    }
+                }
+                Err(Unknown::CannotEstimate) => {}
+                Err(Unknown::Budget(BudgetError::Digits)) => {
+                    return Err(Stop::Budget(BudgetError::Digits, Some(at)));
+                }
+                Err(Unknown::Budget(b)) => return Err(Stop::Budget(b, None)),
+                Err(Unknown::Stopped(h)) => return Err(h.0),
+                Err(_) => return Ok(None),
+            }
+        }
+        Ok(None)
+    }
+
     /// `estimate`, its errors placed at `at`: the value or the roots, fixed
     /// to their digits, with `estimated` evidence.
     pub(super) fn estimate_at(
@@ -119,6 +180,12 @@ impl<'p> Interp<'p> {
             Some(eq) => format!("{} = {}", est.value.print(), eq.rhs.print()),
         };
         let value = match &est.equation {
+            // A quantity: evaluated exactly, then its number fixed.
+            None if matches!(est.value.ty, crate::types::Type::Quantity(_)) => {
+                let (v, ev) = self.eval_expr(&est.value)?;
+                evidence.combine(&ev);
+                self.estimate_quantity(&v, digits, at, &written)?
+            }
             None => {
                 let mut cb = Callback {
                     interp: self,
@@ -126,12 +193,37 @@ impl<'p> Interp<'p> {
                 };
                 let outcome = engine.estimate_value(&est.value, digits, &mut Cx::new(&mut cb));
                 evidence.combine(&cb.evidence);
-                let enclosure = outcome.map_err(|u| unknown_stop(u, at, digits, &written))?;
+                // A number made of quantities whose units cancel, which the
+                // engine cannot bound (`(pi + sqrt(2)) * 3 lb / 10 kg`): the
+                // value computed exactly, then its number fixed.
+                let exactly =
+                    |u: &Unknown| matches!(u, Unknown::CannotEstimate | Unknown::Unsupported);
+                let enclosure = match outcome {
+                    Err(u) if exactly(&u) && super::scaled::has_quantity(&est.value) => {
+                        // Should that fail too, the engine's error stands;
+                        // a budget spent stays spent.
+                        let exact = self.eval_expr(&est.value).and_then(|(v, ev)| {
+                            Ok((self.estimate_quantity(&v, digits, at, &written)?, ev))
+                        });
+                        let (fixed, ev) = match exact {
+                            Ok(r) => r,
+                            Err(s @ Stop::Budget(..)) => return Err(s),
+                            Err(Stop::Error(_)) => {
+                                return Err(unknown_stop(u, at, digits, &written));
+                            }
+                        };
+                        evidence.combine(&ev);
+                        let value = Value::Estimated(Rc::new(fixed));
+                        self.charge_value(&value)?;
+                        return Ok((value, evidence));
+                    }
+                    other => other.map_err(|u| unknown_stop(u, at, digits, &written))?,
+                };
                 let fixed = fix_digits(&enclosure, digits, &mut self.budget)
                     .map_err(|e| Stop::Budget(e, Some(at)))?;
                 match fixed {
                     Some(d) => Estimated::Value(d),
-                    None => return Err(cannot_estimate(at, digits, &written)),
+                    None => return Err(cannot_fix(&enclosure, at, digits, &written)),
                 }
             }
             Some(eq) => {
@@ -230,7 +322,7 @@ fn unknown_stop(u: Unknown, at: Span, digits: u32, written: &str) -> Stop {
 }
 
 /// `cannot_estimate`: `cannot fix 6 digits of sin(1)^2 + cos(1)^2`.
-fn cannot_estimate(at: Span, digits: u32, written: &str) -> Stop {
+pub(super) fn cannot_estimate(at: Span, digits: u32, written: &str) -> Stop {
     Diagnostic::at(
         ErrorKind::CannotEstimate,
         at,
@@ -238,6 +330,40 @@ fn cannot_estimate(at: Span, digits: u32, written: &str) -> Stop {
     )
     .hint(0, &[])
     .into()
+}
+
+/// `cannot_estimate` for bounds that do not truncate alike. Bounds narrower
+/// than one unit of the last digit straddle one digit boundary: the message
+/// names it, and when fewer digits meet the same boundary (it has at most one
+/// decimal) the hint is to write the value exactly or to round it instead.
+fn cannot_fix(e: &Enclosure, at: Span, digits: u32, written: &str) -> Stop {
+    let scale = Int::from_i64(10).pow(u64::from(digits));
+    let near = Rat::new(Int::one(), scale.clone())
+        .ok()
+        .filter(|unit| e.lower <= e.upper && &(&e.upper - &e.lower) < unit)
+        .and_then(|_| {
+            let s = Rat::from_int(scale.clone());
+            let lo = (&e.lower * &s).trunc();
+            let hi = (&e.upper * &s).trunc();
+            let k = if hi.is_positive() {
+                hi.clone()
+            } else {
+                lo.clone()
+            };
+            ((&hi - &lo).is_one()).then(|| Rat::new(k, scale.clone()).ok())?
+        });
+    let Some(b) = near else {
+        return cannot_estimate(at, digits, written);
+    };
+    let n = digits.to_string();
+    let d = Diagnostic::at(ErrorKind::CannotEstimate, at, &[&n, written])
+        .message(1, &[&n, written, &b.to_text()]);
+    let fewer_help = !(&b * &Rat::from_i64(10)).is_whole();
+    if fewer_help {
+        d.hint(0, &[]).into()
+    } else {
+        d.hint(1, &[written, &n]).into()
+    }
 }
 
 #[cfg(test)]

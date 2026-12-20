@@ -1,0 +1,2 @@
+let d = pi * 1 day
+answer date(2026, 1, 1) + d

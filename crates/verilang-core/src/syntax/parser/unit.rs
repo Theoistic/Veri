@@ -16,11 +16,12 @@ use super::super::token::{Token, TokenKind};
 use super::{PResult, Parser, fail};
 
 /// The hint of `not_a_unit` before `offset(`.
-const HINT_OFFSET: usize = 0;
-/// The hint of `not_a_unit` after a bare number.
-const HINT_INCHES: usize = 1;
-/// The hint of `not_a_unit` otherwise.
+const HINT_OFFSET: usize = 1;
+/// The hint of `not_a_unit` before what can start a value.
 const HINT_MEMBERSHIP: usize = 2;
+/// The hint of `not_a_unit` after a bare number, before nothing that can
+/// start a value.
+const HINT_INCHES: usize = 3;
 /// The hint `did you mean: …` of `unknown_unit`.
 const HINT_DID_YOU_MEAN: usize = 0;
 /// The hint `to multiply write: … * …` of `unknown_unit`.
@@ -113,12 +114,12 @@ impl<'a> Parser<'a> {
                 None => d.hint(HINT_OFFSET, &[&shown]),
             });
         }
-        if let ExprKind::Number(n) = &value.kind {
-            return fail(d.hint(HINT_INCHES, &[n]));
-        }
         if !self.starts_value(i) {
             // Nothing after `in` to name as the collection.
-            return fail(d);
+            return fail(match &value.kind {
+                ExprKind::Number(n) => d.hint(HINT_INCHES, &[n]),
+                _ => d,
+            });
         }
         let level = super::expr::range_level();
         let collection = match self.speculate(i, |p| p.expr_bp(level)) {

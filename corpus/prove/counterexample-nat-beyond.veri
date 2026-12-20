@@ -1,2 +1,2 @@
--- false at 21, beyond the values tried; sign of terms finds no start for 21 - n
+-- false at 21, beyond the small values; 21 is a literal of the claim, tried after the other methods
 prove all n in Nat: n < 21

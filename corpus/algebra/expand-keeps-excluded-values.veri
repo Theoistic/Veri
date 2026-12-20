@@ -1,0 +1,5 @@
+symbol x
+let f = (x^2 - 1) / (x - 1)
+let g = expand(f)
+check g = x + 1
+answer g with x = 1

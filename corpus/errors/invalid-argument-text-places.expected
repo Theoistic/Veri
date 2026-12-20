@@ -1,0 +1,2 @@
+error at line 1, column 8
+  text needs a whole number from 0 to 1000, found 1001

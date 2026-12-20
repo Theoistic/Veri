@@ -202,7 +202,7 @@ answer: x ≈ 0.523598 or x ≈ 2.617993
 evidence: estimated, 6 digits; other roots in range not excluded
 ```
 
-Estimated digits are truncated towards zero, never rounded, so every printed digit is a digit of the true value.
+Estimated digits are truncated towards zero, never rounded, so every printed digit is a digit of the true value. For a decimal rounded to N places write `round(expr, N)`, which is exact and works for constants such as `round(pi * 3, 2)`.
 
 **Rate of change.** For which x is x \* (10 - x) largest?
 
@@ -379,11 +379,11 @@ The second program asks about every natural number, which no enumeration covers.
 | `unit apple or apples` | Declare a unit of the program's own. `unit dozen = 12 apples` declares one in terms of another |
 | `check condition` | Evaluate a condition, record true or false with both sides shown, and carry on |
 | `answer expr` | The program's result. A program has at most one, and must contain an `answer`, a `check` or a `prove` |
-| `find x, y in D where condition` | Every assignment that satisfies the condition |
+| `find x, y in D where condition` | Every assignment that satisfies the condition. With no `where`, every assignment |
 | `find x, y in D where condition lowest expr`, or `highest expr` | The solutions with the lowest or highest value of an expression |
 | `all x in D: condition` | Whether the condition holds in every case |
 | `some x in D: condition` | Whether it holds in at least one case |
-| `count x in D where condition` | How many cases satisfy it |
+| `count x in D where condition` | How many cases satisfy it. With no `where`, how many cases there are |
 | `[expr for x in D where condition]` | Build a list |
 | `if condition then a else b` | Choose between two values |
 | `repeat s from start for x in D: next` | Carry a value forward, one step per item. The result is the final value |
@@ -397,12 +397,12 @@ The second program asks about every natural number, which no enumeration covers.
 | `expr with x = value` | Put a value in place of a symbol |
 | `quantity in unit` | Convert a quantity to another unit of the same kind |
 | `estimate equation for x in a..b` | Numerical roots within a range, to a stated number of digits. Written only directly after `answer` |
-| `estimate expr` | The numerical value of an expression that has no exact form. Written only directly after `answer` |
+| `estimate expr` | The numerical value of an expression that has no exact form, a number or a quantity in its unit. Written only directly after `answer` |
 | `prove claim` | Ask the interpreter to establish a claim for every value, by a fixed list of methods |
 
 `estimate` gives 6 digits after the decimal point unless the program says otherwise, as in `estimate sqrt(2) to 10 digits`, where the number of digits is from 1 to 1000. It always prints exactly that many digits after the point, with zeros if needed: `answer estimate sqrt(2)` prints `answer: ≈ 1.414213`, and a value of one and a half prints as `≈ 1.500000`. An `estimate` anywhere but directly after `answer` is the error `estimate_not_a_value`.
 
-The domain of `find`, `count`, `all`, `some`, list building and `repeat … for` must be finite: a range, list, set, text, or a type with finitely many values. `Nat`, `Int`, `Number` or `Text` there is the error `infinite_domain`. The domains `prove` accepts are set out under Proving.
+The domain of `find`, `count`, `all`, `some`, list building and `repeat … for` must be finite: a range, list, set, text, or a type with finitely many values. Both truth values are the domain `in Bool`: `count b in Bool where b` is `1`. `Nat`, `Int`, `Number` or `Text` there is the error `infinite_domain`. The domains `prove` accepts are set out under Proving.
 
 `find` gives a list of records, one field per binder, which prints in the find layout when it is answered directly. `search` gives the list of states on the path, printed in the search layout when answered directly. `solve` gives a value of the type `Solutions`, which can be named with `let` and answered; the library function `solution(s)` returns its one exact, unconditional solution, and is the error `invalid_argument` otherwise.
 
@@ -440,7 +440,7 @@ Use `factor(f)` for a univariate polynomial or `partial_fractions(f)` for a rati
 | Maps | `{"bolt": 4, "nut": 10}` | Read with `get(m, "bolt")` |
 | Ranges | `1..100` | Both ends included. The ends are whole numbers, and `10..1` is empty. A range is accepted wherever a list of whole numbers is |
 | Named values | `cat`, `dog`, `fish` | Declared with `type` |
-| Quantities | `3 km`, `2.5 kg`, `90 km/h`, `5 USD` | An exact number with a unit |
+| Quantities | `3 km`, `2.5 kg`, `90 km/h`, `5 USD`, `pi * 9 m^2` | An exact number with a unit; the number may be an exact constant |
 | Dates and times | `date(2026, 12, 11)`, `time(14, 30)` | Calendar dates, times of day, and moments with a fixed offset from UTC |
 
 The starting library covers numbers (`abs`, `min`, `max`, `sum`, `gcd`, `is_prime`, `factors`, `digits`), text (`length`, `lower`, `upper`, `reverse`, `split`, `join`, `occurrences`), collections (`sort`, `unique`, `distinct`, `tally`, `permutations`, `combinations`, `subsets`), dates, and units of measurement with conversion. The exact list, with each function's behaviour, is in library.md. How results and errors are printed is in output.md.
@@ -476,10 +476,10 @@ evidence: computed
 - Multiplying and dividing build compound units, as in `km/h` above. A compound unit can also be written after a number: `90 km/h`.
 - `in` converts: `26.2 miles in km` is `42.1648128 km`. Converting to a different kind is an error.
 - A unit can only follow a number written out in digits. To give a unit to a computed value, multiply: `x * 1 km`.
-- Unit names are recognised only after a number and after `in`, so a program is free to use `s`, `m` or `h` as ordinary names elsewhere. A name directly after a number is always read as a unit, and a spelling that is not a known unit is the error `unknown_unit`. After `*` or `/` the unit continues only with a known unit spelling not followed by `(`, so `5 USD * min(a, b)` multiplies by the result of the call. Where a spelling after `*` or `/` would continue a unit and is also a name in scope, the checker reports the error `unit_or_name` and asks for brackets: `(10 km) / h`.
+- Unit names are recognised only after a number and after `in`, so a program may use `s`, `m` or `h` as ordinary names elsewhere. A name directly after a number is always read as a unit, and a spelling that is not a known unit is the error `unknown_unit`. A spelling that is also a value name in scope is the error `unit_or_name` there: after `let h = 5`, `2 h` asks for `2 * h`. After `*` or `/` the unit continues only with a known unit spelling not followed by `(`, so `5 USD * min(a, b)` multiplies by the result of the call. Where a spelling after `*` or `/` would continue a unit and is also a name in scope, the checker reports the error `unit_or_name` and asks for brackets: `(10 km) / h`.
 - A type can name any kind of quantity with `Quantity in` and a unit: `Quantity in km/h`, `Quantity in apples`.
 
-**Units that ship.** Metric length, mass, time, area, volume and speed with the usual prefixes; imperial and US units with exact conversion factors; temperature; and currencies. A unit can be written as its symbol or as its word, singular or plural, in either English spelling: `3 km`, `3 kilometre`, `3 kilometres`, `3 kilometers`. An answer is printed with the spelling the program used.
+**Units that ship.** Metric length, mass, time, area, volume, speed, energy, power, pressure and data with the usual prefixes; imperial and US units with exact conversion factors; temperature; and currencies. A unit can be written as its symbol or as its word, singular or plural, in either English spelling: `3 km`, `3 kilometre`, `3 kilometres`, `3 kilometers`. An answer is printed with the spelling the program used.
 
 - Temperatures convert with their offsets: `20 degC in degF` is `68 degF`.
 - A temperature and a change in temperature are different kinds. Subtracting two temperatures gives a change, and adding a change to a temperature gives a temperature: `20 degC + 5 delta_degC` is `25 degC`. Adding two temperatures is an error. Compound units use the change units: `delta_degC/h`.
@@ -538,10 +538,10 @@ The evidence line describes the answer: the weakest kind among everything evalua
 - Every statement starts with a keyword. Spaces, line breaks and indentation separate words and carry no other meaning, so a program means the same however it is laid out.
 - A comment runs from `--` to the end of the line.
 - A function is always called with brackets: `sum(xs)`, `gcd(12, 18)`. Two names side by side are never a call. Multiplication is always written, with a space on each side in the canonical layout: `3 * x`. The one exception to names and numbers never standing side by side is a unit after a number: `3 km`.
-- Arithmetic is `+ - * / ^`, with the words `div` and `mod` for floored division and remainder. They accept any two numbers, or two quantities of one kind, and round towards negative infinity, so the remainder takes the sign of the divisor: `-7 div 2` is `-4`, `-7 mod 2` is `1`, and `7.5 mod 2` is `1.5`. Comparison is `= != < <= > >=`. Logic is the words `not`, `and`, `or`, `implies`.
+- Arithmetic is `+ - * / ^`, with the words `div` and `mod` for floored division and remainder. They accept any two numbers, or two quantities of one kind, and round towards negative infinity, so the remainder takes the sign of the divisor: `-7 div 2` is `-4`, `-7 mod 2` is `1`, and `7.5 mod 2` is `1.5`. `+` also joins two texts, `"a" + "b"` is `"ab"`, and two lists whose items are of one type, a range counting as a list of whole numbers: `[1, 2] + [3]` is `[1, 2, 3]`. Comparison is `= != < <= > >=`. Logic is the words `not`, `and`, `or`, `implies`.
 - Comparisons chain as in school mathematics: `1 < x < 10` means `1 < x and x < 10`. `!=` and `contains` do not chain; a chain that contains either is the error `chain_not_allowed`.
 - Membership is written `xs contains x`, with the collection first: `[2, 3, 5, 7] contains 5`. `contains` has the level of the comparisons and takes exactly two operands. It tests a value in a list, set or range, a key in a map, and a piece of text in another text. Its negation is `not xs contains x`. The form `x is in xs` is a slip, rejected with the hint `write: xs contains x`.
-- The word `in` has two uses only: after a binder name, as in `all n in 1..10`, and before a unit, as in `26.2 miles in km`. An `in` followed by anything else is the error `not_a_unit`, with the first of these hints that applies: before `offset(`, `to change the offset write: at_offset(…, offset(…))`; after a bare number, `for inches write: … inch`; otherwise `to test membership write: … contains …`. A spelling after `in` that is listed in units.md section 8 (Names that are rejected with a hint), or that differs from a known unit only in case, is the error `unknown_unit` instead. The word `is` appears only in `type … is` and `when … is`.
+- The word `in` has two uses only: after a binder name, as in `all n in 1..10`, and before a unit, as in `26.2 miles in km`. An `in` followed by anything else is the error `not_a_unit`, with the first of these hints that applies: after `solve … for x`, `solve takes no range; use find for whole numbers or estimate for a numerical root`; before `offset(`, `to change the offset write: at_offset(…, offset(…))`; before a name, a number, a text or a bracket, `to test membership write: … contains …`; after a bare number, `for inches write: … inch`. A spelling after `in` that is listed in units.md section 8 (Names that are rejected with a hint), or that differs from a known unit only in case, is the error `unknown_unit` instead. The word `is` appears only in `type … is` and `when … is`.
 - Text is written in double quotes and may contain any character except a control character, so a line break is written `\n` and a tab `\t`. Inside it, `\"` is a quote and `\\` a backslash. There are no other escapes.
 - `=` names after `let name`, after the spellings in a `unit` statement, after `with name`, and at the start of a `define` body. Everywhere else it compares. There is no `==`.
 - Well-known slips from other languages, such as `==`, `&&`, `||` and `!`, are rejected with a one-line hint that names the correct form. They are never accepted silently.
@@ -613,24 +613,25 @@ The shapes are stated with one term. A *polynomial expression* is built only fro
 
 | Order | Method | Applies when | Verdict line |
 | --- | --- | --- | --- |
-| 1 | Counterexample search | Always. Tries small values, in this order: `Nat` 0, 1, 2, … 20; `Int` 0, 1, -1, 2, -2, … 10, -10; `Number` 0, 0.5, -0.5, 1, -1, 1.5, -1.5, … 10, -10; any finite domain in its own order. With several variables it tries all combinations, the first variable changing slowest, within a tenth of the step budget | `refuted  fails at n = 2` |
+| 1 | Counterexample search | Always. Tries small values, in this order: `Nat` 0, 1, 2, … 20; `Int` 0, 1, -1, 2, -2, … 10, -10; `Number` 0, 0.5, -0.5, 1, -1, 1.5, -1.5, … 10, -10; any finite domain in its own order. With several variables it tries all combinations, the first variable changing slowest, within a tenth of the step budget. After every other method, it also tries `L - 1`, `L` and `L + 1` for each whole-number literal `L` of the claim, in the rest of that tenth | `refuted  fails at n = 2` |
 | 2 | Every case | Every variable has a finite domain: a range, list, set, text, or a type with finitely many values. `N` is the case count of the enumeration, and must pass the size check | `proved   by checking N cases` |
 | 3 | Polynomial identity | The claim is `A = B`, where `A` and `B` are polynomial expressions in its variables. The two canonical forms are compared | `proved   by polynomial identity` |
-| 4 | Cases of a remainder | The claim is `P mod k = r` or `P mod k = Q mod k`, where `P` and `Q` are whole polynomial expressions in variables over `Nat` or `Int`, `k` is a whole-number literal from 2 to 1000 and `r` is a whole-number literal. Such a polynomial leaves the same remainder modulo `k` when a variable is replaced by a value that differs from it by a multiple of `k`, so each variable takes the cases from 0 to `L - 1`, where `L` is `k`, or with a condition the least common multiple of `k` and the condition's modulus, keeping the cases that meet the condition; the claim is evaluated for every combination of kept cases, and all must hold. `L` is at most 1000, and the number of combinations must pass the size check | `proved   by cases of n mod 2`, or `by cases of a mod 2 and b mod 2`, naming `L` |
-| 5 | Sign of terms | The claim is `P >= Q`, `P > Q`, `P <= Q` or `P < Q`, where `P` and `Q` are whole polynomial expressions in variables over `Nat` or `Int`. It holds if no term of the difference that must be at least zero has a negative coefficient (and, for a strict comparison, its constant term is positive). When exactly one variable occurs in the difference, a later start `n = c` from 1 to 20 is also tried. A variable over `Int` is handled as two halves, `n >= 0` with the default start 0 and `n < 0` with the default start -1. If any half has no start, the method does not apply; otherwise the values below the starts are checked by computation, in the order the implementation guide gives. The detail names the starts that are not the default, joined with ` and `: `from n = 1` for the half `n >= 0`, and `from n = -2` for the half `n < 0`, as in `by sign of terms from n = 1 and n = -2` | `proved   by sign of terms`, or `by sign of terms from n = 1` |
-| 6 | Induction | The claim is `all n in Nat: L = R`, with one variable and no conditions, where `L` and `R` are polynomial expressions in `n` that may also contain two other forms. One is a sum `sum([p for i in a..n])`, whose range ends in exactly `n`, with `a` a whole-number literal no greater than 1 and `p` a polynomial expression in `i` alone. The other is a call `f(n)`, with the claim's variable itself as the argument, to a definition with one `Nat` parameter and the result type `Number`, whose `when` clauses give literal numbers, one of them for 0, and whose `otherwise` clause is `f(n - 1) + q`, `q + f(n - 1)` or `f(n - 1) - q`, with `q` a polynomial expression in `n`. Each sum and call is a term that is added or subtracted; it may be negated, and multiplied or divided by a literal number. The step, which compares `L(n + 1) - L(n)` with `R(n + 1) - R(n)` as a polynomial identity, is tested first; if it holds, the base cases, `n = 0` and each `when` value, are checked by computation | `proved   by induction on n` |
-| 7 | Linear integer constraints | For affine implications over integers, eliminate variables from the premises and each possible failure of the conclusion. Prove the claim only when every failure yields a contradiction | `proved   by linear integer constraints` |
+| 4 | Cases of a remainder | The claim is `P mod k = r` or `P mod k = Q mod k`, where `P` and `Q` are whole polynomial expressions in variables over `Nat` or `Int`, `k` is a whole-number literal from 2 to 1000 and `r` is a whole-number literal. Such a polynomial leaves the same remainder modulo `k` when a variable is replaced by a value that differs from it by a multiple of `k`, so each variable takes the cases from 0 to `L - 1`, where `L` is `k`, or with a condition the least common multiple of `k` and the condition's modulus, keeping the cases that meet the condition; the claim is evaluated for every combination of kept cases, and all must hold. `L` is at most 1000, and the number of combinations must pass the size check. When there are too many cases and every coefficient of `P - Q` (or `P - r`, `r` from 0 to `k - 1`) is a multiple of `k`, the claim holds without cases. A claim built only from `P mod k = r`, `P mod k != r` and `P mod k = Q mod k`, with `and`, `or`, `not` and `implies`, gives every variable the cases 0 to `L - 1`, `L` the least common multiple of every `k` | `proved   by cases of n mod 2`, or `by cases of a mod 2 and b mod 2`, naming `L`; `proved   by coefficients divisible by 41` |
+| 5 | Sign of terms | The claim is `P >= Q`, `P > Q`, `P <= Q` or `P < Q`, where `P` and `Q` are whole polynomial expressions in variables over `Nat` or `Int`. It holds if no term of the difference that must be at least zero has a negative coefficient (and, for a strict comparison, its constant term is positive). When exactly one variable occurs in the difference, a later start `n = c` from 1 to 20 is also tried. A variable over `Int` is handled as two halves, `n >= 0` with the default start 0 and `n < 0` with the default start -1. If any half has no start, the method does not apply; otherwise the values below the starts are checked by computation, in the order the implementation guide gives. The detail names the starts that are not the default, joined with ` and `: `from n = 1` for the half `n >= 0`, and `from n = -2` for the half `n < 0`, as in `by sign of terms from n = 1 and n = -2`. One bound `n >= c` or `n > c` before `implies`, on the only variable of a difference of degree at least 2, sets the start: `n > 2 implies n^2 > 2 * n` | `proved   by sign of terms`, or `by sign of terms from n = 1` |
+| 6 | Sum of squares | The claim is `P >= Q`, `P > Q`, `P <= Q` or `P < Q` with no conditions, `P` and `Q` polynomial expressions in variables over `Nat`, `Int` or `Number`, and the difference has degree at most 2. Its matrix of coefficients is tested exactly for being positive semidefinite (definite for a strict comparison); then the claim holds for every real value | `proved   by a sum of squares` |
+| 7 | Induction | The claim is `all n in Nat: L = R`, with one variable and no conditions, where `L` and `R` are polynomial expressions in `n` that may also contain two other forms. One is a sum `sum([p for i in a..n])`, whose range ends in exactly `n`, with `a` a whole-number literal no greater than 1 and `p` a polynomial expression in `i` alone. The other is a call `f(n)`, with the claim's variable itself as the argument, to a definition with one `Nat` parameter and the result type `Number`, whose `when` clauses give literal numbers, one of them for 0, and whose `otherwise` clause is `f(n - 1) + q`, `q + f(n - 1)` or `f(n - 1) - q`, with `q` a polynomial expression in `n`. Each sum and call is a term that is added or subtracted; it may be negated, and multiplied or divided by a literal number. The step, which compares `L(n + 1) - L(n)` with `R(n + 1) - R(n)` as a polynomial identity, is tested first; if it holds, the base cases, `n = 0` and each `when` value, are checked by computation | `proved   by induction on n` |
+| 8 | Linear constraints | Affine comparisons and chains joined by `and`, `or` and `not`, before and after `implies`, in variables over `Nat`, `Int`, `Number` or a range with literal ends. Each way the claim could fail becomes a system of rows, fractions cleared; each is refuted by eliminating variables, rounding rows over whole numbers. Proved only when every system yields a contradiction | `proved   by linear integer constraints`, or `by linear constraints` with a variable over `Number` |
 | | None applies | | `unknown  no method applies` |
 
 - `proved` means a named method established the claim for every value. It rests on the interpreter's implementation of that method and on the polynomial canonical form, which is the same code that `check` and `solve` already rest on. The line always names the method.
-- `refuted` shows a value at which the whole claim is false. It comes from the counterexample search, every case, cases of a remainder, or a value that sign of terms or induction checks by computation.
+- `refuted` shows a value at which the whole claim is false. It comes from the counterexample search (either part), every case, cases of a remainder, or a value that sign of terms or induction checks by computation.
 - `unknown` is never read as true or false. A claim can be false and still `unknown`, if its counterexample lies beyond the values tried.
 
-The counterexample search, every case and cases of a remainder charge steps as `all` does, and the symbolic methods by the polynomials they build. The implementation guide, section 6.8 (Prove), gives the costs.
+The counterexample search, every case and cases of a remainder charge steps as `all` does, and the symbolic methods by the polynomials they build. A method that runs out of its share of the steps gives no verdict and the next is tried; every method leaves a hundredth of the step budget for the rest of the program. The implementation guide, section 6.8 (Prove), gives the costs.
 
-A claim may also have the form `all … : H implies C`, where `H` is one condition `v mod h = r`, or several joined by `and`, each on a different variable over `Nat` or `Int`, with `h` a whole-number literal from 2 to 1000 and `r` one from 0 to `h - 1`. The modulus `h` need not be the one in `C`. Each such variable is then known to leave the remainder `r`. Cases of a remainder keeps for that variable only the cases that leave the remainder `r`, so `prove all n in Int: n mod 2 = 1 implies n * n mod 4 = 1` is proved `by cases of n mod 4`. Polynomial identity and sign of terms prove `C` alone, and sign of terms evaluates the whole claim at each value it checks by computation. Induction takes no conditions. The implementation guide, section 6.8 (Prove), gives the rule. Counterexample search and every case apply to any claim, whatever its shape. Any other use of `implies` is outside the closed shapes, so if methods 1 and 2 do not settle such a claim, the verdict is `unknown`.
+A claim may also have the form `all … : H implies C`, where `H` is one condition `v mod h = r`, or several joined by `and`, each on a different variable over `Nat` or `Int`, with `h` a whole-number literal from 2 to 1000 and `r` one from 0 to `h - 1`. The modulus `h` need not be the one in `C`. Each such variable is then known to leave the remainder `r`. Cases of a remainder keeps for that variable only the cases that leave the remainder `r`, so `prove all n in Int: n mod 2 = 1 implies n * n mod 4 = 1` is proved `by cases of n mod 4`. Polynomial identity and sign of terms prove `C` alone, and sign of terms evaluates the whole claim at each value it checks by computation. Induction takes no conditions. The implementation guide, section 6.8 (Prove), gives the rule. Counterexample search and every case apply to any claim, whatever its shape. Any other use of `implies` is outside these shapes; only cases of a remainder (its second shape), sign of terms (with a bound) and linear constraints take one, as their rows say, and otherwise the verdict is `unknown` unless methods 1 and 2 settle the claim.
 
-The claim under Every case, or every number is settled by cases of a remainder. Four more claims show the other outcomes.
+The claim under Every case, or every number is settled by cases of a remainder. Five more claims show the other outcomes.
 
 ```
 prove all n in Nat: sum([i for i in 1..n]) = n * (n + 1) / 2
@@ -664,11 +665,20 @@ prove all n in Nat: is_prime(n * n + n + 41)
 ```
 
 ```
+prove 1: refuted  fails at n = 40
+evidence: refuted
+```
+
+```
+prove all n in Nat: n * n != 1225
+```
+
+```
 prove 1: unknown  no method applies
 evidence: unknown
 ```
 
-The last claim is false at `n = 40`, beyond the values the search tries. It shows why `unknown` is never read as true.
+The fourth claim is false at `n = 40`, beyond the small values; the search finds it last, next to the literal 41. The last claim is false at `n = 35`, which is neither a small value nor next to a literal. It shows why `unknown` is never read as true.
 
 Three more claims use a condition, several variables and a comparison: if `n` is odd then `n` squared is odd, the sum of two odd numbers is even, and `n` squared is at least `n`.
 
@@ -768,7 +778,7 @@ The checker runs on every program before anything executes. A mistake caught her
 
 `find`, `count`, `all` and `some` enumerate a finite domain. Binders are assigned in written order, each over its domain in the domain's own order. In `find`, `count` and `some`, the condition is split at its top-level `and`s, and each part is tested as soon as the names it uses are bound, in written order among the parts ready at the same binder; a failing part skips the rest of that case, so most branches are cut early. A form is decided only at complete cases, where every binder has a value: early tests and narrowing only skip branches. `all` tests nothing early: it evaluates its whole condition at each complete case and stops at the first where it is false. `some` stops at the first complete case where its condition holds. No later case is evaluated, and the reported case count is unchanged. A prefix whose later domain is empty has no complete case and decides nothing, so `all x in 1..3, y in 1..(x - 1): x > 1` is true. Every domain that does not depend on an earlier binder is computed, in written order, before the walk starts; a domain that depends on an earlier binder is computed when the walk first needs it. An error raised while computing a domain stops the program. This order is part of the definition of the form, so errors, tool calls and step counts follow from it. `find`, `all` and `some` report `exhaustive` evidence with the number of cases, the product of the sizes of the domains that do not depend on an earlier binder; a domain that depends on an earlier binder is computed only for the values the walk reaches. `count` and list building report `computed`.
 
-After each assignment, narrowing runs first, and only then are the parts that have just become ready tested. In `find`, `count` and `some`, three kinds of part also narrow the values still possible for the binders not yet assigned: `distinct` over binders, a linear comparison of whole-number binders, and an equality or inequality between a binder and a value or another binder. A part narrows only when nothing in it is a formula. Narrowing keeps a binder's own values, so `find d in [1 km, 2 km] where d = 1000 m` gives `d = 1 km`. Narrowing never changes which solutions are found or their order, only how many cases are tried, and a case it rules out is never evaluated. The rules and their cost are in the implementation guide, section 6.7 (Search and formulas), and the size check in its section 6.5 (Budgets).
+After each assignment, narrowing runs first, and only then are the parts that have just become ready tested. In `find`, `count` and `some`, four kinds of part also narrow the values still possible for the binders not yet assigned: `distinct` over binders, a linear comparison of whole-number binders, a comparison of sums of products of whole-number binders, and an equality or inequality between a binder and a value or another binder. A part narrows only when nothing in it is a formula. Narrowing keeps a binder's own values, so `find d in [1 km, 2 km] where d = 1000 m` gives `d = 1 km`. Narrowing never changes which solutions are found or their order, only how many cases are tried, and a case it rules out is never evaluated. The rules and their cost are in the implementation guide, section 6.7 (Search and formulas), and the size check in its section 6.5 (Budgets).
 
 With `find … lowest expr` or `highest expr`, the result keeps only the solutions with the lowest or highest value of `expr`, ties included in the usual order.
 
@@ -801,20 +811,20 @@ The core provides formula arithmetic, `expand`, `simplify` and verification. The
 | Linear, one unknown | Rearrangement over exact numbers | Always established |
 | Linear in the unknown, with symbols around it | Collect the unknown and divide by what multiplies it | Always; the answer states the condition that the divisor is not zero |
 | Linear system | Elimination | Always: one solution, none, or a family with its free unknowns named |
-| Linear or quadratic inequality | Solve the matching equation, then test each interval between its roots | Always; the answer is a set of intervals |
+| Inequality in one unknown | Solve the matching equation, then test each interval between the break points: its roots, the zeros of every denominator (never in the answer) and the points where an absolute value changes sign | When every break point is found exactly, checked with the exact real-root count; the answer is a set of intervals |
 | Absolute values | Split into cases at each point where an absolute value changes sign | Always |
 | Polynomial in one unknown, degree 2 | Quadratic formula, with square roots kept exact | Always |
 | Unknown in a denominator | Multiply through, solve the resulting polynomial, discard values that make a denominator zero | As for the resulting polynomial |
 | Unknown under a square root | Square, solve the resulting polynomial, and let the substitution check remove false roots | As for the resulting polynomial |
 | Exponential with an exact answer, such as `2^x = 32` | Compare powers of the same base | Always, when the method applies |
-| Polynomial in one unknown, higher degree | Factoring, then the quadratic formula on what remains | The number of real roots is always counted exactly. `solved, complete` when all are found in exact form; `solved, partial` when some are; `unknown` when none is |
+| Polynomial in one unknown, higher degree | Rational roots, isolated with Sturm counts, then factoring and the quadratic formula on what remains | The number of real roots is always counted exactly. `solved, complete` when all are found in exact form; `solved, partial` when some are; `unknown` when none is |
 | Quadratic in the unknown, with symbols around it | Quadratic formula on formulas | Always; the answer states its conditions |
-| Two equations, one of them linear | Substitute, then solve the resulting polynomial | As for the resulting polynomial |
+| Equations where one is linear in an unknown with a numeric coefficient | Substitute that unknown into the others, repeated while it applies, then solve the resulting polynomial | As for the resulting polynomial |
 | Anything else | None | The answer is `unknown`, and the evidence line reads `unknown; no exact method applies, try estimate` |  |
 
 A problem whose unknowns are whole numbers in a stated range is written with `find`, not `solve`.
 
-Every solution is substituted back into the equation as the program wrote it, without reducing it first, by the interpreter before it is reported. A zero denominator there rejects the candidate, and the values the interpreter rejects are listed in the evidence line. An answer in intervals is checked by substituting every endpoint into the matching equation and testing one point inside every interval and every gap; that no endpoint is missing rests on the method. A solving method can therefore miss solutions, but it cannot report a wrong one.
+Every solution is substituted back into the equation as the program wrote it, without reducing it first, by the interpreter before it is reported. A zero denominator there rejects the candidate, and the values the interpreter rejects are listed in the evidence line. An answer in intervals is checked by substituting every endpoint into the matching equation (an endpoint where a denominator is zero must lie outside the answer) and testing one point inside every interval and every gap; that no endpoint is missing rests on the method. A solving method can therefore miss solutions, but it cannot report a wrong one.
 
 #### Formulas
 
@@ -834,7 +844,7 @@ A formula is an expression that contains symbols. It is an ordinary value: it ca
 
 - It scans the range for places where the two sides of the equation change order, and narrows in on each until the requested digits are fixed.
 - Functions are evaluated with guaranteed error bounds, using exact fractions internally. `sin`, `cos`, `exp`, `log` and `sqrt` can be used inside `estimate` from milestone 2.
-- Digits are truncated towards zero, never rounded, so every printed digit is a digit of the true value. The engine first tries to evaluate the expression exactly (exact arithmetic, and `exp(0)`, `log(1)`, `sin(0)`, `cos(0)` and exact square roots); an exact value is printed with its N digits. Otherwise it computes bounds at increasing working precisions, up to N + 40 digits after the point, and prints only when both bounds truncate to the same N-digit value; if they never do, the error is `cannot_estimate`. The implementation guide, section 7 (`verilang_core::math`), gives the precisions. A value that truncates to zero prints without a sign: `0.000000`.
+- Digits are truncated towards zero, never rounded, so every printed digit is a digit of the true value. The engine first tries to evaluate the expression exactly (exact arithmetic, exact square roots, `exp(log(r)) = r` and `log(exp(r)) = r`, `log` of a fraction that factors quickly as a combination of logs of primes, so `log(8) / log(2)` is 3, and `sin` and `cos` at whole multiples of `pi / 6` and `pi / 4`); an exact value is printed with its N digits. Otherwise it computes bounds at increasing working precisions, up to N + 40 digits after the point, and prints only when both bounds truncate to the same N-digit value; if they never do, the error is `cannot_estimate`. The implementation guide, section 7 (`verilang_core::math`), gives the precisions. A value that truncates to zero prints without a sign: `0.000000`.
 - A root is reported only where both sides of the equation have defined bounds over the whole of the final interval. A change of order across a point where a side is undefined, such as `1 / x` at 0, is not a root and is skipped.
 - For a polynomial, the interpreter counts distinct real roots in the range so the evidence can say whether all were found.
 - For other equations, a scan can miss a root where two sides touch or roots are very close. The evidence says that other roots are possible.
@@ -909,7 +919,7 @@ let mut session = verilang_core::Session::new(verilang_core::Limits {
     steps: 1_000_000,
     memory_bytes: 64 << 20,
     tool_calls: 32,
-    depth: 500,
+    depth: 10_000,
     number_digits: 100_000,
 });
 session.install_math(verilang_math::engine());   // solve, estimate, differentiate; optional
@@ -942,7 +952,7 @@ These are targets. The team measures the start-up and size targets, and a `count
 | `veri run --json <file>` | Run a program and print its result in the typed JSON form | 1 |
 | `veri check <file>` | Parse and check a program without running it; print `ok` or the one error, and exit with 0 or 1 | 3 |
 | `veri format <file>` | Rewrite the file in place in the canonical layout. `veri format -` reads standard input and writes standard output; `veri format --check <file>` writes nothing and exits with 1 if the file is not canonical. On a parse error it prints the error, exits with 1 and leaves the file unchanged | 3 |
-| `veri grammar` | Print the grammar as GBNF; `--ebnf` prints W3C EBNF and `--textmate` the TextMate grammar | 3 |
+| `veri grammar` | Print the grammar as GBNF; `--ebnf` prints W3C EBNF, `--textmate` the TextMate grammar and `--model` the GBNF profile for generation | 3 |
 | `veri` | Interactive prompt. It keeps the text entered so far and runs it again with each new line | 3 |
 
 `veri` installs the mathematics library by default; a `.setup` file turns it off with the line `without math`. `veri run`, `veri check` and the interactive prompt give the program the system clock unless a flag or a setup file says otherwise; output.md section 7, "Command-line behaviour", gives the rules.
@@ -980,7 +990,7 @@ The algebra engine has one corpus covering formulas, transformations, solutions 
 
 ### Releases
 
-The 0.2.0 release covers milestones 0 to 4 and algebra. See the [release roadmap](roadmap.md).
+The 0.3.0 release covers milestones 0 to 4 and algebra. See the [release roadmap](roadmap.md).
 
 Effort estimates are not included. The team sizes each milestone after reading this document.
 

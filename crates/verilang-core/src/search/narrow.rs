@@ -1,4 +1,4 @@
-//! The three narrowing rules (implementation guide section 6.7,
+//! The narrowing rules (implementation guide section 6.7,
 //! "Enumeration"): the sets of values still possible for each binder, the
 //! classification of the condition's parts, and one application of a
 //! narrowing part.
@@ -12,9 +12,12 @@
 //!    minus), every binder in it ranging over whole numbers, and some binder
 //!    keeping a coefficient other than zero once like terms are combined;
 //! 3. `x = v`, `x != v`, `x = y` or `x != y`, with `x` and `y` two different
-//!    binders and `v` a literal or a name bound outside the form.
+//!    binders and `v` a literal or a name bound outside the form;
+//! 4. a single comparison like kind 2 whose terms are products of
+//!    whole-number literals, binders and powers of a binder, some term written
+//!    with two or more binder factors (`narrow/product.rs`).
 //!
-//! A part that fits both kind 2 and kind 3 is kind 3. A chain is split into
+//! A part that fits both kind 2 and kind 3 is kind 3; kind 4 is tried last. A chain is split into
 //! its links when every link is a narrowing part (see [`classify`]). Every
 //! other part is tested.
 //!
@@ -24,6 +27,7 @@
 //! arithmetic (`num::Int`, `num::Rat`): no overflow and no floating point.
 
 mod matching;
+pub(super) mod product;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -242,7 +246,8 @@ impl Poss {
                     holes: BTreeSet::new(),
                 },
             },
-            Poss::Explicit(s) => Poss::Explicit(s.iter().filter(|x| *x == v).cloned().collect()),
+            // The set holds at most one value equal to `v`: its own.
+            Poss::Explicit(s) => Poss::Explicit(s.get(v).into_iter().cloned().collect()),
         };
         if new.size() < self.size() {
             Some(new)
@@ -470,6 +475,8 @@ pub(super) enum Narrowing {
     EqVar(usize, usize),
     /// Kind 3: `x != y`.
     NeVar(usize, usize),
+    /// Kind 4: a comparison of sums of products.
+    Product(Box<product::Product>),
 }
 
 impl Narrowing {
@@ -480,6 +487,7 @@ impl Narrowing {
             Narrowing::Linear { named, .. } => named.clone(),
             Narrowing::EqValue(x, _) | Narrowing::NeValue(x, _) => vec![*x],
             Narrowing::EqVar(x, y) | Narrowing::NeVar(x, y) => vec![*x, *y],
+            Narrowing::Product(p) => p.named(),
         }
     }
 
@@ -490,6 +498,31 @@ impl Narrowing {
             | Narrowing::NeValue(_, Source::Outer(slot)) => Some(*slot),
             _ => None,
         }
+    }
+
+    /// The bound of `find … lowest`, `poly <= best`, or of `find … highest`,
+    /// `poly >= best` (guide section 6.7): kind 2 when every term holds one
+    /// binder to the first power, otherwise kind 4.
+    pub(super) fn bound(poly: &product::Poly, lowest: bool, best: &Int) -> Narrowing {
+        let op = if lowest { CompareOp::Le } else { CompareOp::Ge };
+        let poly = poly.minus(best);
+        if poly.is_linear() {
+            let terms = poly
+                .terms
+                .iter()
+                .filter_map(|t| match t.factors.as_slice() {
+                    [(i, 1)] => Some((*i, t.coef.clone())),
+                    _ => None,
+                })
+                .collect();
+            return Narrowing::Linear {
+                op,
+                constant: poly.constant,
+                terms,
+                named: poly.named,
+            };
+        }
+        Narrowing::Product(Box::new(product::Product { op, poly }))
     }
 
     /// One application of the part to `sets`, every binder it names having
@@ -551,6 +584,7 @@ impl Narrowing {
                 terms,
                 ..
             } => Ok(apply_linear(sets, *op, constant, terms)),
+            Narrowing::Product(p) => p.apply(sets, interp),
         }
     }
 }
@@ -639,16 +673,53 @@ pub(super) fn may_be_formula(ty: &Type) -> bool {
     }
 }
 
+/// Whether a value of this type may hold, besides a formula, a constant with
+/// no canonical form that the checker types as a number or a quantity: a
+/// mixed radical such as `sqrt(2) + sqrt(3)`, or `pi * 2 m`.
+pub(super) fn may_hold_constant(ty: &Type) -> bool {
+    match ty {
+        Type::Number | Type::Quantity(_) => true,
+        Type::List(t) | Type::Set(t) => may_hold_constant(t),
+        Type::Map(k, v) => may_hold_constant(k) || may_hold_constant(v),
+        Type::Record(fields) => fields.iter().any(|(_, t)| may_hold_constant(t)),
+        _ => may_be_formula(ty),
+    }
+}
+
 /// The binders of a form, by slot.
 pub(super) struct Binders {
     infos: Vec<BinderInfo>,
     by_slot: BTreeMap<Slot, usize>,
+    /// The names bound outside the form whose values hold a constant with
+    /// no canonical form: `x = v` with such a `v` is tested.
+    constant_outer: BTreeSet<Slot>,
 }
 
 impl Binders {
     pub(super) fn new(infos: Vec<BinderInfo>) -> Binders {
         let by_slot = infos.iter().enumerate().map(|(i, b)| (b.slot, i)).collect();
-        Binders { infos, by_slot }
+        Binders {
+            infos,
+            by_slot,
+            constant_outer: BTreeSet::new(),
+        }
+    }
+
+    /// Marks binder `i` as one whose items may be formulas.
+    pub(super) fn mark_formula(&mut self, i: usize) {
+        if let Some(b) = self.infos.get_mut(i) {
+            b.formula = true;
+        }
+    }
+
+    /// Notes that the name `slot`, bound outside the form, holds a constant.
+    pub(super) fn mark_outer(&mut self, slot: Slot) {
+        self.constant_outer.insert(slot);
+    }
+
+    /// Whether `slot` names a binder of the form.
+    pub(super) fn is_binder(&self, slot: Slot) -> bool {
+        self.by_slot.contains_key(&slot)
     }
 
     /// The position of the binder that `e` names, if `e` is a binder.
@@ -723,14 +794,16 @@ fn distinct(call: &crate::check::Call, binders: &Binders) -> Option<Narrowing> {
     Some(Narrowing::Distinct(xs))
 }
 
-/// One comparison `lhs op rhs`: kind 3 first, then kind 2.
+/// One comparison `lhs op rhs`: kind 3 first, then kind 2, then kind 4.
 fn comparison(
     lhs: &CheckedExpr,
     op: CompareOp,
     rhs: &CheckedExpr,
     binders: &Binders,
 ) -> Option<Narrowing> {
-    kind3(lhs, op, rhs, binders).or_else(|| kind2(lhs, op, rhs, binders))
+    kind3(lhs, op, rhs, binders)
+        .or_else(|| kind2(lhs, op, rhs, binders))
+        .or_else(|| product::kind4(lhs, op, rhs, binders).map(|p| Narrowing::Product(Box::new(p))))
 }
 
 /// The value of a literal: a number (with at most a leading minus), a text,
@@ -780,6 +853,11 @@ fn kind3(
         _ => return None,
     };
     if may_be_formula(&rhs.ty) {
+        return None;
+    }
+    if let Source::Outer(s) = &src
+        && binders.constant_outer.contains(s)
+    {
         return None;
     }
     Some(if op == CompareOp::Eq {

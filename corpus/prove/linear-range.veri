@@ -1,0 +1,2 @@
+-- 1000000 cases fail the size check; the ranges give bounds
+prove all x in 1..1000, y in 1..1000: x + y >= 2

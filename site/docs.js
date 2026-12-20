@@ -18,7 +18,7 @@ function addFunction(name, target, row) {
   index.push({title:name+"()", href:target, body:row.textContent.toLowerCase(), priority:2});
 }
 async function init() {
-  const response = await fetch("./manual.json?v=0.2.0-rc2");
+  const response = await fetch("./manual.json?v=0.3.0");
   if (!response.ok) throw Error("Documentation unavailable");
   const data = await response.json();
   for (const [slug,{title,html}] of Object.entries(data)) {

@@ -10,7 +10,7 @@
 
 use std::collections::BTreeSet;
 
-use super::super::diag::nearest;
+use super::super::diag::nearest_spelling;
 
 /// The known unit spellings, in the order they were added, and the spellings
 /// rejected with a hint of their own.
@@ -72,14 +72,14 @@ impl UnitNames {
             .find(|s| *s != spelling && s.eq_ignore_ascii_case(spelling))
     }
 
-    /// The nearest known spelling within edit distance 2, the first in order
-    /// on a tie, when `spelling` has at least three characters
-    /// (grammar.md section 4.3).
+    /// The nearest known spelling within edit distance 1, or 2 from six
+    /// characters, the first in order on a tie, when `spelling` has at least
+    /// three characters (grammar.md section 4.3).
     pub fn near(&self, spelling: &str) -> Option<&str> {
         if spelling.chars().count() < 3 {
             return None;
         }
-        nearest(spelling, self.known.iter().map(|s| &**s))
+        nearest_spelling(spelling, self.known.iter().map(|s| &**s))
     }
 
     /// The `did you mean` of `unknown_unit` after a number: a spelling that

@@ -1,0 +1,3 @@
+-- A tested part calls a tool, so the bound of lowest does not cut:
+-- every call happens, as without it.
+answer find a in 1..6, b in 1..6 where weight(b) > 0 and a + b >= 7 lowest a + b

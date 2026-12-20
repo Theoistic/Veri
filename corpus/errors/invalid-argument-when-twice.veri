@@ -1,0 +1,5 @@
+define f(n: Nat) gives Nat
+  when n is 0: 1
+  when n is 0: 2
+  otherwise: 3
+answer f(0)

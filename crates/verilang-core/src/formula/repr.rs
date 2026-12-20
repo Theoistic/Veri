@@ -305,6 +305,12 @@ impl Formula {
         }
     }
 
+    /// The address of the shared node, for a table of what was computed for it while the
+    /// node lives. Never used for order.
+    pub(super) fn address(&self) -> usize {
+        Rc::as_ptr(&self.0).cast::<()>() as usize
+    }
+
     /// Whether two formulas are the same shared node. A shortcut only; never used for order.
     pub fn same_node(a: &Formula, b: &Formula) -> bool {
         Rc::ptr_eq(&a.0, &b.0)

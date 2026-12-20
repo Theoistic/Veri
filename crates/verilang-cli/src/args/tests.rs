@@ -76,6 +76,7 @@ fn clock_flags() {
         Command::Repl(ClockFlags {
             now: None,
             offset_minutes: Some(-840),
+            no_clock: false,
         })
     );
     assert_eq!(
@@ -83,6 +84,7 @@ fn clock_flags() {
         Command::Repl(ClockFlags {
             now: Some(m.to_string()),
             offset_minutes: None,
+            no_clock: false,
         })
     );
     assert_eq!(
@@ -137,7 +139,7 @@ fn defaults_are_those_of_output_md() {
     assert_eq!(l.steps, 1_000_000);
     assert_eq!(l.memory_bytes, 64 * 1024 * 1024);
     assert_eq!(l.tool_calls, 32);
-    assert_eq!(l.depth, 500);
+    assert_eq!(l.depth, 10_000);
     assert_eq!(l.number_digits, 100_000);
 }
 
@@ -267,7 +269,7 @@ fn usage_errors() {
     );
     assert_eq!(
         err(&["grammar", "--ebnf", "--textmate"]),
-        "--ebnf and --textmate cannot be used together"
+        "--ebnf, --textmate and --model cannot be used together"
     );
     assert_eq!(
         err(&["grammar", "--ebnf", "--ebnf"]),
@@ -332,6 +334,10 @@ fn grammar_command() {
         ok(&["grammar", "--textmate"]),
         Command::Grammar(GrammarForm::TextMate)
     );
+    assert_eq!(
+        ok(&["grammar", "--model"]),
+        Command::Grammar(GrammarForm::Model)
+    );
 }
 
 #[test]
@@ -394,4 +400,98 @@ fn random_arguments_never_panic() {
             _ => Ok(()),
         }
     });
+}
+
+#[test]
+fn no_clock_flag() {
+    assert!(run_of(&["run", "--no-clock", "a.veri"]).clock.no_clock);
+    match ok(&["check", "a.veri", "--no-clock"]) {
+        Command::Check(c) => assert!(c.clock.no_clock),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(
+        ok(&["--no-clock"]),
+        Command::Repl(ClockFlags {
+            no_clock: true,
+            ..ClockFlags::default()
+        })
+    );
+    let m = "moment(date(2026, 12, 13), time(14, 30), offset(1))";
+    for args in [
+        &["run", "--no-clock", "--offset", "1", "a"][..],
+        &["run", "--offset", "1", "--no-clock", "a"][..],
+        &["run", "--now", m, "--no-clock", "a"][..],
+        &["--no-clock", "--now", m][..],
+    ] {
+        assert_eq!(
+            err(args),
+            "--no-clock cannot be used with --now or --offset",
+            "{args:?}"
+        );
+    }
+    assert_eq!(
+        err(&["run", "--no-clock", "--no-clock", "a"]),
+        "--no-clock is given twice"
+    );
+}
+
+#[test]
+fn batch_takes_the_run_flags() {
+    assert_eq!(ok(&["batch"]), Command::Batch(BatchArgs::default()));
+    let Command::Batch(b) = ok(&[
+        "batch",
+        "--steps",
+        "5",
+        "--memory",
+        "8",
+        "--tool-calls",
+        "2",
+        "--depth",
+        "9",
+        "--digits",
+        "40",
+        "--setup",
+        "s.setup",
+        "--offset",
+        "1",
+    ]) else {
+        panic!("not batch");
+    };
+    assert_eq!(b.setup.as_deref(), Some("s.setup"));
+    assert_eq!(b.clock.offset_minutes, Some(60));
+    assert_eq!(
+        b.limits,
+        LimitSettings {
+            steps: Some(5),
+            memory_mib: Some(8),
+            tool_calls: Some(2),
+            depth: Some(9),
+            digits: Some(40),
+        }
+    );
+    let Command::Batch(b) = ok(&["batch", "--no-clock"]) else {
+        panic!("not batch");
+    };
+    assert!(b.clock.no_clock);
+    assert_eq!(
+        err(&["batch", "--json"]),
+        "unknown flag for veri batch: --json"
+    );
+    assert_eq!(
+        err(&["batch", "--fast"]),
+        "unknown flag for veri batch: --fast"
+    );
+    assert_eq!(
+        err(&["batch", "a.veri"]),
+        "veri batch takes no file, found a.veri"
+    );
+    assert_eq!(
+        err(&["batch", "--steps", "x"]),
+        "--steps needs a whole number, found x"
+    );
+    assert_eq!(err(&["batch", "--steps"]), "--steps needs a whole number");
+    assert_eq!(
+        err(&["batch", "--depth", "1", "--depth", "2"]),
+        "--depth is given twice"
+    );
 }

@@ -1,0 +1,2 @@
+-- the bound sets the start 3
+prove all x in Int: x > 2 implies x^2 > 2 * x

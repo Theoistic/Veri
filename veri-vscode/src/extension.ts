@@ -133,7 +133,7 @@ async function check(document: vscode.TextDocument, diagnostics: vscode.Diagnost
       diagnostics.set(document.uri, [diagnosticOf(ran.stdout, document)]);
     } catch {
       diagnostics.delete(document.uri);
-      void vscode.window.showWarningMessage("Expected a JSON diagnostic from Veri 0.2.0. Check veri.path.");
+      void vscode.window.showWarningMessage("Expected a JSON diagnostic from Veri 0.3.0. Check veri.path.");
     }
   } else {
     diagnostics.delete(document.uri);

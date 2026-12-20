@@ -67,7 +67,7 @@ mod vector_tests;
 
 pub use int::Int;
 pub use nat::Nat;
-pub use pow::power_too_large;
+pub use pow::{PROVEN_PRIME_BOUND, power_too_large};
 pub use rat::Rat;
 
 /// Why a number operation has no result.

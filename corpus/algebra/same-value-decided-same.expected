@@ -1,0 +1,9 @@
+check 1: true    [pi, 1] = [sqrt(pi)^2, 1]
+check 2: true    (a: pi) = (a: sqrt(pi)^2)
+check 3: true    set([pi]) = set([sqrt(pi)^2])
+check 4: true    {pi: 1} = {sqrt(pi)^2: 1}
+check 5: true    [exp(1) * exp(1)] contains exp(1)^2
+check 6: true
+check 7: true    1 = 1
+answer: (unique: [sqrt(pi)^2, 3], tally: {3: 1, sqrt(pi)^2: 2}, set: set([pi]), position: 2, get: 7, union: set([pi]), intersection: set([pi]), difference: set([1]), path: [2, pi])
+evidence: computed

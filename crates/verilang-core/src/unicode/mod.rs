@@ -32,7 +32,7 @@ pub const UNICODE_VERSION: &str = "17.0";
 
 /// The characters of a text as a reader sees them: its extended grapheme
 /// clusters, in order.
-pub fn graphemes(text: &str) -> impl DoubleEndedIterator<Item = &str> {
+pub fn graphemes(text: &str) -> Graphemes<'_> {
     Graphemes::new(text)
 }
 

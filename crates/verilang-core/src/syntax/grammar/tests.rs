@@ -618,7 +618,7 @@ fn gbnf_tokens(body: &str) -> Result<Vec<GTok>, String> {
 
 /// A rule body: alternatives of sequences of items.
 #[derive(Clone, Debug)]
-enum GItem {
+pub(super) enum GItem {
     Name(String),
     Lit(Vec<char>),
     Class(bool, Vec<(char, char)>),
@@ -664,9 +664,9 @@ fn gbnf_alts(toks: &[GTok], i: &mut usize) -> Result<Vec<Vec<GItem>>, String> {
 
 /// A GBNF text read into rules, in order.
 /// GBNF rules: each name with its alternatives.
-type GRules = Vec<(String, Vec<Vec<GItem>>)>;
+pub(super) type GRules = Vec<(String, Vec<Vec<GItem>>)>;
 
-fn read_gbnf(text: &str) -> Result<GRules, String> {
+pub(super) fn read_gbnf(text: &str) -> Result<GRules, String> {
     let mut rules: GRules = Vec::new();
     for (n, line) in text.lines().enumerate() {
         if line.trim().is_empty() || line.starts_with('#') {
@@ -714,14 +714,14 @@ fn read_gbnf(text: &str) -> Result<GRules, String> {
 }
 
 /// A context-free grammar over characters, for the Earley recognizer.
-struct Cfg {
-    prods: Vec<Vec<Vec<CSym>>>,
-    nullable: Vec<bool>,
-    root: usize,
+pub(super) struct Cfg {
+    pub(super) prods: Vec<Vec<Vec<CSym>>>,
+    pub(super) nullable: Vec<bool>,
+    pub(super) root: usize,
 }
 
 #[derive(Clone, Debug)]
-enum CSym {
+pub(super) enum CSym {
     N(usize),
     C(bool, Vec<(char, char)>),
 }
@@ -736,7 +736,7 @@ impl CSym {
 }
 
 impl Cfg {
-    fn new(rules: &[(String, Vec<Vec<GItem>>)]) -> Cfg {
+    pub(super) fn new(rules: &[(String, Vec<Vec<GItem>>)]) -> Cfg {
         let index: BTreeMap<&str, usize> = rules
             .iter()
             .enumerate()
@@ -816,7 +816,7 @@ impl Cfg {
     }
 
     /// The Earley recognizer, with nullable rules completed at prediction.
-    fn accepts(&self, text: &str) -> bool {
+    pub(super) fn accepts(&self, text: &str) -> bool {
         let chars: Vec<char> = text.chars().collect();
         type Item = (usize, usize, usize, usize); // rule, production, dot, origin
         let mut sets: Vec<BTreeSet<Item>> = vec![BTreeSet::new(); chars.len() + 1];

@@ -1,0 +1,2 @@
+-- a claim built from atoms on remainders: every variable takes the cases 0 to L - 1
+prove all n in Int: n^2 mod 4 = 0 or n^2 mod 4 = 1

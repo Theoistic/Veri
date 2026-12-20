@@ -1,0 +1,2 @@
+-- 1/1001 and 7/3 are rational roots; x^2 - 2 is left to the quadratic formula
+answer solve (3 * x - 7) * (1001 * x - 1) * (x^2 - 2) = 0 for x

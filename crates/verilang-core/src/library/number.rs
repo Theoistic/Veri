@@ -8,7 +8,8 @@
 //!
 //! - `is_prime`, `factors` and `prime_factors` have their own library cost, and
 //!   pay no number costs (implementation guide section 6.5). The work of each
-//!   is bounded by that cost: see the function comments.
+//!   is bounded by that cost: see the function comments. `factors` and
+//!   `prime_factors` charge it as they go, per trial division.
 //! - Every error points at the function name (output.md section 5: "for a
 //!   call, the function name"), so each [`LiteralProblem`] here has `arg: None`.
 //! - Each rule that a literal argument can break is one function, used by both
@@ -27,6 +28,8 @@
 //! `no_exact_root`, and a root outside the quadratic surd form (a nested or mixed
 //! root) can be stored symbolically. `abs`, `floor`,
 //! `ceiling`, `round`, `min`, `max`, `sum` and `product` take exact roots.
+//! `floor`, `ceiling` and `round` of a quantity round its shown number and
+//! keep its unit.
 //! Any other function that needs a fraction and is given an exact root, such
 //! as the places of `round` or `digits`, refuses it: `not_a_whole_number`
 //! where a whole number is expected; a choice, the documents being silent.
@@ -39,7 +42,7 @@ use super::table::FUNCTIONS;
 use super::unit::{Problem, Quantity, QuantityError};
 use crate::budget::BudgetError;
 use crate::formula::{ExactReal, ExactValue, FormulaError};
-use crate::num::{Int, Nat, NumError, Rat};
+use crate::num::{Int, NumError, Rat};
 use crate::syntax::{Delivery, ErrorKind};
 use crate::value::{
     RangeIter, Value, compare, exact_text, exact_to_value, value_to_exact, write_quoted,
@@ -58,6 +61,8 @@ const NUMBER_NEEDS: &str = "text written as a number";
 /// `syntax::ERRORS`: `use: estimate …`, and the hint for a negative number.
 const HINT_ESTIMATE: usize = 0;
 const HINT_NEGATIVE_ROOT: usize = 1;
+/// The message of `no_exact_root` for a radicand too large to factor.
+const MESSAGE_UNFACTORED: usize = 2;
 
 /// Calls the function `name` if this file holds it. `None` for a function of
 /// another section, and for a form a later stage delivers (formula forms).
@@ -81,12 +86,16 @@ pub(super) fn call(
         // Overload 1 is `sum(xs: List of Quantity)`.
         "sum" => sum(args, overload == 1, cx),
         "product" => product(args, cx),
+        "mean" => mean(name, args, cx),
+        "median" => median(name, args, cx),
+        // `text(x, places)`; the one-argument `text` is in `text.rs`.
+        "text" if args.len() == 2 => text_places(name, args, cx),
         "gcd" => gcd_lcm(name, args, cx, false),
         "lcm" => gcd_lcm(name, args, cx, true),
         "binomial" | "factorial" => counting(name, args, cx),
         "is_prime" => is_prime(name, args),
-        "factors" => factors(name, args),
-        "prime_factors" => prime_factors(name, args),
+        "factors" => factors(name, args, cx),
+        "prime_factors" => prime_factors(name, args, cx),
         "digits" => digits(name, args, cx),
         "sqrt" => sqrt(args, cx),
         "floor" => to_whole(args, cx, Whole::Floor),
@@ -117,11 +126,19 @@ pub(super) fn precheck(name: &str, row: usize, args: &[Option<Value>]) -> Option
         _ => None,
     };
     match name {
+        "is_prime" => {
+            let n = literal_number(0)?.to_int()?;
+            if n.decimal_digits() > PRECHECK_PRIME_DIGITS {
+                return None;
+            }
+            proven_prime(name, &n).err()
+        }
         "factors" => at_least(name, literal_number(0)?, 1, FACTORS_NEEDS),
         "prime_factors" => at_least(name, literal_number(0)?, 2, PRIME_FACTORS_NEEDS),
         "binomial" => (0..2).find_map(|i| at_least(name, literal_number(i)?, 0, NAT_NEEDS)),
         "factorial" | "digits" => at_least(name, literal_number(0)?, 0, NAT_NEEDS),
         "round" if args.len() == 2 => at_least(name, literal_number(1)?, 0, NAT_NEEDS),
+        "text" if args.len() == 2 => places_problem(name, literal_number(1)?),
         // Only a negative literal has no root.
         "sqrt" => negative_root(literal_number(0)?),
         "number" => match args.first() {
@@ -269,6 +286,12 @@ fn exact_error(e: FormulaError, written: &str) -> LibError {
             p.hint = Some((HINT_ESTIMATE, vec![written.to_string()]));
             LibError::Problem(p)
         }
+        FormulaError::Unfactored => {
+            let mut p = LiteralProblem::new(ErrorKind::NoExactRoot, vec![written.to_string()]);
+            p.message = MESSAGE_UNFACTORED;
+            p.hint = Some((HINT_ESTIMATE, vec![written.to_string()]));
+            LibError::Problem(p)
+        }
         FormulaError::SymbolsLeft(_) | FormulaError::Internal => internal(),
     }
 }
@@ -316,7 +339,7 @@ fn abs(args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
             Ok(Value::Number(r))
         }
         Some(Value::Quantity(q)) => {
-            let r = q.abs();
+            let r = q.checked_abs().map_err(quantity_error)?;
             cx.budget.charge_add_like(&[q.value(), r.value()])?;
             Ok(Value::Quantity(r.into()))
         }
@@ -358,6 +381,12 @@ fn extreme(
     cx: &mut LibCx<'_>,
 ) -> Result<Value, LibError> {
     let all: Box<dyn Iterator<Item = Value> + '_> = match args {
+        // A range in closed form: its least or greatest item, if any.
+        [Value::Range(lo, hi)] => {
+            let end = if want == Ordering::Less { lo } else { hi };
+            let found = (lo <= hi).then(|| int_value(end.clone()));
+            Box::new(found.into_iter())
+        }
         [one] => items(one)?,
         _ => Box::new(args.iter().cloned()),
     };
@@ -393,6 +422,9 @@ fn extreme(
 /// to the orchestrator).
 fn sum(args: &[Value], quantity_form: bool, cx: &mut LibCx<'_>) -> Result<Value, LibError> {
     let list = args.first().ok_or_else(internal)?;
+    if let Value::Range(lo, hi) = list {
+        return range_sum(lo, hi, cx);
+    }
     let mut all = items(list)?;
     let Some(first) = all.next() else {
         return if quantity_form {
@@ -411,7 +443,7 @@ fn sum(args: &[Value], quantity_form: bool, cx: &mut LibCx<'_>) -> Result<Value,
                     return Err(internal());
                 };
                 let next = &acc + &x;
-                cx.budget.charge_add_like(&[&acc, &x, &next])?;
+                cx.budget.charge_add_op(&acc, &x, &next)?;
                 cx.budget.check_digits(&next)?;
                 acc = next;
             }
@@ -437,6 +469,30 @@ fn sum(args: &[Value], quantity_form: bool, cx: &mut LibCx<'_>) -> Result<Value,
         }
         _ => Err(internal()),
     }
+}
+
+/// `sum` of the range `lo..hi` in closed form, `(lo + hi) · n / 2` with
+/// `n = hi - lo + 1` items, the value of adding them one by one; 0 when it
+/// is empty. Each of the four operations is charged.
+fn range_sum(lo: &Int, hi: &Int, cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    if lo > hi {
+        return Ok(Value::Number(Rat::zero()));
+    }
+    let (lo, hi) = (Rat::from_int(lo.clone()), Rat::from_int(hi.clone()));
+    let one = Rat::one();
+    let gap = &hi - &lo;
+    cx.budget.charge_add_op(&hi, &lo, &gap)?;
+    let n = &gap + &one;
+    cx.budget.charge_add_op(&gap, &one, &n)?;
+    let ends = &lo + &hi;
+    cx.budget.charge_add_op(&lo, &hi, &ends)?;
+    let twice = &ends * &n;
+    cx.budget.charge_product_op(&ends, &n, &twice)?;
+    let two = Rat::from_i64(2);
+    let total = Rat::from_int(twice.div_floor(&two).map_err(|_| internal())?);
+    cx.budget.charge_div_mod_op(&twice, &two, &total)?;
+    cx.budget.check_digits(&total)?;
+    Ok(Value::Number(total))
 }
 
 /// Whether a list holds an exact root.
@@ -499,7 +555,7 @@ fn product(args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
             continue;
         }
         let next = &acc * &x;
-        cx.budget.charge_other_op(&[&acc, &x, &next])?;
+        cx.budget.charge_product_op(&acc, &x, &next)?;
         cx.budget.check_digits(&next)?;
         acc = next;
     }
@@ -517,7 +573,7 @@ fn gcd_lcm(name: &str, args: &[Value], cx: &mut LibCx<'_>, lcm: bool) -> Result<
     let b = whole_arg(name, args, 1)?;
     let r = if lcm { a.lcm(&b) } else { a.gcd(&b) };
     let (ra, rb, rr) = (Rat::from_int(a), Rat::from_int(b), Rat::from_int(r.clone()));
-    cx.budget.charge_other_op(&[&ra, &rb, &rr])?;
+    cx.budget.charge_product_op(&ra, &rb, &rr)?;
     cx.budget.check_digits(&rr)?;
     Ok(int_value(r))
 }
@@ -548,11 +604,14 @@ fn counting(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, Lib
         cx.budget.charge(1)?;
         let factor = n - &i;
         let product = &acc * &factor;
-        cx.budget.charge_other_op(&[n, &i, &acc, &product])?;
+        cx.budget.charge_product_op(&acc, &factor, &product)?;
         i = &i + &Rat::one();
         acc = if combinations {
-            cx.budget.charge_other_op(&[&product, &i])?;
-            product.checked_div(&i).map_err(|_| internal())?
+            // The product is binomial(n, i - 1) · (n - i + 1), which `i`
+            // divides exactly: one whole division, no reduction.
+            let quotient = Rat::from_int(product.div_floor(&i).map_err(|_| internal())?);
+            cx.budget.charge_div_mod_op(&product, &i, &quotient)?;
+            quotient
         } else {
             product
         };
@@ -561,10 +620,13 @@ fn counting(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, Lib
     Ok(Value::Number(acc))
 }
 
-/// `is_prime(n)`: false below 2. Decided by `Nat::is_prime`: proven exact
+/// `is_prime(n)`: false below 2. Decided by `Nat::proven_prime`: proven exact
 /// below 3 317 044 064 679 887 385 961 981 (deterministic Miller–Rabin to the
-/// bases 2 to 41); above it, Baillie–PSW plus Miller–Rabin to the bases 3 to
-/// 41, for which no counterexample is known but which is not a proof.
+/// bases 2 to 41). Above it `false` is still a proof (a factor or a witness),
+/// but a number that passes every test (Baillie–PSW plus Miller–Rabin to the
+/// bases 3 to 41) is not proven prime: never a guess, so the call is
+/// `invalid_argument`, `is_prime needs a whole number below
+/// 3317044064679887385961981 to prove it prime, found …`.
 ///
 /// Cost: the library cost `1 + d³` for `d` decimal digits is charged by the
 /// evaluator. The work is trial division by the 168 primes below 1000, then
@@ -573,15 +635,32 @@ fn counting(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, Lib
 /// operations, so the charge bounds it.
 fn is_prime(name: &str, args: &[Value]) -> Result<Value, LibError> {
     let n = whole_arg(name, args, 0)?;
-    let prime = n.to_nat().is_some_and(|m| m.is_prime());
-    Ok(Value::Bool(prime))
+    Ok(Value::Bool(proven_prime(name, &n)?))
 }
 
+/// Whether `n` is prime, when that is proven; otherwise the error of
+/// `is_prime`. Used by [`is_prime`] and [`precheck`].
+fn proven_prime(name: &str, n: &Int) -> Result<bool, LiteralProblem> {
+    match n.to_nat().map_or(Some(false), |m| m.proven_prime()) {
+        Some(prime) => Ok(prime),
+        None => {
+            let needs = format!(
+                "a whole number below {} to prove it prime",
+                crate::num::PROVEN_PRIME_BOUND
+            );
+            Err(invalid(name, &needs, n.to_string()))
+        }
+    }
+}
+
+/// The most digits of a literal whose primality [`precheck`] decides: the
+/// test is then quick, and a longer one costs more than the default budget
+/// (`1 + d³` steps), so running it ends in `out_of_steps`.
+const PRECHECK_PRIME_DIGITS: u64 = 100;
+
 /// `n` for `factors` and `prime_factors` as a `u128`, after the rule on its
-/// least value. Above `2^128` the whole part of the square root does not fit
-/// a `u64`, so the library cost (held at `u64::MAX`) no longer bounds a trial
-/// division up to the root: the call is refused as out of steps, which it is
-/// for every step limit below `u64::MAX`.
+/// least value. Above `2^128` the call is refused as out of steps: trial
+/// division is done on numbers below `2^128` only.
 fn factor_arg(name: &str, args: &[Value], least: i64, needs: &str) -> Result<u128, LibError> {
     exact_not_whole(name, args, 0)?;
     let n = number_arg(args, 0)?;
@@ -594,65 +673,99 @@ fn factor_arg(name: &str, args: &[Value], least: i64, needs: &str) -> Result<u12
         .ok_or(LibError::Budget(BudgetError::Steps))
 }
 
-/// `floor(sqrt(n))` for a `u128`.
-fn isqrt_u128(n: u128) -> u128 {
-    Nat::from_u128(n)
-        .isqrt()
-        .to_u128()
-        .unwrap_or(u128::from(u64::MAX))
+/// `m mod d`, in `u64` arithmetic when both fit, which is faster.
+fn rem_u128(m: u128, d: u128) -> u128 {
+    match (u64::try_from(m), u64::try_from(d)) {
+        (Ok(a), Ok(b)) if b != 0 => u128::from(a % b),
+        _ => m.checked_rem(d).unwrap_or(0),
+    }
+}
+
+/// The prime factorisation of `n >= 1` by trial division, primes rising,
+/// each with its multiplicity.
+///
+/// Cost: 1 step per trial division made, charged here. The divisors tried
+/// are 2 and then the odd numbers while `d² <= m`, `m` being what is left,
+/// and each factor found divides `m` once more; so the work stops at the
+/// square root of what remains. Before each trial the count is held against
+/// the steps that remain, so a number with a large prime factor stops on
+/// the budget (`out_of_steps`) instead of running on.
+fn factorise(mut m: u128, cx: &mut LibCx<'_>) -> Result<Vec<(u128, u32)>, LibError> {
+    let allowed = cx.budget.steps_remaining();
+    let mut trials: u64 = 0;
+    let mut out: Vec<(u128, u32)> = Vec::new();
+    let mut d: u128 = 2;
+    while d.checked_mul(d).is_some_and(|sq| sq <= m) {
+        let mut times = 0u32;
+        loop {
+            trials = trials.saturating_add(1);
+            if trials > allowed {
+                cx.budget.charge(trials)?;
+                return Err(LibError::Budget(BudgetError::Steps));
+            }
+            if rem_u128(m, d) != 0 {
+                break;
+            }
+            m /= d;
+            times += 1;
+        }
+        if times > 0 {
+            out.push((d, times));
+        }
+        d = if d == 2 { 3 } else { d.saturating_add(2) };
+    }
+    cx.budget.charge(trials)?;
+    if m > 1 {
+        out.push((m, 1));
+    }
+    Ok(out)
 }
 
 /// `factors(n)`: every positive divisor in rising order; `n` at least 1.
 ///
-/// Cost: the evaluator charges `1 + floor(sqrt(n))`. The loop tries each `d`
-/// from 1 to `floor(sqrt(n))` once, so its rounds are exactly the charge less
-/// one; each round is one remainder of numbers below `2^128`.
-fn factors(name: &str, args: &[Value]) -> Result<Value, LibError> {
+/// Cost: the evaluator charges 1; [`factorise`] charges its trial
+/// divisions, and the divisors are counted from the factorisation and
+/// charged, 1 each, before any is built.
+fn factors(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
     let n = factor_arg(name, args, 1, FACTORS_NEEDS)?;
-    let root = isqrt_u128(n);
-    let mut low: Vec<u128> = Vec::new();
-    let mut high: Vec<u128> = Vec::new();
-    let mut d: u128 = 1;
-    while d <= root {
-        if n % d == 0 {
-            low.push(d);
-            let other = n / d;
-            if other != d {
-                high.push(other);
+    let primes = factorise(n, cx)?;
+    let count = primes.iter().fold(1u64, |c, &(_, e)| {
+        c.saturating_mul(u64::from(e).saturating_add(1))
+    });
+    cx.budget.charge(count)?;
+    super::collection::ensure_memory(
+        cx,
+        crate::budget::memory::VALUE
+            .saturating_add(count.saturating_mul(crate::budget::memory::LIST_ITEM)),
+    )?;
+    let mut all: Vec<u128> = vec![1];
+    for &(p, e) in &primes {
+        let before = all.len();
+        let mut power: u128 = 1;
+        for _ in 0..e {
+            power = power.saturating_mul(p);
+            for i in 0..before {
+                if let Some(&x) = all.get(i) {
+                    all.push(x.saturating_mul(power));
+                }
             }
         }
-        d = d.saturating_add(1);
     }
-    let all = low
-        .into_iter()
-        .chain(high.into_iter().rev())
-        .map(Int::from_u128);
-    Ok(int_list(all))
+    all.sort_unstable();
+    Ok(int_list(all.into_iter().map(Int::from_u128)))
 }
 
 /// `prime_factors(n)`: the prime factors with repeats, in rising order; `n` at
 /// least 2.
 ///
-/// Cost: the evaluator charges `1 + floor(sqrt(n))`. Trial division tries each
-/// `d` from 2 while `d² <= m`, where `m <= n` is what is left, and divides `m`
-/// by each factor found; the tried values are distinct and at most
-/// `floor(sqrt(n))`, so the rounds (tries plus divisions, at most `log2 n`
-/// divisions) stay within the charge plus 128.
-fn prime_factors(name: &str, args: &[Value]) -> Result<Value, LibError> {
-    let mut m = factor_arg(name, args, 2, PRIME_FACTORS_NEEDS)?;
-    let mut out: Vec<u128> = Vec::new();
-    let mut d: u128 = 2;
-    while d.checked_mul(d).is_some_and(|sq| sq <= m) {
-        while m % d == 0 {
-            out.push(d);
-            m /= d;
-        }
-        d = d.saturating_add(1);
-    }
-    if m > 1 {
-        out.push(m);
-    }
-    Ok(int_list(out.into_iter().map(Int::from_u128)))
+/// Cost: the evaluator charges 1; [`factorise`] charges its trial divisions.
+fn prime_factors(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    let m = factor_arg(name, args, 2, PRIME_FACTORS_NEEDS)?;
+    let primes = factorise(m, cx)?;
+    let out = primes
+        .into_iter()
+        .flat_map(|(p, e)| std::iter::repeat_n(p, e as usize));
+    Ok(int_list(out.map(Int::from_u128)))
 }
 
 /// `digits(n)`: the decimal digits, most significant first; `digits(0)` is
@@ -694,6 +807,9 @@ fn negative_root(x: &Rat) -> Option<LiteralProblem> {
 /// the form. Charged as one root operation on the parts, plus one step per
 /// divisor tried when square factors are pulled out.
 fn sqrt(args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    if let Some(Value::Quantity(q)) = args.first() {
+        return sqrt_quantity(q, cx);
+    }
     let x = exact_arg(args, 0)?;
     let written = format!(
         "sqrt({})",
@@ -717,6 +833,51 @@ fn sqrt(args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
     };
     charge_exact(&[&x, &r], cx)?;
     Ok(exact_to_value(r))
+}
+
+/// `sqrt(q)` of a quantity whose kind has only even powers (library.md
+/// section 2): `sqrt(9 m^2)` is `3 m`. A unit with an odd power, such as
+/// `km*m`, is first shown in the base unit of the kind. A shown number with
+/// no rational root gives a quantity with a constant: `sqrt(2 m^2)` is
+/// `sqrt(2) * 1 m`. A kind with an odd power is `wrong_type`, as the checker
+/// words it when it knows the kind.
+fn sqrt_quantity(q: &Quantity, cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    if q.dimension().half().is_none() {
+        let number = crate::types::Type::Number.written(&crate::types::Types::new());
+        return Err(LiteralProblem::new(ErrorKind::WrongType, vec![number, q.kind_name()]).into());
+    }
+    let q = match q.unit().half() {
+        Some(_) => q.clone(),
+        None => q
+            .convert(&q.dimension().base_unit())
+            .map_err(quantity_error)?,
+    };
+    let unit = q.unit().half().ok_or_else(internal)?;
+    let shown = Value::Quantity(q.clone().into()).full_text(&crate::types::Types::new());
+    let written = format!("sqrt({shown})");
+    if q.value().is_negative() {
+        let mut p = LiteralProblem::new(ErrorKind::NoExactRoot, vec![written]);
+        p.hint = Some((HINT_NEGATIVE_ROOT, Vec::new()));
+        return Err(p.into());
+    }
+    let Some(root) = q.value().sqrt_exact() else {
+        // No rational root: the exact root times the unit, a quantity with
+        // a constant: `sqrt(2 m^2)` is `sqrt(2) * 1 m`.
+        cx.budget.charge_other_op(&[q.value()])?;
+        let root = ExactValue::Rat(q.value().clone())
+            .sqrt(cx.budget)
+            .map_err(|e| exact_error(e, &written))?;
+        let n = crate::formula::Formula::from_exact(&root);
+        return super::scaled::quantity_value(&n, unit, cx.budget).map_err(|e| match e {
+            super::scaled::ScaledError::Formula(e) => exact_error(e, &written),
+            super::scaled::ScaledError::Quantity(e) => quantity_error(e),
+            super::scaled::ScaledError::Fraction => internal(),
+        });
+    };
+    cx.budget.charge_other_op(&[q.value(), &root])?;
+    Ok(Value::Quantity(
+        Quantity::of(root, unit).map_err(quantity_error)?.into(),
+    ))
 }
 
 /// Which of `floor`, `ceiling` and `round` is meant.
@@ -759,6 +920,10 @@ fn exact_whole(x: &ExactReal, mode: Whole, cx: &mut LibCx<'_>) -> Result<Value, 
 /// `floor`, `ceiling` and `round` with one argument. A whole number is given
 /// back as it is; a fraction costs one division.
 fn to_whole(args: &[Value], cx: &mut LibCx<'_>, mode: Whole) -> Result<Value, LibError> {
+    if let Some(Value::Quantity(q)) = args.first() {
+        let n = to_whole(&[Value::Number(q.value().clone())], cx, mode)?;
+        return keep_unit(n, q);
+    }
     if let Some(Value::Exact(x)) = args.first() {
         return exact_whole(x, mode, cx);
     }
@@ -776,6 +941,16 @@ fn to_whole(args: &[Value], cx: &mut LibCx<'_>, mode: Whole) -> Result<Value, Li
     Ok(Value::Number(r))
 }
 
+/// A rounded number as a quantity in the unit of `q`: `floor(7.9 m)` is
+/// `7 m`.
+fn keep_unit(n: Value, q: &Quantity) -> Result<Value, LibError> {
+    let Value::Number(n) = n else {
+        return Err(internal());
+    };
+    let r = Quantity::of(n, q.unit().clone()).map_err(quantity_error)?;
+    Ok(Value::Quantity(r.into()))
+}
+
 /// `round(x, places)`: to that many decimal places, a half away from zero. A
 /// negative `places` is `invalid_argument` (a choice: library.md speaks only of
 /// "that many decimal places"). A value that already has at most that many
@@ -789,6 +964,10 @@ fn round_places(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value,
         return Err(LibError::Problem(problem));
     }
     let places = whole_arg(name, args, 1)?.to_u64().unwrap_or(u64::MAX);
+    if let (Some(Value::Quantity(q)), Some(p)) = (args.first(), args.get(1)) {
+        let n = round_places(name, &[Value::Number(q.value().clone()), p.clone()], cx)?;
+        return keep_unit(n, q);
+    }
     if let Some(Value::Exact(x)) = args.first() {
         // x · 10^places rounded half away from zero, then divided back.
         let v = ExactValue::Real((**x).clone());
@@ -875,6 +1054,259 @@ fn number(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibEr
     cx.budget.charge_other_op(&[&value])?;
     let value = if negative { value.neg() } else { value };
     Ok(Value::Number(value))
+}
+
+// ---------------------------------------------------------------------------
+// mean, median
+// ---------------------------------------------------------------------------
+
+/// `empty_collection`: `mean of an empty list`.
+fn empty_of(name: &str) -> LibError {
+    LibError::Problem(LiteralProblem::new(
+        ErrorKind::EmptyCollection,
+        vec![name.to_string()],
+    ))
+}
+
+/// The mean, and the median, of the range `lo..hi`: `(lo + hi) / 2`,
+/// without building it. An empty range is `empty_collection`.
+fn range_middle(name: &str, lo: &Int, hi: &Int, cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    if lo > hi {
+        return Err(empty_of(name));
+    }
+    let (a, b) = (Rat::from_int(lo.clone()), Rat::from_int(hi.clone()));
+    let total = &a + &b;
+    let half = total
+        .checked_div(&Rat::from_i64(2))
+        .map_err(|_| internal())?;
+    cx.budget.charge_add_like(&[&a, &b, &total])?;
+    cx.budget.charge_other_op(&[&total, &half])?;
+    Ok(Value::Number(half))
+}
+
+/// `mean(xs)`: the items added left to right, each addition charged as in
+/// `sum`, then one division by their count. Of quantities, the result is in
+/// the unit of the first item. A temperature cannot be added to another, so
+/// the mean of temperatures is the first less the mean of its differences
+/// from each item, which is again a temperature in the first item's unit.
+fn mean(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    let list = args.first().ok_or_else(internal)?;
+    if let Value::Range(lo, hi) = list {
+        return range_middle(name, lo, hi, cx);
+    }
+    let all: Vec<Value> = items(list)?.collect();
+    mean_of(name, all, cx)
+}
+
+/// The mean of `all`, which is not a range; see [`mean`].
+fn mean_of(name: &str, all: Vec<Value>, cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    let count = Rat::from_usize(all.len());
+    let mut rest = all.into_iter();
+    let Some(first) = rest.next() else {
+        return Err(empty_of(name));
+    };
+    let divide = |total: &Rat, cx: &mut LibCx<'_>| -> Result<Rat, LibError> {
+        let r = total.checked_div(&count).map_err(|_| internal())?;
+        cx.budget.charge_other_op(&[total, &count, &r])?;
+        cx.budget.check_digits(&r)?;
+        Ok(r)
+    };
+    let others: Vec<Value> = rest.collect();
+    if matches!(first, Value::Exact(_)) || others.iter().any(|v| matches!(v, Value::Exact(_))) {
+        let total = exact_fold(first, Box::new(others.into_iter()), false, cx)?;
+        let total = value_to_exact(&total).ok_or_else(internal)?;
+        let share = ExactValue::Rat(Rat::one().checked_div(&count).map_err(|_| internal())?);
+        let r = total.mul(&share).map_err(|e| exact_error(e, ""))?;
+        charge_exact(&[&total, &share, &r], cx)?;
+        return Ok(exact_to_value(r));
+    }
+    match first {
+        Value::Number(mut acc) => {
+            for item in others {
+                let Value::Number(x) = item else {
+                    return Err(internal());
+                };
+                let next = &acc + &x;
+                cx.budget.charge_add_like(&[&acc, &x, &next])?;
+                cx.budget.check_digits(&next)?;
+                acc = next;
+            }
+            Ok(Value::Number(divide(&acc, cx)?))
+        }
+        Value::Quantity(q) => {
+            let first: Quantity = (*q).clone();
+            let temperature = first.dimension().is_temperature();
+            // The total, or for temperatures the total of `first - x`.
+            let mut acc: Option<Quantity> = (!temperature).then(|| first.clone());
+            for item in &others {
+                let Value::Quantity(x) = item else {
+                    return Err(internal());
+                };
+                let term = if temperature {
+                    let d = first.sub(x).map_err(quantity_error)?;
+                    cx.budget
+                        .charge_add_like(&[first.value(), x.value(), d.value()])?;
+                    d
+                } else {
+                    (**x).clone()
+                };
+                let next = match &acc {
+                    None => term,
+                    Some(a) => {
+                        let next = a.add(&term).map_err(quantity_error)?;
+                        if term.unit() != a.unit() {
+                            cx.budget.charge_other_op(&[term.value(), next.value()])?;
+                        }
+                        cx.budget
+                            .charge_add_like(&[a.value(), term.value(), next.value()])?;
+                        next
+                    }
+                };
+                cx.budget.check_digits(next.value())?;
+                acc = Some(next);
+            }
+            let Some(total) = acc else {
+                // One temperature: its own mean.
+                return Ok(Value::Quantity(first.into()));
+            };
+            let share = total.div_number(&count).map_err(quantity_error)?;
+            cx.budget
+                .charge_other_op(&[total.value(), &count, share.value()])?;
+            cx.budget.check_digits(share.value())?;
+            if temperature {
+                let r = first.sub(&share).map_err(quantity_error)?;
+                cx.budget
+                    .charge_add_like(&[first.value(), share.value(), r.value()])?;
+                cx.budget.check_digits(r.value())?;
+                return Ok(Value::Quantity(r.into()));
+            }
+            Ok(Value::Quantity(share.into()))
+        }
+        _ => Err(internal()),
+    }
+}
+
+/// `median(xs)`: the middle item in the order of `sort`, or for an even
+/// count the mean of the two middle items, charged as `mean` of two. The
+/// comparisons of the sort are not charged, as in `sort` itself.
+fn median(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    let list = args.first().ok_or_else(internal)?;
+    if let Value::Range(lo, hi) = list {
+        return range_middle(name, lo, hi, cx);
+    }
+    let all: Vec<Value> = items(list)?.collect();
+    let unit = match all.first() {
+        Some(Value::Quantity(q)) => Some(q.unit().clone()),
+        _ => None,
+    };
+    let sorted = super::collection::merge_sort(all);
+    let n = sorted.len();
+    if n == 0 {
+        return Err(empty_of(name));
+    }
+    let upper = sorted.get(n / 2).cloned().ok_or_else(internal)?;
+    let middle = if n % 2 == 1 {
+        upper
+    } else {
+        let lower = sorted.get(n / 2 - 1).cloned().ok_or_else(internal)?;
+        mean_of(name, vec![lower, upper], cx)?
+    };
+    // Of quantities, in the unit of the first item of the list.
+    match (&middle, unit) {
+        (Value::Quantity(q), Some(unit)) if *q.unit() != unit => {
+            let r = q.convert(&unit).map_err(quantity_error)?;
+            cx.budget.charge_other_op(&[q.value(), r.value()])?;
+            cx.budget.check_digits(r.value())?;
+            Ok(Value::Quantity(r.into()))
+        }
+        _ => Ok(middle),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// text with places
+// ---------------------------------------------------------------------------
+
+/// The most places `text(x, places)` writes.
+const MAX_PLACES: i64 = 1000;
+/// What `text(x, places)` needs of `places`.
+const PLACES_NEEDS: &str = "a whole number from 0 to 1000";
+
+/// The rule on the places of `text(x, places)`: 0 to 1000. A value that is
+/// not whole is left to the wholeness check.
+fn places_problem(name: &str, n: &Rat) -> Option<LiteralProblem> {
+    let outside = *n < Rat::zero() || *n > Rat::from_i64(MAX_PLACES);
+    (n.is_whole() && outside).then(|| invalid(name, PLACES_NEEDS, n.to_text()))
+}
+
+/// `x` written with exactly `places` digits after the point, rounded as
+/// `round(x, places)` rounds: a half away from zero. Charged as `round`:
+/// three operations on numbers the size of `x` times `10^places`, then one
+/// conversion to decimal text.
+fn fixed_places(x: &Rat, places: u32, cx: &mut LibCx<'_>) -> Result<String, LibError> {
+    let r = match x.round_places(u64::from(places), cx.limits.number_digits) {
+        Ok(r) => r,
+        Err(NumError::TooLarge) => return Err(BudgetError::Digits.into()),
+        Err(_) => return Err(internal()),
+    };
+    let scale = Rat::from_int(Int::from_i64(10).pow(u64::from(places)));
+    let scaled = &r * &scale;
+    cx.budget.check_digits(&scaled)?;
+    for _ in 0..3 {
+        cx.budget.charge_other_op(&[x, &scaled])?;
+    }
+    let n = scaled.to_int().ok_or_else(internal)?;
+    let digits = n.magnitude().to_decimal();
+    let width = usize::try_from(places).unwrap_or(usize::MAX);
+    let mut out = String::new();
+    if n.is_negative() {
+        out.push('-');
+    }
+    let padded = format!("{digits:0>w$}", w = width.saturating_add(1));
+    let point = padded.len().saturating_sub(width);
+    out.push_str(padded.get(..point).unwrap_or(""));
+    if width > 0 {
+        out.push('.');
+        out.push_str(padded.get(point..).unwrap_or(""));
+    }
+    Ok(out)
+}
+
+/// `text(x, places)` and `text(q, places)`: see [`fixed_places`]; a quantity
+/// is written with its unit after a space, as an answer writes it.
+fn text_places(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    exact_not_whole(name, args, 1)?;
+    let p = number_arg(args, 1)?;
+    if let Some(problem) = places_problem(name, p) {
+        return Err(LibError::Problem(problem));
+    }
+    let places = whole_arg(name, args, 1)?
+        .to_u64()
+        .and_then(|p| u32::try_from(p).ok())
+        .ok_or_else(internal)?;
+    let written = match args.first() {
+        Some(Value::Number(x)) => fixed_places(x, places, cx)?,
+        Some(Value::Quantity(q)) => {
+            format!("{} {}", fixed_places(q.value(), places, cx)?, q.unit())
+        }
+        Some(Value::Exact(x)) => {
+            // x · 10^places rounded half away from zero, then divided back.
+            let v = ExactValue::Real((**x).clone());
+            let scale = Rat::from_int(Int::from_i64(10).pow(u64::from(places)));
+            let scaled = v
+                .mul(&ExactValue::Rat(scale.clone()))
+                .map_err(|e| exact_error(e, ""))?;
+            let r = exact_whole_of(&scaled, Whole::Round)?;
+            let rounded = Rat::from_int(r)
+                .checked_div(&scale)
+                .map_err(|_| internal())?;
+            let rv = ExactValue::Rat(rounded.clone());
+            charge_exact(&[&v, &scaled, &rv], cx)?;
+            fixed_places(&rounded, places, cx)?
+        }
+        _ => return Err(internal()),
+    };
+    Ok(Value::text(&written))
 }
 
 #[cfg(test)]

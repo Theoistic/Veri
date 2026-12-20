@@ -34,5 +34,6 @@ pub fn grammar_text(form: GrammarForm) -> String {
         GrammarForm::Gbnf => grammar.gbnf(),
         GrammarForm::Ebnf => grammar.ebnf(),
         GrammarForm::TextMate => grammar.textmate(),
+        GrammarForm::Model => grammar.gbnf_model(),
     }
 }

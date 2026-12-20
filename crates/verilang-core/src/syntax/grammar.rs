@@ -55,9 +55,12 @@
 mod ebnf;
 mod fit;
 mod gbnf;
+mod model;
 mod rules;
 mod textmate;
 
+#[cfg(test)]
+mod model_tests;
 #[cfg(test)]
 mod tests;
 
@@ -172,6 +175,18 @@ impl Grammar {
             Ok(fitted) => gbnf::emit(self, &fitted),
             // Only a malformed grammar fails to fit; `core` never builds one,
             // which the tests check.
+            Err(why) => format!("# the grammar cannot be exported: {why}\n"),
+        }
+    }
+
+    /// The generation profile in GBNF (`veri grammar --model`): programs in
+    /// the canonical layout of `veri format`, one line per statement and no
+    /// comments, with the spacing written into the literals (see `model.rs`).
+    pub fn gbnf_model(&self) -> String {
+        match model::emit(self, true) {
+            Ok(text) => text,
+            // As for `gbnf`: only a malformed grammar fails, which the tests
+            // check.
             Err(why) => format!("# the grammar cannot be exported: {why}\n"),
         }
     }

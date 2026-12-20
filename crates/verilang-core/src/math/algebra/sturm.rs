@@ -60,6 +60,69 @@ fn sign(p: &Poly, x: &Symbol, end: Option<&Rat>, left: bool, b: &mut Budget) -> 
     })
 }
 
+/// The square-free part of `p` (in `x` alone, not constant): `p / gcd(p, p')`, with the same
+/// distinct roots, each once.
+pub(super) fn square_free(p: &Poly, x: &Symbol, b: &mut Budget) -> R<Poly> {
+    let mut a = p.clone();
+    let mut c = derivative(p, x, b)?;
+    while !c.is_zero() {
+        round(b)?;
+        let (_, r) = div_rem(&a, &c, x, b)?;
+        (a, c) = (c, r);
+    }
+    if a.degree_in(x) == 0 {
+        return Ok(p.clone());
+    }
+    let (q, r) = div_rem(p, &a, x, b)?;
+    if !r.is_zero() {
+        return Err(Fail::NoMethod);
+    }
+    Ok(q)
+}
+
+/// The Sturm sequence of a square-free `p`: `p`, `p'`, then each negated remainder until one
+/// is zero.
+pub(super) fn sequence(p: &Poly, x: &Symbol, b: &mut Budget) -> R<Vec<Poly>> {
+    let mut seq = vec![p.clone()];
+    let mut next = derivative(p, x, b)?;
+    while !next.is_zero() {
+        round(b)?;
+        let last = seq.last().ok_or(Fail::NoMethod)?;
+        let (_, r) = div_rem(last, &next, x, b)?;
+        seq.push(next);
+        next = r.neg(b)?;
+    }
+    Ok(seq)
+}
+
+/// The sign changes of a Sturm sequence at a point, zeros left out; `None` is minus infinity
+/// with `left`, plus infinity otherwise. For a square-free `p`, the changes at `a` less those
+/// at `b` are the roots in `a < x <= b`.
+pub(super) fn variations(
+    seq: &[Poly],
+    x: &Symbol,
+    at: Option<&Rat>,
+    left: bool,
+    b: &mut Budget,
+) -> R<usize> {
+    let mut prev = 0;
+    let mut changes = 0;
+    for p in seq {
+        round(b)?;
+        let s = match at {
+            Some(point) => eval_at(p, x, point, b)?.signum(),
+            None => sign(p, x, None, left, b)?,
+        };
+        if s != 0 {
+            if prev != 0 && prev != s {
+                changes += 1;
+            }
+            prev = s;
+        }
+    }
+    Ok(changes)
+}
+
 /// Sturm variations on a closed interval or the entire real line.
 pub(crate) fn count(p: &Poly, x: &Symbol, range: Option<(&Rat, &Rat)>, b: &mut Budget) -> R<usize> {
     if range.is_some_and(|(a, z)| a > z) {

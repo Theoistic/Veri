@@ -1,4 +1,4 @@
-# Language reference for 0.2.0
+# Language reference for 0.3.0
 
 A file is one program. Use `--` for comments. Bind names with `let`, define functions with `define`, record checks with `check` and finish with `answer`. A program of checks or proofs can omit the answer.
 
@@ -31,6 +31,6 @@ check factor(f) = f
 answer partial_fractions(1 / (x^2 - 1))
 ```
 
-`factor(f)` works over rational coefficients in one variable. `partial_fractions(f)` supports an improper fraction and repeated factors. Each transformation checks the resulting identity. Later substitutions use the written expression, retaining excluded denominator values even when a factor cancels.
+`factor(f)` works over rational coefficients in one variable. It splits off a linear factor for each rational root it finds within its share of the steps, repeated by its multiplicity, so `factor(expand((x - 1001) * (x - 1003) * (x - 1007)))` is `(x - 1001) * (x - 1003) * (x - 1007)`; a factor of degree two or more can stay whole when it has no rational root, or when the steps run out first ([limitations](limitations.md)). `partial_fractions(f)` supports an improper fraction and repeated factors. Each transformation checks the resulting identity. Later substitutions use the written expression, retaining excluded denominator values even when a factor cancels; so do those after `simplify` and `expand` of a formula that divides by its symbols or takes `sqrt` or `log` of them.
 
 `pi` and `exp(1)` are exact symbolic constants. `e` remains an ordinary name. Cube roots use `a^(1 / 3)`. Some nested and mixed roots remain formulas. For instance `(sqrt(2) + sqrt(3))^2` simplifies to `5 + 2 * sqrt(6)`. See [limitations](limitations.md) for unsupported operations and [the grammar](grammar.md) for full syntax.

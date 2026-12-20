@@ -20,6 +20,7 @@
 use std::collections::BTreeMap;
 
 use super::FormulaError;
+use super::bounds::{ConstSign, const_sign};
 use super::exact::ExactValue;
 use super::poly::{Monomial, Poly, RatFun};
 use super::repr::{Formula, Func, Kind, Symbol, fold, print_raw};
@@ -101,9 +102,14 @@ fn tidy_node(
     if let Some(values) = values {
         match apply(node, &values, budget) {
             Ok(v) => return Ok(Tidied::constant(v)),
-            Err(e) if !e.is_value_error() => return Err(e),
+            // The square root of a negative number is no formula to keep.
+            Err(e) if !e.is_value_error() || e == FormulaError::NegativeRoot => return Err(e),
             Err(_) => {}
         }
+    } else if let Some(radicand) = square_root_of(node, &args)
+        && const_sign(&radicand.f, budget)? == ConstSign::Sign(-1)
+    {
+        return Err(FormulaError::NegativeRoot);
     }
     let mut it = args.into_iter();
     let (Some(a), b) = (it.next(), it.next()) else {
@@ -147,15 +153,34 @@ fn tidy_node(
     })
 }
 
+/// The radicand when `node` takes a square root: `sqrt(a)`, or `a^e` with `e` a fraction whose
+/// denominator is 2.
+fn square_root_of<'t>(node: &Formula, args: &'t [Tidied]) -> Option<&'t Tidied> {
+    match node.kind() {
+        Kind::Call(Func::Sqrt, _) => args.first(),
+        Kind::Pow(..) => match args.get(1)?.val.as_ref()?.as_rat() {
+            Some(e) if e.denom().to_u64() == Some(2) => args.first(),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 /// The library function `simplify`: the canonical form where one exists, otherwise the tidied
 /// formula (library.md section 6). A formula that divides by a polynomial that is zero, such as
 /// `x / (x - x)`, has no canonical form and is only tidied.
 pub fn simplify(f: &Formula, budget: &mut Budget) -> Result<Formula, FormulaError> {
+    simplify_form(f, budget).map(|(s, _)| s)
+}
+
+/// [`simplify`], and whether the result is the canonical form of a polynomial or a fraction of
+/// polynomials.
+pub fn simplify_form(f: &Formula, budget: &mut Budget) -> Result<(Formula, bool), FormulaError> {
     let t = tidy(f, budget)?;
     match RatFun::from_formula(&t, budget) {
-        Ok(Some(r)) => Ok(r.canonical(budget)?.to_formula()),
-        Ok(None) => Ok(t),
-        Err(e) if e.is_value_error() => Ok(t),
+        Ok(Some(r)) => Ok((r.canonical(budget)?.to_formula(), true)),
+        Ok(None) => Ok((t, false)),
+        Err(e) if e.is_value_error() => Ok((t, false)),
         Err(e) => Err(e),
     }
 }
@@ -174,6 +199,37 @@ pub fn expand(f: &Formula, budget: &mut Budget) -> Result<Formula, FormulaError>
     };
     let c = g.canonical(budget)?;
     Ok(c.to_formula_with(&|s| atoms.leaf(s)))
+}
+
+/// Whether the formula is undefined for some values of its symbols: it divides by a part with
+/// symbols, raises one to a power that is not a whole number of at least 0 (or a number that is
+/// not positive to a power with symbols), or takes `sqrt` or `log` of one. `simplify` and `expand` may cancel such a part, so a value they give keeps the
+/// formula as written for later substitution (language-reference.md, "Formulas"). One step per
+/// node visited.
+pub fn restricts_domain(f: &Formula, budget: &mut Budget) -> Result<bool, FormulaError> {
+    let mut stack = vec![f];
+    while let Some(node) = stack.pop() {
+        budget.charge(1)?;
+        if !node.has_symbols() {
+            continue;
+        }
+        let restricted = match node.kind() {
+            Kind::Div(_, d) => d.has_symbols(),
+            Kind::Pow(b, e) if b.has_symbols() => {
+                !e.as_num().is_some_and(|n| n.is_whole() && !n.is_negative())
+            }
+            Kind::Pow(b, _) => !b.as_num().is_some_and(|n| n.signum() > 0),
+            Kind::Call(Func::Sqrt | Func::Log, _) => true,
+            _ => false,
+        };
+        if restricted {
+            return Ok(true);
+        }
+        let (a, b) = node.children();
+        stack.extend(a);
+        stack.extend(b);
+    }
+    Ok(false)
 }
 
 /// The opaque factors of a generalised fraction: each is named by a symbol whose name is the
@@ -373,13 +429,22 @@ fn generalize_fold(
                 if let Some(c) = a.as_constant() {
                     match apply_call(*func, &ExactValue::Rat(c.clone()), budget) {
                         Ok(v) => return atoms.exact(&v, budget),
-                        Err(e) if !e.is_value_error() => return Err(e),
+                        Err(e) if !e.is_value_error() || e == FormulaError::NegativeRoot => {
+                            return Err(e);
+                        }
                         Err(_) => {}
                     }
                 }
                 let arg = atoms.formula(&a, budget)?;
-                let call = Formula::call(*func, arg);
+                let call = Formula::call(*func, arg.clone());
                 if *func == Func::Sqrt {
+                    // `sqrt(d)^2 = d` only where the root is defined: a constant
+                    // radicand must be shown not negative first.
+                    match const_sign(&arg, budget)? {
+                        ConstSign::Sign(-1) => return Err(FormulaError::NegativeRoot),
+                        ConstSign::Unknown => return atoms.atom(call, budget),
+                        _ => {}
+                    }
                     atoms.radical(call, &a, 2, budget)
                 } else {
                     atoms.atom(call, budget)
@@ -409,7 +474,11 @@ fn generalize_fold(
                             );
                             match v {
                                 Ok(v) => return atoms.exact(&v, budget),
-                                Err(e) if !e.is_value_error() => return Err(e),
+                                Err(e)
+                                    if !e.is_value_error() || e == FormulaError::NegativeRoot =>
+                                {
+                                    return Err(e);
+                                }
                                 Err(_) => {}
                             }
                         }

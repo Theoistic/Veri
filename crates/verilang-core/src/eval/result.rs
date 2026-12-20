@@ -48,8 +48,13 @@ pub struct CheckRecord {
     /// carries it, values cut as an answer cuts them: `27 = 27`,
     /// `1 < 5 < 3`, `[2, 3] contains 5`, `fails at n = 7`,
     /// `holds at a = 1, b = 2`, `cannot decide whether …`. `None` when the
-    /// line shows none.
+    /// line shows none. When the two cut sides of a comparison print the
+    /// same, the line adds where they first differ
+    /// (`value::first_difference`).
     pub detail: Option<String>,
+    /// The detail with nothing cut, as the JSON form carries it, when the
+    /// line's detail cut a value; `None` when the two are the same.
+    pub full_detail: Option<String>,
     /// The evidence of the condition. It does not change the evidence of an
     /// answer; a program with no answer reports the weakest among its checks
     /// and proves, which the evaluator has already put in

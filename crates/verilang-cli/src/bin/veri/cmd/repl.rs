@@ -3,7 +3,8 @@
 
 use std::io::{IsTerminal as _, Write as _};
 
-use verilang_cli::{ClockFlags, ClockOptions, Exit, STACK_ALLOWANCE, STACK_BYTES, repl_with_stack};
+use verilang_cli::{ClockFlags, ClockOptions, Exit, STACK_BYTES, repl_with_stack, stack_allowance};
+use verilang_core::budget::Limits;
 
 /// Runs the prompt until the end of standard input, with the clock the
 /// flags give or the system clock; gives the exit code. The prompts are
@@ -21,7 +22,7 @@ pub fn interactive(flags: ClockFlags) -> u8 {
             stdin.lock(),
             &mut out,
             prompt,
-            Some(STACK_ALLOWANCE),
+            Some(stack_allowance(&Limits::DEFAULT)),
             &clock,
         )
         .map_err(|e| e.to_string())

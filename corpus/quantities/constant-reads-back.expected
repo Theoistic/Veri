@@ -1,0 +1,6 @@
+check 1: true    -pi * (1 m) / 3 = -pi * (1 m) / 3
+check 2: true    (pi + 2) * 2 m = (pi + 2) * 2 m
+check 3: true    (-1 - sqrt(2)) * 3 m = (-1 - sqrt(2)) * 3 m
+check 4: true    1 / pi * 2 s^-1 = 1 / pi * 2 s^-1
+answer: true
+evidence: computed

@@ -1,0 +1,3 @@
+error at line 1, column 13
+  not a number: 1,500
+  write 1500 or 1_500; for separate items put a space after the comma

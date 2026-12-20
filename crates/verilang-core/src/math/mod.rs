@@ -261,6 +261,32 @@ fn arith(op: BinaryOp) -> Option<Op> {
     }
 }
 
+/// The node of the tree of `Binary` nodes that link `k` of a flat chain
+/// stands for, as an expression the interpreter evaluates: the operator
+/// node itself for the first link, the chain up to the link for a later one.
+fn flat_part(
+    first: &CheckedExpr,
+    links: &[crate::check::FlatStep],
+    k: usize,
+) -> Option<CheckedExpr> {
+    let mut node = CheckedExpr::flat_node(first, links, k)?;
+    let link = links.get(k)?;
+    node.kind = if k == 0 {
+        CheckedKind::Binary {
+            op: link.op,
+            op_span: link.op_span,
+            lhs: Box::new(first.clone()),
+            rhs: Box::new(link.rhs.clone()),
+        }
+    } else {
+        CheckedKind::Flat {
+            first: Box::new(first.clone()),
+            links: links.get(..=k)?.to_vec(),
+        }
+    };
+    Some(node)
+}
+
 /// How a call is compiled.
 enum Plan {
     /// One of the five functions.
@@ -293,6 +319,7 @@ impl Compiler<'_, '_> {
             Abs,
             Fun(&'a CheckedExpr, &'a crate::check::Call, Function),
             Bin(Op, Span, bool),
+            Part(Box<CheckedExpr>),
         }
         let mut work = vec![Work::Visit(root)];
         let mut values = Vec::new();
@@ -325,6 +352,48 @@ impl Compiler<'_, '_> {
                         work.push(Work::Visit(lhs));
                         continue;
                     }
+                    // The tree of `Binary` nodes it stands for, compiled as
+                    // above: the topmost node that is no arithmetic on
+                    // numbers is a part of its own, below the nodes above it.
+                    // A longer chain than a written tree could be is a part.
+                    CheckedKind::Flat { first, links }
+                        if links.len() <= crate::syntax::NESTING_LIMIT as usize =>
+                    {
+                        let mut lty = &first.ty;
+                        let mut part = None;
+                        for (k, l) in links.iter().enumerate() {
+                            if !(numeric(lty) && numeric(&l.rhs.ty) && arith(l.op).is_some()) {
+                                part = Some(k);
+                            }
+                            lty = &l.ty;
+                        }
+                        if part.is_some_and(|k| k.saturating_add(1) == links.len()) {
+                            self.constant(e)?
+                        } else {
+                            let mut reads = Vec::with_capacity(links.len());
+                            let mut r = self.reads_unknown(first);
+                            for l in links {
+                                r = r || self.reads_unknown(&l.rhs);
+                                reads.push(r);
+                            }
+                            let start = part.map_or(0, |k| k.saturating_add(1));
+                            for (j, l) in links.iter().enumerate().skip(start).rev() {
+                                let depends = reads.get(j).copied().unwrap_or(true);
+                                let op = arith(l.op).ok_or(Unknown::Unsupported)?;
+                                work.push(Work::Bin(op, l.op_span, depends));
+                                work.push(Work::Visit(&l.rhs));
+                            }
+                            match part {
+                                None => work.push(Work::Visit(first)),
+                                Some(k) => {
+                                    let node =
+                                        flat_part(first, links, k).ok_or(Unknown::Unsupported)?;
+                                    work.push(Work::Part(Box::new(node)));
+                                }
+                            }
+                            continue;
+                        }
+                    }
                     CheckedKind::Call(call) => {
                         match (self.call_plan(e, call), call.args.as_slice()) {
                             (Plan::Fun(f), [arg]) => {
@@ -342,6 +411,7 @@ impl Compiler<'_, '_> {
                     }
                     _ => self.constant(e)?,
                 },
+                Work::Part(e) => self.constant(&e)?,
                 Work::Neg => Node::Neg(Box::new(values.pop().ok_or(Unknown::Unsupported)?)),
                 Work::Abs => Node::Abs(Box::new(values.pop().ok_or(Unknown::Unsupported)?)),
                 Work::Fun(e, call, f) => {
@@ -1051,9 +1121,15 @@ impl MathEngine for Engine {
         let node = match exact_root(&node, budget)? {
             Some(ExactValue::Rat(v)) => return Ok(Enclosure::point(v)),
             Some(ExactValue::Real(x)) => closed_form(&x, e.span),
-            None => node,
+            None => match numeric::closed::reduce(&node, budget)? {
+                Node::Const(v) => return Ok(Enclosure::point(v)),
+                reduced => reduced,
+            },
         };
         let mut m = Meter::new(budget);
+        // The bounds at the last precision, when they do not agree: core
+        // then says which value they straddle.
+        let mut last = None;
         for wp in numeric::working_precisions(n) {
             round(&mut m)?;
             let p = Precision::new(wp, &mut m).map_err(|e| match e {
@@ -1062,22 +1138,29 @@ impl MathEngine for Engine {
             })?;
             match bounds(&node, None, &p, &mut m) {
                 Ok(b) => {
+                    let enclosure = Enclosure {
+                        lower: b.lo().clone(),
+                        upper: b.hi().clone(),
+                    };
                     if agree(b.lo(), b.hi(), n, m.budget())?.is_some() {
-                        return Ok(Enclosure {
-                            lower: b.lo().clone(),
-                            upper: b.hi().clone(),
-                        });
+                        return Ok(enclosure);
                     }
+                    last = Some(enclosure);
                 }
                 Err(EvalErr::Budget(e)) => return Err(e.into()),
                 Err(u) => {
                     if let Some(err) = u.program_error() {
                         return Err(err);
                     }
+                    last = None;
                 }
             }
         }
-        Err(Unknown::CannotEstimate)
+        last.ok_or(Unknown::CannotEstimate)
+    }
+
+    fn enclose(&self, f: &Formula, digits: u64, cx: &mut Cx<'_>) -> Result<Enclosure, Unknown> {
+        enclose_constant(f, digits, cx)
     }
 
     fn estimate_roots(
@@ -1150,6 +1233,64 @@ impl MathEngine for Engine {
 
 #[cfg(test)]
 mod tests;
+
+/// [`MathEngine::enclose`]: bounds on a constant formula whose only symbol is `pi`, at `digits`
+/// digits after the point, after the exact paths of `estimate`, which give a point.
+fn enclose_constant(f: &Formula, digits: u64, cx: &mut Cx<'_>) -> Result<Enclosure, Unknown> {
+    let mut stack: Vec<(&Formula, usize)> = vec![(f, 1)];
+    while let Some((g, depth)) = stack.pop() {
+        cx.budget().charge(steps::ENGINE_ROUND)?;
+        if depth > FORMULA_DEPTH {
+            return Err(Unknown::Unsupported);
+        }
+        match g.kind() {
+            Kind::Sym(s) if s.name() != "pi" => return Err(Unknown::Unsupported),
+            Kind::Num(_) | Kind::Sym(_) => {}
+            Kind::Neg(a) | Kind::Call(_, a) => stack.push((a, depth + 1)),
+            Kind::Add(a, b)
+            | Kind::Sub(a, b)
+            | Kind::Mul(a, b)
+            | Kind::Div(a, b)
+            | Kind::Pow(a, b) => {
+                stack.push((b, depth + 1));
+                stack.push((a, depth + 1));
+            }
+        }
+    }
+    let at = Span::new(0, 0);
+    let mut c = Compiler {
+        cx,
+        unknown: None,
+        unknown_name: None,
+    };
+    let node = c.formula_node(f, at)?.0;
+    let budget = cx.budget();
+    if let Some(v) = exact(&node, None, budget, None)? {
+        return Ok(Enclosure::point(v));
+    }
+    let node = match exact_root(&node, budget)? {
+        Some(ExactValue::Rat(v)) => return Ok(Enclosure::point(v)),
+        Some(ExactValue::Real(x)) => closed_form(&x, at),
+        None => match numeric::closed::reduce(&node, budget)? {
+            Node::Const(v) => return Ok(Enclosure::point(v)),
+            reduced => reduced,
+        },
+    };
+    let mut m = Meter::new(budget);
+    round(&mut m)?;
+    let p = Precision::new(digits, &mut m).map_err(|e| match e {
+        NumericError::Budget(b) => Unknown::Budget(b),
+        NumericError::Undefined(_) => Unknown::CannotEstimate,
+    })?;
+    match bounds(&node, None, &p, &mut m) {
+        Ok(b) => Ok(Enclosure {
+            lower: b.lo().clone(),
+            upper: b.hi().clone(),
+        }),
+        Err(EvalErr::Budget(e)) => Err(e.into()),
+        Err(_) => Err(Unknown::CannotEstimate),
+    }
+}
 
 // Reuse the compiled constants: a second evaluator pass could call tools twice.
 fn polynomial_count(

@@ -1,0 +1,3 @@
+error at line 2, column 9
+  % is not part of the language
+  for a percentage write: x / 100

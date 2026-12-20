@@ -425,14 +425,10 @@ fn outside_the_kinds_is_unknown() {
         "x^x = 4",
         "2^x = 3",
         "2^x = 3^x",
-        "1 / x < 2",
         "a * x < 1",
-        "x^3 > 0",
         "abs(x) = x",
-        "abs(x) < 1",
         "sqrt(x^2) = x",
         "x / x = 1",
-        "x^2 / (x - 1) = x^3",
         "x^a = 2",
         "sqrt(2) * x = sqrt(3)",
         "sqrt(2) * x^2 = 1",
@@ -1053,4 +1049,170 @@ fn isolated_and_mixed_radicals_are_verified() {
     }
     let (rel, out) = solve1("sqrt(x) - sqrt(x + 1) = 3");
     assert_eq!(checks(&rel, &out), [CandidateCheck::Fails]);
+}
+
+// ---------------------------------------------------------------------------------------
+// Rational roots found directly, shares of the budget, inequalities beyond the quadratic,
+// rational equations above degree 2 and systems solved by substitution.
+
+/// `(x - r1) * (x - r2) * … = 0` as written.
+fn product_of_roots(roots: &[&str]) -> String {
+    let factors: Vec<String> = roots.iter().map(|r| format!("(x - ({r}))")).collect();
+    format!("{} = 0", factors.join(" * "))
+}
+
+#[test]
+fn rational_roots_are_found_directly() {
+    complete(
+        "(x - 1001) * (x - 1003) * (x - 1007) = 0",
+        &["x = 1001", "x = 1003", "x = 1007"],
+    );
+    complete(
+        &product_of_roots(&["21", "22", "23", "24", "25", "26"]),
+        &["x = 21", "x = 22", "x = 23", "x = 24", "x = 25", "x = 26"],
+    );
+    let wide: Vec<String> = (1..=20)
+        .flat_map(|k| [format!("-{k}"), format!("{k}")])
+        .collect();
+    let wide: Vec<&str> = wide.iter().map(String::as_str).collect();
+    let (_, out) = solve1(&product_of_roots(&wide));
+    assert_eq!(out.completeness, Completeness::Complete);
+    assert_eq!(out.candidates.len(), 40);
+    complete(
+        "(3 * x - 7) * (1001 * x - 1) * (x^2 - 2) * (x^2 + 1) = 0",
+        &["x = -sqrt(2)", "x = 1/1001", "x = sqrt(2)", "x = 7/3"],
+    );
+    // An irreducible cubic factor with one real root: the rest is found, and it is partial.
+    let (_, out) = solve1("(x - 5)^2 * (x^3 - 2) * (2 * x + 1) = 0");
+    assert_eq!(out.completeness, Completeness::Partial);
+    assert_eq!(texts(&out), ["x = -0.5", "x = 5"]);
+}
+
+#[test]
+fn a_method_that_runs_out_of_its_share_gives_up() {
+    let wide: Vec<String> = (1..=20)
+        .flat_map(|k| [format!("-{k}"), format!("{k}")])
+        .collect();
+    let wide: Vec<&str> = wide.iter().map(String::as_str).collect();
+    let rel = rel_of(&product_of_roots(&wide));
+    for steps in [2_000, 20_000, 60_000, 200_000] {
+        let mut b = Budget::new(Limits {
+            steps,
+            ..Limits::DEFAULT
+        });
+        let out = solve_with(std::slice::from_ref(&rel), &[sym("x")], &mut b);
+        let out = out.unwrap_or_else(|e| panic!("{steps}: {e:?}"));
+        assert_ne!(out.completeness, Completeness::Complete, "{steps}");
+        assert!(b.steps_remaining() > 0, "{steps}");
+    }
+}
+
+#[test]
+fn factor_splits_off_every_rational_root() {
+    let parts = |g: &str| -> Vec<String> {
+        let got = super::factor::factors(&f(g), &mut budget()).unwrap();
+        got.iter().map(ftext).collect()
+    };
+    let large = "(x - 1001) * (x - 1003) * (x - 1007)";
+    assert_eq!(parts(large), ["x - 1001", "x - 1003", "x - 1007"]);
+    assert_eq!(
+        parts("(x - 1001)^2 * (7 * x + 1) * (x^2 + 5)"),
+        ["7 * x + 1", "x - 1001", "x - 1001", "x^2 + 5"]
+    );
+    // What Kronecker's method splits alone keeps its order; no rational root, no split.
+    assert_eq!(
+        parts("x^3 - 2 * x^2 - 5 * x + 6"),
+        ["x - 1", "x - 3", "x + 2"]
+    );
+    assert_eq!(parts("(x^2 + 1001) * (x^2 + 1003)").len(), 1);
+    // A share that runs out leaves a factor whole; whatever is returned multiplies back.
+    let input = f(large);
+    for steps in [2_000, 20_000, 60_000, 200_000] {
+        let mut b = Budget::new(Limits {
+            steps,
+            ..Limits::DEFAULT
+        });
+        match super::factor::factors(&input, &mut b) {
+            Ok(got) => {
+                let product = got.into_iter().reduce(Formula::times).unwrap();
+                let same = crate::formula::compare_eq(&input, &product, &mut budget()).unwrap();
+                assert_eq!(same, crate::truth::Truth::True, "{steps}");
+            }
+            Err(super::Fail::Budget(_)) => {}
+            Err(e) => panic!("{steps}: {e:?}"),
+        }
+    }
+}
+
+#[test]
+fn inequalities_with_denominators_absolute_values_and_higher_degrees() {
+    complete("abs(x - 2) < 3", &["-1 < x < 5"]);
+    complete("(x - 1) / (x - 2) <= 0", &["1 <= x < 2"]);
+    complete("x^3 - x > 0", &["-1 < x < 0", "x > 1"]);
+    complete("1 / x < 2", &["x < 0", "x > 0.5"]);
+    complete("x^3 > 0", &["x > 0"]);
+    complete("abs(x) < 1", &["-1 < x < 1"]);
+    complete("1 / x^2 > 0", &["x < 0", "x > 0"]);
+    complete("x / x >= 1", &["x < 0", "x > 0"]);
+    complete("abs(x) >= x", &["every x"]);
+    complete("abs(x) < x", &[]);
+    complete(
+        "abs(x^2 - 2) <= 1",
+        &["-sqrt(3) <= x <= -1", "1 <= x <= sqrt(3)"],
+    );
+    complete("abs(x - 1) + abs(x + 1) < 4", &["-2 < x < 2"]);
+    complete(
+        "(x^2 - 2) / (x - 1) >= 0",
+        &["-sqrt(2) <= x < 1", "x >= sqrt(2)"],
+    );
+    complete("x^4 - 5 * x^2 + 4 <= 0", &["-2 <= x <= -1", "1 <= x <= 2"]);
+    complete("(x - 1)^2 * (x + 2) >= 0", &["x >= -2"]);
+    // A break point not found exactly: no method applies.
+    unknown("x^3 - 2 > 0");
+    unknown("abs(x^3 - 2) < 1");
+    unknown("a / x < 1");
+}
+
+#[test]
+fn rational_equations_above_degree_two() {
+    complete("x^3 / (x + 1) = 0", &["x = 0"]);
+    complete(
+        "x^2 / (x - 1) = x^3",
+        &["x = (1 - sqrt(5)) / 2", "x = 0", "x = (1 + sqrt(5)) / 2"],
+    );
+    // The roots 1 and 2 make a denominator zero.
+    complete(
+        "(x - 1) * (x - 2) * (x - 3) * (x + 4) / ((x - 1) * (x - 2)) = 0",
+        &["x = -4", "x = 3"],
+    );
+    let (_, out) = solve1("(x^3 - 2) * (x - 3) / (x + 1) = 0");
+    assert_eq!(out.completeness, Completeness::Partial);
+    assert_eq!(texts(&out), ["x = 3"]);
+    unknown("(x^3 - 2) / (x + 1) = 0");
+}
+
+#[test]
+fn systems_with_an_equation_linear_in_one_unknown() {
+    let out = system(&["x^2 + y^2 = 25", "y = x^2 - 5"], &["x", "y"]);
+    assert_eq!(out.completeness, Completeness::Complete);
+    let mut got = texts(&out);
+    got.sort();
+    assert_eq!(got, ["x = -3, y = 4", "x = 0, y = -5", "x = 3, y = 4"]);
+    let out = system(
+        &["x + y + z = 6", "x - y = 1", "x * z = 4"],
+        &["x", "y", "z"],
+    );
+    assert_eq!(out.completeness, Completeness::Complete);
+    assert_eq!(out.candidates.len(), 2);
+    let out = system(&["x^2 = y", "y^2 = x"], &["x", "y"]);
+    assert_eq!(out.completeness, Completeness::Complete);
+    let mut got = texts(&out);
+    got.sort();
+    assert_eq!(got, ["x = 0, y = 0", "x = 1, y = 1"]);
+    // The resulting polynomial has real roots not found exactly.
+    let out = system(&["x^2 + y^2 = 1", "y = x^3"], &["x", "y"]);
+    assert_eq!(out.completeness, Completeness::Unknown);
+    // Another symbol: not this method.
+    let out = system(&["x^2 + y^2 = a", "y = x^2"], &["x", "y"]);
+    assert_eq!(out.completeness, Completeness::Unknown);
 }

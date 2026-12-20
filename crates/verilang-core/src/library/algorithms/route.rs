@@ -86,9 +86,27 @@ pub(super) fn call(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> LibResult 
     } else if name != "cheapest_path" {
         return Err(unexpected(name));
     }
+    // The nodes from which the goal can be reached. An edge into any other
+    // node lies on no path to the goal, so its estimates cannot change the
+    // path found and are not checked.
+    let mut reaches = vec![false; n];
+    let mut into = vec![Vec::new(); n];
+    for (i, j) in pairs.keys() {
+        into[*j].push(*i);
+    }
+    let mut todo = vec![goal];
+    reaches[goal] = true;
+    while let Some(v) = todo.pop() {
+        for &u in &into[v] {
+            if !reaches[u] {
+                reaches[u] = true;
+                todo.push(u);
+            }
+        }
+    }
     let mut next = vec![Vec::new(); n];
     for ((i, j), weight) in pairs {
-        if !h[i].is_zero() && h[i] > add(&weight, &h[j], cx)? {
+        if reaches[j] && !h[i].is_zero() && h[i] > add(&weight, &h[j], cx)? {
             return Err(invalid(
                 name,
                 "consistent estimates",

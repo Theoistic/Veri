@@ -14,9 +14,11 @@
 //!   configuration. The clock flags win over a setup file's `now` line in
 //!   the same way.
 //! - The interactive prompt takes the clock flags too: `veri --offset 1`.
-//! - `--now` and `--offset` cannot be used together; `--offset` reads a
-//!   number as `offset(…)` takes it, and `--now` is read when the session
-//!   is set up (`clock`).
+//! - `--now` and `--offset` cannot be used together, nor either with
+//!   `--no-clock`; `--offset` reads a number as `offset(…)` takes it, and
+//!   `--now` is read when the session is set up (`clock`).
+//! - `veri batch` takes the flags of `veri run` but `--json` and the file,
+//!   and applies them to every request of the stream.
 
 use verilang_core::budget::Limits;
 
@@ -24,15 +26,16 @@ use crate::clock::{ClockFlags, parse_offset};
 
 /// What `main` prints on standard error after a usage error.
 pub const USAGE: &str = "usage:
-  veri run [--json] [--setup <file>] [--now <moment> | --offset <hours>] [--steps N] [--memory N] [--tool-calls N] [--depth N] [--digits N] <file>
-  veri check [--json] [--setup <file>] [--now <moment> | --offset <hours>] <file>
+  veri run [--json] [--setup <file>] [--now <moment> | --offset <hours> | --no-clock] [--steps N] [--memory N] [--tool-calls N] [--depth N] [--digits N] <file>
+  veri check [--json] [--setup <file>] [--now <moment> | --offset <hours> | --no-clock] <file>
   veri format <file>
   veri format -
   veri format --check <file>
-  veri grammar [--ebnf | --textmate]
-  veri batch | capabilities | --version | --help
+  veri grammar [--ebnf | --textmate | --model]
+  veri batch [--setup <file>] [--now <moment> | --offset <hours> | --no-clock] [--steps N] [--memory N] [--tool-calls N] [--depth N] [--digits N]
+  veri capabilities | --version | --help
   Use - as the program file to read standard input.
-  veri [--now <moment> | --offset <hours>]";
+  veri [--now <moment> | --offset <hours> | --no-clock]";
 
 /// One command line, read.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -44,14 +47,14 @@ pub enum Command {
     /// Describe the interpreter for a host.
     Capabilities,
     /// Stream JSON strings in and JSON reports out.
-    Batch,
+    Batch(BatchArgs),
     /// `veri run <file>`.
     Run(RunArgs),
     /// `veri check <file>`.
     Check(CheckArgs),
     /// `veri format <file>`, `veri format -`, `veri format --check <file>`.
     Format(FormatArgs),
-    /// `veri grammar`, with `--ebnf` or `--textmate`.
+    /// `veri grammar`, with `--ebnf`, `--textmate` or `--model`.
     Grammar(GrammarForm),
     /// `veri` alone, or with the clock flags: the interactive prompt.
     Repl(ClockFlags),
@@ -69,6 +72,17 @@ pub struct RunArgs {
     /// The limit flags given.
     pub limits: LimitSettings,
     /// `--now <moment>` or `--offset <hours>`.
+    pub clock: ClockFlags,
+}
+
+/// The arguments of `veri batch`, applied to every request of the stream.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BatchArgs {
+    /// `--setup <file>`.
+    pub setup: Option<String>,
+    /// The limit flags given.
+    pub limits: LimitSettings,
+    /// `--now <moment>`, `--offset <hours>` or `--no-clock`.
     pub clock: ClockFlags,
 }
 
@@ -112,6 +126,8 @@ pub enum GrammarForm {
     Ebnf,
     /// `--textmate`: the TextMate grammar.
     TextMate,
+    /// `--model`: the GBNF profile for generation, in canonical layout.
+    Model,
 }
 
 /// The limits a command line or a setup file sets; `None` keeps the value
@@ -241,7 +257,7 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
         "--help" | "-h" if rest.is_empty() => Ok(Command::Help),
         "--version" | "-V" if rest.is_empty() => Ok(Command::Version),
         "capabilities" if rest.is_empty() => Ok(Command::Capabilities),
-        "batch" if rest.is_empty() => Ok(Command::Batch),
+        "batch" => batch(rest),
         "run" => run(rest),
         "check" => check(rest),
         "format" => format(rest),
@@ -251,8 +267,9 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
     }
 }
 
-/// Reads `--now <moment>` or `--offset <hours>` at `args[i]`: the index of
-/// the value, or `None` when `args[i]` is neither.
+/// Reads `--now <moment>`, `--offset <hours>` or `--no-clock` at `args[i]`:
+/// the index of the flag's last argument, or `None` when `args[i]` is none
+/// of them.
 fn clock_flag(
     args: &[&str],
     i: usize,
@@ -262,7 +279,14 @@ fn clock_flag(
         return Ok(None);
     };
     let next = i.saturating_add(1);
-    match arg {
+    let at = match arg {
+        "--no-clock" => {
+            if clock.no_clock {
+                return Err(twice(arg));
+            }
+            clock.no_clock = true;
+            i
+        }
         "--now" => {
             if clock.now.is_some() {
                 return Err(twice(arg));
@@ -271,6 +295,7 @@ fn clock_flag(
                 return Err(UsageError::new("--now needs a moment"));
             };
             clock.now = Some(value.to_string());
+            next
         }
         "--offset" => {
             if clock.offset_minutes.is_some() {
@@ -280,15 +305,21 @@ fn clock_flag(
                 return Err(UsageError::new("--offset needs a number of hours"));
             };
             clock.offset_minutes = Some(parse_offset(value).map_err(UsageError::new)?);
+            next
         }
         _ => return Ok(None),
-    }
+    };
     if clock.now.is_some() && clock.offset_minutes.is_some() {
         return Err(UsageError::new(
             "--now and --offset cannot be used together",
         ));
     }
-    Ok(Some(next))
+    if clock.no_clock && (clock.now.is_some() || clock.offset_minutes.is_some()) {
+        return Err(UsageError::new(
+            "--no-clock cannot be used with --now or --offset",
+        ));
+    }
+    Ok(Some(at))
 }
 
 /// `veri` with flags: the interactive prompt, which takes only the clock
@@ -361,6 +392,38 @@ fn setup_flag(args: &[&str], i: usize, setup: &mut Option<String>) -> Result<usi
     }
 }
 
+/// Reads a limit flag and its value at `args[i]`: the index of the value,
+/// or `None` when `args[i]` is no limit flag.
+fn limit_flag(
+    args: &[&str],
+    i: usize,
+    limits: &mut LimitSettings,
+) -> Result<Option<usize>, UsageError> {
+    let Some(&arg) = args.get(i) else {
+        return Ok(None);
+    };
+    let Some(name) = arg
+        .strip_prefix("--")
+        .filter(|name| LIMIT_NAMES.contains(name))
+    else {
+        return Ok(None);
+    };
+    if limits.is_set(name) {
+        return Err(twice(arg));
+    }
+    let next = i.saturating_add(1);
+    let Some(&value) = args.get(next) else {
+        return Err(UsageError::new(format!("{arg} needs a whole number")));
+    };
+    limits.set(name, value).map_err(|e| match e {
+        LimitValueError::NotWhole => {
+            UsageError::new(format!("{arg} needs a whole number, found {value}"))
+        }
+        LimitValueError::TooLarge => UsageError::new(format!("{arg} is too large: {value}")),
+    })?;
+    Ok(Some(next))
+}
+
 fn run(args: &[&str]) -> Result<Command, UsageError> {
     let mut out = RunArgs::default();
     let mut file = None;
@@ -375,25 +438,8 @@ fn run(args: &[&str]) -> Result<Command, UsageError> {
             i = setup_flag(args, i, &mut out.setup)?;
         } else if let Some(at) = clock_flag(args, i, &mut out.clock)? {
             i = at;
-        } else if let Some(name) = arg
-            .strip_prefix("--")
-            .filter(|name| LIMIT_NAMES.contains(name))
-        {
-            if out.limits.is_set(name) {
-                return Err(twice(arg));
-            }
-            i = i.saturating_add(1);
-            let Some(&value) = args.get(i) else {
-                return Err(UsageError::new(format!("{arg} needs a whole number")));
-            };
-            out.limits.set(name, value).map_err(|e| match e {
-                LimitValueError::NotWhole => {
-                    UsageError::new(format!("{arg} needs a whole number, found {value}"))
-                }
-                LimitValueError::TooLarge => {
-                    UsageError::new(format!("{arg} is too large: {value}"))
-                }
-            })?;
+        } else if let Some(at) = limit_flag(args, i, &mut out.limits)? {
+            i = at;
         } else if is_flag(arg) {
             return Err(unknown_flag("run", arg));
         } else {
@@ -403,6 +449,28 @@ fn run(args: &[&str]) -> Result<Command, UsageError> {
     }
     out.file = need_file("run", file)?;
     Ok(Command::Run(out))
+}
+
+fn batch(args: &[&str]) -> Result<Command, UsageError> {
+    let mut out = BatchArgs::default();
+    let mut i = 0;
+    while let Some(&arg) = args.get(i) {
+        if arg == "--setup" {
+            i = setup_flag(args, i, &mut out.setup)?;
+        } else if let Some(at) = clock_flag(args, i, &mut out.clock)? {
+            i = at;
+        } else if let Some(at) = limit_flag(args, i, &mut out.limits)? {
+            i = at;
+        } else if is_flag(arg) {
+            return Err(unknown_flag("batch", arg));
+        } else {
+            return Err(UsageError::new(format!(
+                "veri batch takes no file, found {arg}"
+            )));
+        }
+        i = i.saturating_add(1);
+    }
+    Ok(Command::Batch(out))
 }
 
 fn check(args: &[&str]) -> Result<Command, UsageError> {
@@ -463,6 +531,7 @@ fn grammar(args: &[&str]) -> Result<Command, UsageError> {
         let wanted = match arg {
             "--ebnf" => GrammarForm::Ebnf,
             "--textmate" => GrammarForm::TextMate,
+            "--model" => GrammarForm::Model,
             _ if is_flag(arg) => return Err(unknown_flag("grammar", arg)),
             _ => {
                 return Err(UsageError::new(format!(
@@ -475,7 +544,7 @@ fn grammar(args: &[&str]) -> Result<Command, UsageError> {
         }
         if form != GrammarForm::Gbnf {
             return Err(UsageError::new(
-                "--ebnf and --textmate cannot be used together",
+                "--ebnf, --textmate and --model cannot be used together",
             ));
         }
         form = wanted;

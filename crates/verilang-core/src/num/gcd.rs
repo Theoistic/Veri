@@ -9,6 +9,13 @@ use super::nat::Nat;
 
 /// `gcd(a, b)`; `gcd(0, 0) = 0`.
 pub(super) fn gcd(a: &Nat, b: &Nat) -> Nat {
+    // One limb against any size: one pass of remainders, then Euclid on u128.
+    for (big, small) in [(a, b), (b, a)] {
+        if let Some(s) = small.to_u64().filter(|&s| s != 0) {
+            let r = big.rem_u64(s).unwrap_or(0);
+            return Nat::from_u128(gcd_u128(u128::from(s), u128::from(r)));
+        }
+    }
     let (mut u, mut v) = if a >= b {
         (a.clone(), b.clone())
     } else {

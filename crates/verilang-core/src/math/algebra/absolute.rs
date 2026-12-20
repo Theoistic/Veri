@@ -5,7 +5,8 @@
 //! absolute value or root inside; at most [`MAX_ABS`] different arguments. For every choice of
 //! signs `s_i` (the cases), each `abs(A_i)` is replaced by `s_i A_i`, and the case equation,
 //! which then has no absolute value, is solved by clearing denominators
-//! ([`super::cleared_roots`]): its polynomial must have degree 2 or less. A root is kept for the
+//! ([`super::cleared_roots`]); above degree 2 a case whose Sturm count shows roots not found
+//! exactly makes the outcome `Partial` (`unknown` when nothing is found). A root is kept for the
 //! case only when every `s_i A_i` is at least zero there, that is when it lies in the region
 //! of the case; a root outside its case is not a solution of the equation, and the method
 //! discards it itself, as it discards a value that makes a denominator zero. The cases cover
@@ -13,7 +14,7 @@
 //!
 //! When a case equation holds for every value (as in `abs(x) = x`, solved by `x >= 0`), the
 //! answer would be an interval of an equation, which `Candidate` cannot carry: `unknown`. So
-//! is a case with a degree above 2 or with symbols around the unknown.
+//! is a case with symbols around the unknown.
 
 use crate::budget::Budget;
 use crate::engine::{Relation, SolveOutcome};
@@ -24,7 +25,7 @@ use super::{
 };
 
 /// The most different absolute values in one equation: `2^3` cases.
-const MAX_ABS: usize = 3;
+pub(super) const MAX_ABS: usize = 3;
 
 /// Solves `lhs = rhs` (constants folded) for `x`; `rel` is the relation as written.
 pub(super) fn solve(
@@ -42,14 +43,16 @@ pub(super) fn solve(
     }
     let cases: u32 = 1 << args.len();
     let mut found: Vec<ExactValue> = Vec::new();
+    let mut every = true;
     for case in 0..cases {
         round(budget)?;
         let signs: Vec<bool> = (0..args.len()).map(|i| case & (1 << i) == 0).collect();
         let l = replace(lhs, x, &args, &signs, budget)?;
         let r = replace(rhs, x, &args, &signs, budget)?;
-        let Some(values) = cleared_roots(&l, &r, rel, x, budget)? else {
+        let Some((values, all)) = cleared_roots(&l, &r, rel, x, budget)? else {
             return Err(Fail::NoMethod);
         };
+        every &= all;
         for v in values {
             round(budget)?;
             if in_case(&v, x, &args, &signs, budget)? {
@@ -58,11 +61,18 @@ pub(super) fn solve(
         }
     }
     sort_distinct(&mut found, budget)?;
-    Ok(complete_values(x, &found))
+    let mut out = complete_values(x, &found);
+    if !every {
+        if found.is_empty() {
+            return Err(Fail::NoMethod);
+        }
+        out.completeness = crate::engine::Completeness::Partial;
+    }
+    Ok(out)
 }
 
 /// Records the argument of each `abs` that holds `x`, once per distinct fraction.
-fn collect(
+pub(super) fn collect(
     f: &Formula,
     x: &Symbol,
     args: &mut Vec<(RatFun, Formula)>,
@@ -119,7 +129,7 @@ fn has_abs_or_root(f: &Formula, budget: &mut Budget) -> R<bool> {
 }
 
 /// `f` with each `abs(A_i)` that holds `x` replaced by `A_i` (sign `true`) or `-A_i`.
-fn replace(
+pub(super) fn replace(
     f: &Formula,
     x: &Symbol,
     args: &[(RatFun, Formula)],

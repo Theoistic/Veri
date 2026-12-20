@@ -132,7 +132,23 @@ impl Nat {
         Ok(result)
     }
 
-    /// Whether `self` is prime. Always exact for every size:
+    /// Whether `self` is prime, as far as it is proven: `Some(false)` is a proof of
+    /// compositeness (a factor or a Miller–Rabin witness), `Some(true)` a proof of primality,
+    /// and `None` a number at or above [`PROVEN_PRIME_BOUND`] that passes every test, which
+    /// is not a proof (see [`Nat::is_prime`]).
+    pub fn proven_prime(&self) -> Option<bool> {
+        if !self.is_prime() {
+            return Some(false);
+        }
+        if self.to_u128().is_some_and(|v| v < MR_BOUND) {
+            Some(true)
+        } else {
+            None
+        }
+    }
+
+    /// Whether `self` is prime or passes every test. Exact below
+    /// [`PROVEN_PRIME_BOUND`], and `false` is exact for every size:
     ///
     /// - below `1 000 000`: trial division by the primes below 1000;
     /// - below `3 317 044 064 679 887 385 961 981`: strong Miller–Rabin to the 13 prime bases 2
@@ -140,8 +156,8 @@ impl Nat {
     /// - above: the Baillie–PSW test (strong Miller–Rabin to base 2 and a strong Lucas test
     ///   with Selfridge's parameters), plus Miller–Rabin to the bases 3 to 41. Its correctness
     ///   rests on the fact that no Baillie–PSW pseudoprime is known; none exists below 2^64
-    ///   (Feitsma and Galway's list of base-2 pseudoprimes, checked by Gilchrist). It is not a
-    ///   proof for numbers above the bound.
+    ///   (Feitsma and Galway's list of base-2 pseudoprimes, checked by Gilchrist). A `true`
+    ///   is not a proof for numbers above the bound; [`Nat::proven_prime`] says so.
     pub fn is_prime(&self) -> bool {
         let Some(small) = self.to_u64() else {
             return big_is_prime(self);
@@ -194,6 +210,10 @@ const BASES: &[u64] = &[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41];
 
 /// The bound below which the bases 2 to 41 are deterministic (Sorenson and Webster).
 const MR_BOUND: u128 = 3_317_044_064_679_887_385_961_981;
+
+/// The bound below which [`Nat::proven_prime`] proves every prime: `3 317 044 064 679 887
+/// 385 961 981`, about `3.3 · 10^24`.
+pub const PROVEN_PRIME_BOUND: u128 = MR_BOUND;
 
 /// Strong probable-prime test to base `a` for odd `n > a`.
 fn miller_rabin_u64(n: u64, a: u64) -> bool {

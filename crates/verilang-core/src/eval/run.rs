@@ -2,7 +2,7 @@
 //! answer and the evidence line.
 
 use crate::budget::{BudgetError, Limits, walk};
-use crate::check::{CheckedExpr, CheckedKind, CheckedProgram, CheckedStmt, CheckedStmtKind};
+use crate::check::{CheckedExpr, CheckedKind, CheckedProgram, CheckedStmt, CheckedStmtKind, Link};
 use crate::engine::MathEngine;
 use crate::evidence::{Evidence, EvidenceKind};
 use crate::host::Host;
@@ -10,7 +10,8 @@ use crate::prove::{ProveRecord, Verdict};
 use crate::syntax::ast::{Quantifier, UnaryOp};
 use crate::syntax::{Diagnostic, ErrorKind, Span};
 use crate::truth::Truth;
-use crate::value::{Value, tree_nodes};
+use crate::types::Types;
+use crate::value::{Value, first_difference, tree_nodes};
 
 use super::ops::{compare_spelling, contains_spelling, is_logic};
 use super::{CheckRecord, Ev, Interp, Layout, RunResult, Stop};
@@ -26,15 +27,29 @@ pub(crate) struct RunOptions {
     /// Whether results of definitions are remembered (implementation guide
     /// section 6.4). Off only in tests that compare the two.
     pub(crate) remember: bool,
+    /// Whether keys are the full printed forms (`value::key::Keys::printed`).
+    /// On only in tests that compare the two.
+    pub(crate) printed_keys: bool,
     /// The native stack the run may use, in bytes (see `Interp::stack_spent`).
     pub(crate) stack_allowance: usize,
+    /// Whether the memory meter releases at the end of a round
+    /// (`eval/rounds.rs`). Off only in tests that compare with the meter of
+    /// version one, which never releases.
+    #[cfg_attr(not(any(test, feature = "testkit")), allow(dead_code))]
+    pub(crate) releases: bool,
+    /// Whether values already walked are remembered by their allocation
+    /// (`value::seen`). Off only in tests that compare the two.
+    pub(crate) identity: bool,
 }
 
 impl Default for RunOptions {
     fn default() -> RunOptions {
         RunOptions {
             remember: true,
+            printed_keys: false,
             stack_allowance: super::DEFAULT_STACK_ALLOWANCE,
+            releases: true,
+            identity: true,
         }
     }
 }
@@ -117,7 +132,17 @@ pub(crate) fn run_inner<'p>(
     let _meter = walk::arm(limits.steps);
     let mut interp = Interp::new(program, host, limits);
     interp.remember = options.remember;
+    interp.printed_keys = options.printed_keys;
+    interp.identity = options.identity;
+    if !options.identity {
+        interp.known = super::Known::new(0);
+    }
+    interp.memo_keys = interp.new_keys();
     interp.stack_allowance = options.stack_allowance;
+    #[cfg(any(test, feature = "testkit"))]
+    if !options.releases {
+        interp.budget.never_release();
+    }
     interp.math = engine;
     let mut partial = Partial {
         checks: Vec::new(),
@@ -262,34 +287,21 @@ impl Interp<'_> {
 
     /// `check cond`: its truth, with the detail output.md section 3 gives.
     fn check(&mut self, n: u32, span: Span, cond: &CheckedExpr) -> Result<CheckRecord, Stop> {
-        let (result, ev, detail) = match &cond.kind {
+        let (result, ev, parts) = match &cond.kind {
             CheckedKind::Chain { first, links } => {
                 self.node_step()?;
                 let mut shown = Vec::new();
                 let (t, ev) = self.chain(first, links, Some(&mut shown))?;
-                let mut text = String::new();
-                for (i, v) in shown.iter().enumerate() {
-                    if let Some(op) = i.checked_sub(1).and_then(|j| links.get(j)) {
-                        text.push(' ');
-                        text.push_str(compare_spelling(op.op));
-                        text.push(' ');
-                    }
-                    text.push_str(&v.answer_text(self.types()));
-                }
-                (t, ev, Some(text))
+                (t, ev, Some(Detail::Chain(shown)))
             }
             CheckedKind::Contains {
-                collection, item, ..
+                op_span,
+                collection,
+                item,
             } => {
                 self.node_step()?;
-                let (t, ev, [c, i]) = self.contains(collection, item)?;
-                let text = format!(
-                    "{} {} {}",
-                    c.answer_text(self.types()),
-                    contains_spelling(),
-                    i.answer_text(self.types())
-                );
-                (t, ev, Some(text))
+                let (t, ev, [c, i]) = self.contains(*op_span, collection, item)?;
+                (t, ev, Some(Detail::Contains(c, i)))
             }
             CheckedKind::Quantified { kind, .. } => {
                 self.node_step()?;
@@ -300,38 +312,121 @@ impl Interp<'_> {
                     (Quantifier::Some, Truth::True) => Some(HOLDS_AT),
                     _ => None,
                 };
-                let detail = match (word, &q.witness) {
-                    (Some(word), Some(case)) => {
-                        let parts: Vec<String> = case
-                            .iter()
-                            .map(|(name, v)| {
-                                format!("{} = {}", name.as_str(), v.answer_text(self.types()))
-                            })
-                            .collect();
-                        Some(format!("{word} {}", parts.join(", ")))
-                    }
+                let parts = match (word, q.witness) {
+                    (Some(word), Some(case)) => Some(Detail::Case(word, case)),
                     _ => None,
                 };
-                (t, Ev::from_evidence(q.evidence), detail)
+                (t, Ev::from_evidence(q.evidence), parts)
             }
             _ => {
                 let (t, ev) = self.cond(cond)?;
                 (t, ev, None)
             }
         };
-        let detail = if result == Truth::Unknown {
+        let (detail, full_detail) = if result == Truth::Unknown {
             // The reason, from the wording of `cannot_decide`.
-            Some(Diagnostic::nowhere(ErrorKind::CannotDecide, &[&cond.print()]).message)
+            let reason = Diagnostic::nowhere(ErrorKind::CannotDecide, &[&cond.print()]).message;
+            (Some(reason), None)
         } else {
-            detail
+            match parts {
+                Some(parts) => {
+                    let (cut, full) = parts.texts(links_of(cond), self.types());
+                    (Some(cut), full)
+                }
+                None => (None, None),
+            }
         };
         Ok(CheckRecord {
             n,
             span,
             result,
             detail,
+            full_detail,
             evidence: ev.to_evidence(),
         })
+    }
+}
+
+/// The links of a comparison chain; none for any other condition.
+fn links_of(cond: &CheckedExpr) -> &[Link] {
+    match &cond.kind {
+        CheckedKind::Chain { links, .. } => links,
+        _ => &[],
+    }
+}
+
+/// The values a check line's detail shows (output.md section 3).
+enum Detail {
+    /// The operands of a chain evaluated, in order.
+    Chain(Vec<Value>),
+    /// The collection and the item of `contains`.
+    Contains(Value, Value),
+    /// `fails at` or `holds at`, and the case.
+    Case(&'static str, Vec<(crate::syntax::ast::Ident, Value)>),
+}
+
+impl Detail {
+    /// The detail with `print` writing each value.
+    fn write(&self, links: &[Link], print: &mut dyn FnMut(&Value) -> String) -> String {
+        match self {
+            Detail::Chain(shown) => {
+                let mut text = String::new();
+                for (i, v) in shown.iter().enumerate() {
+                    if let Some(op) = i.checked_sub(1).and_then(|j| links.get(j)) {
+                        text.push(' ');
+                        text.push_str(compare_spelling(op.op));
+                        text.push(' ');
+                    }
+                    text.push_str(&print(v));
+                }
+                text
+            }
+            Detail::Contains(c, i) => {
+                format!("{} {} {}", print(c), contains_spelling(), print(i))
+            }
+            Detail::Case(word, case) => {
+                let parts: Vec<String> = case
+                    .iter()
+                    .map(|(name, v)| format!("{} = {}", name.as_str(), print(v)))
+                    .collect();
+                format!("{word} {}", parts.join(", "))
+            }
+        }
+    }
+
+    /// The detail as the text form shows it, values cut, and when a value
+    /// was cut the detail with nothing cut, for the JSON form. When two
+    /// neighbouring operands of a chain print the same cut but differ, the
+    /// text form adds where they first differ.
+    fn texts(&self, links: &[Link], types: &Types) -> (String, Option<String>) {
+        let mut was_cut = false;
+        let mut cut_texts = Vec::new();
+        let cut = self.write(links, &mut |v| {
+            let (text, cut) = v.answer_text_cut(types);
+            was_cut |= cut;
+            cut_texts.push(text.clone());
+            text
+        });
+        if !was_cut {
+            return (cut, None);
+        }
+        let full = self.write(links, &mut |v| v.full_text(types));
+        let mut cut = cut;
+        if let Detail::Chain(shown) = self {
+            let note = shown
+                .windows(2)
+                .zip(cut_texts.windows(2))
+                .filter(|(_, t)| t.first() == t.get(1))
+                .find_map(|(v, _)| match v {
+                    [a, b] => first_difference(a, b, types),
+                    _ => None,
+                });
+            if let Some(note) = note {
+                cut.push_str("; ");
+                cut.push_str(&note);
+            }
+        }
+        (cut, Some(full))
     }
 }
 
@@ -390,12 +485,15 @@ pub(crate) fn report_nodes(r: &RunResult) -> u64 {
 }
 
 /// Whether an expression is a condition whose truth may be unknown: a
-/// comparison, `contains`, or a form of `and`, `or`, `implies`, `not`.
+/// comparison, `contains`, a form of `and`, `or`, `implies`, `not`, or a call
+/// of `distinct`, `reachable`, `connected` or `has_cycle` (`eval/same.rs`).
 fn is_condition(e: &CheckedExpr) -> bool {
     match &e.kind {
         CheckedKind::Chain { .. } | CheckedKind::Contains { .. } => true,
         CheckedKind::Binary { op, .. } => is_logic(*op),
+        CheckedKind::Flat { links, .. } => links.first().is_some_and(|l| is_logic(l.op)),
         CheckedKind::Unary { op, .. } => *op == UnaryOp::Not,
+        CheckedKind::Call(_) => super::same::is_truth_call(e),
         _ => false,
     }
 }

@@ -10,7 +10,9 @@
 //! - **Equality and order.** Membership, `unique`, `distinct`, `tally` and the
 //!   sets use the language's equality, which `Value`'s `Eq` agrees with: `1 km`
 //!   and `1000 m` are one item, and the first one met is kept with its
-//!   spelling. `sort` uses the language's order (`value::compare`, text in the
+//!   spelling. Two forms of a constant with no canonical form (`pi` and
+//!   `sqrt(pi)^2`) are decided by the evaluator before the call, which gives
+//!   each the first form of its value (`eval/same.rs`). `sort` uses the language's order (`value::compare`, text in the
 //!   dictionary order of `value::text_order`), and is a stable merge sort of
 //!   its own, so equal items keep their order and nothing can panic.
 //! - **Ranges** are accepted wherever a list of whole numbers is. A range is
@@ -91,6 +93,8 @@ pub(super) fn call(
         ("last", _) => end(name, args, End::Last),
         ("sort", _) => sort(name, args, cx),
         ("unique", _) => unique(name, args, cx),
+        ("position", 0) => position_in_list(name, args, cx),
+        ("position", _) => position_in_text(name, args, cx),
         ("distinct", 0) => Ok(Value::Bool(all_distinct(args.iter()))),
         ("distinct", _) => distinct_list(name, args),
         ("tally", _) => tally(name, args, cx),
@@ -132,6 +136,12 @@ pub(super) fn precheck(name: &str, row: usize, args: &[Option<Value>]) -> Option
             // A position that is not whole is `check_literals`' error.
             char_at(t, &p.to_int()?).err()
         }
+        ("position", 1) => match args {
+            [Some(Value::Text(text)), Some(Value::Text(piece))] => {
+                piece_position(text, piece).err()
+            }
+            _ => None,
+        },
         ("combinations", _) => {
             let Some(Some(Value::Number(size))) = args.get(1) else {
                 return None;
@@ -354,6 +364,61 @@ fn get_map(args: &[Value], cx: &LibCx<'_>) -> Result<Value, LibError> {
     }
 }
 
+// ---------------------------------------------------------------------------
+// position.
+
+/// `missing_key` for an item or piece that is not there: `key not found:
+/// "z"`, with the hint of `get` on a map, `test with: xs contains "z"`,
+/// which the evaluator fills in with the arguments as written.
+fn not_found(found: String) -> LiteralProblem {
+    LiteralProblem {
+        hint: Some((FIRST_HINT, Vec::new())),
+        ..LiteralProblem::new(ErrorKind::MissingKey, vec![found])
+    }
+}
+
+/// `position(xs, x)`: the position, from 1, of the first item equal to `x`
+/// by the language's equality. A range is read without building it.
+fn position_in_list(name: &str, args: &[Value], cx: &LibCx<'_>) -> Result<Value, LibError> {
+    let (xs, x) = pair(name, args)?;
+    let missing = || LibError::from(not_found(x.full_text(cx.types)));
+    match Items::of(name, xs)? {
+        Items::List(items) => items
+            .iter()
+            .position(|item| item == x)
+            .map(|i| number(Int::from_usize(i.saturating_add(1))))
+            .ok_or_else(missing),
+        Items::Range(lo, hi) => match x {
+            Value::Number(n) => match n.to_int() {
+                Some(k) if lo <= &k && &k <= hi => Ok(number(&(&k - lo) + &Int::from_i64(1))),
+                _ => Err(missing()),
+            },
+            _ => Err(missing()),
+        },
+    }
+}
+
+/// `position(t, piece)`: see [`piece_position`].
+fn position_in_text(name: &str, args: &[Value], _cx: &LibCx<'_>) -> Result<Value, LibError> {
+    let (Value::Text(t), Value::Text(piece)) = pair(name, args)? else {
+        return Err(unexpected(name));
+    };
+    Ok(piece_position(t, piece)?)
+}
+
+/// The position, in characters from 1, of the first occurrence of `piece` in
+/// `t` at character boundaries, as `contains` matches. The empty piece is at
+/// position 1, as every text contains it (a choice). Used by `call` and
+/// `precheck`.
+fn piece_position(t: &str, piece: &str) -> Result<Value, LiteralProblem> {
+    let mut found = String::new();
+    crate::value::write_quoted(&mut found, piece);
+    match super::text::first_match(t, piece) {
+        Some(start) => Ok(number(Int::from_usize(start.saturating_add(1)))),
+        None => Err(not_found(found)),
+    }
+}
+
 #[derive(Clone, Copy)]
 enum End {
     First,
@@ -387,7 +452,7 @@ fn order(a: &Value, b: &Value) -> Ordering {
 
 /// A stable merge sort. Its depth is the base-2 logarithm of the length, and
 /// it cannot panic whatever the comparison does.
-fn merge_sort(mut items: Vec<Value>) -> Vec<Value> {
+pub(super) fn merge_sort(mut items: Vec<Value>) -> Vec<Value> {
     if items.len() <= 1 {
         return items;
     }

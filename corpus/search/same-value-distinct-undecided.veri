@@ -1,0 +1,2 @@
+-- never narrowed by stored form: the condition is tested, and undecided
+answer find a, b in [pi * 2 m, sqrt(pi^2 * 4 m^2)] where distinct(a, b)

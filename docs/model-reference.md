@@ -18,7 +18,7 @@ prove all x, y in Int: x < y implies x + 1 <= y
 
 - Use `=` for equality, `^` for powers and explicit `*` for multiplication. Write `1..6` for an inclusive range. Use `where` with `find` and `count`.
 - Keep fractions exact. Request `estimate` only if approximation is permitted. State a finite range when finding numerical roots.
-- `veri capabilities` lists the version, schema version, keywords and function signatures. Use `veri grammar` for constrained decoding. Syntax constraints leave types and units to the checker.
+- `veri capabilities` lists the version, schema version, keywords and function signatures. Use `veri grammar --model` for constrained decoding: it accepts canonical layout only, one line per statement, and keeps a sampler fast. Syntax constraints leave types and units to the checker.
 - Send generated text to `veri check --json -`. On failure, repair the reported line and column using the message and optional hint. Recheck the entire program.
 - Inspect `ok`, checks, proofs and `evidence.kind` from `veri run --json -`. A successful run can include a false check, a refutation or an unknown answer. Never promote observations to unconditional proofs.
 - Preserve `conditions`, `free` and `complete` for solved equations. For estimates keep the digits and bounds. Distinguish an unknown answer from an empty solution set.

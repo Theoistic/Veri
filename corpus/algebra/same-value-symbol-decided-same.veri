@@ -1,0 +1,13 @@
+-- two forms of one formula that = decides the same are one value
+symbol x
+check [sin(x) * cos(x)] = [cos(x) * sin(x)]
+check [1] = [(x + 1)^2 - x^2 - 2 * x]
+check not distinct(sin(x) * 2, 2 * sin(x))
+check [exp(x) * exp(x)] contains exp(x)^2
+answer (
+  unique: unique([sin(x) * cos(x), cos(x) * sin(x)]),
+  number: unique([1, (x + 1)^2 - x^2 - 2 * x]),
+  set: set([exp(x) * exp(x), exp(x)^2]),
+  position: position([sin(x) * 2, x], 2 * sin(x)),
+  union: union(set([sin(x) * 2]), set([2 * sin(x)]))
+)

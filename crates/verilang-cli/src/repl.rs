@@ -89,7 +89,7 @@ pub fn repl<R: BufRead, W: Write>(input: R, out: &mut W, prompt: bool) -> io::Re
 /// [`repl`], each run allowed `stack_allowance` bytes of native stack when
 /// given (`Session::set_stack_allowance`): what a thread with a larger stack
 /// may allow, as `veri`'s own thread does with
-/// [`crate::run::STACK_ALLOWANCE`]; the clock set from `clock`. A clock
+/// [`crate::run::stack_allowance`]; the clock set from `clock`. A clock
 /// that cannot be used is an error of kind `InvalidInput`.
 pub fn repl_with_stack<R: BufRead, W: Write>(
     mut input: R,

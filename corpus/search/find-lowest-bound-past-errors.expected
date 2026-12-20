@@ -1,0 +1,5 @@
+answer: 3 solutions
+  a = 1, b = 0
+  a = 1, b = 4
+  a = 1, b = 8
+evidence: exhaustive, 90 cases

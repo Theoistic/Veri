@@ -1,0 +1,6 @@
+check 1: unknown cannot decide whether [sin(x)^2 + cos(x)^2] = [1]
+check 2: unknown cannot decide whether distinct(sin(x)^2 + cos(x)^2, 1)
+check 3: unknown cannot decide whether [sin(x)^2 + cos(x)^2] contains 1
+check 4: unknown cannot decide whether {sin(x)^2 + cos(x)^2: 1} = {1: 1}
+answer: unknown
+evidence: unknown

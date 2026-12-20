@@ -94,6 +94,9 @@ fn method_detail(m: &Method) -> String {
             }
         }
         Method::Linear => "by linear integer constraints".to_owned(),
+        Method::LinearNumbers => "by linear constraints".to_owned(),
+        Method::Divisible { modulus } => format!("by coefficients divisible by {modulus}"),
+        Method::Squares => "by a sum of squares".to_owned(),
         Method::Induction { variable } => format!("by induction on {}", variable.as_str()),
     }
 }

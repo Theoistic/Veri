@@ -10,6 +10,7 @@ mod call;
 mod collection;
 mod date;
 mod number;
+pub mod scaled;
 mod table;
 mod text;
 mod unit;
@@ -36,6 +37,7 @@ mod signature;
 pub use call::{LibCx, LibError, LibResult, call};
 pub use number::empty_quantity_sum;
 pub use precheck::{LiteralProblem, NAT_NEEDS, check_literals, precheck, whole_literal_problem};
+pub use scaled::{Scaled, ScaledError};
 pub use signature::{
     CallProblem, Chosen, ORDERED, SigType, Signature, TypeVar, forms, is_library_function,
     library_names, resolve_call, signatures,

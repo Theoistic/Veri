@@ -19,9 +19,9 @@ use std::ptr;
 
 use super::ast::{
     Best, BinaryOp, Binder, ChainLink, Comment, CompareOp, Define, DefineBody, Domain, Estimate,
-    Expr, ExprKind, Ident, Item, Param, Pattern, Program, Quantifier, Repeat, RepeatControl,
-    Search, Statement, Stmt, ToolSignature, Trivia, TypeExpr, TypeKind, UnaryOp, UnitDecl,
-    UnitExpr, UnitOp, UnitTerm,
+    Expr, ExprKind, FlatLink, Ident, Item, Param, Pattern, Program, Quantifier, Repeat,
+    RepeatControl, Search, Statement, Stmt, ToolSignature, Trivia, TypeExpr, TypeKind, UnaryOp,
+    UnitDecl, UnitExpr, UnitOp, UnitTerm,
 };
 use super::keyword::{Grouping, OPERATORS, Operator};
 use crate::unicode::grapheme_count;
@@ -68,6 +68,15 @@ pub fn print(program: &Program) -> String {
 pub fn print_expr(expr: &Expr) -> String {
     let mut flat = Flat::new();
     flat.expr(expr, Ctx::FULL);
+    flat.out
+}
+
+/// Prints the part of a flat chain (`ExprKind::Flat`) from its first operand
+/// to the end of the last of `rest`, as [`print_expr`] prints the node of the
+/// left-grouped tree that the part stands for: `a + b` of `a + b + c`.
+pub fn print_flat_prefix(first: &Expr, rest: &[FlatLink]) -> String {
+    let mut flat = Flat::new();
+    flat.flat_chain(first, rest);
     flat.out
 }
 
@@ -218,6 +227,7 @@ fn compare_spelling(op: CompareOp) -> &'static str {
 fn expr_level(kind: &ExprKind) -> u8 {
     match kind {
         ExprKind::Binary { op, .. } => level(binary_spelling(op.kind), false),
+        ExprKind::Flat { rest, .. } => level(flat_spelling(rest), false),
         ExprKind::Unary {
             op: UnaryOp::Neg, ..
         } => level(NEG, true),
@@ -240,6 +250,13 @@ fn chain_spelling(rest: &[ChainLink]) -> &'static str {
         .map_or("=", |link| compare_spelling(link.op.kind))
 }
 
+/// The spelling that gives a flat chain its level: its first operator. All
+/// its operators have one level.
+fn flat_spelling(rest: &[FlatLink]) -> &'static str {
+    rest.first()
+        .map_or(ADDITIVE, |link| binary_spelling(link.op.kind))
+}
+
 /// A form that begins with an expression keyword (grammar.md section 4.4).
 fn is_keyword_form(kind: &ExprKind) -> bool {
     matches!(
@@ -260,6 +277,7 @@ fn is_operator(kind: &ExprKind) -> bool {
         kind,
         ExprKind::Unary { .. }
             | ExprKind::Binary { .. }
+            | ExprKind::Flat { .. }
             | ExprKind::Chain { .. }
             | ExprKind::Contains { .. }
             | ExprKind::With { .. }
@@ -299,6 +317,9 @@ struct Ctx {
     /// A whole `expr` directly followed by `lowest` or `highest`, which a
     /// `find` with no `lowest` or `highest` at its end would take.
     before_best: bool,
+    /// An item of a list, record, map or call, where a `find` or `count`
+    /// with no `where` at its end could take a `, x in …` that follows.
+    item: bool,
     /// Anything else ruled out.
     base: Base,
 }
@@ -310,7 +331,14 @@ impl Ctx {
         operand: false,
         word_left: false,
         before_best: false,
+        item: false,
         base: Base::Any,
+    };
+
+    /// An item of a list, record, map or call.
+    const ITEM: Ctx = Ctx {
+        item: true,
+        ..Ctx::FULL
     };
 
     /// A whole `expr`, perhaps directly followed by `lowest` or `highest`.
@@ -390,7 +418,10 @@ fn needs_brackets(kind: &ExprKind, ctx: Ctx) -> bool {
         // narrower position the form could take what follows, so it is
         // bracketed there too; in a whole `expr` it stands bare unless a
         // `find` at its end would take the `lowest` that follows.
-        return ctx.operand || ctx.min > 0 || (ctx.before_best && ends_with_open_find(kind));
+        return ctx.operand
+            || ctx.min > 0
+            || (ctx.before_best && ends_with_open_find(kind))
+            || (ctx.item && ends_with_whereless(kind));
     }
     match kind {
         ExprKind::With { .. } | ExprKind::Convert { .. } if ctx.operand && !ctx.word_left => {
@@ -416,7 +447,29 @@ fn ends_with_open_find(mut kind: &ExprKind) -> bool {
             } => match best {
                 Some((_, b)) => &b.kind,
                 None if *q == Quantifier::Find => return true,
-                None => &body.kind,
+                None => match body {
+                    Some(body) => &body.kind,
+                    None => return false,
+                },
+            },
+            ExprKind::If { otherwise, .. } => &otherwise.kind,
+            ExprKind::Repeat(r) => &r.step.kind,
+            ExprKind::Search(s) => &s.moves.kind,
+            _ => return false,
+        };
+    }
+}
+
+/// Whether a keyword form, printed bare, ends with a `find` or `count` with
+/// no `where`, `lowest` or `highest`, and so would take a binder group after
+/// a comma that followed it.
+fn ends_with_whereless(mut kind: &ExprKind) -> bool {
+    loop {
+        kind = match kind {
+            ExprKind::Quantified { best, body, .. } => match (best, body) {
+                (Some((_, b)), _) => &b.kind,
+                (None, Some(body)) => &body.kind,
+                (None, None) => return true,
             },
             ExprKind::If { otherwise, .. } => &otherwise.kind,
             ExprKind::Repeat(r) => &r.step.kind,
@@ -443,6 +496,11 @@ fn starts_with_name(mut e: &Expr, mut ctx: Ctx) -> bool {
             ExprKind::Binary { op, lhs, .. } => (
                 &**lhs,
                 Ctx::operand(operand_levels(binary_spelling(op.kind), false).0),
+            ),
+            // The left spine of the tree it stands for ends at `first`.
+            ExprKind::Flat { first, rest } => (
+                &**first,
+                Ctx::operand(operand_levels(flat_spelling(rest), false).0),
             ),
             ExprKind::Chain { first, rest } => (
                 &**first,
@@ -567,20 +625,21 @@ impl<'a> Flat<'a> {
             ExprKind::Call { callee, args } => {
                 self.w(callee.as_str());
                 self.w("(");
-                self.items(args, |f, item| f.expr(item, Ctx::FULL));
+                self.items(args, |f, item| f.expr(item, Ctx::ITEM));
                 self.w(")");
                 return !args.is_empty();
             }
             ExprKind::Field { base, field } => self.field(base, field),
             ExprKind::Unary { op, arg } => self.unary(*op, arg),
             ExprKind::Binary { op, lhs, rhs } => self.binary(op.kind, lhs, rhs),
+            ExprKind::Flat { first, rest } => self.flat_chain(first, rest),
             ExprKind::Chain { first, rest } => self.chain(first, rest),
             ExprKind::Contains {
                 collection, item, ..
             } => self.contains(collection, item),
             ExprKind::List(list) => {
                 self.w("[");
-                self.items(list, |f, item| f.expr(item, Ctx::FULL));
+                self.items(list, |f, item| f.expr(item, Ctx::ITEM));
                 self.w("]");
                 return !list.is_empty();
             }
@@ -589,7 +648,7 @@ impl<'a> Flat<'a> {
                 self.items(fields, |f, (name, value)| {
                     f.w(name.as_str());
                     f.w(": ");
-                    f.expr(value, Ctx::FULL);
+                    f.expr(value, Ctx::ITEM);
                 });
                 self.w(")");
                 return !fields.is_empty();
@@ -597,9 +656,9 @@ impl<'a> Flat<'a> {
             ExprKind::Map(entries) => {
                 self.w("{");
                 self.items(entries, |f, (key, value)| {
-                    f.expr(key, Ctx::FULL);
+                    f.expr(key, Ctx::ITEM);
                     f.w(": ");
-                    f.expr(value, Ctx::FULL);
+                    f.expr(value, Ctx::ITEM);
                 });
                 self.w("}");
                 return !entries.is_empty();
@@ -620,7 +679,7 @@ impl<'a> Flat<'a> {
                 binders,
                 body,
                 best,
-            } => self.quantified(*kind, binders, body, best.as_ref(), before_best),
+            } => self.quantified(*kind, binders, body.as_deref(), best.as_ref(), before_best),
             ExprKind::Repeat(r) => self.repeat(r, before_best),
             ExprKind::Search(s) => self.search(s, before_best),
             ExprKind::Solve {
@@ -746,18 +805,20 @@ impl<'a> Flat<'a> {
         &mut self,
         kind: Quantifier,
         binders: &'a [Binder],
-        body: &'a Expr,
+        body: Option<&'a Expr>,
         best: Option<&'a (Best, Box<Expr>)>,
         before_best: bool,
     ) {
         self.w(quantifier_word(kind));
         self.w(" ");
         self.binders(binders);
-        self.w(match kind {
-            Quantifier::Find | Quantifier::Count => " where ",
-            Quantifier::All | Quantifier::Some => ": ",
-        });
-        self.expr(body, Ctx::full(best.is_some() || before_best));
+        if let Some(body) = body {
+            self.w(match kind {
+                Quantifier::Find | Quantifier::Count => " where ",
+                Quantifier::All | Quantifier::Some => ": ",
+            });
+            self.expr(body, Ctx::full(best.is_some() || before_best));
+        }
         if let Some((which, value)) = best {
             self.w(" ");
             self.w(best_word(*which));
@@ -854,8 +915,26 @@ impl<'a> Flat<'a> {
             return;
         }
         let (left, right) = operand_levels(spelling, false);
-        let rctx = Ctx::operand(right);
         self.expr(lhs, Ctx::operand(left));
+        self.binary_rhs(op, rhs, Ctx::operand(right));
+    }
+
+    /// A flat chain, printed as the left-grouped tree it stands for: the
+    /// operands on the tree's left spine are of the chain's own level and
+    /// never bracketed, so each operator and operand follow the text before
+    /// them as in [`Flat::binary`].
+    fn flat_chain(&mut self, first: &'a Expr, rest: &'a [FlatLink]) {
+        let (left, right) = operand_levels(flat_spelling(rest), false);
+        self.expr(first, Ctx::operand(left));
+        for link in rest {
+            self.binary_rhs(link.op.kind, &link.rhs, Ctx::operand(right));
+        }
+    }
+
+    /// The operator `op` and its right operand `rhs` in the position `rctx`,
+    /// after the left operand.
+    fn binary_rhs(&mut self, op: BinaryOp, rhs: &'a Expr, rctx: Ctx) {
+        let spelling = binary_spelling(op);
         if let Some(q) = self.unit_start
             && matches!(op, BinaryOp::Mul | BinaryOp::Div)
             && starts_with_name(rhs, rctx)
@@ -1479,7 +1558,7 @@ impl<'a> Layout<'a> {
             self.line(Line {
                 indent: inner,
                 head,
-                expr: Some((e, Ctx::FULL)),
+                expr: Some((e, Ctx::ITEM)),
                 after: String::new(),
                 sep: if i.saturating_add(1) < count { "," } else { "" },
                 comment: trivia.trailing.as_ref(),
@@ -1601,7 +1680,7 @@ fn item_rows(e: &Expr) -> Vec<(&Trivia, String, &Expr)> {
         ExprKind::Map(entries) => entries
             .iter()
             .map(|i| {
-                let key = flat_text(&i.item.0, Ctx::FULL);
+                let key = flat_text(&i.item.0, Ctx::ITEM);
                 (&i.trivia, format!("{key}: "), &i.item.1)
             })
             .collect(),
@@ -1622,7 +1701,7 @@ fn forces_step1(node: &Expr, depth: usize) -> bool {
     }
     item_rows(node).into_iter().any(|(_, _, e)| {
         let mut flat = Flat::new();
-        flat.expr(e, Ctx::FULL);
+        flat.expr(e, Ctx::ITEM);
         let end = flat.out.len();
         flat.marks
             .iter()
@@ -1652,6 +1731,18 @@ fn has_commented_items(e: &Expr) -> bool {
 /// A chain of `and` or of `or`: the word and the operands, each with its
 /// position, left to right.
 fn and_or_chain(e: &Expr) -> Option<(&'static str, Vec<(&Expr, Ctx)>)> {
+    if let ExprKind::Flat { first, rest } = &e.kind {
+        // The tree it stands for, whose operators are all one word.
+        let which = rest.first()?.op.kind;
+        if !matches!(which, BinaryOp::And | BinaryOp::Or) {
+            return None;
+        }
+        let word = binary_spelling(which);
+        let (left, right) = operand_levels(word, false);
+        let mut operands = vec![(&**first, Ctx::operand(left))];
+        operands.extend(rest.iter().map(|l| (&l.rhs, Ctx::operand(right))));
+        return Some((word, operands));
+    }
     let ExprKind::Binary { op, .. } = &e.kind else {
         return None;
     };
@@ -1724,14 +1815,13 @@ fn keyword_segments(e: &Expr, tail_best: bool) -> Option<Vec<Seg<'_>>> {
             flat.w(quantifier_word(*kind));
             flat.w(" ");
             flat.binders(binders);
-            let mut segs = vec![
-                Seg::text(flat.out),
-                Seg::cond(
-                    "where ".to_string(),
-                    body,
-                    Ctx::full(best.is_some() || tail_best),
-                ),
-            ];
+            let mut segs = vec![Seg::text(flat.out)];
+            if let Some(body) = body {
+                let ctx = Ctx::full(best.is_some() || tail_best);
+                segs.push(Seg::cond("where ".to_string(), body, ctx));
+            } else if best.is_none() {
+                return None;
+            }
             if let Some((which, value)) = best {
                 let head = format!("{} ", best_word(*which));
                 segs.push(Seg::expr(head, value, Ctx::full(tail_best)));
@@ -1833,6 +1923,9 @@ fn children(e: &Expr) -> Vec<&Expr> {
         ExprKind::Field { base, .. } => vec![base],
         ExprKind::Unary { arg, .. } => vec![arg],
         ExprKind::Binary { lhs, rhs, .. } => vec![lhs, rhs],
+        ExprKind::Flat { first, rest } => std::iter::once(&**first)
+            .chain(rest.iter().map(|l| &l.rhs))
+            .collect(),
         ExprKind::Chain { first, rest } => std::iter::once(&**first)
             .chain(rest.iter().map(|l| &l.rhs))
             .collect(),
@@ -1859,7 +1952,7 @@ fn children(e: &Expr) -> Vec<&Expr> {
             best,
             ..
         } => domains(binders)
-            .chain(std::iter::once(&**body))
+            .chain(body.as_deref())
             .chain(best.as_ref().map(|(_, b)| &**b))
             .collect(),
         ExprKind::Repeat(r) => {
@@ -2216,7 +2309,7 @@ mod tests {
         ex(ExprKind::Quantified {
             kind,
             binders,
-            body: Box::new(body),
+            body: Some(Box::new(body)),
             best: best.map(|(b, e)| (b, Box::new(e))),
         })
     }
@@ -3393,6 +3486,36 @@ mod tests {
         );
         let no_lowest = search("s", n("a"), inner(), None, n("m"));
         expr_prints(&no_lowest, "search s from a until find y in ys where q: m");
+    }
+
+    #[test]
+    fn a_find_or_count_with_no_where() {
+        let bare = |kind| {
+            ex(ExprKind::Quantified {
+                kind,
+                binders: vec![binder(&["x"], dom(n("xs")))],
+                body: None,
+                best: None,
+            })
+        };
+        expr_prints(&bare(Quantifier::Count), "count x in xs");
+        expr_prints(&bare(Quantifier::Find), "find x in xs");
+        // `where true` as written is kept.
+        let written = find(
+            vec![binder(&["x"], dom(n("xs")))],
+            ex(ExprKind::Bool(true)),
+            None,
+        );
+        expr_prints(&written, "find x in xs where true");
+        // As an item, and before a `lowest` that is not its own: bracketed.
+        let items = list(vec![bare(Quantifier::Count), n("y")]);
+        expr_prints(&items, "[(count x in xs), y]");
+        let outer = find(
+            vec![binder(&["y"], dom(n("ys")))],
+            bare(Quantifier::Find),
+            Some((Best::Lowest, n("y"))),
+        );
+        expr_prints(&outer, "find y in ys where (find x in xs) lowest y");
     }
 
     #[test]

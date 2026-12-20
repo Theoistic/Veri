@@ -27,7 +27,8 @@ use super::date::{
 use super::precheck::LiteralProblem;
 use super::unit::{Problem, QuantityError};
 use crate::num::{Int, Rat};
-use crate::syntax::ErrorKind;
+use crate::syntax::ast::Ident;
+use crate::syntax::{ErrorKind, Span};
 use crate::types::TypeId;
 use crate::value::Value;
 
@@ -62,6 +63,9 @@ pub(super) fn call(
         "hour" | "minute" => call_time_part(name, args),
         "is_leap_year" => call_is_leap_year(args, cx),
         "days_in_month" => call_days_in_month(args, cx),
+        "years_between" => call_between(args, 12),
+        "months_between" => call_between(args, 1),
+        "hours_minutes" => call_hours_minutes(name, args, cx),
         // The evaluator answers these from the host's clock and never
         // calls the library for them.
         "today" | "now" => Err(LibError::Problem(LiteralProblem::new(
@@ -366,6 +370,82 @@ fn call_days_in_month(args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibEr
     let y = year_in_period(year, cx)?;
     let m = check_month(&whole_arg(month, cx, 2)?)?;
     Ok(Value::Number(Rat::from_i64(i64::from(days_in_month(y, m)))))
+}
+
+/// The whole calendar steps of `step` months from `a` to `b`: the largest
+/// `k` with `a + k * step months <= b` when `b` is not before `a`, and when
+/// it is, `-k` for the largest `k` with `a - k * step months >= b`. The
+/// steps clamp to the end of the month as `date + 1 month` does, so the
+/// dates `a + k * step months` rise with `k`, and the count from the months
+/// of the two dates is too large by at most one.
+pub(super) fn steps_between(a: Date, b: Date, step: i64) -> Result<i64, LibError> {
+    let months = |d: Date| i64::from(d.0) * 12 + i64::from(d.1);
+    let forward = b >= a;
+    let span = if forward {
+        months(b) - months(a)
+    } else {
+        months(a) - months(b)
+    };
+    let mut k = span.div_euclid(step);
+    let reached = |k: i64| -> Result<bool, LibError> {
+        let n = if forward { k * step } else { -(k * step) };
+        let d = date::add_months(a, &Int::from_i64(n)).map_err(|e| LibError::from(problem(e)))?;
+        Ok(if forward { d <= b } else { d >= b })
+    };
+    if k > 0 && !reached(k)? {
+        k -= 1;
+    }
+    Ok(if forward { k } else { -k })
+}
+
+/// `years_between(a, b)` (`step` 12) and `months_between(a, b)` (`step`
+/// 1): see [`steps_between`]. The work is a fixed few operations on small
+/// numbers, so the library cost alone is charged.
+fn call_between(args: &[Value], step: i64) -> Result<Value, LibError> {
+    let [Value::Date(ay, am, ad), Value::Date(by, bm, bd)] = args else {
+        return Err(mismatch());
+    };
+    let k = steps_between((*ay, *am, *ad), (*by, *bm, *bd), step)?;
+    Ok(Value::Number(Rat::from_i64(k)))
+}
+
+/// What `hours_minutes` needs of its duration.
+const HOURS_MINUTES_NEEDS: &str = "a duration of at least 0, such as abs(d)";
+
+/// `hours_minutes(d)`: `(hours: h, minutes: m)` with `h` the whole hours of
+/// `d` and `m` the rest in minutes, which may have a fraction. A negative
+/// duration is `invalid_argument`. One division and one subtraction are
+/// charged.
+fn call_hours_minutes(name: &str, args: &[Value], cx: &mut LibCx<'_>) -> Result<Value, LibError> {
+    let [Value::Quantity(q)] = args else {
+        return Err(mismatch());
+    };
+    let seconds = q.base_value();
+    if seconds.is_negative() {
+        return Err(LibError::Problem(LiteralProblem::new(
+            ErrorKind::InvalidArgument,
+            vec![
+                name.to_string(),
+                HOURS_MINUTES_NEEDS.to_string(),
+                q.to_string(),
+            ],
+        )));
+    }
+    let hour = Rat::from_i64(3600);
+    let h = seconds.checked_div(&hour).map_err(|_| mismatch())?.floor();
+    let whole = Rat::from_int(h.clone());
+    let rest = seconds - &(&whole * &hour);
+    let minutes = rest
+        .checked_div(&Rat::from_i64(60))
+        .map_err(|_| mismatch())?;
+    cx.budget.charge_other_op(&[seconds, &hour, &whole])?;
+    cx.budget.charge_other_op(&[seconds, &rest, &minutes])?;
+    cx.budget.check_digits(&minutes)?;
+    let field = |n: &str| Ident::new(n, Span::at(0));
+    Ok(Value::record(vec![
+        (field("hours"), Value::Number(whole)),
+        (field("minutes"), Value::Number(minutes)),
+    ]))
 }
 
 #[cfg(test)]

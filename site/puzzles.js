@@ -1,5 +1,5 @@
-import { preview } from "./replay.js?v=0.2.0-rc2";
-import { programs } from "./programs.js?v=0.2.0-rc2";
+import { preview } from "./replay.js?v=0.3.0";
+import { programs } from "./programs.js?v=0.3.0";
 
 // Keep the runnable files as the single source for both the CLI and the browser.
 // Each puzzle pairs a question as a person would ask it with the reply a model gives

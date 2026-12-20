@@ -1,10 +1,10 @@
-import { samples, topics } from "./examples.js?v=0.2.0";
+import { samples, topics } from "./examples.js?v=0.3.0";
 import { plot } from "./surface.js";
-import { drawGraph } from "./graph.js?v=0.2.0";
-import { showDocs } from "./docs.js?v=0.2.0-rc2";
+import { drawGraph } from "./graph.js?v=0.3.0";
+import { showDocs } from "./docs.js?v=0.3.0";
 
-import { puzzles, puzzleGallery } from "./puzzles.js?v=0.2.0-rc2";
-import { drawPuzzle, stopPlayback } from "./replay.js?v=0.2.0-rc2";
+import { puzzles, puzzleGallery } from "./puzzles.js?v=0.3.0";
+import { drawPuzzle, stopPlayback } from "./replay.js?v=0.3.0";
 
 const catalog = [...samples,...puzzles];
 const $ = id => document.getElementById(id);
@@ -146,7 +146,7 @@ function execute() {
   if (worker) return clear("Stopped.");
   clear("Running…");
   try {
-    const task = worker = new Worker("./runner.js?v=0.2.0-rc2", {type:"module"});
+    const task = worker = new Worker("./runner.js?v=0.3.0", {type:"module"});
     run.querySelector("span").textContent = "Stop";
     run.querySelector("svg").setAttribute("hidden","");
     task.onmessage = e => { if (worker === task) render(e.data); };

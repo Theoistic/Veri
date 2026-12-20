@@ -28,21 +28,24 @@
 //!
 //! Choices where the documents are silent: `differentiate` of a formula the
 //! engine's rules do not cover is `invalid_argument` (`differentiate needs a
-//! formula the standard rules cover, found abs(x)`); an exact root next to a
-//! quantity, whose amount is a fraction, is `no_exact_root` filled with the
-//! operation as written.
+//! formula the standard rules cover, found abs(x)`). A constant next to a
+//! quantity gives a quantity with a constant (`eval/scaled.rs`).
 
 use std::cmp::Ordering;
 
 use crate::budget::BudgetError;
-use crate::check::{Algebra, CheckedExpr};
+use crate::check::{Algebra, Call, Callee, CheckedExpr, CheckedKind};
 use crate::engine::{Cx, Unknown};
 use crate::evidence::Evidence;
 use crate::formula::{self, ExactValue, Formula, FormulaError, Symbol};
+use crate::formula::{Func, Kind};
+use crate::library::FUNCTIONS;
+use crate::num::{Int, Rat};
 use crate::syntax::ast::{BinaryOp, CompareOp};
 use crate::syntax::{Diagnostic, ErrorKind, Span};
 use crate::truth::Truth;
 use crate::types::Type;
+use crate::value::FormulaValue;
 use crate::value::{Value, as_formula, exact_to_value, formula_value, value_to_exact};
 
 use super::estimate::Callback;
@@ -52,6 +55,8 @@ use super::{Ev, Interp, Out, Stop, internal};
 /// for the square root of a negative number.
 const HINT_ESTIMATE: usize = 0;
 const HINT_NEGATIVE_ROOT: usize = 1;
+/// The message of `no_exact_root` for a radicand too large to factor.
+const MESSAGE_UNFACTORED: usize = 2;
 
 /// The fill-ins of `math_not_installed` and of `differentiate`'s
 /// `invalid_argument`.
@@ -61,7 +66,7 @@ const DIFFERENTIATE_NEEDS: &str = "a formula the standard rules cover";
 impl Interp<'_> {
     /// The stop for a formula error at `at`, `written` being the expression
     /// as written.
-    pub(super) fn formula_stop(&self, e: FormulaError, at: Span, written: &str) -> Stop {
+    pub(crate) fn formula_stop(&self, e: FormulaError, at: Span, written: &str) -> Stop {
         match e {
             FormulaError::Budget(BudgetError::Digits) | FormulaError::TooLarge => {
                 Stop::Budget(BudgetError::Digits, Some(at))
@@ -81,6 +86,10 @@ impl Interp<'_> {
                     .hint(HINT_ESTIMATE, &[written])
                     .into()
             }
+            FormulaError::Unfactored => Diagnostic::at(ErrorKind::NoExactRoot, at, &[])
+                .message(MESSAGE_UNFACTORED, &[written])
+                .hint(HINT_ESTIMATE, &[written])
+                .into(),
             FormulaError::SymbolsLeft(s) => {
                 Diagnostic::at(ErrorKind::SymbolsLeft, at, &[written, s.name()])
                     .hint(0, &[s.name()])
@@ -127,8 +136,13 @@ impl Interp<'_> {
     ) -> Result<Value, Stop> {
         match &v {
             Value::Formula(f) => {
-                let x = formula::exact_value(f.formula(), &mut self.budget)
-                    .map_err(|err| self.formula_stop(err, at, &e.print()))?;
+                let x = match formula::exact_value(f.formula(), &mut self.budget) {
+                    Ok(x) => x,
+                    // A function that only compares its arguments keeps a
+                    // constant with no exact value as it is (`eval/same.rs`).
+                    Err(err) if self.keep_constants && err.is_value_error() => return Ok(v),
+                    Err(err) => return Err(self.formula_stop(err, at, &e.print())),
+                };
                 let out = exact_to_value(x);
                 self.charge_value(&out)?;
                 Ok(out)
@@ -149,7 +163,7 @@ impl Interp<'_> {
     ) -> Result<Value, Stop> {
         match (expected, &v) {
             (Type::Number | Type::Int | Type::Nat, Value::Formula(_)) => self.number_from(v, e, at),
-            (Type::List(item), Value::List(items)) if has_formula(&v) => {
+            (Type::List(item), Value::List(items)) if has_formula(&v, &mut self.known) => {
                 let mut out = Vec::with_capacity(items.len());
                 for x in items.iter() {
                     out.push(self.numbers_in(x.clone(), item, e, at)?);
@@ -158,7 +172,7 @@ impl Interp<'_> {
                 self.charge_value(&list)?;
                 Ok(list)
             }
-            (Type::Set(item), Value::Set(items)) if has_formula(&v) => {
+            (Type::Set(item), Value::Set(items)) if has_formula(&v, &mut self.known) => {
                 let mut out = Vec::with_capacity(items.len());
                 for x in items.iter() {
                     out.push(self.numbers_in(x.clone(), item, e, at)?);
@@ -167,7 +181,7 @@ impl Interp<'_> {
                 self.charge_value(&set)?;
                 Ok(set)
             }
-            (Type::Record(fields), Value::Record(r)) if has_formula(&v) => {
+            (Type::Record(fields), Value::Record(r)) if has_formula(&v, &mut self.known) => {
                 let mut out = Vec::with_capacity(r.fields().len());
                 for ((_, t), (name, x)) in fields.iter().zip(r.fields()) {
                     out.push((name.clone(), self.numbers_in(x.clone(), t, e, at)?));
@@ -319,19 +333,60 @@ impl Interp<'_> {
         };
         match op {
             CompareOp::Eq | CompareOp::Ne => {
-                let t = formula::compare_eq(&fa, &fb, &mut self.budget).map_err(|err| {
+                let w = |s: &Self, err: FormulaError| {
                     let w = sides.map_or(String::new(), |(l, r)| {
                         format!("{} = {}", l.print(), r.print())
                     });
-                    self.formula_stop(err, at, &w)
-                })?;
+                    s.formula_stop(err, at, &w)
+                };
+                let mut t =
+                    formula::compare_eq(&fa, &fb, &mut self.budget).map_err(|err| w(self, err))?;
+                // The further steps of `=`, within their share (`eval/same.rs`).
+                if t == Truth::Unknown {
+                    t = self.beyond_compare_eq(&fa, &fb, at)?;
+                }
                 Ok(if op == CompareOp::Eq { t } else { t.not() })
             }
             _ => {
-                let order = formula::compare_order(&fa, &fb, &mut self.budget).map_err(|err| {
-                    let w = written(fa.has_symbols() || !fb.has_symbols());
-                    self.formula_stop(err, at, &w)
-                })?;
+                let order = match formula::compare_order(&fa, &fb, &mut self.budget) {
+                    Ok(o) => o,
+                    Err(err) => {
+                        // A constant without an exact value is ordered by
+                        // the engine's bounds on the difference, once they
+                        // leave zero, or once the engine's exact paths give
+                        // the point zero; bounds around zero never decide.
+                        let diff = Formula::minus(fa.clone(), fb.clone());
+                        let sign = |e: &crate::engine::Enclosure| match () {
+                            _ if e.lower.signum() > 0 => Some(Ordering::Greater),
+                            _ if e.upper.signum() < 0 => Some(Ordering::Less),
+                            _ if e.lower.is_zero() && e.upper.is_zero() => Some(Ordering::Equal),
+                            _ => None,
+                        };
+                        let found = if refinable(&err) {
+                            self.refine(&diff, 0, at, sign)?
+                        } else {
+                            None
+                        };
+                        match found {
+                            Some(o) => o,
+                            None => {
+                                let w = written(fa.has_symbols() || !fb.has_symbols());
+                                // `pi` is no symbol a program can give a
+                                // value: a constant that cannot be ordered
+                                // has no exact value.
+                                let err = match err {
+                                    FormulaError::SymbolsLeft(_)
+                                        if formula::only_pi(&fa) && formula::only_pi(&fb) =>
+                                    {
+                                        FormulaError::NoExactRoot
+                                    }
+                                    other => other,
+                                };
+                                return Err(self.formula_stop(err, at, &w));
+                            }
+                        }
+                    }
+                };
                 let holds = match op {
                     CompareOp::Lt => order == Ordering::Less,
                     CompareOp::Le => order != Ordering::Greater,
@@ -497,25 +552,212 @@ impl Interp<'_> {
     }
 }
 
+/// Whether an error of exact evaluation leaves a constant that the engine's
+/// bounds may decide: one with no exact value, or with `pi` left.
+fn refinable(err: &FormulaError) -> bool {
+    match err {
+        FormulaError::NoExactRoot
+        | FormulaError::Unfactored
+        | FormulaError::MixedRoots
+        | FormulaError::NoExactValue(_) => true,
+        FormulaError::SymbolsLeft(s) => s.name() == "pi",
+        _ => false,
+    }
+}
+
+/// Which of `floor`, `ceiling` and `round` a library function is.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Rounding {
+    Floor,
+    Ceiling,
+    Round,
+}
+
+impl Rounding {
+    fn of(name: &str) -> Option<Rounding> {
+        match name {
+            "floor" => Some(Rounding::Floor),
+            "ceiling" => Some(Rounding::Ceiling),
+            "round" => Some(Rounding::Round),
+            _ => None,
+        }
+    }
+
+    /// The whole number this gives for a fraction; `round` takes a half
+    /// away from zero.
+    fn of_rat(self, x: &Rat) -> Int {
+        match self {
+            Rounding::Floor => x.floor(),
+            Rounding::Ceiling => x.ceil(),
+            Rounding::Round => x.round(),
+        }
+    }
+
+    /// The whole number this gives for `sqrt(t)`, `t >= 0`, from the whole
+    /// square root alone: with `t = p / q`, `floor(sqrt(t))` is
+    /// `isqrt(p * q) div q`.
+    fn of_sqrt(self, t: &Rat) -> Option<Int> {
+        let pq = (t.numer() * t.denom()).to_nat()?;
+        let f = Int::from(pq.isqrt()).div_floor(t.denom()).ok()?;
+        let f_rat = Rat::from_int(f.clone());
+        let next = &f + &Int::one();
+        Some(match self {
+            Rounding::Floor => f,
+            Rounding::Ceiling if &(&f_rat * &f_rat) == t => f,
+            Rounding::Ceiling => next,
+            Rounding::Round => {
+                // Up when t >= (f + 1/2)^2, that is 4t >= (2f + 1)^2.
+                let two_f1 = Rat::from_int(&(&f + &f) + &Int::one());
+                if (t * &Rat::from_i64(4)) >= (&two_f1 * &two_f1) {
+                    next
+                } else {
+                    f
+                }
+            }
+        })
+    }
+}
+
+/// Whether a call is of `floor`, `ceiling` or `round` from the library.
+pub(super) fn is_rounding(call: &Call) -> bool {
+    match call.callee {
+        Callee::Library { row, .. } => FUNCTIONS
+            .get(row)
+            .is_some_and(|f| Rounding::of(f.name).is_some()),
+        _ => false,
+    }
+}
+
+impl Interp<'_> {
+    /// The first argument of `floor`, `ceiling` or `round`. A call of the
+    /// library's `sqrt` on a fraction not below zero is kept as the formula
+    /// `sqrt(t)`, so that the rounding needs only the whole square root, not
+    /// the square-free form (`floor(sqrt(10^24 + 1))`); anything else is
+    /// evaluated as usual.
+    pub(super) fn rounded_arg(&mut self, expr: &CheckedExpr) -> Out {
+        let CheckedKind::Call(inner) = &expr.kind else {
+            return self.eval(expr);
+        };
+        let Callee::Library { row, overload } = inner.callee else {
+            return self.eval(expr);
+        };
+        if FUNCTIONS.get(row).is_none_or(|f| f.name != "sqrt") {
+            return self.eval(expr);
+        }
+        // The node step `eval` charges.
+        self.charge(crate::budget::steps::NODE)?;
+        let (args, ev) = self.arguments(inner)?;
+        if let [Value::Number(t)] = args.as_slice()
+            && !t.is_negative()
+        {
+            let f = Formula::call(Func::Sqrt, Formula::num(t.clone()));
+            let v = Value::Formula(std::rc::Rc::new(FormulaValue::new(f, "")));
+            return Ok((v, ev));
+        }
+        self.call_library(expr, inner, row, overload, args, ev)
+    }
+
+    /// `floor`, `ceiling` or `round` of a formula (output.md section 2): of
+    /// `sqrt(t)` from the whole square root; of a formula with an exact
+    /// value, through the library as for any number (the argument is
+    /// replaced); otherwise, for a constant whose only symbol is `pi`, by the
+    /// engine's bounds once they agree on the result. `None` leaves the call
+    /// to the library, whose error is then today's.
+    pub(super) fn round_formula(
+        &mut self,
+        name: &str,
+        call: &Call,
+        args: &mut [Value],
+    ) -> Result<Option<Value>, Stop> {
+        let (Some(mode), Some(Value::Formula(fv))) = (Rounding::of(name), args.first()) else {
+            return Ok(None);
+        };
+        let f = fv.formula().clone();
+        let at = call.name.span;
+        let places = match args.get(1) {
+            None => 0,
+            Some(Value::Number(p)) => match p.to_int().and_then(|n| n.to_u64()) {
+                Some(n) if n <= self.limits().number_digits => n,
+                _ => return Ok(None),
+            },
+            Some(_) => return Ok(None),
+        };
+        let scale = Int::from_i64(10).pow(places);
+        let s = Rat::from_int(scale.clone());
+        let back = |k: Int| Rat::new(k, scale.clone()).map(Value::Number).ok();
+        if let Kind::Call(Func::Sqrt, a) = f.kind()
+            && let Some(t) = a.as_num().filter(|t| !t.is_negative())
+        {
+            let scaled = &(t * &s) * &s;
+            self.check_digits(&scaled, at)?;
+            let k = mode
+                .of_sqrt(&scaled)
+                .ok_or_else(|| internal("a negative square"))?;
+            let kr = Rat::from_int(k.clone());
+            self.budget
+                .charge_other_op(&[t, &scaled, &kr])
+                .map_err(|e| Stop::Budget(e, Some(at)))?;
+            return Ok(back(k));
+        }
+        let written = call
+            .args
+            .first()
+            .map(|a| a.expr.print())
+            .unwrap_or_default();
+        let err = match formula::exact_value(&f, &mut self.budget) {
+            Ok(x) => {
+                let out = exact_to_value(x);
+                self.charge_value(&out)?;
+                if let Some(first) = args.first_mut() {
+                    *first = out;
+                }
+                return Ok(None);
+            }
+            Err(err) if !err.is_value_error() => return Err(self.formula_stop(err, at, &written)),
+            Err(err) => err,
+        };
+        if !refinable(&err) {
+            return Ok(None);
+        }
+        let found = self.refine(&f, places, at, |e| {
+            let lo = mode.of_rat(&(&e.lower * &s));
+            let hi = mode.of_rat(&(&e.upper * &s));
+            (lo == hi).then_some(lo)
+        })?;
+        Ok(found.and_then(back))
+    }
+}
+
 /// Whether a formula is anywhere in the value. The items of each collection
 /// count against the walk meter (`budget::walk`); once it is spent the
-/// answer is no, and the run ends in `out_of_steps`.
-pub(super) fn has_formula(v: &Value) -> bool {
-    use crate::budget::walk::tick;
+/// answer is no, and the run ends in `out_of_steps`. A large collection
+/// found to hold no formula is remembered by its allocation (`Checked`), and
+/// met again counts one value instead of its walk.
+pub(super) fn has_formula(v: &Value, known: &mut super::Known) -> bool {
+    use crate::budget::walk::{spent, tick};
     let n = |len: usize| u64::try_from(len).unwrap_or(u64::MAX);
-    match v {
+    let large = super::call::is_large(v);
+    if large && known.get(v).is_some_and(|c| c.no_formula) {
+        tick(1);
+        return false;
+    }
+    let found = match v {
         Value::Formula(_) => true,
-        Value::List(items) => tick(n(items.len())) && items.iter().any(has_formula),
-        Value::Set(items) => tick(n(items.len())) && items.iter().any(has_formula),
+        Value::List(items) => tick(n(items.len())) && items.iter().any(|x| has_formula(x, known)),
+        Value::Set(items) => tick(n(items.len())) && items.iter().any(|x| has_formula(x, known)),
         Value::Record(r) => {
-            tick(n(r.fields().len())) && r.fields().iter().any(|(_, x)| has_formula(x))
+            tick(n(r.fields().len())) && r.fields().iter().any(|(_, x)| has_formula(x, known))
         }
         Value::Map(entries) => {
             tick(n(entries.len()).saturating_mul(2))
                 && entries
                     .iter()
-                    .any(|(k, x)| has_formula(k) || has_formula(x))
+                    .any(|(k, x)| has_formula(k, known) || has_formula(x, known))
         }
         _ => false,
+    };
+    if large && !found && !spent() {
+        super::call::note_no_formula(known, v);
     }
+    found
 }

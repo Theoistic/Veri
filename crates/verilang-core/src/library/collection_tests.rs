@@ -62,6 +62,7 @@ fn type_of(v: &Value) -> Type {
         Value::Text(_) => Type::Text,
         Value::Bool(_) => Type::Bool,
         Value::Quantity(q) => Type::Quantity(q.dimension().clone()),
+        Value::Scaled(q) => Type::Quantity(q.dimension().clone()),
         Value::Date(..) => Type::Date,
         Value::Time(_) => Type::Time,
         Value::Moment(_) => Type::Moment,
@@ -498,6 +499,7 @@ fn other_sections_are_not_held_here() {
                 | "last"
                 | "sort"
                 | "unique"
+                | "position"
                 | "distinct"
                 | "tally"
                 | "set"
@@ -1428,5 +1430,95 @@ fn overlapping_groups_match_exhaustive_reference() {
             assert!(actual.is_subset(&expected));
         }
         Ok(())
+    });
+}
+
+// ---------------------------------------------------------------------------
+// position
+
+#[test]
+fn position_finds_the_first_item_or_piece() {
+    assert_eq!(ok("position", vec![ints(&[10, 20, 30, 20]), int(20)]), "2");
+    assert_eq!(ok("position", vec![texts(&["a", "b"]), text("a")]), "1");
+    assert_eq!(
+        ok(
+            "position",
+            vec![text("abcdefghijklmnopqrstuvwxyz"), text("e")]
+        ),
+        "5"
+    );
+    assert_eq!(ok("position", vec![text("banana"), text("an")]), "2");
+    assert_eq!(ok("position", vec![text("abc"), text("")]), "1");
+    // Quantities are equal whatever their units.
+    let ls = Value::list(vec![qty("5", "m"), qty("1", "km")]);
+    assert_eq!(ok("position", vec![ls, qty("1000", "m")]), "2");
+    // A range is read without building it.
+    assert_eq!(ok("position", vec![range(10, 20), int(12)]), "3");
+    let huge = big_range("1", "1000000000000000000000000");
+    assert_eq!(ok("position", vec![huge, int(999)]), "999");
+    // Characters are what a reader sees: an accent is part of its letter.
+    let t = text("e\u{301}xe");
+    assert_eq!(ok("position", vec![t.clone(), text("e")]), "3");
+    assert_eq!(ok("position", vec![t, text("x")]), "2");
+}
+
+#[test]
+fn position_of_what_is_not_there_is_missing_key() {
+    assert_eq!(
+        rendered(
+            call("position", vec![ints(&[3, 5]), int(9)]),
+            "answer position(xs, 9)"
+        ),
+        "error at line 1, column 8\n  key not found: 9\n  test with: … contains …"
+    );
+    let p = problem(call("position", vec![text("abc"), text("z")]));
+    assert_eq!(p.kind, ErrorKind::MissingKey);
+    assert_eq!(p.fills, vec!["\"z\"".to_string()]);
+    assert_eq!(p.hint, Some((0, vec![])));
+    // Part of a character is not a match.
+    let p = problem(call("position", vec![text("e\u{301}"), text("e")]));
+    assert_eq!(p.kind, ErrorKind::MissingKey);
+    for (lo, hi, x) in [(1, 5, 0), (1, 5, 6), (5, 1, 3)] {
+        let p = problem(call("position", vec![range(lo, hi), int(x)]));
+        assert_eq!(p.kind, ErrorKind::MissingKey);
+    }
+    let p = problem(call(
+        "position",
+        vec![
+            range(1, 5),
+            Value::Number(Rat::from_i64(1).checked_div(&Rat::from_i64(2)).unwrap()),
+        ],
+    ));
+    assert_eq!(p.kind, ErrorKind::MissingKey);
+}
+
+#[test]
+fn position_agrees_with_a_slow_search() {
+    property("position", 0x905, 300, |rng| {
+        let len = rng.index(8);
+        let items: Vec<i64> = (0..len).map(|_| rng.range_i64(0, 5)).collect();
+        let x = rng.range_i64(0, 5);
+        let want = items
+            .iter()
+            .position(|&i| i == x)
+            .map(|i| (i + 1).to_string());
+        let got = call("position", vec![ints(&items), int(x)])
+            .ok()
+            .map(|v| show(&v));
+        let (lo, hi) = (rng.range_i64(-5, 5), rng.range_i64(-5, 5));
+        let listed: Vec<i64> = (lo..=hi).collect();
+        let r = call("position", vec![range(lo, hi), int(x)])
+            .ok()
+            .map(|v| show(&v));
+        let l = call("position", vec![ints(&listed), int(x)])
+            .ok()
+            .map(|v| show(&v));
+        if got == want && r == l {
+            Ok(())
+        } else {
+            Err(format!(
+                "{items:?} {x}: {got:?} {want:?}; {lo}..{hi}: {r:?} {l:?}"
+            ))
+        }
     });
 }

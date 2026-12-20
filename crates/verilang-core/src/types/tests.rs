@@ -229,10 +229,21 @@ fn order_and_domains() {
     }
     for t in [
         Type::Bool,
-        Type::Offset,
-        Type::list(Type::Int),
         Type::Range,
+        Type::list(Type::Int),
+        Type::list(Type::list(Type::Text)),
+        record(&[("a", Type::Int), ("b", Type::Text)]),
+        Type::list(record(&[("a", Type::Bool)])),
+    ] {
+        assert!(has_order(&t), "{t:?}");
+    }
+    for t in [
+        Type::Offset,
         Type::set(Type::Int),
+        Type::list(Type::Formula),
+        Type::list(Type::set(Type::Int)),
+        record(&[("a", Type::Int), ("b", Type::map(Type::Int, Type::Int))]),
+        Type::map(Type::Int, Type::Int),
     ] {
         assert!(!has_order(&t), "{t:?}");
     }

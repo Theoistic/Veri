@@ -1,0 +1,1 @@
+prove all x in Int: x > 0 implies x^2 > 0

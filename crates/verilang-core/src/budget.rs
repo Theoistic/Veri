@@ -31,7 +31,7 @@ impl Limits {
         steps: 1_000_000,
         memory_bytes: 64 * 1024 * 1024,
         tool_calls: 32,
-        depth: 500,
+        depth: 10_000,
         number_digits: 100_000,
     };
 }
@@ -87,6 +87,13 @@ pub mod steps {
         n.saturating_mul(bits)
     }
 
+    /// The library cost of a lookup in a set or map of `n` items, `contains`
+    /// and `get`: a tree search, `1 + ceil(log2(n + 1))`.
+    pub const fn lookup(n: u64) -> u64 {
+        let bits = (u64::BITS - n.leading_zeros()) as u64;
+        LIBRARY_CALL.saturating_add(bits)
+    }
+
     /// The library cost of `is_prime(n)`: 1, plus the cube of the number of
     /// decimal digits of `n`.
     pub const fn is_prime(decimal_digits: u64) -> u64 {
@@ -96,11 +103,11 @@ pub mod steps {
         cube.saturating_add(1)
     }
 
-    /// The library cost of `factors(n)` and `prime_factors(n)`: 1, plus the
-    /// whole part of the square root of `n`. The caller passes that whole
-    /// part, held at `u64::MAX` if it is larger.
-    pub const fn factors(whole_root: u64) -> u64 {
-        whole_root.saturating_add(1)
+    /// The library cost of `factors(n)` and `prime_factors(n)`, charged as
+    /// the work is done: 1, plus 1 per trial division made, plus 1 per
+    /// divisor `factors` produces.
+    pub const fn factors(trials: u64, produced: u64) -> u64 {
+        LIBRARY_CALL.saturating_add(trials).saturating_add(produced)
     }
 
     /// Addition, subtraction or comparison of whole numbers, beyond the node
@@ -110,10 +117,20 @@ pub mod steps {
         if limbs <= 1 { 0 } else { limbs }
     }
 
-    /// Any other number operation, beyond the node step: multiplication,
-    /// division, `div`, `mod`, powers, roots, gcd, any operation on
-    /// fractions, conversion to or from decimal text. The cost is
-    /// `ceil(limbs² / 64)`, with `limbs` as in [`whole_add`].
+    /// Multiplication, division, `div`, `mod` or gcd of two whole numbers of
+    /// `n` and `m` limbs, beyond the node step: `ceil(n · m / 64)`. The
+    /// caller charges 0 when every operand and the result fit in one limb.
+    /// For an operand that is a fraction, `n` and `m` are total sizes:
+    /// the limbs of the numerator plus those of the denominator.
+    pub const fn number_product(n: u64, m: u64) -> u64 {
+        n.saturating_mul(m).div_ceil(64)
+    }
+
+    /// Any other number operation, beyond the node step: powers, roots,
+    /// `div` and `mod` with a fraction, conversion to or from decimal text,
+    /// and the operations of the library and the math engine that state no
+    /// other rule. The cost is `ceil(limbs² / 64)`, with `limbs` as in
+    /// [`whole_add`].
     pub const fn number_other(limbs: u64) -> u64 {
         if limbs <= 1 {
             0
@@ -159,6 +176,11 @@ pub enum BudgetError {
     ToolCalls,
     /// [`Limits::depth`]: the error `too_deep_calls`.
     Depth,
+    /// The native stack allowance of the run (`Session::set_stack_allowance`),
+    /// used up before [`Limits::depth`]: the error `too_deep_calls` with the
+    /// message that names the stack, not the count. Raised only by the
+    /// interpreter's stack guard, never by a [`Budget`] charge.
+    Stack,
     /// [`Limits::number_digits`]: the error `number_too_large`.
     Digits,
 }
@@ -170,13 +192,22 @@ pub enum BudgetError {
 /// The refused charge is still added to the count (saturating), so a count
 /// can end above its limit only after an error. All counting saturates at the
 /// type's maximum, and nothing here panics.
+///
+/// Memory is two counts whose sum is checked against the limit: *scratch*,
+/// what values built by the program are charged, which the end of a round of
+/// a looping form may lower ([`Budget::release_to`]); and *pinned*, what
+/// outlives every round (the table of remembered results, the keys behind
+/// it, the parent links of a seen-set), which nothing lowers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Budget {
     limits: Limits,
     steps: u64,
-    memory: u64,
+    scratch: u64,
+    pinned: u64,
     tool_calls: u32,
     depth: u32,
+    /// False only in tests that compare with the meter that never releases.
+    releases: bool,
 }
 
 impl Budget {
@@ -185,9 +216,11 @@ impl Budget {
         Budget {
             limits,
             steps: 0,
-            memory: 0,
+            scratch: 0,
+            pinned: 0,
             tool_calls: 0,
             depth: 0,
+            releases: true,
         }
     }
 
@@ -206,33 +239,85 @@ impl Budget {
         }
     }
 
-    /// Steps used so far.
-    pub const fn steps_used(&self) -> u64 {
-        self.steps
+    /// Steps used so far. Once the walk meter is spent the run has used
+    /// its whole step budget, so this is at least [`Limits::steps`].
+    pub fn steps_used(&self) -> u64 {
+        if walk::spent() {
+            self.steps.max(self.limits.steps)
+        } else {
+            self.steps
+        }
     }
 
     /// Steps left before [`Limits::steps`]; zero once it is reached.
-    pub const fn steps_remaining(&self) -> u64 {
-        self.limits.steps.saturating_sub(self.steps)
+    pub fn steps_remaining(&self) -> u64 {
+        self.limits.steps.saturating_sub(self.steps_used())
     }
 
     /// Charges `bytes` of memory, counted from the table in [`memory`].
     /// Refused when the total would pass [`Limits::memory_bytes`].
+    /// The charge goes to scratch.
     pub fn charge_memory(&mut self, bytes: u64) -> Result<(), BudgetError> {
-        self.memory = self.memory.saturating_add(bytes);
+        self.scratch = self.scratch.saturating_add(bytes);
+        self.memory_check()
+    }
+
+    /// Charges `bytes` of memory that outlives every round: pinned, never
+    /// released. Refused as [`Budget::charge_memory`] is.
+    pub fn charge_pinned(&mut self, bytes: u64) -> Result<(), BudgetError> {
+        self.pinned = self.pinned.saturating_add(bytes);
+        self.memory_check()
+    }
+
+    fn memory_check(&self) -> Result<(), BudgetError> {
         if walk::spent() {
             // The walk meter is spent: the run ends in `out_of_steps`.
             Err(BudgetError::Steps)
-        } else if self.memory > self.limits.memory_bytes {
+        } else if self.memory_used() > self.limits.memory_bytes {
             Err(BudgetError::Memory)
         } else {
             Ok(())
         }
     }
 
-    /// Bytes charged so far.
+    /// Bytes counted now: scratch and pinned.
     pub const fn memory_used(&self) -> u64 {
-        self.memory
+        self.scratch.saturating_add(self.pinned)
+    }
+
+    /// The scratch count alone.
+    pub const fn scratch_used(&self) -> u64 {
+        self.scratch
+    }
+
+    /// Lowers scratch to `target` when it is above (a release never raises
+    /// it, and never touches pinned). Does nothing on a meter made with
+    /// `Budget::never_release` (in tests).
+    pub fn release_to(&mut self, target: u64) {
+        if self.releases {
+            self.scratch = self.scratch.min(target);
+        }
+    }
+
+    /// Whether [`Budget::release_to`] releases: false only on the meter of
+    /// tests that compare with the meter that never releases.
+    pub const fn releases(&self) -> bool {
+        self.releases
+    }
+
+    /// The meter of version one, which never releases: for tests that
+    /// compare the two (feature `testkit`).
+    #[cfg(any(test, feature = "testkit"))]
+    pub fn never_release(&mut self) {
+        self.releases = false;
+    }
+
+    /// Takes over the memory counts of `other`, both of them, and whether it
+    /// releases (a meter made again with other limits).
+    pub fn take_memory_of(&mut self, other: &Budget) {
+        self.scratch = other.scratch;
+        self.pinned = other.pinned;
+        self.releases = other.releases;
     }
 
     /// Counts one tool call. Refused, without counting, when
@@ -313,6 +398,59 @@ impl Budget {
     pub fn charge_other_op(&mut self, numbers: &[&Rat]) -> Result<(), BudgetError> {
         self.charge_number_op(max_limbs(numbers))
     }
+
+    /// Charges a multiplication, a division `/` or a gcd of `a` and `b`
+    /// giving `r`: 0 when all three fit in one limb, otherwise
+    /// [`steps::number_product`] of the total sizes of `a` and `b`. When one
+    /// of the three is a fraction, also [`steps::whole_add`] of the largest
+    /// size: reducing a fraction takes a few passes over its parts.
+    pub fn charge_product_op(&mut self, a: &Rat, b: &Rat, r: &Rat) -> Result<(), BudgetError> {
+        let limbs = max_limbs(&[a, b, r]);
+        if limbs <= 1 {
+            return Ok(());
+        }
+        let product = steps::number_product(total_limbs(a), total_limbs(b));
+        if a.is_whole() && b.is_whole() && r.is_whole() {
+            self.charge(product)
+        } else {
+            self.charge(product.saturating_add(steps::whole_add(limbs)))
+        }
+    }
+
+    /// Charges `div` or `mod` of `a` by `b` giving `r`: of two whole
+    /// numbers as [`Budget::charge_product_op`], otherwise by
+    /// [`steps::number_other`].
+    pub fn charge_div_mod_op(&mut self, a: &Rat, b: &Rat, r: &Rat) -> Result<(), BudgetError> {
+        if a.is_whole() && b.is_whole() {
+            self.charge_product_op(a, b, r)
+        } else {
+            self.charge_other_op(&[a, b, r])
+        }
+    }
+
+    /// Charges an addition, subtraction or comparison of `a` and `b`
+    /// giving `r` (for a comparison, pass `b` again): of whole numbers by
+    /// [`steps::whole_add`]; with a fraction, as [`Budget::charge_product_op`]
+    /// charges a fraction, which bounds the whole-number operations it
+    /// performs.
+    pub fn charge_add_op(&mut self, a: &Rat, b: &Rat, r: &Rat) -> Result<(), BudgetError> {
+        if a.is_whole() && b.is_whole() && r.is_whole() {
+            self.charge_whole_add(max_limbs(&[a, b, r]))
+        } else {
+            self.charge_product_op(a, b, r)
+        }
+    }
+}
+
+/// The total size of a number in 64-bit limbs: those of the numerator, plus
+/// those of the denominator when it is not 1.
+pub fn total_limbs(n: &Rat) -> u64 {
+    let num = u64::try_from(n.numer().limbs()).unwrap_or(u64::MAX);
+    if n.is_whole() {
+        num
+    } else {
+        num.saturating_add(u64::try_from(n.denom().limbs()).unwrap_or(u64::MAX))
+    }
 }
 
 /// The walk meter: a bound on the work of walks over values.
@@ -322,7 +460,10 @@ impl Budget {
 /// visit a value's tree (comparing, ordering, hashing, printing, measuring,
 /// checking a type, writing JSON) count the values they visit here, one unit
 /// each, against an allowance of `NODES_PER_STEP` times the run's step
-/// limit. The count is separate from the steps: no step count changes.
+/// limit. The count is separate from the steps, since how many values a walk
+/// visits can depend on the algorithm (a set's search), and no step count
+/// changes; but an allowance used up is the step budget used up:
+/// `Budget::steps_used` is then the limit, as the error says.
 ///
 /// `Ord` and `Hash` take no context, so the meter is kept per thread. The
 /// evaluator arms it for a run (`arm`) and the guard disarms it however the
@@ -446,7 +587,7 @@ mod tests {
         assert_eq!(limits.steps, 1_000_000);
         assert_eq!(limits.memory_bytes, 67_108_864);
         assert_eq!(limits.tool_calls, 32);
-        assert_eq!(limits.depth, 500);
+        assert_eq!(limits.depth, 10_000);
         assert_eq!(limits.number_digits, 100_000);
     }
 
@@ -476,9 +617,50 @@ mod tests {
         assert_eq!(steps::is_prime(1), 2);
         assert_eq!(steps::is_prime(10), 1001);
         assert_eq!(steps::is_prime(u64::MAX), u64::MAX);
-        assert_eq!(steps::factors(0), 1);
-        assert_eq!(steps::factors(31), 32);
-        assert_eq!(steps::factors(u64::MAX), u64::MAX);
+        assert_eq!(steps::factors(0, 0), 1);
+        assert_eq!(steps::factors(31, 4), 36);
+        assert_eq!(steps::factors(u64::MAX, 1), u64::MAX);
+        // A tree search: 1 + ceil(log2(n + 1)).
+        assert_eq!(steps::lookup(0), 1);
+        assert_eq!(steps::lookup(1), 2);
+        assert_eq!(steps::lookup(50_000), 17);
+        assert_eq!(steps::lookup(u64::MAX), 65);
+    }
+
+    #[test]
+    fn products_charge_by_the_two_sizes() {
+        assert_eq!(steps::number_product(1, 1), 1);
+        assert_eq!(steps::number_product(4000, 1), 63);
+        assert_eq!(steps::number_product(64, 64), 64);
+        assert_eq!(steps::number_product(u64::MAX, 2), u64::MAX.div_ceil(64));
+        let big = Rat::from_int(crate::num::Int::from_i128(1i128 << 100)); // two limbs
+        let small = Rat::from_i64(3);
+        let third = Rat::new(crate::num::Int::from_i64(1), crate::num::Int::from_i64(3)).unwrap();
+        let mut b = Budget::new(Limits::DEFAULT);
+        // One limb each, result one limb: nothing.
+        b.charge_product_op(&small, &small, &Rat::from_i64(9))
+            .unwrap();
+        assert_eq!(b.steps_used(), 0);
+        // Two limbs by one: ceil(2 / 64) = 1.
+        b.charge_product_op(&big, &small, &(&big * &small)).unwrap();
+        assert_eq!(b.steps_used(), 1);
+        // A fraction of one-limb parts with a one-limb result: nothing.
+        b.charge_add_op(&third, &third, &(&third + &third)).unwrap();
+        assert_eq!(b.steps_used(), 1);
+        // A fraction counts numerator and denominator, ceil(3 · 2 / 64),
+        // plus a pass over the largest part, 2.
+        let big_third = &big * &third;
+        b.charge_add_op(&big_third, &third, &(&big_third + &third))
+            .unwrap();
+        assert_eq!(b.steps_used(), 4);
+        // Whole numbers add by the largest size.
+        b.charge_add_op(&big, &small, &(&big + &small)).unwrap();
+        assert_eq!(b.steps_used(), 6);
+        // div and mod of a fraction by the general rule.
+        b.charge_div_mod_op(&big, &third, &small).unwrap();
+        assert_eq!(b.steps_used(), 7);
+        assert_eq!(total_limbs(&third), 2);
+        assert_eq!(total_limbs(&big), 2);
     }
 
     #[test]
@@ -556,12 +738,56 @@ mod meter_tests {
     }
 
     #[test]
+    fn a_spent_walk_meter_is_the_step_budget_used_up() {
+        let mut b = Budget::new(limits(100, 0, 0, 0, 1));
+        assert_eq!(b.charge(7), Ok(()));
+        let _g = walk::arm_nodes(10);
+        assert!(walk::tick(10));
+        assert_eq!(b.steps_used(), 7);
+        assert!(!walk::tick(1));
+        assert_eq!(b.steps_used(), 100);
+        assert_eq!(b.steps_remaining(), 0);
+        assert_eq!(b.charge(0), Err(BudgetError::Steps));
+    }
+
+    #[test]
     fn memory_at_the_limit() {
         let mut b = Budget::new(limits(0, 64, 0, 0, 1));
         assert_eq!(b.charge_memory(48), Ok(()));
         assert_eq!(b.charge_memory(16), Ok(()));
         assert_eq!(b.memory_used(), 64);
         assert_eq!(b.charge_memory(1), Err(BudgetError::Memory));
+    }
+
+    #[test]
+    fn scratch_and_pinned_count_together_and_only_scratch_is_released() {
+        let mut b = Budget::new(limits(0, 100, 0, 0, 1));
+        assert_eq!(b.charge_memory(40), Ok(()));
+        assert_eq!(b.charge_pinned(50), Ok(()));
+        assert_eq!(b.memory_used(), 90);
+        assert_eq!(b.scratch_used(), 40);
+        // The sum is checked, whichever part is charged.
+        assert_eq!(b.charge_pinned(11), Err(BudgetError::Memory));
+        let mut b = Budget::new(limits(0, 100, 0, 0, 1));
+        b.charge_memory(60).unwrap();
+        b.charge_pinned(30).unwrap();
+        b.release_to(10);
+        assert_eq!((b.scratch_used(), b.memory_used()), (10, 40));
+        // A release never raises the count.
+        b.release_to(50);
+        assert_eq!(b.scratch_used(), 10);
+        assert_eq!(b.charge_memory(60), Ok(()));
+        assert_eq!(b.charge_memory(1), Err(BudgetError::Memory));
+        // The meter of version one never releases.
+        let mut old = Budget::new(limits(0, 100, 0, 0, 1));
+        old.never_release();
+        old.charge_memory(60).unwrap();
+        old.release_to(0);
+        assert_eq!(old.memory_used(), 60);
+        // A meter made again takes both counts (the refused charge counted).
+        let mut again = Budget::new(limits(5, 100, 0, 0, 1));
+        again.take_memory_of(&b);
+        assert_eq!((again.scratch_used(), again.memory_used()), (71, 101));
     }
 
     #[test]

@@ -1,0 +1,2 @@
+-- the two values are one, so no two binders can differ
+answer find a, b in [pi, sqrt(pi)^2] where distinct(a, b)

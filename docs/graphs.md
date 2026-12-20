@@ -67,7 +67,7 @@ You can check the count by hand. The deadlines force each block of four slots to
 
 ## What happens when jobs cannot fit?
 
-The [capacity example](../examples/capacity.veri) gives twelve jobs twelve slots, then requires nine jobs to finish in the first eight slots. Veri 0.2.0 rules this out in 280 steps. Run `veri run --json examples/capacity.veri` to inspect `steps_used`. The reported 8,916,100,448,256 cases describe the full assignment space covered by the reasoning. They do not count individual assignments visited. The [cycle example](../corpus/search/dependency-cycle.veri) rules out a circular schedule across a billion possible slots per job.
+The [capacity example](../examples/capacity.veri) gives twelve jobs twelve slots, then requires nine jobs to finish in the first eight slots. Veri 0.3.0 rules this out in 280 steps. Run `veri run --json examples/capacity.veri` to inspect `steps_used`. The reported 8,916,100,448,256 cases describe the full assignment space covered by the reasoning. They do not count individual assignments visited. The [cycle example](../corpus/search/dependency-cycle.veri) rules out a circular schedule across a billion possible slots per job.
 
 Search can still grow exponentially when many assignments are valid or constraints depend on arbitrary functions. Return a count when you only need the number of solutions. Use a direct graph operation for reachability, connectivity or precedence alone.
 
@@ -82,6 +82,6 @@ let path = cheapest_path(roads, minutes, 1, 3)
 answer path_cost(roads, minutes, path) * 1 min
 ```
 
-Check for an empty route before interpreting a cost as a journey. For parallel edges `path_cost` takes the cheapest available link. Costs use a single scale. Attach the physical unit after summing. `astar_path` takes an additional map of lower bounds to the goal. Missing entries default to zero. For each edge from u to v, h(u) must be at most its cost plus h(v), the bounds must be nonnegative and h(goal) must be zero. Invalid bounds produce an error. Use zero throughout if you have no useful estimate.
+Check for an empty route before interpreting a cost as a journey. For parallel edges `path_cost` takes the cheapest available link. Costs use a single scale. Attach the physical unit after summing. `astar_path` takes an additional map of lower bounds to the goal. Missing entries default to zero. For each edge from u to v where the goal can be reached from v, h(u) must be at most its cost plus h(v), the bounds must be nonnegative and h(goal) must be zero. Invalid bounds produce an error. Use zero throughout if you have no useful estimate.
 
 See [reasoning puzzles](puzzles.md) for editable examples and the difference between precedence, resource constraints and weighted routes.

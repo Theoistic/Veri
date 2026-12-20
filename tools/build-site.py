@@ -27,7 +27,7 @@ CHAPTERS = {
     "implementation-guide": "Implementation guide",
     "evaluation": "Evaluation and benchmarks",
     "release-notes": "Release notes",
-    "roadmap": "0.2.0 roadmap",
+    "roadmap": "0.3.0 roadmap",
 }
 
 

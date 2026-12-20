@@ -1,0 +1,1 @@
+answer solve [x + y + z = 6, x - y = 1, x * z = 4] for [x, y, z]

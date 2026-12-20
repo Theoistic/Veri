@@ -75,17 +75,25 @@ impl<'a> Parser<'a> {
         )))
     }
 
-    /// `find`, `count`: `binders where expr`; `all`, `some`: `binders : expr`.
-    /// `find` may end with `lowest expr` or `highest expr`.
+    /// `find`, `count`: `binders (where expr)?`; `all`, `some`: `binders :
+    /// expr`. `find` may end with `lowest expr` or `highest expr`. With no
+    /// `where`, a token that could start a value is reported as before.
     fn quantified(&mut self, kind: Quantifier) -> Form {
-        let (binders, mut h) = self.binders()?;
+        let whereless = matches!(kind, Quantifier::Find | Quantifier::Count);
+        let (binders, mut h) = self.binders_of(whereless)?;
         let word = match kind {
             Quantifier::Find | Quantifier::Count => "where",
             Quantifier::All | Quantifier::Some => ":",
         };
-        self.expect_after_value(word)?;
-        let body = self.expr_bp(0)?;
-        h = h.max(body.h);
+        let mut body = None;
+        if word == ":" || self.at(word) || self.starts_value(self.pos) {
+            self.expect_after_value(word)?;
+            let e = self.expr_bp(0)?;
+            h = h.max(e.h);
+            body = Some(e.e);
+        } else {
+            self.whereless_end = Some(self.pos);
+        }
         let mut best = None;
         if kind == Quantifier::Find {
             let which = if self.at("lowest") {
@@ -106,7 +114,7 @@ impl<'a> Parser<'a> {
             ExprKind::Quantified {
                 kind,
                 binders,
-                body: body.e,
+                body,
                 best,
             },
             h,
@@ -116,6 +124,14 @@ impl<'a> Parser<'a> {
     /// `binders ::= binder_group ("," binder_group)*`, with the greatest
     /// height of a domain.
     pub(super) fn binders(&mut self) -> PResult<(Vec<Binder>, u32)> {
+        self.binders_of(false)
+    }
+
+    /// The binders of a form that may end after them: a `find` or `count`
+    /// with no `where` (`whereless`). There a comma starts another binder
+    /// group only when names and `in` follow it, so `[count x in xs, 2]` is
+    /// a list of two items.
+    fn binders_of(&mut self, whereless: bool) -> PResult<(Vec<Binder>, u32)> {
         let mut binders = Vec::new();
         let mut h = 0;
         loop {
@@ -127,11 +143,29 @@ impl<'a> Parser<'a> {
             let (domain, dh) = self.domain()?;
             h = h.max(dh);
             binders.push(Binder { names, domain });
-            if !self.eat(",") {
+            if !self.at(",") || (whereless && !self.binder_group_at(self.pos + 1)) {
                 break;
             }
+            self.bump();
         }
         Ok((binders, h))
+    }
+
+    /// True when a binder group starts at token `i`: names separated by
+    /// commas, then `in`.
+    fn binder_group_at(&self, mut i: usize) -> bool {
+        loop {
+            if !matches!(self.tok(i).kind, TokenKind::Name(_)) {
+                return false;
+            }
+            if self.tok(i + 1).is_keyword("in") {
+                return true;
+            }
+            if !self.tok(i + 1).is_symbol(",") {
+                return false;
+            }
+            i += 2;
+        }
     }
 
     /// `domain ::= range_expr | TYPE_NAME`, told apart by the capital letter.

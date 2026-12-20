@@ -1,0 +1,2 @@
+-- y = x^2 - 5 is linear in y: substituting gives x^4 - 9 * x^2 = 0
+answer solve [x^2 + y^2 = 25, y = x^2 - 5] for [x, y]

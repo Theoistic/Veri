@@ -1,0 +1,8 @@
+check 1: true    sin(x) != cos(x)
+check 2: true    x != sin(x)
+check 3: true    sqrt(x^2) != x
+check 4: true    sin(x) != sin(y)
+check 5: true
+check 6: true
+answer: (unique: [sin(x), cos(x), 3], set: set([sin(x), x]), map: {cos(x): 2, sin(x): 1}, position: 2, union: set([sin(x), x]), roots: set([sqrt(x^2), x, x^2, y]))
+evidence: computed

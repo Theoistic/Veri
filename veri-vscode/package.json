@@ -2,7 +2,7 @@
   "name": "veri",
   "displayName": "Veri",
   "description": "Veri language support: highlighting, format on save, errors on save, and running the current file. Needs the veri binary.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "veri",
   "private": true,
   "repository": "https://github.com/Theoistic/Veri",

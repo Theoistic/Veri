@@ -16,7 +16,7 @@ use std::fmt;
 
 use super::FormulaError;
 use crate::budget::Budget;
-use crate::num::{Int, Rat};
+use crate::num::{Int, Nat, Rat};
 
 /// An irrational number `a + b * sqrt(d)`: `b` is not zero and `d > 1` has no square factor.
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -571,9 +571,46 @@ fn sqrt_rat(r: &Rat, budget: &mut Budget) -> Result<ExactValue, FormulaError> {
     Ok(ExactReal::make(Rat::zero(), b, d))
 }
 
-/// `n = s² f` with `f` free of square factors, for `n > 0`, by trial division: every prime
-/// below the cube root of what remains is divided out, after which what remains has at most two
-/// prime factors and is a square exactly when it is `p²`. One step per divisor tried.
+/// The largest divisor [`square_free`] tries.
+const TRIAL_BOUND: u64 = 1 << 16;
+
+/// Below this bound `Nat::is_prime` is a proof (deterministic Miller–Rabin).
+const PROVEN_PRIME_BELOW: u128 = 3_317_044_064_679_887_385_961_981;
+
+/// The whole cube root of `v`: the largest `c` with `c³ <= v`.
+fn icbrt(v: u128) -> u64 {
+    let cube = |c: u64| {
+        u128::from(c)
+            .checked_mul(u128::from(c))
+            .and_then(|q| q.checked_mul(u128::from(c)))
+    };
+    // Bisection: `lo³ <= v < hi³`; the cube root of any u128 is below 2^43.
+    let (mut lo, mut hi) = (0u64, 1u64 << 43);
+    while hi - lo > 1 {
+        let mid = lo + (hi - lo) / 2;
+        if cube(mid).is_some_and(|q| q <= v) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    lo
+}
+
+/// The most rounds of Pollard's rho [`square_free`] spends on one radicand, one step each: enough
+/// to find a prime factor up to about 10^8 with near certainty.
+const RHO_ROUNDS: u64 = 40_000;
+
+/// `n = s² f` with `f` free of square factors, for `n > 0`. The primes up to [`TRIAL_BOUND`] (or
+/// the cube root of what remains, if lower) are divided out by trial, one step per divisor
+/// tried; every prime factor `m` keeps is then at least the next divisor `p`. `m` is settled
+/// when that is certain: it is 1, a square, below `p³` (at most two prime factors, so a square
+/// exactly when it is `q²`), or a proven prime. Otherwise, when dividing on to the cube root of
+/// `m` fits in half the steps the run has left, that is done, the bound falling as factors are
+/// found. If it does not fit, no such division is started: Pollard's rho, at most
+/// [`RHO_ROUNDS`] rounds and half the steps left, looks for a factor; its prime factors, each
+/// proven, are divided out and `m` is settled again. A factor not found or not proven prime is
+/// [`FormulaError::Unfactored`], since exact equality rests on the square-free form.
 pub(super) fn square_free(n: &Int, budget: &mut Budget) -> Result<(Int, Int), FormulaError> {
     let mut m = n.magnitude();
     let mut s = Int::one();
@@ -581,43 +618,189 @@ pub(super) fn square_free(n: &Int, budget: &mut Budget) -> Result<(Int, Int), Fo
     if m.is_zero() {
         return Ok((Int::zero(), Int::one()));
     }
-    let mut p: u64 = 2;
-    loop {
-        // Stop once p³ > m.
-        let cube = u128::from(p)
-            .checked_mul(u128::from(p))
-            .and_then(|q| q.checked_mul(u128::from(p)));
-        match (cube, m.to_u128()) {
-            (Some(c), Some(mv)) if c > mv => break,
-            (None, _) => return Err(FormulaError::TooLarge),
-            _ => {}
+    // Records `q^e` dividing `n`.
+    let mut take = |q: Int, e: u64| {
+        s = &s * &q.pow(e / 2);
+        if e % 2 == 1 {
+            f = &f * &q;
         }
+    };
+    let mut p: u64 = 2;
+    let next = |p: u64| if p == 2 { 3 } else { p + 2 };
+    // Divides `p` out of `m` as often as it goes, one step.
+    let divide = |p: u64, m: &mut Nat, budget: &mut Budget| {
         budget.charge(1)?;
         let mut e = 0u64;
         while let Ok((q, 0)) = m.div_rem_u64(p) {
-            m = q;
+            *m = q;
             e = e.saturating_add(1);
         }
-        if e > 0 {
-            let pi = Int::from_u64(p);
-            s = &s * &pi.pow(e / 2);
-            if e % 2 == 1 {
-                f = &f * &pi;
-            }
-        }
-        p = if p == 2 {
-            3
-        } else {
-            p.checked_add(2).ok_or(FormulaError::TooLarge)?
-        };
+        Ok::<u64, FormulaError>(e)
+    };
+    while !few_left(p, &m) && p <= TRIAL_BOUND {
+        let e = divide(p, &mut m, budget)?;
+        take(Int::from_u64(p), e);
+        p = next(p);
     }
-    if !m.is_one() {
-        let m_int = Int::from(m.clone());
-        if m.is_perfect_square() {
-            s = &s * &Int::from(m.isqrt());
-        } else {
-            f = &f * &m_int;
+    let mut rounds = RHO_ROUNDS;
+    loop {
+        if m.is_one() || m.is_perfect_square() || few_left(p, &m) || proven_prime(&m, budget)? {
+            break;
         }
+        // The odd divisors from `p` to the cube root of `m`, against half the steps left.
+        let needed = m
+            .to_u128()
+            .map(|v| (icbrt(v).saturating_sub(p) / 2).saturating_add(1));
+        if needed.is_some_and(|d| d <= budget.steps_remaining() / 2) {
+            while !few_left(p, &m) {
+                let e = divide(p, &mut m, budget)?;
+                take(Int::from_u64(p), e);
+                p = next(p);
+            }
+            break;
+        }
+        let Some(d) = rho(&m, &mut rounds, budget)? else {
+            return Err(FormulaError::Unfactored);
+        };
+        let Some(primes) = proven_primes(d, p, &mut rounds, budget)? else {
+            return Err(FormulaError::Unfactored);
+        };
+        for q in primes {
+            let mut e = 0u64;
+            while let Ok((r, rest)) = m.div_rem(&q) {
+                if !rest.is_zero() {
+                    break;
+                }
+                m = r;
+                e = e.saturating_add(1);
+            }
+            budget.charge(1)?;
+            take(Int::from(q), e);
+        }
+    }
+    if m.is_perfect_square() {
+        take(Int::from(m.isqrt()), 2);
+    } else if !m.is_one() {
+        // At most two prime factors and not a square, or a proven prime: square-free.
+        take(Int::from(m), 1);
     }
     Ok((s, f))
+}
+
+/// `p³`, if it fits.
+fn cube(p: u64) -> Option<u128> {
+    u128::from(p)
+        .checked_mul(u128::from(p))
+        .and_then(|q| q.checked_mul(u128::from(p)))
+}
+
+/// Whether `m`, every prime factor of which is at least `p`, has fewer than three: `m < p³`.
+fn few_left(p: u64, m: &Nat) -> bool {
+    matches!((cube(p), m.to_u128()), (Some(c), Some(v)) if c > v)
+}
+
+/// Whether `m` is proven prime: below [`PROVEN_PRIME_BELOW`], charged as `is_prime`.
+fn proven_prime(m: &Nat, budget: &mut Budget) -> Result<bool, FormulaError> {
+    if !m.to_u128().is_some_and(|v| v < PROVEN_PRIME_BELOW) {
+        return Ok(false);
+    }
+    budget.charge(crate::budget::steps::is_prime(m.decimal_digits()))?;
+    Ok(m.is_prime())
+}
+
+/// The distinct prime factors of `d`, every one of which is at least `p`, each proven; `None`
+/// when one cannot be proven or split within `rounds`.
+fn proven_primes(
+    d: Nat,
+    p: u64,
+    rounds: &mut u64,
+    budget: &mut Budget,
+) -> Result<Option<Vec<Nat>>, FormulaError> {
+    let mut primes: Vec<Nat> = Vec::new();
+    let mut todo = vec![d];
+    while let Some(x) = todo.pop() {
+        budget.charge(1)?;
+        if x.is_one() || primes.contains(&x) {
+            continue;
+        }
+        // Below `p²` with no factor below `p`, or proven: prime.
+        let below_square = u128::from(p)
+            .checked_mul(u128::from(p))
+            .is_some_and(|sq| x.to_u128().is_some_and(|v| v < sq));
+        if below_square || proven_prime(&x, budget)? {
+            primes.push(x);
+        } else if x.is_perfect_square() {
+            todo.push(x.isqrt());
+        } else {
+            let Some(y) = rho(&x, rounds, budget)? else {
+                return Ok(None);
+            };
+            let (z, _) = x.div_rem(&y)?;
+            todo.push(y);
+            todo.push(z);
+        }
+    }
+    Ok(Some(primes))
+}
+
+/// A factor of `n` strictly between 1 and `n`, for a composite `n` that is odd and not a
+/// square, by Pollard's rho with Floyd's cycle finding, the differences multiplied in batches
+/// before each gcd. One step per round; `None` once `rounds` or half the steps left are spent.
+fn rho(n: &Nat, rounds: &mut u64, budget: &mut Budget) -> Result<Option<Nat>, FormulaError> {
+    let n_int = Int::from(n.clone());
+    let gcd = |a: &Nat| Int::from(a.clone()).gcd(&n_int).magnitude();
+    let mut left = (*rounds).min(budget.steps_remaining() / 2);
+    let spent = |left: u64, rounds: &mut u64| *rounds = (*rounds).saturating_sub(left);
+    let round = |budget: &mut Budget, left: &mut u64| {
+        if *left == 0 {
+            return Ok(false);
+        }
+        *left -= 1;
+        budget.charge(1)?;
+        Ok::<bool, FormulaError>(true)
+    };
+    let before = left;
+    for c in 1u64.. {
+        let step = |x: &Nat| -> Result<Nat, FormulaError> { Ok((x * x).add_u64(c).div_rem(n)?.1) };
+        let (mut x, mut y) = (Nat::from_u64(2), Nat::from_u64(2));
+        let found = loop {
+            let (x0, y0) = (x.clone(), y.clone());
+            let mut q = Nat::one();
+            for _ in 0..64 {
+                if !round(budget, &mut left)? {
+                    spent(before - left, rounds);
+                    return Ok(None);
+                }
+                x = step(&x)?;
+                y = step(&step(&y)?)?;
+                q = (&q * &x.abs_diff(&y)).div_rem(n)?.1;
+            }
+            let g = gcd(&q);
+            if g.is_one() {
+                continue;
+            }
+            if &g != n {
+                break Some(g);
+            }
+            // The batch met the cycle: retrace it one round at a time.
+            (x, y) = (x0, y0);
+            break loop {
+                if !round(budget, &mut left)? {
+                    spent(before - left, rounds);
+                    return Ok(None);
+                }
+                x = step(&x)?;
+                y = step(&step(&y)?)?;
+                let g = gcd(&x.abs_diff(&y));
+                if !g.is_one() {
+                    break (&g != n).then_some(g);
+                }
+            };
+        };
+        if let Some(g) = found {
+            spent(before - left, rounds);
+            return Ok(Some(g));
+        }
+    }
+    Ok(None)
 }

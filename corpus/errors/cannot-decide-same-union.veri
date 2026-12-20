@@ -1,0 +1,1 @@
+answer union(set([pi]), set([sqrt(pi^2)]))

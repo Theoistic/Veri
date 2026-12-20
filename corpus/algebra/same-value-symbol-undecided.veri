@@ -1,0 +1,7 @@
+-- sin(x)^2 + cos(x)^2 = 1 is not decided, so neither is anything that asks it
+symbol x
+check [sin(x)^2 + cos(x)^2] = [1]
+check distinct(sin(x)^2 + cos(x)^2, 1)
+check [sin(x)^2 + cos(x)^2] contains 1
+check {sin(x)^2 + cos(x)^2: 1} = {1: 1}
+answer distinct([sin(x)^2 + cos(x)^2, 1])

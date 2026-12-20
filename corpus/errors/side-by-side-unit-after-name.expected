@@ -1,0 +1,3 @@
+error at line 2, column 29
+  two values side by side: i days
+  to give a unit to a value write: i * 1 day

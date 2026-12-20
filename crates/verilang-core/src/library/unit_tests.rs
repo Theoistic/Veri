@@ -645,10 +645,10 @@ fn declaring_units() {
     let e = program(&mut r, "mK = 0.001 K").unwrap_err();
     assert!(err_text(&e).ends_with("use delta_degC for a change in temperature"));
     // Definitions in other units.
-    program(&mut r, "kph = 1 km/h").unwrap();
-    assert_eq!(q(&r, "36 kph").kind_name(), "Speed");
+    program(&mut r, "kmph = 1 km/h").unwrap();
+    assert_eq!(q(&r, "36 kmph").kind_name(), "Speed");
     assert_eq!(
-        q(&r, "36 kph")
+        q(&r, "36 kmph")
             .convert(&unit_of(&r, "m/s"))
             .unwrap()
             .to_string(),
@@ -1191,4 +1191,111 @@ fn make_from_text(r: &UnitRegistry, value: &Rat, unit: &str) -> Quantity {
         Measure::Quantity(q) => q,
         Measure::Number(n) => panic!("{n}"),
     }
+}
+
+#[test]
+fn halves_of_kinds_and_units_for_sqrt() {
+    let r = reg();
+    let area = q(&r, "9 km^2");
+    assert_eq!(
+        area.dimension().half(),
+        Some(q(&r, "1 m").dimension().clone())
+    );
+    assert_eq!(
+        area.unit().half().map(|u| u.to_string()),
+        Some("km".to_string())
+    );
+    assert_eq!(
+        q(&r, "1 m^4/s^2").unit().half().map(|u| u.to_string()),
+        Some("m^2/s".to_string())
+    );
+    assert_eq!(q(&r, "1 m").dimension().half(), None);
+    assert_eq!(q(&r, "1 m").unit().half(), None);
+    // An even kind in a unit with odd powers.
+    let odd = q(&r, "9 L/cm");
+    assert!(odd.dimension().half().is_some());
+    assert_eq!(odd.unit().half(), None);
+}
+
+#[test]
+fn minus_and_abs_of_temperatures() {
+    let r = reg();
+    for t in ["5 degC", "-5 degF"] {
+        let e = q(&r, t).checked_neg().unwrap_err();
+        assert_eq!(
+            err_text(&e),
+            "cannot combine Number and Temperature - use delta_degC for a change in temperature"
+        );
+        let e = q(&r, t).checked_abs().unwrap_err();
+        assert_eq!(
+            err_text(&e),
+            "cannot combine Temperature and Number - use delta_degC for a change in temperature"
+        );
+    }
+    for t in ["5 K", "-5 delta_degC", "3 delta_degF", "-2 m"] {
+        assert_eq!(q(&r, t).checked_neg().unwrap(), q(&r, t).neg());
+        assert_eq!(q(&r, t).checked_abs().unwrap(), q(&r, t).abs());
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Energy, power, pressure, data
+// ---------------------------------------------------------------------------
+
+#[test]
+fn energy_power_and_pressure_are_the_compounds_they_equal() {
+    let r = reg();
+    let conv = |from: &str, to: &str| q(&r, from).convert(&unit_of(&r, to)).unwrap().to_string();
+    assert_eq!(conv("1 kWh", "J"), "3600000 J");
+    assert_eq!(conv("1 J", "kg*m^2/s^2"), "1 kg*m^2/s^2");
+    assert_eq!(conv("1 cal", "J"), "4.184 J");
+    assert_eq!(conv("2 kcal", "kJ"), "8.368 kJ");
+    assert_eq!(conv("1 kW", "J/s"), "1000 J/s");
+    assert_eq!(conv("1 bar", "kPa"), "100 kPa");
+    assert_eq!(conv("1 Pa", "kg/m/s^2"), "1 kg/m/s^2");
+    assert_eq!(conv("1 Pa", "J/m^3"), "1 J/m^3");
+    assert_eq!(conv("1000 psi", "Pa"), "(8896443230521 Pa) / 1290320");
+    let wh = q(&r, "1 W").mul(&q(&r, "1 h")).unwrap();
+    let Measure::Quantity(wh) = wh else {
+        panic!("a quantity")
+    };
+    assert_eq!(
+        wh.convert(&unit_of(&r, "kWh")).unwrap().to_string(),
+        "0.001 kWh"
+    );
+    let name = |t: &str| q(&r, &format!("1 {t}")).kind_name();
+    assert_eq!(name("J"), "Energy");
+    assert_eq!(name("kg*m^2/s^2"), "Energy");
+    assert_eq!(name("W*h"), "Energy");
+    assert_eq!(name("J/s"), "Power");
+    assert_eq!(name("psi"), "Pressure");
+    assert_eq!(name("B"), "Data");
+    assert_eq!(name("Mbps"), "DataRate");
+    assert_eq!(name("GB/s"), "DataRate");
+    assert_eq!(name("kph"), "Speed");
+    assert_eq!(
+        Dimension::named("Energy").unwrap().base_unit().to_string(),
+        "J"
+    );
+    assert_eq!(
+        Dimension::named("DataRate")
+            .unwrap()
+            .base_unit()
+            .to_string(),
+        "bit/s"
+    );
+}
+
+#[test]
+fn data_units_count_powers_of_1000_and_1024() {
+    let r = reg();
+    let conv = |from: &str, to: &str| q(&r, from).convert(&unit_of(&r, to)).unwrap().to_string();
+    assert_eq!(conv("1 B", "bit"), "8 bit");
+    assert_eq!(conv("1 TB", "GB"), "1000 GB");
+    assert_eq!(conv("1 TiB", "B"), "1099511627776 B");
+    assert_eq!(conv("1 GiB", "MiB"), "1024 MiB");
+    assert_eq!(conv("1 KiB", "kB"), "1.024 kB");
+    assert_eq!(conv("1 Gbps", "MB/s"), "125 MB/s");
+    assert_eq!(conv("1 kbps", "bit/s"), "1000 bit/s");
+    assert_eq!(conv("36 kph", "m/s"), "10 m/s");
 }

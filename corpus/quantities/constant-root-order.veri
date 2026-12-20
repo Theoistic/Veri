@@ -1,0 +1,5 @@
+answer (
+  sorted: sort([sqrt(2) * 1 m, 2 m, 1 m]),
+  largest: max([sqrt(3) * 1 m, 1.7 m]),
+  kept: set([sqrt(2) * 1 m, sqrt(2) * 100 cm])
+)

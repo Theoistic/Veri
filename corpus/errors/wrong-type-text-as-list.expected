@@ -1,0 +1,3 @@
+error at line 1, column 8
+  expected List of T, found Text
+  for the characters write: [c for c in "abc"]

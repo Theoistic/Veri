@@ -235,6 +235,12 @@ fn corpus_cases() {
     assert_eq!(says("min", &[times]), "90 min");
     let lengths = Value::list(vec![qty("1", "km"), qty("500", "m")]);
     assert_eq!(says("sum", &[lengths]), "1.5 km");
+    // Rounding keeps the unit and rounds the number shown.
+    assert_eq!(says("round", &[qty("3.17514", "kg"), int(2)]), "3.18 kg");
+    assert_eq!(says("round", &[qty("-2.5", "m")]), "-3 m");
+    assert_eq!(says("floor", &[qty("7.9", "m")]), "7 m");
+    assert_eq!(says("ceiling", &[qty("-7.9", "m")]), "-7 m");
+    assert_eq!(says("round", &[qty("12", "km"), int(3)]), "12 km");
 }
 
 #[test]
@@ -361,7 +367,38 @@ fn quantities_of_other_kinds_and_temperatures() {
     assert_eq!(p.hint, Some((0, vec![])));
     let one = Value::list(vec![qty("20", "degC")]);
     assert_eq!(says("sum", &[one]), "20 degC");
-    assert_eq!(says("abs", &[qty("-5", "degC")]), "5 degC");
+    // A reading in degC reflected around the scale's zero means nothing.
+    let p = problem("abs", &[qty("-5", "degC")]);
+    assert_eq!(p.kind, ErrorKind::KindMismatch);
+    assert_eq!(p.fills, vec!["Temperature", "Number"]);
+    assert_eq!(p.hint, Some((0, vec![])));
+    assert_eq!(says("abs", &[qty("-5", "K")]), "5 K");
+    assert_eq!(says("abs", &[qty("-5", "delta_degF")]), "5 delta_degF");
+}
+
+/// `text unit^n`, built as `text unit` times `1 unit`, `n - 1` times.
+fn qty_pow(text: &str, unit: &str, n: u32) -> Value {
+    let one = CompoundUnit::builtin(unit).expect("a unit");
+    let mut q = Quantity::of(rat(text), one.clone()).expect("a quantity");
+    for _ in 1..n {
+        match q.mul(&Quantity::of(rat("1"), one.clone()).expect("a quantity")) {
+            Ok(crate::library::Measure::Quantity(p)) => q = p,
+            other => panic!("{other:?}"),
+        }
+    }
+    Value::Quantity(Rc::new(q))
+}
+
+#[test]
+fn sqrt_of_quantities() {
+    assert_eq!(says("sqrt", &[qty_pow("9", "m", 2)]), "3 m");
+    assert_eq!(says("sqrt", &[qty_pow("6.25", "km", 2)]), "2.5 km");
+    assert_eq!(says("sqrt", &[qty_pow("0", "m", 2)]), "0 m");
+    // No rational root: a quantity with a constant.
+    assert_eq!(says("sqrt", &[qty_pow("2", "m", 2)]), "sqrt(2) * 1 m");
+    assert_eq!(says("sqrt", &[qty_pow("8", "m", 2)]), "sqrt(2) * 2 m");
+    let p = problem("sqrt", &[qty_pow("-4", "m", 2)]);
+    assert_eq!(p.hint, Some((super::HINT_NEGATIVE_ROOT, vec![])));
 }
 
 #[test]
@@ -485,11 +522,122 @@ fn number_costs_are_charged() {
         r.result,
         Err(LibError::Budget(BudgetError::Digits))
     ));
-    // The factor functions pay no number costs of their own.
+    // The factor functions charge their trial divisions as they make them,
+    // and `factors` each divisor: 10^6 = 2^6 · 5^6 takes 7 trials by 2, 1 by
+    // 3 and 7 by 5, and has 49 divisors.
     assert_eq!(
         run_with("factors", &[int(1_000_000)], Limits::DEFAULT).steps,
-        0
+        15 + 49
     );
+    assert_eq!(
+        run_with("prime_factors", &[int(1_000_000)], Limits::DEFAULT).steps,
+        15
+    );
+}
+
+#[test]
+fn factoring_is_charged_per_trial_division() {
+    // 2^40: 41 trials by 2, then nothing is left to try.
+    let r = run_with("prime_factors", &[int(1 << 40)], Limits::DEFAULT);
+    assert_eq!(r.steps, 41);
+    assert_eq!(shown(&r.result.expect("factors")), format!("{:?}", [2; 40]));
+    // 10^12 + 1 = 73 · 137 · 99990001: trials by 2 and the odd numbers up
+    // to 137, then to the root of 99990001.
+    let r = run_with("prime_factors", &[int(1_000_000_000_001)], Limits::DEFAULT);
+    assert!(r.steps < 6000, "{}", r.steps);
+    assert_eq!(shown(&r.result.expect("factors")), "[73, 137, 99990001]");
+    let r = run_with("factors", &[int(1_000_000_000_000)], Limits::DEFAULT);
+    assert_eq!(as_ints(&r.result.expect("factors")).len(), 169);
+    // A prime near 10^18 needs 5 · 10^8 trials: it stops on the budget.
+    let r = run_with(
+        "prime_factors",
+        &[int(1_000_000_000_000_000_003)],
+        Limits::DEFAULT,
+    );
+    assert!(matches!(
+        r.result,
+        Err(LibError::Budget(BudgetError::Steps))
+    ));
+    assert!(r.steps > Limits::DEFAULT.steps);
+    let r = run_with(
+        "factors",
+        &[int(1_000_000_000_000_000_003)],
+        Limits::DEFAULT,
+    );
+    assert!(matches!(
+        r.result,
+        Err(LibError::Budget(BudgetError::Steps))
+    ));
+    // Exactly enough steps for the trials passes; one fewer does not.
+    let exact = |steps| Limits {
+        steps,
+        ..Limits::DEFAULT
+    };
+    assert!(
+        run_with("prime_factors", &[int(1 << 40)], exact(41))
+            .result
+            .is_ok()
+    );
+    assert!(
+        run_with("prime_factors", &[int(1 << 40)], exact(40))
+            .result
+            .is_err()
+    );
+}
+
+#[test]
+fn is_prime_never_guesses_above_the_proven_bound() {
+    // Proven: below the bound, and composite above it.
+    assert_eq!(says("is_prime", &[n("1000000000000000000000007")]), "true");
+    assert_eq!(
+        says("is_prime", &[n("1000000000000000000000000000001")]),
+        "false"
+    );
+    // 10^30 + 57 is prime, but above the bound that is not proven.
+    match run("is_prime", &[n("1000000000000000000000000000057")]) {
+        Err(LibError::Problem(p)) => {
+            assert_eq!(p.kind, ErrorKind::InvalidArgument);
+            assert_eq!(
+                p.fills,
+                [
+                    "is_prime",
+                    "a whole number below 3317044064679887385961981 to prove it prime",
+                    "1000000000000000000000000000057"
+                ]
+            );
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn ranges_in_closed_form() {
+    for (lo, hi) in [(1, 10), (-5, 5), (3, 3), (5, 4), (-10, -3), (0, 1000)] {
+        let slow: i64 = (lo..=hi).sum();
+        assert_eq!(
+            says("sum", &[range(lo, hi)]),
+            slow.to_string(),
+            "{lo}..{hi}"
+        );
+        if lo <= hi {
+            assert_eq!(says("min", &[range(lo, hi)]), lo.to_string());
+            assert_eq!(says("max", &[range(lo, hi)]), hi.to_string());
+        } else {
+            assert_eq!(
+                problem("min", &[range(lo, hi)]).kind,
+                ErrorKind::EmptyCollection
+            );
+        }
+    }
+    // 1..10^15 at once: a few number operations, not 10^15 additions.
+    let huge = Value::Range(Int::one(), Int::from_i64(1_000_000_000_000_000));
+    let r = run_with("sum", std::slice::from_ref(&huge), Limits::DEFAULT);
+    assert_eq!(
+        shown(&r.result.expect("sum")),
+        "500000000000000500000000000000"
+    );
+    assert!(r.steps < 10, "{}", r.steps);
+    assert_eq!(says("max", &[huge]), "1000000000000000");
 }
 
 // ---------------------------------------------------------------------------
@@ -841,4 +989,118 @@ fn counting_without_enumerating() {
         says("binomial", &[int(100), int(50)]),
         "100891344545564193334812497256"
     );
+}
+
+// ---------------------------------------------------------------------------
+// mean, median, text with places
+// ---------------------------------------------------------------------------
+
+#[test]
+fn mean_and_median_of_numbers() {
+    assert_eq!(says("mean", &[ints(&[1, 2, 4])]), "7/3");
+    assert_eq!(says("mean", &[ints(&[5])]), "5");
+    assert_eq!(says("mean", &[Value::list(vec![n("0.5"), int(1)])]), "0.75");
+    assert_eq!(says("median", &[ints(&[5, 1, 4, 2])]), "3");
+    assert_eq!(says("median", &[ints(&[5, 1, 4])]), "4");
+    assert_eq!(says("median", &[ints(&[2, 1])]), "1.5");
+    assert_eq!(says("mean", &[range(1, 10)]), "5.5");
+    assert_eq!(says("median", &[range(-3, 4)]), "0.5");
+    assert_eq!(says("median", &[range(7, 7)]), "7");
+    for name in ["mean", "median"] {
+        let p = problem(name, &[Value::list(vec![])]);
+        assert_eq!(p.kind, ErrorKind::EmptyCollection);
+        assert_eq!(p.fills, vec![name.to_string()]);
+        assert_eq!(
+            problem(name, &[range(2, 1)]).kind,
+            ErrorKind::EmptyCollection
+        );
+    }
+}
+
+#[test]
+fn mean_and_median_of_quantities_take_the_first_unit() {
+    let lengths = Value::list(vec![qty("1", "km"), qty("500", "m")]);
+    assert_eq!(says("mean", std::slice::from_ref(&lengths)), "0.75 km");
+    assert_eq!(says("median", &[lengths]), "0.75 km");
+    let odd = Value::list(vec![qty("3", "m"), qty("1", "km"), qty("20", "cm")]);
+    assert_eq!(says("median", &[odd]), "3 m");
+    let odd = Value::list(vec![qty("1", "km"), qty("3", "m"), qty("20", "cm")]);
+    assert_eq!(says("median", &[odd]), "0.003 km");
+    // Temperatures are not added: the mean is a temperature from the
+    // differences, in the first item's scale.
+    let temps = Value::list(vec![
+        qty("20", "degC"),
+        qty("68", "degF"),
+        qty("26", "degC"),
+    ]);
+    assert_eq!(says("mean", std::slice::from_ref(&temps)), "22 degC");
+    assert_eq!(says("median", &[temps]), "20 degC");
+    let two = Value::list(vec![qty("10", "degC"), qty("15", "degC")]);
+    assert_eq!(says("median", &[two]), "12.5 degC");
+    let one = Value::list(vec![qty("300", "K")]);
+    assert_eq!(says("mean", &[one]), "300 K");
+    let changes = Value::list(vec![qty("2", "delta_degC"), qty("4", "delta_degC")]);
+    assert_eq!(says("mean", &[changes]), "3 delta_degC");
+}
+
+#[test]
+fn mean_and_median_agree_with_slow_versions() {
+    property("mean", 0x3EA, 300, |rng| {
+        let len = rng.index(6) + 1;
+        let xs: Vec<i64> = (0..len).map(|_| rng.range_i64(-50, 50)).collect();
+        let total: i64 = xs.iter().sum();
+        let want = shown(&frac(total, i64::try_from(len).unwrap_or(1)));
+        let got = says("mean", &[ints(&xs)]);
+        if got != want {
+            return Err(format!("mean({xs:?}) = {got}, not {want}"));
+        }
+        let mut sorted = xs.clone();
+        sorted.sort_unstable();
+        let mid = sorted.len() / 2;
+        let want = if sorted.len() % 2 == 1 {
+            shown(&int(sorted[mid]))
+        } else {
+            shown(&frac(sorted[mid - 1] + sorted[mid], 2))
+        };
+        let got = says("median", &[ints(&xs)]);
+        if got == want {
+            Ok(())
+        } else {
+            Err(format!("median({xs:?}) = {got}, not {want}"))
+        }
+    });
+}
+
+#[test]
+fn text_with_places_pads_and_rounds() {
+    let t = |x: Value, p: i64| says("text", &[x, int(p)]);
+    assert_eq!(t(n("3.5"), 2), "\"3.50\"");
+    assert_eq!(t(frac(2, 3), 3), "\"0.667\"");
+    assert_eq!(t(int(7), 0), "\"7\"");
+    assert_eq!(t(n("2.5"), 0), "\"3\"");
+    assert_eq!(t(n("-2.5"), 0), "\"-3\"");
+    assert_eq!(t(n("-0.004"), 2), "\"0.00\"");
+    assert_eq!(t(n("-0.005"), 2), "\"-0.01\"");
+    assert_eq!(t(n("0.05"), 3), "\"0.050\"");
+    assert_eq!(t(frac(-1, 3), 4), "\"-0.3333\"");
+    assert_eq!(t(int(12), 1), "\"12.0\"");
+    assert_eq!(t(qty("12.5", "USD"), 2), "\"12.50 USD\"");
+    assert_eq!(t(qty("-1", "degC"), 1), "\"-1.0 degC\"");
+    let long = t(frac(1, 7), 1000);
+    assert_eq!(long.len(), 1004);
+    assert!(long.starts_with("\"0.142857"));
+}
+
+#[test]
+fn text_with_places_refuses_places_outside_0_to_1000() {
+    assert_eq!(
+        rendered("text", "text(1, 1001)", &[int(1), int(1001)]),
+        "error at line 1, column 8\n  text needs a whole number from 0 to 1000, found 1001"
+    );
+    let p = problem("text", &[int(1), int(-1)]);
+    assert_eq!(p.kind, ErrorKind::InvalidArgument);
+    let p = problem("text", &[int(1), n("1.5")]);
+    assert_eq!(p.kind, ErrorKind::NotAWholeNumber);
+    // A text argument still takes the one-argument form.
+    assert_eq!(says("text", &[Value::text("a")]), "\"a\"");
 }

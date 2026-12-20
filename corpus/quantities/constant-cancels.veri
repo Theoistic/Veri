@@ -1,0 +1,6 @@
+answer (
+  area: pi * (9 m^2) / pi,
+  square: (sqrt(2) * 1 m)^2,
+  product: pi * 1 m * (2 m) / pi,
+  ratio: pi * 1 L / 1 m^3
+)

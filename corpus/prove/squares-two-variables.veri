@@ -1,0 +1,1 @@
+prove all a, b in Number: a^2 + b^2 >= 2 * a * b

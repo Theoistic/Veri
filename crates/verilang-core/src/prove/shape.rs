@@ -236,6 +236,7 @@ pub(super) fn compile(e: &CheckedExpr, ctx: &Ctx<'_>, interp: &Interp<'_>) -> Op
             | CheckedKind::NamedValue { .. }
             | CheckedKind::Call(_)
             | CheckedKind::Field { .. }
+            | CheckedKind::Flat { .. }
             | CheckedKind::Chain { .. }
             | CheckedKind::Contains { .. }
             | CheckedKind::List(_)

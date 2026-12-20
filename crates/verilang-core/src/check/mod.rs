@@ -33,13 +33,16 @@
 //!   `unknown_type` with the type as written and no hint.
 //! - A domain whose type is not a range, list, set or text is `wrong_type`
 //!   with `Range` as the expected type.
-//! - `unit_or_name` after `*` gives no hint, since the hint's wording has `/`.
 //! - The arithmetic types: `+`, `-`, `*`, `/`, `mod` and `^` on numbers give
 //!   `Number`, `div` gives `Int`, `count` gives `Int`, and `-` before a
 //!   whole-number literal is that literal, an `Int`.
 //! - The state of `repeat` and `search` has the type of its start value with
 //!   every `Int` and `Nat` in it widened to `Number`, so that a step such as
-//!   `2 * s - 3` fits it.
+//!   `2 * s - 3` fits it. An unknown item type in it (a start of `[]` or
+//!   `{}`) is filled in from the step's type and the step checked again,
+//!   while later re-checks leave fewer unknown item types; a state type that
+//!   does not settle so, such as that of `repeat s from [] for i in 1..3:
+//!   [s]`, is `wrong_type` at the step.
 //!
 //! - The arithmetic of formulas: `+`, `-`, `*`, `/` and `^` with a formula
 //!   operand and a number or formula operand give `Formula`; a formula with a
@@ -62,11 +65,12 @@ mod tests_errors;
 #[cfg(test)]
 mod validate;
 
+pub use tools::reading_hint;
 pub use tree::{
     Algebra, Arg, Binder, Bound, Call, Callee, CheckedDefine, CheckedExpr, CheckedKind,
     CheckedProgram, CheckedStmt, CheckedStmtKind, DefineBody, DefineId, Domain, Estimate,
-    EstimateEquation, Link, Origin, Param, RANGE_WHAT, Repeat, RepeatControl, Returned, RunCheck,
-    Search, Slot, ToolId, When,
+    EstimateEquation, FlatStep, Link, Origin, Param, RANGE_WHAT, Repeat, RepeatControl, Returned,
+    RunCheck, Search, Slot, ToolId, When,
 };
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -281,6 +285,9 @@ pub(super) struct Checker<'a> {
     pub(super) estimate_ok: bool,
     /// True inside an `estimate`.
     pub(super) in_estimate: bool,
+    /// How many times the step of a `repeat` or `search` was checked again
+    /// with a filled-in state type, in the whole program.
+    pub(super) state_rechecks: u32,
     /// For each statement of the first pass: the type or tool it declared.
     type_ids: Vec<Option<TypeId>>,
     tool_ids: Vec<Option<ToolId>>,
@@ -313,6 +320,7 @@ impl<'a> Checker<'a> {
             symbol_spans: BTreeMap::new(),
             estimate_ok: false,
             in_estimate: false,
+            state_rechecks: 0,
             type_ids: Vec::new(),
             tool_ids: Vec::new(),
         }
@@ -636,6 +644,7 @@ impl<'a> Checker<'a> {
                 let mut checked = Vec::with_capacity(whens.len());
                 for w in whens {
                     if let Some(when) = self.when_clause(w, &sig) {
+                        self.when_again(&checked, &when, &sig);
                         checked.push(when);
                     }
                 }
@@ -660,6 +669,25 @@ impl<'a> Checker<'a> {
                 frame_size,
                 reaches_tool: false,
             });
+        }
+    }
+
+    /// `invalid_argument` for a `when` clause whose parameter and pattern an
+    /// earlier clause already has, so that it could never be chosen:
+    /// `n needs different when patterns, found 0 twice`.
+    fn when_again(&mut self, earlier: &[When], when: &When, sig: &DefineSig) {
+        if earlier
+            .iter()
+            .any(|e| e.param == when.param && e.pattern == when.pattern)
+        {
+            let printed = when.pattern.full_text(&self.types);
+            let name = sig.params.get(when.param).map_or("", |(n, _)| n.as_str());
+            self.report(
+                Diagnostic::at(ErrorKind::InvalidArgument, when.pattern_span, &[]).message(
+                    0,
+                    &[name, "different when patterns", &format!("{printed} twice")],
+                ),
+            );
         }
     }
 

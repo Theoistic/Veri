@@ -1,0 +1,2 @@
+-- x / 2 > 1 means x >= 3 over the whole numbers
+prove all x in Int: x / 2 > 1 implies x >= 3

@@ -6,6 +6,16 @@
 
 use std::fmt::Write as _;
 
+/// Sets, for the current thread, whether the parser reads every chain of
+/// three or more terms of one left-grouped level (`a + b + c`, `p and q and
+/// r`) as a flat chain, which it otherwise builds only for a chain too long
+/// for the nesting limit. A test runs programs both ways and compares what
+/// they print: the flat chain must mean exactly what the tree means. Off
+/// unless set.
+pub fn force_flat(on: bool) {
+    crate::syntax::FORCE_FLAT.with(|f| f.set(on));
+}
+
 /// A seeded generator: SplitMix64. The same seed gives the same values on
 /// every machine.
 #[derive(Clone, Debug)]

@@ -1,0 +1,2 @@
+-- Points on a circle of radius 25 in the first quarter.
+answer find x, y in 0..1000 where x * x + y^2 = 625 and x < y

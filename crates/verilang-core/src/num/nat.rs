@@ -1,7 +1,8 @@
-//! `Nat`: unsigned, `Vec<u64>` limbs, little-endian, no leading zero limb.
+//! `Nat`: unsigned, shared `u64` limbs, little-endian, no leading zero limb.
 
 use std::cmp::Ordering;
 use std::fmt;
+use std::rc::Rc;
 
 use super::NumError;
 use super::{div, mul, radix};
@@ -10,9 +11,10 @@ use super::{div, mul, radix};
 ///
 /// The limbs are little-endian and the last limb is never zero, so zero has no limbs and every
 /// value has exactly one representation; the derived `Eq` and `Hash` are therefore by value.
+/// The limbs are shared, so a copy of a number copies none of them.
 #[derive(Clone, PartialEq, Eq, Hash, Default)]
 pub struct Nat {
-    pub(super) limbs: Vec<u64>,
+    pub(super) limbs: Rc<[u64]>,
 }
 
 /// Removes leading (most significant) zero limbs.
@@ -114,13 +116,17 @@ const E18: u128 = 1_000_000_000_000_000_000;
 
 impl Nat {
     /// Zero.
-    pub const fn zero() -> Nat {
-        Nat { limbs: Vec::new() }
+    pub fn zero() -> Nat {
+        Nat {
+            limbs: Rc::from([]),
+        }
     }
 
     /// One.
     pub fn one() -> Nat {
-        Nat { limbs: vec![1] }
+        Nat {
+            limbs: Rc::from([1]),
+        }
     }
 
     /// The value of a `u64`.
@@ -128,7 +134,9 @@ impl Nat {
         if v == 0 {
             Nat::zero()
         } else {
-            Nat { limbs: vec![v] }
+            Nat {
+                limbs: Rc::from([v]),
+            }
         }
     }
 
@@ -145,7 +153,9 @@ impl Nat {
     /// The number whose little-endian limbs are `limbs`; leading zero limbs are removed.
     pub fn from_limbs(mut limbs: Vec<u64>) -> Nat {
         trim(&mut limbs);
-        Nat { limbs }
+        Nat {
+            limbs: limbs.into(),
+        }
     }
 
     /// The little-endian limbs, with no leading zero limb (empty for zero).
@@ -155,7 +165,7 @@ impl Nat {
 
     /// The value as a `u64`, if it fits.
     pub fn to_u64(&self) -> Option<u64> {
-        match self.limbs.as_slice() {
+        match &self.limbs[..] {
             [] => Some(0),
             [a] => Some(*a),
             _ => None,
@@ -164,7 +174,7 @@ impl Nat {
 
     /// The value as a `u128`, if it fits.
     pub fn to_u128(&self) -> Option<u128> {
-        match self.limbs.as_slice() {
+        match &self.limbs[..] {
             [] => Some(0),
             [a] => Some(u128::from(*a)),
             [a, b] => Some(u128::from(*a) | (u128::from(*b) << 64)),
@@ -184,7 +194,7 @@ impl Nat {
 
     /// Whether the value is one.
     pub fn is_one(&self) -> bool {
-        self.limbs.as_slice() == [1]
+        self.limbs[..] == [1]
     }
 
     /// Whether the value is even (zero is even).
@@ -210,7 +220,7 @@ impl Nat {
     /// The number of zero bits below the lowest one bit; 0 for zero.
     pub fn trailing_zeros(&self) -> u64 {
         let mut count = 0u64;
-        for &l in &self.limbs {
+        for &l in self.limbs.iter() {
             if l == 0 {
                 count = count.saturating_add(64);
             } else {
@@ -232,7 +242,7 @@ impl Nat {
             None
         } else {
             Some(Nat {
-                limbs: sub_limbs(&self.limbs, &other.limbs),
+                limbs: sub_limbs(&self.limbs, &other.limbs).into(),
             })
         }
     }
@@ -241,33 +251,33 @@ impl Nat {
     pub fn abs_diff(&self, other: &Nat) -> Nat {
         if self >= other {
             Nat {
-                limbs: sub_limbs(&self.limbs, &other.limbs),
+                limbs: sub_limbs(&self.limbs, &other.limbs).into(),
             }
         } else {
             Nat {
-                limbs: sub_limbs(&other.limbs, &self.limbs),
+                limbs: sub_limbs(&other.limbs, &self.limbs).into(),
             }
         }
     }
 
     /// `self * m`.
     pub fn mul_u64(&self, m: u64) -> Nat {
-        let mut limbs = self.limbs.clone();
+        let mut limbs = self.limbs.to_vec();
         mul_add_small(&mut limbs, m, 0);
-        Nat { limbs }
+        Nat::from_limbs(limbs)
     }
 
     /// `self + a`.
     pub fn add_u64(&self, a: u64) -> Nat {
-        let mut limbs = self.limbs.clone();
+        let mut limbs = self.limbs.to_vec();
         mul_add_small(&mut limbs, 1, a);
-        Nat { limbs }
+        Nat::from_limbs(limbs)
     }
 
     /// Truncating division with remainder: `(q, r)` with `self = q * d + r` and `r < d`.
     pub fn div_rem(&self, d: &Nat) -> Result<(Nat, Nat), NumError> {
         div::div_rem(&self.limbs, &d.limbs)
-            .map(|(q, r)| (Nat { limbs: q }, Nat { limbs: r }))
+            .map(|(q, r)| (Nat::from_limbs(q), Nat::from_limbs(r)))
             .ok_or(NumError::DivisionByZero)
     }
 
@@ -277,7 +287,7 @@ impl Nat {
             return Err(NumError::DivisionByZero);
         }
         let (q, r) = div::div_rem_small(&self.limbs, d);
-        Ok((Nat { limbs: q }, r))
+        Ok((Nat::from_limbs(q), r))
     }
 
     /// `self mod d` for a `u64` divisor, without building the quotient.
@@ -285,12 +295,7 @@ impl Nat {
         if d == 0 {
             return Err(NumError::DivisionByZero);
         }
-        let d = u128::from(d);
-        let mut rem = 0u128;
-        for &l in self.limbs.iter().rev() {
-            rem = ((rem << 64) | u128::from(l)) % d;
-        }
-        Ok(rem as u64)
+        Ok(div::rem_small(&self.limbs, d))
     }
 
     /// `self * 2^bits`. The caller bounds `bits`.
@@ -308,7 +313,7 @@ impl Nat {
             out.extend_from_slice(&self.limbs);
         } else {
             let mut carry = 0u64;
-            for &l in &self.limbs {
+            for &l in self.limbs.iter() {
                 out.push((l << shift) | carry);
                 carry = l >> (64 - shift);
             }
@@ -420,13 +425,13 @@ impl Nat {
 
 fn add_nat(a: &Nat, b: &Nat) -> Nat {
     Nat {
-        limbs: add_limbs(&a.limbs, &b.limbs),
+        limbs: add_limbs(&a.limbs, &b.limbs).into(),
     }
 }
 
 fn mul_nat(a: &Nat, b: &Nat) -> Nat {
     Nat {
-        limbs: mul::mul(&a.limbs, &b.limbs),
+        limbs: mul::mul(&a.limbs, &b.limbs).into(),
     }
 }
 

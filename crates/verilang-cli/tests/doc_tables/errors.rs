@@ -8,7 +8,7 @@
 use std::cell::RefCell;
 
 use super::markdown::{Table, code_spans, document, section, table};
-use verilang_core::syntax::{ERRORS, ErrorInfo, ErrorKind, Phase, SLIPS};
+use verilang_core::syntax::{ERRORS, ErrorInfo, ErrorKind, FUNCTION_ALIASES, Phase, SLIPS};
 
 /// The three tables of output.md section 5, by heading, with their phase.
 const PHASE_TABLES: &[(&str, Phase)] = &[
@@ -24,12 +24,6 @@ const NOT_TEXTS: &[(&str, &str, &str, &str)] = &[
         "unexpected_character",
         "Hint",
         "@",
-        "an example of a character that has no hint",
-    ),
-    (
-        "unexpected_character",
-        "Hint",
-        "#",
         "an example of a character that has no hint",
     ),
     (
@@ -69,6 +63,36 @@ const NOT_TEXTS: &[(&str, &str, &str, &str)] = &[
         "the statement after which the hint is given",
     ),
     (
+        "expected",
+        "Hint",
+        "for",
+        "the word at which the second hint is given",
+    ),
+    (
+        "expected",
+        "Hint",
+        "of",
+        "the word at which the sixth hint is given",
+    ),
+    (
+        "expected",
+        "Hint",
+        "not",
+        "the word at which the seventh hint is given",
+    ),
+    (
+        "expected",
+        "Hint",
+        "mod",
+        "a word whose call takes the hint of the function names",
+    ),
+    (
+        "expected",
+        "Hint",
+        "div",
+        "a word whose call takes the hint of the function names",
+    ),
+    (
         "unclosed_bracket",
         "Message",
         "[",
@@ -93,6 +117,36 @@ const NOT_TEXTS: &[(&str, &str, &str, &str)] = &[
         "a token that is filled in for `…`",
     ),
     (
+        "side_by_side",
+        "Hint",
+        "[",
+        "the token before which the second hint is given",
+    ),
+    (
+        "side_by_side",
+        "Hint",
+        "if",
+        "the word before which the third hint is given",
+    ),
+    (
+        "side_by_side",
+        "Hint",
+        "count",
+        "a form whose binder the third hint is for",
+    ),
+    (
+        "side_by_side",
+        "Hint",
+        "find",
+        "a form whose binder the third hint is for",
+    ),
+    (
+        "not_a_unit",
+        "Hint",
+        "solve … for x",
+        "the condition for the first hint",
+    ),
+    (
         "not_a_unit",
         "Hint",
         "offset(",
@@ -103,6 +157,30 @@ const NOT_TEXTS: &[(&str, &str, &str, &str)] = &[
         "Hint",
         "add brackets: (10 km) / h",
         "the hint filled in from a program, as an example",
+    ),
+    (
+        "wrong_type",
+        "Hint",
+        "write text(5)",
+        "the hint filled in from a program, as an example",
+    ),
+    (
+        "unknown_field",
+        "Hint",
+        "solve",
+        "the form whose result the second hint is for",
+    ),
+    (
+        "wrong_type",
+        "Hint",
+        "solve",
+        "the form whose result the third hint is for",
+    ),
+    (
+        "wrong_type",
+        "Hint",
+        "get",
+        "the function the third hint is for",
     ),
     (
         "wrong_argument_count",
@@ -139,12 +217,20 @@ const NOT_TEXTS: &[(&str, &str, &str, &str)] = &[
 /// Code spans that continue the previous text after `or`: kind, column, span,
 /// and the start of the previous text that the span leaves out.
 /// `did you mean: let …` or `answer …` is read as two hints.
-const CONTINUED: &[(&str, &str, &str, &str)] = &[(
-    "missing_statement_keyword",
-    "Hint",
-    "answer …",
-    "did you mean: ",
-)];
+const CONTINUED: &[(&str, &str, &str, &str)] = &[
+    (
+        "missing_statement_keyword",
+        "Hint",
+        "answer …",
+        "did you mean: ",
+    ),
+    (
+        "missing_statement_keyword",
+        "Hint",
+        "check …",
+        "did you mean: ",
+    ),
+];
 
 /// Cells that end with `likewise for` and a list: kind, column, and the word
 /// of the last text before the clause that each listed span replaces. The
@@ -166,12 +252,18 @@ const HINTS_ELSEWHERE: &[(&str, &str)] = &[
         "unknown_unit",
         "(units.md) section 8, Names that are rejected with a hint",
     ),
+    ("unknown_function", "the table of function names below"),
 ];
 
 /// Code spans in a Written cell of a slip table that are not a spelling:
 /// the hint of the row, the span, and why.
 const SLIP_NOT_WRITTEN: &[(&str, &str, &str)] = &[
     ("use not", "=", "the character that must not follow"),
+    (
+        "write 5 - -3, or put a space before -- to start a comment",
+        "5--3",
+        "an example of the slip in a program",
+    ),
     ("use mod", "15%3", "an example of the slip in a program"),
     ("use mod", "a % b", "an example of the slip in a program"),
     (
@@ -199,7 +291,10 @@ const SLIP_NOT_WRITTEN: &[(&str, &str, &str)] = &[
 /// Code spans in output.md section 5, outside its fenced blocks, that have
 /// the form of a kind name (lower-case letters and underscores, with at
 /// least one underscore) and are not a kind.
-const NOT_KINDS: &[(&str, &str)] = &[];
+const NOT_KINDS: &[(&str, &str)] = &[
+    ("index_of", "a function name of another language"),
+    ("find_index", "a function name of another language"),
+];
 
 fn errors_section() -> String {
     section(&document("output.md"), "5. Errors")
@@ -670,9 +765,10 @@ fn the_bullets_of_reading_agree_with_the_hints() {
     for name in ["unknown_unit", "not_a_unit"] {
         let mut matched = 0;
         for hint in row_of(name).hints {
-            let (start, _) = hint
-                .split_once('…')
-                .unwrap_or_else(|| panic!("the hint {hint:?} of {name} fills nothing in"));
+            // A hint that fills nothing in is a fixed text, matched elsewhere.
+            let Some((start, _)) = hint.split_once('…') else {
+                continue;
+            };
             for bullet in &bullets {
                 for span in code_spans(bullet) {
                     if span.starts_with(start) {
@@ -765,4 +861,29 @@ fn fits_fills_in_each_mark() {
         "for inches write: 5 inches"
     ));
     assert!(fits("plain", "plain"));
+}
+
+#[test]
+fn the_function_aliases_are_those_of_the_table() {
+    let text = section(&errors_section(), "Checking the program");
+    let found = table(&text, &["Written", "Hint"]);
+    let documented: Vec<(Vec<String>, String)> = found
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(at, cells)| {
+            let what = format!("the function names, row {}", at + 1);
+            (code_spans(&cells[0]), whole_span(&cells[1], &what))
+        })
+        .collect();
+    let held: Vec<(Vec<String>, String)> = FUNCTION_ALIASES
+        .iter()
+        .map(|row| {
+            (
+                row.written.iter().map(|w| w.to_string()).collect(),
+                row.hint.to_string(),
+            )
+        })
+        .collect();
+    assert_eq!(held, documented, "FUNCTION_ALIASES differs from output.md");
 }

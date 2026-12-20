@@ -1,5 +1,5 @@
 # Run from the repository root after building the CLI and packaging the VSIX.
-param([string]$Package = 'target/rc-0.2.0/veri-0.2.0.vsix')
+param([string]$Package = 'target/rc-0.3.0/veri-0.3.0.vsix')
 $ErrorActionPreference = 'Stop'
 $base = Join-Path (Resolve-Path target) ("editor-" + [guid]::NewGuid().ToString("N"))
 $work = Join-Path $base 'work'

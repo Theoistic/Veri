@@ -270,3 +270,17 @@ fn json_with_100_000_checks() {
     );
     assert!(took <= target * 10, "JSON: {took:?}");
 }
+
+/// A library call that only looks at a long list (`length`) costs no walk of
+/// the list: 100 000 such calls on 100 000 items are not 10^10 item visits.
+#[test]
+#[ignore = "performance case; run with cargo test --release -- --ignored"]
+fn library_calls_on_a_long_list() {
+    report_large(
+        "100 000 calls of length on 100 000 items",
+        "let xs = [i mod 7 for i in 1..100000]\nanswer sum([length(xs) for i in 1..100000])\n"
+            .to_string(),
+        Duration::from_millis(300),
+        "answer: 10000000000",
+    );
+}

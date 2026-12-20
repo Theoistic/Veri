@@ -1,0 +1,2 @@
+-- a sum of squares takes no conditions
+prove all x in Number: x > 0 implies x^2 + 1 > 0

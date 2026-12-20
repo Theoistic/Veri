@@ -31,7 +31,9 @@ use crate::syntax::Delivery;
 use crate::types::{Accept, Type, TypeId, Types, accepts, common, has_order};
 
 use super::table::{FUNCTIONS, Function};
-use super::unit::Dimension;
+use super::unit::{BaseKind, Dimension};
+use crate::syntax::Span;
+use crate::syntax::ast::Ident;
 
 /// The forms whose type letter must have an order (library.md sections 2 and
 /// 4: "any type with an order"). The signature texts cannot say this.
@@ -66,6 +68,10 @@ pub enum SigType {
     Solutions,
     /// `Quantity`: a quantity of any one kind.
     Quantity,
+    /// `Duration`: a quantity of the kind duration.
+    Duration,
+    /// `(name: X, …)`: a record with these fields, in this order.
+    Record(Vec<(&'static str, SigType)>),
     /// `T`, `K` or `V`.
     Var(TypeVar),
     /// `List of X`.
@@ -228,7 +234,15 @@ fn read_signature(row: usize, overload: usize, f: &'static Function) -> Option<S
 
 /// Reads a type as the table writes it: `Number`, `List of List of T`,
 /// `Map of K to V`.
-fn read_type(text: &str) -> Option<SigType> {
+fn read_type(text: &'static str) -> Option<SigType> {
+    if let Some(fields) = text.strip_prefix('(').and_then(|t| t.strip_suffix(')')) {
+        let mut out = Vec::new();
+        for field in fields.split(", ") {
+            let (name, ty) = field.split_once(": ")?;
+            out.push((name, read_type(ty)?));
+        }
+        return Some(SigType::Record(out));
+    }
     let words: Vec<&str> = text.split_whitespace().collect();
     let (ty, rest) = read_words(&words)?;
     rest.is_empty().then_some(ty)
@@ -250,6 +264,7 @@ fn read_words<'a>(words: &'a [&'a str]) -> Option<(SigType, &'a [&'a str])> {
         "Formula" => Some(SigType::Formula),
         "Solutions" => Some(SigType::Solutions),
         "Quantity" => Some(SigType::Quantity),
+        "Duration" => Some(SigType::Duration),
         "T" => Some(SigType::Var(TypeVar::T)),
         "K" => Some(SigType::Var(TypeVar::K)),
         "V" => Some(SigType::Var(TypeVar::V)),
@@ -512,10 +527,24 @@ fn try_form(
         .into_iter()
         .map(|(param, accept)| (instantiate(param, &b), accept))
         .collect();
+    let mut result = instantiate(&sig.gives, &b);
+    // `sqrt(q: Quantity)` halves the kind's powers: `Length` for `Area`; a
+    // kind with an odd power has no root (library.md section 2).
+    if sig.name == "sqrt"
+        && let Type::Quantity(d) = &result
+    {
+        let Some(half) = d.half() else {
+            return Err(CallProblem::WrongType {
+                expected: Type::Number.written(types),
+                found: result.written(types),
+            });
+        };
+        result = Type::Quantity(half);
+    }
     Ok(Chosen {
         row: sig.row,
         overload: sig.overload,
-        result: instantiate(&sig.gives, &b),
+        result,
         args,
     })
 }
@@ -566,6 +595,9 @@ fn unify(param: &SigType, found: &Type, b: &mut Bindings, loose: bool) -> Option
             },
             _ => None,
         },
+        SigType::Duration => exact(duration()),
+        // A record is only ever a result.
+        SigType::Record(_) => None,
         SigType::Var(v) => {
             let joined = match b.var(*v) {
                 Some(bound) => common(bound, found)?,
@@ -613,11 +645,23 @@ fn instantiate(t: &SigType, b_vars: &Bindings) -> Type {
             .kind
             .as_ref()
             .map_or(Type::Any, |d| Type::Quantity(d.clone())),
+        SigType::Duration => duration(),
+        SigType::Record(fields) => Type::Record(
+            fields
+                .iter()
+                .map(|(name, t)| (Ident::new(name, Span::at(0)), instantiate(t, b_vars)))
+                .collect(),
+        ),
         SigType::Var(v) => b_vars.var(*v).cloned().unwrap_or(Type::Any),
         SigType::List(item) => Type::list(instantiate(item, b_vars)),
         SigType::Set(item) => Type::set(instantiate(item, b_vars)),
         SigType::Map(k, v) => Type::map(instantiate(k, b_vars), instantiate(v, b_vars)),
     }
+}
+
+/// The type of a duration.
+fn duration() -> Type {
+    Type::Quantity(Dimension::base(BaseKind::Duration))
 }
 
 /// The expected type of a `wrong_type` message: bound letters filled in, an
@@ -669,7 +713,7 @@ mod tests {
     #[test]
     fn overloads_count_rows_of_one_name() {
         let rounds: Vec<usize> = forms("round").map(|s| s.overload).collect();
-        assert_eq!(rounds, vec![0, 1]);
+        assert_eq!(rounds, vec![0, 1, 2, 3]);
         let min = forms("min").next().expect("min");
         assert!(min.variadic);
         assert_eq!(min.params.len(), 2);
@@ -749,9 +793,13 @@ mod tests {
             })
         );
         assert_eq!(
-            resolve("min", &[Type::Bool, Type::Bool]),
-            Err(CallProblem::NotOrdered(Type::Bool))
+            resolve(
+                "min",
+                &[Type::Set(Type::Int.into()), Type::Set(Type::Int.into())]
+            ),
+            Err(CallProblem::NotOrdered(Type::Set(Type::Int.into())))
         );
+        assert!(resolve("min", &[Type::Bool, Type::Bool]).is_ok());
     }
 
     #[test]

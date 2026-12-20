@@ -1,0 +1,2 @@
+let people = [(name: "Ann", age: 41), (name: "Bo", age: 29), (name: "Cy", age: 41)]
+answer sort([(age: p.age, name: p.name) for p in people])

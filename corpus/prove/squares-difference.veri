@@ -1,0 +1,1 @@
+prove all a, b in Int: (a - b)^2 >= 0

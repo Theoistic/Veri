@@ -61,7 +61,7 @@ The rule behind every row: **a value is printed as the Veri text that would prod
 | Map | Curly brackets, entries in printing order of their keys | `{"bolt": 4, "nut": 10}`, `{}` |
 | Record | Round brackets, fields in declared order | `(a: 0, b: 5)` |
 | Range | | `1..10`, `10..1` |
-| Quantity | Number, space, unit, below. A number that does not end as a decimal gives `(n unit) / d` | `3.2 km`, `80 km/h`, `41 apples`, `(1 km) / 3` |
+| Quantity | Number, space, unit, below. A number that does not end as a decimal gives `(n unit) / d`. A number with an exact constant gives the constant, ` * `, then the quantity | `3.2 km`, `80 km/h`, `41 apples`, `(1 km) / 3`, `pi * 9 m^2` |
 | Date | | `date(2027, 1, 25)` |
 | Time | Seconds only when not zero | `time(14, 30)`, `time(14, 30, 15)` |
 | Offset | Hours from UTC, as a number | `offset(1)`, `offset(5.5)`, `offset(-3)` |
@@ -85,6 +85,24 @@ The rule behind every row: **a value is printed as the Veri text that would prod
 - A result with no dimension is a plain number: `10 km / 2 km` prints `5`, and `10 km / 500 m` prints `20`.
 - Three results have a unit the program did not spell. `date - date` prints with `days`: `45 days`. `moment - moment` prints in `s`: `3600 s`. `time - time` prints in `min`, with its sign: `-150 min`.
 - `sum` of an empty list of quantities gives 0 in the base unit of the kind, written with its symbol from [units.md](units.md) section 2, Kinds: `0 m`.
+- A quantity whose number is an exact constant prints the constant, ` * `, then a quantity as above. The number is split into a rational content, which is positive and goes into the quantity, and the constant left, which carries the sign and prints as an exact root or a formula prints, in brackets when it is a sum. The content is the greatest common divisor of the rational coefficients, so a sum whose terms share none keeps 1. The text reads back as the same value.
+
+| Written | Prints |
+| --- | --- |
+| `pi * r^2` with `r = 3 m` | `pi * 9 m^2` |
+| `sqrt(2) * (3 m)` | `sqrt(2) * 3 m` |
+| `(1 + sqrt(2)) * (3 m)` | `(1 + sqrt(2)) * 3 m` |
+| `2 * pi * (1 m)` | `pi * 2 m` |
+| `-pi * (3 m)` | `-pi * 3 m` |
+| `pi / 3 * (1 m)` | `pi * (1 m) / 3` |
+| `(2 * pi + 4) * (1 m)` | `(pi + 2) * 2 m` |
+| `pi * (1 m) + 2 m` | `(pi + 2) * 1 m` |
+| `(1 - sqrt(2)) * (6 m)` | `(1 - sqrt(2)) * 6 m` |
+| `-(1 + sqrt(2)) * (3 m)` | `(-1 - sqrt(2)) * 3 m` |
+| `sqrt(2) / 2 * (1 m)` | `sqrt(2) * 0.5 m` |
+| `6 / (pi * 3 s)` | `1 / pi * 2 s^-1` |
+
+- When the units cancel the result is the exact number: `(pi * 9 m^2) / (1 m^2)` prints `9 * pi`. When the constant cancels it is an ordinary quantity: `(pi * 9 m^2) / pi` prints `9 m^2`.
 
 ### Formulas and exact roots
 
@@ -119,13 +137,14 @@ Mixed roots such as `sqrt(2) + sqrt(3)` can remain exact symbolic formulas.
 - Digits are truncated towards zero, never rounded, so every printed digit is a digit of the true value: the root of `x^5 - x - 1` near 1.1673039 prints `x ≈ 1.167303`, and `-0.5235987…` prints `-0.523598`. This rule has no exception.
 - The engine first tries to evaluate the expression exactly: exact arithmetic, `exp(0)`, `log(1)`, `sin(0)`, `cos(0)` and exact square roots. An exact value is printed with its N digits: `estimate sqrt(9 / 4)` prints `≈ 1.500000`.
 - Otherwise the engine computes bounds at increasing working precisions and prints only when both bounds truncate to the same N-digit value; if they never do, the error is `cannot_estimate` (section 5). The precisions and the rule for when bounds agree are in [implementation-guide.md](implementation-guide.md) section 7, "`verilang_core::math`".
+- An estimate of a quantity fixes the number the quantity shows, in its unit, then writes the unit: `estimate pi * (3 m)^2 to 2 digits` prints `≈ 28.27 m^2`, and `estimate 3 km / 7 to 4 digits` prints `≈ 0.4285 km`.
 - On an equation, a root is reported only where both sides have defined bounds over the whole of the final interval. A change of order across a point where a side is undefined, such as a division by an interval that contains zero, is not a root and is not printed.
 - A value that truncates to zero prints without a sign: `≈ 0.000000`.
 - An `estimate` form is allowed only directly after `answer`, so an estimate never appears inside a list, a record or a later calculation. Output with `≈` is the one exception to the paste-back rule.
 
 ### Order inside sets and maps
 
-Sets and maps print their items in printing order, so output never depends on how they were built. Printing order is the order of `<` and `sort`: numbers by value, quantities of one kind by size, text in dictionary order ([library.md](library.md) section 4, "Lists, sets and maps"), dates, times and moments in time order, calendar steps by size, and the named values of one type in declaration order. It extends to every other value: `false` before `true`, lists and records item by item, and sets and maps as their sorted items.
+Sets and maps print their items in printing order, so output never depends on how they were built. Printing order is the order of `<` and `sort`: numbers by value, quantities of one kind by size (a quantity whose constant is a formula, such as `pi * 1 m`, after the others of its kind, by the printed constant and then by size, as formulas are ordered by their printed text), text in dictionary order ([library.md](library.md) section 4, "Lists, sets and maps"), dates, times and moments in time order, calendar steps by size, and the named values of one type in declaration order. It extends to every other value: `false` before `true`, lists and records item by item, and sets and maps as their sorted items.
 
 Equal values are one item: `1 km = 1000 m` is true, and a set keeps the first of two equal items, with the spelling it had.
 
@@ -189,6 +208,8 @@ evidence: unknown; no exact method applies, try estimate
 | A bare truth value, a name or a call | None |
 | Anything that is `unknown` | The reason: `cannot decide whether sin(x)^2 + cos(x)^2 = 1` |
 
+Values in a detail are cut as in section 2. When two sides of a comparison differ but print the same once cut, the detail adds where they first differ: `; first difference at position 250: 7 and 8`, the positions counted from 1 down through the lists, sets, maps and records that hold the difference, then the two differing parts. The JSON form's detail is never cut and has no such note.
+
 An unknown truth value can arise only from comparing formulas. When a detail follows, the truth value is padded with spaces to a width of 8 characters, so that the details line up: `true    `, `false   `, `unknown `. When there is no detail the line ends with the truth value:
 
 ```
@@ -201,7 +222,7 @@ A prove verdict is padded with spaces to a width of 9 characters when a detail f
 
 | Verdict | Detail |
 | --- | --- |
-| `proved` | The method that settled the claim: `by checking N cases` (`by checking 1 case`) when every variable has a finite domain, `N` being the case count of [implementation-guide.md](implementation-guide.md) section 6.7, "Search and formulas"; `by polynomial identity`; `by cases of n mod 2`, with the variable and the modulus `L` of its cases filled in (`by cases of n mod 4` when a condition `n mod 2 = 1` meets a claim modulo 4; implementation guide section 6.8, "Prove"), and with several variables `by cases of a mod 2 and b mod 2`, joined as the evidence line joins tools; `by sign of terms`, followed by the starts that are not the default, joined with ` and `, with the variable and the start filled in: `by sign of terms from n = 1` when the claim holds from a later start. Over `Int` the claim is proved in two halves, `n >= 0` with the default start 0 and `n < 0` with the default start -1, so a claim that holds from 1 and from -2 gives `by sign of terms from n = 1 and n = -2`; `by induction on n`, with the variable filled in or `by linear integer constraints` |
+| `proved` | The method that settled the claim: `by checking N cases` (`by checking 1 case`) when every variable has a finite domain, `N` being the case count of [implementation-guide.md](implementation-guide.md) section 6.7, "Search and formulas"; `by polynomial identity`; `by cases of n mod 2`, with the variable and the modulus `L` of its cases filled in (`by cases of n mod 4` when a condition `n mod 2 = 1` meets a claim modulo 4; implementation guide section 6.8, "Prove"), and with several variables `by cases of a mod 2 and b mod 2`, joined as the evidence line joins tools; `by sign of terms`, followed by the starts that are not the default, joined with ` and `, with the variable and the start filled in: `by sign of terms from n = 1` when the claim holds from a later start. Over `Int` the claim is proved in two halves, `n >= 0` with the default start 0 and `n < 0` with the default start -1, so a claim that holds from 1 and from -2 gives `by sign of terms from n = 1 and n = -2`; `by induction on n`, with the variable filled in; `by a sum of squares`; `by coefficients divisible by 41`, with the modulus filled in; `by linear integer constraints`, or `by linear constraints` when a variable is over `Number` |
 | `refuted` | A value of the domain at which the whole claim, conditions included, is false, from whichever method found it: the counterexample search, every case, cases of a remainder, or a value that sign of terms or induction checks by computation. `fails at n = 2`, or `fails at a = 1, b = 2` for several variables |
 | `unknown` | `no method applies` |
 
@@ -292,39 +313,39 @@ Each kind has a stored test case from the milestone that delivers it, except `in
 
 | Kind | Message | Hint |
 | --- | --- | --- |
-| `unexpected_character` | `character not allowed here: …` | For a non-ASCII character outside text and comments, `only plain ASCII outside text and comments`; for a control character inside text, `write a line break as \n and a tab as \t`. A printable ASCII character that is no token, such as `@`, `#`, `~`, a backtick or a backslash outside text, has no hint |
+| `unexpected_character` | `character not allowed here: …` | For a non-ASCII character outside text and comments, `only plain ASCII outside text and comments`; for a control character inside text, `write a line break as \n and a tab as \t`; for one of ≤ ≥ ≠ × ÷ − ² ³ √ π and the curly quotes, `write … instead` with its plain form, as in write <= instead. A printable ASCII character that is no token, such as `@`, `~`, a backtick or a backslash outside text, has no hint |
 | `unclosed_text` | `text is not closed` | `add a closing "` |
 | `bad_escape` | `unknown escape: \…` | `use \", \\, \n or \t` |
-| `bad_number` | `not a number: …` | |
+| `bad_number` | `not a number: …` | For a comma written as a thousands separator ([grammar.md](grammar.md) section 2.5), `write … or …; for separate items put a space after the comma`, filled with the number without commas and with underscores |
 | `slip` | `… is not part of the language` | The hint from [grammar.md](grammar.md) section 2.8, Slips |
-| `expected` | `expected …, found …`. For a unit exponent or the `N` of `to N digits`: `expected a whole number, found …`. After `prove`, where the claim must be an `all` form: `expected all, found …` | After `prove`: `use check for a claim about given values` |
+| `expected` | `expected …, found …`. For a unit exponent or the `N` of `to N digits`: `expected a whole number, found …`. After `prove`, where the claim must be an `all` form: `expected all, found …` | After `prove`: `use check for a claim about given values`. For `for` inside the brackets of a call, `put the list in brackets: …`, with the call filled in. For true, false or pi written with capitals, `write …`; for another reserved word written with capitals, `use …`; for a library function written with a capital and directly followed by a bracket, `did you mean: …`. For `of` after a percentage, `write … * …`. For `not` where only a tighter operand may stand, `put brackets around it: (…)`. For `mod` or `div` written as a call, the hint of the table of function names below |
 | `unclosed_bracket` | `( opened here is never closed`, and likewise for `[` and `{` | |
-| `missing_statement_keyword` | `a statement must start with a keyword` | `did you mean: let …` or `answer …`, when one fits |
-| `side_by_side` | `two values side by side: … …` | `add an operator, or brackets for a call` |
+| `missing_statement_keyword` | `a statement must start with a keyword` | `did you mean: let …`, `answer …` or `check …`, when one fits and the text suggested parses (let for a name and =, answer for return, print or a value, check for assert); for a line that starts with def, `a function is written: define f(x: Number) gives Number = …`; for a statement keyword written with capitals, `did you mean: …` with it in lower case |
+| `side_by_side` | `two values side by side: … …` | `add an operator, or brackets for a call`; before `[`, `write get(…, …); positions count from 1`; before `if` after the domain of a binder of a list, `count` or `find`, `use where`; before a unit spelling after a name or a bracket, `to give a unit to a value write: … * 1 …` |
 | `chain_not_allowed` | `… cannot be chained`, with `!=` or `contains` filled in | `join two comparisons with and` |
 | `too_deep` | `nested deeper than 200 levels`, counting every level of the expression tree ([grammar.md](grammar.md) section 4.1, "Operators") | |
-| `not_a_unit` | `in must be followed by a unit, found …` | The first that applies: before `offset(`, `to change the offset write: at_offset(…, offset(…))`; after a bare number, `for inches write: … inch`; otherwise `to test membership write: … contains …` |
-| `unknown_unit` | `unknown unit: …` | The first that applies: the hint of [units.md](units.md) section 8, Names that are rejected with a hint; `did you mean: …` for a known spelling that differs only in case, or, when the spelling written has at least three characters, is within edit distance 2 of it; otherwise `to multiply write: … * …` ([grammar.md](grammar.md) section 4.3) |
+| `not_a_unit` | `in must be followed by a unit, found …` | The first that applies: after `solve … for x`, `solve takes no range; use find for whole numbers or estimate for a numerical root`; before `offset(`, `to change the offset write: at_offset(…, offset(…))`; before a name, a number, a text or a bracket, `to test membership write: … contains …`; after a bare number, `for inches write: … inch` |
+| `unknown_unit` | `unknown unit: …` | The first that applies: the hint of [units.md](units.md) section 8, Names that are rejected with a hint; `did you mean: …` for a known spelling that differs only in case, or, when the spelling written has at least three characters, is within edit distance 1 of it, or 2 when it has at least six; otherwise `to multiply write: … * …` ([grammar.md](grammar.md) section 4.3) |
 | `reserved_name` | `… is a reserved word` | `choose another name` |
 | `bad_name` | `names are lower case with underscores: …` | `did you mean: …` |
 
 - A `NAME` or `TYPE_NAME` directly after a number is always read as a unit, so an unknown spelling there is `unknown_unit`: `3 Km` gives `did you mean: km`, and `3 x` gives `to multiply write: 3 * x`.
-- After `in`, a spelling that is not a known unit is `unknown_unit` only when it is listed in units.md section 8 or differs from a known spelling only in case (`d in Km` gives `did you mean: km`), and `not_a_unit` otherwise; edit distance is not used after `in` ([grammar.md](grammar.md) section 4.3). `x in xs` gives `not_a_unit` with `to test membership write: xs contains x`, and `5 in` at the end of a statement gives `for inches write: 5 inch`. `m in offset(1)` is also `not_a_unit`, with `to change the offset write: at_offset(m, offset(1))`.
+- After `in`, a spelling that is not a known unit is `unknown_unit` only when it is listed in units.md section 8 or differs from a known spelling only in case (`d in Km` gives `did you mean: km`), and `not_a_unit` otherwise; edit distance is not used after `in` ([grammar.md](grammar.md) section 4.3). `x in xs` gives `not_a_unit` with `to test membership write: xs contains x`, and so does `1 in [1, 2]`, with `to test membership write: [1, 2] contains 1`; `5 in` at the end of a statement gives `for inches write: 5 inch`. `m in offset(1)` is also `not_a_unit`, with `to change the offset write: at_offset(m, offset(1))`.
 - `reserved_name` is reported where a name is expected and a reserved word is found: `let pi = 3`.
-- The slips of [grammar.md](grammar.md) section 2.8, Slips, include `x is in xs` (`write: xs contains x`); `$`, `€`, `£` and `°` with the hints of units.md section 8; `%` except directly after the digits of a number and not directly followed by a digit, a letter or `(` (`use mod`); and `;` anywhere outside text and comments. These characters are slips, not `unexpected_character`.
+- The slips of [grammar.md](grammar.md) section 2.8, Slips, include `x is in xs` (`write: xs contains x`); `$`, `€`, `£` and `°` with the hints of units.md section 8; `%` except directly after the digits of a number and not directly followed by a digit, a letter or `(`, between two operands (`use mod`) and elsewhere with a hint for a percentage; the forms of other languages `//`, `#`, `...` and `elif`; and `;` anywhere outside text and comments. These characters are slips, not `unexpected_character`.
 
 ### Checking the program
 
 | Kind | Message | Hint |
 | --- | --- | --- |
 | `unknown_name` | `unknown name: …` | `did you mean: …` |
-| `unknown_function` | `unknown function: …` | `did you mean: …` |
+| `unknown_function` | `unknown function: …` | For a name in the table of function names below, its hint; otherwise `did you mean: …`, for a function within edit distance 1, or 2 when the name written has at least six characters |
 | `unknown_type` | `unknown type: …` | `did you mean: …` |
-| `unknown_field` | `… has no field …` | `did you mean: …` |
+| `unknown_field` | `… has no field …` | `did you mean: …`; for the result of `solve`, `write solution(…, …)` |
 | `name_taken` | `… is already defined at line L`, `… is a library function`, or `… is built in` | `choose another name` |
 | `function_as_value` | `… is a function` | `call it with brackets: …(…)` |
-| `unit_or_name` | `… is both a unit and a name here` | `add brackets: (…) / …`, filled from the program: `add brackets: (10 km) / h` |
-| `wrong_type` | `expected …, found …` | |
+| `unit_or_name` | `… is both a unit and a name here` | After a division, `add brackets: (…) / …`, and after a multiplication, `add brackets: (…) * …`, filled from the program: `add brackets: (10 km) / h`. Directly after a number, `to multiply write: … * …` |
+| `wrong_type` | `expected …, found …` | When text is joined to a value that is not text: `write text(…)`, filled from the program: `write text(5)`; for a text given to tally, sort, unique or distinct, `for the characters write: [c for c in …]`; for the result of `solve` given to `get`, `write solution(…, …)` |
 | `wrong_argument_count` | `… takes N arguments, found M`, `… takes N or M arguments, found K`, or `… takes at least N arguments, found K`. `1 argument` is singular | |
 | `kind_mismatch` | `cannot combine … and …` | When temperatures are involved: `use delta_degC for a change in temperature` |
 | `cannot_convert` | `cannot convert … to …` | For a calendar step: `subtract two dates to count days` |
@@ -348,6 +369,24 @@ Each kind has a stored test case from the milestone that delivers it, except `in
 - `tool_mismatch` is for a `tool` statement in the program that does not match a tool the host declared, in name, parameter types and result type.
 - `kind_mismatch` is reported when the program runs if a unit's exponent is not a literal.
 - `no_clock` is for a call of `today()` or `now()` when the host supplies no clock: `today needs a clock, and the host gives none`.
+- A function name of another language is answered before any near spelling, with the hint of this table. A `…` is filled from the call: `range(1, 10)` gives `write 1..9; a range includes both ends`.
+
+| Written | Hint |
+| --- | --- |
+| `len`, `size` | `did you mean: length` |
+| `str`, `string` | `did you mean: text` |
+| `int`, `float`, `num` | `did you mean: number` |
+| `ceil` | `did you mean: ceiling` |
+| `avg`, `average` | `did you mean: mean` |
+| `index`, `index_of`, `find_index` | `did you mean: position` |
+| `pow` | `write a ^ b` |
+| `mod` | `mod is an operator: a mod b` |
+| `div` | `div is an operator: a div b` |
+| `append`, `concat` | `join two lists with +` |
+| `map`, `filter` | `write [expr for x in xs where condition]` |
+| `print`, `return` | `use answer` |
+| `substring`, `slice` | `write [get(xs, i) for i in a..b]` |
+| `range` | `write …; a range includes both ends` |
 
 ### Running the program
 
@@ -360,31 +399,31 @@ Each kind has a stored test case from the milestone that delivers it, except `in
 | `empty_collection` | `… of an empty list` | |
 | `invalid_argument` | `… needs …, found …` | |
 | `invalid_date` | `no such date: …` | |
-| `no_exact_root` | `… has no exact value` | `use: estimate …`. For the square root of a negative number: `a negative number has no real square root` |
+| `no_exact_root` | `… has no exact value`; for a constant where a quantity's number must be a fraction, `the number of a quantity must be an exact fraction, found …`; for a square root whose number is too large to factor, `cannot find the exact form of …: the number is too large to factor` | `use: estimate …`. For the square root of a negative number: `a negative number has no real square root`. For a constant where a fraction is needed: `round it first: round(…)` |
 | `no_match` | `no when clause matches …` | `add an otherwise clause` |
-| `cannot_decide` | `cannot decide whether …` | `give the symbols values with: with` |
+| `cannot_decide` | `cannot decide whether …` | `give the symbols values with: with`; none when two values with no symbol left cannot be told apart |
 | `symbols_left` | `… still contains the symbol …` | `give it a value with: with … = …` |
 | `too_many_cases` | `N cases is more than the budget of M steps` | `narrow the ranges or add a condition` |
-| `cannot_estimate` | `cannot fix … digits of …` | `ask for fewer digits` |
+| `cannot_estimate` | `cannot fix … digits of …`; for bounds that straddle one digit boundary, `cannot fix … digits of …, which is too close to …` | `ask for fewer digits`. When fewer digits meet the same boundary: `write it in exact form, or use round(…, N)` |
 | `out_of_steps` | `step budget used up after N steps`, then where: ` in repeat, round K`, ` in search, N states seen`, or ` in find, N cases tried` and likewise for `count`, `all`, `some` and `prove` (` in prove, N cases tried`) | |
 | `out_of_memory` | `memory budget of N bytes used up` | |
-| `too_deep_calls` | `calls nested deeper than N` | |
+| `too_deep_calls` | `calls nested deeper than N` when the calls pass the depth limit; `calls nested deeper than the stack allows` when the run's native stack runs out first | |
 | `number_too_large` | `result would have more than N digits` | |
 | `tool_failed` | `tool … failed: …` | |
 | `tool_wrong_result` | `tool … returned …, expected …`; for text with a control character other than a line feed or a tab, `tool … returned text with a control character` | |
 | `out_of_tool_calls` | `tool call budget of N used up` | |
 | `internal` | `internal error` | `please report this program` |
 
-- `invalid_argument` covers every library argument outside its stated range: `factors needs a whole number of at least 1, found 0`, `time needs an hour from 0 to 23, found 25`, `solution needs one exact, unconditional solution, found 2`. It also covers `to N digits` outside 1 to 1000 (`digits needs a whole number from 1 to 1000, found 0`), a unit factor that is not positive (`a unit factor needs a positive number, found 0`) and a unit exponent of zero (`a unit exponent needs a number other than 0, found 0`), and a `search` whose `lowest` value goes down from a state to one of its next states (`lowest needs a value that never goes down along a move, found … after …`). It is also the error for the same key twice in a map written with `{…}` (`a map needs different keys, found … twice`), for `date + duration` where the duration is not a whole number of days, for `number` given a text that is not a number, as in `number("abc")`, and for a negative value passed or returned where a `Nat` is expected (`… needs a whole number of at least 0, found …`).
+- `invalid_argument` covers every library argument outside its stated range: `factors needs a whole number of at least 1, found 0`, `time needs an hour from 0 to 23, found 25`, `solution needs one exact, unconditional solution, found 2`. It also covers `to N digits` outside 1 to 1000 (`digits needs a whole number from 1 to 1000, found 0`), a unit factor that is not positive (`a unit factor needs a positive number, found 0`) and a unit exponent of zero (`a unit exponent needs a number other than 0, found 0`), and a `search` whose `lowest` value goes down from a state to one of its next states (`lowest needs a value that never goes down along a move, found … after …`). It is also the error for the same key twice in a map written with `{…}` (`a map needs different keys, found … twice`), for the same `when` pattern twice (`n needs different when patterns, found 0 twice`), for `date + duration` where the duration is not a whole number of days, for `number` given a text that is not a number, as in `number("abc")`, and for a negative value passed or returned where a `Nat` is expected (`… needs a whole number of at least 0, found …`).
 - `not_a_whole_number` is for a value that is not whole where a whole number is expected, a `Nat` or an `Int` included.
 - `invalid_date` is for dates that do not exist, and for date arithmetic that leaves the years 1 to 9999.
-- `no_exact_root` fills in the expression as written: `2^(1 / 5) has no exact value`, with the hint `use: estimate 2^(1 / 5)`. It is also the error for `sqrt` of a negative number at every stage, and for numeric operations requiring a value outside the supported exact forms.
-- `cannot_decide` is for an unknown truth value where a condition must be decided: `if`, `where`, `until`, a search goal, `all`, `some`, `count`, `find`, list building and `let`. `check` records `unknown`, and `answer` prints `unknown`, instead.
+- `no_exact_root` fills in the expression as written: `2^(1 / 5) has no exact value`, with the hint `use: estimate 2^(1 / 5)`. It is also the error for `sqrt` of a negative number at every stage, and for numeric operations requiring a value outside the supported exact forms. A quantity may carry an exact constant (section 2), except where only a fraction can be used: in a scale with an offset (`degC`, `degF`), as a duration added to a date, a time or a moment, in `hours_minutes(d)`, and as a tool's argument. There it is `the number of a quantity must be an exact fraction, found pi * 1 day`, filled with the operand as written, with the hint `round it first: round(pi * 1 day)`. `sort`, `min`, `max` and `median` of a quantity whose constant has no exact order, such as `pi * 1 m`, are `pi * 1 m has no exact value`, as for the same constants without a unit; so is such a value after `search … lowest`, where a formula without a unit is `not_comparable`, as in `sort`. So is an order comparison of two constants that the engine's bounds cannot separate: `sqrt(pi^2) < pi` is `sqrt(pi^2) has no exact value`.
+- `cannot_decide` is for an unknown truth value where a condition must be decided: `if`, `where`, `until`, a search goal, `all`, `some`, `count`, `find`, list building and `let`. `check` records `unknown`, and `answer` prints `unknown`, instead. It is also the error of any other result that depends on whether two values are the same when that cannot be decided ([library.md](library.md) section 4, "Formulas with no canonical form"): `unique([pi, sqrt(pi^2)])` is `cannot decide whether pi = sqrt(pi^2)`, filled with the two values, with the hint only when one of them still has a symbol.
 - `symbols_left` is for a formula used where a number is needed while it still has symbols, and for `<` and the other order comparisons on such a formula: `slope still contains the symbol x`.
 - `too_many_cases` is reported before an enumeration starts, and only when its condition gives nothing to cut with, which is always so for `all`. The size check multiplies the sizes of all the form's domains that do not depend on an earlier binder, and refuses when that number is greater than the steps that remain. `N` is that number and `M` the steps that remain. Every other enumeration runs within the budget and ends with `out_of_steps` if it runs out ([implementation-guide.md](implementation-guide.md) section 6.5, "Budgets"). `permutations`, `combinations` and `subsets` whose result would be too large are also `too_many_cases`, with `N` the number of items the result would have.
 - `out_of_steps` always says how far the program got. `N` is the step budget. When the budget runs out inside a `repeat`, `search` or enumeration, the innermost one is named, with singular counts for one (`1 state seen`, `1 case tried`): `step budget used up after 1000000 steps in find, 52000 cases tried`. `out_of_memory` and `out_of_tool_calls` state the budget and need no more.
 - `number_too_large`: the digits of a number are the decimal digits of its numerator, plus those of its denominator when that is not 1. Every number result is checked against the limit after it is computed. One check happens beforehand: a power `a^n` is refused before it is computed when its result must be too long, so `2^2^40` is refused at once; [implementation-guide.md](implementation-guide.md) section 4, "`verilang-core::num`", gives the rule. `N` is `Limits::number_digits`, 100 000 by default.
-- `cannot_estimate` fills in the digits asked for and the expression as written (section 2, "Estimates").
+- `cannot_estimate` fills in the digits asked for and the expression as written (section 2, "Estimates"). Bounds narrower than one unit of the last digit that still disagree straddle a boundary, such as `1` for `sin(1)^2 + cos(1)^2`; the message names it, and when it has at most one decimal no number of digits can be fixed: `cannot fix 6 digits of sin(1)^2 + cos(1)^2, which is too close to 1`, with the hint `write it in exact form, or use round(sin(1)^2 + cos(1)^2, 6)`.
 
 An internal error means a bug in the interpreter. It is the only message a correct interpreter never prints.
 
@@ -429,7 +468,7 @@ Every typed value is an object whose first key is `type`. A value inside another
 | --- | --- |
 | Number | `{ "type": "number", "num": "-7", "den": "3" }`. Lowest terms; `den` is positive, and `"1"` for a whole number |
 | Exact root | `{ "type": "exact", "a": "1", "b": "1", "d": "5", "c": "2" }`, the parts of `(a + b * sqrt(d)) / c` |
-| Estimate | `{ "type": "estimate", "digits": 6, "printed": "1.414213", "lower": …, "upper": … }`, the bounds as numbers: the printed value and the printed value plus one unit in the last digit, or for a negative value minus one unit, the lower of the two being `lower`; for a printed `0.000000` they are minus and plus one unit in the last digit |
+| Estimate | `{ "type": "estimate", "digits": 6, "printed": "1.414213", "lower": …, "upper": … }`, the bounds as numbers: the printed value and the printed value plus one unit in the last digit, or for a negative value minus one unit, the lower of the two being `lower`; for a printed `0.000000` they are minus and plus one unit in the last digit. An estimate of a quantity adds `"unit": "m^2"` last |
 | Formula | `{ "type": "formula", "printed": "-2 * x + 10" }` |
 | Text | `{ "type": "text", "value": "a\tb" }`, a JSON string |
 | Truth value | `{ "type": "bool", "value": true }` |
@@ -440,7 +479,7 @@ Every typed value is an object whose first key is `type`. A value inside another
 | Map | `{ "type": "map", "entries": [ { "key": …, "value": … } ] }`, in printing order of the keys |
 | Record | `{ "type": "record", "fields": [ { "name": "a", "value": … } ] }`, in declared order |
 | Range | `{ "type": "range", "from": "1", "to": "10" }` |
-| Quantity | `{ "type": "quantity", "amount": …, "unit": "km/h" }`, the amount as a number and the unit as printed. Calendar steps and temperatures are quantities |
+| Quantity | `{ "type": "quantity", "amount": …, "unit": "km/h" }`, the amount as a number and the unit as printed. Calendar steps and temperatures are quantities. A quantity with an exact constant adds `"factor": …` last, the constant as an exact root or a formula is written; the amount is then its rational part: `pi * 9 m^2` has the amount 9 and the factor `{ "type": "formula", "printed": "pi" }` |
 | Date | `{ "type": "date", "year": 2027, "month": 1, "day": 25 }` |
 | Time | `{ "type": "time", "hour": 14, "minute": 30, "second": { "type": "number", "num": "15", "den": "1" } }`. The second is a typed number, since it may be a fraction |
 | Offset | `{ "type": "offset", "minutes": 60 }`, minutes from UTC |
@@ -454,7 +493,7 @@ A solutions item is `{ "printed": "x = (c - b) / a, if a != 0", "values": [ { "n
 | Record | Structure |
 | --- | --- |
 | Check | `{ "n": 1, "result": "true", "detail": "27 = 27", "line": 6 }`. `result` is `"true"`, `"false"` or `"unknown"`; `detail` is `null` when the line shows none |
-| Prove | `{ "n": 1, "result": "proved", "method": "induction", "detail": "by induction on n", "line": 3 }`. `result` is `"proved"`, `"refuted"` or `"unknown"`. `method` names the method that proved the claim: `"cases"` (every case), `"identity"` (polynomial identity), `"remainder"` (cases of a remainder), `"signs"` (sign of terms) `"induction"` or `"linear"`; it is `null` for `refuted` and `unknown`. `detail` is the detail of the prove line |
+| Prove | `{ "n": 1, "result": "proved", "method": "induction", "detail": "by induction on n", "line": 3 }`. `result` is `"proved"`, `"refuted"` or `"unknown"`. `method` names the method that proved the claim: `"cases"` (every case), `"identity"` (polynomial identity), `"remainder"` (cases of a remainder), `"signs"` (sign of terms), `"squares"` (sum of squares), `"induction"` or `"linear"` (linear constraints), and `"remainder"` also for `by coefficients divisible by k`; it is `null` for `refuted` and `unknown`. `detail` is the detail of the prove line |
 | Evidence | `{ "kind": "observed", "text": "observed, from price (3 calls) and stock (3 calls)", "tools": [ { "name": "price", "calls": 3 }, { "name": "stock", "calls": 3 } ] }`. `kind` is one of `computed`, `exhaustive`, `solved`, `estimated`, `observed`, `proved`, `refuted` and `unknown`; `text` is the evidence line after `evidence: `; `tools` is in order of first use and lists tools only, so the clock appears in `text` alone |
 | Tool-log entry | `{ "n": 1, "tool": "price", "arguments": [ { "type": "text", "value": "bolt" } ], "result": { "type": "number", "num": "5", "den": "2" } }`, numbered from 1 in call order. `result` is `null` for a call that failed |
 | Error | `{ "kind": "unknown_name", "line": 2, "column": 13, "message": "unknown name: paied", "hint": "did you mean: paid" }`. `line` and `column` are `null` for an error with no place, and `hint` is `null` when there is none |
@@ -471,7 +510,7 @@ The tool log lists every call in call order. The text form does not print it.
 | --- | --- |
 | `veri --help` and `veri --version` | Show usage or the build version |
 | `veri capabilities` | Emit JSON with commands, keywords, function signatures and schema version |
-| `veri batch` | Read one JSON-encoded program string per line. Flush one run report or transport error per line |
+| `veri batch` | Read one JSON-encoded program string per line. Flush one run report or transport error per line; a line that is not a JSON string, not UTF-8 or empty gets `invalid_request` and the stream goes on. It takes `--setup`, the limit flags and the clock flags as `veri run` does, for every request |
 | `veri check --json -` | Check stdin and emit `ok` and `error`. A file path works in place of `-` |
 | `veri run --json -` | Run a complete stdin program and emit a version 1 report |
 | `veri run <file>` | Runs the program and prints its result. `--json` prints the JSON form. `--setup <file>` loads a setup file, below. The limit flags are under Limits, and the clock flags under Clock, below |
@@ -479,7 +518,7 @@ The tool log lists every call in call order. The text form does not print it.
 | `veri format <file>` | Rewrites the file in place in the canonical layout |
 | `veri format -` | Reads a program from standard input and writes it in the canonical layout to standard output |
 | `veri format --check <file>` | Writes nothing; exits with 1 if the file is not in the canonical layout |
-| `veri grammar` | Prints the core grammar as GBNF; `--ebnf` prints W3C EBNF and `--textmate` the TextMate grammar |
+| `veri grammar` | Prints the core grammar as GBNF; `--ebnf` prints W3C EBNF, `--textmate` the TextMate grammar and `--model` the GBNF profile for generation, in canonical layout |
 | `veri` | The interactive prompt: keeps the text entered so far and runs it again with each new line (milestone 3). It takes the clock flags: `veri --offset 1` |
 
 | Situation | Standard output | Exit code |
@@ -502,8 +541,10 @@ A `check` that is false is not an error and exits with 0.
 | Steps | 1 000 000 | `--steps N` |
 | Memory | 64 MiB | `--memory N`, in MiB |
 | Tool calls | 32 | `--tool-calls N` |
-| Call depth | 500 | `--depth N` |
+| Call depth | 10 000 | `--depth N` |
 | Digits of a number | 100 000 | `--digits N` |
+
+The native stack of a run counts against its memory limit: a run may use as much stack as the memory limit, at least 64 MiB and at most 1 008 MiB, and one that needs more stops with `too_deep_calls` (`calls nested deeper than the stack allows`). Raising `--memory` raises it.
 
 ### Clock
 
@@ -513,9 +554,10 @@ The language cannot read a clock itself. `veri` supplies the current moment that
 | --- | --- |
 | `--offset <hours>` | The system clock, shown at this offset from UTC: a decimal number of hours in the range of `offset(…)`, such as `--offset 1`, `--offset 5.5`, `--offset -3` |
 | `--now <moment>` | Fixed to a moment, written on one line as a Veri expression from literals and library functions, to the whole second: `--now "moment(date(2026, 12, 13), time(14, 30), offset(1))"` |
+| `--no-clock` | None: `today()` and `now()` are the error `no_clock`, as when a host supplies no clock |
 
-- `--now` and `--offset` together are a command used wrongly, and so is a `--now` that does not give a moment.
-- A setup file's `now` line fixes the clock as `--now` does; either flag replaces it, as a limit flag replaces a limit line.
+- Two of the three flags together are a command used wrongly, and so is a `--now` that does not give a moment.
+- A setup file's `now` line fixes the clock as `--now` does; any of the flags replaces it, as a limit flag replaces a limit line.
 - The corpus runner never reads the system clock: a case has a clock only when its setup file has a `now` line, and otherwise `today()` is the error `no_clock`.
 
 ### Setup files

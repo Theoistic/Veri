@@ -1,0 +1,2 @@
+-- over Number nothing is rounded
+prove all x in Number: x > 0 implies 2 * x > 0

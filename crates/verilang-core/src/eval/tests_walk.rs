@@ -193,6 +193,12 @@ fn forty_levels_end_in_out_of_steps() {
     for Variant { src, tools, .. } in variants(40, 40) {
         let r = run_tools(&src, Limits::DEFAULT, &tools);
         let last = src.lines().last().unwrap_or("");
+        if last.starts_with("answer f(") {
+            // The keys of remembered results enter each shared list once
+            // (`value::key`): the two towers are one key, found quickly.
+            assert_eq!(r.answer, Some(Value::int(2)), "{last}");
+            continue;
+        }
         assert_eq!(kind(&r), Some(ErrorKind::OutOfSteps), "{last}");
         assert!(r.answer.is_none() && r.checks.is_empty(), "{last}");
         // Both reports of the failed run are short.

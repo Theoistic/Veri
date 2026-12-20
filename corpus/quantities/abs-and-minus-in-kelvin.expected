@@ -1,0 +1,5 @@
+check 1: true    -5 K = -5 K
+check 2: true    3 delta_degC = 3 delta_degC
+check 3: true    3 delta_degC = 3 delta_degC
+answer: [5 K, -5 degC, 5 K]
+evidence: computed

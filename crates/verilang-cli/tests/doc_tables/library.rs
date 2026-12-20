@@ -29,10 +29,20 @@ const ESTIMATE_EXCEPTIONS: &[(&str, &str)] = &[("estimate", "the keyword itself"
 
 /// Rows of the step table that begin "The library cost of" and name
 /// something other than library functions, matched by their whole What cell.
-const COST_EXCEPTIONS: &[(&str, &str)] = &[(
-    "The library cost of `contains` on a range",
-    "contains is an operator, not a function",
-)];
+const COST_EXCEPTIONS: &[(&str, &str)] = &[
+    (
+        "The library cost of `get`, `first`, `last` and `length` on a list, range, set or map (`get` on a map below), and of `sum`, `min` and `max` of a range, which are computed in closed form",
+        "a cost chosen by the kind of the argument, not by the row: text and lists share rows",
+    ),
+    (
+        "The library cost of `contains` on a range",
+        "contains is an operator, not a function",
+    ),
+    (
+        "The library cost of `contains` on a set or map of `n` items, and of `get` on a map",
+        "contains is an operator, and get on a map shares the ordinary cost class",
+    ),
+];
 
 /// Code spans in a step row that are not function names: the row, the span
 /// and why.

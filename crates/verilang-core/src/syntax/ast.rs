@@ -390,6 +390,18 @@ pub enum ExprKind {
         /// The right operand.
         rhs: Box<Expr>,
     },
+    /// A flat chain of one left-grouped level of arithmetic or logic:
+    /// `a + b - c + …`, `p and q and …`. It means exactly the left-grouped
+    /// tree of [`ExprKind::Binary`] nodes `((first op b) op c) …`, and the
+    /// parser builds it only for a chain too long for that tree to fit the
+    /// nesting limit (grammar.md section 4.1), so every operator in it has
+    /// the same level and none is `^` or `implies`. It counts as one level.
+    Flat {
+        /// The first operand.
+        first: Box<Expr>,
+        /// Each later operand with the operator before it; at least one.
+        rest: Vec<FlatLink>,
+    },
     /// A comparison or a chain of them: `a = b`, `1 < x < 10`. A single
     /// comparison is a chain of one link. A link with [`CompareOp::Ne`] is
     /// always the only link.
@@ -446,8 +458,9 @@ pub enum ExprKind {
         /// The binders.
         binders: Vec<Binder>,
         /// The condition: after `where` for `find` and `count`, after `:`
-        /// for `all` and `some`.
-        body: Box<Expr>,
+        /// for `all` and `some`. `None` for a `find` or `count` written with
+        /// no `where`, which takes every case.
+        body: Option<Box<Expr>>,
         /// `find` only: `lowest expr` or `highest expr`.
         best: Option<(Best, Box<Expr>)>,
     },
@@ -505,6 +518,19 @@ pub struct ChainLink {
     /// The comparison and where it was written; an error at the link points
     /// there.
     pub op: Node<CompareOp>,
+    /// The operand after the operator.
+    pub rhs: Expr,
+}
+
+/// One link of a flat chain ([`ExprKind::Flat`]): an operator and the
+/// operand after it. The link stands for the node `prefix op rhs` of the
+/// left-grouped tree, whose span runs from the chain's first operand to the
+/// end of `rhs`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FlatLink {
+    /// The operator and where it was written; an error at the link points
+    /// there.
+    pub op: Node<BinaryOp>,
     /// The operand after the operator.
     pub rhs: Expr,
 }

@@ -1406,11 +1406,14 @@ fn square_free_parts_of_large_radicands() {
     let s = &Int::from_i64(1_000_003) * &Int::from_i64(1_000_003);
     let v = ExactReal::from_parts(Rat::zero(), Rat::one(), &s, &mut b).unwrap();
     assert_eq!(v, ExactValue::Rat(Rat::from_i64(1_000_003)));
-    // Too large to search within the budget: a budget error, not a hang.
-    let mut b = budget();
-    let huge = Int::parse_decimal("170141183460469231731687303715884105727").unwrap();
-    let r = ExactReal::from_parts(Rat::zero(), Rat::one(), &huge, &mut b);
-    assert_eq!(r, Err(FormulaError::Budget(BudgetError::Steps)));
+    // Too large to settle (2^127 - 1, prime but beyond the proven bound): refused quickly as
+    // too large to factor, never left unreduced; a larger budget does not change that.
+    for mut b in [budget(), big_budget()] {
+        let huge = Int::parse_decimal("170141183460469231731687303715884105727").unwrap();
+        let r = ExactReal::from_parts(Rat::zero(), Rat::one(), &huge, &mut b);
+        assert_eq!(r, Err(FormulaError::Unfactored));
+        assert!(b.steps_used() < 100_000, "{}", b.steps_used());
+    }
     // The slow check: s^2 f = n and f free of squares, for many n.
     property("square free", 131, 300, |rng| {
         let n = rng.range_i64(1, 2_000_000);
@@ -1529,4 +1532,185 @@ fn budget_is_charged_per_term() {
         p.mul(&p, &mut tiny),
         Err(FormulaError::Budget(BudgetError::Steps))
     );
+}
+
+#[test]
+fn square_free_settles_large_cofactors_only_when_certain() {
+    let int = |t: &str| Int::parse_decimal(t).unwrap();
+    // 10^24 + 7 is a proven prime: its own square-free part.
+    let mut b = budget();
+    let n = int("1000000000000000000000007");
+    assert_eq!(
+        exact::square_free(&n, &mut b).unwrap(),
+        (Int::one(), n.clone())
+    );
+    assert!(b.steps_used() < 100_000, "{}", b.steps_used());
+    // Two primes near 10^9, times 4: dividing on to the cube root of what is left, 10^6, fits
+    // in half the steps, so it is done and the product is known to be square-free, as in 0.2.0.
+    let mut b = budget();
+    let pq = &int("1000000007") * &int("1000000009");
+    assert_eq!(
+        exact::square_free(&(&pq * &Int::from_i64(4)), &mut b).unwrap(),
+        (Int::from_i64(2), pq.clone())
+    );
+    assert!(b.steps_used() > 400_000, "{}", b.steps_used());
+    // With fewer steps left the same division does not fit, and is not started.
+    let mut b = budget();
+    b.charge(200_000).unwrap();
+    let r = exact::square_free(&pq, &mut b);
+    assert!(
+        matches!(&r, Ok((s, f)) if s.is_one() && f == &pq) || r == Err(FormulaError::Unfactored),
+        "{r:?}"
+    );
+    assert!(b.steps_used() < 400_000, "{}", b.steps_used());
+    // Too large to divide to the cube root (10^9): Pollard's rho finds the square factor
+    // 1000003^2, and the prime 10^15 + 37 that is left is proven: 1000003 * sqrt(3 * (10^15 + 37)).
+    let mut b = budget();
+    let (p, q) = (int("1000003"), int("1000000000000037"));
+    let n = &(&(&p * &p) * &q) * &Int::from_i64(3);
+    assert_eq!(
+        exact::square_free(&n, &mut b).unwrap(),
+        (p.clone(), &q * &Int::from_i64(3))
+    );
+    assert!(b.steps_used() < 100_000, "{}", b.steps_used());
+    // Three primes near 10^12: no division fits and rho finds no factor in its rounds: refused
+    // as too large to factor, quickly.
+    let mut b = budget();
+    let n = &(&int("1000000000039") * &int("1000000000061")) * &int("1000000000063");
+    assert_eq!(
+        exact::square_free(&n, &mut b),
+        Err(FormulaError::Unfactored)
+    );
+    assert!(b.steps_used() < 100_000, "{}", b.steps_used());
+    // A square cofactor is settled: 1000000007^2 * 3.
+    let mut b = budget();
+    let p = int("1000000007");
+    let n = &(&p * &p) * &Int::from_i64(3);
+    assert_eq!(
+        exact::square_free(&n, &mut b).unwrap(),
+        (p.clone(), Int::from_i64(3))
+    );
+    // A prime cofactor above the bound times small primes: 12 * (10^24 + 7).
+    let mut b = budget();
+    let q = int("1000000000000000000000007");
+    let n = &q * &Int::from_i64(12);
+    assert_eq!(
+        exact::square_free(&n, &mut b).unwrap(),
+        (Int::from_i64(2), &q * &Int::from_i64(3))
+    );
+    // Through sqrt: 10^24 + 1 is split by rho into proven primes, none twice: its own part.
+    let mut b = budget();
+    let n = int("1000000000000000000000001");
+    let v = ExactValue::Rat(Rat::from_int(n.clone()))
+        .sqrt(&mut b)
+        .unwrap();
+    assert_eq!(v.to_string(), format!("sqrt({n})"));
+    assert!(b.steps_used() < 100_000, "{}", b.steps_used());
+}
+
+#[test]
+fn constant_signs_with_pi() {
+    use super::bounds::{ConstSign, const_sign};
+    let mut b = budget();
+    let sign = |t: &str, b: &mut Budget| const_sign(&parse(t), b).unwrap();
+    assert_eq!(sign("pi - 4", &mut b), ConstSign::Sign(-1));
+    assert_eq!(sign("pi - 3", &mut b), ConstSign::Sign(1));
+    assert_eq!(sign("pi^2 - 10", &mut b), ConstSign::Sign(-1));
+    assert_eq!(sign("sqrt(pi) - 2", &mut b), ConstSign::Sign(-1));
+    assert_eq!(sign("1 / (pi - 3) - 7", &mut b), ConstSign::Sign(1));
+    assert_eq!(sign("pi - pi", &mut b), ConstSign::Unknown);
+    assert_eq!(sign("0 * pi", &mut b), ConstSign::Sign(0));
+    assert_eq!(sign("sin(pi) - 1", &mut b), ConstSign::Unknown);
+    assert_eq!(sign("sin(pi) - 2", &mut b), ConstSign::Sign(-1));
+    assert_eq!(
+        sign("exp(1) - 2718281828 / 1000000000", &mut b),
+        ConstSign::Sign(1)
+    );
+    assert_eq!(
+        sign("exp(1) - 2718281829 / 1000000000", &mut b),
+        ConstSign::Sign(-1)
+    );
+    assert_eq!(
+        sign("exp(-30) * 10^13 - 9357622968840 / 10^13", &mut b),
+        ConstSign::Sign(1)
+    );
+    assert_eq!(
+        sign("exp(-30) * 10^13 - 9357622968841 / 10^13", &mut b),
+        ConstSign::Sign(-1)
+    );
+    assert_eq!(sign("exp(pi) - 23", &mut b), ConstSign::Sign(1));
+    assert_eq!(sign("log(3) - 1", &mut b), ConstSign::Unknown);
+    assert_eq!(sign("log(1 / 2)", &mut b), ConstSign::Sign(-1));
+    assert_eq!(sign("pi - x", &mut b), ConstSign::Symbolic);
+    // 355 / 113 is above pi by less than 3e-7, still decided.
+    assert_eq!(sign("pi - 355 / 113", &mut b), ConstSign::Sign(-1));
+}
+
+#[test]
+fn square_roots_of_negative_constants_are_refused() {
+    let mut b = budget();
+    let x = sym("x");
+    // sqrt(x)^2 with x = -1: no formula to keep, no -1 to give.
+    let f = parse("sqrt(x)^2");
+    let g = with_symbol(&f, &x, &Formula::num(Rat::from_i64(-1)), &mut b).unwrap();
+    assert_eq!(simplify(&g, &mut b).err(), Some(FormulaError::NegativeRoot));
+    assert_eq!(
+        compare_eq(&g, &Formula::num(Rat::from_i64(-1)), &mut b),
+        Err(FormulaError::NegativeRoot)
+    );
+    let g = with_symbol(&parse("sqrt(x - 5)"), &x, &Formula::num(Rat::one()), &mut b).unwrap();
+    assert_eq!(formula_text(&g, &mut b), Err(FormulaError::NegativeRoot));
+    // A radicand with pi shown negative by its bounds.
+    let neg = parse("sqrt(pi - 4)");
+    assert_eq!(formula_text(&neg, &mut b), Err(FormulaError::NegativeRoot));
+    let sq = Formula::times(neg.clone(), neg);
+    assert_eq!(
+        compare_eq(&sq, &parse("pi - 4"), &mut b),
+        Err(FormulaError::NegativeRoot)
+    );
+    assert_eq!(
+        formula_text(&parse("(pi - 4)^(1 / 2)"), &mut b),
+        Err(FormulaError::NegativeRoot)
+    );
+    // One shown positive still reduces; a symbolic one is an identity on its domain.
+    assert_eq!(
+        compare_eq(&parse("sqrt(pi)^2"), &parse("pi"), &mut b).unwrap(),
+        Truth::True
+    );
+    assert_eq!(
+        compare_eq(&parse("sqrt(x)^2"), &parse("x"), &mut b).unwrap(),
+        Truth::True
+    );
+    // One whose sign the bounds do not decide is not reduced.
+    assert_eq!(
+        compare_eq(&parse("sqrt(sin(pi))^2"), &parse("sin(pi)"), &mut b).unwrap(),
+        Truth::Unknown
+    );
+    assert_eq!(
+        compare_eq(&parse("sqrt(exp(1))^2"), &parse("exp(1)"), &mut b).unwrap(),
+        Truth::True
+    );
+    assert_eq!(
+        formula_text(&parse("sqrt(log(1 / 2))"), &mut b),
+        Err(FormulaError::NegativeRoot)
+    );
+}
+
+#[test]
+fn which_formulas_restrict_their_domain() {
+    let mut b = budget();
+    for (t, want) in [
+        ("(x^2 - 1) / (x - 1)", true),
+        ("x / 2", false),
+        ("(x + 1)^2", false),
+        ("x^(-1)", true),
+        ("sqrt(x)^2", true),
+        ("log(x) - log(x)", true),
+        ("sin(x) * (x + 1)", false),
+        ("2^x", false),
+        ("(-2)^x", true),
+        ("sqrt(2) * x", false),
+    ] {
+        assert_eq!(restricts_domain(&parse(t), &mut b).unwrap(), want, "{t}");
+    }
 }

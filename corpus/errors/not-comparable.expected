@@ -1,2 +1,2 @@
-error at line 1, column 12
-  values of type Bool cannot be compared
+error at line 1, column 16
+  values of type Set of Int cannot be compared

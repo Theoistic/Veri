@@ -1,0 +1,16 @@
+-- two formulas that take different values at a point are different formulas
+symbol x, y
+check sin(x) != cos(x)
+check x != sin(x)
+check sqrt(x^2) != x
+check sin(x) != sin(y)
+check distinct(sin(x), cos(x))
+check not [x] contains sin(x)
+answer (
+  unique: unique([sin(x), cos(x), 3]),
+  set: set([x, sin(x)]),
+  map: {sin(x): 1, cos(x): 2},
+  position: position([x, sin(x)], sin(x) + 0),
+  union: union(set([x]), set([sin(x)])),
+  roots: set([x, y, x^2, sqrt(x^2)])
+)

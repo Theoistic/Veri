@@ -217,7 +217,12 @@ fn names_functions_and_quantities_through_the_callback() {
 fn errors() {
     assert_eq!(
         run("answer estimate sin(1)^2 + cos(1)^2"),
-        "error at line 1, column 8\n  cannot fix 6 digits of sin(1)^2 + cos(1)^2\n  ask for fewer digits"
+        "error at line 1, column 8\n  cannot fix 6 digits of sin(1)^2 + cos(1)^2, which is too close to 1\n  write it in exact form, or use round(sin(1)^2 + cos(1)^2, 6)"
+    );
+    // A boundary with two decimals is avoided by fewer digits.
+    assert_eq!(
+        run("answer estimate sin(1)^2 + cos(1)^2 + 1 / 4"),
+        "error at line 1, column 8\n  cannot fix 6 digits of sin(1)^2 + cos(1)^2 + 1 / 4, which is too close to 1.25\n  ask for fewer digits"
     );
     assert_eq!(
         run("answer estimate sqrt(-1)"),
@@ -474,4 +479,119 @@ fn an_exactly_zero_divisor_is_division_by_zero() {
         answer("answer estimate 1 / (sqrt(2) - 1.414)"),
         "≈ 4682.472785"
     );
+}
+
+/// Values on a digit boundary that bounds alone can never fix: settled exactly first.
+#[test]
+fn closed_forms_fix_values_on_a_boundary() {
+    for (e, want) in [
+        ("log(8) / log(2) to 3 digits", "≈ 3.000"),
+        ("log(1024) / log(2)", "≈ 10.000000"),
+        ("log(12) / log(144)", "≈ 0.500000"),
+        ("cos(pi)", "≈ -1.000000"),
+        ("sin(pi / 6) to 2 digits", "≈ 0.50"),
+        ("cos(5 * pi / 3)", "≈ 0.500000"),
+        ("sin(-pi / 4)^2", "≈ 0.500000"),
+        ("sin(3 * pi / 4) to 10 digits", "≈ 0.7071067811"),
+        ("exp(log(3))", "≈ 3.000000"),
+        ("exp(log(2) + log(3))", "≈ 6.000000"),
+        ("log(exp(2 / 3)) to 3 digits", "≈ 0.666"),
+        ("log(sqrt(exp(-3))) to 1 digits", "≈ -1.5"),
+        ("exp(1) * exp(-1)", "≈ 1.000000"),
+        // A part with a closed value inside bounds.
+        ("sqrt(pi) * log(exp(-207)) to 3 digits", "≈ -366.897"),
+        // A large prime factor that is proven: still a closed form.
+        (
+            "log(2 * (10^24 + 7)) / log(4 * (10^24 + 7)^2)",
+            "≈ 0.500000",
+        ),
+    ] {
+        assert_eq!(answer(&format!("answer estimate {e}")), want, "{e}");
+    }
+    // Rounding and order use the same exact paths before bounds.
+    assert_eq!(
+        answer("answer [round(cos(pi)), floor(sin(pi / 6) * 2), ceiling(-cos(2 * pi))]"),
+        "[-1, 1, -1]"
+    );
+    assert_eq!(answer("answer sin(pi / 6) < 1 / 2"), "false");
+    // A boundary no number of digits avoids is named, with the way out.
+    assert_eq!(
+        run("answer estimate log(10) / log(5) - log(2) / log(5) to 2 digits"),
+        "error at line 1, column 8\n  cannot fix 2 digits of log(10) / log(5) - log(2) / log(5), which is too close to 1\n  write it in exact form, or use round(log(10) / log(5) - log(2) / log(5), 2)"
+    );
+}
+
+/// Whether the points of `=`'s fourth step separate `a` and `b`, run
+/// directly whatever `compare_eq` says first.
+fn points_separate(a: &str, b: &str) -> bool {
+    let src = format!("symbol x, y\nanswer [{a}, {b}]");
+    let mut s = Session::new(Limits::DEFAULT);
+    s.install_math(crate::math::engine());
+    let r = s.run(&src);
+    let Some(crate::value::Value::List(v)) = r.answer else {
+        panic!("{src}: {}", r.to_text(&src));
+    };
+    let (Some(fa), Some(fb)) = (
+        v.first().and_then(crate::value::as_formula),
+        v.get(1).and_then(crate::value::as_formula),
+    ) else {
+        panic!("{src}: not two formulas");
+    };
+    crate::eval::points_separate(&crate::math::engine(), &fa, &fb)
+}
+
+/// The self-check of the points: no pair that is one formula, on all of the
+/// reals or on the part where both sides are defined, is ever separated.
+/// The pairs are those of the adversarial generator, each under five
+/// substitutions for `x`.
+#[test]
+fn points_never_separate_one_formula() {
+    let pairs = [
+        ("sin(x)^2 + cos(x)^2", "1"),
+        ("cos(x)^2", "1 - sin(x)^2"),
+        ("exp(x) * exp(y)", "exp(x + y)"),
+        ("exp(2 * x)", "exp(x)^2"),
+        ("exp(x) / exp(y)", "exp(x - y)"),
+        ("(sin(x) + 1)^2", "sin(x)^2 + 2 * sin(x) + 1"),
+        ("2 * sin(x)", "sin(x) + sin(x)"),
+        ("sin(x) * cos(x)", "cos(x) * sin(x)"),
+        ("sin(x) + cos(y)", "cos(y) + sin(x)"),
+        ("log(exp(x))", "x"),
+        ("sin(x)^2", "1 - cos(x)^2"),
+        ("2 * sin(x) * cos(x)", "sin(2 * x)"),
+        ("sqrt(x^2)", "abs(x)"),
+        // One formula only where both sides are defined.
+        ("sqrt(x)^2", "x"),
+        ("log(x^2)", "2 * log(x)"),
+        ("x / x", "1"),
+        ("sqrt(x) * sqrt(x)", "x"),
+        ("log(x * y)", "log(x) + log(y)"),
+    ];
+    let subs = ["X", "(X + y)", "(2 * y)", "(X^2 + 1)", "(3 * X - y)"];
+    let mut wrong = Vec::new();
+    for sub in subs {
+        for (a, b) in pairs {
+            // `x` only where it is the symbol: `exp` holds one too.
+            let put = |t: &str| {
+                t.replace("exp", "E")
+                    .replace('x', sub)
+                    .replace('X', "x")
+                    .replace('E', "exp")
+            };
+            let (a, b) = (put(a), put(b));
+            if points_separate(&a, &b) {
+                wrong.push(format!("{a} against {b}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "separated: {wrong:?}");
+    // Different formulas are separated.
+    for (a, b) in [
+        ("sin(x)", "cos(x)"),
+        ("sin(x)", "sin(y)"),
+        ("sqrt(x^2)", "x"),
+        ("x", "sin(x)"),
+    ] {
+        assert!(points_separate(a, b), "{a} against {b}");
+    }
 }

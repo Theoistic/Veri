@@ -10,16 +10,21 @@
 //! Costs (section 6.5): each state taken from the queue costs one step, plus
 //! its goal test, its moves and the expression after `lowest` for each next
 //! state; each state put in the seen-set costs 16 bytes for its parent link.
+//! Each state taken is a round, as in the plain search (`bfs.rs`), which
+//! keeps the new states and their values in the queue.
 
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
-use super::bfs::{Seen, internal, moves_of};
+use super::bfs::{Seen, keep, moves_of};
 use crate::check::{CheckedExpr, Search};
 use crate::eval::{Interp, Progress, Stop};
 use crate::evidence::{Evidence, SearchOutcome};
+use crate::formula::FormulaError;
+use crate::library::scaled;
 use crate::num::Nat;
 use crate::syntax::{Diagnostic, ErrorKind};
+use crate::types::Type;
 use crate::value::{Value, compare};
 
 /// The parts of the `invalid_argument` message of output.md section 5:
@@ -52,6 +57,8 @@ pub(super) fn cheapest(
         queue.insert((start_value, i));
     }
     while let Some((value, at)) = queue.pop_first() {
+        let m = interp.mark();
+        let weight = ev.weight();
         let state = seen.state(at)?.clone();
         interp.bump_progress();
         interp.charge_case()?;
@@ -60,19 +67,22 @@ pub(super) fn cheapest(
         ev.combine(&gev);
         if hit {
             let path = seen.path(at)?;
+            interp.clear_slot(s.state.slot);
             interp.pop_progress();
             let ev = ev.combined(&Evidence::exhaustive_search(form, SearchOutcome::Lowest));
             return Ok((path, ev));
         }
         let (moves, mev) = interp.eval_expr(&s.moves)?;
         ev.combine(&mev);
+        let mut kept = 0u64;
+        let key_bytes = seen.key_bytes();
         for item in moves_of(moves)?.iter() {
             // Every next state's value is computed and compared, a state
             // seen before included: the rule is on every move.
             interp.set_slot(s.state.slot, item.clone())?;
             let (next_value, nev) = interp.eval_expr(lowest)?;
             ev.combine(&nev);
-            if order(interp, &next_value, &value)? == Ordering::Less {
+            if order(interp, lowest, &next_value, &value)? == Ordering::Less {
                 let types = interp.types();
                 let found = format!(
                     "{} after {}",
@@ -86,11 +96,24 @@ pub(super) fn cheapest(
                 );
                 return Err(interp.fail(d));
             }
-            if let Some(i) = seen.insert(interp, item, Some(at))? {
+            let held = seen.held();
+            let new = seen.insert(interp, item, Some(at))?;
+            if new.is_some() || seen.held() != held {
+                kept = kept.saturating_add(keep(interp, m, kept, item));
+            }
+            if let Some(i) = new {
+                // The queue keeps the state's value too.
+                kept = kept.saturating_add(keep(interp, m, kept, &next_value));
                 queue.insert((next_value, i));
             }
         }
+        // The last next state is dead with the moves.
+        interp.clear_slot(s.state.slot);
+        let keys = seen.key_bytes().saturating_sub(key_bytes);
+        let gained = ev.weight().saturating_sub(weight);
+        interp.release(m, kept.saturating_add(keys).saturating_add(gained))?;
     }
+    interp.clear_slot(s.state.slot);
     interp.pop_progress();
     let outcome = SearchOutcome::NoSequence(Nat::from_usize(seen.len()));
     Ok((
@@ -101,8 +124,17 @@ pub(super) fn cheapest(
 
 /// The language's order between two values of the expression after
 /// `lowest`, charged as a comparison of numbers is (section 6.5; quantities
-/// by their sizes in base units, as the evaluator charges `<`).
-fn order(interp: &mut Interp<'_>, a: &Value, b: &Value) -> Result<Ordering, Stop> {
+/// by their sizes in base units, as the evaluator charges `<`). Values with
+/// no exact order are refused at `lowest` as `sort` refuses them: a
+/// quantity whose constant is a formula is `no_exact_root` (`pi * 1 m has no
+/// exact value`), any other value, such as a formula, `not_comparable`
+/// (`values of type Formula cannot be compared`), as `sort([pi, 3])` is.
+fn order(
+    interp: &mut Interp<'_>,
+    lowest: &CheckedExpr,
+    a: &Value,
+    b: &Value,
+) -> Result<Ordering, Stop> {
     let charged = match (a, b) {
         (Value::Number(x), Value::Number(y)) | (Value::Time(x), Value::Time(y)) => {
             interp.budget().charge_add_like(&[x, y])
@@ -113,7 +145,24 @@ fn order(interp: &mut Interp<'_>, a: &Value, b: &Value) -> Result<Ordering, Stop
         _ => Ok(()),
     };
     charged.map_err(|e| Stop::Budget(e, None))?;
-    compare(a, b).ok_or_else(|| internal("an order between two types after lowest"))
+    if let Some(o) = compare(a, b) {
+        return Ok(o);
+    }
+    let inexact = [a, b].into_iter().find_map(|v| match v {
+        Value::Scaled(s) if !scaled::orders_exactly(s) => Some(s.to_string()),
+        _ => None,
+    });
+    Err(match inexact {
+        Some(shown) => interp.formula_stop(FormulaError::NoExactRoot, lowest.span, &shown),
+        None => {
+            // A formula's type as the checker writes it, whatever the type
+            // of the expression (a `Number` may hold `pi`).
+            let formula = [a, b].iter().any(|v| matches!(v, Value::Formula(_)));
+            let ty = if formula { &Type::Formula } else { &lowest.ty };
+            let w = ty.written(interp.types());
+            interp.fail(Diagnostic::at(ErrorKind::NotComparable, lowest.span, &[&w]))
+        }
+    })
 }
 
 #[cfg(test)]

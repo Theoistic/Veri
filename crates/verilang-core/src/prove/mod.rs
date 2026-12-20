@@ -8,16 +8,22 @@
 //! record. The methods are tried in the order of the guide's table, and the
 //! first that settles the claim gives the verdict:
 //!
-//! 1. `counter.rs`: counterexample search, within a tenth of the step budget;
+//! 1. `counter.rs`: counterexample search, within a tenth of the step budget
+//!    (its second part, the values next to the claim's literals, runs last);
 //! 2. `cases.rs`: every case, when every domain is finite;
 //! 3. `identity.rs`: polynomial identity;
 //! 4. `remainder.rs`: cases of a remainder;
 //! 5. `signs.rs`: sign of terms;
-//! 6. `induction.rs`: induction.
+//! 6. `squares.rs`: sum of squares;
+//! 7. `induction.rs`: induction;
+//! 8. `linear.rs`: linear constraints.
+//!
+//! Every method stops when a hundredth of the step limit is left
+//! (`method_end`); one that reaches its end gives no verdict.
 //!
 //! `premise.rs` reads the conditions on remainders before `implies`, and
 //! `shape.rs` recognises polynomial expressions and builds their canonical
-//! polynomials. Each of methods 3 to 6 accepts a claim only when it is built
+//! polynomials. Each of methods 3 to 8 accepts a claim only when it is built
 //! from the forms the method lists, by an explicit match on the checked tree;
 //! anything else is outside its shape (governing rule 1). Every `refuted`
 //! comes from evaluating the whole claim, conditions included, at a value of
@@ -41,6 +47,7 @@ mod premise;
 mod remainder;
 mod shape;
 mod signs;
+mod squares;
 
 #[cfg(test)]
 mod tests;
@@ -53,8 +60,9 @@ mod tests_ref;
 
 use std::rc::Rc;
 
+use crate::budget::{Budget, BudgetError, Limits};
 use crate::check::{Binder, CheckedExpr, CheckedKind, Domain, Slot};
-use crate::eval::{CaseForm, Interp, Items, Progress, Stop};
+use crate::eval::{CaseForm, Interp, Items, Progress, Rounds, Stop};
 use crate::num::{Int, Nat};
 use crate::syntax::Span;
 use crate::syntax::ast::{Ident, Quantifier};
@@ -98,6 +106,17 @@ pub enum Method {
     PolynomialIdentity,
     /// Contradiction by eliminating variables over the integers.
     Linear,
+    /// `by linear constraints`: the same, with a variable over `Number`.
+    LinearNumbers,
+    /// `by coefficients divisible by k`: every coefficient of the difference
+    /// of the two sides of a remainder claim is a multiple of `k`.
+    Divisible {
+        /// The modulus `k`.
+        modulus: u32,
+    },
+    /// `by a sum of squares`: a difference of degree at most 2 whose matrix
+    /// is positive semidefinite (definite for a strict comparison).
+    Squares,
     /// `by cases of a mod 2 and b mod 2`: each variable with its `L`.
     Remainder {
         /// The variables with their moduli, in the claim's order.
@@ -174,7 +193,7 @@ fn verdict(interp: &mut Interp<'_>, expr: &CheckedExpr, observed: bool) -> Resul
         tried: 0,
     });
     let found = if observed {
-        cases::every_case(interp, &claim)?
+        share(interp, |i| cases::every_case(i, &claim))?
     } else {
         settle(interp, &claim)?
     };
@@ -182,28 +201,125 @@ fn verdict(interp: &mut Interp<'_>, expr: &CheckedExpr, observed: bool) -> Resul
     Ok(found.unwrap_or(Verdict::Unknown))
 }
 
-/// The methods in order; the first verdict wins.
+/// The methods in order; the first verdict wins. Each method after the
+/// counterexample search runs within [`method_end`]; one that reaches it
+/// gives no verdict, and the next is tried.
 fn settle(interp: &mut Interp<'_>, claim: &Claim<'_>) -> Result<Option<Verdict>, Stop> {
-    if let Some(v) = counter::search(interp, claim)? {
-        return Ok(Some(v));
+    let (found, spent) = counter::search(interp, claim)?;
+    if found.is_some() {
+        return Ok(found);
     }
-    if let Some(v) = cases::every_case(interp, claim)? {
+    if let Some(v) = share(interp, |i| cases::every_case(i, claim))? {
         return Ok(Some(v));
     }
     let premise = premise::read(claim);
-    if let Some(v) = identity::identity(interp, claim, &premise)? {
+    if let Some(v) = share(interp, |i| identity::identity(i, claim, &premise))? {
         return Ok(Some(v));
     }
-    if let Some(v) = remainder::remainder(interp, claim, &premise)? {
+    if let Some(v) = share(interp, |i| remainder::remainder(i, claim, &premise))? {
         return Ok(Some(v));
     }
-    if let Some(v) = signs::signs(interp, claim, &premise)? {
+    if let Some(v) = share(interp, |i| signs::signs(i, claim, &premise))? {
         return Ok(Some(v));
     }
-    if let Some(v) = induction::induction(interp, claim, &premise)? {
+    if let Some(v) = share(interp, |i| squares::squares(i, claim))? {
         return Ok(Some(v));
     }
-    linear::prove(interp, claim)
+    if let Some(v) = share(interp, |i| induction::induction(i, claim, &premise))? {
+        return Ok(Some(v));
+    }
+    if let Some(v) = share(interp, |i| linear::prove(i, claim))? {
+        return Ok(Some(v));
+    }
+    counter::search_literals(interp, claim, spent)
+}
+
+/// Where every method must stop: every step but a hundredth of the step
+/// limit, which is kept for the rest of the program (decision,
+/// implementation guide section 6.8, "Budget").
+pub(super) fn method_end(interp: &mut Interp<'_>) -> u64 {
+    let steps = interp.budget().limits().steps;
+    steps.saturating_sub(steps / 100)
+}
+
+/// Runs one method within [`method_end`]: its verdict, or none when it
+/// reached that end first.
+fn share<'p>(
+    interp: &mut Interp<'p>,
+    f: impl FnOnce(&mut Interp<'p>) -> Result<Option<Verdict>, Stop>,
+) -> Result<Option<Verdict>, Stop> {
+    let end = method_end(interp);
+    Ok(within(interp, end, f)?.flatten())
+}
+
+/// A meter with `limits` that has used what is given, its memory counts
+/// those of `memory`.
+fn replay(limits: Limits, steps: u64, memory: &Budget, tool_calls: u32, depth: u32) -> Budget {
+    let mut b = Budget::new(limits);
+    // Each count is within its limit, so none of these is refused.
+    let _ = b.charge(steps);
+    b.take_memory_of(memory);
+    for _ in 0..tool_calls {
+        let _ = b.count_tool_call();
+    }
+    for _ in 0..depth {
+        let _ = b.enter();
+    }
+    b
+}
+
+/// Runs `f` against a meter whose step limit is `end` (counted as the run's
+/// steps are): `Some` with its result, or `None` when it reached `end`
+/// first, the forms it opened closed. Every other budget is the run's own.
+/// When `end` is not before the run's limit, the run's limit binds and
+/// running out stops the program. Any other stop is passed on.
+pub(crate) fn within<'p, T>(
+    interp: &mut Interp<'p>,
+    end: u64,
+    f: impl FnOnce(&mut Interp<'p>) -> Result<T, Stop>,
+) -> Result<Option<T>, Stop> {
+    let b = interp.budget();
+    let limits = *b.limits();
+    let used = b.steps_used();
+    if end >= limits.steps {
+        // The run's own limit comes first.
+        return f(interp).map(Some);
+    }
+    let depth = interp.progress_depth();
+    let b = interp.budget();
+    let sub = replay(
+        Limits {
+            steps: end,
+            ..limits
+        },
+        used.min(end),
+        &*b,
+        b.tool_calls_used(),
+        b.depth(),
+    );
+    let reached = used >= end;
+    *interp.budget() = sub;
+    let result = if reached {
+        Err(Stop::Budget(BudgetError::Steps, None))
+    } else {
+        f(interp)
+    };
+    let after = interp.budget().clone();
+    *interp.budget() = replay(
+        limits,
+        after.steps_used().min(end).max(used),
+        &after,
+        after.tool_calls_used(),
+        after.depth(),
+    );
+    match result {
+        Ok(v) => Ok(Some(v)),
+        Err(Stop::Budget(BudgetError::Steps, _)) => {
+            interp.truncate_progress(depth);
+            Ok(None)
+        }
+        Err(e) => Err(e),
+    }
 }
 
 /// An internal error: a bug in this module.
@@ -265,7 +381,7 @@ impl<'e> Claim<'e> {
         let CheckedKind::Quantified {
             kind: Quantifier::All,
             binders,
-            body,
+            body: Some(body),
             best: None,
         } = &expr.kind
         else {
@@ -437,15 +553,24 @@ struct Frame {
 }
 
 /// Gives `v` to variable `slot`: one case step, the value's memory, the
-/// progress counted.
-fn give(interp: &mut Interp<'_>, items: Option<&Items>, slot: Slot, v: Value) -> Result<(), Stop> {
+/// progress counted. In a walk, the round of `rounds`' innermost level
+/// ends once the value before is unbound, and the next begins.
+fn give(
+    interp: &mut Interp<'_>,
+    items: Option<&Items>,
+    slot: Slot,
+    v: Value,
+    rounds: &mut Rounds,
+) -> Result<(), Stop> {
+    let cost = match items {
+        Some(items) => Interp::item_cost(items, &v),
+        None => crate::value::memory_cost(&v),
+    };
+    interp.set_slot(slot, v)?;
+    rounds.next(interp, 0)?;
     interp.bump_progress();
-    match items {
-        Some(items) => interp.charge_item(items, &v)?,
-        None => interp.charge_value(&v)?,
-    }
-    interp.charge_case()?;
-    interp.set_slot(slot, v)
+    interp.charge_bytes(cost)?;
+    interp.charge_case()
 }
 
 /// Evaluates the whole claim at every combination of the variables' values,
@@ -463,19 +588,37 @@ pub(super) fn walk(
         return Ok(if holds { None } else { Some(Vec::new()) });
     }
     let mut current: Vec<Option<Value>> = vec![None; n];
+    // Each value given to a variable is a round, which keeps nothing
+    // (`eval/rounds.rs`); the claim's evidence is not kept.
+    let mut rounds = Rounds::new(interp, 0);
     let first = frame(interp, claim, sources, 0, None)?;
     let mut stack = vec![first];
+    rounds.enter(interp);
     while let Some(top) = stack.last_mut() {
         let i = top.var;
-        let Some(v) = top.cursor.next() else {
-            stack.pop();
-            continue;
-        };
         let var = claim
             .vars
             .get(i)
             .ok_or_else(|| internal("a variable outside the claim"))?;
-        give(interp, top.items.as_deref(), var.slot, v.clone())?;
+        let Some(v) = top.cursor.next() else {
+            interp.clear_slot(var.slot);
+            if let Some(c) = current.get_mut(i) {
+                *c = None;
+            }
+            stack.pop();
+            rounds.leave(interp, 0)?;
+            continue;
+        };
+        if let Some(c) = current.get_mut(i) {
+            *c = None;
+        }
+        give(
+            interp,
+            top.items.as_deref(),
+            var.slot,
+            v.clone(),
+            &mut rounds,
+        )?;
         if let Some(c) = current.get_mut(i) {
             *c = Some(v);
         }
@@ -489,6 +632,7 @@ pub(super) fn walk(
         let prev = top.items.clone();
         let next = frame(interp, claim, sources, i + 1, prev)?;
         stack.push(next);
+        rounds.enter(interp);
     }
     Ok(None)
 }
@@ -554,6 +698,8 @@ pub(super) fn check_at(
 ) -> Result<Option<Case>, Stop> {
     let mut current: Vec<Option<Value>> = vec![None; claim.vars.len()];
     let mut prev: Option<Rc<Items>> = None;
+    // One case, not a walk: no level, so nothing is released.
+    let mut rounds = Rounds::new(interp, 0);
     for (i, var) in claim.vars.iter().enumerate() {
         let (v, items) = match (given.get(i).cloned().flatten(), var.kind) {
             (Some(v), _) => (v, None),
@@ -570,7 +716,7 @@ pub(super) fn check_at(
             }
             (None, Kind::Other) => return Ok(None),
         };
-        give(interp, items.as_deref(), var.slot, v.clone())?;
+        give(interp, items.as_deref(), var.slot, v.clone(), &mut rounds)?;
         prev = items;
         if let Some(c) = current.get_mut(i) {
             *c = Some(v);
