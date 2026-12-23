@@ -1,0 +1,1935 @@
+=== run-km-to-mi
+d = 5..42
+Q: The charity run is {d} km. How many miles is that? One decimal is plenty.
+V: answer round({d} km / 1 mi, 1)
+A: {dec(d*1000/1609.344, 1)}
+R: That is about {dec(d*1000/1609.344, 1)} miles.
+R: {dec(d*1000/1609.344, 1)} miles, give or take.
+=== satnav-mi-to-km
+d = 12..180
+Q: sat nav says {d} miles left. what's that in kilometres, nearest whole number?
+V: answer round({d} mi / 1 km, 0)
+A: {dec(d*1.609344, 0)}
+R: Roughly {dec(d*1.609344, 0)} km to go.
+R: That works out at {dec(d*1.609344, 0)} kilometres.
+=== baby-kg-to-lb
+w = 2.8..4.6 / 0.1
+Q: The nurse said our baby was {w} kg at birth. In pounds, to one decimal place, what does he weigh?
+V: answer round({w} kg / 1 lb, 1)
+A: {dec(w/0.45359237, 1)}
+R: He weighs {dec(w/0.45359237, 1)} lb.
+R: About {dec(w/0.45359237, 1)} pounds.
+=== spuds-lb-to-kg
+w = 3..20
+Q: {w} lb of potatoes, how many kilos? Two decimals.
+V: answer round({w} lb / 1 kg, 2)
+A: {dec(w*0.45359237, 2)}
+R: {dec(w*0.45359237, 2)} kg, rounded to two places.
+R: That comes to {dec(w*0.45359237, 2)} kilos.
+=== laptop-cm-to-inch
+c = 33..46
+Q: Is my laptop really {c} cm wide? Tell me the width in inches, one decimal.
+V: answer round({c} cm / 1 inch, 1)
+A: {dec(c/2.54, 1)}
+R: It is {dec(c/2.54, 1)} inches wide.
+R: {dec(c/2.54, 1)} inches.
+=== pizza-inch-to-cm
+i = 8..18
+Q: how big in cm is a {i} inch pizza, whole number
+V: answer round({i} inch / 1 cm, 0)
+A: {dec(i*2.54, 0)}
+R: About {dec(i*2.54, 0)} cm across.
+R: Around {dec(i*2.54, 0)} centimetres.
+=== height-ft-in-to-cm
+f = 5..6
+i = 0..11
+if f == 6 and i > 4 or f == 5 and i < 3
+Q: A form asks for my height in centimetres and I only know I'm {f} foot {i} inches. Round to a whole cm please.
+V: answer round(({f} ft + {i} inch) / 1 cm, 0)
+A: {dec((f*12+i)*2.54, 0)}
+R: You are about {dec((f*12+i)*2.54, 0)} cm tall.
+R: Put down {dec((f*12+i)*2.54, 0)} cm.
+=== cm-to-ft-inch
+c = 150..195
+also: 12
+Q: I'm {c} cm tall. Feet and inches? Round the inches to the nearest whole one.
+V: let total = round({c} cm / 1 inch, 0)
+answer (feet: total div 12, inches: total mod 12)
+A: (feet: {dec(c/2.54, 0)//12}, inches: {dec(c/2.54, 0)%12})
+R: That is {dec(c/2.54, 0)//12} feet and {dec(c/2.54, 0)%12} inches.
+R: {dec(c/2.54, 0)//12} ft {dec(c/2.54, 0)%12} in.
+=== bottle-litres-to-ml
+n = 2..9
+Q: how many ml in a {n} litre bottle
+V: answer {n} L in mL
+A: {n*1000} mL
+R: {n*1000} mL.
+R: There are {n*1000} millilitres in it.
+=== dose-ml-to-litres
+m = 1500..9500 / 500
+Q: The tank takes {m} ml of coolant, so how many litres is that, please?
+V: answer {m} mL in L
+A: {m/1000} L
+R: That is {m/1000} litres.
+R: {m/1000} L of coolant.
+=== fever-c-to-f
+c = 37..40
+Q: Daughter's temperature is {c} degrees Celsius. What's that in Fahrenheit?
+V: answer {c} degC in degF
+A: {c*9/5+32} degF
+R: {c*9/5+32} degrees Fahrenheit.
+R: That's {c*9/5+32} F.
+=== oven-f-to-c
+k = 30..40
+let f = 32 + 9 * k
+Q: Recipe from the US says bake at {f} F. What do I set my oven to in Celsius?
+V: answer {f} degF in degC
+A: {5*k} degC
+R: Set it to {5*k} degrees Celsius.
+R: {5*k} C will do.
+=== holiday-weather
+c = 24..38
+Q: Forecast for the trip is {c} C. Sounds warm, but what is that in old money, Fahrenheit?
+V: answer {c} degC in degF
+A: {c*9/5+32} degF
+R: Warm indeed, {c*9/5+32} degrees Fahrenheit.
+R: It is {c*9/5+32} F.
+=== freezer-diff
+c = 15..25
+Q: Our freezer says minus {c} Celsius. Fahrenheit number?
+V: answer -{c} degC in degF
+A: {-c*9/5+32} degF
+R: That is {-c*9/5+32} degrees Fahrenheit.
+R: {-c*9/5+32} F.
+=== film-hours-min
+h = 2..3
+m = 5..55 / 5
+Q: film is {h} hours {m} minutes long, so how many minutes in total?
+V: answer {h} h + {m} min in min
+A: {h*60+m} min
+R: {h*60+m} minutes in all.
+R: It runs for {h*60+m} minutes.
+=== minutes-to-hours
+m = 90..300 / 15
+Q: Exam lasts {m} minutes. Hours?
+V: answer {m} min in h
+A: {m/60} h
+R: That is {m/60} hours.
+R: {m/60} h.
+=== seconds-in-hours
+h = 2..9
+Q: how many seconds is {h:w} hours
+V: answer {h} h in s
+A: {h*3600} s
+R: {h*3600} seconds.
+R: {h*3600:,} seconds, which is a lot.
+=== run-m-to-km
+m = 1200..9800 / 100
+Q: I jogged {m} metres this morning. Write it in kilometres for my log.
+V: answer {m} m in km
+A: {m/1000} km
+R: Log it as {m/1000} km.
+R: {m/1000} kilometres.
+=== sugar-g-to-kg
+g = 250..4750 / 250
+Q: {g} g of sugar, in kilos
+V: answer {g} g in kg
+A: {g/1000} kg
+R: {g/1000} kg.
+R: That's {g/1000} kilograms.
+=== bags-g-times
+n = 3..9
+g = 150..450 / 50
+Q: {n:w} bags of flour at {g} g each. Total weight in kg?
+V: answer {g} g * {n} in kg
+A: {g*n/1000} kg
+R: Together they weigh {g*n/1000} kg.
+R: {g*n/1000} kilograms in all.
+=== car-mph-to-kmh
+v = 30..70 / 5
+Q: US road sign says {v} mph, what is it in km/h? round it to a whole number
+V: answer round({v} mph / 1 km/h, 0)
+A: {dec(v*1.609344, 0)}
+R: That is about {dec(v*1.609344, 0)} km/h.
+R: Roughly {dec(v*1.609344, 0)} kilometres an hour.
+=== speed-kmh-to-mph
+v = 50..130 / 10
+Q: speed limit here is {v} km/h. How many miles per hour is that, one decimal?
+V: answer round({v} km/h / 1 mph, 1)
+A: {dec(v/1.609344, 1)}
+R: {dec(v/1.609344, 1)} mph.
+R: About {dec(v/1.609344, 1)} miles per hour.
+=== wind-ms
+v = 5..30
+Q: wind speed {v} m/s, how fast in km/h?
+V: answer {v} m/s in km/h
+A: {v*3.6} km/h
+R: {v*3.6} km/h.
+R: That's {v*3.6} kilometres per hour.
+=== steak-oz
+o = 6..16 / 2
+Q: US steak menu has a {o} oz ribeye. Grams? Nearest whole.
+V: answer round({o} oz / 1 g, 0)
+A: {dec(o*28.349523125, 0)}
+R: Around {dec(o*28.349523125, 0)} g.
+R: {dec(o*28.349523125, 0)} grams or so.
+=== pool-yards
+y = 20..60 / 5
+Q: This pool is {y} yards long, so in metres what is the length, to the nearest tenth?
+V: answer round({y} yd / 1 m, 1)
+A: {dec(y*0.9144, 1)}
+R: It is {dec(y*0.9144, 1)} metres long.
+R: {dec(y*0.9144, 1)} m.
+=== stones-to-kg
+s = 9..17
+Q: Grandad says he's {s} stone. In kg please, one decimal.
+V: answer round({s} stone / 1 kg, 1)
+A: {dec(s*6.35029318, 1)}
+R: He is about {dec(s*6.35029318, 1)} kg.
+R: {dec(s*6.35029318, 1)} kilograms.
+=== which-longer-mi-km
+mi = 3..9
+km = 4..14
+if abs(mi*1.609344 - km) > 0.6
+Q: Which is further, {mi} miles or {km} km, and by how many km (two decimals)?
+V: let a = {mi} mi
+let b = {km} km
+answer (further: if a > b then "the miles" else "the kilometres", by: round(abs(a - b) / 1 km, 2))
+A: (further: "{"the miles" if mi*1.609344 > km else "the kilometres"}", by: {dec(abs(mi*1.609344 - km), 2)})
+R: {"The miles are" if mi*1.609344 > km else "The kilometres are"} further, by {dec(abs(mi*1.609344 - km), 2)} km.
+R: Further is {"the miles" if mi*1.609344 > km else "the kilometres"}, by {dec(abs(mi*1.609344 - km), 2)} km.
+=== heavier-lb-kg
+lb = 140..220 / 10
+kg = 65..100 / 5
+if abs(lb*0.45359237 - kg) > 1.5
+Q: Dave says he's {lb} lb, Mo says {kg} kg. Who's heavier?
+V: answer if {lb} lb > {kg} kg then "Dave" else "Mo"
+A: "{"Dave" if lb*0.45359237 > kg else "Mo"}"
+R: {"Dave" if lb*0.45359237 > kg else "Mo"} is heavier.
+R: It is {"Dave" if lb*0.45359237 > kg else "Mo"}.
+=== luggage-limit
+kg = 18..26
+lb = 44..60
+if abs(lb*0.45359237 - kg) > 0.6
+Q: Airline allows {kg} kg in the hold. My case is {lb} lb on the bathroom scale, will it get through?
+V: answer (fits: {lb} lb <= {kg} kg)
+A: (fits: {"true" if lb*0.45359237 <= kg else "false"})
+R: {"Yes" if lb*0.45359237 <= kg else "No"}, it {"is" if lb*0.45359237 <= kg else "is not"} within the {kg} kg allowance.
+R: {"Yes, it will" if lb*0.45359237 <= kg else "No, it is over"}.
+=== taller-ft-cm
+f = 5..6
+i = 0..11
+c = 160..195
+if abs((f*12+i)*2.54 - c) > 3
+Q: I'm {f}'{i}" and my brother is {c} cm. Which one of us is taller?
+V: answer if {f} ft + {i} inch > {c} cm then "me" else "my brother"
+A: "{"me" if (f*12+i)*2.54 > c else "my brother"}"
+R: {"You are" if (f*12+i)*2.54 > c else "Your brother is"} taller.
+R: The taller one is {"you" if (f*12+i)*2.54 > c else "your brother"}.
+=== marathon-miles
+m = 3..9
+Q: Training plan says {m:w} miles today but my watch only shows kilometres. How many km should I run? Nearest tenth.
+V: answer round({m} mi / 1 km, 1)
+A: {dec(m*1.609344, 1)}
+R: Run {dec(m*1.609344, 1)} km.
+R: {dec(m*1.609344, 1)} km on the watch will do it.
+Q: And what if I do it twice, in km?
+V: answer round({m} mi * 2 / 1 km, 1)
+A: {dec(m*2*1.609344, 1)}
+R: Twice would be {dec(m*2*1.609344, 1)} km.
+=== drive-miles
+v = 40..70 / 5
+t = 2..6
+Q: we averaged {v} mph for {t:w} hours. how many km did that make? round to whole km
+V: answer round({v} mph * {t} h / 1 km, 0)
+A: {dec(v*t*1.609344, 0)}
+R: Around {dec(v*t*1.609344, 0)} km.
+R: That is roughly {dec(v*t*1.609344, 0)} kilometres.
+=== walk-time
+d = 3..15
+Q: Walking {d} km at 5 km/h, how many minutes will I need?
+V: answer {d} km / 5 km/h in min
+A: {d*12} min
+R: {d*12} minutes.
+R: You will need {d*12} minutes.
+=== bike-speed
+d = 20..60 / 5
+t = 2..4
+Q: Rode {d} miles in {t} hours. What was my speed in km/h? Round to one place.
+V: answer round({d} mi / {t} h / 1 km/h, 1)
+A: {dec(d*1.609344/t, 1)}
+R: You averaged {dec(d*1.609344/t, 1)} km/h.
+R: About {dec(d*1.609344/t, 1)} kilometres per hour.
+=== speed-mph-from-km
+d = 120..300 / 20
+t = 2..4
+Q: {d} km in {t} hours, what's that as mph? One decimal.
+V: answer round({d} km / {t} h / 1 mph, 1)
+A: {dec(d/1.609344/t, 1)}
+R: {dec(d/1.609344/t, 1)} mph.
+R: That is {dec(d/1.609344/t, 1)} miles per hour.
+=== flight-hours
+h = 2..5
+m = 10..50 / 10
+Q: Landed after {h} hours and {m} minutes in the air. How long is that in hours, as a decimal to 2 places?
+V: answer round(({h} h + {m} min) / 1 h, 2)
+A: {dec(h + m/60, 2)}
+R: {dec(h + m/60, 2)} hours.
+R: The flight took {dec(h + m/60, 2)} hours.
+=== sprint-seconds
+s = 10..14
+Q: My little brother ran 100 m in {s} seconds. His speed in km/h?
+V: answer round(100 m / {s} s / 1 km/h, 1)
+A: {dec(Fraction(100, 1)/s*3.6, 1)}
+R: He ran at {dec(Fraction(100, 1)/s*3.6, 1)} km/h.
+R: About {dec(Fraction(100, 1)/s*3.6, 1)} km/h.
+=== tall-tree-m-ft
+m = 8..30
+Q: The old oak out front is {m} m high. What's that in feet? Whole number.
+V: answer round({m} m / 1 ft, 0)
+A: {dec(m/0.3048, 0)}
+R: That is about {dec(m/0.3048, 0)} feet.
+R: Around {dec(m/0.3048, 0)} ft.
+=== fish-lb
+lb = 4..14
+Q: Caught a {lb} lb salmon! How many kilograms did I land? Two decimals.
+V: answer round({lb} lb / 1 kg, 2)
+A: {dec(lb*0.45359237, 2)}
+R: You landed {dec(lb*0.45359237, 2)} kg of salmon.
+R: {dec(lb*0.45359237, 2)} kg.
+=== full-tank-cost
+l = 40..70 / 5
+Q: car holds {l} litres of fuel and a refill costs 1.45 a litre, so what does a full tank cost?
+V: answer {l} * 1.45
+A: {l*1.45}
+R: A full tank costs {l*1.45:2}.
+R: {l*1.45:2} to fill up.
+=== water-bottles
+n = 4..12
+Q: kid drinks {n} glasses of 250 ml in a day. Litres altogether?
+V: answer {n} * 250 mL in L
+A: {n*250/1000} L
+R: {n*250/1000} litres.
+R: Altogether that is {n*250/1000} L.
+=== soup-shares
+l = 2..4
+p = 6..10
+Q: A pot of {l} litres of soup shared equally between {p:w} people. How many ml does each person get, rounded to a whole number?
+V: answer round({l} L / {p} / 1 mL, 0)
+A: {dec(Fraction(l*1000, p), 0)}
+R: Each person gets about {dec(Fraction(l*1000, p), 0)} ml.
+R: {dec(Fraction(l*1000, p), 0)} ml each.
+=== cup-fill
+c = 4..9
+Q: Cups hold 330 ml. Do {c} of them fit into a 2 litre jug?
+V: let total = {c} * 330 mL
+answer (fits: total <= 2 L, total: total)
+A: (fits: {"true" if c*330 <= 2000 else "false"}, total: {c*330} mL)
+R: {"Yes" if c*330 <= 2000 else "No"}, {c} cups come to {c*330} ml.
+R: {"Yes, they fit" if c*330 <= 2000 else "No, too much"}, {c*330} ml in all.
+=== petrol-range
+l = 30..60 / 5
+Q: My car does 7 litres per 100 km... how far on {l} litres? In km, nearest whole.
+V: answer round({l} / 7 * 100, 0)
+A: {dec(Fraction(l*100, 7), 0)}
+R: About {dec(Fraction(l*100, 7), 0)} km.
+R: You would get roughly {dec(Fraction(l*100, 7), 0)} kilometres.
+=== room-m-to-ft
+a = 3..6
+b = 4..8
+Q: living room measures {a} m by {b} m. How many feet is the longer side, roughly? whole number
+V: answer round(max({a} m, {b} m) / 1 ft, 0)
+A: {dec(max(a, b)/0.3048, 0)}
+R: The longer side is about {dec(max(a, b)/0.3048, 0)} feet.
+R: Around {dec(max(a, b)/0.3048, 0)} ft.
+=== carpet-area
+a = 3..6
+b = 4..8
+Q: Carpet for a room {a} m wide and {b} m long, so how many square metres is that?
+V: answer {a} m * {b} m
+A: {a*b} m^2
+R: {a*b} square metres.
+R: You need {a*b} m^2 of carpet.
+=== fence-km-m
+a = 150..400 / 10
+Q: field is {a} m around, is that more than half a km?
+V: answer (more: {a} m > 0.5 km)
+A: (more: {"true" if a > 500 else "false"})
+R: {"Yes" if a > 500 else "No"}, it is {a} m around.
+R: {"Yes" if a > 500 else "No"}, the field is {a} m around.
+=== two-trails
+m = 1800..4200 / 100
+k = 2..4
+Q: One trail is {m} m and another is {k} km. Add them up in km.
+V: answer {m} m + {k} km in km
+A: {m/1000 + k} km
+R: Together that's {m/1000 + k} km.
+R: {m/1000 + k} kilometres of trail.
+=== recipe-lb-to-g
+lb = 1..3
+Q: nan wants {lb} lb of flour, shop only sells grams - how many g? nearest gram
+V: answer round({lb} lb / 1 g, 0)
+A: {dec(lb*453.59237, 0)}
+R: About {dec(lb*453.59237, 0)} g.
+R: {dec(lb*453.59237, 0)} grams, near enough.
+=== beer-pints
+n = 2..6
+Q: {n:c} pints of beer is how many litres? A pint is 568 ml.
+V: answer {n} * 568 mL in L
+A: {n*568/1000} L
+R: {n*568/1000} litres.
+R: That works out at {n*568/1000} L.
+=== child-height-cm
+c = 90..130
+Q: toddler is {c} cm - in inches please, one decimal
+V: answer round({c} cm / 1 inch, 1)
+A: {dec(c/2.54, 1)}
+R: {dec(c/2.54, 1)} inches.
+R: That's {dec(c/2.54, 1)} inches tall.
+=== wetsuit-weight
+kg = 55..95 / 5
+Q: Wetsuit sizing goes by pounds and I'm {kg} kg. Pounds, nearest whole one?
+V: answer round({kg} kg / 1 lb, 0)
+A: {dec(kg/0.45359237, 0)}
+R: You are about {dec(kg/0.45359237, 0)} lb.
+R: {dec(kg/0.45359237, 0)} pounds.
+=== hot-day-diff
+c = 28..36
+f = 82..96
+if abs(c*9/5+32 - f) > 1.5
+Q: Hotter: {c} C in Lisbon or {f} F in Phoenix?
+V: answer if {c} degC > {f} degF then "Lisbon" else "Phoenix"
+A: "{"Lisbon" if c*9/5+32 > f else "Phoenix"}"
+R: {"Lisbon" if c*9/5+32 > f else "Phoenix"} is hotter.
+R: It is hotter in {"Lisbon" if c*9/5+32 > f else "Phoenix"}.
+=== pace-per-km
+p = 4..8
+d = 6..12
+let t = p * d
+Q: Ran {d} km in {t} minutes, what is my pace per km?
+V: answer {t} min / {d} km
+A: {p} min/km
+R: Your pace was {p} min/km.
+R: {p} minutes per kilometre.
+=== parcel-mixed-weight
+k = 2..6
+g = 100..900 / 100
+Q: post office weighed my parcel at {k} kg {g} g. All in kilos?
+V: answer {k} kg + {g} g in kg
+A: {k + Fraction(g, 1000)} kg
+R: It weighs {k + Fraction(g, 1000)} kg.
+R: {k + Fraction(g, 1000)} kilograms in total.
+=== rain-mm-cm
+mm = 12..95
+Q: {mm} mm of rain fell overnight. That's how many cm?
+V: answer {mm} mm in cm
+A: {Fraction(mm, 10)} cm
+R: {Fraction(mm, 10)} cm.
+R: It rained {Fraction(mm, 10)} centimetres.
+=== diet-lost-lb
+a = 88..110
+b = 5..14
+Q: I started at {a} kg and dropped {b} kg. How many pounds is the loss? Whole pounds will do.
+V: answer round({b} kg / 1 lb, 0)
+A: {dec(b/0.45359237, 0)}
+R: You lost about {dec(b/0.45359237, 0)} lb.
+R: Roughly {dec(b/0.45359237, 0)} pounds gone.
+=== two-cases-lb
+a = 18..23
+Q: two suitcases, {a} kg each. Together in lb? nearest pound
+V: answer round(2 * {a} kg / 1 lb, 0)
+A: {dec(2*a/0.45359237, 0)}
+R: Together they come to about {dec(2*a/0.45359237, 0)} lb.
+R: {dec(2*a/0.45359237, 0)} pounds.
+=== mountain-ft
+m = 1800..4400 / 100
+Q: A guide book gives the summit as {m} metres above sea level. I want it in feet, rounded to the nearest foot.
+V: answer round({m} m / 1 ft, 0)
+A: {dec(m/0.3048, 0)}
+R: The summit is about {dec(m/0.3048, 0)} ft high.
+R: {dec(m/0.3048, 0)} feet.
+=== boot-sale-ft
+f = 6..14
+Q: How long is a {f} foot ladder in cm, rounded to a whole number?
+V: answer round({f} ft / 1 cm, 0)
+A: {dec(f*30.48, 0)}
+R: It is {dec(f*30.48, 0)} cm long.
+R: {dec(f*30.48, 0)} cm.
+=== yards-to-ft
+y = 5..40
+Q: Garden is {y} yards long. In feet?
+V: answer {y} yd in ft
+A: {y*3} ft
+R: {y*3} feet.
+R: That is {y*3} ft.
+=== mile-in-yards
+m = 2..8
+Q: Number of yards in {m:w} miles, anyone?
+V: answer {m} mi in yd
+A: {m*1760} yd
+R: {m*1760:,} yards.
+R: That makes {m*1760:,} yd.
+=== half-marathon
+Q: I signed up for a half marathon, 13.1 miles, how many kilometres? Two decimals.
+V: answer round(13.1 mi / 1 km, 2)
+A: {dec(Fraction(131, 10)*1.609344, 2)}
+R: That is {dec(Fraction(131, 10)*1.609344, 2)} km.
+R: {dec(Fraction(131, 10)*1.609344, 2)} kilometres.
+=== avg-height-kids
+a = 128..150
+b = 128..150
+c = 128..150
+Q: Heights of my three kids: {a} cm, {b} cm and {c} cm. What's the average, one decimal?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c, 3), 1)}
+R: The average is {dec(Fraction(a+b+c, 3), 1)} cm.
+R: About {dec(Fraction(a+b+c, 3), 1)} cm on average.
+=== tallest-cousin
+a = 150..190
+b = 150..190
+c = 150..190
+if len({a, b, c}) == 3
+Q: Cousins are {a} cm, {b} cm and {c} cm tall. Tallest, in cm?
+V: let xs = [{a}, {b}, {c}]
+answer max(xs)
+A: {max(a, b, c)}
+R: The tallest is {max(a, b, c)} cm.
+R: {max(a, b, c)} cm.
+=== week-temps
+a = 12..30
+b = 12..30
+c = 12..30
+d = 12..30
+if len({a, b, c, d}) == 4
+let hot = max(a, b, c, d)
+Q: Highs this week: {a}, {b}, {c} and {d} degrees Celsius. What's the hottest day?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs)
+A: {hot}
+R: The hottest day is {hot} degrees.
+R: {hot} C is the top one.
+Q: In Fahrenheit, what is that?
+V: answer {hot} degC in degF
+A: {hot*9/5+32} degF
+R: {hot*9/5+32} F.
+R: That is {hot*9/5+32} degrees Fahrenheit.
+=== start-end-time
+h = 8..15
+m = 0..45 / 15
+d = 95..170 / 5
+let st = h*60 + m
+let end = st + d
+Q: Film starts at {st:t} and is {d} minutes long, when is it over?
+V: answer time({h}, {m}) + {d} min
+A: time({end//60}, {end%60})
+R: It finishes at {end:t}.
+R: Over at {end:t}.
+=== bus-late
+d = 15..45
+s = 20..60 / 5
+Q: bus does {s} km/h and the stop is {d} km away, minutes to get there? round to a whole minute
+V: answer round({d} km / {s} km/h / 1 min, 0)
+A: {dec(Fraction(d, s)*60, 0)}
+R: About {dec(Fraction(d, s)*60, 0)} minutes.
+R: It takes roughly {dec(Fraction(d, s)*60, 0)} min.
+=== petrol-mpg-ish
+d = 300..700 / 50
+Q: Trip is {d} miles each way in the States. Both ways added up, in km, whole numbers?
+V: answer round(2 * {d} mi / 1 km, 0)
+A: {dec(2*d*1.609344, 0)}
+R: There and back is about {dec(2*d*1.609344, 0)} km.
+R: {dec(2*d*1.609344, 0)} km there and back.
+=== swim-laps
+n = 10..40
+Q: How many metres do I swim in {n} laps of a 25 m pool? Tell me the answer in km.
+V: answer {n} * 25 m in km
+A: {Fraction(n*25, 1000)} km
+R: You swim {Fraction(n*25, 1000)} km.
+R: {Fraction(n*25, 1000)} kilometres.
+=== cold-room
+c = 16..22
+f = 62..72
+if abs(c*9/5+32 - f) >= 1
+Q: Is {c} C colder than {f} F? just yes or no.
+V: answer {c} degC < {f} degF
+A: {"true" if c*9/5+32 < f else "false"}
+R: {"Yes" if c*9/5+32 < f else "No"}, {c} C is {"colder" if c*9/5+32 < f else "warmer"}.
+R: {"Yes" if c*9/5+32 < f else "No"}.
+=== sale-stone
+lb = 140..200 / 10
+Q: weighed in at {lb} pounds, how many stone? (1 dp)
+V: answer round({lb} lb / 1 stone, 1)
+A: {dec(lb*0.45359237/6.35029318, 1)}
+R: That's {dec(lb*0.45359237/6.35029318, 1)} stone.
+R: About {dec(lb*0.45359237/6.35029318, 1)} st.
+=== butter-ounces
+g = 100..500 / 50
+Q: recipe wants {g} g butter and my scale only does ounces. How many oz, to 1 decimal?
+V: answer round({g} g / 1 oz, 1)
+A: {dec(g/28.349523125, 1)}
+R: Weigh out {dec(g/28.349523125, 1)} oz.
+R: {dec(g/28.349523125, 1)} ounces of butter.
+=== ten-k
+Q: 10 km in miles?
+V: answer round(10 km / 1 mi, 2)
+A: {dec(Fraction(10000, 1)/1609.344, 2)}
+R: 6.21 miles.
+R: It is about 6.21 miles.
+=== mpg-reading
+d = 45..95
+Q: Rental company's odometer says {d} miles. In kilometres, to the nearest km, please - it goes in the form.
+V: answer round({d} mi / 1 km, 0)
+A: {dec(d*1.609344, 0)}
+R: Write {dec(d*1.609344, 0)} km on the form.
+R: {dec(d*1.609344, 0)} km.
+=== phone-width-mm
+mm = 68..80
+Q: My phone is {mm} mm wide; what's that in inches? Two decimal places.
+V: answer round({mm} mm / 1 inch, 2)
+A: {dec(mm/25.4, 2)}
+R: {dec(mm/25.4, 2)} inches wide.
+R: That is {dec(mm/25.4, 2)} in.
+=== hiker-miles
+d = 12..30
+Q: Day hike is {d} km long. In miles that is? one decimal.
+V: answer round({d} km / 1 mi, 1)
+A: {dec(d*1000/1609.344, 1)}
+R: {dec(d*1000/1609.344, 1)} miles.
+R: Just over {dec(d*1000/1609.344, 1)} miles... that is the figure, {dec(d*1000/1609.344, 1)}.
+=== ski-speed
+v = 40..90 / 10
+Q: ski slope record {v} km/h. Convert to m/s, 1 dp
+V: answer round({v} km/h / 1 m/s, 1)
+A: {dec(Fraction(v*10, 36), 1)}
+R: {dec(Fraction(v*10, 36), 1)} m/s.
+R: That is {dec(Fraction(v*10, 36), 1)} metres per second.
+=== hours-worked-min
+h = 6..9
+m = 5..55 / 5
+Q: Did {h:w} hours and {m} minutes at the warehouse. How many minutes?
+V: answer {h} h + {m} min in min
+A: {h*60+m} min
+R: {h*60+m} minutes.
+R: You worked {h*60+m} minutes.
+=== tomato-kg
+g = 400..950 / 50
+n = 3..8
+Q: {n} crates, {g} g each: how heavy is the lot, in kg?
+V: answer {n} * {g} g in kg
+A: {Fraction(n*g, 1000)} kg
+R: The lot weighs {Fraction(n*g, 1000)} kg.
+R: {Fraction(n*g, 1000)} kg.
+=== quarter-km
+Q: how many metres in a quarter of a kilometre
+V: answer 0.25 km in m
+A: 250 m
+R: 250 m.
+R: A quarter of a kilometre is 250 metres.
+=== boil-point
+Q: Water boils at 100 C. In Fahrenheit that's?
+V: answer 100 degC in degF
+A: 212 degF
+R: 212 F.
+R: It boils at 212 degrees Fahrenheit.
+=== body-temp
+c = 35..40
+let f = c * 9 / 5 + 32
+Q: Thermometer reads {f} F. what is that in C?
+V: answer {f} degF in degC
+A: {c} degC
+R: That is {c} C.
+R: {c} degrees Celsius.
+=== lift-limit-lb
+p = 4..9
+Q: Lift sign: max 400 kg. {p:w} of us weigh 180 lb each, ok to ride together?
+V: let total = {p} * 180 lb
+answer (ok: total <= 400 kg, total: round(total / 1 kg, 1))
+A: (ok: {"true" if p*180*0.45359237 <= 400 else "false"}, total: {dec(p*180*0.45359237, 1)})
+R: {"Yes" if p*180*0.45359237 <= 400 else "No"}, together we are {dec(p*180*0.45359237, 1)} kg.
+R: {"Fine" if p*180*0.45359237 <= 400 else "Too heavy"}, that group is {dec(p*180*0.45359237, 1)} kg.
+=== bridge-clearance
+h = 3..5
+c = 0..90 / 10
+Q: Bridge ahead says clearance 4 m. Van is {h} metres {c} cm high; get under it or not?
+V: let van = {h} m + {c} cm
+answer (fits: van < 4 m, van: van)
+A: (fits: {"true" if h*100 + c < 400 else "false"}, van: {Fraction(h*100 + c, 100)} m)
+R: {"Yes, it fits" if h*100 + c < 400 else "No, it is too tall"}, the van is {Fraction(h*100 + c, 100)} m.
+R: {"Yes" if h*100 + c < 400 else "No"}; van height {Fraction(h*100 + c, 100)} m.
+=== jug-or-bottles
+n = 4..9
+Q: do {n} half-litre bottles fill a 5 litre bucket exactly, or are some left over? how many litres are left to fill
+V: answer 5 L - {n} * 0.5 L
+A: {5 - Fraction(n, 2)} L
+R: {5 - Fraction(n, 2)} litres are left to fill.
+R: You still need {5 - Fraction(n, 2)} L.
+=== shared-pizza-cm
+d = 30..40
+Q: Two pizzas, one {d} cm and one 12 inch. Which is wider?
+V: answer if {d} cm > 12 inch then "the {d} cm one" else "the 12 inch one"
+A: "{"the " + str(d) + " cm one" if d > 30.48 else "the 12 inch one"}"
+R: The {str(d) + " cm" if d > 30.48 else "12 inch"} pizza is wider.
+R: {"The " + str(d) + " cm one" if d > 30.48 else "The 12 inch one"} wins.
+=== speed-camera
+v = 55..75
+Q: Camera caught me doing {v} mph in a 100 km/h zone. Was I speeding?
+V: answer {v} mph > 100 km/h
+A: {"true" if v*1.609344 > 100 else "false"}
+R: {"Yes" if v*1.609344 > 100 else "No"}, {v} mph is {"over" if v*1.609344 > 100 else "under"} the limit.
+R: {"Yes, you were" if v*1.609344 > 100 else "No, you were not"}.
+=== kids-weigh
+a = 28..42
+b = 60..90
+Q: Ellie is {a} kg and her dad is {b} kg. How many times heavier is dad? one decimal.
+V: answer round({b} kg / {a} kg, 1)
+A: {dec(Fraction(b, a), 1)}
+R: Dad is {dec(Fraction(b, a), 1)} times heavier.
+R: About {dec(Fraction(b, a), 1)} times as heavy.
+=== gym-plates
+n = 2..6
+Q: loaded {n} plates of 20 kg on the bar, that is how many lb in all (whole)?
+V: answer round({n} * 20 kg / 1 lb, 0)
+A: {dec(n*20/0.45359237, 0)}
+R: {dec(n*20/0.45359237, 0)} lb in all.
+R: Around {dec(n*20/0.45359237, 0)} pounds on the bar.
+=== sock-sizes
+Q: A sprinter's shoe is 28 cm long. How many mm?
+V: answer 28 cm in mm
+A: 280 mm
+R: 280 mm.
+R: It is 280 millimetres long.
+=== lunch-break
+m = 30..90 / 15
+Q: my lunch break is {m} min. How many hours is that?
+V: answer {m} min in h
+A: {Fraction(m, 60)} h
+R: {Fraction(m, 60)} hours.
+R: Lunch lasts {Fraction(m, 60)} h.
+=== train-ride-hm
+h = 1..4
+m = 5..55 / 5
+Q: train left at 8:00 and the ride took {h} hours {m} minutes, so what time did we arrive?
+V: answer time(8, 0) + {h} h + {m} min
+A: time({(480 + h*60 + m)//60}, {(480 + h*60 + m)%60})
+R: You arrived at {480 + h*60 + m:t}.
+R: Arrival was {480 + h*60 + m:t}.
+=== running-late-gap
+h = 14..17
+m = 5..55 / 5
+Q: It's {(h*60+m):t} now and the party started at 13:30. How long ago in minutes?
+V: answer (time({h}, {m}) - time(13, 30)) in min
+A: {h*60 + m - 810} min
+R: It started {h*60 + m - 810} minutes ago.
+R: {h*60 + m - 810} min ago.
+=== night-shift
+a = 20..23
+b = 5..8
+Q: Night nurse goes in at {a}:00 and clocks off at {b}:00. Hours worked?
+V: answer (time({b}, 0) - time({a}, 0) + 24 h) in h
+A: {b + 24 - a} h
+R: {b + 24 - a} hours.
+R: She works {b + 24 - a} hours.
+=== sec-in-min-ten
+m = 4..12
+Q: song is {m} minutes. How many seconds long?
+V: answer {m} min in s
+A: {m*60} s
+R: {m*60} seconds.
+R: It lasts {m*60} s.
+=== trail-total-miles
+a = 3..8
+b = 4..9
+Q: Monday I did {a} km, Tuesday {b} miles. All together in km, 1 decimal
+V: answer round(({a} km + {b} mi) / 1 km, 1)
+A: {dec(a + b*1.609344, 1)}
+R: In total {dec(a + b*1.609344, 1)} km.
+R: {dec(a + b*1.609344, 1)} kilometres over the two days.
+=== pounds-and-kilos-total
+a = 2..9
+b = 2..9
+Q: my bag: {a} kg of books and {b} lb of shoes. How heavy is it in kg? Two decimals.
+V: answer round(({a} kg + {b} lb) / 1 kg, 2)
+A: {dec(a + b*0.45359237, 2)}
+R: The bag weighs {dec(a + b*0.45359237, 2)} kg.
+R: {dec(a + b*0.45359237, 2)} kg altogether.
+=== plank-length
+m = 2..4
+c = 20..90 / 10
+Q: Need a plank {m} m {c} cm long. In cm that is?
+V: answer {m} m + {c} cm in cm
+A: {m*100 + c} cm
+R: {m*100 + c} cm.
+R: The plank is {m*100 + c} centimetres.
+=== leftover-cable
+a = 20..50 / 5
+b = 6..18
+Q: roll of cable has {a} m. I cut {b} pieces of 1 m 50 cm. How long is the leftover? in m
+V: answer {a} m - {b} * (1 m + 50 cm) in m
+A: {a - Fraction(b*3, 2)} m
+R: {a - Fraction(b*3, 2)} m left.
+R: There is {a - Fraction(b*3, 2)} metres left over.
+=== curtain
+w = 120..240 / 10
+Q: window {w} cm wide; curtain needs to be 1.5 times that. How wide in metres?
+V: answer {w} cm * 1.5 in m
+A: {Fraction(w*3, 200)} m
+R: The curtain needs to be {Fraction(w*3, 200)} m wide.
+R: {Fraction(w*3, 200)} metres wide.
+=== sofa-doorway
+s = 190..230 / 5
+d = 80..100 / 5
+if s > d
+Q: Sofa is {s} cm long, front door gap {d} cm. How much longer is the sofa, in metres?
+V: answer ({s} cm - {d} cm) in m
+A: {Fraction(s - d, 100)} m
+R: {Fraction(s - d, 100)} m longer.
+R: The sofa is {Fraction(s - d, 100)} metres longer than the gap.
+=== tiles
+w = 2..5
+Q: kitchen is {w} m wide, tiles are 25 cm. How many tiles across?
+V: answer {w} m / 25 cm
+A: {w*4}
+R: {w*4} tiles across.
+R: You need {w*4} tiles along the width.
+=== giraffe
+f = 14..18
+Q: Zoo sign says a giraffe can be {f} feet tall, how many metres?  one decimal pls
+V: answer round({f} ft / 1 m, 1)
+A: {dec(f*0.3048, 1)}
+R: {dec(f*0.3048, 1)} m.
+R: That is {dec(f*0.3048, 1)} metres tall.
+=== plane-alt
+f = 30000..39000 / 1000
+Q: cruising altitude {f:,} ft = how many km? to 1 dp
+V: answer round({f} ft / 1 km, 1)
+A: {dec(f*0.0003048, 1)}
+R: {dec(f*0.0003048, 1)} km.
+R: Roughly {dec(f*0.0003048, 1)} kilometres up.
+=== hot-tub
+c = 36..40
+Q: The hot tub is set to {c} degrees C, which in Fahrenheit is?
+V: answer {c} degC in degF
+A: {c*9/5+32} degF
+R: {c*9/5+32} F.
+R: It is {c*9/5+32} degrees Fahrenheit.
+=== deep-freeze-f
+k = 0..6
+let f = 32 - 9 * k
+Q: freezer reads {f} F, in Celsius that is...
+V: answer {f} degF in degC
+A: {-5*k} degC
+R: {-5*k} C.
+R: That is {-5*k} degrees Celsius.
+=== sauna
+c = 70..90 / 5
+Q: sauna at {c} degrees Celsius, tell the American guests in Fahrenheit
+V: answer {c} degC in degF
+A: {c*9/5+32} degF
+R: Tell them {c*9/5+32} F.
+R: {c*9/5+32} degrees Fahrenheit.
+=== fridge-compare
+c = 2..6
+f = 36..44
+if abs(c*9/5+32 - f) >= 1
+Q: my fridge shows {f} F but the manual says keep under {c} C. is it too warm?
+V: answer {f} degF > {c} degC
+A: {"true" if f > c*9/5+32 else "false"}
+R: {"Yes" if f > c*9/5+32 else "No"}, {f} F is {"above" if f > c*9/5+32 else "within"} the limit.
+R: {"Yes, too warm" if f > c*9/5+32 else "No, it is fine"}.
+=== decrease-temps
+a = 20..30
+b = 60..90
+if abs(b - (a*9/5+32)) >= 2
+Q: Cairo is {b} F today and Oslo is {a} C. Which city is warmer?
+V: answer if {b} degF > {a} degC then "Cairo" else "Oslo"
+A: "{"Cairo" if b > a*9/5+32 else "Oslo"}"
+R: {"Cairo" if b > a*9/5+32 else "Oslo"} is warmer.
+R: It is warmer in {"Cairo" if b > a*9/5+32 else "Oslo"}.
+=== short-walk
+m = 350..900 / 50
+Q: walk to the shop is {m} m, how many km?
+V: answer {m} m in km
+A: {Fraction(m, 1000)} km
+R: {Fraction(m, 1000)} km.
+R: It is {Fraction(m, 1000)} kilometres.
+=== quick-cm-inch
+c = 10..95 / 5
+Q: quick one, {c} cm to inches (1 dp)
+V: answer round({c} cm / 1 inch, 1)
+A: {dec(c/2.54, 1)}
+R: {dec(c/2.54, 1)} inches.
+R: That's {dec(c/2.54, 1)} in.
+=== feet-to-metres-2dp
+f = 5..30
+Q: What would {f} feet be in metres? Give it to two decimals, the form is strict.
+V: answer round({f} ft / 1 m, 2)
+A: {dec(f*0.3048, 2)}
+R: {dec(f*0.3048, 2)} m.
+R: {f} feet comes to {dec(f*0.3048, 2)} metres.
+=== cyclist-kmh
+s = 14..30
+m = 30..120 / 30
+let d = s * m / 60
+Q: A cyclist rode {d} km in {m} minutes. Her speed in km/h?
+V: answer {d} km / {m} min in km/h
+A: {s} km/h
+R: She rode at {s} km/h.
+R: {s} kilometres an hour.
+=== faster-of-two
+a = 60..120 / 10
+b = 40..75 / 5
+if abs(a - b*1.609344) > 3
+Q: Car one goes {a} km/h, car two goes {b} mph. Which is faster?
+V: answer if {a} km/h > {b} mph then "car one" else "car two"
+A: "{"car one" if a > b*1.609344 else "car two"}"
+R: {"Car one" if a > b*1.609344 else "Car two"} is faster.
+R: The faster car is {"one" if a > b*1.609344 else "two"}.
+=== heaviest-of-three
+a = 130..190 / 10
+b = 60..90 / 5
+c = 9..14
+if min(abs(a*0.45359237-b), abs(a*0.45359237-c*6.35029318), abs(b-c*6.35029318)) > 1
+Q: Ann is {a} lb, Bo is {b} kg and Cy is {c} stone. Who is the heaviest?
+V: let ann = {a} lb
+let bo = {b} kg
+let cy = {c} stone
+answer if ann > bo and ann > cy then "Ann" else if bo > cy then "Bo" else "Cy"
+A: "{"Ann" if a*0.45359237 > b and a*0.45359237 > c*6.35029318 else ("Bo" if b > c*6.35029318 else "Cy")}"
+R: {"Ann" if a*0.45359237 > b and a*0.45359237 > c*6.35029318 else ("Bo" if b > c*6.35029318 else "Cy")} is the heaviest.
+R: The heaviest of the three is {"Ann" if a*0.45359237 > b and a*0.45359237 > c*6.35029318 else ("Bo" if b > c*6.35029318 else "Cy")}.
+=== two-and-half
+h = 2..6
+Q: {h:w} and a half hours is how many minutes?
+V: answer {h} h + 0.5 h in min
+A: {h*60 + 30} min
+R: {h*60 + 30} minutes.
+R: That comes to {h*60 + 30} min.
+=== flight-lands
+h = 2..5
+m = 10..50 / 10
+st = 600..1200 / 30
+let e = st + h*60 + m
+let nd = " the next day" if e >= 1440 else ""
+Q: Flight leaves at {st:t} and takes {h} h {m} min. When does it land?
+V: answer time({st // 60}, {st % 60}) + {h} h + {m} min
+A: time({e % 1440 // 60}, {e % 60})
+R: It lands at {e:t}{nd}.
+R: Landing time is {e:t}{nd}.
+=== fan-oven
+c = 160..220 / 10
+Q: My oven's in Celsius, {c} degrees, but this American cookbook wants Fahrenheit. What do I tell it?
+V: answer {c} degC in degF
+A: {c*9/5+32} degF
+R: {c*9/5+32} F.
+R: Tell it {c*9/5+32} degrees Fahrenheit.
+=== boxes-kg-lb
+n = 6..20
+k = 3..12
+Q: {n} boxes, {k} kg each, total pounds?  Whole number is fine
+V: answer round({n} * {k} kg / 1 lb, 0)
+A: {dec(n*k/0.45359237, 0)}
+R: {dec(n*k/0.45359237, 0)} lb.
+R: Together that's about {dec(n*k/0.45359237, 0)} pounds.
+=== tap-drip
+r = 2..9
+h = 2..8
+also: 60
+Q: Our tap leaks {r} ml every minute. Left for {h} hours, how many litres will have gone down the drain?
+V: answer {r} mL * {h} * 60 in L
+A: {Fraction(r*h*60, 1000)} L
+R: {Fraction(r*h*60, 1000)} litres.
+R: About {Fraction(r*h*60, 1000)} L wasted.
+=== track-laps
+n = 3..12
+Q: I did {n} laps on the 400 m track, how many km?
+V: answer {n} * 400 m in km
+A: {Fraction(n*400, 1000)} km
+R: {Fraction(n*400, 1000)} km.
+R: You ran {Fraction(n*400, 1000)} kilometres.
+=== baby-oz
+oz = 90..130
+Q: weight of the newborn at the clinic: {oz} oz. in grams, nearest whole number, please
+V: answer round({oz} oz / 1 g, 0)
+A: {dec(oz*28.349523125, 0)}
+R: She weighs {dec(oz*28.349523125, 0)} g.
+R: {dec(oz*28.349523125, 0)} grams.
+=== inches-to-ft
+i = 30..90 / 6
+Q: A shelf is {i} inches wide, so how many feet?
+V: answer {i} inch in ft
+A: {Fraction(i, 12)} ft
+R: {Fraction(i, 12)} feet.
+R: The shelf is {Fraction(i, 12)} ft wide.
+=== jump-record
+c = 200..250 / 5
+Q: High jump record of {c} cm. Feet please, one decimal.
+V: answer round({c} cm / 1 ft, 1)
+A: {dec(c/30.48, 1)}
+R: {dec(c/30.48, 1)} ft.
+R: That's {dec(c/30.48, 1)} feet.
+=== exam-late
+m = 50..110 / 10
+Q: I have {m} minutes left on the exam. How many seconds is that?
+V: answer {m} min in s
+A: {m*60} s
+R: {m*60} seconds.
+R: You have {m*60} s left.
+=== hundred-g
+n = 3..8
+Q: {n:w} 100 g chocolate bars; grams and kilos?
+V: answer (grams: {n} * 100 g, kilos: {n} * 100 g in kg)
+A: (grams: {n*100} g, kilos: {Fraction(n, 10)} kg)
+R: That's {n*100} g, or {Fraction(n, 10)} kg.
+R: {n*100} grams which is {Fraction(n, 10)} kilos.
+=== driving-hrs-min
+d = 150..450 / 30
+v = 60..90 / 15
+Q: {d} km at {v} km/h. Hours and minutes of driving?
+V: let t = {d} km / {v} km/h in min
+answer (hours: floor(t / 1 h), minutes: t mod 1 h)
+A: (hours: {floor(Fraction(d*60, v)//60)}, minutes: {(Fraction(d*60, v)) % 60} min)
+R: {floor(Fraction(d*60, v)//60)} hours and {(Fraction(d*60, v)) % 60} minutes.
+R: About {floor(Fraction(d*60, v)//60)} h {(Fraction(d*60, v)) % 60} min behind the wheel.
+=== which-is-longer-ft
+m = 8..20
+f = 25..60
+if abs(m - f*0.3048) > 1
+Q: Boat A is {m} m long, boat B is {f} ft. Which is the longer boat, and by how many metres? 1 decimal.
+V: let a = {m} m
+let b = {f} ft
+answer (longer: if a > b then "boat A" else "boat B", by: round(abs(a - b) / 1 m, 1))
+A: (longer: "{"boat A" if m > f*0.3048 else "boat B"}", by: {dec(abs(m - f*0.3048), 1)})
+R: {"Boat A" if m > f*0.3048 else "Boat B"} is longer, by {dec(abs(m - f*0.3048), 1)} m.
+R: The longer one is {"A" if m > f*0.3048 else "B"}, by {dec(abs(m - f*0.3048), 1)} metres.
+=== small-bottle
+n = 3..9
+Q: {n} bottles of 330 mL. litres?
+V: answer {n} * 330 mL in L
+A: {Fraction(n*330, 1000)} L
+R: {Fraction(n*330, 1000)} L.
+R: That makes {Fraction(n*330, 1000)} litres.
+=== beer-keg
+l = 30..50 / 5
+Q: How many 500 ml glasses can I pour from a {l} litre keg?
+V: answer {l} L div 500 mL
+A: {l*2}
+R: {l*2} glasses.
+R: You can pour {l*2} glasses.
+=== paint-cover
+m = 20..60 / 5
+Q: One litre of paint covers 8 square metres. Walls are {m} m2; how many litres, rounding up to a whole litre?
+V: answer ceiling({m} / 8)
+A: {ceil(Fraction(m, 8))}
+R: You need {ceil(Fraction(m, 8))} litres.
+R: {ceil(Fraction(m, 8))} L of paint.
+=== long-run-mi
+m = 5..20
+Q: The plan calls for a {m}-mile long run on Sunday - how many kilometres should I expect to cover? Nearest tenth.
+V: answer round({m} mi / 1 km, 1)
+A: {dec(m*1.609344, 1)}
+R: About {dec(m*1.609344, 1)} km.
+R: Expect to cover {dec(m*1.609344, 1)} kilometres.
+=== body-temp-fever
+c = 37..41
+Q: Is {c} degrees Celsius over 100 Fahrenheit?
+V: answer (over: {c} degC > 100 degF, in_f: {c} degC in degF)
+A: (over: {"true" if c*9/5+32 > 100 else "false"}, in_f: {c*9/5+32} degF)
+R: {"Yes" if c*9/5+32 > 100 else "No"}, {c} C is {c*9/5+32} F.
+R: {"Yes" if c*9/5+32 > 100 else "No"}, it is {c*9/5+32} F.
+=== meters-to-miles
+m = 800..1600 / 100
+Q: how many miles is {m} metres? two decimals
+V: answer round({m} m / 1 mi, 2)
+A: {dec(m/1609.344, 2)}
+R: {dec(m/1609.344, 2)} miles.
+R: Only {dec(m/1609.344, 2)} mi.
+=== slope-inch
+p = 4..24
+Q: Snowfall was {p} inches overnight. In cm, whole?
+V: answer round({p} inch / 1 cm, 0)
+A: {dec(p*2.54, 0)}
+R: About {dec(p*2.54, 0)} cm of snow.
+R: {dec(p*2.54, 0)} cm.
+=== speed-ms-kmh
+v = 7..11
+Q: The cheetah's top speed is a lot more but a sprinter manages {v} m/s. In km/h how fast is that?
+V: answer {v} m/s in km/h
+A: {v*3.6} km/h
+R: {v*3.6} km/h.
+R: That is {v*3.6} kilometres per hour.
+=== long-ride-two
+s = 18..28
+h = 2..5
+Q: {s} km/h for {h} hours then another hour at the same speed. Total distance in km?
+V: answer {s} km/h * ({h} h + 1 h)
+A: {s*(h+1)} km
+R: {s*(h+1)} km in all.
+R: You cover {s*(h+1)} kilometres.
+=== ft-in-sum
+a = 3..6
+b = 2..11
+Q: add {a} ft to {b} inches - total in inches
+V: answer {a} ft + {b} inch in inch
+A: {a*12 + b} inch
+R: {a*12 + b} inches.
+R: Together {a*12 + b} in.
+=== mile-times
+m = 2..9
+t = 8..14
+Q: I run a mile in {t} minutes. At that pace, how long for {m:w} miles, in minutes?
+V: answer {m} * {t} min
+A: {m*t} min
+R: {m*t} minutes.
+R: It would take you {m*t} min.
+=== school-run
+d = 2..8
+Q: {d} km to school and back each day for 5 days, how many km a week?
+V: answer {d} km * 2 * 5
+A: {d*10} km
+R: {d*10} km a week.
+R: That's {d*10} kilometres in a week.
+=== gas-to-litres
+l = 35..60 / 5
+Q: How many ml is {l} L?
+V: answer {l} L in mL
+A: {l*1000} mL
+R: {l*1000} mL.
+R: {l*1000} millilitres.
+=== holiday-flight-km
+d = 4000..9000 / 500
+Q: Our flight is {d} miles. Kilometres, whole number?
+V: answer round({d} mi / 1 km, 0)
+A: {dec(d*1.609344, 0)}
+R: The flight is about {dec(d*1.609344, 0)} km.
+R: {dec(d*1.609344, 0)} kilometres.
+=== apples-per-lb
+p = 1.20..3.60 / 0.10
+Q: Apples are {p:2} a pound at the market stall. What is that per kilo? Round to the penny.
+V: answer round({p} * (1 kg / 1 lb), 2)
+A: {dec(p/0.45359237, 2)}
+R: That's {dec(p/0.45359237, 2)} a kilo.
+R: {dec(p/0.45359237, 2)} per kg.
+=== petrol-fill
+l = 35..60
+p = 1.45..1.95 / 0.01
+Q: I put {l} litres in at {p:2} a litre. What's the total on the pump?
+V: answer round({l} * {p}, 2)
+A: {dec(l*p, 2)}
+R: The pump shows {dec(l*p, 2):2}.
+R: {dec(l*p, 2):2} for the fill-up.
+=== cheese-g-price
+g = 150..400 / 50
+p = 8..16
+Q: Cheese is {p:2} per kilo and I want {g} grams. How much do I pay?
+V: answer round({g} g / 1 kg * {p}, 2)
+A: {dec(Fraction(g, 1000)*p, 2)}
+R: You pay {dec(Fraction(g, 1000)*p, 2):2}.
+R: {dec(Fraction(g, 1000)*p, 2):2} for that much cheese.
+=== marathon-in-miles
+Q: The marathon is 42.195 km long and I only think in miles. How long is it in miles, to one decimal?
+V: answer round(42.195 km / 1 mi, 1)
+A: {dec(Fraction(42195, 1000)*1000/1609.344, 1)}
+R: It is {dec(Fraction(42195, 1000)*1000/1609.344, 1)} miles.
+R: {dec(Fraction(42195, 1000)*1000/1609.344, 1)} miles long.
+=== plumber-pipe
+a = 3..9
+Q: Pipe run is {a} metres, fittings take up 40 cm. How many cm of pipe do I need to cut?
+V: answer {a} m - 40 cm in cm
+A: {a*100 - 40} cm
+R: Cut {a*100 - 40} cm of pipe.
+R: {a*100 - 40} cm.
+=== joiner-board
+m = 2..4
+c = 5..9
+Q: board is {m} metres, I need {c} pieces of 30 cm. will they all come out of it?
+V: let used = {c} * 30 cm
+answer (fits: used <= {m} m, used: used)
+A: (fits: {"true" if c*30 <= m*100 else "false"}, used: {c*30} cm)
+R: {"Yes" if c*30 <= m*100 else "No"}, the pieces need {c*30} cm.
+R: {"Yes, they will" if c*30 <= m*100 else "No, you are short"}, {c*30} cm needed.
+=== sugar-tsp
+g = 30..90 / 10
+Q: Me and my friend have {g} g sugar, we want kg
+V: answer {g} g in kg
+A: {Fraction(g, 1000)} kg
+R: That is {Fraction(g, 1000)} kg.
+R: {Fraction(g, 1000)} kilograms.
+=== long-drive-mi
+h = 3..8
+Q: if I drive {h:w} hours at 55 mph, how many miles do I cover
+V: answer 55 mph * {h} h in mi
+A: {55*h} mi
+R: {55*h} miles.
+R: You cover {55*h} mi.
+=== bike-hire
+m = 20..95 / 5
+Q: bike hire was {m} minutes, is that more than an hour
+V: answer {m} min > 1 h
+A: {"true" if m > 60 else "false"}
+R: {"Yes" if m > 60 else "No"}, it was {m} minutes.
+R: {"Yes" if m > 60 else "No"}.
+=== body-height-in
+i = 60..76
+Q: My doctor wrote {i} inches for my height. Metres? I need two decimals.
+V: answer round({i} inch / 1 m, 2)
+A: {dec(i*0.0254, 2)}
+R: You are {dec(i*0.0254, 2)} m tall.
+R: {dec(i*0.0254, 2)} metres.
+=== dog-lb
+a = 40..90 / 5
+Q: our dog weighs {a} lb, vet needs kg to the nearest whole kilo
+V: answer round({a} lb / 1 kg, 0)
+A: {dec(a*0.45359237, 0)}
+R: Write {dec(a*0.45359237, 0)} kg.
+R: About {dec(a*0.45359237, 0)} kg.
+=== drive-over-midnight
+a = 21..23
+h = 4..7
+Q: Set off at {a}:00 and drove {h} hours straight. At what time did I stop?
+V: answer time({a}, 0) + {h} h
+A: time({(a + h) % 24}, 0)
+R: You stopped at {((a + h) % 24)*60:t}.
+R: {((a + h) % 24)*60:t} is when you stopped.
+=== tank-range-km
+l = 40..60 / 5
+Q: car does 14 km per litre, {l} litres in the tank, how far can I go
+V: answer {l} * 14 km
+A: {l*14} km
+R: {l*14} km.
+R: You can go {l*14} kilometres.
+=== worst-queue
+m = 20..75 / 5
+Q: queue took {m} minutes, how many seconds did I wait
+V: answer {m} min in s
+A: {m*60} s
+R: {m*60} seconds.
+R: You waited {m*60} s.
+=== sheep-kg
+k = 38..70
+Q: sheep weighs {k} kg, how heavy in pounds? nearest pound
+V: answer round({k} kg / 1 lb, 0)
+A: {dec(k/0.45359237, 0)}
+R: That is about {dec(k/0.45359237, 0)} lb.
+R: {dec(k/0.45359237, 0)} pounds.
+=== run-weeks
+d = 4..10
+w = 3..8
+Q: if I run {d} km a day for {w:w} weeks, which is seven days each, how far in all?
+V: answer {d} km * {w} * 7
+A: {d*w*7} km
+R: {d*w*7} km.
+R: You would run {d*w*7} kilometres.
+=== grandma-cm
+c = 150..165
+also: 12
+Q: grandma shrank, she's now {c} cm. What is that in feet and inches, please? Nearest inch.
+V: let total = round({c} cm / 1 inch, 0)
+answer (feet: total div 12, inches: total mod 12)
+A: (feet: {dec(c/2.54, 0)//12}, inches: {dec(c/2.54, 0)%12})
+R: She is {dec(c/2.54, 0)//12} feet {dec(c/2.54, 0)%12} inches.
+R: {dec(c/2.54, 0)//12} ft and {dec(c/2.54, 0)%12} in.
+=== lorry-weight
+t = 3..12
+Q: The lorry carries {t} tonnes. kg?
+V: answer {t} t in kg
+A: {t*1000} kg
+R: {t*1000:,} kg.
+R: That's {t*1000:,} kilograms.
+=== road-works
+a = 1200..4800 / 100
+b = 2..6
+Q: Road closed for {a} m, detour adds {b} km; how many km is the whole thing?
+V: answer {a} m + {b} km in km
+A: {Fraction(a, 1000) + b} km
+R: {Fraction(a, 1000) + b} km.
+R: The whole thing is {Fraction(a, 1000) + b} kilometres.
+=== ounces-gold
+o = 2..9
+Q: gold bar weighs {o} oz? ok how many grams. no decimals
+V: answer round({o} oz / 1 g, 0)
+A: {dec(o*28.349523125, 0)}
+R: {dec(o*28.349523125, 0)} g.
+R: About {dec(o*28.349523125, 0)} grams.
+=== time-to-minutes-quarter
+h = 1..4
+also: 15
+Q: A quarter past {h:w} at night... how many minutes after midnight is that, 24 hour clock?
+V: answer (time({h}, 15) - time(0, 0)) in min
+A: {h*60 + 15} min
+R: {h*60 + 15} minutes after midnight.
+R: That is minute {h*60 + 15} of the day.
+=== slow-cooker
+h = 6..9
+Q: Slow cooker goes on for {h} hours, I switch it on at 7:30. When will it be ready?
+V: answer time(7, 30) + {h} h
+A: time({(450 + h*60)//60}, {(450 + h*60)%60})
+R: It will be ready at {450 + h*60:t}.
+R: Ready at {450 + h*60:t}.
+=== snail-pace
+c = 3..9
+also: 60
+Q: Snail does {c} cm per minute. How many metres in 5 hours?
+V: answer {c} cm * 5 * 60 in m
+A: {Fraction(c*300, 100)} m
+R: {Fraction(c*300, 100)} metres.
+R: In five hours it creeps {Fraction(c*300, 100)} m.
+=== room-temp-gap
+a = 18..24
+b = 64..76
+if abs(a*9/5+32 - b) >= 1.5
+Q: Office thermostat set to {a} C, the old wall one says {b} F. Which one is set warmer?
+V: answer if {a} degC > {b} degF then "the Celsius one" else "the Fahrenheit one"
+A: "{"the Celsius one" if a*9/5+32 > b else "the Fahrenheit one"}"
+R: {"The Celsius one" if a*9/5+32 > b else "The Fahrenheit one"} is warmer.
+R: It is {"the Celsius one" if a*9/5+32 > b else "the Fahrenheit one"}.
+=== jetlag-hours
+h = 5..9
+Q: The other office is {h} hours behind us, how many minutes of difference is that?
+V: answer {h} h in min
+A: {h*60} min
+R: {h*60} minutes.
+R: That is {h*60} min of difference.
+=== taller-by-cm
+m = 1.60..1.95 / 0.01
+c = 160..195
+if m * 100 != c
+Q: Tom is {m} m and Ana is {c} cm. How many cm taller is the taller one, and who is it?
+V: let a = {m} m
+let b = {c} cm
+answer (taller: if a > b then "Tom" else "Ana", by: abs(a - b) in cm)
+A: (taller: "{"Tom" if m*100 > c else "Ana"}", by: {abs(m*100 - c)} cm)
+R: {"Tom" if m*100 > c else "Ana"} is taller, by {abs(m*100 - c)} cm.
+R: It is {"Tom" if m*100 > c else "Ana"}, taller by {abs(m*100 - c)} cm.
+=== sort-the-kids
+a = 118..150
+b = 118..150
+c = 118..150
+d = 118..150
+if len({a, b, c, d}) == 4
+Q: Four kids measured {a}, {b}, {c} and {d} cm. Put those in order, shortest first.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sort(xs)
+A: {sorted([a, b, c, d])}
+R: Shortest first: {sorted([a, b, c, d])}.
+R: In order they are {sorted([a, b, c, d])} cm.
+=== over-the-line
+a = 95..140
+b = 95..140
+c = 95..140
+d = 95..140
+e = 95..140
+if len({a, b, c, d, e}) == 5
+Q: Ride says 120 cm minimum. Kids are {a}, {b}, {c}, {d} and {e} cm. How many are allowed on?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x >= 120
+A: {len([x for x in [a, b, c, d, e] if x >= 120])}
+R: {len([x for x in [a, b, c, d, e] if x >= 120])} of them can ride.
+R: Only {len([x for x in [a, b, c, d, e] if x >= 120])} are tall enough... that is the count, {len([x for x in [a, b, c, d, e] if x >= 120])}.
+=== two-legs-average
+a = 40..90 / 10
+b = 40..90 / 10
+if a != b
+Q: First hour I managed {a} km, the second hour {b} km. Average speed over the two hours?
+V: answer ({a} km + {b} km) / 2 h
+A: {Fraction(a + b, 2)} km/h
+R: {Fraction(a + b, 2)} km/h on average.
+R: You averaged {Fraction(a + b, 2)} kilometres per hour.
+=== download-time
+mb = 300..900 / 50
+s = 5..20
+Q: File is {mb} MB, connection does {s} MB a second. Seconds to download, round up?
+V: answer ceiling({mb} / {s})
+A: {ceil(Fraction(mb, s))}
+R: {ceil(Fraction(mb, s))} seconds.
+R: It takes {ceil(Fraction(mb, s))} s.
+=== dose-per-kg
+k = 12..40
+Q: syrup dose is 2 ml for every 5 kg. Child weighs {k} kg, how many ml? one decimal
+V: answer round({k} / 5 * 2, 1)
+A: {dec(Fraction(k*2, 5), 1)}
+R: {dec(Fraction(k*2, 5), 1)} ml.
+R: Give {dec(Fraction(k*2, 5), 1)} ml.
+=== dad-and-son
+k = 28..38
+let t = 3 * k
+Q: Dad and son weigh {t} kg together and dad is twice as heavy as the boy. How heavy is each?
+V: answer find dad, boy in 0..{t}
+  where dad = 2 * boy
+    and dad + boy = {t}
+A: 1 solution dad = {2*k}, boy = {k}
+R: Dad is {2*k} kg and the boy is {k} kg.
+R: The boy weighs {k} kg, so dad weighs {2*k} kg.
+=== sibling-heights
+d = 5..20
+t = 300..360 / 10
+if (t + d) % 2 == 0
+Q: Two sisters together measure {t} cm and one is {d} cm taller than the other. How tall is the shorter one?
+V: answer find tall, short in 0..{t}
+  where tall + short = {t}
+    and tall - short = {d}
+A: 1 solution tall = {Fraction(t + d, 2)}, short = {Fraction(t - d, 2)}
+R: The shorter sister is {Fraction(t - d, 2)} cm.
+R: {Fraction(t - d, 2)} cm, and the taller is {Fraction(t + d, 2)} cm.
+=== stairs-height
+n = 12..20
+Q: {n} steps of 18 cm each. How high is the staircase in metres?
+V: answer {n} * 18 cm in m
+A: {Fraction(n*18, 100)} m
+R: {Fraction(n*18, 100)} m high.
+R: The staircase rises {Fraction(n*18, 100)} metres.
+=== coffee-ml
+n = 2..6
+Q: {n} mugs of 350 ml, did I drink over a litre?
+V: let total = {n} * 350 mL
+answer (over: total > 1 L, total: total)
+A: (over: {"true" if n*350 > 1000 else "false"}, total: {n*350} mL)
+R: {"Yes" if n*350 > 1000 else "No"}, that was {n*350} ml.
+R: {"Yes, you did" if n*350 > 1000 else "No, you didn't"}; {n*350} ml in total.
+=== weight-limit-parcel
+g = 1800..2400 / 100
+Q: Royal Mail limit for this is 2 kg. Mine is {g} g. Will they take it?
+V: answer {g} g <= 2 kg
+A: {"true" if g <= 2000 else "false"}
+R: {"Yes" if g <= 2000 else "No"}, they {"will" if g <= 2000 else "won't"} take it.
+R: {"Yes" if g <= 2000 else "No"}.
+=== fuel-cheaper
+a = 1.40..1.80 / 0.01
+b = 1.55..2.10 / 0.01
+if a != b
+Q: Garage one charges {a:2} per litre. Garage two is {b:2} per litre. For 40 litres, how much do I save at the cheaper one?
+V: answer abs(40 * {a} - 40 * {b})
+A: {abs(40*a - 40*b)}
+R: You save {abs(40*a - 40*b):2}.
+R: {abs(40*a - 40*b):2} less at the cheaper garage.
+=== pasta-grams
+n = 2..8
+Q: 80 g of pasta each, {n:w} people, so how many kg do I take down from the shelf?
+V: answer {n} * 80 g in kg
+A: {Fraction(n*80, 1000)} kg
+R: {Fraction(n*80, 1000)} kg.
+R: You need {Fraction(n*80, 1000)} kilograms.
+=== speed-cm-s
+c = 5..15
+also: 60
+Q: robot goes {c} cm every second; in 2 minutes how many metres?
+V: answer {c} cm * 2 * 60 in m
+A: {Fraction(c*120, 100)} m
+R: {Fraction(c*120, 100)} m.
+R: It moves {Fraction(c*120, 100)} metres.
+=== quarter-hour
+Q: how many seconds in a quarter of an hour
+V: answer 0.25 h in s
+A: 900 s
+R: 900 seconds.
+R: There are 900 s in a quarter of an hour.
+=== house-size
+m = 90..180 / 10
+Q: Our flat is {m} square metres. Estate agent in the US wants square feet, to the nearest foot.
+V: answer round({m} m^2 / 1 ft^2, 0)
+A: {dec(m/0.09290304, 0)}
+R: That is about {dec(m/0.09290304, 0)} square feet.
+R: {dec(m/0.09290304, 0)} sq ft.
+=== field-ha
+a = 100..400 / 50
+b = 100..400 / 50
+Q: field is {a} m long and {b} m wide. area in square metres?
+V: answer {a} m * {b} m
+A: {a*b} m^2
+R: {a*b:,} square metres.
+R: The field is {a*b:,} m^2.
+=== wall-perimeter
+a = 3..9
+b = 4..10
+Q: Garden is {a} m by {b} m. How much fencing goes all the way round it?
+V: answer 2 * ({a} m + {b} m)
+A: {2*(a+b)} m
+R: {2*(a+b)} m of fencing.
+R: You need {2*(a+b)} metres of fence.
+=== cold-city
+c = 5..15
+Q: {c} degrees below zero Celsius in Fahrenheit? it's winter here in Helsinki
+V: answer -{c} degC in degF
+A: {-c*9/5+32} degF
+R: {-c*9/5+32} F.
+R: That is {-c*9/5+32} degrees Fahrenheit.
+=== guess-the-f
+k = 3..8
+let f = 32 + 9 * k
+Q: My old thermometer shows {f} degrees. It says F on the side. What's the Celsius reading?
+V: answer {f} degF in degC
+A: {5*k} degC
+R: {5*k} degrees Celsius.
+R: That works out at {5*k} C.
+=== marathon-time
+p = 4..7
+Q: If I keep {p} min per km, what's my 10 km time in minutes?
+V: answer {p} min/km * 10 km in min
+A: {p*10} min
+R: {p*10} minutes.
+R: A 10 km would take you {p*10} min.
+=== cab-fare-miles
+m = 3..15
+Q: taxi fare is 2.50 a mile and I'm going {m} miles, how much?
+V: answer 2.5 * {m}
+A: {Fraction(5, 2)*m}
+R: The fare is {Fraction(5, 2)*m:2}.
+R: {Fraction(5, 2)*m:2} for the ride.
+=== which-bigger-bottle
+m = 500..1500 / 100
+if m != 1000
+Q: Is a {m} ml bottle bigger than a 1 litre one?
+V: answer {m} mL > 1 L
+A: {"true" if m > 1000 else "false"}
+R: {"Yes" if m > 1000 else "No"}, {m} ml is {"more" if m > 1000 else "not more"} than a litre.
+R: {"Yes" if m > 1000 else "No"}.
+=== longer-day
+a = 8..12
+b = 20..60 / 10
+Q: I worked {a} hours {b} minutes. Is that over ten hours?
+V: answer {a} h + {b} min > 10 h
+A: {"true" if a*60 + b > 600 else "false"}
+R: {"Yes" if a*60 + b > 600 else "No"}, it was {a} hours {b} minutes.
+R: {"Yes" if a*60 + b > 600 else "No"}.
+=== school-height-ft
+f = 4..5
+i = 0..11
+Q: Little Lena is {f} ft {i} in. Centimetres, nearest whole?
+V: answer round(({f} ft + {i} inch) / 1 cm, 0)
+A: {dec((f*12 + i)*2.54, 0)}
+R: {dec((f*12 + i)*2.54, 0)} cm.
+R: She is about {dec((f*12 + i)*2.54, 0)} cm.
+=== mmm-ml-spoons
+n = 3..10
+Q: how many ml in {n:w} tablespoons if one is 15 ml?
+V: answer {n} * 15 mL
+A: {n*15} mL
+R: {n*15} ml.
+R: That is {n*15} millilitres.
+=== wedding-cake-lb
+lb = 6..14
+Q: Baker's quote: {lb} lb cake. I'd like to know what that is in kilograms, two decimal places.
+V: answer round({lb} lb / 1 kg, 2)
+A: {dec(lb*0.45359237, 2)}
+R: {dec(lb*0.45359237, 2)} kg.
+R: The cake is {dec(lb*0.45359237, 2)} kilograms.
+Q: and in grams, nearest gram?
+V: answer round({lb} lb / 1 g, 0)
+A: {dec(lb*453.59237, 0)}
+R: {dec(lb*453.59237, 0)} g.
+=== boot-size-cm
+c = 24..31
+Q: foot measures {c} cm, inches? one place
+V: answer round({c} cm / 1 inch, 1)
+A: {dec(c/2.54, 1)}
+R: {dec(c/2.54, 1)} inches.
+R: About {dec(c/2.54, 1)} in.
+=== tractor-field
+v = 8..16
+if 240 % v == 0
+Q: tractor goes {v} km/h, field is 4 km across. Minutes to cross?
+V: answer 4 km / {v} km/h in min
+A: {Fraction(240, v)} min
+R: {Fraction(240, v)} minutes.
+R: It takes {Fraction(240, v)} min.
+=== recipe-tiny
+g = 5..45 / 5
+Q: {g} g of yeast; how many oz? three decimals, it's a tiny amount
+V: answer round({g} g / 1 oz, 3)
+A: {dec(g/28.349523125, 3)}
+R: {dec(g/28.349523125, 3)} oz.
+R: That is {dec(g/28.349523125, 3)} ounces.
+=== weigh-in-stones
+k = 60..95 / 5
+Q: I've been told I weigh {k} kilos. Stone, to one decimal point?
+V: answer round({k} kg / 1 stone, 1)
+A: {dec(k/6.35029318, 1)}
+R: You weigh {dec(k/6.35029318, 1)} stone.
+R: About {dec(k/6.35029318, 1)} st.
+=== sunrise-run
+h = 5..7
+m = 0..30 / 30
+d = 35..55 / 5
+let st = h*60 + m
+let e = st + d
+Q: Out for a run at {st:t}, back {d} minutes later. What time was I home?
+V: answer time({h}, {m}) + {d} min
+A: time({e // 60}, {e % 60})
+R: Home at {e:t}.
+R: You got back at {e:t}.
+=== convoy
+a = 70..100 / 10
+t = 2..5
+Q: Lorry convoy: {a} km/h, {t:w} hours. Distance in km, and how many miles is that? Miles to the nearest whole.
+V: answer (km: {a} km/h * {t} h in km, miles: round({a} km/h * {t} h / 1 mi, 0))
+A: (km: {a*t} km, miles: {dec(a*t*1000/1609.344, 0)})
+R: {a*t} km, which is about {dec(a*t*1000/1609.344, 0)} miles.
+R: The convoy covers {a*t} km or roughly {dec(a*t*1000/1609.344, 0)} miles.
+=== fahrenheit-first
+f = 41..95 / 9
+let c = (f - 32) * 5 / 9
+Q: {f} F in Celsius
+V: answer {f} degF in degC
+A: {c} degC
+R: {c} C.
+R: {f} F is {c} degrees Celsius.
+=== bulk-water
+n = 4..24
+Q: A water cooler dispenses 200 ml per cup. After {n:w} cups, how many litres have I had?
+V: answer {n} * 200 mL in L
+A: {Fraction(n*200, 1000)} L
+R: {Fraction(n*200, 1000)} litres.
+R: You've had {Fraction(n*200, 1000)} L.
+=== hotel-room-ft
+m = 12..30
+Q: hotel room is {m} sq m. in square feet? nearest 1
+V: answer round({m} m^2 / 1 ft^2, 0)
+A: {dec(m/0.09290304, 0)}
+R: About {dec(m/0.09290304, 0)} sq ft.
+R: {dec(m/0.09290304, 0)} square feet.
+=== steps-to-km
+n = 5000..15000 / 1000
+Q: Each step of mine is about 75 cm, and I did {n:,} steps. Distance in km?
+V: answer {n} * 75 cm in km
+A: {Fraction(n*75, 100000)} km
+R: {Fraction(n*75, 100000)} km.
+R: You walked about {Fraction(n*75, 100000)} kilometres.
+=== swim-yards
+y = 50..200 / 50
+Q: American pool race is {y} yards. For a metres person, how long is that to one decimal?
+V: answer round({y} yd / 1 m, 1)
+A: {dec(y*0.9144, 1)}
+R: {dec(y*0.9144, 1)} metres.
+R: It is {dec(y*0.9144, 1)} m.
+=== speed-from-mi-min
+d = 6..12
+m = 30..60 / 10
+Q: I cycled {d} miles in {m} minutes and want my speed in mph.
+V: answer round({d} mi / {m} min / 1 mph, 1)
+A: {dec(Fraction(d*60, m), 1)}
+R: You averaged {dec(Fraction(d*60, m), 1)} mph.
+R: {dec(Fraction(d*60, m), 1)} miles an hour.
+=== grams-per-lb
+Q: how many grams in a pound? nearest gram
+V: answer round(1 lb / 1 g, 0)
+A: 454
+R: About 454 grams.
+R: 454 g.
+=== oven-time-total
+h = 1..3
+m = 10..50 / 10
+Q: roast needs {h} h {m} min in the oven and 15 min resting. Total in minutes?
+V: answer {h} h + {m} min + 15 min in min
+A: {h*60 + m + 15} min
+R: {h*60 + m + 15} minutes in all.
+R: {h*60 + m + 15} min from oven to table.
+=== luggage-over
+a = 20..30
+b = 18..30
+Q: Check-in says my bag is {a} kg and the limit is {b} kg. How many kilos over, if any?
+V: answer max({a} - {b}, 0)
+A: {max(a - b, 0)}
+R: You are {max(a - b, 0)} kg over.
+R: {max(a - b, 0)} kg over the limit.
+=== tall-tower
+m = 300..800 / 100
+Q: How tall is a {m} m tower in feet, whole feet?
+V: answer round({m} m / 1 ft, 0)
+A: {dec(m/0.3048, 0)}
+R: {dec(m/0.3048, 0)} ft.
+R: About {dec(m/0.3048, 0)} feet tall.
+=== heat-wave
+c = 33..40
+Q: Radio says {c} degrees today. Is that hotter than 100 F? They only use Celsius.
+V: answer {c} degC > 100 degF
+A: {"true" if c*9/5+32 > 100 else "false"}
+R: {"Yes" if c*9/5+32 > 100 else "No"}, {c} C is {"above" if c*9/5+32 > 100 else "below"} 100 F.
+R: {"Yes" if c*9/5+32 > 100 else "No"}.
+=== kitchen-scale
+g = 600..1900 / 100
+Q: scale reads {g} g. in kilos please
+V: answer {g} g in kg
+A: {Fraction(g, 1000)} kg
+R: {Fraction(g, 1000)} kg.
+R: That's {Fraction(g, 1000)} kilos.
+=== two-runners
+a = 8..14
+b = 8..14
+if abs(a - b*1.609344) > 1
+Q: Runner one does {a} km/h. Runner two does {b} mph. Who is quicker?
+V: answer if {a} km/h > {b} mph then "runner one" else "runner two"
+A: "{"runner one" if a > b*1.609344 else "runner two"}"
+R: {"Runner one" if a > b*1.609344 else "Runner two"} is quicker.
+R: It is {"runner one" if a > b*1.609344 else "runner two"}.
+=== sleep-secs
+h = 6..9
+Q: I slept {h} hours. How many minutes?
+V: answer {h} h in min
+A: {h*60} min
+R: {h*60} minutes.
+R: That's {h*60} min of sleep.
+=== plant-growth
+a = 12..30
+b = 6..14
+Q: seedling is {a} cm and grows {b} mm a day, how tall in cm after 10 days?
+V: answer {a} cm + 10 * {b} mm in cm
+A: {a + Fraction(b*10, 10)} cm
+R: {a + b} cm.
+R: It will be {a + b} cm tall.
+=== bag-of-rice
+k = 5..25 / 5
+Q: bag of rice is {k} kg; my pot uses 250 g per meal. how many meals from one bag?
+V: answer {k} kg div 250 g
+A: {k*4}
+R: {k*4} meals.
+R: You get {k*4} meals out of it.
+=== hmm-long-hike
+d = 6..16
+Q: Hiked {d} miles, how many km. Say it to the nearest tenth of a kilometre
+V: answer round({d} mi / 1 km, 1)
+A: {dec(d*1.609344, 1)}
+R: {dec(d*1.609344, 1)} km.
+R: That's {dec(d*1.609344, 1)} kilometres on foot.
+=== kayak-trip
+k = 6..18
+Q: We paddled {k} kilometres down the river. Miles?  one decimal will do
+V: answer round({k} km / 1 mi, 1)
+A: {dec(k*1000/1609.344, 1)}
+R: {dec(k*1000/1609.344, 1)} miles.
+R: That is about {dec(k*1000/1609.344, 1)} miles of paddling.
+=== bread-loaf
+g = 400..900 / 50
+n = 3..7
+Q: Baker made {n} loaves of {g} g and a sack weighs the lot. Kilos?
+V: answer {n} * {g} g in kg
+A: {Fraction(n*g, 1000)} kg
+R: {Fraction(n*g, 1000)} kg.
+R: The sack weighs {Fraction(n*g, 1000)} kilograms.
+=== arrive-by-bus
+h = 8..16
+m = 0..45 / 15
+d = 25..80 / 5
+let st = h*60 + m
+let e = st + d
+Q: Bus pulls out at {st:t}; the trip is {d} minutes. What time do we get in?
+V: answer time({h}, {m}) + {d} min
+A: time({e // 60}, {e % 60})
+R: You get in at {e:t}.
+R: {e:t}.
+=== waitress-weight
+oz = 8..20 / 4
+Q: Menu lists burgers by weight, {oz} oz. How many grams will I be eating? Whole number
+V: answer round({oz} oz / 1 g, 0)
+A: {dec(oz*28.349523125, 0)}
+R: Around {dec(oz*28.349523125, 0)} g.
+R: {dec(oz*28.349523125, 0)} grams of burger.
+=== long-shelf
+cm = 60..200 / 10
+if cm != 150
+Q: Is a {cm} cm shelf longer than a metre and a half?
+V: answer {cm} cm > 1.5 m
+A: {"true" if cm > 150 else "false"}
+R: {"Yes" if cm > 150 else "No"}, the shelf is {cm} cm.
+R: {"Yes" if cm > 150 else "No"}.
+=== sprint-split
+m = 9..13
+Q: 100 m in {m} s, how long would 400 m take at the same speed?
+V: answer 400 m / (100 m / {m} s) in s
+A: {m*4} s
+R: {m*4} seconds.
+R: It would take {m*4} s.
+=== dashboard
+v = 60..120 / 10
+Q: car dashboard in the States shows {v} mph - what is that in km/h, to the nearest 1?
+V: answer round({v} mph / 1 km/h, 0)
+A: {dec(v*1.609344, 0)}
+R: {dec(v*1.609344, 0)} km/h.
+R: Roughly {dec(v*1.609344, 0)} kilometres per hour.
+=== caravan-length
+m = 5..8
+Q: caravan {m} metres long, the car 4 metres 50. Does the combination fit a 12 m space?
+V: let total = {m} m + 4 m + 50 cm
+answer (fits: total <= 12 m, total: total)
+A: (fits: {"true" if m + 4.5 <= 12 else "false"}, total: {m + Fraction(9, 2)} m)
+R: {"Yes" if m + 4.5 <= 12 else "No"}, together they are {m + Fraction(9, 2)} m.
+R: {"Yes, it fits" if m + 4.5 <= 12 else "No, too long"}; {m + Fraction(9, 2)} m in all.
+=== broth
+l = 2..5
+c = 200..300 / 50
+Q: {l} litres of broth, bowls of {c} ml. how many full bowls?
+V: answer {l} L div {c} mL
+A: {(l*1000)//c}
+R: {(l*1000)//c} bowls.
+R: You can fill {(l*1000)//c} bowls.
+=== broth-left
+l = 2..5
+c = 200..300 / 50
+Q: I have {l} L of broth and each bowl takes {c} ml. After filling as many as I can, how much is left over, in ml?
+V: answer {l} L mod {c} mL in mL
+A: {(l*1000)%c} mL
+R: {(l*1000)%c} ml left over.
+R: There is {(l*1000)%c} ml left.
+=== uphill
+m = 200..900 / 100
+Q: climbed {m} metres up, feet equivalent to the nearest foot?
+V: answer round({m} m / 1 ft, 0)
+A: {dec(m/0.3048, 0)}
+R: {dec(m/0.3048, 0)} feet.
+R: You climbed about {dec(m/0.3048, 0)} ft.
+=== pop-corn
+g = 80..200 / 20
+Q: Cinema popcorn tub says {g} g. In oz, one decimal. thx
+V: answer round({g} g / 1 oz, 1)
+A: {dec(g/28.349523125, 1)}
+R: {dec(g/28.349523125, 1)} oz.
+R: About {dec(g/28.349523125, 1)} ounces.
+=== long-call
+h = 1..3
+m = 5..55 / 10
+Q: We talked for {h} hour{h:s} and {m} minutes. Total minutes?
+V: answer {h} h + {m} min in min
+A: {h*60 + m} min
+R: {h*60 + m} minutes.
+R: The call lasted {h*60 + m} min.
+=== thermos
+l = 1..2
+Q: My flask is {l} litre{l:s}. Cups of 250 ml, how many does it fill?
+V: answer {l} L div 250 mL
+A: {l*4}
+R: {l*4} cups.
+R: It fills {l*4} cups.
+=== kg-to-g-big
+k = 3..12
+Q: {k:w} kilos in grams?
+V: answer {k} kg in g
+A: {k*1000} g
+R: {k*1000:,} grams.
+R: That is {k*1000:,} g.
+=== frozen-lake
+c = 4..12
+if c != 10
+Q: Ice on the lake is {c} cm thick. Safe is anything over 10 cm. Is it safe?
+V: answer {c} cm > 10 cm
+A: {"true" if c > 10 else "false"}
+R: {"Yes" if c > 10 else "No"}, it is {c} cm thick.
+R: {"Yes, it is safe" if c > 10 else "No, not safe"}.
+=== road-yards
+m = 3..12
+Q: how long is a {m} mile road in yards?
+V: answer {m} mi in yd
+A: {m*1760} yd
+R: {m*1760:,} yards.
+R: {m*1760:,} yd long.
+=== sea-km
+k = 20..70 / 5
+Q: ferry crossing is {k} km; sailors say nautical miles but I want ordinary miles to one decimal
+V: answer round({k} km / 1 mi, 1)
+A: {dec(k*1000/1609.344, 1)}
+R: {dec(k*1000/1609.344, 1)} miles.
+R: That is {dec(k*1000/1609.344, 1)} ordinary miles.
+=== mix-f-c-list
+a = 14..26
+b = 14..26
+c = 14..26
+if len({a, b, c}) == 3
+let low = min(a, b, c)
+Q: Temps in three cities: {a} C, {b} C, {c} C. Which reading is the coldest?
+V: let xs = [{a}, {b}, {c}]
+answer min(xs)
+A: {low}
+R: The coldest is {low} C.
+R: {low} degrees.
+Q: What's that coldest one in Fahrenheit?
+V: answer {low} degC in degF
+A: {low*9/5+32} degF
+R: {low*9/5+32} F.
+R: That is {low*9/5+32} degrees Fahrenheit.
+=== hurry-m-to-ft
+m = 2..9
+Q: {m} m in feet? 1 dp, in a hurry
+V: answer round({m} m / 1 ft, 1)
+A: {dec(m/0.3048, 1)}
+R: {dec(m/0.3048, 1)} ft.
+R: That is {dec(m/0.3048, 1)} feet.
+=== kid-asks-ml
+n = 2..8
+if n != 5
+Q: Mum, if I drink {n:w} cups that are 200 ml each, is that more than a litre?
+V: let total = {n} * 200 mL
+answer (more: total > 1 L, total: total)
+A: (more: {"true" if n*200 > 1000 else "false"}, total: {n*200} mL)
+R: {"Yes" if n*200 > 1000 else "No"}, that is {n*200} ml.
+R: {"Yes, it is" if n*200 > 1000 else "No, it isn't"}; {n*200} ml altogether.
+=== paving
+a = 4..9
+Q: Patio is {a} m long. Slabs are 60 cm. How many slabs fit along it, whole ones only?
+V: answer {a} m div 60 cm
+A: {(a*100)//60}
+R: {(a*100)//60} slabs.
+R: {(a*100)//60} whole slabs fit along the length.
+=== bike-minutes-km
+v = 12..24 / 3
+m = 20..60 / 20
+let d = v * m / 60
+Q: how far is {m} minutes of cycling at {v} km/h?
+V: answer {v} km/h * {m} min in km
+A: {d} km
+R: {d} km.
+R: You would cover {d} kilometres.
+=== recipe-halved
+g = 200..800 / 100
+Q: The recipe needs {g} g of flour, but I am making half. How many kilos is that?
+V: answer {g} g / 2 in kg
+A: {Fraction(g, 2000)} kg
+R: {Fraction(g, 2000)} kg.
+R: Half is {Fraction(g, 2000)} kilograms.
+=== long-wait
+h = 2..6
+Q: Airport delay: {h} hours. Minutes? and seconds?
+V: answer (minutes: {h} h in min, seconds: {h} h in s)
+A: (minutes: {h*60} min, seconds: {h*3600} s)
+R: {h*60} minutes, or {h*3600} seconds.
+R: That is {h*60} min and {h*3600} s.
+=== mile-vs-km-race
+k = 1..3
+if k != 2
+Q: Fun run offers a {k} km course or a 1 mile course, which one is longer?
+V: answer if {k} km > 1 mi then "the {k} km one" else "the mile"
+A: "{"the " + str(k) + " km one" if k > 1.609344 else "the mile"}"
+R: {"The " + str(k) + " km course" if k > 1.609344 else "The mile course"} is longer.
+R: It is {"the " + str(k) + " km one" if k > 1.609344 else "the mile"}.
+=== freezing-point
+Q: At what Fahrenheit temperature does water freeze? Convert 0 C.
+V: answer 0 degC in degF
+A: 32 degF
+R: 32 F.
+R: Water freezes at 32 degrees Fahrenheit.
+=== swim-pool-feet
+f = 20..75 / 5
+Q: backyard pool is {f} feet long. In metres, one decimal
+V: answer round({f} ft / 1 m, 1)
+A: {dec(f*0.3048, 1)}
+R: {dec(f*0.3048, 1)} m.
+R: {dec(f*0.3048, 1)} metres long.
+=== weekly-miles
+d = 3..9
+Q: I log {d} miles a day for a week. Total km that week, nearest whole number?
+V: answer round({d} mi * 7 / 1 km, 0)
+A: {dec(d*7*1.609344, 0)}
+R: Around {dec(d*7*1.609344, 0)} km.
+R: {dec(d*7*1.609344, 0)} km that week.
+=== two-bottles-ml
+a = 330..500 / 10
+b = 600..1500 / 100
+Q: A {a} ml can and a {b} ml bottle: how many litres together?
+V: answer {a} mL + {b} mL in L
+A: {Fraction(a + b, 1000)} L
+R: {Fraction(a + b, 1000)} L together.
+R: Together they hold {Fraction(a + b, 1000)} litres.
+=== long-nap
+m = 20..50 / 5
+Q: nap lasted {m} min, seconds?
+V: answer {m} min in s
+A: {m*60} s
+R: {m*60} seconds.
+R: The nap was {m*60} s.

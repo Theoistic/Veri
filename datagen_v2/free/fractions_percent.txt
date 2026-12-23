@@ -1,0 +1,2302 @@
+=== tip-dinner
+a = 24..90 / 2
+t = 10 | 15 | 20
+Q: Dinner was ${a} and I'd like to leave {t} percent as a tip. How much is that?
+V: answer {t}% * {a}
+A: {t*a/100}
+R: A {t}% tip on ${a} is ${t*a/100:2}.
+R: Leave ${t*a/100:2}.
+
+=== whole-from-part-tank
+t = 40..80 / 10
+p = 20 | 25 | 40 | 50
+Q: My tank has {t*p/100} litres left and the gauge says {p}%. How big is the whole tank?
+V: answer {t*p/100} / {p}%
+A: {t}
+R: The tank holds {t} litres when full.
+R: It's a {t} litre tank.
+=== test-percent
+b = 20 | 25 | 40 | 50
+a = 11..19
+if a < b
+if (a * 100) % b == 0
+also: 100
+Q: I got {a} out of {b} on my maths test. What percent is that?
+V: answer round({a} / {b} * 100, 1)
+A: {dec(a*100/b, 1)}
+R: {a} out of {b} is {dec(a*100/b, 1)}%.
+R: That's {dec(a*100/b, 1)} percent.
+
+=== shirt-sale
+p = 20 | 25 | 30 | 40 | 50
+c = 20..120 / 10
+Q: shirt costs {c} euros, there's {p}% off today, what do I pay
+V: answer {c} * (1 - {p}%)
+A: {c*(100-p)/100}
+R: You pay {c*(100-p)/100:2} euros.
+R: With {p}% off it's {c*(100-p)/100:2} euros.
+
+=== half-of-pizza
+n = 8 | 12 | 16 | 24
+also: 4
+Q: We ordered a pizza cut into {n} slices and ate three quarters of it. How many slices did we eat?
+V: answer 3 / 4 * {n}
+A: {3*n/4}
+R: You ate {3*n/4} slices.
+R: That's {3*n/4} slices gone.
+
+=== add-fractions-milk
+a = 1 | 2
+b = 3 | 5 | 7
+Q: Mum used 1/{a+2} of a bottle of milk in the morning and 1/{b+1} in the evening. How much of the bottle is gone?
+V: answer 1 / {a+2} + 1 / {b+1}
+A: {Fraction(1,a+2) + Fraction(1,b+1)}
+R: {Fraction(1,a+2) + Fraction(1,b+1)} of the bottle is gone.
+R: Together that's {Fraction(1,a+2) + Fraction(1,b+1)} of the bottle.
+=== phone-battery
+b = 35..80 / 5
+d = 10..30 / 5
+if d < b
+Q: my phone is on {b}% and the video call will take {d}% of the battery, how much is left after
+V: answer {b} - {d}
+A: {b-d}
+R: You'll have {b-d}% left.
+R: About {b-d} percent will be left after the call.
+
+=== price-up
+c = 40..90 / 10
+p = 5 | 10 | 15 | 20
+Q: Bus pass was {c} pounds last year and went up {p} percent. What is it now?
+V: answer {c} * (1 + {p}%)
+A: {c*(100+p)/100}
+R: The pass now costs £{c*(100+p)/100:2}.
+R: It's £{c*(100+p)/100:2} after the rise.
+
+=== before-discount
+p = 20 | 25 | 40 | 50
+n = 30..90 / 15
+Q: Paid {n} dollars for jeans after {p}% was taken off. What was the original price?
+V: answer {n} / (1 - {p}%)
+A: {Fraction(n*100,100-p)}
+R: The jeans were ${Fraction(n*100,100-p):2} before the discount.
+R: Originally ${Fraction(n*100,100-p):2}.
+
+=== ratio-share-sweets
+m = 24..60 / 6
+a = 1 | 2 | 3
+b = 2 | 3 | 4
+if a < b
+if m % (a+b) == 0
+Q: Two brothers split {m} sweets {a} to {b}. How many does the one with the bigger share get?
+V: answer {m} * {b} / ({a} + {b})
+A: {m*b//(a+b)}
+R: The bigger share is {m*b//(a+b)} sweets.
+R: He gets {m*b//(a+b)} sweets.
+
+=== survey-yes
+t = 80..400 / 40
+p = 25 | 30 | 45 | 60
+Q: In our survey of {t} people, {p}% said they cycle to work. How many cycle?
+V: answer {p}% * {t}
+A: {p*t/100}
+R: {p*t/100} of them cycle to work.
+R: That is {p*t/100} people.
+
+=== test-grade
+a = 32..46
+b = 50
+also: 100
+Q: Marks: {a}/{b}. Percentage?
+V: answer round({a} / {b} * 100, 1)
+A: {dec(a*100/b, 1)}
+R: {dec(a*100/b, 1)}%.
+R: That's {dec(a*100/b, 1)} percent.
+
+=== a-third-of-the-class
+n = 21 | 24 | 27 | 30
+also: 3
+Q: A third of our class of {n} is off sick today. How many kids are missing?
+V: answer 1 / 3 * {n}
+A: {n//3}
+R: {n//3} children are missing.
+R: {n//3} are off sick.
+=== growth-plant
+h = 20..60 / 10
+p = 10 | 20 | 30 | 50
+Q: The sunflower was {h} cm and then it grew by {p} percent over the week. How tall is it now?
+V: answer {h} * (1 + {p}%)
+A: {h*(100+p)/100}
+R: It's {h*(100+p)/100} cm tall now.
+R: The sunflower measures {h*(100+p)/100} cm.
+
+=== saving-coat
+p = 15 | 20 | 30 | 35
+c = 60..200 / 20
+Q: Coat is {c} bucks, {p}% off. How much do I save?
+V: answer {p}% * {c}
+A: {p*c/100}
+R: You save {p*c/100} bucks.
+R: {p*c/100} bucks off.
+
+=== petrol-half
+t = 40..70 / 10
+Q: The car's {t} litre tank is half full. How many litres are in it, and how many more do I need to fill it?
+V: answer (inside: {t} / 2, needed: {t} - {t} / 2)
+A: (inside: {t//2}, needed: {t//2})
+R: There are {t//2} litres in it and you need {t//2} more.
+R: {t//2} litres inside, {t//2} litres to top up.
+
+=== compare-fractions-pizza
+a = 2 | 3
+b = 3 | 5
+if Fraction(a,a+1) != Fraction(b,b+2)
+Q: Ben ate {a}/{a+1} of his pizza and Dilnoza ate {b}/{b+2} of hers, same size. Who ate more?
+V: let ben = {a} / {a+1}
+let dil = {b} / {b+2}
+answer (more: if ben > dil then "Ben" else "Dilnoza")
+A: (more: "{"Ben" if Fraction(a,a+1) > Fraction(b,b+2) else "Dilnoza"}")
+R: {"Ben" if Fraction(a,a+1) > Fraction(b,b+2) else "Dilnoza"} ate more.
+R: It was {"Ben" if Fraction(a,a+1) > Fraction(b,b+2) else "Dilnoza"} who ate more pizza.
+
+=== marks-needed
+t = 40 | 50 | 80
+p = 60 | 70 | 75
+Q: To pass you need {p}% on a paper that's out of {t}. How many marks is that?
+V: answer {p}% * {t}
+A: {p*t/100}
+R: You need {p*t/100} marks to pass.
+R: {p*t/100} out of {t}.
+
+=== bike-shop-vat
+c = 100..500 / 50
+Q: Bike's {c} kr before the 25% sales tax. Final price?
+V: answer {c} * (1 + 25%)
+A: {c*5/4}
+R: It comes to {c*5/4} kr with tax.
+R: {c*5/4} kr in the end.
+
+=== rain-days
+d = 30 | 31
+p = 20 | 40 | 50 | 60
+if (d * p) % 100 == 0
+Q: It rained on {p} percent of the days last month, and the month had {d} days. How many rainy days was that?
+V: answer {p}% * {d}
+A: {p*d/100}
+R: It rained on {p*d/100} days.
+R: There were {p*d/100} rainy days.
+
+=== juice-share
+a = 3 | 5
+b = 2 | 3 | 4
+n = 2..6
+if a != b
+Q: Mix orange and apple juice {a}:{b}. If I use {a*n} cups of orange, how many cups of apple?
+V: answer {a*n} / {a} * {b}
+A: {b*n}
+R: You need {b*n} cups of apple juice.
+R: {b*n} cups of apple.
+
+=== leftover-cake
+a = 3 | 5 | 7
+Q: Granny cut the cake in {a+1} equal parts, my cousins took {a-1} of them. What fraction of the cake is left?
+V: answer 1 - {a-1} / {a+1}
+A: {Fraction(2,a+1)}
+R: {Fraction(2,a+1)} of the cake is left.
+R: Left over: {Fraction(2,a+1)} of the cake.
+
+=== wage-rise
+w = 12..25
+p = 5 | 10 | 20
+Q: I earn {w} dollars an hour. My boss promised a {p}% raise. What will I get per hour?
+V: answer {w} * (1 + {p}%)
+A: {w*(100+p)/100}
+R: Your new rate is ${w*(100+p)/100:2} an hour.
+R: ${w*(100+p)/100:2} per hour.
+
+=== users-doubled
+n = 200..900 / 100
+p = 50 | 150
+Q: App had {n} users in January; by June that went up by {p}%. How many users now?
+V: answer {n} * (1 + {p}%)
+A: {n*(100+p)/100}
+R: There are now {n*(100+p)//100} users.
+R: {n*(100+p)//100} users by June.
+
+=== which-offer
+a = 20 | 25 | 30
+b = 5 | 10 | 15
+c = 60..120 / 20
+Q: A shop takes {a}% off a {c} euro jacket; another shop has the same jacket for {c} euros but gives {b} euros back. Which deal is better and by how much?
+V: let one = {c} * (1 - {a}%)
+let two = {c} - {b}
+answer (better: if one < two then "the first" else "the second", by: abs(one - two))
+A: (better: "{"the first" if c*(100-a)/100 < c-b else "the second"}", by: {abs(Fraction(c*(100-a),100) - (c-b))})
+R: {"The first" if c*(100-a)/100 < c-b else "The second"} shop is better, by {abs(Fraction(c*(100-a),100) - (c-b)):2} euros.
+R: Go with {"the first" if c*(100-a)/100 < c-b else "the second"} deal, it's cheaper by {abs(Fraction(c*(100-a),100) - (c-b)):2} euros.
+
+=== bean-bag-thirds
+n = 9 | 12 | 15 | 18 | 21
+also: 3
+Q: {n} jelly beans, a third are red. How many are red, and how many aren't?
+V: answer (red: {n} / 3, other: {n} - {n} / 3)
+A: (red: {n//3}, other: {n-n//3})
+R: {n//3} are red and {n-n//3} are not.
+R: Red: {n//3}. Not red: {n-n//3}.
+
+=== fraction-of-money
+m = 60..240 / 20
+also: 5
+Q: I get £{m} pocket money in a term, spend two fifths on games. How much is that in pounds?
+V: answer 2 / 5 * {m}
+A: {2*m/5}
+R: You spend £{2*m/5:2} on games.
+R: Games take £{2*m/5:2}.
+
+=== exam-percent-two
+a = 14..24
+b = 25
+also: 100
+Q: Aisha scored {a} out of {b} in the quiz, and I want it as a percent. Is that over 60%?
+V: let pct = round({a} / {b} * 100, 1)
+answer (over: pct > 60, percent: pct)
+A: (over: {"true" if a*100/b > 60 else "false"}, percent: {dec(a*100/b,1)})
+R: {"Yes" if a*100/b > 60 else "No"}, it's {dec(a*100/b,1)}%.
+R: {"Yes" if a*100/b > 60 else "No"}, she got {dec(a*100/b,1)} percent.
+
+=== tablet-battery-hours
+b = 40..90 / 10
+Q: tablet drains 10% an hour. now at {b}%. how many hours till flat?
+V: answer {b} / 10
+A: {b/10}
+R: About {b/10} hours.
+R: It lasts {b/10} hours from here.
+
+=== fertiliser-ratio
+a = 1 | 2
+b = 4 | 5
+n = 3..8
+Q: The packet says mix {a} part concentrate to {b} parts water. I have {n*b} litres of water ready. How much concentrate goes in?
+V: answer {n*b} / {b} * {a}
+A: {n*a}
+R: Add {n*a} litres of concentrate.
+R: {n*a} litres of concentrate.
+
+=== price-after-two
+p = 10 | 20
+q = 25 | 50
+c = 80 | 160 | 200
+Q: Sofa was {c} euros. Marked down {q}% in November, then a further {p}% off that price in December. What does it cost in December?
+V: answer {c} * (1 - {q}%) * (1 - {p}%)
+A: {Fraction(c*(100-q)*(100-p),10000)}
+R: In December it costs {Fraction(c*(100-q)*(100-p),10000):2} euros.
+R: It's {Fraction(c*(100-q)*(100-p),10000):2} euros by December.
+
+=== class-gender
+n = 20..32
+f = 10..18
+if f < n
+also: 100
+Q: Our class has {n} students and {f} of them are girls. What percentage of the class are boys, to one decimal?
+V: answer round(({n} - {f}) / {n} * 100, 1)
+A: {dec((n-f)*100/n,1)}
+R: {dec((n-f)*100/n,1)}% of the class are boys.
+R: Boys make up {dec((n-f)*100/n,1)} percent.
+
+=== water-bottle-quarter
+v = 400 | 600 | 800 | 1000
+also: 4
+Q: Drank a quarter of my {v} ml bottle. How much water is still in it?
+V: answer {v} - 1 / 4 * {v}
+A: {v*3//4}
+R: {v*3//4} ml is left.
+R: There's {v*3//4} ml remaining.
+
+=== twenty-percent-quick
+a = 35 | 45 | 55 | 65 | 85 | 95
+Q: 20% of {a}, quick, I'm in the shop
+V: answer 20% * {a}
+A: {a/5}
+R: 20% of {a} is {a/5}.
+R: It's {a/5}.
+
+=== lunch-split-ratio
+a = 2 | 3
+b = 3 | 5
+m = 20..60 / 5
+if a != b
+if m % (a+b) == 0
+Q: Me and my sister agreed to pay for the {m} euro takeaway {a} parts me, {b} parts her. What does she owe?
+V: answer {m} / ({a} + {b}) * {b}
+A: {m*b//(a+b)}
+R: She owes {m*b//(a+b)} euros.
+R: Your sister pays {m*b//(a+b)} euros.
+
+=== part-of-whole-percent
+a = 6 | 9 | 12 | 15 | 18
+b = 24 | 30 | 36 | 60
+if a < b
+if (a * 100) % b == 0
+also: 100
+Q: how many percent is {a} of {b}
+V: answer round({a} / {b} * 100, 1)
+A: {dec(a*100/b,1)}
+R: {a} is {dec(a*100/b,1)}% of {b}.
+R: {dec(a*100/b,1)} percent.
+
+=== kg-lost
+w = 80..110 / 10
+p = 5 | 10
+Q: Dad weighed {w} kg and lost {p}% of his weight on the diet. What does he weigh now?
+V: answer {w} * (1 - {p}%)
+A: {w*(100-p)/100}
+R: He now weighs {w*(100-p)/100} kg.
+R: Dad's down to {w*(100-p)/100} kg.
+
+=== three-quarters-full
+c = 8 | 12 | 20 | 40
+also: 4
+Q: Cinema hall seats {c} rows of 10 and is three quarters full. How many seats are taken?
+V: answer 3 / 4 * {c} * 10
+A: {c*10*3//4}
+R: {c*10*3//4} seats are taken.
+R: There are {c*10*3//4} people sitting.
+
+=== half-and-half
+k = 7..19
+also: 2
+Q: Cooking for {k*2} guests, and half of them are vegetarian. How many veggie plates?
+V: answer 1 / 2 * {k*2}
+A: {k}
+R: {k} veggie plates.
+R: You need {k} vegetarian plates.
+
+=== budget-share
+i = 1500..3000 / 250
+p = 30 | 40
+Q: Rent takes {p} percent of our monthly income, which is {i}. What's left for everything else?
+V: answer {i} - {p}% * {i}
+A: {i - Fraction(p*i,100)}
+R: You have {i - Fraction(p*i,100):2} left each month.
+R: {i - Fraction(p*i,100):2} remains after rent.
+
+=== sale-then-tax
+c = 50..200 / 10
+Q: Headphones list at {c} dollars. They're 20% off, and then I pay 10% sales tax on the sale price. Total at the till?
+V: answer round({c} * (1 - 20%) * (1 + 10%), 2)
+A: {dec(Fraction(c*8*11,100),2)}
+R: You'll pay ${dec(Fraction(c*8*11,100),2):2} in total.
+R: The till says ${dec(Fraction(c*8*11,100),2):2}.
+
+=== marks-both-tests
+a = 14..20
+b = 30..45
+if Fraction(a,20) != Fraction(b,50)
+Q: Test one I got {a} out of 20, test two {b} out of 50. Which went better in percent?
+V: let one = {a} / 20
+let two = {b} / 50
+answer (better: if one > two then "test one" else "test two")
+A: (better: "{"test one" if Fraction(a,20) > Fraction(b,50) else "test two"}")
+R: {"Test one" if Fraction(a,20) > Fraction(b,50) else "Test two"} went better.
+R: You did better in {"test one" if Fraction(a,20) > Fraction(b,50) else "test two"}.
+
+=== rope-eighths
+n = 3 | 5
+Q: Rope is 24 m. I cut off {n}/8 of it. How many metres did I cut?
+V: answer {n} / 8 * 24
+A: {n*3}
+R: You cut off {n*3} metres.
+R: {n*3} m came off.
+
+=== fuel-gauge-follow
+t = 50 | 60 | 80
+also: 4
+Q: The gauge shows a quarter tank in my {t} litre car. How many litres is that?
+V: answer 1 / 4 * {t}
+A: {Fraction(t,4)}
+R: A quarter tank is {Fraction(t,4)} litres.
+R: You have {Fraction(t,4)} litres.
+Q: And how much to fill it up?
+V: answer {t} - 1 / 4 * {t}
+A: {t - Fraction(t,4)}
+R: You need {t - Fraction(t,4)} litres to fill it.
+
+=== discount-then-which
+c = 40..100 / 10
+also: 3
+Q: Trainers are {c} quid. Shop A says 30% off, shop B says a third off. Which is cheaper?
+V: let a = {c} * (1 - 30%)
+let b = {c} * (1 - 1 / 3)
+answer (cheaper: if a < b then "shop A" else "shop B", by: round(abs(a - b), 2))
+A: (cheaper: "{"shop A" if c*Fraction(7,10) < c*Fraction(2,3) else "shop B"}", by: {dec(abs(c*Fraction(7,10) - c*Fraction(2,3)),2)})
+R: {"Shop A" if c*Fraction(7,10) < c*Fraction(2,3) else "Shop B"} is cheaper, by {dec(abs(c*Fraction(7,10) - c*Fraction(2,3)),2):2} quid.
+R: Go for {"shop A" if c*Fraction(7,10) < c*Fraction(2,3) else "shop B"}: it saves you {dec(abs(c*Fraction(7,10) - c*Fraction(2,3)),2):2} quid.
+
+=== population-growth
+n = 20000..90000 / 10000
+p = 2 | 3 | 5
+Q: Our town has {n:,} people and grows {p}% every year. How many next year?
+V: answer {n} * (1 + {p}%)
+A: {n*(100+p)/100}
+R: Next year there will be {n*(100+p)//100:,} people.
+R: About {n*(100+p)//100:,} residents next year.
+Q: What about the year after that?
+V: answer {n} * (1 + {p}%) * (1 + {p}%)
+A: {Fraction(n*(100+p)**2,10000)}
+R: The year after, {n*(100+p)**2//10000:,} people.
+
+=== survey-didnt
+t = 100..500 / 50
+p = 40 | 60 | 70 | 80
+Q: Out of {t} kids asked, {p} percent want pizza on sports day. How many do not want pizza?
+V: answer {t} - {p}% * {t}
+A: {t - Fraction(p*t,100)}
+R: {t - Fraction(p*t,100)} kids don't want pizza.
+R: That leaves {t - Fraction(p*t,100)} who said no to pizza.
+
+=== vat-added
+c = 30..150 / 10
+v = 20
+Q: My plumber charged {c} pounds plus 20% VAT. Bill?
+V: answer {c} * (1 + 20%)
+A: {c*6/5}
+R: The bill is £{c*6/5:2}.
+R: £{c*6/5:2} with VAT.
+
+=== votes-share
+a = 120..300 / 30
+b = 60..150 / 30
+if b < a
+also: 100
+Q: Class vote: pizza got {a} votes and pasta got {b}. What percent of the votes went to pizza?
+V: answer round({a} / ({a} + {b}) * 100, 1)
+A: {dec(Fraction(a*100,a+b),1)}
+R: Pizza got {dec(Fraction(a*100,a+b),1)}% of the votes.
+R: {dec(Fraction(a*100,a+b),1)} percent for pizza.
+
+=== chocolate-bar-eaten
+n = 12 | 16 | 20 | 24
+also: 4
+Q: A bar has {n} squares; I ate a quarter, my brother ate half. How many squares remain?
+V: answer {n} - 1 / 4 * {n} - 1 / 2 * {n}
+A: {n - n//4 - n//2}
+R: {n - n//4 - n//2} squares remain.
+R: Only {n - n//4 - n//2} squares are left.
+
+=== recipe-scale
+f = 200 | 300 | 450 | 600
+Q: The recipe asks for {f} g of flour for 4 people. I'm cooking for 6, so how much flour?
+V: answer {f} g / 4 * 6 in g
+A: {f*Fraction(3,2)} g
+R: Use {f*Fraction(3,2)} g of flour.
+R: You need {f*Fraction(3,2)} grams for six.
+
+=== loan-interest
+l = 1000..5000 / 500
+r = 3 | 4 | 5 | 6
+Q: Borrowed {l} euros at {r}% interest for a year. How much interest do I owe?
+V: answer {r}% * {l}
+A: {Fraction(r*l,100)}
+R: The interest is {Fraction(r*l,100):2} euros.
+R: You owe {Fraction(r*l,100):2} euros in interest.
+
+=== bank-balance
+b = 800..3000 / 100
+r = 2 | 4
+Q: I have {b} kr in savings, bank gives {r} percent a year. What will I have after one year?
+V: answer {b} * (1 + {r}%)
+A: {Fraction(b*(100+r),100)}
+R: After a year you'll have {Fraction(b*(100+r),100):2} kr.
+R: {Fraction(b*(100+r),100):2} kr in a year.
+
+=== goal-fraction
+g = 20..40
+f = 4..9
+if f < g
+Q: Our team scored {f} of our {g} shots. What fraction went in, simplest form?
+V: answer {f} / {g}
+A: {Fraction(f,g)}
+R: {Fraction(f,g)} of the shots went in.
+R: That is {Fraction(f,g)}.
+
+=== spent-fraction-trip
+b = 120..300 / 30
+Q: On a {b} dollar trip budget I spent 2/3 on flights. How many dollars is that?
+V: answer 2 / 3 * {b}
+A: {Fraction(2*b,3)}
+R: Flights cost {Fraction(2*b,3)} dollars.
+R: {Fraction(2*b,3)} dollars went on flights.
+
+=== mix-paint
+a = 2 | 3 | 5
+b = 1 | 2
+n = 2..6
+if a != b
+Q: Paint mix is {a} cans white to {b} can blue, and I'm using {n*a} cans of white. Blue needed?
+V: answer {n*a} / {a} * {b}
+A: {n*b}
+R: You need {n*b} cans of blue.
+R: {n*b} blue cans.
+
+=== reduce-by-fraction
+p = 24..90 / 6
+also: 3
+Q: Everything in the shop is a third off. A bag costs {p}, what is it now?
+V: answer {p} * (1 - 1 / 3)
+A: {p*2//3}
+R: It costs {p*2//3} now.
+R: The bag is {p*2//3} after the third off.
+
+=== steps-of-journey
+d = 120..300 / 30
+Q: We've done 3/5 of a {d} km drive. How many km to go?
+V: answer {d} - 3 / 5 * {d}
+A: {d - Fraction(3*d,5)}
+R: {d - Fraction(3*d,5)} km to go.
+R: There are {d - Fraction(3*d,5)} km left.
+
+=== discount-double
+p = 10 | 20 | 25
+c = 40..120 / 20
+Q: Is it better to get {p}% off twice or {2*p}% off once, on a {c} euro coat? How much cheaper is the better way?
+V: let twice = {c} * (1 - {p}%) * (1 - {p}%)
+let once = {c} * (1 - {2*p}%)
+answer (better: if twice < once then "twice" else "once", by: abs(twice - once))
+A: (better: "once", by: {Fraction(c*p*p,10000)})
+R: Once is cheaper, by {Fraction(c*p*p,10000):2} euros.
+R: One bigger discount wins, it saves {Fraction(c*p*p,10000):2} euros more.
+
+=== is-battery-enough
+b = 30..70 / 5
+n = 2..5
+c = 8 | 10 | 12
+Q: Phone's at {b}%. Each hour of maps eats {c}%. Can I do {n} hours of navigation without charging?
+V: let need = {n} * {c}
+answer (fits: need < {b}, need: need, left: {b} - need)
+A: (fits: {"true" if n*c < b else "false"}, need: {n*c}, left: {b-n*c})
+R: {"Yes" if n*c < b else "No"}, {n} hours use {n*c}% and you'd be left with {b-n*c}%.
+R: {"Yes" if n*c < b else "No"}: it needs {n*c}%, you have {b}%.
+
+=== sale-sign-fraction
+c = 36 | 48 | 60 | 72 | 84
+also: 4
+Q: The sign says "Save a quarter!" and the dress is {c} euros. What's the new price?
+V: answer {c} * (1 - 1 / 4)
+A: {c*3//4}
+R: It's {c*3//4} euros after the quarter off.
+R: You pay {c*3//4} euros.
+
+=== class-attendance
+n = 25..30
+a = 21..24
+if a < n
+also: 100
+Q: {a} of {n} pupils turned up today. What's the attendance in percent, to one decimal?
+V: answer round({a} / {n} * 100, 1)
+A: {dec(Fraction(a*100,n),1)}
+R: Attendance was {dec(Fraction(a*100,n),1)}%.
+R: {dec(Fraction(a*100,n),1)} percent turned up.
+
+=== percent-rise-price
+a = 40..80 / 10
+b = 50..100 / 10
+if b > a
+also: 100
+Q: Coffee beans went from {a} to {b} kr a bag. What's the increase in percent, to one decimal?
+V: answer round(({b} - {a}) / {a} * 100, 1)
+A: {dec(Fraction((b-a)*100,a),1)}
+R: The price rose {dec(Fraction((b-a)*100,a),1)}%.
+R: That's an increase of {dec(Fraction((b-a)*100,a),1)} percent.
+
+=== percent-drop
+a = 50..90 / 10
+b = 20..45 / 5
+if b < a
+also: 100
+Q: My phone bill fell from {a} dollars to {b} dollars a month. By what percent did it drop, to one decimal?
+V: answer round(({a} - {b}) / {a} * 100, 1)
+A: {dec(Fraction((a-b)*100,a),1)}
+R: It dropped by {dec(Fraction((a-b)*100,a),1)}%.
+R: The bill is down {dec(Fraction((a-b)*100,a),1)} percent.
+
+=== kids-ratio-total
+a = 2 | 3
+b = 3 | 4 | 5
+n = 3..8
+if a != b
+Q: Boys to girls at camp is {a} to {b}. There are {n*a} boys. How many kids altogether?
+V: answer {n*a} / {a} * ({a} + {b})
+A: {n*(a+b)}
+R: There are {n*(a+b)} kids in all.
+R: {n*(a+b)} children altogether.
+
+=== tip-and-split
+a = 60..150 / 10
+n = 2 | 3 | 4 | 5
+Q: Bill's {a} quid, we add 10% tip and split it {n} ways. What's each person's share?
+V: answer round({a} * (1 + 10%) / {n}, 2)
+A: {dec(Fraction(a*11,10*n),2)}
+R: Each of you pays £{dec(Fraction(a*11,10*n),2):2}.
+R: £{dec(Fraction(a*11,10*n),2):2} each.
+
+=== grandma-cookies
+n = 24 | 36 | 48
+also: 3
+Q: Grandma baked {n} cookies. Half went to the school fair, a third of the rest to the neighbours. How many cookies did the neighbours get?
+V: answer ({n} - {n} / 2) / 3
+A: {n//6}
+R: The neighbours got {n//6} cookies.
+R: {n//6} cookies went next door.
+
+=== which-fraction-bigger
+a = 3 | 5 | 7
+b = 4 | 9
+Q: Is {a}/8 bigger than {b-3}/{b}? Yes or no
+V: answer {a} / 8 > {b-3} / {b}
+A: {"true" if Fraction(a,8) > Fraction(b-3,b) else "false"}
+R: {"Yes" if Fraction(a,8) > Fraction(b-3,b) else "No"}, {a}/8 is {"bigger" if Fraction(a,8) > Fraction(b-3,b) else "not bigger"} than {b-3}/{b}.
+R: {"Yes" if Fraction(a,8) > Fraction(b-3,b) else "No"}.
+
+=== marks-list-pass
+a = 45..90 / 5
+b = 30..85 / 5
+c = 50..95 / 5
+d = 40..80 / 5
+Q: Four of us got {a}%, {b}%, {c}% and {d}% in the exam. Pass mark is 50%. How many passed?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer count x in xs where x >= 50
+A: {sum(1 for v in (a,b,c,d) if v >= 50)}
+R: {sum(1 for v in (a,b,c,d) if v >= 50)} of the four passed.
+R: {sum(1 for v in (a,b,c,d) if v >= 50)} people reached the pass mark.
+
+=== split-three-way-ratio
+a = 1 | 2
+b = 2 | 3
+c = 3 | 4
+n = 2..6
+if a < b < c
+Q: Three of us put money in at {a}:{b}:{c} and the pot is {n*(a+b+c)} dollars. What does the biggest contributor put in?
+V: answer {n*(a+b+c)} / ({a} + {b} + {c}) * {c}
+A: {n*c}
+R: The biggest one puts in {n*c} dollars.
+R: {n*c} dollars.
+
+=== land-fraction
+a = 3 | 5
+Q: Farmer plants {a}/10 of his 40 hectares with wheat and the rest with oats. How many hectares of oats?
+V: answer 40 - {a} / 10 * 40
+A: {40 - 4*a}
+R: {40 - 4*a} hectares are oats.
+R: He has {40 - 4*a} hectares of oats.
+
+=== fifty-off-twice-sale
+c = 40 | 80 | 120
+Q: Sign says 50% off, then extra 50% off the sale price. We're talking a {c} dollar bag. Price at the end?
+V: answer {c} * (1 - 50%) * (1 - 50%)
+A: {c//4}
+R: You pay {c//4} dollars.
+R: It ends up at {c//4} dollars.
+
+=== hours-fraction
+h = 2 | 3 | 4 | 6
+Q: Homework takes {h} hours and I've done 3/4 of it. How many minutes are left?
+V: answer ({h} h - 3 / 4 * {h} h) in min
+A: {Fraction(h*60,4)} min
+R: You have {Fraction(h*60,4)} minutes to go.
+R: {Fraction(h*60,4)} minutes left.
+
+=== wheat-moisture
+w = 400..900 / 100
+p = 12 | 15 | 20
+Q: A {w} kg load of grain is {p} percent water. What's the weight of the dry grain?
+V: answer {w} kg * (1 - {p}%)
+A: {Fraction(w*(100-p),100)} kg
+R: The dry grain weighs {Fraction(w*(100-p),100)} kg.
+R: {Fraction(w*(100-p),100)} kg of it is dry grain.
+
+=== snack-fraction-total
+a = 2 | 3
+b = 5 | 7
+if (20 * (a+b)) % b == 0
+Q: Dilan ate {a}/{a+b} of the crisps and Maria finished the other 20. How big was the bag, in crisps?
+V: answer 20 / (1 - {a} / {a+b})
+A: {Fraction(20*(a+b),b)}
+R: The bag had {Fraction(20*(a+b),b)} crisps.
+R: {Fraction(20*(a+b),b)} crisps in total.
+
+=== tax-free-part
+i = 2000..4000 / 500
+also: 5
+Q: My pay is {i:,} a month and a fifth goes to tax. What do I take home?
+V: answer {i} - 1 / 5 * {i}
+A: {i*4//5}
+R: You take home {i*4//5:,}.
+R: {i*4//5:,} a month after tax.
+
+=== water-cooler-refill
+c = 20 | 30 | 40
+p = 15 | 25 | 35
+Q: Water cooler holds {c} litres and it's at {p}%. How many litres are in it?
+V: answer {p}% * {c}
+A: {Fraction(p*c,100)}
+R: There are {Fraction(p*c,100)} litres in it.
+R: It has {Fraction(p*c,100)} litres.
+
+=== double-percent-tip
+a = 18..60 / 6
+Q: Lunch for two was {a} euros. Tip them 15 percent. What do I hand over altogether?
+V: answer round({a} * (1 + 15%), 2)
+A: {dec(Fraction(a*115,100),2)}
+R: Hand over {dec(Fraction(a*115,100),2):2} euros in all.
+R: The total is {dec(Fraction(a*115,100),2):2} euros.
+
+=== rank-fractions
+a = 2 | 3
+Q: Which is the biggest, 1/2, {a}/5 or 2/3?
+V: let xs = [1 / 2, {a} / 5, 2 / 3]
+answer max(xs)
+A: 2/3
+R: The biggest is 2/3.
+R: 2/3 is the largest of the three.
+
+=== part-of-hours
+h = 8 | 9 | 10
+also: 5
+Q: Work day is {h} hours and I spent a fifth of it in meetings. How long was that, in minutes?
+V: answer (1 / 5 * {h} h) in min
+A: {Fraction(h*60,5)} min
+R: You spent {Fraction(h*60,5)} minutes in meetings.
+R: Meetings took {Fraction(h*60,5)} minutes.
+
+=== sugar-percent
+w = 250 | 330 | 500
+p = 8 | 10 | 12
+Q: This {w} ml drink is {p}% sugar. How many ml of sugar?
+V: answer {p}% * {w}
+A: {Fraction(p*w,100)}
+R: There are {Fraction(p*w,100)} ml of sugar.
+R: About {Fraction(p*w,100)} ml is sugar.
+
+=== orange-tree-yield
+a = 40..90 / 10
+p = 10 | 20 | 30
+Q: Last year the tree gave {a} oranges. This year it's {p}% more, I think. Expecting how many?
+V: answer {a} * (1 + {p}%)
+A: {Fraction(a*(100+p),100)}
+R: You can expect {Fraction(a*(100+p),100)} oranges.
+R: About {Fraction(a*(100+p),100)} oranges this year.
+
+=== piece-of-ribbon
+l = 6 | 12 | 18
+also: 3, 6
+Q: I need a third of a {l} metre ribbon for the gift and a sixth for the card. How much do I use in total, in metres?
+V: answer 1 / 3 * {l} + 1 / 6 * {l}
+A: {l//2}
+R: You use {l//2} metres.
+R: {l//2} metres altogether.
+
+=== percent-more
+a = 80..160 / 20
+b = 100..200 / 20
+if b > a
+also: 100
+Q: Jan sells {a} cups a day, Liv sells {b}. How many percent more does Liv sell?
+V: answer round(({b} - {a}) / {a} * 100, 1)
+A: {dec(Fraction((b-a)*100,a),1)}
+R: Liv sells {dec(Fraction((b-a)*100,a),1)}% more.
+R: {dec(Fraction((b-a)*100,a),1)} percent more than Jan.
+
+=== fraction-of-class-team
+n = 24 | 30 | 36
+also: 3
+Q: There's {n} of us in year 9. Two thirds do football, how many play?
+V: answer 2 / 3 * {n}
+A: {2*n//3}
+R: {2*n//3} play football.
+R: That's {2*n//3} players.
+
+=== loyalty-points-pct
+p = 250..900 / 50
+Q: Shop gives back 4% of what I spend as points. Spent {p}. How many points do I get?
+V: answer 4% * {p}
+A: {Fraction(4*p,100)}
+R: You get {Fraction(4*p,100)} points.
+R: {Fraction(4*p,100)} points added to your card.
+
+=== petrol-price-up
+a = 1.50..1.90 / 0.05
+p = 4 | 6 | 8
+Q: Petrol is {a:2} a litre. They say it will go up {p}% next week. New price per litre?
+V: answer round({a} * (1 + {p}%), 2)
+A: {dec(a*(100+p)/100,2)}
+R: Next week it'll be {dec(a*(100+p)/100,2)} a litre.
+R: {dec(a*(100+p)/100,2)} per litre.
+
+=== thirds-of-pie
+n = 6 | 12 | 18 | 24
+also: 3, 6
+Q: Pie's cut into {n} equal slices. Tom had a third, Sue had a sixth. What's left, in slices?
+V: answer {n} - 1 / 3 * {n} - 1 / 6 * {n}
+A: {n - Fraction(n,3) - Fraction(n,6)}
+R: {n - Fraction(n,3) - Fraction(n,6)} slices are left.
+R: There are {n - Fraction(n,3) - Fraction(n,6)} slices left.
+
+=== fifty-more-stickers
+a = 12..40
+if a % 2 == 0
+Q: I had {a} stickers and now I have 50% more. How many stickers?
+V: answer {a} * (1 + 50%)
+A: {Fraction(a*3,2)}
+R: Now you have {Fraction(a*3,2)} stickers.
+R: {Fraction(a*3,2)} stickers.
+
+=== books-read
+t = 300..600 / 50
+p = 35 | 60 | 80
+Q: The novel has {t} pages and I'm {p}% through it. Pages still to read?
+V: answer {t} - {p}% * {t}
+A: {t - Fraction(p*t,100)}
+R: You've got {t - Fraction(p*t,100)} pages to go.
+R: {t - Fraction(p*t,100)} pages left.
+
+=== commission
+s = 2000..9000 / 500
+r = 3 | 5 | 8
+Q: I get {r}% commission on sales and sold {s} euros of kitchens this month. What's my commission?
+V: answer {r}% * {s}
+A: {Fraction(r*s,100)}
+R: Your commission is {Fraction(r*s,100):2} euros.
+R: You earn {Fraction(r*s,100):2} euros commission.
+
+=== shade-grid
+n = 3 | 5 | 7
+Q: Square floor, {n} tiles by {n}, and I've painted one whole row of it. What fraction of the floor is painted?
+V: answer {n} / ({n} * {n})
+A: {Fraction(1,n)}
+R: {Fraction(1,n)} of the floor is painted.
+R: You painted {Fraction(1,n)} of it.
+
+=== vote-turnout
+v = 1200 | 2000 | 2500 | 4000
+p = 55 | 62 | 70 | 75
+if (v * p) % 100 == 0
+Q: Our village has {v:,} voters and {p}% went to the polls. How many votes were cast?
+V: answer {p}% * {v}
+A: {v*p//100}
+R: {v*p//100:,} votes were cast.
+R: That's {v*p//100:,} voters who turned out.
+
+=== stall-profit
+c = 20..60 / 5
+Q: Bought mangoes at {c} each, marking them up 40% to sell. Selling price?
+V: answer {c} * (1 + 40%)
+A: {Fraction(c*7,5)}
+R: You sell them at {Fraction(c*7,5):2} each.
+R: Each mango goes for {Fraction(c*7,5):2}.
+
+=== blend-coffee
+a = 3 | 4
+b = 1 | 2
+n = 2..5
+if a != b
+Q: Cup of tea needs {a} spoons of leaves for every {b} litre of water, right? I've got {n*b} litres. Spoons of leaves?
+V: answer {n*b} / {b} * {a}
+A: {n*a}
+R: You need {n*a} spoons.
+R: {n*a} spoons of leaves.
+
+=== quiz-fraction-right
+n = 20 | 32 | 40
+also: 4
+Q: In the quiz I got 3/4 of {n} questions right. How many did I get wrong?
+V: answer {n} - 3 / 4 * {n}
+A: {n//4}
+R: You got {n//4} wrong.
+R: {n//4} answers were wrong.
+
+=== reduce-sugar
+g = 100 | 150 | 200
+Q: Recipe uses {g} g sugar, I'm cutting it by 30%. How much now?
+V: answer {g} g * (1 - 30%)
+A: {Fraction(g*7,10)} g
+R: Use {Fraction(g*7,10)} g of sugar.
+R: {Fraction(g*7,10)} g it is.
+
+=== shirts-plural
+n = 3..8
+p = 12..25
+d = 10 | 20 | 25
+Q: {n:c} shirts at {p} euros each, all {d}% off. What do I pay?
+V: answer {n} * {p} * (1 - {d}%)
+A: {Fraction(n*p*(100-d),100)}
+R: You pay {Fraction(n*p*(100-d),100):2} euros.
+R: {Fraction(n*p*(100-d),100):2} euros for the {n:w} shirts.
+
+=== percent-of-percent
+t = 200 | 400 | 600
+also: 2
+Q: Half of the {t} fans were kids, and 25% of the kids had face paint. How many kids had face paint?
+V: answer 25% * (1 / 2 * {t})
+A: {t//8}
+R: {t//8} kids had face paint.
+R: There were {t//8} painted faces.
+
+=== gas-quarter
+a = 30..60 / 10
+if a % 3 == 0
+also: 4
+Q: Gas tank on the scooter is a quarter full after I used {a} litres from a full one. How big's the tank?
+V: answer {a} / (1 - 1 / 4)
+A: {Fraction(a*4,3)}
+R: The tank is {Fraction(a*4,3)} litres.
+R: It holds {Fraction(a*4,3)} litres.
+
+=== class-trip-pct
+n = 30 | 40 | 50
+p = 10 | 20 | 40
+Q: {n} of us signed up for the trip and {p}% pulled out. How many are still going?
+V: answer {n} - {p}% * {n}
+A: {n - Fraction(n*p,100)}
+R: {n - Fraction(n*p,100)} are still going.
+R: There are {n - Fraction(n*p,100)} left on the trip.
+
+=== top-up-percent
+b = 10..40 / 5
+also: 100
+Q: Charging from {b}% to full. What percentage points do I still need to add?
+V: answer 100 - {b}
+A: {100-b}
+R: You need to add {100-b}%.
+R: {100-b} more percent to go.
+
+=== speed-limit-percent
+s = 50 | 60 | 80
+Q: Camera fines you if you go over the {s} km/h limit by 10%. Fastest I can go without a fine?
+V: answer {s} km/h * (1 + 10%)
+A: {Fraction(s*11,10)} km/h
+R: Up to {Fraction(s*11,10)} km/h.
+R: {Fraction(s*11,10)} km/h is the most.
+
+=== old-vs-new-price
+a = 25..60 / 5
+b = 30..75 / 5
+if a != b
+also: 100
+Q: I was paying {a} a month and now it's {b}. By how many percent did my price change? (answer rounded to 1 place)
+V: answer round(abs({b} - {a}) / {a} * 100, 1)
+A: {dec(Fraction(abs(b-a)*100,a),1)}
+R: The price changed by {dec(Fraction(abs(b-a)*100,a),1)}%.
+R: It moved {dec(Fraction(abs(b-a)*100,a),1)} percent.
+
+=== mixed-bag-grams
+a = 3 | 5
+b = 2 | 4
+n = 50..150 / 50
+if a != b
+Q: gold and silver in a ring, {a} to {b} by weight, ring weighs {n*(a+b)} g, how heavy is the gold part
+V: answer {n*(a+b)} g / ({a} + {b}) * {a}
+A: {n*a} g
+R: The gold part is {n*a} g.
+R: {n*a} g of gold.
+
+=== twice-the-discount
+c = 30 | 50 | 70 | 90
+also: 12
+Q: Gym membership is {c} a month, and as a student I get 15% off. How much do I save over a whole year?
+V: answer 12 * 15% * {c}
+A: {Fraction(12*15*c,100)}
+R: Over a year you save {Fraction(12*15*c,100):2}.
+R: You'd save {Fraction(12*15*c,100):2} across the year.
+
+=== sibling-ages-fraction
+a = 6 | 8 | 10 | 12
+Q: My little brother is {a} and I'm three times his age. He says he's a third of me. How old am I?
+V: answer 3 * {a}
+A: {3*a}
+R: You are {3*a}.
+R: You're {3*a} years old.
+
+=== mark-up-half
+c = 14..30 / 2
+also: 2
+Q: Paid {c} for a lamp at the flea market and sold it for half as much again. What did I sell it for?
+V: answer {c} * (1 + 1 / 2)
+A: {Fraction(c*3,2)}
+R: You sold it for {Fraction(c*3,2):2}.
+R: It went for {Fraction(c*3,2):2}.
+
+=== fraction-bus-seats
+n = 40 | 48 | 60
+if n % 6 == 0
+also: 6
+Q: Coach seats {n}. Five sixths are taken. How many seats are free?
+V: answer {n} - 5 / 6 * {n}
+A: {n - Fraction(5*n,6)}
+R: {n - Fraction(5*n,6)} seats are free.
+R: There are {n - Fraction(5*n,6)} empty seats.
+
+=== unit-discount-per-item
+n = 4..12
+p = 2.50..6.00 / 0.50
+d = 10 | 15 | 20
+Q: {n} notebooks, {p:2} each, with {d}% student discount. What's the total?
+V: answer round({n} * {p} * (1 - {d}%), 2)
+A: {dec(n*p*(100-d)/100,2)}
+R: The total is {dec(n*p*(100-d)/100,2):2}.
+R: {dec(n*p*(100-d)/100,2):2} for all {n:w}.
+
+=== unemployment-rate
+t = 40000..80000 / 10000
+p = 4 | 5 | 6
+Q: In our region there are {t:,} adults who could work, and {p}% of them are out of work. How many is that?
+V: answer {p}% * {t}
+A: {Fraction(p*t,100)}
+R: About {Fraction(p*t,100):,} people are out of work.
+R: {Fraction(p*t,100):,} are unemployed.
+
+=== sum-of-three-fractions
+k = 4 | 6 | 8 | 12
+Q: What's 1/2 + 1/3 + 1/{k}?
+V: answer 1 / 2 + 1 / 3 + 1 / {k}
+A: {Fraction(1,2)+Fraction(1,3)+Fraction(1,k)}
+R: That adds up to {Fraction(1,2)+Fraction(1,3)+Fraction(1,k)}.
+R: It comes to {Fraction(1,2)+Fraction(1,3)+Fraction(1,k)}.
+
+=== subtract-fractions
+a = 3 | 5
+Q: Take {a}/6 away from 1. What do you get?
+V: answer 1 - {a} / 6
+A: {Fraction(6-a,6)}
+R: You get {Fraction(6-a,6)}.
+R: {Fraction(6-a,6)}.
+
+=== student-loan-share
+l = 9000 | 12000 | 15000
+also: 5
+Q: Of my {l:,} student loan I've repaid two fifths. How much is still owed?
+V: answer {l} - 2 / 5 * {l}
+A: {l - Fraction(2*l,5)}
+R: You still owe {l - Fraction(2*l,5):,}.
+R: {l - Fraction(2*l,5):,} remains to pay.
+
+=== hotel-deposit
+c = 400..1200 / 100
+p = 20 | 25 | 30
+Q: Hotel wants {p}% upfront for a {c} euro stay. What's the deposit, and what do I pay on arrival?
+V: answer (deposit: {p}% * {c}, rest: {c} - {p}% * {c})
+A: (deposit: {Fraction(p*c,100)}, rest: {c - Fraction(p*c,100)})
+R: The deposit is {Fraction(p*c,100)} euros and the rest, {c - Fraction(p*c,100)} euros, is due on arrival.
+R: Pay {Fraction(p*c,100)} euros now and {c - Fraction(p*c,100)} euros when you get there.
+
+=== two-thirds-water
+v = 3 | 6 | 9
+also: 3
+Q: My {v} litre bucket is two thirds full of water. How much more fits in?
+V: answer {v} - 2 / 3 * {v}
+A: {v - Fraction(2*v,3)}
+R: Room for {v - Fraction(2*v,3)} more litre{v - Fraction(2*v,3):s}.
+R: You can add {v - Fraction(2*v,3)} litres.
+
+=== grade-boundary
+a = 38..49
+also: 100
+Q: Paper's out of 60. Mark of {a} - what percent (one decimal), and is that an A (80 or above)?
+V: let pct = round({a} / 60 * 100, 1)
+answer (percent: pct, grade_a: pct >= 80)
+A: (percent: {dec(Fraction(a*100,60),1)}, grade_a: {"true" if Fraction(a*100,60) >= 80 else "false"})
+R: That's {dec(Fraction(a*100,60),1)}%, so {"yes, it's an A" if Fraction(a*100,60) >= 80 else "no, it isn't an A"}.
+R: {"Yes" if Fraction(a*100,60) >= 80 else "No"}, you scored {dec(Fraction(a*100,60),1)}%.
+
+=== markdown-from-final
+f = 36 | 45 | 54 | 63
+Q: These boots were reduced by 10% and now cost {f}. Before the reduction?
+V: answer {f} / (1 - 10%)
+A: {Fraction(f*10,9)}
+R: They cost {Fraction(f*10,9)} before.
+R: The old price was {Fraction(f*10,9)}.
+
+=== pizza-orders
+n = 40 | 60 | 80
+Q: {n} orders came in. One in four was a margherita and 10% were vegan. Margherita first - how many?
+V: answer {n} / 4
+A: {n//4}
+R: {n//4} orders were margherita.
+R: That makes {n//4} margheritas.
+Q: and the vegan ones?
+V: answer 10% * {n}
+A: {n//10}
+R: {n//10} were vegan.
+
+=== sum-fractions-jar
+a = 1 | 2 | 3
+Q: Jar one is {a}/4 full and jar two is 1/8 full. How much is in both together, in jars?
+V: answer {a} / 4 + 1 / 8
+A: {Fraction(a,4)+Fraction(1,8)}
+R: Together they hold {Fraction(a,4)+Fraction(1,8)} of a jar.
+R: {Fraction(a,4)+Fraction(1,8)} of a jar.
+
+=== charity-run
+r = 800..2000 / 100
+Q: Run raised £{r:,}; 15% covers costs and the rest goes to charity. How much does charity get?
+V: answer {r} * (1 - 15%)
+A: {Fraction(r*85,100)}
+R: The charity gets £{r*85//100:,}.
+R: £{Fraction(r*85,100):2} goes to charity.
+
+=== share-in-ratio-bonus
+a = 2 | 3
+b = 5
+m = 700 | 1400 | 2100
+if m % (a+b) == 0
+Q: Boss splits a {m} bonus between me and Pavel in the ratio {a}:{b}, Pavel gets the larger part. How much do I get?
+V: answer {m} * {a} / ({a} + {b})
+A: {m*a//(a+b)}
+R: You get {m*a//(a+b)}.
+R: Your part is {m*a//(a+b)}.
+
+=== petrol-cheaper-by-percent
+a = 1.60..2.00 / 0.10
+Q: Fuel costs {a:2} a litre. The supermarket gives 5% off per litre. What do I pay per litre there, rounded to the cent?
+V: answer round({a} * (1 - 5%), 2)
+A: {dec(a*95/100,2)}
+R: You pay {dec(a*95/100,2):2} per litre.
+R: {dec(a*95/100,2):2} a litre at the supermarket.
+
+=== smartphone-storage
+t = 64 | 128 | 256
+p = 25 | 50 | 75
+Q: Phone has {t} GB and {p}% is used by photos. How much space do the photos take?
+V: answer {p}% * {t}
+A: {Fraction(p*t,100)}
+R: The photos take {Fraction(p*t,100)} GB.
+R: {Fraction(p*t,100)} GB goes to photos.
+
+=== recipe-half-and-double
+f = 250 | 400 | 500
+Q: The cake needs {f} g of butter. Halving it for a small one, how much butter?
+V: answer {f} g / 2
+A: {f//2} g
+R: Use {f//2} g.
+R: {f//2} g of butter.
+Q: And a double-size cake, going by the original recipe?
+V: answer {f} g * 2
+A: {f*2} g
+R: Then you need {f*2} g.
+
+=== part-of-journey-time
+h = 2 | 3 | 4
+also: 5
+Q: Flight to Lisbon takes {h} hours and we've flown three fifths of it. How many minutes are still ahead?
+V: answer ({h} h - 3 / 5 * {h} h) in min
+A: {Fraction(h*60*2,5)} min
+R: {Fraction(h*60*2,5)} minutes remain.
+R: You have {Fraction(h*60*2,5)} minutes to go.
+
+=== shop-percent-profit
+b = 20..50 / 5
+s = 30..70 / 5
+if s > b
+also: 100
+Q: Bought a vase for {b}, sold it for {s}. What percent profit did I make, to one decimal?
+V: answer round(({s} - {b}) / {b} * 100, 1)
+A: {dec(Fraction((s-b)*100,b),1)}
+R: You made {dec(Fraction((s-b)*100,b),1)}% profit.
+R: A profit of {dec(Fraction((s-b)*100,b),1)} percent.
+
+=== fraction-of-weekly-hours
+w = 32 | 36 | 40 | 44
+also: 4
+Q: I work {w} hours a week and a quarter of that is on Saturdays. How many Saturday hours?
+V: answer 1 / 4 * {w}
+A: {w//4}
+R: That's {w//4} hours on Saturdays.
+R: {w//4} hours.
+
+=== internet-data-used
+d = 20 | 40 | 50
+p = 35 | 60 | 85
+Q: Monthly data plan is {d} GB; I've burned through {p}%. How many GB left?
+V: answer {d} - {p}% * {d}
+A: {d - Fraction(p*d,100)}
+R: You have {d - Fraction(p*d,100)} GB left.
+R: {d - Fraction(p*d,100)} GB remain.
+
+=== scale-ratio-map
+k = 2..9
+Q: On the map 1 cm stands for 5 km. My route is {k*3} cm on the map. How many km is it in real life?
+V: answer {k*3} * 5
+A: {k*15}
+R: The route is {k*15} km long.
+R: In real life it's {k*15} km.
+
+=== orchard-three-eighths
+n = 80 | 160 | 240
+also: 8
+Q: three eighths of the {n} trees in the orchard are apple, how many apple trees?
+V: answer 3 / 8 * {n}
+A: {3*n//8}
+R: {3*n//8} apple trees.
+R: There are {3*n//8} apple trees.
+
+=== wage-after-cut
+w = 400..900 / 50
+p = 10 | 20
+Q: My weekly pay of {w} dollars got cut by {p}%. What do I get now, and how much did I lose?
+V: answer (now: {w} * (1 - {p}%), lost: {p}% * {w})
+A: (now: {Fraction(w*(100-p),100)}, lost: {Fraction(w*p,100)})
+R: You now get {Fraction(w*(100-p),100):2} dollars a week, a loss of {Fraction(w*p,100):2} dollars.
+R: It's {Fraction(w*(100-p),100):2} now; you lost {Fraction(w*p,100):2} dollars.
+
+=== extra-percent-battery
+a = 18..45
+Q: I charged for an hour and went from {a}% to {a+37}%. How much did it go up?
+V: answer {a+37} - {a}
+A: 37
+R: It went up 37 percentage points.
+R: 37 points.
+
+=== water-in-body
+w = 50..90 / 10
+Q: Bodies are about 60% water. For someone of {w} kg, how many kilos is water?
+V: answer 60% * {w}
+A: {Fraction(60*w,100)}
+R: About {Fraction(60*w,100)} kg of it is water.
+R: {Fraction(60*w,100)} kg.
+
+=== buy-two-get-fraction
+c = 8..20
+also: 2
+Q: Socks are {c} a pair, and the second pair is half price. What do I pay for two pairs?
+V: answer {c} + {c} / 2
+A: {Fraction(c*3,2)}
+R: Two pairs cost {Fraction(c*3,2):2}.
+R: You pay {Fraction(c*3,2):2}.
+
+=== simple-pct-question
+a = 120 | 150 | 250 | 300
+Q: 10 percent of {a}?
+V: answer 10% * {a}
+A: {a//10}
+R: {a//10}.
+R: 10 percent of {a} is {a//10}.
+
+=== win-rate
+w = 12..18
+l = 4..10
+also: 100
+Q: Our basketball team won {w} games and lost {l}. What percentage of games did we win, to one decimal?
+V: answer round({w} / ({w} + {l}) * 100, 1)
+A: {dec(Fraction(w*100,w+l),1)}
+R: You won {dec(Fraction(w*100,w+l),1)}% of your games.
+R: {dec(Fraction(w*100,w+l),1)} percent of the games were wins.
+
+=== concrete-mix
+c = 2 | 3
+n = 2..6
+Q: For the path I need concrete mixed 1 part cement to {c} parts sand. If I have {n*c} buckets of sand, how many buckets of cement do I mix in?
+V: answer {n*c} / {c}
+A: {n}
+R: Mix in {n} buckets of cement.
+R: {n} buckets of cement.
+
+=== stamp-collection
+n = 150 | 200 | 250 | 400
+p = 12 | 24 | 36
+if (n * p) % 100 == 0
+Q: Grandad left me his stamps, {n} in all, and {p} percent are from Denmark. How many Danish stamps?
+V: answer {p}% * {n}
+A: {n*p//100}
+R: {n*p//100} of them are Danish.
+R: You've got {n*p//100} stamps from Denmark.
+
+=== kebab-saving
+a = 8 | 10 | 12
+also: 100
+Q: Kebab is {a} dollars normally. Student deal knocks off 15%. What's the deal price, and what do I save in cents?
+V: answer (price: round({a} * (1 - 15%), 2), save_cents: round(15% * {a} * 100, 0))
+A: (price: {dec(Fraction(a*85,100),2)}, save_cents: {dec(Fraction(a*15,100)*100,0)})
+R: The price is ${dec(Fraction(a*85,100),2):2} and you save {dec(Fraction(a*15,100)*100,0)} cents.
+R: It's ${dec(Fraction(a*85,100),2):2}, which saves you {dec(Fraction(a*15,100)*100,0)} cents.
+
+=== fraction-colour-marbles
+r = 3 | 4 | 5
+b = 2 | 3
+g = 1 | 2
+Q: Bag with {r:w} red marbles, {b:w} blue and {g:w} green. What fraction are blue?
+V: answer {b} / ({r} + {b} + {g})
+A: {Fraction(b,r+b+g)}
+R: {Fraction(b,r+b+g)} of the marbles are blue.
+R: Blue makes up {Fraction(b,r+b+g)}.
+
+=== marathon-fraction
+k = 20..38
+Q: A marathon is 42 km. I've run {k} km. What fraction have I done, in lowest terms?
+V: answer {k} / 42
+A: {Fraction(k,42)}
+R: You've done {Fraction(k,42)} of it.
+R: {Fraction(k,42)} of the marathon.
+
+=== tax-bracket-part
+i = 30000..60000 / 10000
+also: 20000
+Q: First 20000 of my {i:,} salary is taxed at 10%, the remainder at 25%. How much tax overall?
+V: answer 10% * 20000 + 25% * ({i} - 20000)
+A: {Fraction(10*20000,100) + Fraction(25*(i-20000),100)}
+R: Your tax comes to {Fraction(10*20000,100) + Fraction(25*(i-20000),100):,}.
+R: You pay {Fraction(10*20000,100) + Fraction(25*(i-20000),100):,} in tax.
+
+=== laptop-trade-in
+c = 600..1400 / 100
+Q: laptop {c}, trade-in knocks off 35%, then I use a 50 voucher. what's left to pay
+V: answer {c} * (1 - 35%) - 50
+A: {Fraction(c*65,100) - 50}
+R: You pay {Fraction(c*65,100) - 50} in the end.
+R: {Fraction(c*65,100) - 50} left to pay.
+
+=== recipe-cups-fraction
+k = 2..5
+Q: Pancakes need 3/4 of a cup of milk per batch. For {k:w} batches how much milk is that, in cups?
+V: answer 3 / 4 * {k}
+A: {Fraction(3*k,4)}
+R: You need {Fraction(3*k,4)} cups of milk.
+R: {Fraction(3*k,4)} cups.
+
+=== chess-win-rate
+n = 20 | 25 | 40
+p = 40 | 60 | 80
+if (p * n) % 100 == 0
+Q: I played {n} chess games online and won {p}% of them. How many wins?
+V: answer {p}% * {n}
+A: {Fraction(p*n,100)}
+R: You won {Fraction(p*n,100)} games.
+R: That's {Fraction(p*n,100)} wins.
+
+=== phone-plan-cheaper
+a = 20..40 / 5
+b = 30..50 / 5
+if Fraction(a*8,10) != b
+Q: Plan one is {a} a month, but with a 20% loyalty cut. Plan two is flat {b} a month. Which is cheaper and by how much?
+V: let one = {a} * (1 - 20%)
+let two = {b}
+answer (cheaper: if one < two then "plan one" else "plan two", by: abs(one - two))
+A: (cheaper: "{"plan one" if Fraction(a*8,10) < b else "plan two"}", by: {abs(Fraction(a*8,10) - b)})
+R: {"Plan one" if Fraction(a*8,10) < b else "Plan two"} is cheaper, by {abs(Fraction(a*8,10) - b):2} a month.
+R: {"Plan one" if Fraction(a*8,10) < b else "Plan two"} wins by {abs(Fraction(a*8,10) - b):2} a month.
+
+=== garden-beds
+n = 12 | 18 | 24 | 30
+also: 3
+Q: Garden has {n} flower beds. Half have roses, a third have tulips, the rest are empty. How many are empty?
+V: answer {n} - {n} / 2 - {n} / 3
+A: {n - n//2 - n//3}
+R: {n - n//2 - n//3} beds are empty.
+R: There are {n - n//2 - n//3} empty beds.
+
+=== sale-and-coupon
+c = 100 | 150 | 200
+Q: Winter jacket, {c} euros, 30% off sale. Plus my 10 euro coupon at the end. What will I pay?
+V: answer {c} * (1 - 30%) - 10
+A: {Fraction(c*7,10) - 10}
+R: You'll pay {Fraction(c*7,10) - 10} euros.
+R: It works out at {Fraction(c*7,10) - 10} euros.
+
+=== tank-both
+t = 60 | 80
+also: 3, 4
+Q: Truck's tank holds {t} litres and the needle is on three quarters. If I burn a third of what's in it on the trip, how many litres do I burn?
+V: answer 1 / 3 * (3 / 4 * {t})
+A: {Fraction(t,4)}
+R: You burn {Fraction(t,4)} litres.
+R: {Fraction(t,4)} litres go on the trip.
+
+=== class-vote-two-options
+a = 14..22
+b = 8..13
+Q: {a} hands went up for the zoo and {b} for the museum. What fraction of the votes was for the museum?
+V: answer {b} / ({a} + {b})
+A: {Fraction(b,a+b)}
+R: {Fraction(b,a+b)} of the votes were for the museum.
+R: The museum got {Fraction(b,a+b)} of the votes.
+
+=== apr-ish-monthly
+t = 1200 | 2400 | 3600
+Q: I owe {t} on the card and have to pay 5% of it back every month. What's the monthly payment?
+V: answer 5% * {t}
+A: {Fraction(5*t,100)}
+R: Your monthly payment is {Fraction(5*t,100):2}.
+R: {Fraction(5*t,100):2} a month.
+
+=== bread-slices
+n = 16 | 20 | 24
+also: 4
+Q: Loaf has {n} slices. We used a quarter for toast and 3 for sandwiches. How many slices remain?
+V: answer {n} - 1 / 4 * {n} - 3
+A: {n - n//4 - 3}
+R: {n - n//4 - 3} slices remain.
+R: You've got {n - n//4 - 3} slices left.
+
+=== soccer-pitch-share
+a = 3 | 4 | 5
+b = 2 | 3
+if a > b
+Q: Two clubs share the pitch hire in the ratio {a} to {b}. Hire is {(a+b)*20} for the evening. How much does the club with the smaller share pay?
+V: answer {(a+b)*20} / ({a} + {b}) * {b}
+A: {20*b}
+R: The smaller share is {20*b}.
+R: They pay {20*b}.
+
+=== growth-bacteria
+n = 100..500 / 100
+Q: The culture starts at {n} cells and grows by 100% every hour. How many cells after two hours?
+V: answer {n} * (1 + 100%) * (1 + 100%)
+A: {n*4}
+R: After two hours there are {n*4} cells.
+R: {n*4} cells.
+
+=== mixed-number-pizza
+a = 1 | 2
+also: 2
+Q: We had {a} whole pizza{a:s} and half of another one, and each person eats half a pizza. How many people eat?
+V: answer ({a} + 1 / 2) / (1 / 2)
+A: {2*a+1}
+R: {2*a+1} people can eat.
+R: Enough for {2*a+1} people.
+
+=== school-fraction-lunch
+n = 300..600 / 100
+also: 5
+Q: A school of {n} pupils, 2/5 bring a packed lunch. How many buy a hot lunch?
+V: answer {n} - 2 / 5 * {n}
+A: {n - Fraction(2*n,5)}
+R: {n - Fraction(2*n,5)} pupils buy a hot lunch.
+R: That's {n - Fraction(2*n,5)} who buy hot lunch.
+
+=== coupon-percent-total
+a = 25..80 / 5
+b = 10..40 / 5
+Q: Two items, {a} and {b} pounds. With 20% off the whole basket, what's the total?
+V: answer ({a} + {b}) * (1 - 20%)
+A: {Fraction((a+b)*4,5)}
+R: The basket comes to £{Fraction((a+b)*4,5):2}.
+R: £{Fraction((a+b)*4,5):2} in total.
+
+=== work-out-the-share
+t = 90..240 / 30
+also: 3
+Q: Can you work out how much a third of {t} bucks is? Splitting with two friends.
+V: answer {t} / 3
+A: {t//3}
+R: Each of you gets {t//3} bucks.
+R: A third is {t//3} bucks.
+
+=== half-term-days
+d = 6 | 8 | 10
+also: 4
+Q: I get a week and a half off, which counts as {d} school days at the moment, so tell me what 3/4 of that holiday is in days
+V: answer 3 / 4 * {d}
+A: {Fraction(3*d,4)}
+R: Three quarters of it is {Fraction(3*d,4)} days.
+R: That's {Fraction(3*d,4)} days.
+
+=== write-the-percent
+a = 7 | 14 | 21
+also: 100
+Q: Give me {a} out of 50 as a percentage please
+V: answer round({a} / 50 * 100, 1)
+A: {a*2}
+R: {a} out of 50 is {a*2}%.
+R: That's {a*2} percent.
+
+=== how-much-extra
+c = 80..200 / 20
+p = 12 | 15 | 18
+Q: service charge of {p}% on {c} dollars... how much extra is that
+V: answer {p}% * {c}
+A: {Fraction(p*c,100)}
+R: The service charge is ${Fraction(p*c,100):2}.
+R: You pay ${Fraction(p*c,100):2} extra.
+
+=== need-the-cost
+c = 36 | 60 | 84
+Q: I only know the pizza is 25% cheaper on Tuesdays and costs {c} then. What does it cost the rest of the week?
+V: answer {c} / (1 - 25%)
+A: {Fraction(c*4,3)}
+R: The rest of the week it costs {Fraction(c*4,3):2}.
+R: {Fraction(c*4,3):2} on other days.
+
+=== i-need-three-fifths
+m = 20..50 / 5
+also: 5
+Q: three fifths of my {m} euros are for the train ticket; what's the ticket worth?
+V: answer 3 / 5 * {m}
+A: {3*m//5}
+R: The ticket is worth {3*m//5} euros.
+R: {3*m//5} euros.
+
+=== shortage-percent
+t = 50 | 80 | 120
+g = 5..15
+if g * 2 < t
+also: 100
+Q: Ordered {t} chairs, {g} came broken. What percent of the order was broken, to one decimal?
+V: answer round({g} / {t} * 100, 1)
+A: {dec(Fraction(g*100,t),1)}
+R: {dec(Fraction(g*100,t),1)}% of the chairs were broken.
+R: Broken chairs make up {dec(Fraction(g*100,t),1)} percent.
+
+=== just-the-discount
+c = 45 | 65 | 95 | 120
+Q: What do I take off a {c} dollar item if the discount is 40%?
+V: answer 40% * {c}
+A: {Fraction(c*2,5)}
+R: You take off {Fraction(c*2,5):2} dollars.
+R: The discount is {Fraction(c*2,5):2} dollars.
+
+=== i-want-the-total-with-tip
+a = 42 | 56 | 68 | 84
+Q: Total plus 20% tip for a {a} euro meal?
+V: answer {a} * (1 + 20%)
+A: {Fraction(a*6,5)}
+R: {Fraction(a*6,5):2} euros with the tip.
+R: Altogether {Fraction(a*6,5):2} euros.
+
+=== sharing-a-bar
+n = 4 | 6 | 8
+Q: What fraction of a chocolate bar does each of {n:w} friends get if we share it equally?
+V: answer 1 / {n}
+A: {Fraction(1,n)}
+R: Each friend gets {Fraction(1,n)} of the bar.
+R: {Fraction(1,n)} each.
+
+=== electric-bill-rise
+b = 90..200 / 10
+p = 8 | 12 | 15
+Q: Power company is putting prices up by {p}%. We pay {b} a month now. What will the new bill be?
+V: answer {b} * (1 + {p}%)
+A: {Fraction(b*(100+p),100)}
+R: The new bill is {Fraction(b*(100+p),100):2} a month.
+R: You'll be paying {Fraction(b*(100+p),100):2} a month.
+
+=== kids-fraction-rainy
+d = 12 | 18 | 24
+also: 3, 4
+Q: Of {d} holiday days, rain on a third, clouds on a quarter. How many days had rain or clouds?
+V: answer {d} / 3 + {d} / 4
+A: {Fraction(d,3)+Fraction(d,4)}
+R: {Fraction(d,3)+Fraction(d,4)} days had rain or clouds.
+R: That makes {Fraction(d,3)+Fraction(d,4)} days of rain or cloud.
+
+=== vegetable-patch
+a = 10 | 12 | 16
+b = 6 | 9
+also: 2
+Q: My vegetable patch is {a} m by {b} m and potatoes take half of it. How many square metres of potatoes?
+V: answer 1 / 2 * ({a} m * {b} m)
+A: {a*b//2} m^2
+R: Potatoes take {a*b//2} square metres.
+R: {a*b//2} m^2 of potatoes.
+
+=== upgrade-percent-sizes
+a = 6 | 8 | 10
+b = 12 | 14
+also: 100
+Q: Pizza goes from {a} inch to {b} inch. How many percent bigger across is that?
+V: answer round(({b} - {a}) / {a} * 100, 1)
+A: {dec(Fraction((b-a)*100,a),1)}
+R: It's {dec(Fraction((b-a)*100,a),1)}% bigger across.
+R: {dec(Fraction((b-a)*100,a),1)} percent wider.
+
+=== interest-twice
+l = 1000 | 2000 | 5000
+Q: Put {l} in a savings account, 3% a year, interest added each year. What's in the account after two years?
+V: answer {l} * (1 + 3%) * (1 + 3%)
+A: {Fraction(l*103*103,10000)}
+R: After two years you'll have {Fraction(l*103*103,10000):2}.
+R: The account holds {Fraction(l*103*103,10000):2} after two years.
+
+=== grain-silo
+c = 500 | 800 | 1200
+Q: Silo takes {c} tonnes. It's 65% full today. What is in it, tonnes?
+V: answer 65% * {c} t
+A: {Fraction(65*c,100)} t
+R: There are {Fraction(65*c,100)} tonnes in it.
+R: {Fraction(65*c,100)} t of grain.
+
+=== a-fifth-fewer
+n = 30..90 / 15
+also: 5
+Q: Last week {n} people came to choir, this week a fifth fewer. How many came this week?
+V: answer {n} - 1 / 5 * {n}
+A: {n - n//5}
+R: {n - n//5} people came.
+R: This week there were {n - n//5}.
+
+=== bakery-price-per-share
+n = 5..10
+Q: A cake costs 30 and {n:w} of us split it equally, what fraction of the cake is each person's portion?
+V: answer 1 / {n}
+A: {Fraction(1,n)}
+R: Each person's portion is {Fraction(1,n)} of the cake.
+R: {Fraction(1,n)}.
+
+=== half-price-bundle
+c = 12..30 / 2
+also: 2
+Q: Buy a game for {c} and get the second one half price. Two games cost what?
+V: answer {c} + {c} / 2
+A: {Fraction(c*3,2)}
+R: Two games cost {Fraction(c*3,2):2}.
+R: You'd pay {Fraction(c*3,2):2} for both.
+
+=== moisturiser-sample
+n = 40 | 60 | 100
+p = 15 | 35 | 45
+if (n * p) % 100 == 0
+Q: In a trial, {p}% of the {n} people felt better. How many did not feel better?
+V: answer {n} - {p}% * {n}
+A: {n - Fraction(n*p,100)}
+R: {n - Fraction(n*p,100)} people did not feel better.
+R: That leaves {n - Fraction(n*p,100)} who felt no better.
+
+=== mark-fractions
+a = 3 | 5 | 7
+also: 3
+Q: Which is larger: {a}/10 or 1/3?
+V: answer if {a} / 10 > 1 / 3 then "{a}/10" else "1/3"
+A: "{"%d/10" % a if Fraction(a,10) > Fraction(1,3) else "1/3"}"
+R: {"%d/10" % a if Fraction(a,10) > Fraction(1,3) else "1/3"} is larger.
+R: The larger one is {"%d/10" % a if Fraction(a,10) > Fraction(1,3) else "1/3"}.
+
+=== homework-fraction-done
+n = 20 | 24 | 30 | 36
+if n % 6 == 0
+also: 6
+Q: Mr. Okoye gave us {n} problems; I've finished five sixths. How many are still to do?
+V: answer {n} - 5 / 6 * {n}
+A: {n - Fraction(5*n,6)}
+R: You still have {n - Fraction(5*n,6)} to do.
+R: {n - Fraction(5*n,6)} problems left.
+
+=== rent-split-ratio
+r = 900..1800 / 150
+if r % 5 == 0
+also: 3, 2
+Q: My flatmate has the bigger room so we pay rent 3:2 and she pays the 3. Rent is {r}. What's my part?
+V: answer {r} / (3 + 2) * 2
+A: {Fraction(r*2,5)}
+R: Your part is {Fraction(r*2,5):2}.
+R: You pay {Fraction(r*2,5):2}.
+
+=== share-bigger-lad
+n = 20 | 30 | 40
+also: 3, 2
+Q: Ravi and his sister get {n} sweets between them, he gets 3 for every 2 of hers. How many does Ravi get?
+V: answer {n} / (3 + 2) * 3
+A: {n*3//5}
+R: Ravi gets {n*3//5} sweets.
+R: {n*3//5} sweets for Ravi.
+
+=== fruit-share-of-basket
+a = 12 | 15 | 20
+b = 8 | 10 | 15
+c = 5 | 10
+also: 100
+Q: Basket: {a} apples, {b} pears, {c} plums. What percent are pears, to one decimal?
+V: answer round({b} / ({a} + {b} + {c}) * 100, 1)
+A: {dec(Fraction(b*100,a+b+c),1)}
+R: Pears are {dec(Fraction(b*100,a+b+c),1)}% of the basket.
+R: {dec(Fraction(b*100,a+b+c),1)} percent are pears.
+
+=== speed-fraction-of-limit
+s = 80 | 100 | 120
+also: 4
+Q: Limit is {s} km/h and I'm going at 3/4 of that. How fast am I going?
+V: answer 3 / 4 * {s} km/h
+A: {Fraction(3*s,4)} km/h
+R: You're going {Fraction(3*s,4)} km/h.
+R: {Fraction(3*s,4)} km/h.
+
+=== jackpot-pct
+n = 4..9
+Q: {n:c} of us won the lottery, £{n*50000:,}. Everyone puts 10% in a joint pot. How much is the pot?
+V: answer 10% * {n*50000}
+A: {n*5000}
+R: The joint pot is £{n*5000:,}.
+R: £{n*5000:,} goes into the pot.
+
+=== train-delay-share
+n = 40 | 60 | 80
+p = 25 | 50
+Q: {p}% of the {n} trains were late this morning. How many ran on time?
+V: answer {n} - {p}% * {n}
+A: {n - Fraction(n*p,100)}
+R: {n - Fraction(n*p,100)} trains ran on time.
+R: On time: {n - Fraction(n*p,100)}.
+
+=== tablet-discount-days
+c = 250..450 / 50
+Q: Black Friday: {c} euro tablet, 24% off. Final price please
+V: answer {c} * (1 - 24%)
+A: {Fraction(c*76,100)}
+R: The final price is {Fraction(c*76,100):2} euros.
+R: {Fraction(c*76,100):2} euros.
+
+=== exam-three-subjects
+a = 60..90 / 5
+b = 55..95 / 5
+c = 50..100 / 5
+also: 3
+Q: marks in %: maths {a}, english {b}, science {c}. what's my average?
+V: answer round(sum([{a}, {b}, {c}]) / 3, 1)
+A: {dec(Fraction(a+b+c,3),1)}
+R: Your average is {dec(Fraction(a+b+c,3),1)}%.
+R: {dec(Fraction(a+b+c,3),1)} percent on average.
+
+=== fraction-orchestra
+n = 40 | 60 | 80
+also: 4, 5
+Q: Our orchestra has {n} players. A quarter play strings and one in five plays brass. How many play either?
+V: answer {n} / 4 + {n} / 5
+A: {Fraction(n,4)+Fraction(n,5)}
+R: {Fraction(n,4)+Fraction(n,5)} players play either strings or brass.
+R: That's {Fraction(n,4)+Fraction(n,5)} players.
+
+=== tenth-of-income
+i = 1800..3600 / 300
+also: 10
+Q: I give a tenth of my monthly {i} to my church. How much each month?
+V: answer {i} / 10
+A: {i//10}
+R: You give {i//10} each month.
+R: {i//10} a month.
+
+=== sunscreen-price-hike
+p = 8..20
+Q: Sunscreen was {p} euros and now it's 25% dearer. Price now?
+V: answer {p} * (1 + 25%)
+A: {Fraction(p*5,4)}
+R: It's {Fraction(p*5,4):2} euros now.
+R: Now it costs {Fraction(p*5,4):2} euros.
+
+=== average-time-spent
+a = 2 | 3 | 4
+also: 100
+Q: I spend {a} of my 8 working hours in meetings. What fraction is that, and what percent?
+V: answer (fraction: {a} / 8, percent: {a} / 8 * 100)
+A: (fraction: {Fraction(a,8)}, percent: {Fraction(a*100,8)})
+R: That's {Fraction(a,8)} of the working day, or {Fraction(a*100,8)}%.
+R: {Fraction(a,8)} of your working day, which is {Fraction(a*100,8)} percent.
+
+=== screen-time-cut
+h = 4 | 5 | 6
+Q: Mum wants my screen time cut by 25%. Now it's {h} hours a day. How many minutes will I get?
+V: answer ({h} h * (1 - 25%)) in min
+A: {Fraction(h*60*3,4)} min
+R: You'll get {Fraction(h*60*3,4)} minutes a day.
+R: {Fraction(h*60*3,4)} minutes.
+
+=== rounding-pct-share
+a = 7 | 11 | 13
+b = 30 | 40
+also: 100
+Q: {a} of the {b} students in my club are left-handed. What's that as a percent, one decimal?
+V: answer round({a} / {b} * 100, 1)
+A: {dec(Fraction(a*100,b),1)}
+R: {dec(Fraction(a*100,b),1)}% are left-handed.
+R: About {dec(Fraction(a*100,b),1)} percent.
+
+=== dozen-eggs-fraction
+d = 2 | 3 | 5
+also: 3, 12
+Q: I bought {d:w} dozen eggs and used a third of them for baking. How many eggs did I use?
+V: answer 1 / 3 * {d} * 12
+A: {d*4}
+R: You used {d*4} eggs.
+R: {d*4} eggs went into the baking.
+
+=== profit-share
+p = 600..1800 / 300
+also: 3
+Q: Three partners get 1/2, 1/3 and 1/6 of the {p} profit. How much does the one with a third get?
+V: answer 1 / 3 * {p}
+A: {p//3}
+R: The one with a third gets {p//3}.
+R: {p//3}.
+
+=== price-comparison-unit
+a = 3 | 4
+b = 5 | 6
+if Fraction(9,a) != Fraction(12,b)
+Q: Rice: {a} kg for 9 euros or {b} kg for 12 euros? Which is cheaper per kilo?
+V: let x = 9 / {a}
+let y = 12 / {b}
+answer (cheaper: if x < y then "the {a} kg bag" else "the {b} kg bag")
+A: (cheaper: "{"the %d kg bag" % a if Fraction(9,a) < Fraction(12,b) else "the %d kg bag" % b}")
+R: {"The %d kg bag" % a if Fraction(9,a) < Fraction(12,b) else "The %d kg bag" % b} is cheaper per kilo.
+R: Go for {"the %d kg bag" % a if Fraction(9,a) < Fraction(12,b) else "the %d kg bag" % b}.
+
+=== football-pass-rate
+p = 40 | 50 | 60
+if (p * 100) % 80 == 0
+Q: Our striker completed {p} passes and that's 80% of what he tried. How many did he try?
+V: answer {p} / 80%
+A: {Fraction(p*100,80)}
+R: He tried {Fraction(p*100,80)} passes.
+R: {Fraction(p*100,80)} attempts.
+
+=== bus-fares-child
+a = 3..6
+also: 2
+Q: Child fare is half the adult fare of {a:2}. Two adults and a child. Total?
+V: answer 2 * {a} + {a} / 2
+A: {Fraction(5*a,2)}
+R: The total is {Fraction(5*a,2):2}.
+R: {Fraction(5*a,2):2} altogether.
+
+=== heat-lost
+t = 80 | 90 | 100
+Q: Coffee at {t} degrees loses 10% of its temperature in a few minutes. What is it then?
+V: answer {t} * (1 - 10%)
+A: {Fraction(t*9,10)}
+R: It's down to {Fraction(t*9,10)} degrees.
+R: {Fraction(t*9,10)} degrees.
+
+=== enrolment-gain
+a = 400..800 / 100
+Q: The school had {a} pupils and 15% more joined. Total now?
+V: answer {a} * (1 + 15%)
+A: {Fraction(a*115,100)}
+R: There are {Fraction(a*115,100)} pupils now.
+R: Now {Fraction(a*115,100)} pupils attend.
+
+=== lend-fraction
+m = 24..90 / 6
+also: 2, 6
+Q: Lent my friend a sixth of my {m} euros and my brother an equal amount. What do I have left?
+V: answer {m} - 2 * ({m} / 6)
+A: {m - Fraction(m,3)}
+R: You have {m - Fraction(m,3)} euros left.
+R: {m - Fraction(m,3)} euros remain.
+
+=== sweet-sixteen-ratio
+n = 3..9
+also: 1
+Q: In our band the ratio of guitars to drums is 3:1. We have {n} drum kits, so how many guitars?
+V: answer {n} * 3
+A: {n*3}
+R: You have {n*3} guitars.
+R: {n*3} guitars.
+
+=== half-fare-quarter
+f = 8..20 / 4
+also: 4, 2
+Q: Fare is {f} but seniors pay a quarter less, and kids a half less. What do seniors pay and what do kids pay?
+V: answer (senior: {f} * (1 - 1 / 4), kid: {f} * (1 - 1 / 2))
+A: (senior: {Fraction(f*3,4)}, kid: {f//2})
+R: Seniors pay {Fraction(f*3,4):2} and kids pay {f//2:2}.
+R: {Fraction(f*3,4):2} for a senior, {f//2:2} for a kid.
+
+=== newsletter-open-rate
+s = 800 | 1200 | 2000
+p = 18 | 25 | 35
+if (s * p) % 100 == 0
+Q: We emailed {s:,} subscribers and {p} percent opened it. How many opened?
+V: answer {p}% * {s}
+A: {s*p//100}
+R: {s*p//100} people opened it.
+R: Open count: {s*p//100}.
+
+=== deposit-house-fraction
+h = 200000 | 300000 | 400000
+also: 10
+Q: Bank wants a tenth down on a {h:,} house. How big is the deposit?
+V: answer {h} / 10
+A: {h//10}
+R: The deposit is {h//10:,}.
+R: You need {h//10:,} down.
+
+=== mix-juice-concentrate
+c = 2 | 3
+w = 6..15 / 3
+also: 1
+Q: The concentrate is 1 part to {c} parts water. If the jug is {w*(c+1)} dl in total, how much concentrate is in it, in dl?
+V: answer {w*(c+1)} / (1 + {c})
+A: {w}
+R: There are {w} dl of concentrate.
+R: {w} dl.
+
+=== fair-split-bill-percent
+a = 90..240 / 30
+Q: Dinner for six comes to {a} before service, and they add 12% of that as a service charge. How big is the charge?
+V: answer 12% * {a}
+A: {Fraction(12*a,100)}
+R: {Fraction(12*a,100):2} of it is service.
+R: The service part is {Fraction(12*a,100):2}.
+
+=== fraction-more-less-bigger
+a = 5 | 7
+Q: Which is smaller, 2/{a} or 3/10?
+V: answer if 2 / {a} < 3 / 10 then "2/{a}" else "3/10"
+A: "{"2/%d" % a if Fraction(2,a) < Fraction(3,10) else "3/10"}"
+R: {"2/%d" % a if Fraction(2,a) < Fraction(3,10) else "3/10"} is the smaller one.
+R: The smaller is {"2/%d" % a if Fraction(2,a) < Fraction(3,10) else "3/10"}.
+
+=== car-depreciation
+p = 12000 | 16000 | 20000
+Q: A new car loses 20% of its value in the first year. It cost {p:,}. What is it worth after that year?
+V: answer {p} * (1 - 20%)
+A: {p*4//5}
+R: It's worth {p*4//5:,} after a year.
+R: Worth {p*4//5:,}.
+
+=== sports-day-halves
+n = 18..40 / 2
+if n % 4 == 0
+also: 2
+Q: Half of our {n} runners got ribbons and half of those got medals too. How many got medals?
+V: answer 1 / 2 * (1 / 2 * {n})
+A: {Fraction(n,4)}
+R: {Fraction(n,4)} runners got medals.
+R: Medals went to {Fraction(n,4)}.
+
+=== lemonade-cost-pct
+c = 40..80 / 10
+r = 60..120 / 10
+if r > c
+also: 100
+Q: Lemonade stand: spent {c} on supplies, took in {r}. Profit as a percent of what I spent?
+V: answer round(({r} - {c}) / {c} * 100, 1)
+A: {dec(Fraction((r-c)*100,c),1)}
+R: Your profit is {dec(Fraction((r-c)*100,c),1)}% of your costs.
+R: {dec(Fraction((r-c)*100,c),1)} percent.
+
+=== part-time-fraction
+h = 40
+f = 3 | 5
+also: 8
+Q: Full time is 40 hours. I work {f}/8 of that. How many hours?
+V: answer {f} / 8 * 40
+A: {f*5}
+R: You work {f*5} hours.
+R: {f*5} hours a week.
+
+=== screen-brightness
+b = 40 | 60 | 80
+also: 2
+Q: My screen is at {b}% brightness, and battery saver halves it. What will it be?
+V: answer {b} / 2
+A: {b//2}
+R: It will be {b//2}%.
+R: {b//2} percent.
+
+=== cost-per-person-fraction
+c = 60..120 / 20
+if c % 12 == 0
+also: 4, 3
+Q: The gift costs {c} and Dad pays a quarter, Mum pays a third, and I cover the rest. How much do I pay?
+V: answer {c} - {c} / 4 - {c} / 3
+A: {c - Fraction(c,4) - Fraction(c,3)}
+R: You pay {c - Fraction(c,4) - Fraction(c,3)}.
+R: Your share is {c - Fraction(c,4) - Fraction(c,3)}.
+
+=== resist-increase
+r = 400 | 500 | 650
+also: 12
+Q: Rent was {r} euros, now it is 4% higher. How much extra do I pay each year?
+V: answer 12 * ({r} * 4%)
+A: {Fraction(12*4*r,100)}
+R: You pay {Fraction(12*4*r,100):2} euros more per year.
+R: {Fraction(12*4*r,100):2} euros extra a year.
+
+=== clothes-ratio-closet
+a = 3 | 4 | 5
+n = 2..5
+also: 2
+Q: I own tops and trousers in the ratio {a}:2. I counted {a*n} tops. Trousers?
+V: answer {a*n} / {a} * 2
+A: {2*n}
+R: You own {2*n} pairs of trousers.
+R: {2*n} pairs.
+
+=== pct-points-vote
+a = 35..48
+b = 20..34
+Q: Party A has {a}% in the poll and party B has {b}%. How many percentage points ahead is A?
+V: answer {a} - {b}
+A: {a-b}
+R: A is {a-b} points ahead.
+R: A leads by {a-b} percentage points.
+
+=== cheaper-per-fraction
+a = 20..40 / 5
+also: 12, 4
+Q: Gym A costs {a} a month. Gym B charges three quarters of that. How much is B in a year?
+V: answer 12 * 3 / 4 * {a}
+A: {9*a}
+R: Gym B costs {9*a} a year.
+R: {9*a} over twelve months.
+
+=== final-fraction-left
+c = 12 | 24 | 36
+also: 2, 3
+Q: There were {c} cupcakes. We ate half and then gave away a third of what was left. How many are left now?
+V: answer ({c} - {c} / 2) - ({c} - {c} / 2) / 3
+A: {Fraction(c,2) - Fraction(c,6)}
+R: {Fraction(c,2) - Fraction(c,6)} cupcakes are left.
+R: You've got {Fraction(c,2) - Fraction(c,6)} left.
+
+=== hikers-fraction-distance
+d = 12 | 15 | 18 | 24
+if d % 12 == 0
+also: 3, 4
+Q: We walked 2/3 of a {d} km trail before lunch, then another quarter of the trail after. How many km are left?
+V: answer {d} - 2 / 3 * {d} - 1 / 4 * {d}
+A: {d - Fraction(2*d,3) - Fraction(d,4)}
+R: There are {d - Fraction(2*d,3) - Fraction(d,4)} km left.
+R: You've got {d - Fraction(2*d,3) - Fraction(d,4)} km to go.
+
+=== sell-by-percent
+n = 50 | 100 | 150
+p = 12 | 20 | 24
+if (n * p) % 100 == 0
+Q: A baker made {n} loaves and {p}% didn't sell. How many did sell?
+V: answer {n} - {p}% * {n}
+A: {n - Fraction(n*p,100)}
+R: {n - Fraction(n*p,100)} loaves sold.
+R: She sold {n - Fraction(n*p,100)} loaves.
+
+=== cinema-student-fraction
+n = 120 | 180 | 240
+also: 3
+Q: At the cinema {n} people are in tonight, two thirds are students. How many students?
+V: answer 2 / 3 * {n}
+A: {2*n//3}
+R: {2*n//3} are students.
+R: There are {2*n//3} students.
+
+=== exam-weighted
+a = 60..90 / 10
+b = 50..90 / 10
+Q: Coursework is 40% of the grade and I got {a}. The exam is the other 60% and I got {b}. What's my final mark?
+V: answer 40% * {a} + 60% * {b}
+A: {Fraction(40*a + 60*b,100)}
+R: Your final mark is {Fraction(40*a + 60*b,100)}.
+R: You finish on {Fraction(40*a + 60*b,100)}.
+
+=== stock-remaining-fraction
+s = 120 | 240 | 360
+also: 8
+Q: Shop got {s} packs of batteries and sold 5/8 of them. How many were not sold?
+V: answer {s} - 5 / 8 * {s}
+A: {s - Fraction(5*s,8)}
+R: {s - Fraction(5*s,8)} packs weren't sold.
+R: {s - Fraction(5*s,8)} are still on the shelf.
+
+=== salary-two-rises
+w = 2000..3000 / 500
+Q: Pay {w} a month. This year +5% and next year another +10%. What will I earn after both?
+V: answer {w} * (1 + 5%) * (1 + 10%)
+A: {Fraction(w*105*110,10000)}
+R: After both rises you'll earn {Fraction(w*105*110,10000):2} a month.
+R: {Fraction(w*105*110,10000):2} a month.
+
+=== exact-half-hour
+t = 4 | 6 | 8
+also: 8
+Q: Rehearsal was {t:w} hours, and the break took an eighth of it. How many minutes was the break?
+V: answer (1 / 8 * {t} h) in min
+A: {Fraction(t*60,8)} min
+R: The break was {Fraction(t*60,8)} minutes.
+R: {Fraction(t*60,8)} minutes.
+
+=== child-pizza-slices
+n = 8 | 12
+also: 2
+Q: i have {n} pizza slice and i eat half, then my dog eat one half of the rest. how many slice is left
+V: answer {n} - {n} / 2 - ({n} / 2) / 2
+A: {Fraction(n,4)}
+R: {Fraction(n,4)} slices are left.
+R: You have {Fraction(n,4)} slices left.
+
+=== english-learner-percent
+a = 8 | 12 | 16 | 20
+also: 100
+Q: In my class is {a} students from other countries, total 40 students. What is the percent?
+V: answer {a} / 40 * 100
+A: {Fraction(a*100,40)}
+R: It is {Fraction(a*100,40)} percent.
+R: {Fraction(a*100,40)}% are from other countries.
+
+=== builder-tiles
+n = 150 | 250 | 400
+if (n * 11) % 10 == 0
+Q: Tiling job: {n} tiles ordered, tradesman says add 10% for breakages. How many tiles total, then?
+V: answer {n} * (1 + 10%)
+A: {Fraction(n*11,10)}
+R: Order {Fraction(n*11,10)} tiles in total.
+R: {Fraction(n*11,10)} tiles.
+
+=== thinking-aloud-sale
+c = 25..75 / 10
+Q: hmm so if it's 15 off... no, 15 percent off a {c} dollar thing, what comes out
+V: answer {c} * (1 - 15%)
+A: {Fraction(c*85,100)}
+R: It comes out at ${Fraction(c*85,100):2}.
+R: ${Fraction(c*85,100):2} after the discount.
+
+=== hurry-tip
+a = 35..95 / 10
+Q: {a} bill 20% tip quick
+V: answer {a} * (1 + 20%)
+A: {Fraction(a*6,5)}
+R: {Fraction(a*6,5):2} with tip.
+R: Pay {Fraction(a*6,5):2}.
+
+=== chatty-nan-seeds
+n = 60 | 90 | 120
+also: 3
+Q: Oh love, your nan planted {n} seeds in the greenhouse, and about a third came up, bless them. How many seedlings is that?
+V: answer {n} / 3
+A: {n//3}
+R: About {n//3} seedlings came up.
+R: {n//3} seedlings.
+
+=== water-tank-percent-full
+c = 500 | 800 | 1000
+f = 300 | 400 | 600
+if f < c
+also: 100
+Q: Rain tank holds {c} litres. It has {f} litres in. How full is it, in percent?
+V: answer round({f} / {c} * 100, 1)
+A: {dec(Fraction(f*100,c),1)}
+R: The tank is {dec(Fraction(f*100,c),1)}% full.
+R: It's {dec(Fraction(f*100,c),1)} percent full.
+
+=== sold-out-pct
+t = 500 | 800 | 1200
+s = 350 | 600 | 900
+if s < t
+also: 100
+Q: {s:,} of {t:,} concert tickets are sold. What percentage is still available, to one decimal?
+V: answer round(({t} - {s}) / {t} * 100, 1)
+A: {dec(Fraction((t-s)*100,t),1)}
+R: {dec(Fraction((t-s)*100,t),1)}% is still available.
+R: {dec(Fraction((t-s)*100,t),1)} percent of the tickets are left.
+
+=== which-is-more-money
+a = 20..50 / 10
+also: 4
+Q: What's bigger, 30% of {a*10} or a quarter of {a*10}? Say which and the difference.
+V: let x = 30% * {a*10}
+let y = 1 / 4 * {a*10}
+answer (bigger: if x > y then "30%" else "a quarter", by: abs(x - y))
+A: (bigger: "30%", by: {Fraction(a*10,20)})
+R: 30% is bigger, by {Fraction(a*10,20)}.
+R: The 30% is more, by {Fraction(a*10,20)}.
+
+=== dog-food-fraction
+k = 12 | 18 | 24
+also: 3
+Q: Dog gets 2/3 of a cup a day and a bag has {k} cups. How many days does a bag last?
+V: answer {k} / (2 / 3)
+A: {k*3//2}
+R: The bag lasts {k*3//2} days.
+R: {k*3//2} days.
+
+=== lesson-fractions-of-hour
+m = 15 | 20 | 40 | 45
+Q: A lesson is {m} minutes. What fraction of an hour is that?
+V: answer {m} min / 1 h
+A: {Fraction(m,60)}
+R: It is {Fraction(m,60)} of an hour.
+R: {Fraction(m,60)} of an hour.
+
+=== sandwich-share-thirds
+n = 3 | 6 | 9
+also: 3
+Q: {n:w} sandwiches, each cut in three equal parts. How many parts altogether, and what fraction of one sandwich is a part?
+V: answer (parts: {n} * 3, each: 1 / 3)
+A: (parts: {n*3}, each: 1/3)
+R: There are {n*3} parts and each is 1/3 of a sandwich.
+R: {n*3} parts, each one is 1/3 of a sandwich.
+
+=== savings-goal-percent
+g = 800 | 1000 | 2000
+s = 200 | 400 | 500
+if s < g
+also: 100
+Q: Saving for a scooter that costs {g}. I have {s} so far. What percent of the price have I saved?
+V: answer round({s} / {g} * 100, 1)
+A: {dec(Fraction(s*100,g),1)}
+R: You've saved {dec(Fraction(s*100,g),1)}% of the price.
+R: {dec(Fraction(s*100,g),1)} percent so far.
+
+=== uni-fees-rise
+f = 3000 | 6000 | 9000
+Q: Tuition is {f:,} a year and they'll add 3% next year. What will it be?
+V: answer {f} * (1 + 3%)
+A: {Fraction(f*103,100)}
+R: Next year tuition is {Fraction(f*103,100):,}.
+R: It'll be {Fraction(f*103,100):,}.
+
+=== quarter-past-fraction
+h = 2 | 4 | 6
+also: 4
+Q: Movie runs {h} hours. We arrived a quarter of the way through. How many minutes of it did we miss?
+V: answer (1 / 4 * {h} h) in min
+A: {Fraction(h*60,4)} min
+R: You missed {Fraction(h*60,4)} minutes.
+R: {Fraction(h*60,4)} minutes of the film.
+
+=== buy-in-bulk-discount
+n = 10..30 / 5
+p = 4..9
+Q: {n} pens at {p} each, 20% bulk discount on the whole lot. I pay?
+V: answer {n} * {p} * (1 - 20%)
+A: {Fraction(n*p*4,5)}
+R: You pay {Fraction(n*p*4,5):2}.
+R: {Fraction(n*p*4,5):2} for the lot.
+
+=== crowd-half-more
+n = 40..100 / 20
+also: 2
+Q: Last game had {n} fans. This game has half as many again. How many fans now?
+V: answer {n} + {n} / 2
+A: {Fraction(n*3,2)}
+R: There are {Fraction(n*3,2)} fans now.
+R: {Fraction(n*3,2)} fans came this time.
+
+=== ratio-of-ages
+a = 4 | 5 | 6
+k = 3 | 7 | 9
+Q: My niece is {a} and I'm {a*k}. What fraction of my age is hers, in simplest form?
+V: answer {a} / {a*k}
+A: {Fraction(1,k)}
+R: Her age is {Fraction(1,k)} of mine.
+R: She's {Fraction(1,k)} of my age.
+
+=== candy-percent-colors
+r = 12 | 18 | 24
+g = 6 | 9
+also: 100
+Q: A bag with {r} red and {g} green candies. What percent are green?
+V: answer round({g} / ({r} + {g}) * 100, 1)
+A: {dec(Fraction(g*100,r+g),1)}
+R: {dec(Fraction(g*100,r+g),1)}% are green.
+R: Green makes up {dec(Fraction(g*100,r+g),1)} percent.
+
+=== dairy-fat-pct
+m = 250 | 500 | 750 | 1000
+Q: Cream is 35% fat. In a {m} ml tub, how many ml of fat?
+V: answer 35% * {m}
+A: {Fraction(35*m,100)}
+R: There are {Fraction(35*m,100)} ml of fat.
+R: {Fraction(35*m,100)} ml is fat.
+
+=== twice-and-half
+x = 20..60 / 10
+also: 3
+Q: A coat costs {x} and a scarf a third as much. How much do the coat and scarf cost together?
+V: answer round({x} + {x} / 3, 2)
+A: {dec(x + Fraction(x,3),2)}
+R: Together they cost {dec(x + Fraction(x,3),2):2}.
+R: {dec(x + Fraction(x,3),2):2} for both.

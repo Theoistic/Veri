@@ -1,0 +1,2476 @@
+=== trilogy-night
+a = 140..190 / 5
+b = 130..180 / 5
+c = 150..200 / 5
+Q: Trilogy night: the three films run {a}, {b} and {c} minutes. How many hours of sitting is that all together?
+V: answer round(({a} min + {b} min + {c} min) / 1 h, 2)
+A: {dec((a+b+c)/60, 2)}
+R: That's {dec((a+b+c)/60, 2)} hours on the couch.
+R: {dec((a+b+c)/60, 2)} hours in all, so clear your evening.
+
+=== songs-on-walk
+m = 3..5
+w = 30..90 / 5
+Q: Every song on this album lasts {m} minutes and my walk to work takes {w}. Whole songs I get through before I arrive?
+V: answer {w} div {m}
+A: {w // m}
+R: You'll hear {w // m} whole songs.
+R: {w // m} songs, then you're at the door.
+
+=== phone-week
+h = 1.5..4.5 / 0.5
+also: 7
+Q: my phone says {h} hours of screen time a day. what's that over a full week
+V: answer {h} h * 7
+A: {h * 7} h
+R: {h * 7} hours over the week.
+R: That adds up to {h * 7} hours a week.
+
+=== lecture-fast
+m = 36..120 / 6
+Q: The lecture video is {m} minutes long. If I play it at 1.5 times speed, how long will I be watching?
+V: answer {m} min / 1.5
+A: {m / 1.5} min
+R: Only {m / 1.5} minutes at that speed.
+R: It'll take {m / 1.5} minutes.
+
+=== minutes-a-page
+m = 2..4
+p = 120..400 / 20
+Q: A page takes me {m} minutes. I want to finish a {p}-page novel: how many hours of reading is that?
+V: answer round({m} min * {p} / 1 h, 2)
+A: {dec(m * p / 60, 2)}
+R: About {dec(m * p / 60, 2)} hours of reading.
+R: {dec(m * p / 60, 2)} hours, give or take.
+
+=== ep-average
+a = 2..9
+b = 2..9
+c = 2..9
+d = 2..9
+e = 2..9
+Q: Tracks on the EP are {a}, {b}, {c}, {d} and {e} minutes. Average track length?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(xs), 1)
+A: {dec((a + b + c + d + e) / 5, 1)}
+R: The average track is {dec((a + b + c + d + e) / 5, 1)} minutes.
+R: {dec((a + b + c + d + e) / 5, 1)} minutes per track.
+
+=== lesson-left
+L = 60 | 90 | 120 | 180
+g = 20..55 / 5
+Q: Double lesson is {L} minutes and {g} are already gone. How much is left?
+V: answer {L} min - {g} min
+A: {L - g} min
+R: {L - g} minutes left.
+R: You still have {L - g} minutes to go.
+
+=== saturday-cleanup
+a = 20..60 / 5
+b = 20..60 / 5
+c = 20..60 / 5
+if len({a, b, c}) == 3
+Q: Saturday cleanup. Mona did {a} minutes, her brother {b} and Dad {c}. Who put in the most time, and how long?
+V: let mins = {{"Mona": {a} min, "her brother": {b} min, "Dad": {c} min}}
+let best = max(values(mins))
+answer (who: first([p for p in keys(mins) where get(mins, p) = best]), time: best)
+A: (who: "{"Mona" if a == max(a, b, c) else ("her brother" if b == max(a, b, c) else "Dad")}", time: {max(a, b, c)} min)
+R: {"Mona" if a == max(a, b, c) else ("Her brother" if b == max(a, b, c) else "Dad")} did the most, {max(a, b, c)} minutes.
+R: The longest was {max(a, b, c)} minutes, by {"Mona" if a == max(a, b, c) else ("her brother" if b == max(a, b, c) else "Dad")}.
+
+=== call-log-total
+a = 5..40
+b = 5..40
+c = 5..40
+d = 5..40
+if a + b + c + d >= 70
+Q: Four calls today: {a}, {b}, {c} and {d} minutes. Give me the total as hours and minutes.
+V: let gap = {a} min + {b} min + {c} min + {d} min
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(a + b + c + d) // 60}, minutes: {(a + b + c + d) % 60} min)
+R: Altogether {(a + b + c + d) // 60} h {(a + b + c + d) % 60} min on the phone.
+R: {(a + b + c + d) // 60} hours and {(a + b + c + d) % 60} minutes.
+
+=== roast-backwards
+h = 18 | 19 | 20
+r = 100..160 / 10
+Q: Dinner is at {h}:00 sharp and the joint needs {r} minutes in the oven plus twenty minutes resting. When does it go in?
+V: answer time({h}, 0) - 20 min - {r} min
+A: time({(h * 60 - 20 - r) // 60}, {(h * 60 - 20 - r) % 60})
+R: Put it in at {h * 60 - 20 - r:T}.
+R: In the oven by {h * 60 - 20 - r:T}.
+
+=== practice-week
+m = 15..45 / 5
+d = 4..6
+Q: Piano practice is {m} min a day, {d:w} days a week. Total per week, in hours?
+V: answer round({m} min * {d} / 1 h, 2)
+A: {dec(m * d / 60, 2)}
+R: {dec(m * d / 60, 2)} hours a week.
+R: That's {dec(m * d / 60, 2)} hours of practice each week.
+
+=== evening-episodes
+h = 3..5
+e = 22 | 24 | 42 | 45 | 50
+Q: I've got {h} hours free tonight. Episodes are {e} minutes with no gaps. How many can I watch back to back before my time is up?
+V: answer {h} h div {e} min
+A: {h * 60 // e}
+R: {h * 60 // e} episodes, whole ones only.
+R: You can fit in {h * 60 // e} episodes.
+
+=== swim-eight-weeks
+m = 30..50 / 5
+t = 2..4
+w = 6..12
+Q: Swim club: {m} minutes, {t:w} times a week, for {w} weeks. Hours in the pool over the whole stretch?
+V: answer round({m} min * {t} * {w} / 1 h, 1)
+A: {dec(m * t * w / 60, 1)}
+R: About {dec(m * t * w / 60, 1)} hours in the water.
+R: {dec(m * t * w / 60, 1)} hours in total.
+
+=== bread-timeline
+a = 60..120 / 15
+b = 30..50 / 5
+s = 480..600 / 15
+Q: Starting the dough at {s:t}. First rise {a} min, shaping {b} min then baking forty minutes. When do the loaves come out?
+V: answer time({s // 60}, {s % 60}) + {a} min + {b} min + 40 min
+A: time({(s + a + b + 40) // 60}, {(s + a + b + 40) % 60})
+R: Loaves are done at {s + a + b + 40:t}.
+R: Around {s + a + b + 40:t}.
+
+=== tv-half-share
+a = 2..6
+b = 1..5
+Q: Kids got {a} hours of TV on Saturday and {b} on Sunday. Daily average?
+V: answer round(({a} h + {b} h) / 2 / 1 h, 2)
+A: {dec((a + b) / 2, 2)}
+R: {dec((a + b) / 2, 2)} hours a day.
+R: An average of {dec((a + b) / 2, 2)} hours per day.
+
+=== left-of-album
+t = 40..70 / 5
+p = 15..35 / 5
+Q: Album is {t} minutes, I've played {p}. Left?
+V: answer {t} min - {p} min
+A: {t - p} min
+R: {t - p} minutes left.
+R: {t - p} to go.
+
+=== three-sisters-dishes
+a = 12..30
+b = 12..30
+c = 12..30
+if len({a, b, c}) == 3
+Q: After dinner Leila washed up for {a} minutes, Noor for {b} and Samira for {c}. How long did the three of them work in all?
+V: answer {a} min + {b} min + {c} min
+A: {a + b + c} min
+R: Together, {a + b + c} minutes.
+R: {a + b + c} minutes of washing up between them.
+
+=== bus-ride-week
+m = 18..45
+Q: Bus to school is {m} minutes each way. School days, five a week. Weekly time on the bus in hours?
+V: answer round({m} min * 2 * 5 / 1 h, 2)
+A: {dec(m * 10 / 60, 2)}
+R: {dec(m * 10 / 60, 2)} hours on the bus each week.
+R: Around {dec(m * 10 / 60, 2)} hours a week.
+
+=== pasta-timing
+a = 8..12
+Q: Pasta takes {a} minutes and the sauce takes twice as long. If both go on together, how much longer does the sauce need?
+V: answer {a} min * 2 - {a} min
+A: {a} min
+R: The sauce needs {a} more minutes.
+R: {a} minutes longer.
+
+=== podcast-commute
+e = 28..55
+d = 4..9
+Q: Podcast eps are {e} minutes. I've got {d:w} to catch up on, how many hours is that?
+V: answer round({e} min * {d} / 1 h, 1)
+A: {dec(e * d / 60, 1)}
+R: {dec(e * d / 60, 1)} hours of listening.
+R: Roughly {dec(e * d / 60, 1)} hours.
+
+=== gym-show-fit
+w = 60 | 75 | 90
+also: 90
+Q: I've an hour and a half before I leave. Would a {w} minute film fit in, and how many minutes would be left?
+V: let left = 90 min - {w} min
+answer (fits: {w} min <= 90 min, left: left)
+A: (fits: true, left: {90 - w} min)
+R: Yes, it fits with {90 - w} minutes to spare.
+R: Yes, and you'd have {90 - w} minutes left over.
+
+=== too-long-film
+f = 125..170 / 5
+Q: Babysitter leaves in two hours; the film I rented is {f} minutes. Will it end before she goes, yes or no?
+V: answer (fits: {f} min <= 2 h, over: {f} min - 2 h)
+A: (fits: false, over: {f - 120} min)
+R: No, it runs {f - 120} minutes past that.
+R: No, you'd be {f - 120} minutes over.
+
+=== quarter-of-hour-tasks
+n = 6..14
+also: 15
+Q: Each customer takes quarter of an hour at the till and there are {n} in the line. How long until the last one is served, in hours?
+V: answer round(15 min * {n} / 1 h, 2)
+A: {dec(n * 15 / 60, 2)}
+R: {dec(n * 15 / 60, 2)} hours for the whole line.
+R: About {dec(n * 15 / 60, 2)} hours.
+
+=== daily-vs-weekly-reading
+d = 20..50 / 5
+w = 150..300 / 10
+if d * 7 != w
+Q: Is it more reading when I do {d} minutes every day, or {w} minutes in one weekly session? Which wins by how much per week?
+V: let daily = {d} min * 7
+let weekly = {w} min
+answer (more: if daily > weekly then "daily" else "weekly", by: abs(daily - weekly))
+A: (more: "{"daily" if d * 7 > w else "weekly"}", by: {abs(d * 7 - w)} min)
+R: {"Daily" if d * 7 > w else "The weekly session"} gives more, by {abs(d * 7 - w)} minutes.
+R: {"Every day" if d * 7 > w else "One weekly session"} wins by {abs(d * 7 - w)} minutes.
+
+=== podcast-twice-speed
+m = 30..90 / 10
+Q: 2x speed on a {m}-minute podcast, how many minutes will it take me?
+V: answer {m} min / 2
+A: {m / 2} min
+R: {m / 2} minutes.
+R: It would take {m / 2} minutes at double speed.
+
+=== training-block
+w = 3..5
+m = 40..90 / 10
+k = 6..10
+Q: Marathon plan: {w:w} runs a week of {m} minutes each. Over {k} weeks, what's the total hours on my feet?
+V: answer round({m} min * {w} * {k} / 1 h, 1)
+A: {dec(m * w * k / 60, 1)}
+R: {dec(m * w * k / 60, 1)} hours running.
+R: You'll log {dec(m * w * k / 60, 1)} hours on the road.
+
+=== hour-shifts-pay
+h = 4..9
+m = 15 | 30 | 45
+r = 11..19
+Q: Worked {h} hours {m} minutes on Tuesday at {r} an hour. What do I get?
+V: answer round(({h} h + {m} min) / 1 h * {r}, 2)
+A: {dec((h * 60 + m) * r / 60, 2)}
+R: You earned {dec((h * 60 + m) * r / 60, 2)}.
+R: That comes to {dec((h * 60 + m) * r / 60, 2)}.
+
+=== rehearsal-fit
+n = 4..9
+m = 8..14
+Q: The choir has {n} songs to rehearse, about {m} minutes per song. How long is the whole rehearsal, hours and minutes?
+V: let gap = {m} min * {n}
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {n * m // 60}, minutes: {n * m % 60} min)
+R: It runs {n * m // 60} h {n * m % 60} min.
+R: {n * m // 60} hours and {n * m % 60} minutes.
+
+=== laundry-loads
+l = 4..8
+c = 55..95 / 5
+Q: {l:c} loads of laundry, one machine, {c} minutes a load. How many hours to get through them?
+V: answer round({c} min * {l} / 1 h, 2)
+A: {dec(c * l / 60, 2)}
+R: {dec(c * l / 60, 2)} hours.
+R: About {dec(c * l / 60, 2)} hours of washing.
+
+=== two-halves
+a = 40..50
+b = 40..50
+x = 10..20
+Q: Football: first half {a} minutes, second half {b}, and a {x}-minute break. How long from kickoff till we leave, all in?
+V: answer {a} min + {b} min + {x} min
+A: {a + b + x} min
+R: {a + b + x} minutes from start to finish.
+R: {a + b + x} minutes altogether.
+
+=== game-night-slots
+h = 2..4
+g = 25 | 30 | 40
+Q: Game night lasts {h:w} hours and each round is {g} minutes. How many whole rounds fit?
+V: answer {h} h div {g} min
+A: {h * 60 // g}
+R: {h * 60 // g} rounds.
+R: You can squeeze in {h * 60 // g} full rounds.
+
+=== left-over-minutes
+h = 2..4
+g = 25 | 35 | 40 | 50
+if (h * 60) % g != 0
+Q: {h} hours, {g}-minute rounds, how many rounds and how many minutes spare?
+V: let rounds = {h} h div {g} min
+answer (rounds: rounds, spare: ({h} h - rounds * {g} min) in min)
+A: (rounds: {h * 60 // g}, spare: {h * 60 % g} min)
+R: {h * 60 // g} rounds with {h * 60 % g} minutes spare.
+R: You get {h * 60 // g} rounds and have {h * 60 % g} minutes over.
+
+=== gran-visit-share
+t = 3..6
+k = 3..4
+Q: We talked for {t} hours in the end, split evenly between {k:w} topics. Minutes per topic?
+V: answer {t} h / {k} in min
+A: {t * 60 / k} min
+R: {dec(t * 60 / k, 1)} minutes each.
+R: Each topic got {dec(t * 60 / k, 1)} minutes.
+
+=== bake-two-trays
+a = 14..25
+b = 14..25
+Q: One tray of cookies takes {a} minutes, and the next one {b}, no overlap. Total oven time in minutes?
+V: answer {a} min + {b} min
+A: {a + b} min
+R: {a + b} minutes.
+R: The oven runs {a + b} minutes.
+
+=== moving-day-crew
+a = 2..6
+b = 2..6
+c = 2..6
+Q: Moving day. Omar carried boxes for {a} hours, Ben for {b} and Ida for {c}. Total person-hours?
+V: answer {a} h + {b} h + {c} h
+A: {a + b + c} h
+R: {a + b + c} hours in total.
+R: Between the three of them, {a + b + c} hours.
+
+=== reading-pace-left
+p = 200..400 / 50
+d = 20..60 / 10
+Q: I read {d} pages an hour and have {p} left in the book. Hours still to go?
+V: answer round({p} / {d}, 2)
+A: {dec(p / d, 2)}
+R: {dec(p / d, 2)} hours still to go.
+R: About {dec(p / d, 2)} more hours.
+
+=== school-day-share
+h = 6
+m = 40 | 45 | 50
+n = 6..8
+Q: Lessons here last {m} minutes and the school day has {n:w} of them. Together, how many hours is a pupil in class?
+V: answer round({m} min * {n} / 1 h, 2)
+A: {dec(m * n / 60, 2)}
+R: {dec(m * n / 60, 2)} hours of lessons.
+R: That's {dec(m * n / 60, 2)} hours in class.
+
+=== ads-and-film
+t = 120 | 150 | 180
+a = 12..28
+Q: Channel 4 is showing the film in a {t}-minute slot with ads taking {a} minutes of it. How long is the actual film?
+V: answer {t} min - {a} min
+A: {t - a} min
+R: The film itself runs {t - a} minutes.
+R: {t - a} minutes without the ads.
+
+=== noodle-timer
+a = 3..5
+b = 2..4
+c = 1..3
+Q: Packet says boil noodles {a} min, then soak {b} min, then stir the sauce in for {c}. Ready in how many minutes from the moment the water boils?
+V: answer {a} min + {b} min + {c} min
+A: {a + b + c} min
+R: {a + b + c} minutes from the boil.
+R: Ready after {a + b + c} minutes.
+
+=== chores-equal-split
+h = 2..5
+m = 10 | 20 | 40 | 50
+p = 3 | 4
+if (h * 60 + m) % p == 0
+Q: There's {h} hours {m} minutes of housework to get through and {p:w} of us. If we share it out equally how long does each person work?
+V: answer ({h} h + {m} min) / {p} in min
+A: {(h * 60 + m) / p} min
+R: {(h * 60 + m) / p} minutes each.
+R: Each of us does {(h * 60 + m) / p} minutes.
+
+=== watched-so-far
+w = 40..100 / 5
+f = 130 | 140 | 150 | 160 | 170
+Q: how far through the movie am I? it's {f} minutes and I've watched {w}. percent please
+V: answer round({w} min / {f} min * 100, 1)
+A: {dec(w / f * 100, 1)}
+R: You're {dec(w / f * 100, 1)} percent of the way through.
+R: About {dec(w / f * 100, 1)} percent watched.
+
+=== day-or-week-calls
+d = 10..30 / 5
+w = 90..200 / 10
+if d * 7 != w
+Q: Option A lets me chat {d} minutes per day. Option B gives {w} minutes per week. Which gives me more talk time over a week and by how many minutes?
+V: let a = {d} min * 7
+let b = {w} min
+answer (more: if a > b then "option A" else "option B", by: abs(a - b))
+A: (more: "{"option A" if d * 7 > w else "option B"}", by: {abs(d * 7 - w)} min)
+R: {"Option A" if d * 7 > w else "Option B"} gives more, by {abs(d * 7 - w)} minutes.
+R: Go for {"A" if d * 7 > w else "B"}: {abs(d * 7 - w)} extra minutes a week.
+
+=== seconds-to-minutes
+s = 240 | 360 | 420 | 480 | 540 | 600 | 900
+Q: Timer says {s} seconds. Minutes?
+V: answer {s} s in min
+A: {s / 60} min
+R: {s / 60} minutes.
+R: That's {s / 60} minutes.
+
+=== phone-cost-minute
+c = 6..20
+m = 20..80 / 5
+Q: A call to my aunt cost {c} euros for {m} minutes. What's that per minute, in cents? I need it to the nearest cent.
+V: answer round({c} * 100 / {m}, 0)
+A: {dec(c * 100 / m, 0)}
+R: Roughly {dec(c * 100 / m, 0)} cents a minute.
+R: {dec(c * 100 / m, 0)} cents per minute.
+
+=== hold-music
+a = 3..9
+b = 6..14
+also: 15
+Q: Been on hold {a} minutes the first time and {b} the second. Is that more than a quarter of an hour in total, and by how much one way or the other?
+V: let tot = {a} min + {b} min
+answer (over: tot > 15 min, gap: abs(tot - 15 min))
+A: (over: {"true" if a + b > 15 else "false"}, gap: {abs(a + b - 15)} min)
+R: {"Yes" if a + b > 15 else "No"}, it's {abs(a + b - 15)} minute{abs(a + b - 15):s} {"over" if a + b > 15 else "under"}.
+R: {"Yes" if a + b > 15 else "No"}, you're {abs(a + b - 15)} minute{abs(a + b - 15):s} {"past" if a + b > 15 else "short of"} it.
+
+=== chess-clock
+m = 10 | 15 | 20 | 30
+u = 3..9
+Q: Chess clock set to {m} minutes per player. My opponent has used {u} so far and I've used {u + 4}. Who has more time left, and how much do I have left?
+V: answer (me: {m} min - {u + 4} min, her: {m} min - {u} min)
+A: (me: {m - u - 4} min, her: {m - u} min)
+R: You have {m - u - 4} minutes left and she has {m - u} so she's ahead.
+R: She has more: {m - u} minutes against your {m - u - 4}.
+
+=== the-long-lecture
+a = 45 | 50 | 60 | 75
+n = 3..5
+Q: We have {n:w} back-to-back lectures of {a} minutes with a ten-minute change between each. What's the total from the first bell to the end of the last one?
+V: answer {a} min * {n} + 10 min * ({n} - 1)
+A: {a * n + 10 * (n - 1)} min
+R: {a * n + 10 * (n - 1)} minutes in total.
+R: From first bell to last, {a * n + 10 * (n - 1)} minutes.
+
+=== kettle-and-toast
+a = 2..4
+b = 3..6
+c = 1..2
+Q: Kettle {a} minutes, toast {b}, egg boiling {c}. Doing them one after another, how long till breakfast is done?
+V: answer {a} min + {b} min + {c} min
+A: {a + b + c} min
+R: Breakfast takes {a + b + c} minutes.
+R: {a + b + c} minutes, one after the other.
+
+=== quarter-of-a-film
+f = 100..180 / 20
+also: 4
+Q: One quarter of the film is credits and trailers. The disc says {f} minutes in total, so what's the quarter in minutes?
+V: answer {f} min / 4
+A: {f / 4} min
+R: {f / 4} minutes.
+R: A quarter is {f / 4} minutes.
+
+=== two-songs-unknown
+t = 7..11
+d = 1..2
+if (t - d) % 2 == 0
+Q: Two songs together last {t} minutes, and one is {d} minutes longer than the other. How long is each?
+V: answer find short, long in 0..{t}
+  where short + {d} = long
+    and short + long = {t}
+A: 1 solution short = {(t - d) / 2}, long = {(t + d) / 2}
+R: The short one is {(t - d) / 2} minutes and the long one is {(t + d) / 2}.
+R: {(t - d) / 2} minutes and {(t + d) / 2} minutes.
+
+=== drive-playlist
+p = 140 | 150 | 160 | 170 | 180
+d = 95 | 110 | 125 | 190
+if p != d
+Q: Road trip is {d} minutes. My playlist is {p} minutes long. Will it last the whole drive?
+V: answer (fits: {p} min >= {d} min, gap: abs({p} min - {d} min))
+A: (fits: {"true" if p >= d else "false"}, gap: {abs(p - d)} min)
+R: {"Yes" if p >= d else "No"}, it's {abs(p - d)} minutes {"longer" if p >= d else "short"}.
+R: {"Yes, with" if p >= d else "No, you're"} {abs(p - d)} minutes {"to spare" if p >= d else "short"}.
+
+=== screen-limit-left
+l = 90 | 120
+a = 15..40 / 5
+b = 20..45 / 5
+Q: The kids' tablet allows {l} minutes a day and they've used {a} for drawing, {b} for videos. How much is left today?
+V: answer {l} min - {a} min - {b} min
+A: {l - a - b} min
+R: {l - a - b} minutes left today.
+R: There's {l - a - b} minutes still allowed.
+
+=== lasagne-dinner
+s = 1010..1070 / 5
+p = 20..30 / 5
+b = 50..60 / 5
+Q: Started prepping the lasagne at {s:T}: {p} min of prep, {b} min in the oven and then it rests for fifteen. When can we eat?
+V: answer time({s // 60}, {s % 60}) + {p} min + {b} min + 15 min
+A: time({(s + p + b + 15) // 60}, {(s + p + b + 15) % 60})
+R: Dinner is at {s + p + b + 15:T}.
+R: You can eat at {s + p + b + 15:T}.
+
+=== lawn-round
+n = 3..6
+m = 25..45 / 5
+s = 480 | 540 | 570 | 600
+Q: I've got {n} lawns to cut today, {m} minutes each, and I'll start at {s:t}. When am I done, not counting breaks?
+V: answer time({s // 60}, {s % 60}) + {m} min * {n}
+A: time({(s + m * n) // 60}, {(s + m * n) % 60})
+R: Done by {s + m * n:t}.
+R: You'd finish around {s + m * n:t}.
+
+=== meeting-day-list
+a = 15..60 / 5
+b = 15..60 / 5
+c = 15..60 / 5
+d = 15..60 / 5
+e = 15..60 / 5
+if len({a, b, c, d, e}) == 5
+Q: Meetings today: {a}, {b}, {c}, {d}, {e} minutes. What's the total and what's the longest one?
+V: let xs = [{a} min, {b} min, {c} min, {d} min, {e} min]
+answer (total: sum(xs), longest: max(xs))
+A: (total: {a + b + c + d + e} min, longest: {max(a, b, c, d, e)} min)
+R: {a + b + c + d + e} minutes in all, the longest being {max(a, b, c, d, e)} minutes.
+R: Total of {a + b + c + d + e} minutes, with a longest of {max(a, b, c, d, e)}.
+
+=== slow-cooker-switch
+l = 6 | 8 | 10
+Q: Chilli recipe wants {l} hours on low, but high takes half that. If I use high, how long is it in minutes?
+V: answer {l} h / 2 in min
+A: {l * 30} min
+R: {l * 30} minutes on high.
+R: On high it's {l * 30} minutes.
+
+=== pages-pace-book
+r = 15 | 20 | 25 | 30
+t = 30 | 40 | 60
+p = 150..360 / 30
+if (t * p) % r == 0
+Q: Reading pace here: {r} pages in {t} minutes. How long till I finish a book that has {p} pages, in minutes?
+V: answer {t} min / {r} * {p}
+A: {t * p / r} min
+R: {t * p / r} minutes.
+R: Around {t * p / r} minutes to read it.
+
+=== nap-total
+a = 30..60 / 5
+b = 60..105 / 5
+c = 30..75 / 5
+Q: Baby napped {a} minutes in the morning, {b} after lunch and {c} late afternoon. Hours and minutes of sleep in the day?
+V: let tot = {a} min + {b} min + {c} min
+answer (hours: floor(tot / 1 h), minutes: tot mod 1 h)
+A: (hours: {(a + b + c) // 60}, minutes: {(a + b + c) % 60} min)
+R: {(a + b + c) // 60} hours {(a + b + c) % 60} minutes of napping.
+R: Altogether {(a + b + c) // 60} h and {(a + b + c) % 60} min.
+
+=== dishwasher-night
+s = 1200..1320 / 10
+h = 2..3
+m = 15 | 30 | 45
+Q: Dishwasher went on at {s:T} and the eco cycle is {h:w} hours {m} minutes. When does it stop?
+V: answer time({s // 60}, {s % 60}) + {h} h + {m} min
+A: time({(s + h * 60 + m) // 60 % 24}, {(s + h * 60 + m) % 60})
+R: It stops at {(s + h * 60 + m) % 1440:T}.
+R: {(s + h * 60 + m) % 1440:T} is when it finishes.
+
+=== circuit-rests
+n = 3..5
+w = 8..14
+Q: Circuit training: {n:w} blocks of {w} minutes with a two-minute rest between blocks. How long is the session end to end?
+V: answer {w} min * {n} + 2 min * ({n} - 1)
+A: {w * n + 2 * (n - 1)} min
+R: {w * n + 2 * (n - 1)} minutes from start to end.
+R: The whole thing is {w * n + 2 * (n - 1)} minutes.
+
+=== screen-share-of-day
+h = 3..9
+also: 24
+Q: Approximately how much of the day, in percent, is {h} hours of screen time out of the full twenty-four?
+V: answer round({h} h / 24 h * 100, 1)
+A: {dec(h / 24 * 100, 1)}
+R: About {dec(h / 24 * 100, 1)} percent of the day.
+R: {dec(h / 24 * 100, 1)} percent.
+
+=== sleep-deficit
+h = 5.5..7.0 / 0.5
+also: 8, 7
+Q: Slept {h} hours every night for a week and a doctor says eight is the aim. How many hours short am I over the week?
+V: answer 8 h * 7 - {h} h * 7
+A: {56 - h * 7} h
+R: {56 - h * 7} hours short over the week.
+R: You're {56 - h * 7} hours behind for the week.
+
+=== episodes-weekend
+f = 5 | 6 | 7 | 8
+e = 40 | 45 | 50 | 55
+if (f * 60) % e != 0
+Q: Got {f} free hours this weekend. Each episode is {e} min. How many can I watch and how much time's left after?
+V: let n = {f} h div {e} min
+answer (episodes: n, left: ({f} h - n * {e} min) in min)
+A: (episodes: {f * 60 // e}, left: {f * 60 % e} min)
+R: {f * 60 // e} episodes, leaving {f * 60 % e} minutes.
+R: You'll get through {f * 60 // e}, with {f * 60 % e} minutes left over.
+
+=== library-due
+d = 1..28
+m = 2..5
+Q: Borrowed a book on {date(2026, m, d)}. Library lends for 21 days. When is it due back?
+V: answer date(2026, {m}, {d}) + 21 days
+A: {date(2026, m, d) + days(21)}
+R: It's due back on {date(2026, m, d) + days(21)}.
+R: Bring it back by {date(2026, m, d) + days(21)}.
+
+=== essay-typing
+w = 600 | 900 | 1200 | 1500 | 1800
+r = 30 | 40 | 45 | 50
+if (w % r) == 0
+Q: I type about {r} words a minute and the essay needs {w} words. Time to type it, ignoring thinking?
+V: answer {w} / {r} * 1 min
+A: {w // r} min
+R: {w // r} minutes of pure typing.
+R: Around {w // r} minutes.
+
+=== painters-two
+n = 3..6
+h = 3..6
+also: 2
+Q: Two decorators are painting {n:w} rooms, and a room costs one painter {h} hours. Working side by side at the same pace, how long does the job take them?
+V: answer {h} h * {n} / 2
+A: {h * n / 2} h
+R: {h * n / 2} hours for the pair.
+R: With two of them, it comes to {h * n / 2} hours.
+
+=== audiobook-speed
+b = 9 | 12 | 15 | 18
+Q: Audiobook is {b} hours. At 1.5x how many hours do I save compared to normal speed?
+V: answer {b} h - {b} h / 1.5
+A: {b - b / 1.5} h
+R: You save {b - b / 1.5} hours.
+R: {b - b / 1.5} hours saved.
+
+=== ipad-kids
+h = 2..3
+k = 3..5
+if (h * 60) % k == 0
+Q: iPad time on Sunday is {h:w} hours for {k:w} kids, shared equally. What does each kid get in minutes?
+V: answer {h} h / {k} in min
+A: {h * 60 / k} min
+R: {h * 60 / k} minutes apiece.
+R: Each child gets {h * 60 / k} minutes.
+
+=== turkey-per-kilo
+k = 3..8
+also: 15, 30
+Q: Turkey needs 15 minutes per kilo and an extra half hour at the end. Mine is {k} kilos, so how long in the oven in total, in minutes?
+V: answer 15 min * {k} + 30 min
+A: {15 * k + 30} min
+R: {15 * k + 30} minutes in total.
+R: Plan on {15 * k + 30} minutes.
+
+=== guitar-hourly
+c = 18..40 / 2
+m = 30 | 45
+Q: Guitar teacher charges {c} pounds for a {m} minute lesson. What does that work out per full hour?
+V: answer round({c} / ({m} min / 1 h), 2)
+A: {dec(c / (m / 60), 2)}
+R: That's {dec(c / (m / 60), 2)} pounds an hour.
+R: {dec(c / (m / 60), 2)} pounds per hour.
+
+=== train-shorter
+a = 95..130 / 5
+b = 95..130 / 5
+if a != b
+Q: Morning train takes {a} minutes and the express takes {b}. Which is quicker and by how many minutes?
+V: let t1 = {a} min
+let t2 = {b} min
+answer (quicker: if t1 < t2 then "morning train" else "express", by: abs(t1 - t2))
+A: (quicker: "{"morning train" if a < b else "express"}", by: {abs(a - b)} min)
+R: The {"morning train" if a < b else "express"} is quicker, by {abs(a - b)} minutes.
+R: {abs(a - b)} minutes faster on the {"morning train" if a < b else "express"}.
+
+=== till-closing
+n = 960..1090 / 5
+c = 1110 | 1140 | 1200
+Q: it's {n:T} and the shop shuts at {c:T}. how many minutes to go
+V: answer (time({c // 60}, {c % 60}) - time({n // 60}, {n % 60})) in min
+A: {c - n} min
+R: {c - n} minutes until closing.
+R: You've got {c - n} minutes.
+
+=== late-by
+a = 540 | 570 | 600
+l = 7..32
+Q: Class began at {a:t}, I walked in at {a + l:t}. Late by?
+V: answer (time({(a + l) // 60}, {(a + l) % 60}) - time({a // 60}, {a % 60})) in min
+A: {l} min
+R: {l} minutes late.
+R: You were {l} minutes behind.
+
+=== baby-night
+b = 1180..1250 / 5
+w = 290..360 / 5
+also: 24
+Q: Our baby fell asleep at {b:T} and woke up at {w:t} the next morning. How many hours and minutes was that?
+V: let gap = time({w // 60}, {w % 60}) - time({b // 60}, {b % 60}) + 24 h
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(w - b + 1440) // 60}, minutes: {(w - b + 1440) % 60} min)
+R: She slept {(w - b + 1440) // 60} hours and {(w - b + 1440) % 60} minutes.
+R: {(w - b + 1440) // 60} h {(w - b + 1440) % 60} min of sleep.
+
+=== pace-per-km
+k = 5 | 8 | 10 | 12
+m = 4.5..6.5 / 0.5
+Q: Ran {k} km in {m * k} minutes. What's my pace in minutes per kilometre?
+V: answer round({m * k} / {k}, 1)
+A: {dec(m, 1)}
+R: {dec(m, 1)} minutes per kilometre.
+R: Your pace was {dec(m, 1)} min/km.
+
+=== three-fifths
+h = 2 | 3 | 4 | 5
+also: 3, 5
+Q: Homework should fill three fifths of a {h}-hour evening. How many minutes?
+V: answer {h} h * 3 / 5 in min
+A: {h * 60 * 3 / 5} min
+R: {h * 60 * 3 / 5} minutes of homework.
+R: That's {h * 60 * 3 / 5} minutes.
+
+=== days-over-half-hour
+a = 15..50 / 5
+b = 15..50 / 5
+c = 15..50 / 5
+d = 15..50 / 5
+e = 15..50 / 5
+also: 30
+Q: My step-counter app says I walked {a}, {b}, {c}, {d} and {e} minutes Monday to Friday. On how many days was it more than 30 minutes?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > 30
+A: {len([x for x in (a, b, c, d, e) if x > 30])}
+R: {len([x for x in (a, b, c, d, e) if x > 30])} of the days.
+R: It was over half an hour on {len([x for x in (a, b, c, d, e) if x > 30])} days.
+
+=== sorted-tracks
+a = 2..9
+b = 2..9
+c = 2..9
+d = 2..9
+if len({a, b, c, d}) == 4
+Q: Shortest to longest, please: songs of {a}, {b}, {c} and {d} minutes.
+V: answer sort([{a}, {b}, {c}, {d}])
+A: {sorted([a, b, c, d])}
+R: In order: {sorted([a, b, c, d])}.
+R: Shortest first, that's {sorted([a, b, c, d])}.
+
+=== drive-time-distance
+d = 120 | 150 | 180 | 240 | 270
+s = 60 | 90 | 100
+if (d * 60) % s == 0
+Q: How long is a {d} km drive at a steady {s} km/h?
+V: answer {d} km / {s} km/h in min
+A: {d * 60 // s} min
+R: {d * 60 // s} minutes on the road.
+R: About {d * 60 // s} minutes.
+
+=== speeds-saved
+m = 60 | 90 | 120 | 150
+Q: A {m} minute tutorial: how many minutes do I save by watching at 1.5x instead of 1.25x?
+V: answer {m} min / 1.25 - {m} min / 1.5
+A: {m / 1.25 - m / 1.5} min
+R: You save {m / 1.25 - m / 1.5} minutes.
+R: {m / 1.25 - m / 1.5} minutes less at the faster speed.
+
+=== pomodoro-cycles
+n = 3..6
+also: 25, 5
+Q: Pomodoro: 25 minutes work, 5 minutes break, repeated {n:w} times. Total in minutes, breaks included?
+V: answer ({n} * (25 min + 5 min))
+A: {n * 30} min
+R: {n * 30} minutes.
+R: The whole stretch is {n * 30} minutes.
+
+=== workshop-finish
+s = 540 | 570 | 600
+t = 35..50 / 5
+also: 3, 2, 15
+Q: The workshop kicks off at {s:t}. Three talks of {t} minutes each, with a break of fifteen minutes after the first and after the second. What time does it all wrap up?
+V: answer time({s // 60}, {s % 60}) + {t} min * 3 + 15 min * 2
+A: time({(s + t * 3 + 30) // 60}, {(s + t * 3 + 30) % 60})
+R: It wraps up at {s + t * 3 + 30:t}.
+R: Finished by {s + t * 3 + 30:t}.
+
+=== sitter-pay
+a = 1080 | 1110 | 1140
+e = 1350 | 1380 | 1410
+r = 9..14
+Q: Sitter came at {a:T} and left at {e:T}. She charges {r} an hour. What do I owe her?
+V: answer round((time({e // 60}, {e % 60}) - time({a // 60}, {a % 60})) / 1 h * {r}, 2)
+A: {dec((e - a) / 60 * r, 2)}
+R: You owe her {(e - a) / 60 * r:2}.
+R: That's {(e - a) / 60 * r:2} for the evening.
+
+=== waiting-unknown
+t = 90 | 120 | 150
+x = 25 | 35 | 40
+Q: I've been waiting for a while, then I'll wait {x} more minutes and that makes {t} minutes total. How long have I waited already?
+V: answer solve w + {x} = {t} for w
+A: w = {t - x}
+R: You've waited {t - x} minutes so far.
+R: {t - x} minutes already.
+
+=== course-per-hour
+a = 90..140 / 10
+ha = 10..14
+b = 60..110 / 10
+hb = 6..9
+if a / ha != b / hb
+Q: Course A is {a} bucks for {ha} hours, course B is {b} bucks for {hb} hours. Which is cheaper per hour?
+V: let pa = {a} / {ha}
+let pb = {b} / {hb}
+answer (cheaper: if pa < pb then "course A" else "course B", rate: round(min(pa, pb), 2))
+A: (cheaper: "{"course A" if a / ha < b / hb else "course B"}", rate: {dec(min(a / ha, b / hb), 2)})
+R: {"Course A" if a / ha < b / hb else "Course B"} is cheaper at {dec(min(a / ha, b / hb), 2)} bucks an hour.
+R: {"A" if a / ha < b / hb else "B"} wins with {dec(min(a / ha, b / hb), 2)} per hour.
+
+=== marathon-films
+s = 1020 | 1080 | 1140
+a = 100..140 / 5
+b = 100..140 / 5
+c = 100..140 / 5
+Q: Starting a three-film marathon at {s:T}, with films of {a}, {b} and {c} minutes and no breaks at all. When does the last credit roll?
+V: answer time({s // 60}, {s % 60}) + {a} min + {b} min + {c} min
+A: time({(s + a + b + c) // 60 % 24}, {(s + a + b + c) % 60})
+R: The last credits roll at {(s + a + b + c) % 1440:T}.
+R: Around {(s + a + b + c) % 1440:T}.
+
+=== dentist-trip
+a = 30 | 45 | 60
+t = 15..35 / 5
+also: 2
+Q: Dentist appointment is {a} minutes and the bus there takes {t} each way. How long am I out of the house, door to door?
+V: answer {a} min + {t} min * 2
+A: {a + 2 * t} min
+R: Out for {a + 2 * t} minutes.
+R: {a + 2 * t} minutes door to door.
+
+=== bedtime-routine
+a = 10..20 / 5
+b = 5..15 / 5
+c = 3 | 5
+also: 19, 30
+Q: Bath {a} min, story {b} min, teeth {c} min. Lights out is 7:30 in the evening. What time do we start the routine?
+V: answer time(19, 30) - {a} min - {b} min - {c} min
+A: time({(1170 - a - b - c) // 60}, {(1170 - a - b - c) % 60})
+R: Start at {1170 - a - b - c:T}.
+R: Begin the routine at {1170 - a - b - c:T}.
+
+=== faster-runner
+a = 24..30
+b = 25..34
+if a != b
+Q: Sam did the 5k in {a} minutes, Joe took {b}. How much quicker was whoever won?
+V: answer abs({a} min - {b} min)
+A: {abs(a - b)} min
+R: {abs(a - b)} minutes quicker.
+R: The winner was {abs(a - b)} minutes ahead.
+
+=== language-streak
+m = 8..20
+also: 30
+Q: I do {m} minutes on the language app every single day. After thirty days straight, how many hours is that?
+V: answer round({m} min * 30 / 1 h, 1)
+A: {dec(m * 30 / 60, 1)}
+R: {dec(m * 30 / 60, 1)} hours.
+R: Over thirty days, {dec(m * 30 / 60, 1)} hours.
+
+=== fortnight-hours
+h = 2..6
+also: 14
+Q: Two weeks of {h} hours a day at the stall. How long is that in total?
+V: answer {h} h * 14
+A: {h * 14} h
+R: {h * 14} hours.
+R: {h * 14} hours over the fortnight.
+
+=== course-last-day
+d = 1..25
+m = 1..8
+w = 4..10
+Q: Evening class begins {date(2026, m, d)} and runs for {w:w} weeks. The last session is {w * 7} days after the first. On what date is that?
+V: answer date(2026, {m}, {d}) + {w * 7} days
+A: {date(2026, m, d) + days(w * 7)}
+R: It finishes on {date(2026, m, d) + days(w * 7)}.
+R: The last day lands on {date(2026, m, d) + days(w * 7)}.
+
+=== exam-weekday
+d = 1..28
+n = 15..45
+Q: Revision starts on {date(2026, 5, d)} and the exam is {n} days later. What day of the week is the exam?
+V: answer weekday(date(2026, 5, {d}) + {n} days)
+A: {weekday(date(2026, 5, d) + days(n))}
+R: The exam is on a {weekday(date(2026, 5, d) + days(n))}.
+R: It falls on a {weekday(date(2026, 5, d) + days(n))}.
+
+=== slot-logic
+x = Maya | Tess | Ines | Noor
+Q: Three friends, {x}, Ben and Ola, booked one time slot each: early, middle, late. {x} didn't take early, Ben took late. Who got which?
+V: type Slot is early or middle or late
+answer find {x:l}, ben, ola in Slot
+  where distinct({x:l}, ben, ola)
+    and {x:l} != early
+    and ben = late
+A: 1 solution {x:l} = middle, ben = late, ola = early
+R: {x} took the middle slot, Ben late and Ola early.
+R: Ola has early, {x} middle and Ben late.
+
+=== homework-split
+t = 60 | 75 | 90 | 120
+if t % 3 == 0
+also: 2
+Q: Homework tonight is {t} minutes, and maths takes twice as long as French. How long for each?
+V: answer find maths, french in 0..{t}
+  where maths = 2 * french
+    and maths + french = {t}
+A: 1 solution maths = {t * 2 // 3}, french = {t // 3}
+R: Maths gets {t * 2 // 3} minutes and French {t // 3}.
+R: {t * 2 // 3} minutes for maths, {t // 3} for French.
+
+=== read-then-more
+t = 60 | 70 | 90
+x = 15 | 20 | 25
+Q: i read for a bit, then another {x} minutes, and that was {t} in all. what was the first bit?
+V: answer solve a + {x} = {t} for a
+A: a = {t - x}
+R: The first stretch was {t - x} minutes.
+R: {t - x} minutes.
+
+=== mixed-units-compare
+h = 1..3
+m = 5..55 / 5
+d = 5..25 / 5
+if d != 0
+Q: Which is longer, a film of {h} h {m} min or one that's {h * 60 + m + d} minutes, and by how much?
+V: let a = {h} h + {m} min
+let b = {h * 60 + m + d} min
+answer (longer: if a > b then "the first" else "the second", by: abs(a - b) in min)
+A: (longer: "the second", by: {d} min)
+R: The second is longer, by {d} minutes.
+R: The {h * 60 + m + d}-minute one wins by {d} minutes.
+
+=== fridge-to-fit
+h = 4 | 8 | 12
+also: 3, 40
+Q: The tap drips 3 litres every 40 minutes. How many litres go down the drain in {h} hours?
+V: answer 3 * ({h} h / 40 min)
+A: {3 * h * 60 // 40}
+R: {3 * h * 60 // 40} litres.
+R: About {3 * h * 60 // 40} litres over those {h} hours.
+
+=== alarm-for-sleep
+a = 360 | 375 | 390 | 405 | 420
+s = 7 | 8 | 9
+Q: Alarm at {a:t}. I want {s:w} hours of sleep. When do I have to be in bed?
+V: answer time({a // 60}, {a % 60}) - {s} h
+A: time({(a - s * 60) % 1440 // 60}, {(a - s * 60) % 60})
+R: In bed by {(a - s * 60) % 1440:T}.
+R: Lights out at {(a - s * 60) % 1440:T}.
+
+=== printer-run
+p = 120..360 / 60
+r = 12 | 15 | 20 | 30
+if p % r == 0
+Q: Printer does {r} pages a minute. Print run is {p} pages. Minutes?
+V: answer {p} / {r} * 1 min
+A: {p // r} min
+R: {p // r} minutes.
+R: It'll take {p // r} minutes.
+
+=== game-slots-between
+a = 1110 | 1140 | 1170
+b = 1290 | 1320 | 1350
+g = 20 | 25 | 30
+Q: Between {a:T} and {b:T}, how many {g}-minute games fit?
+V: answer (time({b // 60}, {b % 60}) - time({a // 60}, {a % 60})) div {g} min
+A: {(b - a) // g}
+R: {(b - a) // g} games fit.
+R: You can play {(b - a) // g}.
+
+=== concert-over
+d = 1140 | 1170 | 1200
+s = 30 | 40 | 45
+c = 20 | 25 | 30
+h = 80 | 90 | 100
+also: 30
+Q: Doors open at {d:T}, but the support act only starts {s} minutes after that. They play thirty minutes, there's a {c} minute changeover, then the headliner plays {h}. When is it all over?
+V: answer time({d // 60}, {d % 60}) + {s} min + 30 min + {c} min + {h} min
+A: time({(d + s + 30 + c + h) // 60 % 24}, {(d + s + 30 + c + h) % 60})
+R: It's all over at {(d + s + 30 + c + h) % 1440:T}.
+R: Curtains at {(d + s + 30 + c + h) % 1440:T}.
+
+=== school-year-practice
+m = 20..40 / 5
+w = 32..38
+also: 3
+Q: My daughter practises violin {m} minutes, three times a week, for {w} weeks of school. Hours across the year?
+V: answer round({m} min * 3 * {w} / 1 h, 1)
+A: {dec(m * 3 * w / 60, 1)}
+R: About {dec(m * 3 * w / 60, 1)} hours.
+R: {dec(m * 3 * w / 60, 1)} hours over the year.
+
+=== hours-in-minutes
+h = 2..6
+m = 5..55 / 5
+Q: how many minutes is {h} hours and {m} minutes?
+V: answer ({h} h + {m} min) in min
+A: {h * 60 + m} min
+R: {h * 60 + m} minutes.
+R: That makes {h * 60 + m} minutes.
+
+=== minutes-to-hm
+m = 130..400 / 5
+if m % 60 != 0
+Q: The train ride is {m} minutes. Could you say that in hours and minutes?
+V: let gap = {m} min
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {m // 60}, minutes: {m % 60} min)
+R: {m // 60} hours and {m % 60} minutes.
+R: That's {m // 60} h {m % 60} min.
+
+=== lectures-weeks
+n = 18..30 / 2
+k = 3 | 4 | 5
+if n % k != 0
+Q: Course has {n} lectures and I can attend {k:w} each week. How many weeks until I've seen them all, counting a part week as a week?
+V: answer ceiling({n} / {k})
+A: {ceil(n / k)}
+R: {ceil(n / k)} weeks.
+R: It'll take {ceil(n / k)} weeks, the last one only partly.
+
+=== eight-hour-lunch
+s = 480 | 510 | 540
+e = 990 | 1020 | 1050 | 1080
+also: 45
+Q: I start at {s:t} and finish at {e:t}, and I take 45 minutes for lunch which isn't paid. How many paid minutes is my day?
+V: answer (time({e // 60}, {e % 60}) - time({s // 60}, {s % 60}) - 45 min) in min
+A: {e - s - 45} min
+R: {e - s - 45} paid minutes.
+R: You're paid for {e - s - 45} minutes a day.
+
+=== overtime-today
+s = 470 | 480 | 495
+e = 1010 | 1030 | 1050 | 1060
+if e - s != 480
+also: 8
+Q: Clocked in {s:t}, clocked out {e:t}, normal day eight hours. Any overtime, and how much?
+V: let worked = time({e // 60}, {e % 60}) - time({s // 60}, {s % 60})
+answer (over: worked > 8 h, extra: abs(worked - 8 h) in min)
+A: (over: {"true" if e - s > 480 else "false"}, extra: {abs(e - s - 480)} min)
+R: {"Yes" if e - s > 480 else "No"}, you were {abs(e - s - 480)} minutes {"over" if e - s > 480 else "under"}.
+R: {"Yes" if e - s > 480 else "No"}: {abs(e - s - 480)} minutes {"extra" if e - s > 480 else "short"}.
+
+=== egg-batches
+e = 6 | 8 | 10 | 12
+p = 3 | 4
+m = 7 | 9 | 11
+if e % p == 0
+Q: I have {e} eggs to boil and my pan takes {p:w} at once. Each batch is {m} minutes. How long altogether?
+V: answer ceiling({e} / {p}) * {m} min
+A: {e // p * m} min
+R: {e // p * m} minutes in all.
+R: It takes {e // p * m} minutes.
+
+=== playlist-loops
+h = 3 | 4 | 5
+p = 47 | 52 | 58 | 64
+Q: Our party runs {h} hours and the playlist is {p} minutes. How many times does it play right through?
+V: answer {h} h div {p} min
+A: {h * 60 // p}
+R: {h * 60 // p} full times.
+R: The playlist gets through {h * 60 // p} complete plays.
+
+=== hair-appointment
+s = 800 | 830 | 860
+a = 30 | 35 | 40
+also: 10, 25
+Q: Hair appt at {s:T}: colour sits {a} min, the rinse is 10, blow-dry 25. What time do I walk out?
+V: answer time({s // 60}, {s % 60}) + {a} min + 10 min + 25 min
+A: time({(s + a + 35) // 60}, {(s + a + 35) % 60})
+R: You walk out at {s + a + 35:T}.
+R: Done at {s + a + 35:T}.
+
+=== half-hour-nights
+n = 8 | 10 | 12 | 14
+also: 30
+Q: I do half an hour on the rower every night for {n:w} nights. Hours total?
+V: answer 30 min * {n} / 1 h
+A: {n / 2}
+R: {n / 2} hours in total.
+R: {n / 2} hours over the {n} nights.
+
+=== cooking-class
+m = 35..55 / 5
+n = 3..4
+also: 15
+Q: Cooking class: {n:w} dishes, {m} minutes each. Total time at the stove?
+V: answer {m} min * {n}
+A: {m * n} min
+R: {m * n} minutes.
+R: You'll be cooking for {m * n} minutes.
+Q: And if we get a fifteen minute break between each dish?
+V: answer {m} min * {n} + 15 min * ({n} - 1)
+A: {m * n + 15 * (n - 1)} min
+R: Then it's {m * n + 15 * (n - 1)} minutes.
+R: {m * n + 15 * (n - 1)} minutes with the breaks.
+
+=== esl-movie-left
+f = 105..150 / 5
+w = 30..80 / 5
+Q: Please, movie is {f} minute. I watch {w} minute already. How much minute is left?
+V: answer {f} min - {w} min
+A: {f - w} min
+R: {f - w} minutes are left.
+R: You have {f - w} minutes more to watch.
+
+=== kid-play-time
+a = 45 | 60
+b = 15..40 / 5
+Q: Mum says I can play for {a} minutes and I already played {b}. How many more minutes can I play?
+V: answer {a} min - {b} min
+A: {a - b} min
+R: You can play {a - b} more minutes.
+R: {a - b} more minutes, then it's done.
+
+=== roofing-days
+j = 30..60 / 6
+n = 2..3
+also: 8
+Q: Roofing job is about {j} hours of work. I've got {n:w} lads, eight hour days. How many days do we need, rounding up?
+V: answer ceiling({j} h / {n} / 8 h)
+A: {ceil(j / n / 8)}
+R: {ceil(j / n / 8)} days.
+R: Allow {ceil(j / n / 8)} days for it.
+
+=== leave-for-meeting
+m = 540 | 555 | 570
+b = 20..35 / 5
+w = 6..12
+Q: so the meeting is at {m:t}, the bus takes {b} and then it's a {w} minute walk, when do I need to be out the door
+V: answer time({m // 60}, {m % 60}) - {b} min - {w} min
+A: time({(m - b - w) // 60}, {(m - b - w) % 60})
+R: Be out the door by {m - b - w:t}.
+R: Leave at {m - b - w:t}.
+
+=== flight-landing
+d = 360..480 / 10
+h = 2..4
+m = 10 | 25 | 40 | 50
+Q: Departure {d:t}, flight time {h:w} hours {m} minutes. When do we land, same time zone?
+V: answer time({d // 60}, {d % 60}) + {h} h + {m} min
+A: time({(d + h * 60 + m) // 60}, {(d + h * 60 + m) % 60})
+R: You land at {d + h * 60 + m:t}.
+R: Touchdown at {d + h * 60 + m:t}.
+
+=== timecard-week
+a = 6..9
+b = 6..9
+c = 6..9
+d = 6..9
+Q: Hours this week were {a}, {b}, {c} and {d} Monday to Thursday. What's the average per day?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 2)
+A: {dec((a + b + c + d) / 4, 2)}
+R: An average of {dec((a + b + c + d) / 4, 2)} hours a day.
+R: {dec((a + b + c + d) / 4, 2)} hours per day.
+
+=== parking-choice
+r = 2.2..3.4 / 0.2
+h = 4..7
+f = 9..14
+if r * h != f
+Q: Parking costs {r:2} an hour or a flat {f} for the day. I'll be there {h} hours. Which is cheaper, and what do I pay?
+V: let hourly = {r} * {h}
+answer (cheaper: if hourly < {f} then "hourly" else "flat rate", pay: min(hourly, {f}))
+A: (cheaper: "{"hourly" if r * h < f else "flat rate"}", pay: {min(r * h, f)})
+R: Go {"hourly" if r * h < f else "flat rate"} and pay {min(r * h, f):2}.
+R: The {"hourly" if r * h < f else "flat rate"} is cheaper at {min(r * h, f):2}.
+
+=== exam-third-gone
+e = 90 | 120 | 150 | 180
+also: 2, 3
+Q: Exam is {e} minutes. A third of it is gone. How much time is left?
+V: answer {e} min * 2 / 3
+A: {e * 2 // 3} min
+R: {e * 2 // 3} minutes remain.
+R: There are {e * 2 // 3} minutes left.
+
+=== chores-two-people
+a = 10..25 / 5
+b = 10..25 / 5
+c = 10..25 / 5
+d = 25..50 / 5
+if a + b + c != d
+Q: Mia did three chores of {a}, {b} and {c} minutes. Joe did one chore of {d} minutes. Who spent longer on chores, and by how many minutes?
+V: let mia = {a} min + {b} min + {c} min
+let joe = {d} min
+answer (who: if mia > joe then "Mia" else "Joe", by: abs(mia - joe))
+A: (who: "{"Mia" if a + b + c > d else "Joe"}", by: {abs(a + b + c - d)} min)
+R: {"Mia" if a + b + c > d else "Joe"} spent longer, by {abs(a + b + c - d)} minutes.
+R: {"Mia" if a + b + c > d else "Joe"} by {abs(a + b + c - d)} minutes.
+
+=== practice-weekly-goal
+d = 60 | 75 | 90
+g = 8 | 9 | 10
+if d * 6 != g * 60
+also: 6
+Q: Coach wants {g} hours of practice a week. I do {d} minutes a day, six days a week. Is that enough, and what's the difference in minutes?
+V: let mine = {d} min * 6
+answer (enough: mine >= {g} h, diff: abs(mine - {g} h) in min)
+A: (enough: {"true" if d * 6 >= g * 60 else "false"}, diff: {abs(d * 6 - g * 60)} min)
+R: {"Yes" if d * 6 >= g * 60 else "No"}, you're {abs(d * 6 - g * 60)} minutes {"over" if d * 6 >= g * 60 else "short"}.
+R: {"Yes" if d * 6 >= g * 60 else "No"}. {abs(d * 6 - g * 60)} minutes {"extra" if d * 6 >= g * 60 else "missing"}.
+
+=== party-cake-start
+p = 960 | 1020 | 1080
+b = 35 | 40 | 45
+c = 20 | 30
+also: 15
+Q: Cake needs the oven to heat up fifteen minutes, then {b} minutes of baking, then {c} to cool. Party is at {p:T}. When do I switch the oven on?
+V: answer time({p // 60}, {p % 60}) - 15 min - {b} min - {c} min
+A: time({(p - 15 - b - c) // 60}, {(p - 15 - b - c) % 60})
+R: Switch it on at {p - 15 - b - c:T}.
+R: Oven on at {p - 15 - b - c:T}.
+
+=== layover-wait
+a = 840 | 860 | 880 | 900
+g = 130..250 / 5
+if g % 60 != 0
+Q: Landing {a:t}, and my connection leaves at {a + g:t}. How long is the layover, hours and minutes?
+V: let wait = time({(a + g) // 60}, {(a + g) % 60}) - time({a // 60}, {a % 60})
+answer (hours: floor(wait / 1 h), minutes: wait mod 1 h)
+A: (hours: {g // 60}, minutes: {g % 60} min)
+R: A layover of {g // 60} hours {g % 60} minutes.
+R: You wait {g // 60} h {g % 60} min.
+
+=== night-shift
+e = 330 | 360 | 390 | 420
+also: 22, 24
+Q: Night shift from 10 pm to {e:t}. Hours on the clock?
+V: answer (time({e // 60}, {e % 60}) - time(22, 0) + 24 h) in h
+A: {(e - 1320 + 1440) / 60} h
+R: {(e - 1320 + 1440) / 60} hours.
+R: It's a {(e - 1320 + 1440) / 60}-hour shift.
+
+=== rota-three-families
+h = 6 | 9 | 12 | 15
+also: 3
+Q: Three families share {h} hours of babysitting each week. If they split it evenly, what does each family cover?
+V: answer {h} h / 3
+A: {h // 3} h
+R: {h // 3} hours each.
+R: Each family covers {h // 3} hours.
+
+=== week-minutes-avg
+h = 5..9
+m = 5 | 15 | 25 | 35 | 45
+also: 7
+Q: Total screen time this week was {h} hours {m} minutes. Per day, how many minutes on average (one decimal)?
+V: answer round(({h} h + {m} min) / 7 / 1 min, 1)
+A: {dec((h * 60 + m) / 7, 1)}
+R: About {dec((h * 60 + m) / 7, 1)} minutes a day.
+R: {dec((h * 60 + m) / 7, 1)} minutes per day.
+
+=== dog-walks
+a = 15..30 / 5
+n = 3
+also: 3, 7
+Q: Our spaniel gets {n:w} walks a day of {a} minutes each. Hours of walking in a week?
+V: answer round({a} min * 3 * 7 / 1 h, 2)
+A: {dec(a * 3 * 7 / 60, 2)}
+R: {dec(a * 3 * 7 / 60, 2)} hours of walking a week.
+R: Around {dec(a * 3 * 7 / 60, 2)} hours.
+
+=== nightly-vs-weekly-gaming
+n = 40..90 / 10
+w = 4..9
+if n * 7 != w * 60
+also: 7
+Q: Do I play more by gaming {n} minutes every night, or {w} hours once a week? Say which one and the gap in minutes.
+V: let nightly = {n} min * 7
+let weekly = {w} h
+answer (more: if nightly > weekly then "every night" else "once a week", by: abs(nightly - weekly) in min)
+A: (more: "{"every night" if n * 7 > w * 60 else "once a week"}", by: {abs(n * 7 - w * 60)} min)
+R: Playing {"every night" if n * 7 > w * 60 else "once a week"} is more, by {abs(n * 7 - w * 60)} minutes.
+R: {"Every night" if n * 7 > w * 60 else "Once a week"} wins by {abs(n * 7 - w * 60)} minutes.
+
+=== cinema-trailers
+s = 1110 | 1170 | 1200 | 1230
+f = 100..155 / 5
+also: 20
+Q: Cinema shows the movie from {s:T}, with 20 minutes of trailers first. The movie is {f} minutes. When will I be back out in the street?
+V: answer time({s // 60}, {s % 60}) + 20 min + {f} min
+A: time({(s + 20 + f) // 60 % 24}, {(s + 20 + f) % 60})
+R: You'll be out at {(s + 20 + f) % 1440:T}.
+R: {(s + 20 + f) % 1440:T}, roughly.
+
+=== reading-goal-percent
+g = 120 | 150 | 180 | 240
+d = 30..100 / 10
+Q: Goal is {g} minutes of reading this week. Done {d} so far. What percent of the goal is that?
+V: answer round({d} min / {g} min * 100, 1)
+A: {dec(d / g * 100, 1)}
+R: {dec(d / g * 100, 1)} percent of the goal.
+R: You're at {dec(d / g * 100, 1)} percent.
+
+=== project-hours-days
+p = 20 | 24 | 30 | 36 | 40
+d = 4 | 5 | 6 | 8
+if p % d == 0
+Q: Need to put {p} hours into this project before Friday and there are {d:w} working days. How many hours per day?
+V: answer {p} h / {d}
+A: {p // d} h
+R: {p // d} hours a day.
+R: You need to do {p // d} hours each day.
+
+=== boil-and-chill
+a = 8..12
+b = 20..40 / 5
+c = 90 | 120 | 180
+Q: Potato salad: boil {a} min, cool {b} min, then chill in the fridge for {c} min. How long from start to serving?
+V: answer {a} min + {b} min + {c} min
+A: {a + b + c} min
+R: {a + b + c} minutes.
+R: {a + b + c} minutes before you can serve it.
+
+=== washing-machine-eco
+e = 150 | 165 | 180 | 195
+q = 30 | 45 | 60
+Q: Eco cycle runs {e} minutes while the quick wash runs {q}. How many minutes does the quick wash save?
+V: answer {e} min - {q} min
+A: {e - q} min
+R: It saves {e - q} minutes.
+R: {e - q} minutes quicker.
+
+=== bike-laps
+l = 3 | 4 | 5
+t = 18 | 24 | 30
+n = 8 | 10 | 12
+if (t * n) % l == 0
+Q: {l} laps of the park take me {t} minutes. At that pace, how long do {n} laps take?
+V: answer {t} min / {l} * {n}
+A: {t * n / l} min
+R: {t * n / l} minutes.
+R: About {t * n / l} minutes for {n} laps.
+
+=== sleep-hours-fit
+b = 1260 | 1290 | 1320 | 1350
+w = 360 | 390 | 420
+if (w - b + 1440) % 30 == 0
+also: 24, 8
+Q: Bedtime is {b:T} and I get up at {w:t}. Do I get at least eight hours, yes or no?
+V: let sleep = time({w // 60}, {w % 60}) - time({b // 60}, {b % 60}) + 24 h
+answer (enough: sleep >= 8 h, sleep: sleep in h)
+A: (enough: {"true" if w - b + 1440 >= 480 else "false"}, sleep: {(w - b + 1440) / 60} h)
+R: {"Yes" if w - b + 1440 >= 480 else "No"}, you'd sleep {(w - b + 1440) / 60} hours.
+R: {"Yes" if w - b + 1440 >= 480 else "No"}, that's {(w - b + 1440) / 60} hours of sleep.
+
+=== video-edit
+c = 45..120 / 15
+r = 3 | 4
+if (r * c) % 30 == 0
+Q: Editing one minute of video takes me {r} minutes. The cut is {c} minutes long. How many hours will the editing take?
+V: answer {r} * {c} min in h
+A: {r * c / 60} h
+R: {r * c / 60} hours of editing.
+R: Around {r * c / 60} hours.
+
+=== quiz-round
+n = 8..12
+s = 45 | 60 | 90
+if (s * n) % 30 == 0
+Q: Pub quiz: {n} questions and a {s} second timer per question. How many minutes will the round last?
+V: answer {s} s * {n} in min
+A: {s * n / 60} min
+R: {s * n / 60} minutes.
+R: The round lasts {s * n / 60} minutes.
+
+=== two-shifts-gap
+a = 360 | 420 | 480
+b = 840 | 900 | 960
+if b - a - 360 > 0
+Q: My first shift ends at {a + 360:t} and the second one starts at {b:t}. How long's the break between?
+V: answer (time({b // 60}, {b % 60}) - time({(a + 360) // 60}, {(a + 360) % 60})) in min
+A: {b - a - 360} min
+R: The break is {b - a - 360} minutes.
+R: {b - a - 360} minutes between shifts.
+
+=== tea-brewing
+t = 3..5
+c = 3..6
+Q: Black tea needs {t} minutes to brew and I'm making {c:w} pots, one after another. How long, brewing only?
+V: answer {t} min * {c}
+A: {t * c} min
+R: {t * c} minutes of brewing.
+R: That's {t * c} minutes.
+
+=== hourly-rate-from-day
+p = 90 | 120 | 150 | 180 | 210
+h = 2..4
+m = 30
+Q: The plumber charged {p} for a job that ran {h} hours and {m} minutes. What was his hourly rate?
+V: answer round({p} / (({h} h + {m} min) / 1 h), 2)
+A: {dec(p / (h + 1 / 2), 2)}
+R: That's {dec(p / (h + 1 / 2), 2)} an hour.
+R: He worked out at {dec(p / (h + 1 / 2), 2)} per hour.
+
+=== season-binge
+e = 8 | 10 | 12
+m = 42 | 45 | 48 | 52
+Q: {e} episodes, {m} minutes each, total in hours?
+V: answer round({m} min * {e} / 1 h, 2)
+A: {dec(m * e / 60, 2)}
+R: {dec(m * e / 60, 2)} hours.
+R: The season is {dec(m * e / 60, 2)} hours.
+
+=== sauna-sessions
+s = 12 | 15 | 20
+n = 3 | 4
+r = 5 | 10
+Q: At the spa I'll do {n:w} sauna rounds of {s} minutes with {r}-minute cool-downs in between. How long is that from the first step in to the last step out?
+V: answer {s} min * {n} + {r} min * ({n} - 1)
+A: {s * n + r * (n - 1)} min
+R: {s * n + r * (n - 1)} minutes.
+R: All in, {s * n + r * (n - 1)} minutes.
+
+=== bus-or-bike
+b = 25..45 / 5
+w = 6..12
+k = 20..38 / 2
+if b + w != k
+also: 2
+Q: Bus ride is {b} minutes plus {w} minutes of walking at each end. Cycling straight there takes {k}. Which gets me there sooner?
+V: let bus = {b} min + {w} min * 2
+let bike = {k} min
+answer (sooner: if bike < bus then "bike" else "bus", by: abs(bus - bike))
+A: (sooner: "{"bike" if k < b + 2 * w else "bus"}", by: {abs(k - b - 2 * w)} min)
+R: The {"bike" if k < b + 2 * w else "bus"} is sooner, by {abs(k - b - 2 * w)} minutes.
+R: Take the {"bike" if k < b + 2 * w else "bus"}; it saves {abs(k - b - 2 * w)} minutes.
+
+=== ironing-pile
+n = 8..20
+m = 3 | 4 | 5
+if n * m != 75
+also: 75
+Q: There are {n} shirts to iron at {m} minutes a shirt, and I've got a podcast that's an hour and a quarter. Will it last me?
+V: let job = {n} min * {m}
+answer (lasts: 75 min >= job, job: job)
+A: (lasts: {"true" if 75 >= n * m else "false"}, job: {n * m} min)
+R: {"Yes" if 75 >= n * m else "No"}, the ironing takes {n * m} minutes, so the podcast {"covers it" if 75 >= n * m else "runs out first"}.
+R: {"Yes" if 75 >= n * m else "No"}: {n * m} minutes of ironing against the podcast's seventy-five.
+
+=== homework-per-night
+t = 8..14
+d = 4 | 5
+if (t * 60) % d == 0
+Q: Teacher says {t} hours of reading for the week, spread over {d:w} nights. How many minutes is that a night?
+V: answer {t} h / {d} in min
+A: {t * 60 / d} min
+R: {dec(t * 60 / d, 0)} minutes a night.
+R: About {dec(t * 60 / d, 0)} minutes each night.
+
+=== bake-sale-ovens
+t = 20 | 25 | 30
+b = 4 | 6 | 8
+o = 2
+Q: Cookies bake {t} minutes per tray and I have {b} trays, but only {o:w} fit in the oven at a time. How long to bake them all?
+V: answer ceiling({b} / {o}) * {t} min
+A: {b // o * t} min
+R: {b // o * t} minutes in the oven.
+R: It'll take {b // o * t} minutes.
+
+=== sprint-intervals
+n = 6..10
+a = 30 | 45 | 60
+r = 90 | 120
+if ((a + r) * n) % 30 == 0
+Q: Intervals: {n} sprints of {a} seconds each, with {r} seconds rest after each. Total workout in minutes?
+V: answer ({a} s + {r} s) * {n} in min
+A: {(a + r) * n / 60} min
+R: {(a + r) * n / 60} minutes.
+R: The workout lasts {(a + r) * n / 60} minutes.
+
+=== caller-wait
+a = 4..12
+b = 4..12
+c = 4..12
+if a != b and b != c and a != c
+Q: Rang support three times, kept waiting {a}, {b} and {c} minutes. The longest wait?
+V: answer max([{a} min, {b} min, {c} min])
+A: {max(a, b, c)} min
+R: {max(a, b, c)} minutes was the longest.
+R: Your longest wait was {max(a, b, c)} minutes.
+
+=== sunlight-length
+r = 330 | 360 | 390 | 420
+s = 1080 | 1140 | 1200 | 1260
+Q: Sun rose at {r:t} and set at {s:T}. How long was it up for, in hours and minutes?
+V: let sun = time({s // 60}, {s % 60}) - time({r // 60}, {r % 60})
+answer (hours: floor(sun / 1 h), minutes: sun mod 1 h)
+A: (hours: {(s - r) // 60}, minutes: {(s - r) % 60} min)
+R: Daylight lasted {(s - r) // 60} hours {(s - r) % 60} minutes.
+R: {(s - r) // 60} h {(s - r) % 60} min of sun.
+
+=== tutor-bill
+r = 20..45 / 5
+h = 1..3
+m = 15 | 30 | 45
+Q: tutor comes {h} hour{h:s} and {m} minutes every week, {r} euros an hour, billed by the minute. What's one visit?
+V: answer round(({h} h + {m} min) / 1 h * {r}, 2)
+A: {dec((h * 60 + m) / 60 * r, 2)}
+R: One visit is {(h * 60 + m) / 60 * r:2} euros.
+R: {(h * 60 + m) / 60 * r:2} euros a visit.
+
+=== longer-or-shorter-song
+a = 3.5..6.5 / 0.5
+b = 3.5..6.5 / 0.5
+if a != b
+Q: Song one is {a} minutes and song two is {b}. Is the second one longer than the first, and what's the gap?
+V: answer (longer: {b} min > {a} min, gap: abs({b} min - {a} min))
+A: (longer: {"true" if b > a else "false"}, gap: {abs(b - a)} min)
+R: {"Yes" if b > a else "No"}, the gap is {abs(b - a)} minutes.
+R: {"Yes" if b > a else "No"}; they differ by {abs(b - a)} minutes.
+
+=== trip-legs
+a = 45..90 / 15
+b = 20..50 / 10
+c = 60..120 / 20
+also: 8, 15
+Q: Journey: {a} min on the train, {b} min changing, {c} min on the coach. When do I arrive if I set off at 8:15 in the morning?
+V: answer time(8, 15) + {a} min + {b} min + {c} min
+A: time({(495 + a + b + c) // 60}, {(495 + a + b + c) % 60})
+R: You arrive at {495 + a + b + c:t}.
+R: Arrival at {495 + a + b + c:t}.
+
+=== gran-phone-per-minute
+m = 40..90 / 10
+c = 0.05..0.12 / 0.01
+Q: The prepaid card charges {c:2} per minute. I talked to Granny for {m} minutes. What did it cost?
+V: answer round({m} * {c}, 2)
+A: {dec(m * c, 2)}
+R: The call cost {m * c:2}.
+R: You paid {m * c:2}.
+
+=== stopwatch-avg
+a = 11..14
+b = 11..14
+c = 11..14
+d = 11..14
+also: 4
+Q: Four timed laps: {a}, {b}, {c} and {d} minutes. The average lap time?
+V: answer round(({a} min + {b} min + {c} min + {d} min) / 4 / 1 min, 2)
+A: {dec((a + b + c + d) / 4, 2)}
+R: {dec((a + b + c + d) / 4, 2)} minutes on average.
+R: An average lap of {dec((a + b + c + d) / 4, 2)} minutes.
+
+=== charge-time
+r = 3 | 4 | 5
+p = 40 | 60 | 80
+if (p * 5) % r == 0
+also: 5
+Q: Phone gains {r} percent every 5 minutes. How long to go from nothing to {p} percent?
+V: answer {p} / {r} * 5 min
+A: {p * 5 / r} min
+R: {dec(p * 5 / r, 0)} minutes.
+R: About {dec(p * 5 / r, 0)} minutes to {p} percent.
+
+=== daily-hours-left
+u = 6..16
+also: 24
+Q: It is {u} hours past midnight. How many hours of this twenty-four-hour day remain?
+V: answer 24 h - {u} h
+A: {24 - u} h
+R: {24 - u} hours left.
+R: There are {24 - u} hours of today left.
+
+=== escape-room
+a = 14..26
+b = 12..22
+c = 9..18
+if a + b + c < 55
+also: 60
+Q: Escape room gives you an hour. We spent {a} on the first puzzle, {b} on the second and {c} on the third. What's left for the finale?
+V: answer 60 min - {a} min - {b} min - {c} min
+A: {60 - a - b - c} min
+R: {60 - a - b - c} minutes for the finale.
+R: You have {60 - a - b - c} minutes left.
+
+=== guitar-hero-songs
+n = 5 | 6 | 7 | 8
+m = 3 | 4
+also: 1
+Q: Setlist of {n} songs, about {m} min each, and a one-minute pause between songs. Gig length in minutes?
+V: answer {m} min * {n} + 1 min * ({n} - 1)
+A: {m * n + n - 1} min
+R: {m * n + n - 1} minutes.
+R: The set runs {m * n + n - 1} minutes.
+
+=== sit-ups
+r = 20 | 30 | 40
+also: 15
+Q: i can do {r} sit-ups a minute. how many in a quarter of an hour
+V: answer {r} * (15 min / 1 min)
+A: {r * 15}
+R: {r * 15} sit-ups.
+R: You'd get through {r * 15}.
+
+=== pizza-dough-rises
+a = 45 | 60 | 90
+also: 2
+Q: Dough rises {a} minutes, then I knock it back and it rises half that again. Total rising time?
+V: answer {a} min + {a} min / 2
+A: {a + a / 2} min
+R: {a + a / 2} minutes of rising.
+R: In all it rises for {a + a / 2} minutes.
+
+=== marathon-time
+h = 3..5
+m = 5..55 / 5
+Q: Marathon finish: {h} h {m} min. How many minutes in total, please?
+V: answer ({h} h + {m} min) in min
+A: {h * 60 + m} min
+R: {h * 60 + m} minutes in total.
+R: That's {h * 60 + m} minutes.
+
+=== homework-two-kids
+a = 20..50 / 5
+b = 20..50 / 5
+if a != b
+Q: Ravi needed {a} minutes for his homework and Anja needed {b}. How much longer did the slower one take, and who was it?
+V: let times = {{"Ravi": {a} min, "Anja": {b} min}}
+let slow = max(values(times))
+answer (who: first([p for p in keys(times) where get(times, p) = slow]), longer_by: abs({a} min - {b} min))
+A: (who: "{"Ravi" if a > b else "Anja"}", longer_by: {abs(a - b)} min)
+R: {"Ravi" if a > b else "Anja"} was slower by {abs(a - b)} minutes.
+R: {"Ravi" if a > b else "Anja"} took {abs(a - b)} minutes longer.
+
+=== hours-in-lessons
+w = 30 | 36 | 40
+l = 45 | 50 | 55 | 60
+also: 5
+Q: A school year of {w} weeks, {l}-minute lessons, five of them a week in maths. How many hours of maths in the year?
+V: answer round({w} * 5 * {l} min / 1 h, 1)
+A: {dec(w * 5 * l / 60, 1)}
+R: About {dec(w * 5 * l / 60, 1)} hours of maths.
+R: {dec(w * 5 * l / 60, 1)} hours across the year.
+
+=== speed-1-25
+v = 40 | 60 | 80 | 100
+Q: What's the new length of a {v} minute video played at 1.25 times speed?
+V: answer {v} min / 1.25
+A: {v / 1.25} min
+R: {v / 1.25} minutes.
+R: It would run {v / 1.25} minutes.
+
+=== grandpa-chess
+g = 3 | 4 | 5
+m = 25..50 / 5
+Q: Grandpa and I play {g:w} games of chess most Sundays, around {m} minutes each. About how many hours is that in a Sunday?
+V: answer round({g} * {m} min / 1 h, 2)
+A: {dec(g * m / 60, 2)}
+R: About {dec(g * m / 60, 2)} hours each Sunday.
+R: {dec(g * m / 60, 2)} hours.
+
+=== wait-for-bread
+a = 8..12
+b = 35..50 / 5
+Q: My oven takes {a} minutes to warm up, then the loaf needs {b}. Counting from now, how long until it's out?
+V: answer {a} min + {b} min
+A: {a + b} min
+R: {a + b} minutes.
+R: {a + b} minutes from now.
+
+=== dentist-week
+n = 4 | 5 | 6
+m = 20 | 30 | 45
+Q: A dentist books {n:w} patients into a morning, each visit {m} minutes. How many hours does the morning run?
+V: answer round({n} * {m} min / 1 h, 2)
+A: {dec(n * m / 60, 2)}
+R: The morning is {dec(n * m / 60, 2)} hours.
+R: {dec(n * m / 60, 2)} hours.
+
+=== coffee-breaks
+b = 10 | 15 | 20
+w = 4 | 5
+also: 2, 4
+Q: Two coffee breaks of {b} minutes a day, {w:w} days a week. How many minutes of break is that over four weeks?
+V: answer {b} min * 2 * {w} * 4
+A: {b * 2 * w * 4} min
+R: {b * 2 * w * 4} minutes.
+R: That's {b * 2 * w * 4} minutes of coffee over four weeks.
+
+=== studying-for-finals
+s = 3 | 4 | 5
+d = 10 | 14 | 21
+Q: I study {s:w} hours a day for {d} days before finals. Total study hours?
+V: answer {s} h * {d}
+A: {s * d} h
+R: {s * d} hours.
+R: You'll put in {s * d} hours.
+
+=== bedtime-story-length
+p = 12 | 16 | 20 | 24
+m = 1.5 | 2
+Q: Story has {p} pages and I read about {m} minutes a page aloud. How long till they fall asleep, hopefully?
+V: answer {p} * {m} min
+A: {p * m} min
+R: {p * m} minutes.
+R: About {p * m} minutes of reading.
+
+=== washing-line
+n = 3..5
+t = 90 | 120 | 150
+Q: {n:w} loads hung out and each takes {t} minutes to dry on the line, all at once. When they're dry, how many hours have passed?
+V: answer {t} min in h
+A: {t / 60} h
+R: {t / 60} hours.
+R: All dry after {t / 60} hours.
+
+=== lunch-hour-left
+a = 5..25
+b = 10..25
+Q: Lunch break is an hour; the queue ate {a} minutes and the walk back {b}. So how long's left to eat?
+V: answer (1 h - {a} min - {b} min) in min
+A: {60 - a - b} min
+R: {60 - a - b} minutes to eat.
+R: You've {60 - a - b} minutes left for the food.
+
+=== speed-time-distance-bike
+d = 20 | 30 | 36 | 45
+s = 12 | 15 | 18 | 20 | 24
+if (d * 60) % s == 0
+Q: Bike ride of {d} km, cruising at {s} km/h. Time in the saddle, in minutes?
+V: answer {d} km / {s} km/h in min
+A: {d * 60 // s} min
+R: {d * 60 // s} minutes.
+R: About {d * 60 // s} minutes in the saddle.
+
+=== most-screen-time
+a = 90..300 / 10
+b = 90..300 / 10
+c = 90..300 / 10
+if len({a, b, c}) == 3
+Q: Screen time yesterday: Elin {a} minutes, Tobias {b}, little Sol {c}. Who had the most, and how many minutes was it?
+V: let scr = {{"Elin": {a} min, "Tobias": {b} min, "Sol": {c} min}}
+let top = max(values(scr))
+answer (who: first([p for p in keys(scr) where get(scr, p) = top]), time: top)
+A: (who: "{"Elin" if a == max(a, b, c) else ("Tobias" if b == max(a, b, c) else "Sol")}", time: {max(a, b, c)} min)
+R: {"Elin" if a == max(a, b, c) else ("Tobias" if b == max(a, b, c) else "Sol")} had the most with {max(a, b, c)} minutes.
+R: It was {"Elin" if a == max(a, b, c) else ("Tobias" if b == max(a, b, c) else "Sol")}, at {max(a, b, c)} minutes.
+
+=== quid-per-hour
+q = 24..60 / 6
+h = 3 | 4 | 5
+Q: Paid {q} quid for a {h} hour session at the climbing wall, so what's that per hour?
+V: answer round({q} / {h}, 2)
+A: {dec(q / h, 2)}
+R: {dec(q / h, 2)} quid an hour.
+R: That works out at {dec(q / h, 2)} quid per hour.
+
+=== kr-parking
+r = 12..30 / 2
+m = 90..210 / 15
+Q: Parkeringen costs {r} kr an hour, charged by the minute. I stayed {m} minutes. What do I owe in kr?
+V: answer round({r} * {m} min / 1 h, 2)
+A: {dec(r * m / 60, 2)}
+R: You owe {dec(r * m / 60, 2)} kr.
+R: {dec(r * m / 60, 2)} kr.
+
+=== vet-wait
+a = 12..30
+b = 8..20
+Q: Vet's waiting room: {a} minutes before the nurse, then another {b} before the vet. Altogether I sat there for?
+V: answer {a} min + {b} min
+A: {a + b} min
+R: {a + b} minutes.
+R: You waited {a + b} minutes in all.
+
+=== song-fits-gap
+g = 150 | 180 | 200 | 240
+if g != 180
+also: 3
+Q: Is a {g} second song longer than three minutes, and by how many seconds?
+V: answer (longer: {g} s > 3 min, by: abs({g} s - 3 min) in s)
+A: (longer: {"true" if g > 180 else "false"}, by: {abs(g - 180)} s)
+R: {"Yes" if g > 180 else "No"}, by {abs(g - 180)} seconds.
+R: {"Yes" if g > 180 else "No"}; the difference is {abs(g - 180)} seconds.
+
+=== dinner-sequence
+a = 25..40 / 5
+b = 15..25 / 5
+c = 5..12
+Q: Veg takes {a} minutes, rice {b} and the fish {c}. If I do them all at the same time, when's everything ready, and how long is it if I do them one after another?
+V: answer (together: max([{a} min, {b} min, {c} min]), one_by_one: {a} min + {b} min + {c} min)
+A: (together: {max(a, b, c)} min, one_by_one: {a + b + c} min)
+R: At once it's {max(a, b, c)} minutes, one after another {a + b + c}.
+R: {max(a, b, c)} minutes together, or {a + b + c} minutes in sequence.
+
+=== twice-as-long
+t = 20..45 / 5
+also: 2
+Q: My brother's shower lasts {t} minutes and mine takes twice as long. Together how many minutes in the shower?
+V: answer {t} min + {t} min * 2
+A: {t * 3} min
+R: {t * 3} minutes between us.
+R: Together it's {t * 3} minutes.
+
+=== three-and-a-half
+d = 5 | 6 | 7
+also: 3.5
+Q: Rehearsal is three and a half hours on each of {d:w} days. How many hours is that in all?
+V: answer 3.5 h * {d}
+A: {7 * d / 2} h
+R: {7 * d / 2} hours.
+R: {7 * d / 2} hours of rehearsal.
+
+=== from-noon-to
+e = 805..1000 / 5
+if (e - 720) % 60 != 0
+also: 12
+Q: From noon until {e:T}, how many hours and minutes is that?
+V: let gap = time({e // 60}, {e % 60}) - time(12, 0)
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(e - 720) // 60}, minutes: {(e - 720) % 60} min)
+R: {(e - 720) // 60} hours and {(e - 720) % 60} minutes.
+R: That's {(e - 720) // 60} h {(e - 720) % 60} min.
+
+=== slow-train
+d = 180 | 240 | 300
+a = 60 | 80 | 100
+b = 120 | 150
+if d % a == 0 and d % b == 0
+Q: The old line trundles {d} km at {a} km/h, the new line does it at {b} km/h. How many minutes does the new line save?
+V: answer {d} km / {a} km/h - {d} km / {b} km/h in min
+A: {d * 60 / a - d * 60 / b} min
+R: It saves {d * 60 / a - d * 60 / b} minutes.
+R: {d * 60 / a - d * 60 / b} minutes quicker.
+
+=== kids-share-turns
+m = 60 | 90 | 120
+k = 3 | 4 | 5 | 6
+if m % k == 0
+Q: Console time is {m} minutes tonight, shared equally between {k:w} children. How long is each turn in minutes?
+V: answer {m} min / {k}
+A: {m / k} min
+R: {m / k} minutes each.
+R: Each child gets {m / k} minutes.
+
+=== half-a-lesson
+l = 40 | 50 | 60 | 90
+also: 2
+Q: Half of our {l} minute lesson was a quiz. How long was the quiz?
+V: answer {l} min / 2
+A: {l / 2} min
+R: The quiz was {l / 2} minutes.
+R: {l / 2} minutes.
+
+=== hours-this-month
+h = 4..7
+d = 20 | 21 | 22
+Q: {h:c} hours of video calls on each of {d} working days this month. Total hours?
+V: answer {h} h * {d}
+A: {h * d} h
+R: {h * d} hours.
+R: {h * d} hours of calls in the month.
+
+=== cartoon-chunk
+n = 7 | 11 | 12
+m = 11 | 22
+if (m * n) % 60 != 0
+Q: Each cartoon runs {m} minutes and the kids want {n:w}. How long's that going to take in hours and minutes?
+V: let tot = {m} min * {n}
+answer (hours: floor(tot / 1 h), minutes: tot mod 1 h)
+A: (hours: {m * n // 60}, minutes: {m * n % 60} min)
+R: {m * n // 60} hours {m * n % 60} minutes.
+R: {m * n // 60} h {m * n % 60} min of cartoons.
+
+=== ride-share-time
+a = 18..34
+also: 18, 10, 25
+Q: Uber says {a} minutes away and then the trip is 25 minutes. When I order at 6:10 pm, when do I get there?
+V: answer time(18, 10) + {a} min + 25 min
+A: time({(1090 + a + 25) // 60}, {(1090 + a + 25) % 60})
+R: You arrive at {1090 + a + 25:T}.
+R: Get there at {1090 + a + 25:T}.
+
+=== work-from-home-percent
+h = 2..5
+also: 8
+Q: I spend {h} of my eight hours in video calls. What percent of my work day is that?
+V: answer round({h} h / 8 h * 100, 1)
+A: {dec(h / 8 * 100, 1)}
+R: {dec(h / 8 * 100, 1)} percent.
+R: About {dec(h / 8 * 100, 1)} percent of the day.
+
+=== movie-night-snack
+f = 95..140 / 5
+also: 19, 30, 8
+Q: popcorn takes 8 minutes to make, film is {f} minutes. start popcorn at 7:30 and film right after, when is it over
+V: answer time(19, 30) + 8 min + {f} min
+A: time({(1170 + 8 + f) // 60}, {(1170 + 8 + f) % 60})
+R: It's over at {1170 + 8 + f:T}.
+R: Credits at {1170 + 8 + f:T}.
+
+=== choir-night
+n = 14 | 16 | 18 | 20
+also: 4
+Q: Choir has {n} pieces on the programme, each about four minutes. How long's the performance, and is that under an hour?
+V: answer (total: 4 min * {n}, under: 4 min * {n} < 1 h)
+A: (total: {4 * n} min, under: {"true" if 4 * n < 60 else "false"})
+R: {4 * n} minutes, so {"yes" if 4 * n < 60 else "no"}, it's {"under" if 4 * n < 60 else "over"} an hour.
+R: It runs {4 * n} minutes: {"yes" if 4 * n < 60 else "no"}.
+
+=== bathroom-queue
+n = 3..5
+m = 7..15
+Q: {n:c} people ahead of me for the bathroom, each spending about {m} minutes. How long till it's my go?
+V: answer {n} * {m} min
+A: {n * m} min
+R: About {n * m} minutes.
+R: {n * m} minutes to wait.
+
+=== slow-download
+g = 4..9
+m = 20 | 25 | 40 | 50
+also: 1000, 60
+Q: Game is {g} GB and my connection moves {m} MB a second... how many minutes to download? Say 1 GB is 1000 MB.
+V: answer round({g} * 1000 / {m} / 60, 1)
+A: {dec(g * 1000 / m / 60, 1)}
+R: About {dec(g * 1000 / m / 60, 1)} minutes.
+R: Roughly {dec(g * 1000 / m / 60, 1)} minutes.
+
+=== lecture-recording-2x
+m = 50 | 60 | 80 | 90
+n = 4 | 6 | 8
+also: 2
+Q: {n:c} lecture recordings of {m} minutes each. Watching them all at double speed, how many hours is that?
+V: answer round({m} min * {n} / 2 / 1 h, 2)
+A: {dec(m * n / 2 / 60, 2)}
+R: {dec(m * n / 2 / 60, 2)} hours.
+R: At double speed, {dec(m * n / 2 / 60, 2)} hours.
+
+=== time-to-bed-routine-kid
+a = 10..25 / 5
+if a != 15
+also: 19, 45, 20
+Q: Teeth, pyjamas and one story take me {a} minutes. If I start at 7:45 and my bedtime's 8, am I late?
+V: let finish = time(19, 45) + {a} min
+answer (late: finish > time(20, 0), finish: finish)
+A: (late: {"true" if a > 15 else "false"}, finish: time({(1185 + a) // 60}, {(1185 + a) % 60}))
+R: {"Yes" if a > 15 else "No"}, you'd finish at {1185 + a:T}.
+R: {"Yes" if a > 15 else "No"}, it'd be {1185 + a:T}.
+
+=== wedding-speeches
+n = 4..6
+m = 5..8
+also: 18, 15
+Q: {n:c} speeches at the wedding, {m} minutes each. If dinner is served after, and the speeches begin at 6:15 pm, when can the kitchen start serving?
+V: answer time(18, 15) + {m} min * {n}
+A: time({(1095 + m * n) // 60}, {(1095 + m * n) % 60})
+R: Dinner can start at {1095 + m * n:T}.
+R: Serve at {1095 + m * n:T}.
+
+=== revision-timetable
+a = 40 | 50 | 60
+b = 30 | 45
+n = 3 | 4
+if ((a + b) * (n - 1) + a) % 30 == 0
+Q: For revision I do {n:w} blocks, each a {a}-minute session followed by a {b}-minute rest. How many hours from the first start to the last finish if I skip the final rest?
+V: answer ({a} min + {b} min) * ({n} - 1) + {a} min in h
+A: {((a + b) * (n - 1) + a) / 60} h
+R: {dec(((a + b) * (n - 1) + a) / 60, 2)} hours.
+R: About {dec(((a + b) * (n - 1) + a) / 60, 2)} hours.
+
+=== car-wash
+c = 3 | 4 | 5
+m = 12 | 15
+also: 14, 10, 1
+Q: Car wash does a car every {m} minutes, and {c:w} are ahead of me. What time will mine be done if it's 2:10 pm now?
+V: answer time(14, 10) + {m} min * ({c} + 1)
+A: time({(850 + m * (c + 1)) // 60}, {(850 + m * (c + 1)) % 60})
+R: Yours is done at {850 + m * (c + 1):T}.
+R: About {850 + m * (c + 1):T}.
+
+=== uni-contact-hours
+h = 12 | 15 | 18
+w = 10 | 12
+Q: Seminar of {h} contact hours per week for {w} weeks, and I need to log the total in hours. What do I write?
+V: answer {h} h * {w}
+A: {h * w} h
+R: Write {h * w} hours.
+R: {h * w} hours.
+
+=== time-ago
+m = 1..6
+d = 1..28
+also: 12, 17
+Q: Today is 17 December 2026. How many days is it since {date(2026, m, d)}?
+V: answer date(2026, 12, 17) - date(2026, {m}, {d})
+A: {(date(2026, 12, 17) - date(2026, m, d)).days} days
+R: {(date(2026, 12, 17) - date(2026, m, d)).days} days.
+R: It's been {(date(2026, 12, 17) - date(2026, m, d)).days} days.
+
+=== bake-two-batches-oven
+a = 18..28
+b = 12..20
+also: 2
+Q: I'll bake one tray for {a} minutes, take it out, and then the second for {b}. Taking two minutes to swap them, what's the whole job in minutes?
+V: answer {a} min + 2 min + {b} min
+A: {a + 2 + b} min
+R: {a + 2 + b} minutes.
+R: The whole thing takes {a + 2 + b} minutes.
+
+=== kind-of-slow-wifi
+p = 8..30
+if (p * 12) % 30 == 0
+also: 12
+Q: Pages load in {p} seconds, and I open a dozen of them. How many minutes do I spend watching them load?
+V: answer {p} s * 12 in min
+A: {p * 12 / 60} min
+R: {p * 12 / 60} minutes.
+R: About {p * 12 / 60} minutes.
+
+=== relay-places
+x = Kofi | Lena | Arjun | Siri
+y = Mia | Dara | Pia | Joon
+Q: Three of us ran the relay. {x} finished ahead of Lars, and Lars finished ahead of {y}. If place 1 is the quickest, where did each of us come?
+V: answer find {x:l}, lars, {y:l} in 1..3
+  where distinct({x:l}, lars, {y:l})
+    and {x:l} < lars
+    and lars < {y:l}
+A: 1 solution {x:l} = 1, lars = 2, {y:l} = 3
+R: {x} was first, Lars second and {y} third.
+R: {x} 1st, Lars 2nd, {y} 3rd.
+
+=== two-films-total-unknown
+t = 250 | 260 | 270 | 280
+d = 10 | 20 | 30
+Q: Two films back to back take {t} minutes, and the second is {d} minutes longer than the first. How long is the first one?
+V: answer find first_film, second_film in 0..{t}
+  where second_film = first_film + {d}
+    and first_film + second_film = {t}
+A: 1 solution first_film = {(t - d) // 2}, second_film = {(t + d) // 2}
+R: The first is {(t - d) // 2} minutes (and the second {(t + d) // 2}).
+R: {(t - d) // 2} minutes for the first, {(t + d) // 2} for the second.
+
+=== triple-the-time
+t = 12 | 15 | 18 | 20
+also: 3
+Q: Cleaning the oven takes me {t} minutes and my husband needs three times as long. Together, how many minutes of oven-cleaning?
+V: answer {t} min + {t} min * 3
+A: {t * 4} min
+R: {t * 4} minutes together.
+R: That's {t * 4} minutes between us.
+
+=== solve-rest-time
+t = 80 | 90 | 100 | 120
+also: 15
+Q: I jogged for some minutes, then walked 15 minutes, and the whole outing was {t} minutes. How long did I jog?
+V: answer solve j + 15 = {t} for j
+A: j = {t - 15}
+R: You jogged for {t - 15} minutes.
+R: {t - 15} minutes of jogging.
+
+=== double-plus
+x = 20 | 25 | 30 | 35
+also: 10
+Q: Twice my waiting time plus 10 minutes of paperwork came to {2 * x + 10} minutes. How long did I wait?
+V: answer solve 2 * w + 10 = {2 * x + 10} for w
+A: w = {x}
+R: You waited {x} minutes.
+R: {x} minutes.
+
+=== sauna-week-vs-month
+d = 20..40 / 5
+also: 15
+Q: {d} minutes in the sauna, every other day, in a 30-day month. Hours in total?
+V: answer round({d} min * 15 / 1 h, 2)
+A: {dec(d * 15 / 60, 2)}
+R: {dec(d * 15 / 60, 2)} hours.
+R: About {dec(d * 15 / 60, 2)} hours of sauna.
+
+=== night-owl
+b = 1320 | 1350 | 1380 | 1410
+w = 360 | 390 | 420 | 450
+also: 24
+Q: Lights out {b:T}, alarm went off {w:t}. How many hours and minutes did I sleep?
+V: let sleep = time({w // 60}, {w % 60}) - time({b // 60}, {b % 60}) + 24 h
+answer (hours: floor(sleep / 1 h), minutes: sleep mod 1 h)
+A: (hours: {(w - b + 1440) // 60}, minutes: {(w - b + 1440) % 60} min)
+R: You slept {(w - b + 1440) // 60} hours{" and " + str((w - b + 1440) % 60) + " minutes" if (w - b + 1440) % 60 > 0 else ""}.
+R: You slept {(w - b + 1440) // 60} h {(w - b + 1440) % 60} min.
+
+=== piano-duet
+a = 6..12
+b = 6..12
+if a != b
+also: 2
+Q: Our duet has two pieces, one {a} minutes and the other {b}. Rehearsing both twice through, how many minutes is that?
+V: answer ({a} min + {b} min) * 2
+A: {(a + b) * 2} min
+R: {(a + b) * 2} minutes.
+R: Twice through is {(a + b) * 2} minutes.
+
+=== pizza-bake-bulk
+n = 5 | 6 | 7
+also: 4
+Q: Our pizza oven fits one pizza and each bakes for 4 minutes. For {n:w} pizzas back to back, how long?
+V: answer 4 min * {n}
+A: {4 * n} min
+R: {4 * n} minutes.
+R: {4 * n} minutes of baking.
+
+=== soccer-halves-extra
+a = 3..8
+b = 4..9
+also: 45, 2
+Q: Match was two halves of 45, plus {a} minutes of added time in the first half and {b} in the second. How long did the game really last?
+V: answer 45 min * 2 + {a} min + {b} min
+A: {90 + a + b} min
+R: {90 + a + b} minutes in all.
+R: The match lasted {90 + a + b} minutes.
+
+=== weekly-podcasts-share
+p = 4 | 5 | 6 | 7
+m = 30 | 45 | 50
+if (p * m) % 3 == 0
+Q: Of my {p} weekly podcasts, each about {m} minutes, I listen at 1.5 times speed. How many minutes of listening is that a week?
+V: answer {p} * {m} min / 1.5
+A: {p * m / 1.5} min
+R: {p * m / 1.5} minutes a week.
+R: About {p * m / 1.5} minutes weekly.
+
+=== train-cinema-evening
+s = 1080 | 1110 | 1140
+f = 95..130 / 5
+also: 25
+Q: Leaving work at {s:T}, a 25 minute train ride, then a {f} minute film which starts the moment I walk in. When am I free again?
+V: answer time({s // 60}, {s % 60}) + 25 min + {f} min
+A: time({(s + 25 + f) // 60 % 24}, {(s + 25 + f) % 60})
+R: Free again at {(s + 25 + f) % 1440:T}.
+R: Around {(s + 25 + f) % 1440:T}.
+
+=== tape-lengths
+a = 30 | 45 | 60
+n = 6 | 8 | 10
+Q: I recorded {n:w} cassette sides, {a} minutes each. Total listening hours?
+V: answer round({a} min * {n} / 1 h, 2)
+A: {dec(a * n / 60, 2)}
+R: {dec(a * n / 60, 2)} hours.
+R: That's {dec(a * n / 60, 2)} hours of tape.
+
+=== shoveling-snow
+a = 25..45 / 5
+b = 15..35 / 5
+if a + b < 90
+also: 90
+Q: Shovelled the drive for {a} minutes, the pavement for {b}. If I need 90 minutes of exercise today, how much is still to do?
+V: answer 90 min - {a} min - {b} min
+A: {90 - a - b} min
+R: {90 - a - b} minutes still to do.
+R: You've {90 - a - b} minutes to go.
+
+=== wash-the-dog
+a = 10..20
+b = 15..25
+also: 10
+Q: wash the dog {a} min, dry him {b} min, brush 10. total please
+V: answer {a} min + {b} min + 10 min
+A: {a + b + 10} min
+R: {a + b + 10} minutes in total.
+R: That's {a + b + 10} minutes.
+
+=== lesson-hour-fraction
+m = 20 | 30 | 40 | 45
+also: 100
+Q: What fraction of an hour is a {m} minute lesson? Give me the percent.
+V: answer round({m} min / 1 h * 100, 1)
+A: {dec(m / 60 * 100, 1)}
+R: {dec(m / 60 * 100, 1)} percent of an hour.
+R: It's {dec(m / 60 * 100, 1)} percent.
+
+=== bike-repair-shop
+a = 2..4
+b = 15 | 30 | 45
+r = 35..60 / 5
+Q: The bike mechanic worked {a} hours {b} minutes on my wheel at {r} dollars an hour. What's my bill?
+V: answer round(({a} h + {b} min) / 1 h * {r}, 2)
+A: {dec((a * 60 + b) / 60 * r, 2)}
+R: Your bill is {(a * 60 + b) / 60 * r:2} dollars.
+R: {(a * 60 + b) / 60 * r:2} dollars.
+
+=== laundromat-visit
+w = 35 | 40 | 45
+d = 30 | 40 | 50
+also: 16, 20
+Q: At the laundromat, the wash is {w} minutes and the dryer {d}. I get there at 4:20 pm. When am I done?
+V: answer time(16, 20) + {w} min + {d} min
+A: time({(980 + w + d) // 60}, {(980 + w + d) % 60})
+R: You're done at {980 + w + d:T}.
+R: {980 + w + d:T}.
+
+=== three-days-trip
+d = 1 | 2 | 3
+h = 4..8
+Q: The drive is {h} hours a day and we go for {d:w} day{d:s} in a row. Hours behind the wheel?
+V: answer {h} h * {d}
+A: {h * d} h
+R: {h * d} hours.
+R: {h * d} hours of driving.
+
+=== interview-slots
+n = 5..8
+m = 25 | 30 | 35
+b = 10 | 15
+also: 9, 1
+Q: {n:c} interviews of {m} minutes with {b} minute gaps in between. Start at 9:00. When does the last one end?
+V: answer time(9, 0) + {m} min * {n} + {b} min * ({n} - 1)
+A: time({(540 + m * n + b * (n - 1)) // 60}, {(540 + m * n + b * (n - 1)) % 60})
+R: The last one ends at {540 + m * n + b * (n - 1):t}.
+R: Done by {540 + m * n + b * (n - 1):t}.
+
+=== rice-cooker
+c = 2..4
+also: 12, 5
+Q: One cup of rice takes 12 minutes to steam, plus 5 minutes standing. I'm doing {c:w} separate pots one after the other. Total minutes?
+V: answer ({c} * (12 min + 5 min))
+A: {c * 17} min
+R: {c * 17} minutes.
+R: That's {c * 17} minutes in all.
+
+=== audiobook-share
+b = 8 | 10 | 12
+also: 4
+Q: Audiobook is {b} hours and I listen to a quarter of it each night. How many minutes is a night's listening?
+V: answer {b} h / 4 in min
+A: {b * 15} min
+R: {b * 15} minutes a night.
+R: {b * 15} minutes each night.
+
+=== guitar-tuning
+a = 3 | 4 | 5 | 6
+also: 6
+Q: tuning takes me {a} minutes per string and it's a six-string. what's that in total
+V: answer {a} min * 6
+A: {a * 6} min
+R: {a * 6} minutes.
+R: {a * 6} minutes for the lot.
+
+=== school-run-total
+a = 12..25
+also: 2, 5
+Q: School run: {a} minutes there, {a} minutes back, twice a day, every one of five school days. Hours on the school run a week?
+V: answer round({a} min * 2 * 2 * 5 / 1 h, 2)
+A: {dec(a * 20 / 60, 2)}
+R: {dec(a * 20 / 60, 2)} hours a week.
+R: About {dec(a * 20 / 60, 2)} hours.
+
+=== quiet-hours
+s = 1320 | 1350 | 1380
+e = 360 | 390 | 420
+also: 24
+Q: Quiet hours start at {s:T} and end at {e:t}. How many hours is that?
+V: answer (time({e // 60}, {e % 60}) - time({s // 60}, {s % 60}) + 24 h) in h
+A: {(e - s + 1440) / 60} h
+R: {(e - s + 1440) / 60} hours.
+R: Quiet time lasts {(e - s + 1440) / 60} hours.
+
+=== yoga-series
+c = 8 | 10 | 12
+m = 50 | 60 | 75
+Q: Bought a {c:w}-class pass; every class is {m} minutes. Total hours of yoga if I use them all?
+V: answer round({c} * {m} min / 1 h, 2)
+A: {dec(c * m / 60, 2)}
+R: {dec(c * m / 60, 2)} hours.
+R: That's {dec(c * m / 60, 2)} hours on the mat.
+
+=== both-parents-calls
+a = 10..35
+b = 10..35
+if a != b
+Q: Rang Mum for {a} minutes and Dad for {b}. Which call went on longer? And by how much?
+V: let calls = {{"Mum": {a} min, "Dad": {b} min}}
+let top = max(values(calls))
+answer (who: first([p for p in keys(calls) where get(calls, p) = top]), by: abs({a} min - {b} min))
+A: (who: "{"Mum" if a > b else "Dad"}", by: {abs(a - b)} min)
+R: The call with {"Mum" if a > b else "Dad"} was longer, by {abs(a - b)} minutes.
+R: {"Mum" if a > b else "Dad"}'s call, by {abs(a - b)} minutes.
+
+=== boiling-eggs-timer
+t = 4 | 6 | 10
+also: 7, 50, 3
+Q: Soft eggs take {t} minutes, and then I leave them in cold water for another three. When do they hit the table if the water starts boiling at 7:50?
+V: answer time(7, 50) + {t} min + 3 min
+A: time({(470 + t + 3) // 60}, {(470 + t + 3) % 60})
+R: They hit the table at {470 + t + 3:t}.
+R: {470 + t + 3:t}.
+
+=== swim-pace-length
+n = 20 | 30 | 40
+m = 1.5 | 2
+Q: A length of the pool takes me about {m} minutes, so how long do {n} lengths take?
+V: answer {n} * {m} min
+A: {n * m} min
+R: {n * m} minutes.
+R: About {n * m} minutes for {n} lengths.
+
+=== month-of-mornings
+m = 20 | 25 | 30 | 40
+d = 20 | 22 | 26
+Q: Morning stretch of {m} minutes on {d} mornings. Hours?
+V: answer round({m} min * {d} / 1 h, 2)
+A: {dec(m * d / 60, 2)}
+R: {dec(m * d / 60, 2)} hours.
+R: Around {dec(m * d / 60, 2)} hours of stretching.
+
+=== bus-gap-wait
+a = 14 | 18 | 22
+b = 25..40 / 5
+Q: A bus came {a} minutes after I got to the stop, and the one after that was another {b} behind it. How long between my arrival and the second bus?
+V: answer {a} min + {b} min
+A: {a + b} min
+R: {a + b} minutes.
+R: You'd wait {a + b} minutes for the second.
+
+=== whole-movie-remaining
+f = 110 | 125 | 140 | 155
+w = 3 | 4 | 5
+if (f * w) % 5 == 0
+also: 5
+Q: We've watched {w:w} fifths of a {f} minute movie so, how many minutes remain?
+V: answer {f} min - {f} min * {w} / 5
+A: {f - f * w / 5} min
+R: {dec(f - f * w / 5, 1)} minutes remain.
+R: About {dec(f - f * w / 5, 1)} minutes left.
+
+=== audio-speeds-compare
+b = 6 | 9 | 12
+Q: Book of {b} hours: how long at normal speed minus how long at 1.5 times speed? Answer in minutes please.
+V: answer ({b} h - {b} h / 1.5) in min
+A: {b * 60 - b * 60 / 1.5} min
+R: {b * 60 - b * 60 / 1.5} minutes less.
+R: You'd save {b * 60 - b * 60 / 1.5} minutes.
+
+=== tournament-rounds
+r = 4 | 5 | 6
+m = 35 | 40 | 45
+if (m * r + 15 * (r - 1)) % 60 != 0
+also: 15, 1
+Q: Chess tournament: {r:w} rounds, {m} minutes each, 15 minute interval before each round except the first. Total length in hours and minutes?
+V: let tot = {m} min * {r} + 15 min * ({r} - 1)
+answer (hours: floor(tot / 1 h), minutes: tot mod 1 h)
+A: (hours: {(m * r + 15 * (r - 1)) // 60}, minutes: {(m * r + 15 * (r - 1)) % 60} min)
+R: {(m * r + 15 * (r - 1)) // 60} hours {(m * r + 15 * (r - 1)) % 60} minutes.
+R: The event takes {(m * r + 15 * (r - 1)) // 60} h {(m * r + 15 * (r - 1)) % 60} min.
+
+=== bake-time-by-weight
+w = 400 | 500 | 750 | 1000
+also: 20, 500
+Q: A loaf of {w} grams bakes for 20 minutes per 500 grams. How long for mine?
+V: answer 20 min * {w} / 500
+A: {20 * w / 500} min
+R: {20 * w / 500} minutes.
+R: Bake it for {20 * w / 500} minutes.
+
+=== dentist-two-visits
+a = 15..30 / 5
+b = 20..45 / 5
+also: 25, 2
+Q: Two dentist visits in one week, {a} minutes and {b} minutes, plus 25 minutes' travel on each visit. How long is that in all?
+V: answer {a} min + {b} min + 25 min * 2
+A: {a + b + 50} min
+R: {a + b + 50} minutes in all.
+R: {a + b + 50} minutes, travel included.
+
+=== sleep-trade
+w = 6 | 7 | 8
+also: 9, 7
+Q: If I sleep {w:w} hours a night instead of nine, how many hours do I gain awake in a week?
+V: answer (9 h - {w} h) * 7
+A: {(9 - w) * 7} h
+R: {(9 - w) * 7} extra hours.
+R: You gain {(9 - w) * 7} hours awake.
+
+=== marathon-two-runners
+a = 3.5..4.5 / 0.5
+b = 4..5 / 0.5
+if a != b
+Q: Pia ran the marathon in {a} hours, Nils in {b}. Who was faster, and by how many minutes?
+V: let t = {{"Pia": {a} h, "Nils": {b} h}}
+let best = min(values(t))
+answer (who: first([p for p in keys(t) where get(t, p) = best]), by: abs({a} h - {b} h) in min)
+A: (who: "{"Pia" if a < b else "Nils"}", by: {abs(a - b) * 60} min)
+R: {"Pia" if a < b else "Nils"} was faster, by {abs(a - b) * 60} minutes.
+R: {"Pia" if a < b else "Nils"} won by {abs(a - b) * 60} minutes.
+
+=== meal-prep-sunday
+a = 40 | 50 | 60
+b = 25 | 35
+c = 15 | 20
+also: 11
+Q: Sunday meal prep: stew {a} min, rice {b} min, salad {c} min. All one after another starting at 11 am. When do I finish?
+V: answer time(11, 0) + {a} min + {b} min + {c} min
+A: time({(660 + a + b + c) // 60}, {(660 + a + b + c) % 60})
+R: You finish at {660 + a + b + c:t}.
+R: Done at {660 + a + b + c:t}.
+
+=== kettle-bells-circuit
+n = 5 | 6 | 8
+m = 3
+r = 45 | 60
+Q: Circuit with {n:w} stations. Each one is {m} minutes of work then {r} seconds of rest. How many minutes is a full round?
+V: answer ({m} min + {r} s) * {n} in min
+A: {(m * 60 + r) * n / 60} min
+R: {(m * 60 + r) * n / 60} minutes.
+R: One round takes {(m * 60 + r) * n / 60} minutes.
+
+=== choir-van-trip
+d = 90 | 120 | 150 | 180
+s = 60 | 80 | 90
+if (d * 60) % s == 0
+also: 7, 30
+Q: Coach to the festival is {d} km and the driver keeps to {s} km/h. If we leave at 7:30 am, when do we pull in?
+V: answer time(7, 30) + {d} km / {s} km/h
+A: time({(450 + d * 60 // s) // 60}, {(450 + d * 60 // s) % 60})
+R: We pull in at {450 + d * 60 // s:t}.
+R: Arrival around {450 + d * 60 // s:t}.
+
+=== sock-darning
+n = 4 | 5 | 6 | 8
+m = 7 | 9 | 12
+Q: Granny darns a sock in {m} minutes. A basket of {n:w} socks, what's the time to clear it, in minutes?
+V: answer {m} min * {n}
+A: {m * n} min
+R: {m * n} minutes.
+R: Granny needs {m * n} minutes.
+
+=== reading-club-hours
+p = 3 | 4 | 5
+m = 90 | 120
+also: 12
+Q: Book club meets {p:w} times a month for {m} minutes. Hours of meetings over a year?
+V: answer round({p} * {m} min * 12 / 1 h, 1)
+A: {dec(p * m * 12 / 60, 1)}
+R: {dec(p * m * 12 / 60, 1)} hours.
+R: About {dec(p * m * 12 / 60, 1)} hours a year.
+
+=== when-does-it-end-day
+m = 2..9
+d = 1..28
+n = 30 | 45 | 60 | 90
+Q: Trial period starts {date(2026, m, d)} and lasts {n} days. When does it run out?
+V: answer date(2026, {m}, {d}) + {n} days
+A: {date(2026, m, d) + days(n)}
+R: It runs out on {date(2026, m, d) + days(n)}.
+R: Last day: {date(2026, m, d) + days(n)}.

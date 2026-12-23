@@ -1,0 +1,2273 @@
+=== muffin-pans
+p = 6 | 12
+n = 30..100
+if n % p != 0
+Q: My muffin tin takes {p} at a time and I need {n} for the bake sale. How many rounds in the oven?
+V: answer ceiling({n} / {p})
+A: {ceil(n/p)}
+R: You'll need {ceil(n/p)} rounds.
+R: {ceil(n/p)} trays, the last one not quite full.
+Q: how many are on that last tray?
+V: answer {n} mod {p}
+A: {n % p}
+R: Just {n % p} on the last tray.
+R: The last round has {n % p}.
+=== cake-halved-sugar
+s = 200..500 / 50
+Q: Recipe wants {s} g sugar, I'm making half.
+V: answer {s} g / 2
+A: {s/2} g
+R: Use {s/2} g of sugar.
+R: Half the sugar is {s/2} g.
+=== double-batch-flour
+f = 125..400 / 25
+b = 150..350 / 50
+Q: Doubling my bread recipe. Flour is {f} g and butter {b} g in the single one. What do I need of each?
+V: answer (flour: {f} g * 2, butter: {b} g * 2)
+A: (flour: {f*2} g, butter: {b*2} g)
+R: Weigh out {f*2} g flour and {b*2} g butter.
+R: For the double batch you need {f*2} g of flour and {b*2} g of butter.
+=== roast-per-kilo
+w = 2..5 / 0.5
+m = 35 | 40 | 45
+Q: The butcher says the roast needs {m} minutes per kilo. Mine is {w} kg, how long in total?
+V: answer {m} min * {w}
+A: {m*w} min
+R: It needs {m*w} minutes in the oven.
+R: Plan on {m*w} minutes.
+=== turkey-start
+h = 5..7
+m = 120..210 / 15
+Q: Dinner is at {h} pm and the turkey takes {m} minutes. When does it go in?
+V: answer time({h + 12}, 0) - {m} min
+A: time({(h*60 + 720 - m)//60}, {(h*60 + 720 - m)%60})
+R: Put it in at {h*60 + 720 - m:T}.
+R: The turkey goes in at {h*60 + 720 - m:T}.
+=== bread-rise-ready
+s = 480..660 / 15
+r = 60..120 / 30
+b = 30..45 / 5
+Q: Started the dough at {s:t}, it rises for {r} minutes and then bakes {b}. What time do I get bread?
+V: answer time({s//60}, {s%60}) + {r} min + {b} min
+A: time({(s + r + b)//60}, {(s + r + b)%60})
+R: The bread comes out at {s + r + b:t}.
+R: You get fresh bread at {s + r + b:T}.
+=== party-drinks-bottles
+n = 20..60 / 5
+d = 3 | 4
+also: 6
+Q: {n} guests, each will have about {d:w} glasses of wine and I get 6 glasses from a bottle. Bottles to buy?
+V: answer ceiling({n} * {d} / 6)
+A: {ceil(n*d/6)}
+R: Buy {ceil(n*d/6)} bottles.
+R: {ceil(n*d/6)} bottles should do it.
+=== jam-jars
+k = 2..5 / 0.5
+j = 250 | 340 | 450
+Q: Made {k} kg of jam. How many {j} g jars to hold it all?
+V: answer ceiling({k} kg / {j} g)
+A: {ceil(Fraction(k)*1000/j)}
+R: You need {ceil(Fraction(k)*1000/j)} jars.
+R: {ceil(Fraction(k)*1000/j)} jars of {j} g will hold it.
+=== punch-per-person
+n = 12..40
+ml = 200 | 250 | 300
+Q: Making punch for {n} people, {ml} ml each. How many litres?
+V: answer {n} * {ml} mL in L
+A: {Fraction(n*ml, 1000)} L
+R: {Fraction(n*ml, 1000)} litres of punch.
+R: Make {Fraction(n*ml, 1000)} L.
+=== sourdough-feed
+st = 50..150 / 10
+Q: Starter feed is 1:1:1, equal weights of starter, flour and water. If I keep {st} g of starter, how much flour and water do I add?
+V: answer (flour: {st} g, water: {st} g)
+A: (flour: {st} g, water: {st} g)
+R: Add {st} g of flour and {st} g of water.
+R: Feed it {st} g flour plus {st} g water.
+=== pizza-dough-balls
+n = 4..12
+g = 220..280 / 20
+Q: pizza night, {n:w} balls of dough at {g} g each, how much dough is that in kg
+V: answer {n} * {g} g in kg
+A: {Fraction(n*g, 1000)} kg
+R: That's {Fraction(n*g, 1000)} kg of dough.
+R: {Fraction(n*g, 1000)} kg all together.
+=== pancakes-each
+n = 6..14
+p = 3..5
+also: 12
+Q: Pancake breakfast for {n}. If everyone eats {p} pancakes and a batter batch makes 12, how many batches?
+V: answer ceiling({n} * {p} / 12)
+A: {ceil(n*p/12)}
+R: Make {ceil(n*p/12)} batches.
+R: {ceil(n*p/12)} batches of batter.
+=== cookie-tin-fit
+c = 30..60 / 2
+t = 8 | 10 | 12
+Q: {c} cookies out of the oven and each tin holds {t}. Full tins? What's left?
+V: answer (tins: {c} div {t}, left: {c} mod {t})
+A: (tins: {c//t}, left: {c%t})
+R: {c//t} full tins with {c%t} cookies left.
+R: You fill {c//t} tins and have {c%t} over.
+=== cake-pan-area
+a = 20..30 / 2
+b = 20..30 / 2
+if a != b
+Q: Brownie pan is {a} cm by {b} cm, what's the area?
+V: answer {a} cm * {b} cm
+A: {a*b} cm^2
+R: The pan covers {a*b} square centimetres.
+R: {a*b} cm^2.
+=== cake-cooling
+s = 780..960 / 15
+t = 45..60 / 5
+c = 60..90 / 15
+Q: Cake goes in at {s:t}, bakes {t} minutes, then needs {c} minutes to cool before icing. When can I start icing?
+V: answer time({s//60}, {s%60}) + {t} min + {c} min
+A: time({(s + t + c)//60}, {(s + t + c)%60})
+R: You can ice it at {s + t + c:T}.
+R: Start icing at {s + t + c:T}.
+=== recipe-scale-factor
+a = 4 | 6 | 8
+b = 10 | 12 | 15 | 18
+f = 100..300 / 50
+if b > a
+if (f * b) % a == 0
+Q: The soup is for {a} and I'm feeding {b}. With {f} g of lentils in the recipe, what weight now?
+V: answer {f} g / {a} * {b}
+A: {Fraction(f*b, a)} g
+R: You'll need {Fraction(f*b, a)} g of lentils.
+R: {Fraction(f*b, a)} g.
+=== tbsp-to-ml
+n = 3..8
+Q: Rice pudding takes {n:w} tablespoons of sugar. A tablespoon is 15 ml, how many ml?
+V: answer {n} * 15 mL
+A: {n*15} mL
+R: {n*15} ml of sugar.
+R: That's {n*15} millilitres.
+=== cup-to-grams
+c = 2..5
+Q: recipe says {c} cups of flour, I only have scales. One cup of flour is 120 g, so how many grams?
+V: answer {c} * 120 g
+A: {c*120} g
+R: Weigh {c*120} g.
+R: {c*120} g of flour.
+=== steak-rest
+s = 1080..1200 / 15
+c = 8 | 10 | 12
+r = 5 | 10
+Q: Steaks hit the pan at {s:t} and cook {c} minutes. Rest them for {r} before plating. When do we eat?
+V: answer time({s//60}, {s%60}) + {c} min + {r} min
+A: time({(s + c + r)//60}, {(s + c + r)%60})
+R: Plating at {s + c + r:T}.
+R: You can eat at {s + c + r:T}.
+=== cheaper-flour
+a = 1.20..1.80 / 0.05
+b = 2.40..3.40 / 0.10
+if b / 2 < a
+Q: Is the 1 kg bag at {a:2} or the 2 kg bag at {b:2} the better buy for flour?
+V: let one = {a}
+let two = {b} / 2
+answer (cheaper: if one < two then "1 kg bag" else "2 kg bag", by: abs(one - two))
+A: (cheaper: "2 kg bag", by: {a - b/2})
+R: The 2 kg bag, it's {a - b/2:2} cheaper per kilo.
+R: Go for the 2 kg bag and save {a - b/2:2} a kilo.
+=== eggs-dozens
+n = 3..9
+e = 2..4
+also: 12
+Q: Have {n:w} dozen eggs. Each cake uses {e}. How many cakes can I make?
+V: answer {n} * 12 div {e}
+A: {n*12//e}
+R: You can make {n*12//e} cakes.
+R: {n*12//e} cakes' worth of eggs.
+=== tea-party
+n = 8..24 / 2
+also: 2
+Q: tea for {n} people, 2 teaspoons of leaves for the pot per 2 cups, a cup each, how many teaspoons?
+V: answer {n} / 2 * 2
+A: {n}
+R: {n} teaspoons of tea leaves.
+R: You need {n} teaspoons.
+=== lemonade-jug
+l = 1..3 / 0.5
+also: 5
+Q: Lemonade is 1 part syrup to 4 parts water. For a {l} litre jug how much syrup?
+V: answer {l} L / 5
+A: {l/5} L
+R: About {l/5} L of syrup, the rest water.
+R: {l/5} litres of syrup.
+=== oven-heat
+c = 160..220 / 10
+Q: Recipe is in Celsius, {c} degrees. My oven shows Fahrenheit, what do I set?
+V: answer {c} degC in degF
+A: {Fraction(c*9, 5) + 32} degF
+R: Set it to {Fraction(c*9, 5) + 32} degrees Fahrenheit.
+R: {Fraction(c*9, 5) + 32} F.
+=== fan-oven
+c = 180 | 190 | 200
+also: 20
+Q: Fan oven runs 20 degrees cooler than the recipe. Recipe says {c}, what do I set the fan to?
+V: answer {c} - 20
+A: {c - 20}
+R: Set the fan oven to {c - 20} degrees.
+R: {c - 20} degrees.
+=== bake-sale-price
+n = 24..60 / 6
+c = 8..18
+p = 1.50..3.00 / 0.25
+Q: Bake sale: {n} cupcakes cost {c} pounds to make, selling at {p:2} each. If all sell, profit?
+V: answer {n} * {p} - {c}
+A: {n*p - c}
+R: You'd make £{n*p - c:2} profit.
+R: A profit of £{n*p - c:2}.
+=== baking-powder
+f = 150..300 / 50
+also: 250
+Q: 2 tsp baking powder per 250 g of flour. I'm using {f} g, how many teaspoons?
+V: answer 2 * {f} / 250
+A: {Fraction(2*f, 250)}
+R: {Fraction(2*f, 250)} teaspoons.
+R: Use {Fraction(2*f, 250)} tsp baking powder.
+=== risotto-people
+r = 60..80 / 10
+n = 3..7
+Q: A risotto needs {r} g rice a head, we are {n:w}. Rice in kilos?
+V: answer {r} g * {n} in kg
+A: {Fraction(r*n, 1000)} kg
+R: {Fraction(r*n, 1000)} kg of rice.
+R: You need {Fraction(r*n, 1000)} kilos.
+=== pie-slices
+n = 6..12
+s = 8
+also: 8, 2
+Q: pies cut into 8, I have {n:w} guests and want everybody to have 2 slices, how many pies
+V: answer ceiling({n} * 2 / 8)
+A: {ceil(n*2/8)}
+R: {ceil(n*2/8)} pies.
+R: Bake {ceil(n*2/8)} pies.
+=== marathon-cake-oven
+a = 840..1020 / 30
+b = 50..80 / 10
+also: 2
+Q: Two cakes, one after the other, {b} minutes each, first goes in at {a:t}. When is the second one done?
+V: answer time({a//60}, {a%60}) + {b} min * 2
+A: time({(a + 2*b)//60}, {(a + 2*b)%60})
+R: The second cake is done at {a + 2*b:t}.
+R: {a + 2*b:T} it's ready.
+=== sausage-rolls
+n = 30..80 / 10
+p = 6 | 8 | 10
+Q: How many trays for {n} sausage rolls, if a tray holds {p}?
+V: answer ceiling({n} / {p})
+A: {ceil(n/p)}
+R: {ceil(n/p)} trays.
+R: You need {ceil(n/p)} trays.
+=== soup-freeze
+l = 3..8
+j = 400 | 500
+Q: {l} litres of soup, freezer tubs hold {j} ml. Tubs needed?
+V: answer ceiling({l} L / {j} mL)
+A: {ceil(Fraction(l*1000, j))}
+R: {ceil(Fraction(l*1000, j))} tubs.
+R: You need {ceil(Fraction(l*1000, j))} tubs.
+=== limiting-egg
+e = 6..14
+f = 300..900 / 100
+also: 3, 500
+Q: Each loaf needs 3 eggs and 500 g flour. I've {e} eggs and {f} g flour, how many loaves can I make?
+V: answer min({e} div 3, {f} div 500)
+A: {min(e//3, f//500)}
+R: {min(e//3, f//500)} loaves.
+R: You can make {min(e//3, f//500)} loaves.
+=== limiting-butter-sugar
+b = 200..600 / 50
+s = 200..600 / 50
+also: 100, 80, 12
+Q: Cookies: 100 g butter and 80 g sugar for every 12. With {b} g butter and {s} g sugar, how many cookies at most?
+V: answer min({b} div 100, {s} div 80) * 12
+A: {min(b//100, s//80)*12}
+R: At most {min(b//100, s//80)*12} cookies.
+R: {min(b//100, s//80)*12} is the most you can make.
+=== late-dinner
+h = 18..20
+m = 0..45 / 15
+t = 70..120 / 10
+Q: Guests arrive at {h*60 + m:t}. Lasagne takes {t} minutes, so when do I put it in the oven if I want it out at the moment they arrive?
+V: answer time({h}, {m}) - {t} min
+A: time({(h*60 + m - t)//60}, {(h*60 + m - t)%60})
+R: Put it in at {h*60 + m - t:t}.
+R: In by {h*60 + m - t:T}.
+=== half-egg
+n = 3 | 5 | 7
+Q: Halving a recipe with {n} eggs. How many eggs do I use?
+V: answer {n} / 2
+A: {Fraction(n, 2)}
+R: {Fraction(n, 2)} eggs, so beat one and use half of it.
+R: Use {Fraction(n, 2)} eggs.
+=== chilli-for-crowd
+n = 10..30 / 5
+b = 80..120 / 10
+Q: chilli for {n} hungry rugby lads, {b} g of beef each, how many kilos should I ask the butcher for?
+V: answer {n} * {b} g in kg
+A: {Fraction(n*b, 1000)} kg
+R: Ask for {Fraction(n*b, 1000)} kg of beef.
+R: {Fraction(n*b, 1000)} kilos should feed them.
+=== cup-cups-milk
+c = 2..6
+Q: A US cup is about 240 ml. How much milk is {c:w} cups?
+V: answer {c} * 240 mL
+A: {c*240} mL
+R: {c*240} ml of milk.
+R: That comes to {c*240} millilitres.
+=== bundt-fit
+v = 2 | 2.5 | 3
+b = 1.2..2.0 / 0.4
+Q: My bundt tin holds {v} litres. The batter is {b} litres. Will it fit, and how much room is left?
+V: let room = {v} L - {b} L
+answer (fits: {b} L <= {v} L, left: room)
+A: (fits: {"true" if b <= v else "false"}, left: {v - b} L)
+R: Yes, it fits with {v - b} litres to spare.
+R: Yes, there's {v - b} L of room left.
+=== round-tin-too-small
+v = 1.5 | 2
+b = 2.1..2.8 / 0.1
+Q: my loaf tin is {v} L but the dough will be {b} L after it rises. does it fit
+V: answer {b} L <= {v} L
+A: false
+R: No, the dough needs {b} L and the tin is only {v} L.
+R: No, it won't fit.
+=== cheese-per-guest
+n = 15..45 / 5
+also: 60
+Q: How much cheese for {n} guests if I'm planning 60 g each? Kilos please.
+V: answer {n} * 60 g in kg
+A: {Fraction(n*60, 1000)} kg
+R: {Fraction(n*60, 1000)} kg of cheese.
+R: Buy {Fraction(n*60, 1000)} kg.
+=== wedding-cake-tiers
+a = 4 | 6 | 8
+also: 2, 3
+Q: Each tier of the cake serves {a} more people than the one above. Top serves {a}, three tiers in all, how many people can it serve in total?
+V: answer {a} + ({a} * 2) + ({a} * 3)
+A: {a*6}
+R: It serves {a*6} people.
+R: {a*6} slices in total.
+=== scones-fridge
+h = 17..21
+t = 12..20 / 4
+also: 15
+Q: scones take {t} min to bake and tea is at {h}:00. When should I turn the oven on if it needs 15 minutes to warm up?
+V: answer time({h}, 0) - {t} min - 15 min
+A: time({(h*60 - t - 15)//60}, {(h*60 - t - 15)%60})
+R: Turn it on at {h*60 - t - 15:t}.
+R: Switch the oven on at {h*60 - t - 15:t} so it's hot in time.
+=== tomatoes-sauce
+k = 2..6
+Q: Passata: {k} kg of tomatoes gives about half that in sauce. How many kilos of sauce?
+V: answer {k} kg / 2
+A: {k/2} kg
+R: Around {k/2} kg of sauce.
+R: You'll get {k/2} kg.
+=== bake-start-chain
+s = 780..900 / 15
+also: 25, 4
+Q: I put the first tray in at {s:t}. Each tray bakes 25 min and I have 4 trays going one after another. When does the last one come out?
+V: answer time({s//60}, {s%60}) + 25 min * 4
+A: time({(s + 100)//60}, {(s + 100)%60})
+R: The last tray comes out at {s + 100:T}.
+R: Done at {s + 100:t}.
+=== loaves-from-kg
+f = 5..20
+Q: one loaf is 500 g of flour. {f} kg bag, how many loaves?
+V: answer {f} kg / 500 g
+A: {f*2}
+R: {f*2} loaves.
+R: You can bake {f*2} loaves.
+=== water-for-dough
+f = 500..1000 / 100
+also: 65
+Q: Bread dough: water is 65% of the flour weight. With {f} g of flour how much water?
+V: answer 65% * {f} g
+A: {Fraction(65*f, 100)} g
+R: {Fraction(65*f, 100)} g of water.
+R: Use {Fraction(65*f, 100)} g water.
+=== salt-per-cent
+f = 400..1000 / 100
+also: 2
+Q: Salt should be 2% of the flour. Flour is {f} g. Salt?
+V: answer 2% * {f} g
+A: {Fraction(2*f, 100)} g
+R: {Fraction(2*f, 100)} g of salt.
+R: Add {Fraction(2*f, 100)} g salt.
+=== coffee-ratio
+w = 300 | 450 | 600 | 750 | 900
+also: 15
+Q: French press, 1 g coffee per 15 ml water, I'm filling it with {w} ml. How much coffee?
+V: answer {w} / 15
+A: {Fraction(w, 15)}
+R: About {Fraction(w, 15)} g of coffee.
+R: Use {Fraction(w, 15)} g.
+=== ice-for-party
+n = 20..60 / 10
+also: 10
+Q: Rule of thumb I read: a pound of ice per guest. We're {n}. Bags are 10 pounds each. How many bags?
+V: answer ceiling({n} / 10)
+A: {ceil(n/10)}
+R: {ceil(n/10)} bags of ice.
+R: Get {ceil(n/10)} bags.
+=== pizza-slices-kids
+n = 5..12
+s = 6 | 8
+if n > 3
+also: 2
+Q: {n:w} kids, one pizza has {s} slices and each child eats 2. Pizzas to order?
+V: answer ceiling({n} * 2 / {s})
+A: {ceil(n*2/s)}
+R: Order {ceil(n*2/s)} pizzas.
+R: {ceil(n*2/s)} pizzas will do.
+=== bake-bill-share
+t = 60..140 / 10
+n = 3 | 4 | 5 | 6
+if t % n != 0
+Q: we baked for the fair and the ingredients were {t} euros, {n:w} of us pay equally. Each share?
+V: answer round({t} / {n}, 2)
+A: {dec(Fraction(t, n), 2)}
+R: €{dec(Fraction(t, n), 2)} each.
+R: Each of you pays €{dec(Fraction(t, n), 2)}.
+=== cookies-half-eaten
+n = 24..48 / 12
+also: 3, 4
+Q: Baked {n} cookies. Kids ate a third before dinner and I gave away a quarter of what was left. How many are left?
+V: answer {n} - {n} / 3 - ({n} - {n} / 3) / 4
+A: {n - Fraction(n,3) - (n - Fraction(n,3))/4}
+R: {n - Fraction(n,3) - (n - Fraction(n,3))/4} cookies are left.
+R: You still have {n - Fraction(n,3) - (n - Fraction(n,3))/4}.
+=== grams-cup-sugar
+c = 1..4
+Q: How many grams is {c:w} cups sugar? one cup is 200 grams
+V: answer {c} * 200 g
+A: {c*200} g
+R: {c*200} grams of sugar.
+R: That's {c*200} g.
+=== trays-of-roast-veg
+k = 2..5
+also: 1.5
+Q: I've got {k} kilos of potatoes and I want a roasting tray to take at most 1.5 kg. How many trays?
+V: answer ceiling({k} kg / 1.5 kg)
+A: {ceil(Fraction(k)/Fraction(3,2))}
+R: You need {ceil(Fraction(k)/Fraction(3,2))} trays.
+R: {ceil(Fraction(k)/Fraction(3,2))} roasting trays.
+=== kids-party-cake-cut
+n = 12..30 / 2
+also: 30, 40, 5
+Q: A sheet cake is 30 cm by 40 cm and each guest gets a 5 cm by 5 cm piece. For {n} guests, is there enough?
+V: let pieces = (30 cm * 40 cm) / (5 cm * 5 cm)
+answer (fits: {n} <= pieces, pieces: pieces)
+A: (fits: {"true" if n <= 48 else "false"}, pieces: 48)
+R: Yes, the cake cuts into 48 pieces.
+R: Yes, you get 48 pieces, plenty for {n}.
+=== fridge-time-meringue
+t = 90..150 / 30
+s = 1000..1200 / 30
+Q: The meringues go in the oven at {s:t} for {t} min and must then sit in the closed oven for another hour. When can I open the door?
+V: answer time({s//60}, {s%60}) + {t} min + 1 h
+A: time({(s + t + 60)//60}, {(s + t + 60)%60})
+R: Open the oven at {s + t + 60:T}.
+R: Not before {s + t + 60:t}.
+=== lunch-box-bread
+d = 5 | 7
+s = 2 | 3
+also: 20
+Q: A sliced loaf has 20 slices and a sandwich takes {s:w}. Making one sandwich a day for {d} days, how many loaves?
+V: answer ceiling({d} * {s} / 20)
+A: {ceil(d*s/20)}
+R: Loaves needed: {ceil(d*s/20)}.
+R: {ceil(d*s/20)} to cover all {d} days.
+=== sugar-to-spoons
+g = 50..150 / 25
+also: 4
+Q: One teaspoon of sugar is about 4 g. How many teaspoons are {g} g?
+V: answer {g} / 4
+A: {Fraction(g, 4)}
+R: About {Fraction(g, 4)} teaspoons.
+R: {Fraction(g, 4)} tsp.
+=== broth-simmer
+s = 540..600 / 15
+h = 4..8
+Q: I'll start the bone broth at {s:t} and it simmers for {h:w} hours. When is it ready?
+V: answer time({s//60}, {s%60}) + {h} h
+A: time({(s + h*60)//60}, {(s + h*60)%60})
+R: Ready at {s + h*60:T}.
+R: It's done at {s + h*60:t}.
+=== two-cakes-weight
+t = 900..1500 / 300
+Q: Two cakes weigh {t} g together and one is twice as heavy as the other. How heavy is each?
+V: answer find big, small in 0..{t}
+  where big = 2 * small
+    and big + small = {t}
+A: 1 solution big = {2*t//3}, small = {t//3}
+R: The big one weighs {2*t//3} g and the small one {t//3} g.
+=== christmas-cake-feed
+w = 6..12
+also: 7
+Q: I baked the Christmas cake on 1 October 2026 and it needs feeding for {w:w} weeks before icing. What date do I ice it?
+V: answer date(2026, 10, 1) + {w} * 7 days
+A: {date(2026,10,1) + days(w*7)}
+R: You ice it on {date(2026,10,1) + days(w*7)}.
+R: Icing day is {date(2026,10,1) + days(w*7)}.
+=== brine-turkey-start
+k = 2..3
+Q: Turkey needs {k:w} days in the brine, and Christmas dinner is on 25 December 2026. Which date does it go in?
+V: answer date(2026, 12, 25) - {k} days
+A: {date(2026,12,25) - days(k)}
+R: Start brining on {date(2026,12,25) - days(k)}.
+R: It goes into the brine on {date(2026,12,25) - days(k)}.
+=== sourdough-weekday
+d = 5..30
+Q: Started my sourdough starter on 3 March 2026 and it's usually ready after {d} days. What weekday will that be?
+V: answer weekday(date(2026, 3, 3) + {d} days)
+A: {weekday(date(2026,3,3) + days(d))}
+R: It will be ready on a {weekday(date(2026,3,3) + days(d)):c}.
+R: A {weekday(date(2026,3,3) + days(d)):c}.
+=== longest-bake
+a = 30..60 / 5
+b = 20..50 / 5
+c = 25..55 / 5
+Q: Minutes to bake: Ana's brownies {a}, Raj's focaccia {b}, Li's tart {c}. How long is the longest?
+V: let xs = [{a}, {b}, {c}]
+answer max(xs)
+A: {max(a,b,c)}
+R: The longest is {max(a,b,c)} minutes.
+R: {max(a,b,c)} min is the longest bake.
+=== oven-total-time
+a = 25..45 / 5
+b = 30..60 / 10
+c = 15..40 / 5
+d = 40..70 / 10
+Q: Four bakes need {a}, {b}, {c} and {d} minutes in the same oven one after the other. Total in minutes?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: {a+b+c+d} minutes.
+R: Altogether the oven runs {a+b+c+d} minutes.
+=== count-long-bakes
+a = 20..50 / 5
+b = 20..50 / 5
+c = 20..50 / 5
+d = 20..50 / 5
+e = 20..50 / 5
+also: 30
+Q: My bakes run {a}, {b}, {c}, {d} and {e} minutes. How many are over half an hour?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > 30
+A: {sum(1 for x in [a,b,c,d,e] if x > 30)}
+R: {sum(1 for x in [a,b,c,d,e] if x > 30)} of them are over half an hour.
+R: That's {sum(1 for x in [a,b,c,d,e] if x > 30)}.
+=== who-brought-most
+x = 12..30 / 2
+y = 12..30 / 2
+z = 12..30 / 2
+if len({x, y, z}) == 3
+Q: Bake sale: Mei brought {x} cupcakes, Tomas {y}, and Olu {z}. Who brought the most?
+V: let bring = {{"Mei": {x}, "Tomas": {y}, "Olu": {z} }}
+let best = max(values(bring))
+answer (who: first([p for p in keys(bring) where get(bring, p) = best]), cakes: best)
+A: (who: "{"Mei" if x == max(x,y,z) else ("Tomas" if y == max(x,y,z) else "Olu")}", cakes: {max(x,y,z)})
+R: {"Mei" if x == max(x,y,z) else ("Tomas" if y == max(x,y,z) else "Olu")} brought the most, {max(x,y,z)} cupcakes.
+R: The winner is {"Mei" if x == max(x,y,z) else ("Tomas" if y == max(x,y,z) else "Olu")} with {max(x,y,z)}.
+=== choose-toppings
+n = 6..10
+also: 2
+Q: Pizza place has {n:w} toppings. How many ways to choose 2 for my pizza?
+V: answer binomial({n}, 2)
+A: {comb(n, 2)}
+R: {comb(n, 2)} different pairs.
+R: You can pick {comb(n, 2)} combinations.
+=== order-of-courses
+n = 3 | 4 | 5
+Q: we're serving {n:w} courses and I want to try every order they could come in. how many orders?
+V: answer factorial({n})
+A: {factorial(n)}
+R: {factorial(n)} different orders.
+R: There are {factorial(n)} ways.
+=== lucky-bean-chance
+r = 3..6
+w = 4..8
+also: 100
+Q: A bag of jelly beans has {r} red and {w} white. I take one without looking. What's the chance it's red?
+V: let chance = {r} / ({r} + {w})
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {Fraction(r, r+w)}, percent: {dec(Fraction(r*100, r+w), 1)})
+R: About {dec(Fraction(r*100, r+w), 1)} percent.
+R: The chance is {dec(Fraction(r*100, r+w), 1)}%.
+=== two-eggs-good
+g = 8..10
+b = 2 | 3
+also: 1, 100
+Q: A carton has {g} good eggs and {b:w} bad ones. I pick two at random. Chance both are good?
+V: let chance = {g} / ({g} + {b}) * ({g} - 1) / ({g} + {b} - 1)
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {Fraction(g, g+b)*Fraction(g-1, g+b-1)}, percent: {dec(Fraction(g, g+b)*Fraction(g-1, g+b-1)*100, 1)})
+R: About {dec(Fraction(g, g+b)*Fraction(g-1, g+b-1)*100, 1)} percent.
+R: {dec(Fraction(g, g+b)*Fraction(g-1, g+b-1)*100, 1)}% chance both are good.
+=== cookies-equation
+k = 3..12
+Q: Cookies cost 2 euros each and I paid {k*2} euros in total. How many did I buy?
+V: answer solve 2 * x = {k*2} for x
+A: x = {k}
+R: You bought {k} cookies.
+R: x = {k}, so {k} cookies.
+=== muffin-batches-equation
+b = 3..8
+r = 5..11
+also: 12
+Q: Each batch makes 12 muffins and I baked some batches plus {r} extra muffins, {12*b + r} muffins in all. How many batches?
+V: answer solve 12 * x + {r} = {12*b + r} for x
+A: x = {b}
+R: {b} batches.
+R: You made {b} batches.
+=== ingredient-two-unknown
+n = 18..42 / 6
+Q: A baker made {n} loaves, twice as many white as seeded. How many of each?
+V: answer find white, seeded in 0..{n}
+  where white = 2 * seeded
+    and white + seeded = {n}
+A: 1 solution white = {2*n//3}, seeded = {n//3}
+R: {2*n//3} white loaves and {n//3} seeded ones.
+R: White: {2*n//3}, seeded: {n//3}.
+=== apple-pie-sides
+a = 20..26 / 2
+b = 20..26 / 2
+if a != b
+also: 2
+Q: Baking tray is {a} cm by {b} cm, what's the distance round the edge?
+V: answer 2 * ({a} cm + {b} cm)
+A: {2*(a+b)} cm
+R: {2*(a+b)} cm all the way round.
+R: The edge is {2*(a+b)} cm long.
+=== pan-diameter
+d = 20..28 / 2
+also: 2
+Q: How big is the base of a round cake tin with a {d} cm diameter? Use 3.14.
+V: answer 3.14 * ({d} cm / 2) * ({d} cm / 2)
+A: {Fraction(314, 100) * Fraction(d, 2)**2} cm^2
+R: About {Fraction(314, 100) * Fraction(d, 2)**2} square centimetres.
+R: {Fraction(314, 100) * Fraction(d, 2)**2} cm^2.
+=== batch-for-six
+n = 2 | 3 | 4
+also: 4
+Q: Recipe feeds 4. I'm cooking for {n:w} and its 600 g of pasta. Pasta in grams?
+V: answer 600 g / 4 * {n}
+A: {150*n} g
+R: {150*n} g of pasta.
+R: Use {150*n} g.
+=== dumplings-per-bag
+n = 40..100 / 10
+also: 12
+Q: bag of dumplings holds 12. need {n} for the party, how many full bags and how many dumplings over
+V: answer (bags: {n} div 12, over: {n} mod 12)
+A: (bags: {n//12}, over: {n%12})
+R: {n//12} full bags and {n%12} dumplings over.
+R: That makes {n//12} bags plus {n%12} extra.
+=== sugar-brown-white
+a = 100..300 / 50
+b = 100..300 / 50
+also: 150
+Q: Half the sugar is white, half is brown; I've {a} g of white and {b} g of brown. Is the white enough for a recipe that wants 150 g of each?
+V: answer (fits: {a} >= 150, diff: {a} - 150)
+A: (fits: {"true" if a >= 150 else "false"}, diff: {a - 150})
+R: {"Yes" if a >= 150 else "No"}, the white is {abs(a - 150)} g {"over" if a >= 150 else "short"}.
+R: {"Yes" if a >= 150 else "No"}; {abs(a - 150)} g {"to spare" if a >= 150 else "short"} on white.
+=== enough-cream
+v = 250..600 / 50
+also: 300
+Q: I need 300 ml of cream and the pot says {v} ml. Enough? How much left over, or short?
+V: answer (fits: {v} >= 300, left: max(0, {v} - 300), short: max(0, 300 - {v}))
+A: (fits: {"true" if v >= 300 else "false"}, left: {max(0, v - 300)}, short: {max(0, 300 - v)})
+R: {"Yes" if v >= 300 else "No"}, {abs(v - 300)} ml {"left over" if v >= 300 else "short"}.
+R: {"Yes" if v >= 300 else "No"}: you'd be {abs(v - 300)} ml {"over" if v >= 300 else "short"}.
+=== loaf-slicing
+L = 24..42 / 6
+t = 1.5 | 2
+if L % t == 0
+Q: The bakery loaf is {L} cm long and I slice it {t} cm thick. How many slices?
+V: answer {L} cm / {t} cm
+A: {Fraction(L)/Fraction(t)}
+R: {Fraction(L)/Fraction(t)} slices.
+R: You get {Fraction(L)/Fraction(t)} slices.
+=== bake-sale-change
+n = 3..9
+p = 2.50 | 3.00 | 3.50
+also: 50
+Q: sold {n:w} brownies at {p:2} each and the buyer paid with a 50. what change?
+V: answer 50 - {n} * {p}
+A: {50 - n*p}
+R: Your change is {50 - n*p:2}.
+R: {50 - n*p:2} back.
+=== party-water
+n = 10..40 / 5
+also: 12, 500, 250
+Q: Do 12 bottles of 500 ml water give each of {n} guests a 250 ml cup?
+V: let cups = 12 * 500 div 250
+answer (fits: {n} <= cups, cups: cups)
+A: (fits: {"true" if n <= 24 else "false"}, cups: 24)
+R: {"Yes" if n <= 24 else "No"}, the bottles fill 24 cups.
+R: {"Yes" if n <= 24 else "No"}: 24 cups from 12 bottles.
+
+
+=== overnight-proof
+s = 20..23
+h = 8..12
+Q: Dough goes in the fridge at {s}:00 and proofs for {h:w} hours overnight. What time is it ready to bake?
+V: answer time({s}, 0) + {h} h
+A: time({(s + h) % 24}, 0)
+R: It's ready at {((s + h) % 24)*60:T}.
+R: Take it out at {((s + h) % 24)*60:t}.
+
+=== f-to-c-oven
+f = 320 | 356 | 392 | 428
+Q: American recipe, bake at {f} F. What's that on my Celsius dial?
+V: answer {f} degF in degC
+A: {Fraction((f - 32)*5, 9)} degC
+R: Set it to {Fraction((f - 32)*5, 9)} degrees Celsius.
+R: {Fraction((f - 32)*5, 9)} C.
+
+=== cost-per-portion
+c = 8..24
+n = 4 | 6 | 8
+if c % n != 0
+Q: The shopping for the stew came to {c:2} and it makes {n:w} bowls. What does one bowl cost?
+V: answer round({c} / {n}, 2)
+A: {dec(Fraction(c, n), 2)}
+R: {dec(Fraction(c, n), 2)} a bowl.
+R: Each bowl costs {dec(Fraction(c, n), 2)}.
+
+=== price-per-100g
+g = 250 | 400 | 500
+p = 2.00..4.00 / 0.20
+also: 100
+Q: Chocolate bar is {g} g for {p:2}. What does 100 g cost?
+V: answer round({p} / {g} * 100, 2)
+A: {dec(Fraction(p)/g*100, 2)}
+R: {dec(Fraction(p)/g*100, 2)} per 100 g.
+R: About {dec(Fraction(p)/g*100, 2)} for every 100 g.
+
+=== butter-deal
+a = 1.60..2.40 / 0.20
+b = 3.00..4.80 / 0.20
+if b / 2 != a
+Q: butter 250 g is {a:2} and 500 g is {b:2}. which is the better deal and by how much per 250 g?
+V: let small = {a}
+let big = {b} / 2
+answer (cheaper: if small < big then "250 g" else "500 g", by: abs(small - big))
+A: (cheaper: "{"250 g" if a < b/2 else "500 g"}", by: {abs(a - b/2)})
+R: The {"250 g" if a < b/2 else "500 g"} pack, by {abs(a - b/2):2} per 250 g.
+R: {"250 g" if a < b/2 else "500 g"} wins, saving {abs(a - b/2):2} for each 250 g.
+
+=== cans-crates
+n = 25..70 / 5
+d = 2 | 3
+also: 24
+Q: Cans of soda come in crates of 24. The party has {n} people drinking {d:w} each. How many crates?
+V: answer ceiling({n} * {d} / 24)
+A: {ceil(n*d/24)}
+R: {ceil(n*d/24)} crates.
+R: Buy {ceil(n*d/24)} crates.
+
+=== keg-pints
+k = 30 | 50
+n = 40..90 / 10
+also: 0.5
+Q: A {k} litre keg and a pint is about half a litre. How many pints, and will it do for {n} guests at one pint each?
+V: let pints = {k} L / 0.5 L
+answer (fits: {n} <= pints, pints: pints)
+A: (fits: {"true" if n <= k*2 else "false"}, pints: {k*2})
+R: {"Yes" if n <= k*2 else "No"}, the keg holds {k*2} pints.
+R: {"Yes" if n <= k*2 else "No"}: {k*2} pints in the keg.
+
+=== sangria-batch
+f = 2..5
+also: 750, 250
+Q: Sangria: one bottle of wine (750 ml) to every 250 ml of juice. With {f:w} bottles of wine, how many litres of sangria?
+V: answer ({f} * 750 mL + {f} * 250 mL) in L
+A: {f} L
+R: {f} litres of sangria.
+R: It makes {f} L.
+
+=== soup-bowls
+l = 2..6
+b = 300 | 400 | 500
+if (l * 1000) % b == 0
+Q: Got {l} litres of soup, bowls hold {b} ml. Bowls to fill?
+V: answer {l} L / {b} mL
+A: {Fraction(l*1000, b)}
+R: {Fraction(l*1000, b)} bowls.
+R: It fills {Fraction(l*1000, b)} bowls.
+
+=== few-people-fewer-eggs
+e = 6 | 8 | 12
+also: 8
+Q: This quiche for 8 uses {e} eggs and I'm only cooking for 2. Eggs?
+V: answer {e} / 8 * 2
+A: {Fraction(e*2, 8)}
+R: {Fraction(e*2, 8)} eggs.
+R: Use {Fraction(e*2, 8)}.
+
+=== cake-per-person
+n = 12..36 / 4
+also: 80
+Q: Wedding cake: a slice is 80 g. For {n} guests how heavy does the cake need to be?
+V: answer {n} * 80 g in kg
+A: {Fraction(n*80, 1000)} kg
+R: {Fraction(n*80, 1000)} kg.
+R: About {Fraction(n*80, 1000)} kilos of cake.
+
+=== proofing-start-time
+r = 11..14
+m = 90..150 / 30
+also: 30
+Q: Pizza dough rests {m} min and the first pizza must be in the oven at {r}:30. When do I start?
+V: answer time({r}, 30) - {m} min
+A: time({(r*60 + 30 - m)//60}, {(r*60 + 30 - m)%60})
+R: Start at {r*60 + 30 - m:t}.
+R: {r*60 + 30 - m:t}, then.
+
+=== time-in-hours-roast
+a = 540..660 / 30
+b = 780..900 / 30
+Q: The ham was in the oven from {a:t} to {b:t}. How many hours was that?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60})) in h
+A: {Fraction(b - a, 60)} h
+R: {Fraction(b - a, 60)} hours.
+R: It cooked for {Fraction(b - a, 60)} h.
+
+=== hours-minutes-bake
+a = 600..720 / 15
+b = 840..960 / 15
+Q: In at {a:T}, out at {b:T}, give me hours and minutes
+V: let gap = time({b//60}, {b%60}) - time({a//60}, {a%60})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(b - a)//60}, minutes: {(b - a)%60} min)
+R: {(b - a)//60} hours and {(b - a)%60} minutes.
+R: That's {(b - a)//60} h {(b - a)%60} min in the oven.
+
+=== bread-slices-day
+n = 3..6
+also: 4, 7, 18
+Q: {n:w} people in the house, 4 slices of toast a day each, 18 slices in a loaf, how many loaves in a week
+V: answer ceiling({n} * 4 * 7 / 18)
+A: {ceil(n*4*7/18)}
+R: {ceil(n*4*7/18)} loaves a week.
+R: You'll go through {ceil(n*4*7/18)} loaves.
+
+=== tbsp-oil-ml
+t = 2..6
+Q: salad dressing: {t:w} tablespoons of oil, one tablespoon is 15 ml. millilitres?
+V: answer {t} * 15 mL
+A: {t*15} mL
+R: {t*15} ml of oil.
+R: {t*15} millilitres.
+
+=== one-egg-each
+n = 14..40 / 2
+also: 2
+Q: Each crepe takes half an egg, I want to make {n}. Eggs?
+V: answer {n} / 2
+A: {Fraction(n, 2)}
+R: {Fraction(n, 2)} eggs.
+R: You need {Fraction(n, 2)} eggs.
+
+=== soup-stock-cubes
+l = 1..4
+Q: One stock cube per half litre. I'm making {l} litres of broth. Cubes?
+V: answer {l} L / 0.5 L
+A: {l*2}
+R: {l*2} cubes.
+R: Use {l*2} stock cubes.
+
+=== lasagne-layers
+n = 4 | 6
+also: 12, 2
+Q: Lasagne tray is 12 pieces and {n:w} people are coming. If everyone eats 2 pieces, how many pieces are left over?
+V: answer 12 - {n} * 2
+A: {12 - n*2}
+R: {12 - n*2} pieces left.
+R: You'll have {12 - n*2} left over.
+
+=== fruit-cake-weight
+a = 150..300 / 50
+b = 200..400 / 50
+c = 100..200 / 50
+Q: Weighing the fruit for the cake: {a} g raisins, {b} g sultanas, {c} g cherries. Total in kilos?
+V: answer ({a} g + {b} g + {c} g) in kg
+A: {Fraction(a + b + c, 1000)} kg
+R: {Fraction(a + b + c, 1000)} kg of fruit.
+R: Together they weigh {Fraction(a + b + c, 1000)} kg.
+
+=== marinade-start
+d = 17..20
+h = 3..8
+Q: Chicken marinades for {h:w} hours, and I want to grill at {d}:00. When do I start the marinade?
+V: answer time({d}, 0) - {h} h
+A: time({d - h}, 0)
+R: Start at {(d - h)*60:T}.
+R: Put it in the marinade at {(d - h)*60:t}.
+
+=== pudding-steam
+s = 12..15
+also: 8
+Q: The Christmas pudding steams for 8 hours. If it starts at {s}:00 what time is it done
+V: answer time({s}, 0) + 8 h
+A: time({s + 8}, 0)
+R: Done at {(s + 8)*60:T}.
+R: {(s + 8)*60:t}.
+
+=== buffet-sausages
+n = 12..40 / 4
+also: 3, 8
+Q: Sausages: eight a pack. Need {n} guests x 3 each. How many packs?
+V: answer ceiling({n} * 3 / 8)
+A: {ceil(n*3/8)}
+R: {ceil(n*3/8)} packs.
+R: Buy {ceil(n*3/8)} packs.
+
+=== apple-crumble-weight
+a = 3..9
+also: 150
+Q: Apples are about 150 g each. How many kilos is {a:w} apples?
+V: answer {a} * 150 g in kg
+A: {Fraction(a*150, 1000)} kg
+R: Around {Fraction(a*150, 1000)} kg.
+R: {Fraction(a*150, 1000)} kg of apples.
+
+=== orange-juice
+n = 3..9
+also: 3
+Q: Each glass of juice takes 3 oranges and I need {n:w} glasses. How many oranges?
+V: answer {n} * 3
+A: {n*3}
+R: {n*3} oranges.
+R: You'll squeeze {n*3} oranges.
+
+=== frosting-cups
+n = 12..36 / 12
+also: 12
+Q: Frosting for a dozen cupcakes uses 1 cup of icing sugar. I'm icing {n}, how many cups?
+V: answer {n} / 12
+A: {n//12}
+R: {n//12} cups.
+R: You need {n//12} cups of icing sugar.
+
+=== cake-three-slices
+n = 12 | 16 | 20
+k = 3..6
+if n % k == 0
+Q: {k:w} of us are sharing a cake cut into {n}, equal pieces. How many does each get?
+V: answer {n} div {k}
+A: {n//k}
+R: {n//k} each.
+R: Each person gets {n//k}.
+
+=== pie-left
+k = 2..6
+also: 8
+Q: A cut-into-8 pie, people ate {k:w}. How many pieces left?
+V: answer 8 - {k}
+A: {8 - k}
+R: {8 - k} pieces left.
+R: There are {8 - k} slices left.
+
+
+=== child-biscuits
+n = 12 | 16 | 20
+k = 3 | 4 | 5
+if n % k != 0
+Q: Mum made {n} biscuits and we are {k:w} kids. If everyone gets the same, how many does each get and how many does the dog get?
+V: answer (each: {n} div {k}, dog: {n} mod {k})
+A: (each: {n//k}, dog: {n%k})
+R: Each kid gets {n//k} and the dog gets {n%k}.
+R: {n//k} for each of you, and {n%k} left for the dog.
+
+=== english-learner-flour
+f = 3..9
+Q: In my country we buy flour by kilogram. Here the bag is 1500 g. I need {f} kg. How many bags I buy?
+V: answer ceiling({f} kg / 1500 g)
+A: {ceil(Fraction(f*1000, 1500))}
+R: You buy {ceil(Fraction(f*1000, 1500))} bags.
+R: {ceil(Fraction(f*1000, 1500))} bags of flour.
+
+=== chatty-nan-pie
+n = 10..16
+also: 4
+Q: Well love, I've been baking since six and the church ladies are coming, {n:w} of them if you count Mavis, and I want each to take a quarter of a pie home. How many pies?
+V: answer ceiling({n} / 4)
+A: {ceil(n/4)}
+R: That's {ceil(n/4)} pies, dear.
+R: You'll need {ceil(n/4)} pies.
+=== tradesman-cement-cake
+n = 3..8
+also: 2
+Q: Site lunch, {n} lads, a pound of cake between two. How many pounds?
+V: answer {n} / 2
+A: {Fraction(n, 2)}
+R: {Fraction(n, 2)} pounds of cake.
+R: You'll want {Fraction(n, 2)} lb.
+
+=== thinking-aloud-tray
+n = 40..70 / 5
+also: 12
+Q: Hmm, a tray holds 12 scones, I need {n}... five trays? six?
+V: answer ceiling({n} / 12)
+A: {ceil(n/12)}
+R: {ceil(n/12)} trays.
+R: You'll need {ceil(n/12)} trays.
+
+=== short-oven
+h = 17..20
+also: 90
+Q: roast chicken 90 min, dinner {h}:00, put in when
+V: answer time({h}, 0) - 90 min
+A: time({(h*60 - 90)//60}, {(h*60 - 90)%60})
+R: Put it in at {h*60 - 90:T}.
+R: {h*60 - 90:t}.
+
+=== short-eggs
+d = 2..6
+also: 12, 4
+Q: eggs for {d:w} dozen waffles? four waffles per egg
+V: answer {d} * 12 / 4
+A: {d*3}
+R: {d*3} eggs.
+R: You need {d*3} eggs.
+
+=== twelve-boxes
+b = 8..20
+p = 6 | 9 | 12
+Q: {b} boxes, {p} in each, total?
+V: answer {b} * {p}
+A: {b*p}
+R: {b*p} in total.
+R: {b*p} all together.
+
+=== a-dozen-and-half
+n = 2..5
+also: 12
+Q: A dozen eggs go in one cake mix, and I'm making {n:w} cakes. How many eggs altogether?
+V: answer {n} * 12
+A: {n*12}
+R: {n*12} eggs.
+R: You'll need {n*12} eggs all together.
+
+=== couple-hours-pie
+s = 840..960 / 30
+also: 2
+Q: A couple of hours for the pie, and I start at {s:t}. When is it done?
+V: answer time({s//60}, {s%60}) + 2 h
+A: time({(s + 120)//60}, {(s + 120)%60})
+R: It's done at {s + 120:T}.
+R: {s + 120:t}.
+
+=== quarter-past-oven
+h = 14..17
+also: 15, 50
+Q: Cake goes in at {h*60 + 15:T} and it takes 50 minutes. Out at what time?
+V: answer time({h}, 15) + 50 min
+A: time({(h*60 + 65)//60}, {(h*60 + 65)%60})
+R: It comes out at {h*60 + 65:T}.
+R: {h*60 + 65:t}, maybe a touch later.
+
+=== half-the-flour
+f = 2..5
+also: 2
+Q: Mum's bread needs {f} kg flour but I only want half a loaf's worth. How much flour is that in grams?
+V: answer {f} kg / 2 in g
+A: {f*500} g
+R: {f*500} g.
+R: Use {f*500} grams.
+
+=== three-quarters-milk
+m = 400..1000 / 200
+also: 0.75
+Q: Pancakes need three quarters of a litre of milk if you make the whole thing. I made {m} ml so far. Is that enough?
+V: answer (fits: {m} mL >= 0.75 L, short: max(0 mL, 0.75 L - {m} mL) in mL)
+A: (fits: {"true" if m >= 750 else "false"}, short: {max(0, 750 - m)} mL)
+R: {"Yes" if m >= 750 else "No"}, you're short by {max(0, 750 - m)} ml.
+R: {"Yes" if m >= 750 else "No"}; missing {max(0, 750 - m)} ml.
+
+=== uneven-pizza
+n = 7 | 9 | 11
+also: 16
+Q: {n:w} friends and 2 pizzas of 8 slices each. How many slices each, and how many slices left?
+V: answer (each: 16 div {n}, left: 16 mod {n})
+A: (each: {16//n}, left: {16%n})
+R: {16//n} slices each with {16%n} left over.
+R: Each gets {16//n}, leaving {16%n}.
+
+=== more-cups-than-jugs
+j = 3..6
+also: 8, 30
+Q: One jug of lemonade pours 8 cups. We have {j:w} jugs and 30 kids. Does every kid get a cup, and how many cups are over or short?
+V: let cups = {j} * 8
+answer (fits: 30 <= cups, left: cups - 30)
+A: (fits: {"true" if j*8 >= 30 else "false"}, left: {j*8 - 30})
+R: {"Yes" if j*8 >= 30 else "No"}, {abs(j*8 - 30)} cups {"to spare" if j*8 >= 30 else "short"}.
+R: {"Yes" if j*8 >= 30 else "No"}; that's {abs(j*8 - 30)} cups {"over" if j*8 >= 30 else "short"}.
+
+=== pot-size
+s = 4..8
+also: 10, 2
+Q: The stockpot holds 10 litres, I'm making {s:w} litres of soup and adding 2 litres of water. Does that fit?
+V: let total = {s} + 2
+answer (fits: total <= 10, total: total)
+A: (fits: {"true" if s + 2 <= 10 else "false"}, total: {s + 2})
+R: {"Yes" if s + 2 <= 10 else "No"}, it comes to {s + 2} litres in a 10 litre pot.
+R: {"Yes" if s + 2 <= 10 else "No"}, {s + 2} litres go in.
+
+=== grill-skewers
+n = 5..12
+also: 3, 20
+Q: How many skewers do we need for {n} guests with 3 each, and the pack has 20?
+V: answer (needed: {n} * 3, packs: ceiling({n} * 3 / 20))
+A: (needed: {n*3}, packs: {ceil(n*3/20)})
+R: {n*3} skewers, so {ceil(n*3/20)} pack(s).
+R: You need {n*3}, which is {ceil(n*3/20)} pack(s).
+
+=== bake-cost-total
+a = 2.40..4.80 / 0.40
+b = 1.50..3.00 / 0.50
+c = 0.80..1.60 / 0.20
+Q: Butter {a:2}, flour {b:2} and sugar {c:2}. What's the shop total for the cake?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: {a + b + c:2} in total.
+R: The cake ingredients come to {a + b + c:2}.
+
+=== cake-with-discount
+p = 20..60 / 10
+also: 5
+Q: Bakery cake was {p:2} but there's 25% off after 5 pm. What's the price?
+V: answer {p} * (1 - 25%)
+A: {p*Fraction(3,4)}
+R: {p*Fraction(3,4):2}.
+R: After the discount it's {p*Fraction(3,4):2}.
+
+=== cake-original-price
+p = 12..45 / 3
+Q: I paid {p:2} for a cake that had 25% off. What was it before?
+V: answer {p} / (1 - 25%)
+A: {Fraction(p)*4/3}
+R: It was {Fraction(p)*4/3:2} before.
+R: {Fraction(p)*4/3:2} originally.
+
+=== tipping-bakery-class
+p = 60..140 / 10
+n = 4 | 5 | 6
+also: 10
+Q: Baking class costs {p} per head, tip 10 percent on the whole bill for our party of {n:w}. All in?
+V: answer {p} * {n} * (1 + 10%)
+A: {Fraction(p*n*11, 10)}
+R: {Fraction(p*n*11, 10):2} all in.
+R: It comes to {Fraction(p*n*11, 10):2} with the tip.
+
+=== sunday-roast-start
+h = 12..14
+m = 15 | 30 | 45
+also: 2, 15, 20
+Q: We eat at {h}:{m} on Sunday. Roast beef is 2 hours and 15 min plus 20 min rest. When in?
+V: answer time({h}, {m}) - 2 h - 15 min - 20 min
+A: time({(h*60 + m - 155)//60}, {(h*60 + m - 155)%60})
+R: Into the oven at {h*60 + m - 155:T}.
+R: {h*60 + m - 155:t}.
+
+=== pasta-for-crowd
+n = 6..20
+also: 100, 60, 4
+Q: pasta is 100 g per adult and 60 g per child. {n:w} adults, 4 kids. grams?
+V: answer {n} * 100 + 4 * 60
+A: {n*100 + 240}
+R: {n*100 + 240} g.
+R: Cook {n*100 + 240} grams.
+
+=== flour-weigh-in
+t = 480..750 / 10
+also: 320
+Q: bowl plus flour is {t} g, bowl alone is 320 g. How much flour is it?
+V: answer {t} g - 320 g
+A: {t - 320} g
+R: {t - 320} g of flour.
+R: There's {t - 320} g in the bowl.
+
+=== bake-sale-total-list
+a = 12..20
+b = 8..16
+c = 15..25
+d = 6..14
+Q: Today's sales: brownies {a}, cookies {b}, scones {c}, and {d} cakes. How many items sold?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: {a+b+c+d} items.
+R: You sold {a+b+c+d} things.
+
+=== average-weight-loaf
+a = 480..520 / 10
+b = 490..530 / 10
+c = 470..510 / 10
+d = 500..540 / 10
+Q: Four loaves weighed {a} g, {b} g, {c} g and {d} g. What's the average weight?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c+d, 4), 1)}
+R: The average is {dec(Fraction(a+b+c+d, 4), 1)} g.
+R: About {dec(Fraction(a+b+c+d, 4), 1)} g each.
+
+=== lightest-heaviest
+a = 480..520 / 10
+b = 490..530 / 10
+c = 470..510 / 10
+Q: Three bread weights, {a}, {b} and {c} grams. Heaviest first then lightest.
+V: let xs = [{a}, {b}, {c}]
+answer (heaviest: max(xs), lightest: min(xs))
+A: (heaviest: {max(a,b,c)}, lightest: {min(a,b,c)})
+R: Heaviest {max(a,b,c)} g, lightest {min(a,b,c)} g.
+R: {max(a,b,c)} g is the heaviest, {min(a,b,c)} g the lightest.
+
+=== cakes-in-order
+a = 45..60 / 5
+b = 25..40 / 5
+c = 60..90 / 10
+Q: Bake times are {a}, {b} and {c} minutes. Put them shortest first.
+V: answer sort([{a}, {b}, {c}])
+A: {sorted([a, b, c])}
+R: Shortest first: {sorted([a, b, c])}.
+R: In order that is {sorted([a, b, c])}.
+
+=== cups-tbsp
+c = 2..5
+also: 16
+Q: 16 tablespoons make a cup. A recipe wants {c:w} cups of milk. Tablespoons?
+V: answer {c} * 16
+A: {c*16}
+R: {c*16} tablespoons.
+R: That's {c*16} tbsp.
+
+=== pie-tin-area-two
+r = 10 | 12
+w = 18 | 20
+also: 12
+Q: Which holds more, a {r} cm square tin or a {w} cm by 12 cm one?
+V: let a = {r} * {r}
+let b = {w} * 12
+answer (bigger: if a > b then "the square one" else "the long one", by: abs(a - b))
+A: (bigger: "{"the square one" if r*r > w*12 else "the long one"}", by: {abs(r*r - w*12)})
+R: {"The square one" if r*r > w*12 else "The long one"} is bigger by {abs(r*r - w*12)} square centimetres.
+R: {"The square tin" if r*r > w*12 else "The long tin"} wins by {abs(r*r - w*12)} square centimetres.
+
+=== bake-off-score
+a = 60..90 / 5
+b = 55..95 / 5
+if a != b
+Q: Judges gave my sponge {a} and the other team's {b} points out of 100. Did I win?
+V: answer {a} > {b}
+A: {"true" if a > b else "false"}
+R: {"Yes" if a > b else "No"}, {a} to {b}.
+R: {"Yes" if a > b else "No"}, the score was {a} against {b}.
+
+=== bread-machine-cycle
+s = 20..23
+also: 3, 40
+Q: bread machine cycle is 3 hours 40 min and I press start at {s}:00, when does it beep
+V: answer time({s}, 0) + 3 h + 40 min
+A: time({(s*60 + 220)//60 % 24}, {(s*60 + 220)%60})
+R: It beeps at {(s*60 + 220) % 1440:T}.
+R: {(s*60 + 220) % 1440:t}.
+
+=== sleepover-pancakes
+n = 5..9
+also: 3, 2
+Q: For the sleepover each of the {n:w} girls wants 3 pancakes and one pan makes 2 at a time. How many rounds of frying?
+V: answer ceiling({n} * 3 / 2)
+A: {ceil(n*3/2)}
+R: {ceil(n*3/2)} rounds.
+R: You'll fry {ceil(n*3/2)} rounds.
+
+
+=== chutney-jars
+k = 2..6
+j = 300 | 400 | 500
+if (k * 1000) % j != 0
+Q: Boiled up {k} kg of chutney this afternoon. Jars are {j} g. How many do I fill, counting the part-full one?
+V: answer ceiling({k} kg / {j} g)
+A: {ceil(Fraction(k*1000, j))}
+R: {ceil(Fraction(k*1000, j))} jars, the last one partly full.
+R: You'll use {ceil(Fraction(k*1000, j))} jars.
+
+=== chutney-leftover
+k = 2..6
+j = 300 | 400 | 500
+if (k * 1000) % j != 0
+Q: With {k} kg of chutney and {j} g jars, how much goes in the last jar, after filling as many full ones as I can?
+V: answer ({k} kg mod {j} g) in g
+A: {k*1000 % j} g
+R: {k*1000 % j} g in the last jar.
+R: The last jar gets {k*1000 % j} g.
+
+=== squash-dilute
+b = 2..4
+also: 5
+Q: Squash is 1 part to 4 parts water. How much squash from a {b} litre jug of the finished drink?
+V: answer {b} L / 5
+A: {Fraction(b, 5)} L
+R: {Fraction(b, 5)} L of squash.
+R: You need {Fraction(b, 5)} litres of concentrate.
+
+=== wine-per-guest
+n = 12..40 / 4
+also: 2, 5
+Q: A bottle pours 5 glasses. Allowing 2 glasses each for {n} people, what's the least number of bottles?
+V: answer ceiling({n} * 2 / 5)
+A: {ceil(n*2/5)}
+R: {ceil(n*2/5)} bottles at least.
+R: At least {ceil(n*2/5)} bottles.
+
+=== beer-fridge
+c = 24 | 30
+n = 6..14
+Q: Fridge holds {c} cans, already {n} in there. How many more can I put in?
+V: answer {c} - {n}
+A: {c - n}
+R: {c - n} more.
+R: Room for {c - n} more cans.
+
+=== tea-bags-box
+n = 20..45 / 5
+also: 2
+Q: One tea bag makes 2 cups. Visitors: {n:w}, one cup each. How many bags do I open?
+V: answer ceiling({n} / 2)
+A: {ceil(n/2)}
+R: {ceil(n/2)} bags.
+R: Open {ceil(n/2)} tea bags.
+
+=== coffee-urn
+n = 30..100 / 10
+also: 40
+Q: Our church urn serves 40 cups. Hall has {n} people, one cup each. Fill the urn how many times?
+V: answer ceiling({n} / 40)
+A: {ceil(n/40)}
+R: {ceil(n/40)} times.
+R: Fill it {ceil(n/40)} times.
+
+=== milk-cartons
+n = 20..60 / 5
+also: 8
+Q: Pint cartons, tea for {n} people with a splash each, a carton covers 8 cups. Cartons?
+V: answer ceiling({n} / 8)
+A: {ceil(n/8)}
+R: {ceil(n/8)} cartons.
+R: Get {ceil(n/8)} cartons of milk.
+
+=== sprinkles-ratio
+n = 24..72 / 12
+also: 6
+Q: A tablespoon of sprinkles covers six cupcakes. For {n} cupcakes, tablespoons?
+V: answer {n} / 6
+A: {n//6}
+R: {n//6} tablespoons.
+R: {n//6} tbsp of sprinkles.
+
+=== scale-down-cake
+f = 240..360 / 60
+also: 12
+Q: The big cake uses {f} g flour for 12 slices. Making a mini one for 4 slices. Flour?
+V: answer {f} g / 12 * 4
+A: {f//3} g
+R: {f//3} g.
+R: Use {f//3} g of flour.
+
+=== scale-up-curry
+r = 200..300 / 50
+also: 4, 10
+Q: rice for 4 is {r} g, I'm cooking for 10, what weight now?
+V: answer {r} g / 4 * 10
+A: {Fraction(r*10, 4)} g
+R: {Fraction(r*10, 4)} g of rice.
+R: You need {Fraction(r*10, 4)} g.
+
+=== batch-of-batches
+m = 18 | 24
+n = 3..6
+Q: One batch makes {m} rolls. I bake {n:w} batches. Sold {m} at the market. How many left?
+V: answer {n} * {m} - {m}
+A: {n*m - m}
+R: {n*m - m} rolls left.
+R: You have {n*m - m} rolls left.
+
+=== bake-rate-perhour
+n = 3..6
+also: 36
+Q: The oven turns out 36 rolls an hour. How many in {n:w} hours?
+V: answer 36 * {n}
+A: {36*n}
+R: {36*n} rolls.
+R: In {n} hours that's {36*n} rolls.
+
+=== bake-time-for-rolls
+n = 72..216 / 36
+also: 36
+Q: The oven turns out 36 rolls an hour. How long for {n}?
+V: answer {n} / 36 * 1 h
+A: {n//36} h
+R: {n//36} hours.
+R: About {n//36} h.
+
+=== marathon-baking
+s = 480..540 / 15
+n = 100..200 / 50
+also: 50
+Q: Starting at {s:t}, I can finish 50 rolls an hour. When will I have {n}?
+V: answer time({s//60}, {s%60}) + {n} / 50 * 1 h
+A: time({(s + n*60//50)//60}, {(s + n*60//50)%60})
+R: You'll have them by {s + n*60//50:T}.
+R: Ready at {s + n*60//50:t}.
+
+=== custard-arrangement
+w = 3..8
+also: 4
+Q: Custard needs 4 yolks per half litre. For {w:w} half-litre portions how many yolks?
+V: answer {w} * 4
+A: {w*4}
+R: {w*4} yolks.
+R: {w*4} egg yolks.
+
+=== two-bakers
+a = 12..20
+b = 14..24
+if a != b
+Q: Ines baked {a} loaves and Piotr baked {b}. Who baked more and by how many?
+V: let bake = {{"Ines": {a}, "Piotr": {b} }}
+let top = max(values(bake))
+answer (who: first([p for p in keys(bake) where get(bake, p) = top]), by: abs({a} - {b}))
+A: (who: "{"Ines" if a > b else "Piotr"}", by: {abs(a - b)})
+R: {"Ines" if a > b else "Piotr"} baked more, by {abs(a - b)}.
+R: {"Ines" if a > b else "Piotr"} by {abs(a - b)} loaves.
+
+=== which-is-cheaper-pizza
+a = 8..12
+b = 14..20
+also: 6, 10
+Q: Which pizza is cheaper per slice? The small is {a} euros for 6 slices and the big is {b} euros for 10 slices. Which is cheaper per slice?
+V: let one = {a} / 6
+let two = {b} / 10
+answer (cheaper: if one < two then "the small" else "the big", by: round(abs(one - two), 2))
+A: (cheaper: "{"the small" if Fraction(a,6) < Fraction(b,10) else "the big"}", by: {dec(abs(Fraction(a,6) - Fraction(b,10)), 2)})
+R: {"The small" if Fraction(a,6) < Fraction(b,10) else "The big"} one, by {dec(abs(Fraction(a,6) - Fraction(b,10)), 2)} euros a slice.
+R: {"Small" if Fraction(a,6) < Fraction(b,10) else "Big"} wins by {dec(abs(Fraction(a,6) - Fraction(b,10)), 2)} per slice.
+
+=== three-trays
+n = 6 | 8 | 10
+also: 3
+Q: Each tray has {n} flapjacks. How many are there on three trays?
+V: answer {n} * 3
+A: {n*3}
+R: {n*3} flapjacks.
+R: {n*3} in total.
+
+=== roll-dough-weight
+n = 8..20 / 4
+w = 60 | 70 | 80
+Q: Each roll is {w} g of dough, I'm making {n}. Dough in total, in kg?
+V: answer {n} * {w} g in kg
+A: {Fraction(n*w, 1000)} kg
+R: {Fraction(n*w, 1000)} kg.
+R: You need {Fraction(n*w, 1000)} kg of dough.
+
+=== sauce-simmer-reduce
+v = 800..1200 / 100
+also: 4
+Q: Sauce starts at {v} ml and boils down by a quarter. How much remains?
+V: answer {v} mL * (1 - 1/4)
+A: {Fraction(v*3, 4)} mL
+R: {Fraction(v*3, 4)} ml.
+R: You're left with {Fraction(v*3, 4)} ml.
+
+=== gluten-free-extra
+f = 200..400 / 50
+also: 10
+Q: Gluten free flour needs 10% more liquid. The usual flour needs {f} ml. How much now?
+V: answer {f} mL * (1 + 10%)
+A: {Fraction(f*11, 10)} mL
+R: {Fraction(f*11, 10)} ml.
+R: Use {Fraction(f*11, 10)} ml.
+
+=== tray-bake-dims
+a = 20..30 / 2
+b = 30..40 / 2
+also: 5
+Q: tray bake pan {a} cm x {b} cm, i cut squares of 5 cm. How many squares?
+V: answer ({a} cm div 5 cm) * ({b} cm div 5 cm)
+A: {(a//5)*(b//5)}
+R: {(a//5)*(b//5)} squares.
+R: You get {(a//5)*(b//5)} squares.
+
+=== frozen-dough-timer
+s = 600..780 / 15
+t = 25 | 30 | 35
+also: 45, 20
+Q: I put the frozen dough out at {s:t}. Thaw {t} minutes, rise 45, bake 20, when do we eat?
+V: answer time({s//60}, {s%60}) + {t} min + 45 min + 20 min
+A: time({(s + t + 65)//60}, {(s + t + 65)%60})
+R: You eat at {s + t + 65:T}.
+R: {s + t + 65:t}.
+
+=== cake-leftover-days
+d = 3..6
+Q: A cake stays good for {d} days after baking and was baked on 5 June 2026. When is the last good day?
+V: answer date(2026, 6, 5) + {d} days
+A: {date(2026,6,5) + days(d)}
+R: The last good day is {date(2026,6,5) + days(d)}.
+R: Eat it by {date(2026,6,5) + days(d)}.
+
+=== ferment-kimchi
+d = 3..7
+Q: Kimchi ferments for {d:w} days after I made it on 12 April 2026. Which day of the week can I open the jar?
+V: answer weekday(date(2026, 4, 12) + {d} days)
+A: {weekday(date(2026,4,12) + days(d))}
+R: On a {weekday(date(2026,4,12) + days(d)):c}.
+R: A {weekday(date(2026,4,12) + days(d)):c}.
+
+=== yogurt-gap
+k = 20..50
+let e = date(2026, 5, 1) + days(k)
+Q: I made yoghurt on 1 May 2026 and ate the last of it on {e}. How many days did the batch last?
+V: answer {e} - date(2026, 5, 1)
+A: {k} days
+R: It lasted {k} days.
+R: {k} days, from making it to the last spoonful.
+
+=== freezer-shelf
+d = 60..120 / 10
+Q: Frozen on 10 January 2026, good for {d} days. Use by?
+V: answer date(2026, 1, 10) + {d} days
+A: {date(2026,1,10) + days(d)}
+R: Use it by {date(2026,1,10) + days(d)}.
+R: {date(2026,1,10) + days(d)}.
+
+=== preserve-cost
+j = 6..12
+p = 0.60..1.10 / 0.10
+Q: Mason jars are {p:2} each. I need {j:w} for the plum jam. Total cost?
+V: answer {j} * {p}
+A: {j*p}
+R: {j*p:2} for the jars.
+R: That's {j*p:2}.
+
+=== brownie-profit
+n = 12..36 / 4
+c = 6..15
+p = 1.50 | 2.00 | 2.50
+if n * p > c
+Q: Ingredients cost {c:2} and the {n} brownies sell for {p:2} each. Do I make a profit and how much?
+V: let profit = {n} * {p} - {c}
+answer (gain: profit > 0, profit: profit)
+A: (gain: true, profit: {n*p - c})
+R: Yes, a profit of {n*p - c:2}.
+R: Yes, you make {n*p - c:2}.
+
+=== thermos-fill
+l = 1 | 1.5
+Q: Thermos holds {l} litres. How many 250 ml cups does that pour?
+V: answer {l} L / 250 mL
+A: {l*4}
+R: {l*4} cups.
+R: You get {l*4} cups.
+
+=== oven-two-trays
+n = 3..6
+t = 20 | 25 | 30
+also: 2
+Q: The oven takes two trays at once and each tray bakes {t} minutes. I have {n:w} trays. Total oven time?
+V: answer ceiling({n} / 2) * {t} min
+A: {ceil(n/2)*t} min
+R: {ceil(n/2)*t} minutes.
+R: The oven runs {ceil(n/2)*t} minutes.
+
+=== ten-percent-sugar
+s = 200..500 / 50
+Q: Cut the sugar by 10 percent from {s} g. What's left?
+V: answer {s} g * (1 - 10%)
+A: {Fraction(s*9, 10)} g
+R: {Fraction(s*9, 10)} g.
+R: Use {Fraction(s*9, 10)} g.
+
+=== spice-teaspoons
+n = 3..8
+also: 2
+Q: half a teaspoon of cinnamon per muffin batch, {n:w} batches. Total teaspoons?
+V: answer {n} / 2
+A: {Fraction(n, 2)}
+R: {Fraction(n, 2)} teaspoons.
+R: {Fraction(n, 2)} tsp.
+
+=== tbsp-per-person
+n = 4..12
+also: 1.5
+Q: Dressing, one and a half tablespoons for each of {n:w} people. How many tablespoons?
+V: answer {n} * 1.5
+A: {Fraction(n*3, 2)}
+R: {Fraction(n*3, 2)} tablespoons.
+R: {Fraction(n*3, 2)} tbsp of dressing.
+
+=== bakers-dozen
+n = 2..6
+also: 13
+Q: A baker's dozen is 13 rolls. If I order {n:w} baker's dozens, how many rolls?
+V: answer {n} * 13
+A: {n*13}
+R: {n*13} rolls.
+R: You get {n*13} rolls.
+
+=== which-fits-in-oven
+a = 38 | 42 | 46
+also: 40
+Q: My oven is 40 cm wide inside. Does the {a} cm tray fit?
+V: answer {a} <= 40
+A: {"true" if a <= 40 else "false"}
+R: {"Yes" if a <= 40 else "No"}, it's {a} cm and the oven is 40 cm.
+R: {"Yes" if a <= 40 else "No"}, {a} cm against 40 cm.
+
+=== cooling-rack-count
+n = 40..90 / 10
+also: 18
+Q: Cooling rack takes 18 cookies. How many racks for {n}?
+V: answer ceiling({n} / 18)
+A: {ceil(n/18)}
+R: {ceil(n/18)} racks.
+R: You need {ceil(n/18)} racks.
+
+=== bake-late-night
+s = 21..23
+also: 3, 15
+Q: I start baking at {s}:30 and the whole thing takes 3 hours 15 minutes. Time I finish?
+V: answer time({s}, 30) + 3 h + 15 min
+A: time({(s*60 + 30 + 195)//60 % 24}, {(s*60 + 30 + 195)%60})
+R: You finish at {(s*60 + 30 + 195) % 1440:T}.
+R: {(s*60 + 30 + 195) % 1440:t}.
+
+=== gift-boxes
+n = 40..100 / 10
+b = 6 | 8 | 12
+Q: Making gift boxes of {b} truffles. I have {n} truffles. How many boxes, any left?
+V: answer (boxes: {n} div {b}, left: {n} mod {b})
+A: (boxes: {n//b}, left: {n%b})
+R: {n//b} boxes with {n%b} truffles left.
+R: {n//b} boxes and {n%b} spare.
+
+
+=== scale-stew-meat
+a = 4 | 6
+b = 9 | 12 | 15
+m = 400..700 / 100
+if b % a != 0
+Q: Beef stew for {a:w} calls for {m} g of meat. Neighbours are coming so it's for {b} now, how much meat?
+V: answer {m} g / {a} * {b}
+A: {Fraction(m*b, a)} g
+R: {Fraction(m*b, a)} g of beef.
+R: Buy {Fraction(m*b, a)} g.
+Q: and how many kilos is that
+V: answer {m} g / {a} * {b} in kg
+A: {Fraction(m*b, a*1000)} kg
+R: {Fraction(m*b, a*1000)} kg.
+R: That's {Fraction(m*b, a*1000)} kilos.
+
+=== two-people-only
+a = 6 | 8
+m = 300 | 450 | 600
+also: 2
+Q: my recipe serves {a} but it's just me and my wife tonight, {m} g of mince is in the recipe, how much do i use
+V: answer {m} g / {a} * 2
+A: {Fraction(m*2, a)} g
+R: {Fraction(m*2, a)} g.
+R: Use {Fraction(m*2, a)} g of mince.
+
+=== limiting-ingredient-pizza
+d = 500..1500 / 250
+t = 400..900 / 100
+also: 250, 100
+Q: Each pizza needs 250 g dough and 100 g tomato sauce, and we have {d} g of dough and {t} g of sauce. How many pizzas can we make?
+V: answer min({d} div 250, {t} div 100)
+A: {min(d//250, t//100)}
+R: {min(d//250, t//100)} pizzas.
+R: You can make {min(d//250, t//100)} pizzas.
+
+=== limiting-which-one
+d = 500..1500 / 250
+t = 400..900 / 100
+also: 250, 100
+if d // 250 != t // 100
+Q: Each pizza takes 250 g dough and 100 g sauce, I've {d} g dough and {t} g sauce. Which one runs out first?
+V: let by_dough = {d} div 250
+let by_sauce = {t} div 100
+answer if by_dough < by_sauce then "the dough" else "the sauce"
+A: "{"the dough" if d//250 < t//100 else "the sauce"}"
+R: {"The dough" if d//250 < t//100 else "The sauce"} runs out first.
+R: It's {"the dough" if d//250 < t//100 else "the sauce"}.
+
+=== brownie-limit-chocolate
+c = 200..500 / 50
+e = 4..9
+also: 100, 2
+Q: Brownies take 100 g of chocolate and 2 eggs per tray. I own {c} g chocolate and {e:w} eggs. How many trays?
+V: answer min({c} div 100, {e} div 2)
+A: {min(c//100, e//2)}
+R: {min(c//100, e//2)} trays.
+R: You can bake {min(c//100, e//2)} trays.
+
+=== leftover-batter
+b = 700..1000 / 100
+also: 60
+Q: Pancake batter is {b} ml, each pancake takes 60 ml. How many full pancakes and how much batter is left?
+V: answer (pancakes: {b} div 60, left: {b} mod 60)
+A: (pancakes: {b//60}, left: {b%60})
+R: {b//60} pancakes and {b%60} ml left over.
+R: You get {b//60} pancakes with {b%60} ml of batter left.
+
+=== long-ramble-oven
+a = 1..3
+also: 40
+Q: So I'm hosting for my sister's engagement, which means my mother-in-law will be watching, and the lamb takes {a} hours and 40 minutes at the temperature I'm using, so total minutes in the oven?
+V: answer ({a} h + 40 min) in min
+A: {a*60 + 40} min
+R: {a*60 + 40} minutes.
+R: It's in the oven {a*60 + 40} minutes.
+
+=== pizza-stone-heat
+m = 15 | 20 | 30
+also: 18, 10
+Q: it takes {m} minutes for the pizza stone to heat. It's 18:10, when can I bake?
+V: answer time(18, 10) + {m} min
+A: time({(1090 + m)//60}, {(1090 + m)%60})
+R: From {1090 + m:t}.
+R: At {1090 + m:T} the stone is hot.
+
+=== macarons-count
+p = 10 | 12 | 15
+n = 40..100 / 10
+if n % p != 0
+Q: A tray fits {p} macarons and I want {n}. Full trays, and how many on the last tray?
+V: answer (full: {n} div {p}, last: {n} mod {p})
+A: (full: {n//p}, last: {n%p})
+R: {n//p} full trays, then {n%p} on the last.
+R: {n//p} full ones plus {n%p} left for the last tray.
+
+=== bulk-yeast
+s = 5..12
+also: 7
+Q: A sachet of yeast is 7 g and I need {s} sachets. Weight in grams, then kilos?
+V: answer (grams: {s} * 7 g, kilos: {s} * 7 g in kg)
+A: (grams: {s*7} g, kilos: {Fraction(s*7, 1000)} kg)
+R: {s*7} g, which is {Fraction(s*7, 1000)} kg.
+R: {s*7} grams or {Fraction(s*7, 1000)} kilos.
+
+=== wedding-cake-guests
+n = 60..150 / 10
+also: 100
+Q: Wedding cake, about 100 grams a guest. {n} guests. What does the cake weigh?
+V: answer {n} * 100 g in kg
+A: {Fraction(n*100, 1000)} kg
+R: {Fraction(n*100, 1000)} kg.
+R: Around {Fraction(n*100, 1000)} kilos.
+
+=== water-bottle-mix
+n = 6..12
+also: 2, 250
+Q: how many litres of water for {n} people if everyone has 2 cups of 250 ml
+V: answer {n} * 2 * 250 mL in L
+A: {Fraction(n*500, 1000)} L
+R: {Fraction(n*500, 1000)} L.
+R: You need {Fraction(n*500, 1000)} litres.
+
+=== blender-batch
+l = 3..6
+also: 1.5
+Q: Blender holds 1.5 L. For {l} litres of smoothie, how many blender loads?
+V: answer ceiling({l} L / 1.5 L)
+A: {ceil(Fraction(l)/Fraction(3, 2))}
+R: {ceil(Fraction(l)/Fraction(3, 2))} loads.
+R: {ceil(Fraction(l)/Fraction(3, 2))} rounds in the blender.
+
+=== muffin-liners
+n = 40..110 / 10
+also: 30
+if n % 30 != 0
+Q: Liners come in packs of 30. For {n} muffins, how many packs and how many liners spare?
+V: answer (packs: ceiling({n} / 30), spare: ceiling({n} / 30) * 30 - {n})
+A: (packs: {ceil(n/30)}, spare: {ceil(n/30)*30 - n})
+R: {ceil(n/30)} packs, leaving {ceil(n/30)*30 - n} spare.
+R: Buy {ceil(n/30)} packs and you'll have {ceil(n/30)*30 - n} extra.
+
+=== oatmeal-per-person
+n = 3..9
+also: 2
+Q: Porridge: half a cup of oats a head. For {n:w} people how many cups of oats?
+V: answer {n} / 2
+A: {Fraction(n, 2)}
+R: {Fraction(n, 2)} cups.
+R: {Fraction(n, 2)} cups of oats.
+
+=== porridge-water
+c = 1..4
+also: 2
+Q: With {c:w} cups of oats I use twice as much water. How much water in cups?
+V: answer {c} * 2
+A: {c*2}
+R: {c*2} cups of water.
+R: {c*2} cups.
+
+=== bag-rice-meals
+k = 2 | 5
+also: 75
+Q: A {k} kg bag of rice, we use 75 g per person per meal. How many full portions in the bag?
+V: answer floor({k} kg / 75 g)
+A: {k*1000//75}
+R: {k*1000//75} full portions.
+R: About {k*1000//75} portions, with a little left.
+=== bag-flour-rolls
+k = 1 | 2 | 3
+also: 60
+Q: One roll needs 60 grams of flour. A {k} kg bag will make how many rolls, if I don't waste any?
+V: answer {k} kg div 60 g
+A: {k*1000//60}
+R: {k*1000//60} rolls.
+R: You can make {k*1000//60} rolls.
+
+=== stock-freezing-time
+s = 840..1080 / 30
+also: 4
+Q: Stock cooled to room temp at {s:T}. It needs 4 hours in the fridge before freezing. When can it go in the freezer?
+V: answer time({s//60}, {s%60}) + 4 h
+A: time({(s + 240)//60}, {(s + 240)%60})
+R: At {s + 240:T}.
+R: Freeze it from {s + 240:t}.
+
+=== lemon-curd-yield
+l = 3..8
+also: 3
+Q: Every lemon gives about 3 tablespoons of juice. I need {l:w} lemons' worth for curd. How many tablespoons?
+V: answer {l} * 3
+A: {l*3}
+R: {l*3} tablespoons.
+R: {l*3} tbsp.
+
+=== fruit-share
+a = 4..9
+b = 5..12
+also: 1.5
+Q: We picked {a} kg of apples and {b} kg of plums. Making a pie takes 1.5 kg of fruit. How many pies?
+V: answer ({a} kg + {b} kg) div 1.5 kg
+A: {(a + b)*2//3}
+R: {(a + b)*2//3} pies.
+R: You'll make {(a + b)*2//3} pies.
+
+=== dough-hydration
+f = 500 | 600 | 800 | 1000
+Q: For {f} g of flour at 70% water, how many ml of water
+V: answer 70% * {f} mL
+A: {Fraction(70*f, 100)} mL
+R: {Fraction(70*f, 100)} ml.
+R: Use {Fraction(70*f, 100)} ml of water.
+
+=== large-eggs-grams
+n = 3..8
+Q: An egg without its shell is about 50 g. How many grams is {n:w} eggs?
+V: answer {n} * 50 g
+A: {n*50} g
+R: {n*50} g.
+R: About {n*50} grams.
+
+=== bagels
+b = 3..8
+also: 6
+if b != 6
+Q: A bakery sells {b} bagels for six euros. What's one bagel?
+V: answer round(6 / {b}, 2)
+A: {dec(Fraction(6, b), 2)}
+R: {dec(Fraction(6, b), 2)} euros each.
+R: A bagel costs {dec(Fraction(6, b), 2)} euros.
+=== baking-party-bill
+n = 6..12
+p = 18..35
+also: 5
+Q: Baking class costs {p} dollars a head for {n:w} of us, and 15% off for groups over five. What do we pay?
+V: answer {n} * {p} * (1 - 15%)
+A: {Fraction(n*p*85, 100)}
+R: {Fraction(n*p*85, 100):2} dollars.
+R: You pay ${Fraction(n*p*85, 100):2}.
+
+=== jam-sugar-ratio
+f = 1..4
+Q: Jam: sugar is the same weight as the fruit. I have {f:w} kilos of strawberries. How many grams of sugar?
+V: answer {f} kg in g
+A: {f*1000} g
+R: {f*1000} g of sugar.
+R: {f*1000} grams.
+
+=== cheese-board
+n = 8..24 / 4
+also: 4
+Q: Cheese board, 3 cheeses and a pack of crackers per 4 people. For {n} guests how many packs?
+V: answer {n} / 4
+A: {n//4}
+R: {n//4} packs of crackers.
+R: {n//4} packs.
+
+=== lollies-bags
+n = 30..90 / 10
+also: 7
+Q: Party bags with 7 sweets each for {n} kids, how many sweets in all?
+V: answer {n} * 7
+A: {n*7}
+R: {n*7} sweets.
+R: {n*7} in all.
+
+=== popcorn-kernels
+n = 4..10
+Q: Fifty grams of kernels fill a big bowl. For {n:w} bowls, how many grams?
+V: answer {n} * 50 g
+A: {n*50} g
+R: {n*50} g.
+R: {n*50} grams of kernels.
+
+=== iced-tea-batch
+j = 2..5
+also: 6
+Q: Iced tea: 6 tea bags to the litre jug. {j:w} jugs for the barbecue. Bags needed?
+V: answer {j} * 6
+A: {j*6}
+R: {j*6} tea bags.
+R: {j*6}.
+
+=== tea-cup-count
+l = 2..6
+Q: A big teapot holds {l} litres. How many 200 ml cups?
+V: answer {l} L / 200 mL
+A: {l*5}
+R: {l*5} cups.
+R: You get {l*5} cups.
+
+=== soup-pot-cooling
+t = 17..20
+also: 20, 90
+Q: Soup was off the hob at {t}:20 and it must cool for 90 minutes before the fridge. When can it go in?
+V: answer time({t}, 20) + 90 min
+A: time({(t*60 + 110)//60}, {(t*60 + 110)%60})
+R: At {t*60 + 110:T}.
+R: Put it in the fridge at {t*60 + 110:t}.
+
+=== kg-to-lb-flour
+k = 2..8
+also: 2.2
+Q: how many pounds is {k} kg of flour (use 2.2 lb to the kilo)
+V: answer {k} * 2.2
+A: {Fraction(k*22, 10)}
+R: {Fraction(k*22, 10)} pounds.
+R: About {Fraction(k*22, 10)} lb.
+
+=== cookie-dough-balls
+d = 600..1200 / 200
+also: 30
+Q: Dough weighs {d} g and each ball is 30 g. How many balls will I get?
+V: answer {d} g div 30 g
+A: {d//30}
+R: {d//30} balls.
+R: {d//30} cookie balls.
+
+=== table-cake-rect
+a = 30 | 36 | 40
+b = 20 | 24 | 30
+also: 6
+Q: A sheet cake of {a} by {b} cm, cut in 6 cm squares. How many pieces?
+V: answer ({a} cm div 6 cm) * ({b} cm div 6 cm)
+A: {(a//6)*(b//6)}
+R: {(a//6)*(b//6)} pieces.
+R: You get {(a//6)*(b//6)} pieces.
+
+=== gift-hamper
+a = 6..12
+b = 4..9
+c = 8..15
+also: 3
+Q: Hamper has a jam at {a:2}, a chutney at {b:2} and a cake at {c:2}. Wrapping adds 3. What's the total?
+V: answer {a} + {b} + {c} + 3
+A: {a + b + c + 3}
+R: {a + b + c + 3:2} in total.
+R: That comes to {a + b + c + 3:2}.
+
+=== lost-bread
+n = 24 | 30 | 36
+also: 3, 6
+Q: A loaf of {n} slices, I used a third at breakfast and a sixth for lunch. How many slices remain?
+V: answer {n} - {n} / 3 - {n} / 6
+A: {n - n//3 - n//6}
+R: {n - n//3 - n//6} slices.
+R: You have {n - n//3 - n//6} slices left.
+
+=== sandwich-ratio
+n = 12..30 / 6
+also: 2
+Q: ham and cheese sandwiches, {n} of them, one slice of ham to two of cheese in each, so how many slices of cheese
+V: answer {n} * 2
+A: {n*2}
+R: {n*2} slices of cheese.
+R: {n*2}.
+
+
+=== sleepover-popcorn
+n = 4..9
+also: 2, 4
+Q: How many bowls of popcorn will {n:w} kids get through if each has two and we make four bowls per batch? Batches please.
+V: answer ceiling({n} * 2 / 4)
+A: {ceil(n*2/4)}
+R: {ceil(n*2/4)} batches.
+R: Make {ceil(n*2/4)} batches.
+
+=== oven-hour-ready-gap
+a = 600..720 / 30
+also: 15
+Q: If I put the lamb in at {a:t} and take it out at 3 pm, how long does it roast?
+V: answer (time(15, 0) - time({a//60}, {a%60})) in h
+A: {Fraction(900 - a, 60)} h
+R: {Fraction(900 - a, 60)} hours.
+R: It roasts for {Fraction(900 - a, 60)} h.
+
+=== cupcake-boxes
+n = 50..150 / 10
+also: 4, 30
+Q: Boxes take four cupcakes. I've baked {n}. Can I fill 30 boxes?
+V: let boxes = {n} div 4
+answer (fits: boxes >= 30, boxes: boxes)
+A: (fits: {"true" if n//4 >= 30 else "false"}, boxes: {n//4})
+R: {"Yes" if n//4 >= 30 else "No"}, you can fill {n//4} boxes.
+R: {"Yes" if n//4 >= 30 else "No"}: {n//4} boxes' worth.
+
+=== pie-crust-grams
+n = 1..3
+also: 250, 125
+Q: Pastry for each pie needs 250 g flour and 125 g butter, I'm making {n:w} pies. What's the total weight of the two?
+V: answer {n} * (250 g + 125 g)
+A: {n*375} g
+R: {n*375} g in all.
+R: Together they weigh {n*375} g.
+
+=== batch-tea-sandwich
+n = 12..40 / 4
+also: 3, 10
+Q: tea sandwiches: 3 each, loaf makes 10 sandwiches (20 slices), {n} people, loaves?
+V: answer ceiling({n} * 3 / 10)
+A: {ceil(n*3/10)}
+R: {ceil(n*3/10)} loaves.
+R: {ceil(n*3/10)}.
+
+=== hot-chocolate-mix
+n = 6..14
+also: 200
+Q: Mugs of hot chocolate for {n:w}: 2 spoons of cocoa and 200 ml milk per mug. How much milk in litres?
+V: answer {n} * 200 mL in L
+A: {Fraction(n*200, 1000)} L
+R: {Fraction(n*200, 1000)} litres of milk.
+R: {Fraction(n*200, 1000)} L.
+
+=== tin-size-swap
+a = 20 | 23
+also: 2
+Q: Recipe says a {a} cm round tin. How much bigger by area is a 25 cm tin, taking pi as 3.14?
+V: answer 3.14 * (25 cm / 2) * (25 cm / 2) - 3.14 * ({a} cm / 2) * ({a} cm / 2)
+A: {Fraction(314, 100) * (Fraction(25, 2)**2 - Fraction(a, 2)**2)} cm^2
+R: {Fraction(314, 100) * (Fraction(25, 2)**2 - Fraction(a, 2)**2)} square centimetres bigger.
+R: By {Fraction(314, 100) * (Fraction(25, 2)**2 - Fraction(a, 2)**2)} square centimetres.
+
+=== caramel-time
+s = 600..900 / 30
+also: 12
+Q: Caramel needs 12 minutes on the hob, I begin at {s:t}. Done when?
+V: answer time({s//60}, {s%60}) + 12 min
+A: time({(s + 12)//60}, {(s + 12)%60})
+R: At {s + 12:t}.
+R: Done by {s + 12:T}.
+
+=== baking-bread-weekdays
+d = 2..9
+Q: I bake bread on 14 February 2026 and it keeps {d:w} days. What weekday is the last day it keeps?
+V: answer weekday(date(2026, 2, 14) + {d} days)
+A: {weekday(date(2026,2,14) + days(d))}
+R: The {weekday(date(2026,2,14) + days(d)):c}.
+R: It keeps until {weekday(date(2026,2,14) + days(d)):c}.
+
+=== baked-beans-tins
+n = 8..24 / 4
+also: 2
+Q: A tin of beans feeds 2. We are {n} at the beach. How many tins?
+V: answer {n} / 2
+A: {n//2}
+R: {n//2} tins.
+R: Pack {n//2} tins.
+
+=== grams-vs-ounces
+o = 4 | 8 | 12
+also: 28
+Q: Butter is 28 g per ounce for my purposes. The old recipe says {o} oz. How many grams?
+V: answer {o} * 28 g
+A: {o*28} g
+R: {o*28} g.
+R: About {o*28} grams.
+
+=== cookies-per-minute
+n = 4..10
+also: 6
+Q: I pipe 6 cookies a minute. How many in {n:w} minutes?
+V: answer 6 * {n}
+A: {6*n}
+R: {6*n} cookies.
+R: {6*n} in {n} minutes.
+
+=== party-cake-shape
+a = 25 | 30 | 35
+also: 5
+Q: My square cake is {a} cm on each side. How many 5 cm slices can I cut along one edge?
+V: answer {a} cm div 5 cm
+A: {a//5}
+R: {a//5} slices.
+R: You can cut {a//5} slices along an edge.
+
+=== enough-yeast
+y = 3..14
+also: 2, 7
+Q: I have {y} g of yeast, each loaf wants 7 g. Enough for 2 loaves?
+V: answer (fits: {y} >= 2 * 7, left: {y} - 2 * 7)
+A: (fits: {"true" if y >= 14 else "false"}, left: {y - 14})
+R: {"Yes" if y >= 14 else "No"}, {abs(y - 14)} g {"to spare" if y >= 14 else "short"}.
+R: {"Yes" if y >= 14 else "No"}: that's {abs(y - 14)} g {"over" if y >= 14 else "short"}.
+
+=== ice-cube-trays
+n = 3..8
+also: 14, 4
+Q: Each tray makes 14 cubes and cocktails need 4 cubes. How many cocktails from {n:w} trays?
+V: answer {n} * 14 div 4
+A: {n*14//4}
+R: {n*14//4} cocktails.
+R: You can serve {n*14//4}.
+
+=== long-dessert-timeline
+s = 600..720 / 30
+also: 35, 45, 10, 15
+Q: Sponge 35 minutes, cooling 45, whipping the cream 10, assembling 15. I begin at {s:t}. When is the trifle finished?
+V: answer time({s//60}, {s%60}) + 35 min + 45 min + 10 min + 15 min
+A: time({(s + 105)//60}, {(s + 105)%60})
+R: Finished at {s + 105:T}.
+R: The trifle is ready at {s + 105:t}.
+
+=== hours-in-days-baking
+d = 3..6
+Q: The fruit soaks for {d:w} days. How many hours is that?
+V: answer {d} days in h
+A: {d*24} h
+R: {d*24} hours.
+R: That's {d*24} h.
+
+=== cold-brew-ready
+h = 12 | 16 | 18
+s = 17..20
+Q: Cold brew steeps {h} hours and goes on at {s}:00. When can I drink it?
+V: answer time({s}, 0) + {h} h
+A: time({(s + h) % 24}, 0)
+R: At {((s + h) % 24)*60:T}.
+R: {((s + h) % 24)*60:t}.
+
+=== recipe-doubling-cups
+c = 1..3
+also: 3
+Q: The original makes a dozen and uses {c:w} cups of sugar, and I'm making 3 dozen. Cups of sugar?
+V: answer {c} * 3
+A: {c*3}
+R: {c*3} cups.
+R: {c*3} cups of sugar.
+
+=== weight-of-trayful
+n = 12..30 / 6
+w = 45..60 / 5
+Q: A tray of {n} buns, each about {w} grams, what does the lot weigh in kilos?
+V: answer {n} * {w} g in kg
+A: {Fraction(n*w, 1000)} kg
+R: {Fraction(n*w, 1000)} kg.
+R: About {Fraction(n*w, 1000)} kg.
+
+=== sugar-cost-kilo
+p = 1.20..2.40 / 0.20
+n = 2..5
+Q: Sugar is {p:2} a kilo and I'll buy {n:w} kilos. What's the damage?
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p:2}.
+R: That comes to {n*p:2}.
+
+=== brine-salt
+l = 2..5
+also: 50
+Q: Brine is 50 g of salt per litre. For {l:w} litres of water, salt in grams?
+V: answer {l} * 50
+A: {l*50}
+R: {l*50} g.
+R: {l*50} grams of salt.
+
+=== soup-for-three
+n = 8 | 10 | 12
+l = 2..4
+if (l * 3) % n != 0
+Q: The soup recipe is for {n} and uses {l} litres of stock. We're only three tonight. How much stock?
+V: answer {l} L / {n} * 3
+A: {Fraction(l*3, n)} L
+R: {Fraction(l*3, n)} L of stock.
+R: Use {Fraction(l*3, n)} litres.
+Q: Does that mean a jug of half a litre is enough?
+V: answer ({l} L / {n} * 3) <= 0.5 L
+A: {"true" if Fraction(l*3, n) <= Fraction(1, 2) else "false"}
+R: {"Yes" if Fraction(l*3, n) <= Fraction(1, 2) else "No"}, you need {Fraction(l*3, n)} L.
+R: {"Yes" if Fraction(l*3, n) <= Fraction(1, 2) else "No"}; the stock comes to {Fraction(l*3, n)} L.
+
+=== jars-given-away
+a = 12..32 / 4
+b = 8..20
+also: 4
+Q: On the shelf are {a} jars of jam and {b} jars of pickles. If I give away a quarter of the jam, how many jars are left in all?
+V: answer {a} - {a} / 4 + {b}
+A: {a - a//4 + b}
+R: {a - a//4 + b} jars.
+R: You'd have {a - a//4 + b} jars left.
+
+=== muffins-sold-trays
+s = 20..35
+also: 12
+Q: At the bake sale we sold {s} muffins and a tray has 12. How many trays do I bake to get them back?
+V: answer ceiling({s} / 12)
+A: {ceil(s/12)}
+R: {ceil(s/12)} trays.
+R: Bake {ceil(s/12)} trays.
+
+=== ladles-pot
+l = 12..20 / 2
+also: 150
+Q: One ladle is 150 ml and I need {l} of them for the pot. How many ml is that?
+V: answer {l} * 150 mL
+A: {l*150} mL
+R: {l*150} ml.
+R: {l*150} millilitres.
+
+
+=== waffle-iron
+n = 6..16 / 2
+also: 2, 4
+Q: The waffle iron does two at a time and each round takes 4 minutes. For {n:w} waffles how long in minutes?
+V: answer ceiling({n} / 2) * 4 min
+A: {ceil(n/2)*4} min
+R: {ceil(n/2)*4} minutes.
+R: About {ceil(n/2)*4} minutes of cooking.

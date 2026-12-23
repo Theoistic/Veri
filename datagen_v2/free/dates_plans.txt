@@ -1,0 +1,2745 @@
+=== deadline-weeks
+k = 3..40
+w = 2..9
+let d = date(2026, 3, 2) + days(k)
+let e = d + days(7 * w)
+Q: Today is {d}. Report's due in {w:w} weeks, which day is that?
+V: answer {d} + {w} weeks
+A: {e}
+R: That lands on {e}.
+R: Due on {e}.
+Q: What weekday will that be?
+V: answer weekday({d} + {w} weeks)
+A: {weekday(e)}
+R: It falls on a {weekday(e):c}.
+
+=== weeks-days-left
+k = 3..30
+n = 20..90
+let a = date(2026, 5, 4) + days(k)
+let b = a + days(n)
+Q: It's {a}. Exams start on {b}. How many weeks and days is that?
+V: let gap = {b} - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {n // 7}, days: {n % 7} days)
+R: Exams are {n // 7} weeks and {n % 7} days away.
+R: That makes {n // 7} weeks plus {n % 7} days to go.
+
+=== countdown-trip
+k = 10..120
+let a = date(2026, 6, 1) + days(k)
+let b = a + days(k + 9)
+who = we | the kids | my parents | Mum and Dad
+Q: Today is {a} and {who} fly out on {b}. Days left?
+V: answer {b} - {a}
+A: {k + 9} days
+R: {k + 9} days to go.
+R: Only {k + 9} days until the flight.
+
+=== weekday-birthday
+k = 1..300
+let d = date(2026, 1, 1) + days(k)
+Q: what weekday is {d}
+V: answer weekday({d})
+A: {weekday(d)}
+R: {weekday(d):c}.
+R: That one is a {weekday(d):c}.
+
+=== notice-last-day
+k = 0..40
+w = 2..12
+let a = date(2026, 2, 9) + days(k)
+let e = a + days(7 * w)
+Q: I handed in my notice today, {a}, and my contract says {w:w} weeks. What's my last day?
+V: answer {a} + {w} weeks
+A: {e}
+R: Your last day is {e}.
+R: Counting {w:w} weeks from today, you finish on {e}.
+
+=== library-return
+k = 0..60
+n = 14..28 / 7
+let a = date(2026, 9, 3) + days(k)
+let e = a + days(n)
+Q: Took the book out {a}, loan is {n} days. Return by?
+V: answer {a} + {n} days
+A: {e}
+R: Bring it back by {e}.
+R: Due back on {e}.
+
+=== invitations-before
+k = 40..200
+w = 4..8
+let d = date(2026, 4, 11) + days(k)
+let e = d - days(7 * w)
+Q: The wedding is on {d} and the invitations have to be posted {w:w} weeks beforehand. What's the posting date?
+V: answer {d} - {w} weeks
+A: {e}
+R: Post them on {e}.
+R: The invitations go out on {e}.
+Q: and what weekday is that
+V: answer weekday({d} - {w} weeks)
+A: {weekday(e)}
+R: That's a {weekday(e):c}.
+
+=== bins-fortnight
+k = 0..20
+m = 2..9
+let a = date(2026, 3, 6) + days(k)
+let e = a + days(14 * m)
+also: 2
+Q: Bins are collected every second week and the last one was {a}. When is the collection {m:w} rounds later?
+V: answer {a} + {m} * 2 weeks
+A: {e}
+R: That collection is on {e}.
+R: Put them out for {e}.
+
+=== clean-streak
+k = 20..300
+n = 15..200
+let a = date(2026, 1, 12) + days(k)
+let b = a + days(n)
+Q: I stopped biting my nails on {a}. Today is {b}. How long has it been, in days?
+V: answer {b} - {a}
+A: {n} days
+R: It's been {n} days.
+R: {n} days nail-free, well done.
+
+=== enough-time
+k = 0..30
+n = 10..45
+m = 5..50
+let a = date(2026, 10, 1) + days(k)
+let b = a + days(m)
+let e = a + days(n)
+Q: Today's {a}. The essay is due {b}, and I reckon I need {n} more days for it. Will I make it?
+V: let finish = {a} + {n} days
+   answer (fits: finish <= {b}, finish: finish)
+A: (fits: {"true" if n <= m else "false"}, finish: {e})
+R: {"Yes" if n <= m else "No"}, you'd finish on {e}.
+R: {"Yes, in time" if n <= m else "No, too late"}: done on {e}.
+
+=== return-window
+k = 0..25
+n = 14..30 / 8
+g = 3..40
+let a = date(2026, 11, 2) + days(k)
+let b = a + days(g)
+Q: I bought a jacket on {a} and the shop takes returns within {n} days. It is {b} now. Can I still take it back?
+V: let last = {a} + {n} days
+   answer (ok: {b} <= last, last: last)
+A: (ok: {"true" if g <= n else "false"}, last: {a + days(n)})
+R: {"Yes" if g <= n else "No"}, the last day to return it is {a + days(n)}.
+R: {"Still fine" if g <= n else "Too late"}: the window closes on {a + days(n)}.
+
+=== renewal-second
+k = 0..40
+n = 28..90 / 1
+let a = date(2026, 1, 5) + days(k)
+let e = a + days(2 * n)
+also: 2
+Q: gym fee comes out every {n} days, last on {a}. When is the one after next?
+V: answer {a} + 2 * {n} days
+A: {e}
+R: The one after next is on {e}.
+R: Two payments on from {a} is {e}.
+
+=== sooner-which
+k = 0..30
+p = 5..40
+q = 5..40
+let a = date(2026, 8, 3) + days(k)
+let x = a + days(p)
+let y = a + days(q)
+if p != q
+Q: Today is {a}. Rent's due in {p} days and the phone bill in {q} days. Which comes first and how many days apart?
+V: let rent = {a} + {p} days
+   let phone = {a} + {q} days
+   answer (first_due: if rent < phone then "rent" else "phone bill", apart: abs(rent - phone))
+A: (first_due: {"\"rent\"" if p < q else "\"phone bill\""}, apart: {abs(p - q)} days)
+R: {"The rent" if p < q else "The phone bill"} is first, {abs(p - q)} days before the other.
+R: {abs(p - q)} days apart, with {"rent" if p < q else "the phone bill"} coming first.
+
+=== weeks-until-baby
+k = 10..120
+n = 8..30
+let a = date(2026, 2, 16) + days(k)
+let b = a + days(7 * n + 3)
+Q: baby is due on {b}, today is {a}, how many whole weeks to go?
+V: answer floor(({b} - {a}) / 1 week)
+A: {n}
+R: {n} whole weeks to go.
+R: About {n} weeks and a few days, so {n} full weeks.
+
+=== pregnancy-forty
+k = 0..200
+let a = date(2026, 1, 20) + days(k)
+let e = a + days(280)
+Q: First day of my last period was {a}. Doctor counts 40 weeks. What is my due date?
+V: answer {a} + 40 weeks
+A: {e}
+R: Your due date comes out as {e}.
+R: Forty weeks from then is {e}.
+
+=== semester-end
+k = 0..20
+w = 10..16
+let a = date(2026, 9, 7) + days(k)
+let e = a + days(7 * w)
+Q: our semester kicks off {a} and lasts {w:w} weeks, so what date is {w:w} weeks after the start?
+V: answer {a} + {w} weeks
+A: {e}
+R: That's {e}.
+R: {w:c} weeks on from the start is {e}.
+
+=== half-term-off
+k = 0..40
+n = 5..16
+let a = date(2026, 5, 22) + days(k)
+let b = a + days(n)
+Q: Half term begins on {a}, kids go back on {b}. How many days is it from the start of the break to going back?
+V: answer {b} - {a}
+A: {n} days
+R: The break is {n} days.
+R: They're off for {n} days.
+
+=== weekday-later
+k = 0..300
+n = 10..100
+let a = date(2026, 1, 15) + days(k)
+Q: Today is {a}. What weekday will it be in {n} days?
+V: answer weekday({a} + {n} days)
+A: {weekday(a + days(n))}
+R: It'll be a {weekday(a + days(n))}.
+R: {weekday(a + days(n)):c}.
+
+=== days-ago
+k = 15..200
+n = 3..14
+let b = date(2026, 7, 1) + days(k)
+let a = b - days(n)
+Q: I started the pills {n:w} days before today, {b}. What date was that?
+V: answer {b} - {n} days
+A: {a}
+R: You began on {a}.
+R: It started {a}.
+
+=== overnight-stay
+k = 0..100
+n = 2..14
+let a = date(2026, 6, 19) + days(k)
+let b = a + days(n)
+who = Hotel Miramar | the cottage | Ana's flat | the hostel
+Q: Checked into {who} on {a} and checking out {b}. Nights?
+V: answer {b} - {a}
+A: {n} days
+R: That's {n} nights.
+R: You stay {n} nights.
+
+=== sleeps-christmas
+k = 3..60
+let a = date(2026, 12, 25) - days(k)
+Q: how many sleeps until Christmas Day? Today is {a} and Christmas Day is 25 December 2026.
+V: answer date(2026, 12, 25) - {a}
+A: {k} days
+R: {k} sleeps to go!
+R: Only {k} more sleeps.
+
+=== leap-gap
+k = 0..30
+let a = date(2028, 2, 1) + days(k)
+let b = date(2028, 3, 20)
+Q: It is {a}, 2028 is a leap year, and my project ends 20 March 2028. How many days do I have?
+V: answer date(2028, 3, 20) - {a}
+A: {(date(2028,3,20) - a).days} days
+R: You have {(date(2028,3,20) - a).days} days.
+R: {(date(2028,3,20) - a).days} days left.
+
+=== plus-days-simple
+k = 0..200
+n = 20..90
+let a = date(2025, 10, 1) + days(k)
+let e = a + days(n)
+Q: {a} plus {n} days?
+V: answer {a} + {n} days
+A: {e}
+R: That gives {e}.
+R: {e}.
+
+=== minus-days-simple
+k = 100..400
+n = 30..120
+let a = date(2026, 1, 1) + days(k)
+let e = a - days(n)
+Q: Which date was it {n} days before {a}?
+V: answer {a} - {n} days
+A: {e}
+R: It was {e}.
+R: {n} days before that is {e}.
+
+=== course-ends
+k = 0..60
+n = 6..12
+let a = date(2026, 1, 12) + days(k)
+let e = a + days(7 * n)
+Q: Evening class begins {a}, runs {n:w} weeks. Finish date please?
+V: answer {a} + {n} weeks
+A: {e}
+R: The class finishes on {e}.
+R: Your last session week is {e}.
+
+=== visa-days
+k = 0..120
+n = 30..90 / 30
+d = 3..25
+let a = date(2026, 4, 6) + days(k)
+let b = a + days(d)
+let e = a + days(n)
+Q: I got into the country on {a} with a visa that's good for {n} days. It's {b} today. What date is {n} days on from the day I got in?
+V: answer {a} + {n} days
+A: {e}
+R: It runs out on {e}.
+R: Your visa ends {e}.
+
+=== expiry-left
+k = 0..300
+n = 20..250
+let a = date(2026, 3, 3) + days(k)
+let b = a + days(n)
+Q: my passport expires {b}, it's {a} today, how long do I have left in weeks and days?
+V: let gap = {b} - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {n // 7}, days: {n % 7} days)
+R: {n // 7} weeks and {n % 7} days remain.
+R: You have {n // 7} weeks and {n % 7} days before it expires.
+
+=== sunday-which
+k = 0..300
+let d = date(2026, 5, 1) + days(k)
+Q: A friend says her birthday party is on {d}. Which day of the week is that?
+V: answer weekday({d})
+A: {weekday(d)}
+R: It's a {weekday(d):c}.
+R: The party day is a {weekday(d):c}.
+
+=== both-ways
+k = 0..100
+n = 10..60
+let a = date(2026, 8, 1) + days(k)
+let f = a + days(n)
+let p = a - days(n)
+Q: Today's {a}. What was the date {n} days ago, and what will it be {n} days from now?
+V: answer (back: {a} - {n} days, forward: {a} + {n} days)
+A: (back: {p}, forward: {f})
+R: {n} days back was {p} and forward will be {f}.
+R: Back: {p}. Forward: {f}.
+
+=== first-day-back
+k = 0..30
+n = 3..9
+let a = date(2026, 12, 19) + days(k)
+let e = a + days(7 * n)
+Q: School shuts for the winter break on {a}. We get {n:w} weeks off. First day back?
+V: answer {a} + {n} weeks
+A: {e}
+R: School restarts on {e}.
+R: The first day back is {e}.
+
+=== quarter-days
+k = 0..250
+let a = date(2026, 2, 2) + days(k)
+let e = a + days(90)
+Q: contract of 90 days from {a}. What date is 90 days on from that day?
+V: answer {a} + 90 days
+A: {e}
+R: That date is {e}.
+R: 90 days on is {e}.
+
+=== train-lead
+k = 0..300
+w = 8..12
+let d = date(2026, 6, 1) + days(k)
+let e = d - days(7 * w)
+Q: Tickets for the {d} concert go on sale {w:w} weeks ahead of it. When do they go on sale?
+V: answer {d} - {w} weeks
+A: {e}
+R: They go on sale on {e}.
+R: Sales start {e}.
+
+=== which-day-sale
+k = 0..300
+n = 2..20
+let a = date(2026, 9, 1) + days(k)
+let b = a + days(n)
+Q: The sale begins {a}. What weekday is it, and what weekday is the day {n:w} days later?
+V: answer (start: weekday({a}), later: weekday({a} + {n} days))
+A: (start: {weekday(a)}, later: {weekday(a + days(n))})
+R: It starts on a {weekday(a):c} and {n:w} days later is a {weekday(a + days(n)):c}.
+R: {weekday(a):c} to start with, {weekday(a + days(n)):c} after that.
+
+=== earlier-deadline
+k = 0..30
+p = 5..50
+q = 5..50
+if p != q
+let a = date(2026, 11, 3) + days(k)
+let x = a + days(p)
+let y = a + days(q)
+Q: Two forms are due, one on {x} and one on {y}. Which is due earlier?
+V: answer if {x} < {y} then {x} else {y}
+A: {min(x, y)}
+R: The earlier one is {min(x, y)}.
+R: First due: {min(x, y)}.
+
+=== age-in-days
+k = 30..300
+n = 60..900
+let a = date(2025, 2, 10) + days(k)
+let b = a + days(n)
+Q: Our puppy was born {a}. Today's {b}. How old is she in days?
+V: answer {b} - {a}
+A: {n} days
+R: She is {n} days old.
+R: {n} days old today.
+
+=== renew-timeline
+k = 0..60
+n = 12..24 / 4
+let a = date(2026, 3, 2) + days(k)
+let e = a + days(7 * n)
+Q: lease review in {n:w} weeks from {a}, which date should I put in the diary?
+V: answer {a} + {n} weeks
+A: {e}
+R: Put {e} in the diary.
+R: Mark {e}.
+
+=== lent-ago
+k = 50..400
+n = 4..16
+let b = date(2026, 4, 1) + days(k)
+let a = b - days(7 * n)
+Q: Lent Sam some money on {a}. Now it's {b}. How many weeks is that?
+V: answer ({b} - {a}) / 1 week
+A: {n}
+R: It's been {n} weeks.
+R: {n} weeks ago.
+
+=== month-day-days
+k = 0..120
+n = 100..180
+let a = date(2026, 4, 1) + days(k)
+let b = a + days(n)
+Q: Training plan starts {a} and the race is on {b}. How many days is it from the start to the race?
+V: answer {b} - {a}
+A: {n} days
+R: There are {n} days between.
+R: {n} days of training.
+
+=== which-weekday-deadline
+k = 0..200
+w = 1..6
+let a = date(2026, 4, 1) + days(k)
+let e = a + days(7 * w)
+Q: The grant application is due {w:w} week{w:s} after {a}. What day of the week does that fall on?
+V: answer weekday({a} + {w} weeks)
+A: {weekday(e)}
+R: It falls on a {weekday(e):c}.
+R: A {weekday(e):c}.
+
+=== late-fee-days
+k = 0..100
+n = 3..40
+r = 0.20..1.50 / 0.05
+let a = date(2026, 2, 3) + days(k)
+let b = a + days(n)
+Q: Library says the book was due {a} and I brought it back {b}. They charge {r:2} a day. What do I owe?
+V: answer round(({b} - {a}) / 1 day * {r}, 2)
+A: {dec(n * r, 2)}
+R: You owe {dec(n * r, 2)} in fines.
+R: That's {dec(n * r, 2)} in late fees.
+
+=== new-year-eve
+k = 5..200
+let a = date(2026, 12, 31) - days(k)
+Q: days till new year's eve? it's {a} today and I mean 31 December 2026
+V: answer date(2026, 12, 31) - {a}
+A: {k} days
+R: {k} days to go.
+R: New Year's Eve is {k} days away.
+
+=== easter-wait
+k = 10..90
+let a = date(2027, 3, 28) - days(k)
+Q: Easter Sunday is 28 March 2027. My niece asks every morning how long to wait, and today is {a}. What do I tell her?
+V: answer date(2027, 3, 28) - {a}
+A: {k} days
+R: Tell her {k} days.
+R: {k} more days until Easter Sunday.
+
+=== thanksgiving-weeks
+k = 14..120
+let a = date(2026, 11, 26) - days(k)
+Q: Thanksgiving falls on 26 November 2026 and today's {a}. Weeks and days until then?
+V: let gap = date(2026, 11, 26) - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {k // 7}, days: {k % 7} days)
+R: {k // 7} weeks and {k % 7} days to go.
+R: That's {k // 7} weeks plus {k % 7} days.
+
+=== summer-break
+k = 0..20
+n = 40..80
+let a = date(2026, 6, 19) + days(k)
+let b = a + days(n)
+Q: I'm a teacher. Summer holiday starts {a} and school is back on {b}. How many days is it from the start of the holiday to going back?
+V: answer {b} - {a}
+A: {n} days
+R: That's {n} days.
+R: {n} days of holiday, lucky you.
+
+=== sprint-end
+k = 0..14
+m = 2..8
+let a = date(2026, 2, 2) + days(k)
+let e = a + days(14 * m)
+also: 2
+Q: Our team runs two-week sprints and this one began {a}. What date does the sprint {m:w} sprints on start?
+V: answer {a} + {m} * 2 weeks
+A: {e}
+R: That sprint starts on {e}.
+R: It begins on {e}.
+
+=== eighth-class
+k = 0..10
+n = 4..12
+let a = date(2026, 9, 8) + days(k)
+let e = a + days(7 * (n - 1))
+also: 1
+Q: Pottery is once a week and the first class is {a}. On what date is the {n:o}?
+V: answer {a} + ({n} - 1) * 1 week
+A: {e}
+R: The {n:o} class is on {e}.
+R: Class number {n} is on {e}.
+
+=== payday-next
+k = 0..13
+m = 2..6
+let a = date(2026, 5, 1) + days(k)
+let e = a + days(14 * m)
+also: 2
+Q: I get paid every other week and got paid {a}. The {m:o} pay after that is on which date?
+V: answer {a} + {m} * 2 weeks
+A: {e}
+R: That pay day is {e}.
+R: You'll be paid on {e}.
+
+=== return-flight
+k = 0..250
+n = 4..21
+let a = date(2026, 7, 11) + days(k)
+let e = a + days(n)
+Q: We leave on {a} and stay {n:w} nights. What date do we fly home?
+V: answer {a} + {n} days
+A: {e}
+R: You fly home on {e}.
+R: Home on {e}.
+
+=== extend-stay
+k = 0..100
+n = 3..10
+m = 2..5
+let a = date(2026, 3, 10) + days(k)
+let b = a + days(n)
+let e = b + days(m)
+Q: My room is booked from {a} to {b}. If I add {m:w} more days, when do I check out?
+V: answer {b} + {m} days
+A: {e}
+R: You'd check out on {e}.
+R: New checkout: {e}.
+
+=== delivery-window
+k = 0..200
+p = 3..6
+q = 7..12
+let a = date(2026, 10, 12) + days(k)
+let x = a + days(p)
+let y = a + days(q)
+Q: I ordered a desk lamp on {a}. They promise delivery in {p} to {q} days. Earliest and latest date?
+V: answer (earliest: {a} + {p} days, latest: {a} + {q} days)
+A: (earliest: {x}, latest: {y})
+R: Earliest {x}, latest {y}.
+R: It should come between {x} and {y}.
+
+=== warranty-ends
+k = 0..200
+n = 60..180 / 30
+let a = date(2026, 1, 20) + days(k)
+let e = a + days(n)
+Q: The kettle has a {n} day warranty from when I bought it, {a}. What date is {n} days on from the purchase?
+V: answer {a} + {n} days
+A: {e}
+R: That's {e}.
+R: {n} days on is {e}.
+
+=== birthday-weekday
+k = 0..300
+let d = date(2027, 1, 1) + days(k)
+Q: My daughter turns eight on {d}. Hoping to have the party that day. Weekday?
+V: answer weekday({d})
+A: {weekday(d)}
+R: It's a {weekday(d):c}.
+R: That day is a {weekday(d):c}.
+
+=== weeks-only-floor
+k = 0..60
+n = 9..70
+let a = date(2026, 1, 5) + days(k)
+let b = a + days(n)
+Q: Between {a} and {b} how many full weeks are there?
+V: answer floor(({b} - {a}) / 1 week)
+A: {n // 7}
+R: There are {n // 7} full weeks.
+R: {n // 7}.
+
+=== trial-before-trip
+k = 0..60
+n = 14..30
+t = 10..60
+let a = date(2026, 4, 1) + days(k)
+let e = a + days(n)
+let tr = a + days(t)
+Q: Free trial of the app begins {a} and lasts {n} days. I fly on {tr}. Will the trial still be running that day?
+V: let trial_end = {a} + {n} days
+   answer (running: {tr} <= trial_end, ends: trial_end)
+A: (running: {"true" if t <= n else "false"}, ends: {e})
+R: {"Yes" if t <= n else "No"}, the trial ends on {e}.
+R: {"Yes, it still runs" if t <= n else "No, it will have ended"}, as it finishes on {e}.
+
+=== conference-reg
+k = 30..300
+n = 14..45
+let d = date(2026, 5, 1) + days(k)
+let e = d - days(n)
+Q: Registration for the conference closes {n:w} days before it, and the conference is on {d}. Closing date?
+V: answer {d} - {n} days
+A: {e}
+R: Registration closes on {e}.
+R: Closing is {e}.
+
+=== net-thirty
+k = 0..300
+n = 30..60 / 15
+let a = date(2026, 1, 5) + days(k)
+let e = a + days(n)
+Q: I invoiced a client on {a} on net {n} terms. When must they pay?
+V: answer {a} + {n} days
+A: {e}
+R: They must pay by {e}.
+R: Payment is due {e}.
+
+=== cooling-off
+k = 0..200
+n = 14..30 / 8
+let a = date(2026, 3, 16) + days(k)
+let e = a + days(n)
+Q: Signed the contract {a}. There is a {n}-day cooling off period. Can cancel until what date?
+V: answer {a} + {n} days
+A: {e}
+R: You can cancel until {e}.
+R: Cooling off ends {e}.
+
+=== day-after-tomorrow
+k = 0..300
+n = 2..6
+let a = date(2026, 1, 1) + days(k)
+let e = a + days(n)
+Q: Today's {a}; the plumber says he'll come in {n:w} days. Which date?
+V: answer {a} + {n} days
+A: {e}
+R: He'll be there on {e}.
+R: {e}.
+
+=== days-into-year
+k = 20..330
+let b = date(2026, 1, 1) + days(k)
+Q: How many days since 1 January 2026 as of {b}?
+V: answer {b} - date(2026, 1, 1)
+A: {k} days
+R: {k} days have gone by.
+R: It's been {k} days.
+
+=== count-saturdays
+k = 0..100
+n = 30..90
+also: 0, 1
+let a = date(2026, 3, 2) + days(k)
+let b = a + days(n)
+Q: I start a job on {a} and work {n} more days after that (last day {b}). How many Saturdays fall in that stretch, first day included?
+V: answer count i in 0..{n} where weekday({a} + i * 1 day) = saturday
+A: {sum(1 for i in range(n + 1) if weekday(a + days(i)) == "saturday")}
+R: There are {sum(1 for i in range(n + 1) if weekday(a + days(i)) == "saturday")} Saturdays.
+R: {sum(1 for i in range(n + 1) if weekday(a + days(i)) == "saturday")} Saturdays in that stretch.
+
+=== concrete-cure
+k = 0..200
+n = 5..10
+let a = date(2026, 5, 4) + days(k)
+let e = a + days(n)
+Q: Poured the slab on {a}. Needs {n} days before anyone walks on it. First safe day?
+V: answer {a} + {n} days
+A: {e}
+R: Safe to walk on from {e}.
+R: Keep off it until {e}.
+
+=== kid-birthday-far
+k = 0..200
+n = 5..60
+let a = date(2026, 6, 10) + days(k)
+let b = a + days(n)
+Q: how many more sleeps till my birthday its {b} and today is {a}
+V: answer {b} - {a}
+A: {n} days
+R: {n} sleeps! Not long now.
+R: You have {n} more sleeps.
+
+=== thinking-invoice
+k = 0..200
+n = 10..40
+let a = date(2026, 7, 6) + days(k)
+let b = a + days(n)
+Q: ok so the invoice went out on {a}... and they paid on {b}. so how many days did they take?
+V: answer {b} - {a}
+A: {n} days
+R: They took {n} days to pay.
+R: {n} days.
+
+=== tuesday-run
+k = 0..10
+n = 5..12
+let a = date(2026, 9, 1) + days(k)
+let e = a + days(7 * (n - 1))
+also: 1
+Q: Running club meets weekly, and the first meeting is {a}. If it goes for {n:w} meetings, when is the last one?
+V: answer {a} + ({n} - 1) * 1 week
+A: {e}
+R: The last meeting is {e}.
+R: Meeting number {n} falls on {e}.
+
+=== vet-boosters
+k = 0..200
+let a = date(2026, 2, 14) + days(k)
+let x = a + days(21)
+let y = a + days(42)
+Q: Our kitten had her first jab on {a}. Boosters come 3 and 6 weeks later. Give me both dates.
+V: answer (booster_one: {a} + 3 weeks, booster_two: {a} + 6 weeks)
+A: (booster_one: {x}, booster_two: {y})
+R: The boosters are on {x} and {y}.
+R: First booster {x}, second booster {y}.
+
+=== car-hire
+k = 0..250
+n = 3..14
+let a = date(2026, 4, 17) + days(k)
+let e = a + days(n)
+Q: Collecting the hire car {a} for {n:w} days, what day do I hand it back?
+V: answer {a} + {n} days
+A: {e}
+R: Hand it back on {e}.
+R: Return it {e}.
+
+=== sourdough-age
+k = 0..200
+n = 5..60
+let a = date(2026, 3, 1) + days(k)
+let b = a + days(n)
+Q: I fed my sourdough starter for the first time {a}. It's {b} now, how many days old is it?
+V: answer {b} - {a}
+A: {n} days
+R: It's {n} days old.
+R: Your starter is {n} days old.
+
+=== fortnight-later
+k = 0..300
+let a = date(2026, 1, 20) + days(k)
+let e = a + days(14)
+also: 2
+Q: Appointment on {a}; they want to see me again a fortnight later. Which date?
+V: answer {a} + 2 weeks
+A: {e}
+R: The follow-up is on {e}.
+R: A fortnight on is {e}.
+
+=== week-before
+k = 20..300
+let a = date(2026, 1, 20) + days(k)
+let e = a - days(7)
+also: 1
+Q: Report is due {a} but the boss wants it a week early. By when?
+V: answer {a} - 1 week
+A: {e}
+R: You need to hand it in by {e}.
+R: The new deadline is {e}.
+
+=== xmas-weekday
+y = 2026..2032
+let d = date(y, 12, 25)
+Q: What day of the week is Christmas in {y}? I mean 25 December {y}.
+V: answer weekday(date({y}, 12, 25))
+A: {weekday(d)}
+R: In {y} it falls on a {weekday(d):c}.
+R: Christmas {y}: a {weekday(d):c}.
+
+=== july-weekday
+y = 2026..2032
+let d = date(y, 7, 4)
+Q: 4 July {y}, which weekday
+V: answer weekday(date({y}, 7, 4))
+A: {weekday(d)}
+R: {weekday(d):c}.
+R: It lands on a {weekday(d):c}.
+
+=== hundred-days
+k = 0..300
+let a = date(2026, 1, 12) + days(k)
+let e = a + days(100)
+Q: New manager starts {a}. Date of their 100 day review, counting 100 days from the start?
+V: answer {a} + 100 days
+A: {e}
+R: Their review is on {e}.
+R: Put {e} down for the review.
+
+=== twelve-weeks-scan
+k = 0..300
+n = 6..20
+let a = date(2026, 2, 16) + days(k)
+let e = a + days(7 * n)
+Q: Scan appointment is {n:w} weeks from {a}. When is that?
+V: answer {a} + {n} weeks
+A: {e}
+R: That's {e}.
+R: Your scan is on {e}.
+Q: and which weekday
+V: answer weekday({a} + {n} weeks)
+A: {weekday(e)}
+R: A {weekday(e):c}.
+
+=== birthday-gap
+k = 0..100
+n = 20..200
+let a = date(2026, 3, 10) + days(k)
+let b = a + days(n)
+who = Lena | Tomasz | Aisha | Pedro
+Q: {who}'s birthday is {a} and mine's {b}. How many days apart?
+V: answer {b} - {a}
+A: {n} days
+R: Your birthdays are {n} days apart.
+R: {n} days.
+
+=== overdue-invoice
+k = 0..100
+n = 2..60
+let a = date(2026, 5, 15) + days(k)
+let b = a + days(n)
+Q: Invoice was due {a} and it's {b} today and still unpaid. How overdue is it?
+V: answer {b} - {a}
+A: {n} days
+R: It's {n} days overdue.
+R: Overdue by {n} days.
+
+=== every-ten-days
+k = 0..60
+m = 3..9
+let a = date(2026, 4, 3) + days(k)
+let e = a + days(10 * m)
+Q: Plants need feeding every 10 days. I fed them {a}. When do I feed them for the {m:o} time after that?
+V: answer {a} + {m} * 10 days
+A: {e}
+R: Feed them on {e}.
+R: The {m:o} feed after that is on {e}.
+
+=== hold-pickup
+k = 0..200
+n = 5..10
+let a = date(2026, 8, 3) + days(k)
+let e = a + days(n)
+Q: Library says they'll keep my reserved book for {n:w} days from {a}. What date is {n:w} days on from then?
+V: answer {a} + {n} days
+A: {e}
+R: That's {e}.
+R: {n:c} days on is {e}.
+
+=== shipped-time
+k = 0..200
+n = 4..30
+let a = date(2026, 10, 5) + days(k)
+let b = a + days(n)
+Q: Parcel left China {a}, got here {b}. Weeks and days it took?
+V: let gap = {b} - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {n // 7}, days: {n % 7} days)
+R: It took {n // 7} weeks and {n % 7} days.
+R: {n // 7} weeks, {n % 7} days in transit.
+
+=== longer-trip
+k = 0..100
+p = 3..20
+q = 3..20
+if p != q
+let a = date(2026, 6, 6) + days(k)
+let b = a + days(p)
+let c = date(2026, 10, 3) + days(k)
+let d = c + days(q)
+Q: First trip is {a} to {b}, and the second is {c} to {d}. Which is longer, and by how many days?
+V: let one = {b} - {a}
+   let two = {d} - {c}
+   answer (longer: if one > two then "first trip" else "second trip", by: abs(one - two))
+A: (longer: {"\"first trip\"" if p > q else "\"second trip\""}, by: {abs(p - q)} days)
+R: The {"first" if p > q else "second"} trip is longer, by {abs(p - q)} days.
+R: {abs(p - q)} days longer is the {"first" if p > q else "second"} trip.
+
+=== term-weeks
+k = 0..20
+let a = date(2026, 9, 1) + days(k)
+let b = a + days(7 * 12 + 2)
+Q: Autumn term started {a} and ends {b}. How many whole weeks long is it?
+V: answer floor(({b} - {a}) / 1 week)
+A: 12
+R: It's twelve whole weeks long.
+R: Twelve full weeks.
+
+=== tablets-course
+k = 0..300
+n = 5..28
+let a = date(2026, 2, 3) + days(k)
+let e = a + days(n - 1)
+also: 1
+Q: Doctor gave me {n} tablets, one a day, and I start on {a}. Which date do I take the last one?
+V: answer {a} + ({n} - 1) * 1 day
+A: {e}
+R: You take the last one on {e}.
+R: The last tablet is on {e}.
+
+=== marathon-start
+k = 100..400
+n = 12..20
+let d = date(2026, 3, 1) + days(k)
+let e = d - days(7 * n)
+Q: Marathon is {d} and I want a {n:w} week plan. When should the first training day be?
+V: answer {d} - {n} weeks
+A: {e}
+R: Start on {e}.
+R: Your first training day is {e}.
+
+=== pregnant-weeks
+k = 30..250
+let a = date(2026, 1, 5) + days(k)
+let b = date(2026, 1, 5) + days(k + 90)
+Q: Last period began {a} and today is {b}. How many full weeks pregnant am I?
+V: answer floor(({b} - {a}) / 1 week)
+A: {(k + 90 - k) // 7}
+R: You are {(k + 90 - k) // 7} weeks along.
+R: {(k + 90 - k) // 7} full weeks.
+
+=== rota-third
+k = 0..20
+m = 2..10
+also: 3
+let a = date(2026, 3, 2) + days(k)
+let e = a + days(3 * m)
+Q: I work every third day and worked on {a}. When is my {m:o} shift after that one?
+V: answer {a} + {m} * 3 days
+A: {e}
+R: Your shift is on {e}.
+R: That's {e}.
+
+=== month-end-weekday
+y = 2026..2032
+let d = date(y, 1, 31)
+Q: Rent is due 31 January {y}. Day of the week?
+V: answer weekday(date({y}, 1, 31))
+A: {weekday(d)}
+R: 31 January {y} is a {weekday(d):c}.
+R: It's a {weekday(d):c}.
+
+=== revision-start
+k = 50..300
+n = 4..9
+let d = date(2026, 1, 12) + days(k)
+let e = d - days(7 * n)
+Q: My finals begin {d}; I plan {n:w} weeks of revision first. What's the day to start revising?
+V: answer {d} - {n} weeks
+A: {e}
+R: Start revising on {e}.
+R: {e} is your starting day.
+
+=== notice-latest
+k = 40..300
+n = 30..90 / 30
+let d = date(2026, 2, 1) + days(k)
+let e = d - days(n)
+Q: I'd like to move out {d} and the landlord needs {n} days notice. What's the latest I can tell him?
+V: answer {d} - {n} days
+A: {e}
+R: Tell him by {e}.
+R: The latest date is {e}.
+
+=== quarantine-end
+k = 0..300
+n = 5..14
+let a = date(2026, 1, 8) + days(k)
+let e = a + days(n)
+Q: positive test {a}. isolating for {n} days after that. free to go out when?
+V: answer {a} + {n} days
+A: {e}
+R: You can go out on {e}.
+R: Isolation ends on {e}.
+
+=== leave-inclusive
+k = 0..250
+n = 3..13
+also: 1
+let a = date(2026, 7, 6) + days(k)
+let b = a + days(n)
+Q: I'll be off from {a} to {b}, both days included. How many days of leave is that?
+V: answer ({b} - {a}) / 1 day + 1
+A: {n + 1}
+R: That is {n + 1} days of leave.
+R: {n + 1} days off.
+
+=== weekend-or-not
+k = 0..300
+let d = date(2026, 2, 1) + days(k)
+Q: Is {d} a weekend day? Yes or no is fine.
+V: answer (weekend: weekday({d}) = saturday or weekday({d}) = sunday)
+A: (weekend: {"true" if weekday(d) in ("saturday", "sunday") else "false"})
+R: {"Yes" if weekday(d) in ("saturday", "sunday") else "No"}, it's a {weekday(d):c}.
+R: {"Yes" if weekday(d) in ("saturday", "sunday") else "No"}, {weekday(d)}.
+
+=== date-and-day
+k = 0..300
+n = 10..60
+let a = date(2026, 4, 5) + days(k)
+let e = a + days(n)
+Q: {n} days from {a} gives what date and what day of the week?
+V: answer (on: {a} + {n} days, day: weekday({a} + {n} days))
+A: (on: {e}, day: {weekday(e)})
+R: It's {e}, a {weekday(e):c}.
+R: {weekday(e):c}, {e}.
+
+=== day-before
+k = 0..300
+let a = date(2026, 3, 1) + days(k)
+let e = a - days(1)
+also: 1
+Q: Flight is {a}. I want to travel the day before. Date?
+V: answer {a} - 1 day
+A: {e}
+R: Go on {e}.
+R: The day before is {e}.
+
+=== passport-validity
+k = 0..40
+n = 90..180 / 30
+m = 60..220
+let a = date(2026, 9, 1) + days(k)
+let x = a + days(m)
+Q: To enter, the passport must still have {n} days left on the day I arrive, {a}. Mine runs out on {x}. Is that enough?
+V: answer (enough: {x} >= {a} + {n} days)
+A: (enough: {"true" if m >= n else "false"})
+R: {"Yes" if m >= n else "No"}, it is {"enough" if m >= n else "too short"}.
+R: {"Yes" if m >= n else "No"}, it expires on {x}.
+
+=== halloween-wait
+k = 3..100
+let a = date(2026, 10, 31) - days(k)
+Q: Kids are bouncing off the walls about Halloween. Today is {a}, Halloween is 31 October 2026. How many days must I survive?
+V: answer date(2026, 10, 31) - {a}
+A: {k} days
+R: {k} days to survive.
+R: Halloween is {k} days off.
+
+=== valentine-weekday
+y = 2027..2033
+let d = date(y, 2, 14)
+Q: Which day of the week is Valentine's Day in {y} (14 February)?
+V: answer weekday(date({y}, 2, 14))
+A: {weekday(d)}
+R: In {y} it's on a {weekday(d):c}.
+R: A {weekday(d):c}.
+
+=== tax-deadline
+k = 5..150
+let a = date(2027, 1, 31) - days(k)
+Q: Self assessment must be in by 31 January 2027. Today being {a}, how many days have I got?
+V: answer date(2027, 1, 31) - {a}
+A: {k} days
+R: You've got {k} days.
+R: {k} days remain to file.
+
+=== chinese-ny
+k = 10..120
+let a = date(2027, 2, 6) - days(k)
+Q: Chinese New Year 2027 starts 6 February. We're {a} now. Weeks and days to go?
+V: let gap = date(2027, 2, 6) - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {k // 7}, days: {k % 7} days)
+R: {k // 7} weeks and {k % 7} days to go.
+R: It's {k // 7} weeks and {k % 7} days away.
+
+=== probation-end
+k = 0..300
+n = 8..16
+let a = date(2026, 3, 2) + days(k)
+let e = a + days(7 * n)
+Q: New job, started {a}, probation is {n:w} weeks. First day after probation?
+V: answer {a} + {n} weeks
+A: {e}
+R: Probation is over on {e}.
+R: The first day after probation is {e}.
+
+=== half-term-start
+k = 0..20
+n = 6..8
+let a = date(2026, 9, 7) + days(k)
+let e = a + days(7 * n)
+Q: Autumn term starts {a} and the half term break begins {n:w} weeks later. What date is that?
+V: answer {a} + {n} weeks
+A: {e}
+R: The break begins on {e}.
+R: Half term starts {e}.
+
+=== two-terms-days
+k = 0..20
+p = 60..90
+q = 60..90
+let a = date(2026, 9, 1) + days(k)
+let b = a + days(p)
+let c = date(2027, 1, 5) + days(k)
+let d = c + days(q)
+Q: First term runs {a} to {b} and the second one {c} to {d}. How many days of term altogether?
+V: answer ({b} - {a}) + ({d} - {c})
+A: {p + q} days
+R: Altogether {p + q} days of term.
+R: {p + q} days in the two terms.
+
+=== day-thirty
+k = 0..300
+also: 29
+let a = date(2026, 1, 10) + days(k)
+let e = a + days(29)
+Q: My 30 day challenge begins today, {a}, and that's day one. What is the date on day 30?
+V: answer {a} + 29 days
+A: {e}
+R: Day 30 is {e}.
+R: You finish on {e}.
+
+=== rent-free
+k = 0..200
+n = 2..6
+let a = date(2026, 5, 1) + days(k)
+let e = a + days(7 * n)
+Q: Landlord gave {n:w} weeks rent free from {a}. When do I begin paying?
+V: answer {a} + {n} weeks
+A: {e}
+R: You start paying on {e}.
+R: Rent starts {e}.
+
+=== lib-two-renewals
+k = 0..200
+n = 14..21 / 7
+let a = date(2026, 6, 1) + days(k)
+let e = a + days(3 * n)
+also: 3
+Q: I borrowed a novel on {a} for {n} days, and I'll renew it twice for {n} more days each time. After that it's the final due date. What is it?
+V: answer {a} + 3 * {n} days
+A: {e}
+R: The final due date is {e}.
+R: Last chance to return it is {e}.
+
+=== deadline-passed
+k = 0..100
+n = 1..30
+let a = date(2026, 3, 1) + days(k)
+let b = a + days(n)
+Q: Entry closed on {a}. Today's {b}. Did I miss it, and by how many days?
+V: answer (missed: {b} > {a}, by: {b} - {a})
+A: (missed: true, by: {n} days)
+R: Yes, you missed it by {n} days.
+R: Yes, it closed {n} days ago.
+
+=== deadline-not-yet
+k = 0..100
+n = 1..30
+let a = date(2026, 3, 1) + days(k)
+let b = a + days(n)
+Q: Entry is open till {b} and it's {a}. Have I got time? How many days left?
+V: answer (open: {a} <= {b}, left: {b} - {a})
+A: (open: true, left: {n} days)
+R: Yes, you have {n} days left.
+R: Yes, still open for {n} more days.
+
+=== three-stages
+k = 0..100
+p = 5..15
+q = 5..15
+r = 5..15
+let a = date(2026, 4, 6) + days(k)
+let e = a + days(p + q + r)
+Q: Build has three stages: {p} days, then {q}, then {r} days. Start date {a}. What is the finish date?
+V: answer {a} + {p} days + {q} days + {r} days
+A: {e}
+R: It finishes on {e}.
+R: The finish date is {e}.
+
+=== hotel-two-stays
+k = 0..200
+p = 2..6
+q = 2..6
+let a = date(2026, 8, 8) + days(k)
+let e = a + days(p + q)
+Q: First {p:w} nights in Lisbon, then {q:w} in Porto. We arrive in Lisbon {a}. When do we leave Porto?
+V: answer {a} + {p} days + {q} days
+A: {e}
+R: You leave Porto on {e}.
+R: Check out of Porto on {e}.
+
+=== days-left-month
+k = 1..25
+let a = date(2026, 4, 30) - days(k)
+Q: April has 30 days and it's {a}. How many days of the month remain after today?
+V: answer date(2026, 4, 30) - {a}
+A: {k} days
+R: {k} days remain.
+R: {k} more days until 30 April.
+
+=== anniversary-weekday
+y = 2027..2033
+let d = date(y, 6, 12)
+Q: Our anniversary's 12 June, what weekday does it fall on in {y}?
+V: answer weekday(date({y}, 6, 12))
+A: {weekday(d)}
+R: In {y} it's a {weekday(d):c}.
+R: A {weekday(d):c} in {y}.
+
+=== moving-day
+k = 0..200
+n = 21..60
+let a = date(2026, 2, 9) + days(k)
+let e = a + days(n)
+Q: Kickoff meeting {a}, and the move is {n} days later. Moving day?
+V: answer {a} + {n} days
+A: {e}
+R: Moving day is {e}.
+R: You move on {e}.
+
+=== earlier-than
+k = 0..40
+n = 2..20
+let a = date(2026, 5, 11) + days(k)
+let b = a + days(n)
+Q: Exam A is {b} and exam B is {a}. Which is first, and how many days between?
+V: answer (first_exam: if {a} < {b} then "exam B" else "exam A", between: abs({b} - {a}))
+A: (first_exam: "exam B", between: {n} days)
+R: Exam B is first, {n} days before exam A.
+R: {n} days apart, with exam B first.
+
+=== tomorrow-weekday
+k = 0..300
+let a = date(2026, 1, 1) + days(k)
+let e = a + days(1)
+also: 1
+Q: Today is {a}. What day will it be tomorrow?
+V: answer weekday({a} + 1 day)
+A: {weekday(e)}
+R: Tomorrow is a {weekday(e):c}.
+R: {weekday(e):c}.
+
+=== weeks-since
+k = 100..400
+n = 3..30
+let b = date(2026, 3, 1) + days(k)
+let a = b - days(7 * n)
+Q: Went to the dentist on {a}, today's {b}. How many weeks since?
+V: answer ({b} - {a}) / 1 week
+A: {n}
+R: It's been {n} weeks.
+R: {n} weeks since your visit.
+
+=== garden-plant
+k = 0..120
+n = 8..14
+let a = date(2026, 4, 5) + days(k)
+let e = a + days(7 * n)
+Q: sowed tomatoes {a}, seed packet says harvest after {n} weeks. When can I harvest?
+V: answer {a} + {n} weeks
+A: {e}
+R: They should be ready to harvest around {e}.
+R: Harvest on {e}.
+
+=== weeks-and-days-after
+k = 0..300
+w = 2..10
+d = 1..6
+let a = date(2027, 1, 4) + days(k)
+let e = a + days(7 * w + d)
+Q: What is the date {w:w} weeks and {d:w} days after {a}?
+V: answer {a} + {w} weeks + {d} days
+A: {e}
+R: That is {e}.
+R: {w:w} weeks and {d:w} days on from then is {e}.
+
+=== ramadan-style-span
+k = 0..60
+n = 29..30
+let a = date(2027, 2, 8) + days(k)
+let e = a + days(n)
+Q: The fast starts {a} and goes on for {n} days. Which date is {n} days on from the start?
+V: answer {a} + {n} days
+A: {e}
+R: That's {e}.
+R: {n:c} days on is {e}.
+
+=== school-sports-day
+k = 0..300
+n = 12..40
+let a = date(2025, 9, 1) + days(k)
+let e = a + days(n)
+Q: Sports day's {n} days after the first day of school, and school begins {a}. Date of sports day?
+V: answer {a} + {n} days
+A: {e}
+R: Sports day is {e}.
+R: It happens on {e}.
+
+=== pay-rise-weekday
+k = 0..300
+n = 4..26
+let a = date(2026, 1, 5) + days(k)
+let e = a + days(7 * n)
+Q: My pay rise kicks in {n:w} weeks from {a}. Which day of the week is that?
+V: answer weekday({a} + {n} weeks)
+A: {weekday(e)}
+R: It's a {weekday(e):c}.
+R: That day is a {weekday(e):c}.
+
+=== born-weeks-old
+k = 0..200
+n = 2..40
+let a = date(2026, 1, 3) + days(k)
+let b = a + days(7 * n + 3)
+Q: Baby Noor arrived {a} and we're at {b} today. How old is she in weeks and days?
+V: let gap = {b} - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {n}, days: 3 days)
+R: She is {n} weeks and 3 days old.
+R: {n} weeks, 3 days.
+
+=== hundred-twenty
+k = 0..200
+n = 120..180 / 30
+let a = date(2026, 1, 12) + days(k)
+let e = a + days(n)
+Q: Season ticket is good for {n} days starting {a}. Which date is {n} days on from the start?
+V: answer {a} + {n} days
+A: {e}
+R: That's {e}.
+R: {n} days on is {e}.
+
+=== friday-pay
+k = 0..300
+let a = date(2026, 3, 1) + days(k)
+Q: My wages go in on {a}. Day of the week?
+V: answer weekday({a})
+A: {weekday(a)}
+R: That is a {weekday(a):c}.
+R: {weekday(a):c}.
+
+=== bridge-open
+k = 0..100
+n = 40..120
+let a = date(2026, 2, 2) + days(k)
+let b = a + days(n)
+Q: Roadworks begin {a}, bridge reopens {b}. For how long will I have to take the detour, in weeks and days?
+V: let gap = {b} - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {n // 7}, days: {n % 7} days)
+R: The detour lasts {n // 7} weeks and {n % 7} days.
+R: {n // 7} weeks and {n % 7} days of detour.
+
+=== ten-days-hence
+k = 0..300
+also: 10
+let a = date(2026, 1, 2) + days(k)
+let e = a + days(10)
+Q: ten days from {a}
+V: answer {a} + 10 days
+A: {e}
+R: That is {e}.
+R: Ten days later is {e}.
+
+=== forty-days
+k = 0..250
+also: 40
+let a = date(2026, 2, 18) + days(k)
+let e = a + days(40)
+Q: Newborn tradition: rest for forty days after the birth. Birth was {a}. Which date is forty days on from the birth?
+V: answer {a} + 40 days
+A: {e}
+R: The rest period ends on {e}.
+R: Forty days on is {e}.
+
+=== check-in-gap
+k = 0..300
+n = 14..120
+let a = date(2026, 1, 5) + days(k)
+let b = a + days(n)
+Q: Customer last logged in {a}. Their next login was {b}. How many days of silence between?
+V: answer {b} - {a}
+A: {n} days
+R: There were {n} days between logins.
+R: {n} days of silence.
+
+=== lighthouse-shift
+k = 0..100
+n = 4..6
+m = 3..5
+let a = date(2026, 6, 1) + days(k)
+let e = a + days(7 * n + m)
+Q: Keeper's rotation is {n:w} weeks and {m:w} days on the rock. Starting {a}, when is he relieved?
+V: answer {a} + {n} weeks + {m} days
+A: {e}
+R: He's relieved on {e}.
+R: Relief arrives on {e}.
+
+=== midterm-pattern
+k = 0..60
+m = 1..4
+also: 2
+let a = date(2026, 9, 14) + days(k)
+let e = a + days(14 * m)
+Q: Quizzes are every two weeks starting {a}. When is quiz number {m:w} after that first one?
+V: answer {a} + {m} * 2 weeks
+A: {e}
+R: That quiz is on {e}.
+R: It falls on {e}.
+
+=== exam-countdown-words
+k = 5..70
+let a = date(2026, 6, 15) - days(k)
+Q: Right, I'm at {a} in my revision diary and the first paper is on 15 June 2026. How many days do I still have?
+V: answer date(2026, 6, 15) - {a}
+A: {k} days
+R: You have {k} days.
+R: {k} days left to revise.
+
+=== coupon-expiry
+k = 0..200
+n = 7..30
+let a = date(2026, 11, 20) + days(k)
+let e = a + days(n)
+Q: The voucher came on {a} and is valid for {n:w} days. Which date is {n:w} days on from then?
+V: answer {a} + {n} days
+A: {e}
+R: That's {e}.
+R: {n:c} days on is {e}.
+
+=== gym-freeze
+k = 0..200
+n = 14..56 / 14
+let a = date(2026, 5, 4) + days(k)
+let b = date(2026, 12, 1)
+let e = b + days(n)
+Q: My membership would run to 1 December 2026, but I froze it, so they add {n} days on the end. New end date?
+V: answer date(2026, 12, 1) + {n} days
+A: {e}
+R: It now ends on {e}.
+R: Your new end date is {e}.
+
+=== holiday-pay-weeks
+k = 20..300
+n = 3..10
+let a = date(2026, 1, 12) + days(k)
+let b = a + days(7 * n)
+Q: How many weeks pass from {a} until {b}?
+V: answer ({b} - {a}) / 1 week
+A: {n}
+R: {n} weeks pass.
+R: It's exactly {n} weeks.
+
+=== delivery-sunday
+k = 0..300
+n = 3..9
+let a = date(2026, 2, 2) + days(k)
+let e = a + days(n)
+Q: The courier said "{n:w} days" from the order date, and I ordered on {a}. Which weekday would he turn up?
+V: answer weekday({a} + {n} days)
+A: {weekday(e)}
+R: He'd turn up on a {weekday(e):c}.
+R: A {weekday(e):c}.
+
+=== rental-agreement
+k = 0..250
+n = 26..52 / 26
+let a = date(2026, 3, 1) + days(k)
+let e = a + days(7 * n)
+Q: tenancy from {a} for {n} weeks - end date?
+V: answer {a} + {n} weeks
+A: {e}
+R: The tenancy ends on {e}.
+R: End date: {e}.
+
+=== wait-biopsy
+k = 0..100
+n = 10..40
+let a = date(2026, 9, 14) + days(k)
+let b = a + days(n)
+Q: Referral on {a}, appointment came through for {b}. We'd like to know how many days the wait was.
+V: answer {b} - {a}
+A: {n} days
+R: The wait was {n} days.
+R: {n} days.
+
+=== project-slip
+k = 0..100
+n = 3..20
+let a = date(2026, 7, 13) + days(k)
+let e = a + days(n)
+Q: Launch was planned for {a} but we slipped {n} days. When's the new launch?
+V: answer {a} + {n} days
+A: {e}
+R: The new launch is {e}.
+R: We now launch on {e}.
+
+=== which-later
+k = 0..60
+p = 4..40
+q = 4..40
+if p != q
+let a = date(2026, 1, 1) + days(k)
+let x = a + days(p)
+let y = a + days(q)
+Q: Option one gives me {x} and option two gives me {y} as the start date. I want the later one. Which is it?
+V: answer if {x} > {y} then {x} else {y}
+A: {max(x, y)}
+R: The later start is {max(x, y)}.
+R: Go for {max(x, y)}.
+
+=== cat-meds
+k = 0..300
+n = 3..10
+let a = date(2026, 4, 1) + days(k)
+let e = a + days(n - 1)
+also: 1
+Q: Poor cat needs eye drops for {n:w} days and today, {a}, is the first. Which date will be the last dose?
+V: answer {a} + ({n} - 1) * 1 day
+A: {e}
+R: The last dose is on {e}.
+R: Give the last drops on {e}.
+
+=== library-year
+y = 2026..2030
+let a = date(y, 3, 1)
+let b = date(y, 3, 31)
+Q: Jury service in March {y}: from 1 March to 31 March, how many days between those two dates?
+V: answer date({y}, 3, 31) - date({y}, 3, 1)
+A: 30 days
+R: There are 30 days between them.
+R: 30 days.
+
+=== feb-leap
+y = 2026..2031
+let a = date(y, 2, 1)
+let b = date(y, 3, 1)
+Q: How many days are there from 1 February to 1 March in {y}?
+V: answer date({y}, 3, 1) - date({y}, 2, 1)
+A: {(b - a).days} days
+R: There are {(b - a).days} days in February {y}.
+R: {(b - a).days} days.
+
+=== train-ticket-advance
+k = 30..300
+n = 60..90 / 30
+let d = date(2026, 2, 1) + days(k)
+let e = d - days(n)
+Q: Advance fares open {n} days before travel. I'm travelling on {d}. When can I start booking?
+V: answer {d} - {n} days
+A: {e}
+R: Booking opens on {e}.
+R: You can book from {e}.
+
+=== mum-hospital
+k = 0..200
+n = 3..12
+let a = date(2026, 10, 2) + days(k)
+let e = a + days(n)
+Q: Mum was admitted on {a} and the nurse thinks about {n} days in hospital. If she's right, what date does Mum go home?
+V: answer {a} + {n} days
+A: {e}
+R: Mum would go home on {e}.
+R: Around {e}.
+
+=== relay-stage
+k = 0..100
+n = 18..45
+let a = date(2026, 5, 18) + days(k)
+let e = a + days(n)
+Q: The relay is {n} days long, leaving {a}. Date it arrives?
+V: answer {a} + {n} days
+A: {e}
+R: It arrives on {e}.
+R: Arrival is {e}.
+
+=== sorry-wrong-date
+k = 0..300
+n = 1..10
+let a = date(2026, 1, 2) + days(k)
+let e = a - days(n)
+Q: the meeting was {n:w} days before {a}, when was that
+V: answer {a} - {n} days
+A: {e}
+R: That was {e}.
+R: The meeting was on {e}.
+
+=== long-weekend-count
+k = 0..250
+n = 14..60
+also: 0, 1
+let a = date(2026, 1, 3) + days(k)
+let b = a + days(n)
+Q: I want to know the number of Sundays between {a} and {b}, with both dates counted.
+V: answer count i in 0..(({b} - {a}) / 1 day) where weekday({a} + i * 1 day) = sunday
+A: {sum(1 for i in range(n + 1) if weekday(a + days(i)) == "sunday")}
+R: There are {sum(1 for i in range(n + 1) if weekday(a + days(i)) == "sunday")} Sundays.
+R: {sum(1 for i in range(n + 1) if weekday(a + days(i)) == "sunday")} Sundays in that stretch.
+
+=== hiking-permit
+k = 0..200
+n = 3..8
+let a = date(2026, 7, 20) + days(k)
+let e = a + days(n)
+Q: The trail permit I got is valid for {n:w} days after {a}. On what date does it lapse?
+V: answer {a} + {n} days
+A: {e}
+R: It lapses on {e}.
+R: {e}.
+
+=== sleeping-bag-returns
+k = 0..200
+n = 30..100 / 10
+let a = date(2026, 6, 2) + days(k)
+let b = a + days(n + 5)
+let e = a + days(n)
+Q: You can return camping gear within {n} days of purchase. I bought a tent on {a} and want to bring it back on {b}. Is it too late?
+V: answer (late: {b} > {a} + {n} days, deadline: {a} + {n} days)
+A: (late: true, deadline: {e})
+R: Yes, too late: the deadline was {e}.
+R: Yes, it's too late, since the deadline was {e}.
+
+=== sleeping-bag-in-time
+k = 0..200
+n = 30..100 / 10
+g = 1..25
+let a = date(2026, 6, 2) + days(k)
+let b = a + days(g)
+let e = a + days(n)
+Q: Camping gear can come back within {n} days. I bought a stove on {a} and today is {b}. Am I still within the window?
+V: answer (within: {b} <= {a} + {n} days, deadline: {a} + {n} days)
+A: (within: {"true" if g <= n else "false"}, deadline: {e})
+R: {"Yes" if g <= n else "No"}, the deadline is {e}.
+R: {"Yes" if g <= n else "No"}: returns close on {e}.
+
+=== work-anniversary
+k = 0..200
+n = 100..500
+let a = date(2025, 3, 3) + days(k)
+let b = a + days(n)
+Q: Joined the firm {a}; today it's {b}. How many days is that?
+V: answer {b} - {a}
+A: {n} days
+R: That's {n} days.
+R: You've been there {n} days.
+
+=== exam-weekday-kid
+k = 0..250
+let d = date(2026, 4, 1) + days(k)
+Q: Mam, what day is my spelling test? It's on {d}!
+V: answer weekday({d})
+A: {weekday(d)}
+R: It's on a {weekday(d):c}, love.
+R: {weekday(d):c}!
+
+=== airport-parking
+k = 0..300
+n = 4..16
+let a = date(2026, 5, 2) + days(k)
+let e = a + days(n)
+Q: Dropping the car off {a}, back {n:w} days later. Pick-up date for my parking booking?
+V: answer {a} + {n} days
+A: {e}
+R: Pick it up on {e}.
+R: Your pick-up date is {e}.
+
+=== back-to-school-late
+k = 0..30
+n = 4..12
+let a = date(2026, 8, 24) + days(k)
+let b = a + days(n)
+Q: He was due to start school {a} but was ill and started {b}. How many days did he miss?
+V: answer {b} - {a}
+A: {n} days
+R: He missed {n} days.
+R: {n} days of school.
+
+=== monday-after
+k = 0..300
+n = 1..4
+let a = date(2026, 6, 1) + days(k)
+let e = a + days(7 * n)
+Q: Meetup repeats weekly. Last one was {a}. Date {n:w} week{n:s} on?
+V: answer {a} + {n} weeks
+A: {e}
+R: Meetup is on {e}.
+R: Mark {e} down.
+
+=== shelf-life
+k = 0..200
+n = 5..21
+let a = date(2026, 2, 16) + days(k)
+let e = a + days(n)
+Q: Opened the milk {a}. Says on the carton to use within {n} days. Last day I should drink it?
+V: answer {a} + {n} days
+A: {e}
+R: Drink it by {e}.
+R: The last day is {e}.
+
+=== sailing-leg
+k = 0..100
+p = 6..12
+q = 3..9
+r = 4..8
+let a = date(2026, 5, 9) + days(k)
+let e = a + days(p + q + r)
+Q: Sailing from Split: {p} days to Palermo, {q} to Malta, {r} to Tunis. We leave on {a}. Arrival in Tunis?
+V: answer {a} + {p} days + {q} days + {r} days
+A: {e}
+R: You reach Tunis on {e}.
+R: Arrival in Tunis is {e}.
+
+=== appointment-gap-weeks
+k = 0..100
+n = 2..12
+let a = date(2026, 9, 1) + days(k)
+let b = a + days(7 * n)
+Q: My check-ups are on {a} and {b}, please tell me the gap in weeks.
+V: answer ({b} - {a}) / 1 week
+A: {n}
+R: There are {n} weeks between them.
+R: {n} weeks.
+
+=== visa-leave-weekday
+k = 0..300
+n = 20..90
+let a = date(2026, 1, 8) + days(k)
+let e = a + days(n)
+Q: Landed {a}. Must leave in {n} days. What day of the week do I leave?
+V: answer weekday({a} + {n} days)
+A: {weekday(e)}
+R: You leave on a {weekday(e):c}.
+R: A {weekday(e):c}.
+
+=== ferry-booking
+k = 0..300
+n = 1..3
+let a = date(2026, 3, 14) + days(k)
+let e = a + days(14 * n)
+Q: The ferry runs every second week and there was one on {a}. What date is the one {n:w} cycle{n:s} later?
+V: answer {a} + {n} * 2 weeks
+A: {e}
+R: That ferry runs on {e}.
+R: Catch it on {e}.
+
+=== advent-calendar
+k = 0..23
+let a = date(2026, 12, 1) + days(k)
+Q: Today is {a} and the advent calendar doors are open up to today. How many days until Christmas Day, 25 December 2026?
+V: answer date(2026, 12, 25) - {a}
+A: {24 - k} days
+R: {24 - k} days to go.
+R: {24 - k} days remain before Christmas.
+
+=== first-snow
+k = 0..90
+m = 0..90
+let a = date(2025, 11, 1) + days(k)
+let b = date(2026, 11, 1) + days(m)
+who = Olga | Jun | Kofi | Beatriz
+Q: {who} says the first snow one winter was {a} and the next winter it was {b}. How many days apart are those two dates?
+V: answer {b} - {a}
+A: {365 + m - k} days
+R: {365 + m - k} days apart.
+R: They are {365 + m - k} days apart.
+
+=== due-date-weekday
+k = 0..200
+let a = date(2026, 1, 12) + days(k)
+let e = a + days(280)
+Q: 280 days after my last period, which is {a}, is the due date. What day of the week would that be?
+V: answer weekday({a} + 280 days)
+A: {weekday(e)}
+R: Your due date is a {weekday(e):c}.
+R: It falls on a {weekday(e):c}.
+
+=== shift-swap
+k = 0..300
+n = 1..3
+let a = date(2026, 4, 6) + days(k)
+let e = a + days(7 * n)
+Q: Swap my shift of {a} for the same day {n:w} week{n:s} later. New date?
+V: answer {a} + {n} weeks
+A: {e}
+R: The new date is {e}.
+R: Your shift moves to {e}.
+
+=== lambing
+k = 0..60
+let a = date(2026, 10, 5) + days(k)
+let e = a + days(147)
+Q: Ewes tupped on {a}. Gestation is about 147 days, so when do I expect lambs?
+V: answer {a} + 147 days
+A: {e}
+R: Expect lambs around {e}.
+R: Lambing should start on {e}.
+
+=== mot-left
+k = 0..300
+n = 5..120
+let a = date(2026, 1, 20) + days(k)
+let b = a + days(n)
+Q: MOT runs out {b}. Today: {a}. Days remaining?
+V: answer {b} - {a}
+A: {n} days
+R: {n} days remaining.
+R: You've got {n} days left on the MOT.
+
+=== insurance-renew
+k = 0..300
+n = 21..35
+let b = date(2026, 3, 30) + days(k)
+let e = b - days(n)
+Q: Car insurance renews {b}, and the broker says to shop around {n:w} days before. What date should I start looking?
+V: answer {b} - {n} days
+A: {e}
+R: Start looking on {e}.
+R: {e} is when to start.
+
+=== dough-rest
+k = 0..300
+n = 2..4
+let a = date(2026, 5, 3) + days(k)
+let e = a + days(n)
+Q: I'm proofing a sourdough in the fridge for {n:w} days from {a}. Bake day?
+V: answer {a} + {n} days
+A: {e}
+R: Bake it on {e}.
+R: Baking day is {e}.
+
+=== football-season
+k = 0..20
+n = 30..40
+let a = date(2026, 8, 8) + days(k)
+let e = a + days(7 * n)
+Q: League season starts {a} and there are {n} matchweeks, one a week with no breaks. When does the last matchweek begin?
+V: answer {a} + ({n} - 1) * 1 week
+A: {e - days(7)}
+R: The last matchweek is the week of {e - days(7)}.
+R: It begins on {e - days(7)}.
+
+=== knitting
+k = 0..250
+n = 15..60
+let a = date(2026, 10, 5) + days(k)
+let b = a + days(n)
+Q: Started this scarf on {a}. Finished on {b}. Took me how many days?
+V: answer {b} - {a}
+A: {n} days
+R: It took {n} days.
+R: {n} days of knitting.
+
+=== paid-leave-end
+k = 0..200
+n = 12..26
+let a = date(2026, 6, 29) + days(k)
+let e = a + days(7 * n)
+Q: Parental leave of {n:w} weeks beginning on {a}. When am I back at my desk?
+V: answer {a} + {n} weeks
+A: {e}
+R: You're back on {e}.
+R: Your return date is {e}.
+
+=== tide-spring
+k = 0..300
+let a = date(2026, 1, 3) + days(k)
+let e = a + days(14)
+Q: Spring tides come about every fortnight and one was on {a}. When's the next?
+V: answer {a} + 14 days
+A: {e}
+R: The next is around {e}.
+R: Next spring tide: {e}.
+
+=== which-day-of-week-twice
+k = 0..300
+n = 5..9
+let a = date(2026, 2, 10) + days(k)
+let e = a + days(n)
+Q: Concert is {n:w} days after {a}. Give me the date and then the weekday.
+V: answer (date: {a} + {n} days, day: weekday({a} + {n} days))
+A: (date: {e}, day: {weekday(e)})
+R: It's on {e}, which is a {weekday(e):c}.
+R: {e}, a {weekday(e):c}.
+
+=== days-to-launch
+k = 0..60
+n = 45..150
+let a = date(2026, 5, 4) + days(k)
+let b = a + days(n)
+Q: Launch is {b}, today is {a}, and I want to know how many weeks that gives us, counting only complete weeks.
+V: answer floor(({b} - {a}) / 1 week)
+A: {n // 7}
+R: That gives you {n // 7} complete weeks.
+R: {n // 7} full weeks.
+
+=== earliest-possible
+k = 0..200
+n = 10..30
+m = 5..9
+let a = date(2026, 8, 3) + days(k)
+let e = a + days(n)
+let f = e + days(m)
+Q: A solicitor needs {n} days to draft the contract and then {m} days for signatures. If I instruct her on {a}, when are we done?
+V: answer {a} + {n} days + {m} days
+A: {f}
+R: You are done on {f}.
+R: Everything is finished by {f}.
+
+=== reunion-year
+y = 2027..2035
+let d = date(y, 8, 15)
+Q: Family reunion is always 15 August; which weekday will it be in {y}?
+V: answer weekday(date({y}, 8, 15))
+A: {weekday(d)}
+R: In {y} it's on a {weekday(d):c}.
+R: A {weekday(d):c}.
+
+=== time-capsule
+k = 0..100
+n = 1..4
+let a = date(2026, 6, 6) + days(k)
+let b = a + days(7 * n)
+Q: ordered {n:w} week{n:s} ago, got it today {b}. Order date?
+V: answer {b} - {n} weeks
+A: {a}
+R: You ordered on {a}.
+R: It was {a}.
+
+=== buffers
+k = 0..200
+n = 14..40
+m = 3..10
+let a = date(2026, 3, 9) + days(k)
+let e = a + days(n)
+let f = e - days(m)
+Q: Report is due {e} and I want to finish {m:w} days earlier to leave a buffer. What's my target date?
+V: answer {e} - {m} days
+A: {e - days(m)}
+R: Aim to finish by {e - days(m)}.
+R: Your target is {e - days(m)}.
+
+=== roadtrip-days
+k = 0..250
+n = 7..18
+let a = date(2026, 6, 13) + days(k)
+let b = a + days(n)
+Q: Roadtrip starts {a} and we get home {b}. How many nights on the road?
+V: answer {b} - {a}
+A: {n} days
+R: {n} nights on the road.
+R: That's {n} nights away.
+
+=== cheaper-weekday
+k = 0..200
+let d = date(2026, 9, 21) + days(k)
+let t = d + days(1)
+also: 1
+Q: Hotel prices are better midweek. Which weekday is {d}, and which is the day after?
+V: answer (day: weekday({d}), next: weekday({d} + 1 day))
+A: (day: {weekday(d)}, next: {weekday(t)})
+R: {d} is a {weekday(d):c}, and the next day is a {weekday(t):c}.
+R: {weekday(d):c}, then {weekday(t):c}.
+
+=== grad-countdown
+k = 0..300
+n = 30..200
+let a = date(2026, 1, 12) + days(k)
+let b = a + days(n)
+Q: Graduation's {b}!! I'm counting from {a}, so how long is it in weeks and days?
+V: let gap = {b} - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {n // 7}, days: {n % 7} days)
+R: {n // 7} weeks and {n % 7} days to go!
+R: You've got {n // 7} weeks and {n % 7} days.
+
+=== sixty-day-trial
+k = 0..300
+let a = date(2026, 4, 20) + days(k)
+let e = a + days(60)
+Q: Software has a 60 day money-back guarantee, I paid {a}. Last day to ask for the money back?
+V: answer {a} + 60 days
+A: {e}
+R: Ask by {e}.
+R: The last day is {e}.
+
+=== train-annual
+k = 0..60
+n = 3..9
+let a = date(2026, 1, 2) + days(k)
+let e = a + days(n)
+Q: Stayed with my aunt for {n:w} days from {a}. When did I leave?
+V: answer {a} + {n} days
+A: {e}
+R: You left on {e}.
+R: Departure was {e}.
+
+=== carpool-rota
+k = 0..14
+m = 2..8
+let a = date(2026, 1, 12) + days(k)
+let e = a + days(7 * m)
+Q: Our school-run turn comes up once every week, and I did mine {a}. When's my turn number {m:w} from here?
+V: answer {a} + {m} weeks
+A: {e}
+R: Your turn is on {e}.
+R: That falls on {e}.
+
+=== wine-ageing
+k = 0..300
+n = 90..270 / 90
+let a = date(2026, 2, 1) + days(k)
+let e = a + days(n)
+Q: Bottled the elderflower wine on {a}; it should rest {n} days. Ready on?
+V: answer {a} + {n} days
+A: {e}
+R: It's ready on {e}.
+R: Open it on {e}.
+
+=== clock-in-gap
+k = 0..300
+n = 2..30
+let a = date(2026, 2, 3) + days(k)
+let b = a + days(n)
+Q: Between my two sick days, on {a} and {b}, how many days passed?
+V: answer {b} - {a}
+A: {n} days
+R: {n} days passed.
+R: There were {n} days between them.
+
+=== advance-booking-weekday
+k = 0..300
+let d = date(2026, 3, 1) + days(k)
+Q: A friend suggests we meet on {d}. Which weekday is that?
+V: answer weekday({d})
+A: {weekday(d)}
+R: It's a {weekday(d):c}.
+R: {weekday(d):c}, I'm afraid.
+
+=== three-weeks-notice
+k = 0..300
+let a = date(2026, 5, 11) + days(k)
+let e = a + days(21)
+Q: Three weeks' notice, starting from {a}: what's the date the notice runs out?
+V: answer {a} + 3 weeks
+A: {e}
+R: Your notice runs out on {e}.
+R: It ends {e}.
+
+=== postal-strike
+k = 0..100
+n = 7..21
+let a = date(2026, 12, 1) + days(k)
+let b = a + days(n)
+Q: Strike action covers {a} through {b}. Number of days between those two?
+V: answer {b} - {a}
+A: {n} days
+R: There are {n} days between them.
+R: {n} days.
+
+=== when-do-i-turn
+k = 0..300
+n = 60..250
+let a = date(2026, 2, 1) + days(k)
+let b = a + days(n)
+Q: my gran turns ninety on {b} and it's {a} today. weeks and days left
+V: let gap = {b} - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {n // 7}, days: {n % 7} days)
+R: {n // 7} weeks and {n % 7} days left.
+R: Her birthday is {n // 7} weeks and {n % 7} days away.
+
+=== school-photo-day
+k = 0..200
+n = 3..6
+let a = date(2026, 9, 14) + days(k)
+let e = a - days(7 * n)
+Q: Photos are taken on {a}. Forms must be in {n:w} weeks before that. By when?
+V: answer {a} - {n} weeks
+A: {e}
+R: Forms are due by {e}.
+R: Hand them in by {e}.
+
+=== shipping-weekday-lag
+k = 0..300
+n = 8..15
+let a = date(2026, 4, 1) + days(k)
+let e = a + days(n)
+Q: Order placed {a}, they say {n} days to ship. Expected ship date, and its day of the week?
+V: answer (ship_date: {a} + {n} days, day: weekday({a} + {n} days))
+A: (ship_date: {e}, day: {weekday(e)})
+R: It ships on {e}, a {weekday(e):c}.
+R: Expect it on {e}, which is a {weekday(e):c}.
+
+=== rent-period
+k = 0..300
+n = 4..12
+let a = date(2026, 2, 2) + days(k)
+let b = a + days(7 * n)
+Q: Short let from {a} to {b}. Weeks?
+V: answer ({b} - {a}) / 1 week
+A: {n}
+R: {n} weeks.
+R: It's a {n} week let.
+
+=== long-wait-tickets
+k = 0..60
+n = 90..270
+let a = date(2026, 1, 12) + days(k)
+let b = a + days(n)
+Q: The tickets went on sale {a} and the show is {b}. How many days of waiting for the fans?
+V: answer {b} - {a}
+A: {n} days
+R: Fans wait {n} days.
+R: {n} days.
+
+=== which-comes-sooner-name
+k = 0..30
+p = 3..25
+q = 3..25
+if p != q
+let a = date(2026, 4, 20) + days(k)
+let x = a + days(p)
+let y = a + days(q)
+Q: Emma's party is {x}; Liam's party is {y}. Whose is sooner?
+V: answer if {x} < {y} then "Emma" else "Liam"
+A: {'"Emma"' if p < q else '"Liam"'}
+R: {"Emma" if p < q else "Liam"}'s party is sooner.
+R: {"Emma" if p < q else "Liam"}'s.
+
+=== yesterday-weekday
+k = 1..300
+let a = date(2026, 1, 3) + days(k)
+let e = a - days(1)
+also: 1
+Q: What day was it yesterday if today is {a}?
+V: answer weekday({a} - 1 day)
+A: {weekday(e)}
+R: Yesterday was a {weekday(e):c}.
+R: A {weekday(e):c}.
+
+=== ski-week
+k = 0..300
+n = 5..9
+let a = date(2026, 12, 12) + days(k)
+let b = a + days(n)
+Q: Ski trip, leaving {a} and coming back {n:w} days later. What date do we return?
+V: answer {a} + {n} days
+A: {b}
+R: You return on {b}.
+R: Back home {b}.
+
+=== tuition-days
+k = 0..200
+n = 20..60
+let a = date(2026, 1, 12) + days(k)
+let e = a + days(n)
+Q: Fees due {n} days after enrolment. Enrolled {a}. Due date?
+V: answer {a} + {n} days
+A: {e}
+R: Fees are due on {e}.
+R: The due date is {e}.
+
+=== long-service
+k = 0..300
+n = 365..1000
+let a = date(2023, 5, 1) + days(k)
+let b = a + days(n)
+Q: Started at the depot {a}. Is it right that I've done {n} days when I get to {b}?
+V: answer {b} - {a}
+A: {n} days
+R: Yes, that's {n} days.
+R: Yes, it's {n} days.
+
+=== exam-board-gap
+k = 0..100
+p = 4..14
+let a = date(2026, 5, 11) + days(k)
+let b = a + days(p)
+let c = a + days(p) + days(p)
+Q: Paper one is {a}, paper two {b}, paper three {c}. How many days between paper one and paper three?
+V: answer {c} - {a}
+A: {2 * p} days
+R: {2 * p} days between them.
+R: {2 * p} days.
+
+=== thirty-days-ago
+k = 40..300
+let b = date(2026, 1, 1) + days(k)
+let e = b - days(30)
+Q: I quit my job 30 days before {b}. What date did I quit?
+V: answer {b} - 30 days
+A: {e}
+R: You quit on {e}.
+R: That was {e}.
+
+=== calendar-range
+k = 0..300
+n = 20..80
+let a = date(2026, 1, 1) + days(k)
+let e = a + days(n)
+Q: I'm blocking out my calendar from {a} for {n} days. Which date is {n} days on from the start?
+V: answer {a} + {n} days
+A: {e}
+R: That's {e}.
+R: {n} days on is {e}.
+
+=== hotel-cost-nights
+k = 0..250
+n = 2..9
+r = 60..180 / 5
+let a = date(2026, 9, 4) + days(k)
+let b = a + days(n)
+Q: In from {a}, out {b}, room is {r} euros a night. What does the stay cost?
+V: answer ({b} - {a}) / 1 day * {r}
+A: {n * r}
+R: The stay costs {n * r} euros.
+R: {n * r} euros all in.
+
+=== parking-fee
+k = 0..250
+n = 2..14
+r = 8..25
+let a = date(2026, 3, 6) + days(k)
+let b = a + days(n)
+Q: Left the car at the long-stay lot on {a} and fetched it on {b}. It's {r} quid per day, charged per night between the two dates. How much?
+V: answer ({b} - {a}) / 1 day * {r}
+A: {n * r}
+R: That comes to {n * r} quid.
+R: You owe {n * r} quid.
+
+=== weekly-rent-cost
+k = 0..250
+n = 2..10
+r = 90..250 / 10
+let a = date(2026, 5, 1) + days(k)
+let b = a + days(7 * n)
+Q: holiday flat for {r} pounds a week, {a} until {b}, how much in total
+V: answer ({b} - {a}) / 1 week * {r}
+A: {n * r}
+R: {n * r} pounds in total.
+R: The total is {n * r} pounds.
+
+=== notice-pay
+k = 0..250
+n = 2..8
+w = 400..900 / 50
+let a = date(2026, 1, 12) + days(k)
+let e = a + days(7 * n)
+Q: I resign on {a} with {n:w} weeks of notice. I'm paid {w} bucks a week. Last working day, and what will I earn before then?
+V: answer (last_day: {a} + {n} weeks, pay: {n} * {w})
+A: (last_day: {e}, pay: {n * w})
+R: Your last day is {e}, and you'll earn {n * w} bucks until then.
+R: {e} is the last day, with {n * w} bucks earned.
+
+=== daily-fine-cap
+k = 0..250
+n = 2..30
+r = 2..6
+let a = date(2026, 6, 1) + days(k)
+let b = a + days(n)
+Q: Fine is {r} kr per day for every day after the due date. Due {a}, returned {b}. Total fine?
+V: answer ({b} - {a}) / 1 day * {r}
+A: {n * r}
+R: The fine is {n * r} kr.
+R: {n * r} kr in total.
+
+=== subscription-days
+k = 0..250
+n = 30..60 / 30
+let a = date(2026, 4, 2) + days(k)
+let e = a + days(n)
+Q: Streaming pass for {n} days bought {a}, no auto renewal. When does it stop?
+V: answer {a} + {n} days
+A: {e}
+R: It stops on {e}.
+R: Your pass ends {e}.
+
+=== babysit
+k = 0..300
+n = 2..5
+let a = date(2026, 2, 6) + days(k)
+let e = a + days(n)
+Q: im away {n:w} days from {a}, what day do i come back
+V: answer weekday({a} + {n} days)
+A: {weekday(e)}
+R: You're back on a {weekday(e):c}.
+R: A {weekday(e):c}.
+
+=== grant-window
+k = 0..60
+n = 40..70
+let a = date(2026, 3, 2) + days(k)
+let b = a + days(n)
+Q: Applications are open from {a} to {b}. How many weeks and days is that window?
+V: let gap = {b} - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {n // 7}, days: {n % 7} days)
+R: The window is {n // 7} weeks and {n % 7} days.
+R: {n // 7} weeks and {n % 7} days long.
+
+=== boat-hire-days
+k = 0..250
+n = 2..7
+r = 80..200 / 10
+let a = date(2026, 7, 18) + days(k)
+let b = a + days(n)
+Q: Hiring a boat from {a} to {b}, {r} dollars per day, charged for each day from pickup up to but not including the day I return it, so what's the bill?
+V: answer ({b} - {a}) / 1 day * {r}
+A: {n * r}
+R: The bill is {n * r} dollars.
+R: {n * r} dollars.
+
+=== unborn-calf
+k = 0..250
+let a = date(2026, 3, 1) + days(k)
+let e = a + days(283)
+Q: Cow was served on {a}. Cows carry about 283 days. Calving date?
+V: answer {a} + 283 days
+A: {e}
+R: Calving should be around {e}.
+R: Expect the calf on {e}.
+
+=== month-of-weeks
+k = 0..300
+let a = date(2026, 1, 1) + days(k)
+let e = a + days(28)
+Q: Four weeks from {a}, what date?
+V: answer {a} + 4 weeks
+A: {e}
+R: {e}.
+R: Four weeks on is {e}.
+
+=== bus-pass-left
+k = 0..40
+n = 60..90 / 30
+g = 5..50
+let a = date(2026, 9, 1) + days(k)
+let b = a + days(g)
+let e = a + days(n)
+Q: My bus pass is good for {n} days from {a} and today is {b}. How many days does it still have left?
+V: answer {a} + {n} days - {b}
+A: {n - g} days
+R: There are {n - g} days left on it.
+R: {n - g} days remain.
+
+=== moon-visit
+k = 0..300
+n = 25..30
+let a = date(2026, 2, 1) + days(k)
+let e = a + days(n)
+Q: Next full moon is about {n} days after {a}. Roughly which date?
+V: answer {a} + {n} days
+A: {e}
+R: Roughly {e}.
+R: Around {e}.
+
+=== contract-weeks-in-year
+y = 2026..2030
+let a = date(y, 1, 1)
+let b = date(y + 1, 1, 1)
+Q: How many days go by between 1 January {y} and 1 January {y + 1}?
+V: answer date({y + 1}, 1, 1) - date({y}, 1, 1)
+A: {(b - a).days} days
+R: There are {(b - a).days} days in {y}.
+R: {(b - a).days} days.
+
+=== early-bird-ticket
+k = 0..300
+n = 14..60
+let d = date(2026, 5, 1) + days(k)
+let e = d - days(n)
+Q: Early bird prices end {n} days before the festival on {d}. Which date is that?
+V: answer {d} - {n} days
+A: {e}
+R: That's {e}.
+R: {e} is {n} days before.
+
+=== checkout-day
+k = 0..300
+n = 3..9
+let a = date(2026, 3, 8) + days(k)
+let e = a + days(n)
+Q: I'm in Chiang Mai from {a}, staying {n:w} nights. Which weekday do I leave?
+V: answer weekday({a} + {n} days)
+A: {weekday(e)}
+R: You leave on a {weekday(e):c}.
+R: {weekday(e):c}.
+
+=== crop-rotation
+k = 0..60
+n = 8..16
+let a = date(2026, 4, 12) + days(k)
+let b = a + days(7 * n)
+Q: Seeds go in on {a} and the harvest is on {b}. How many weeks of growing is that?
+V: answer ({b} - {a}) / 1 week
+A: {n}
+R: {n} weeks of growing.
+R: It grows for {n} weeks.
+
+=== open-days-gap
+k = 0..100
+let a = date(2026, 10, 3) + days(k)
+let e = a + days(28)
+Q: The college holds an open day {a} and again four weeks after. When's the second?
+V: answer {a} + 4 weeks
+A: {e}
+R: The second one is {e}.
+R: Mark {e} for the second open day.
+
+=== rent-increase
+k = 0..300
+n = 60..90 / 30
+let d = date(2026, 6, 1) + days(k)
+let e = d - days(n)
+Q: Rent goes up {d}; landlord must warn tenants {n} days before. Deadline for the warning letter?
+V: answer {d} - {n} days
+A: {e}
+R: The letter must go out by {e}.
+R: Deadline: {e}.
+
+=== esl-days-until
+k = 3..90
+let a = date(2026, 3, 20) - days(k)
+Q: Please, how many day I must wait for the visa interview? Today is {a}, and the interview is 20 March 2026.
+V: answer date(2026, 3, 20) - {a}
+A: {k} days
+R: You wait {k} days.
+R: {k} more days until the interview.
+
+=== trades-cure-weekday
+k = 0..250
+n = 3..7
+let a = date(2026, 6, 8) + days(k)
+let e = a + days(n)
+Q: Screed goes down {a}, needs {n} days to go off. What day of the week can the tiler start?
+V: answer weekday({a} + {n} days)
+A: {weekday(e)}
+R: He can start on a {weekday(e):c}.
+R: A {weekday(e):c}.
+
+=== chatty-holiday
+k = 0..200
+n = 10..16
+let a = date(2026, 7, 18) + days(k)
+let e = a + days(n)
+Q: We're so excited, the whole family is off to the coast, {n:w} days of sun if we're lucky, leaving {a}! When will we be home?
+V: answer {a} + {n} days
+A: {e}
+R: You'll be home on {e}.
+R: Home again on {e}.
+
+=== question-first-dentist
+k = 0..250
+n = 20..100
+let a = date(2026, 1, 19) + days(k)
+let b = a + days(n)
+Q: How many days is it between the dentist on {a} and the physio on {b}?
+V: answer {b} - {a}
+A: {n} days
+R: There are {n} days between them.
+R: {n} days apart.
+
+=== nursery-start
+k = 0..60
+n = 8..30
+let a = date(2026, 6, 1) + days(k)
+let e = a + days(7 * n)
+Q: Our son was born {a}. On what date will he be {n:w} weeks old?
+V: answer {a} + {n} weeks
+A: {e}
+R: He'll be {n:w} weeks old on {e}.
+R: That's {e}.
+
+=== apprentice-years
+k = 0..200
+n = 30..120
+let a = date(2026, 1, 6) + days(k)
+let b = a + days(n)
+Q: Day one of my apprenticeship was {a} and I'm writing this on {b}. Whole weeks I have done?
+V: answer floor(({b} - {a}) / 1 week)
+A: {n // 7}
+R: You've done {n // 7} whole weeks.
+R: {n // 7} weeks.
+
+=== twice-week-pills
+k = 0..250
+m = 3..9
+let a = date(2026, 3, 3) + days(k)
+let e = a + days(7 * m)
+Q: A nurse injects me once a week. I had the injection {a}. When's number {m} from there, counting this one as zero?
+V: answer {a} + {m} weeks
+A: {e}
+R: That's on {e}.
+R: The injection falls on {e}.
+
+=== closing-date-weekday
+k = 0..300
+let d = date(2026, 8, 1) + days(k)
+Q: Entries close {d}. On which weekday?
+V: answer weekday({d})
+A: {weekday(d)}
+R: They close on a {weekday(d):c}.
+R: A {weekday(d):c}.
+
+=== plane-early
+k = 0..300
+n = 1..3
+let d = date(2026, 5, 1) + days(k)
+let e = d - days(n)
+Q: Wedding is {d}. We'll fly out {n:w} day{n:s} before. Which date do we fly?
+V: answer {d} - {n} days
+A: {e}
+R: You fly on {e}.
+R: Fly on {e}.
+
+=== sale-ends
+k = 0..300
+n = 5..12
+let a = date(2026, 11, 20) + days(k)
+let e = a + days(n)
+Q: Sale runs {n:w} days from {a}. Which date is {n:w} days on from the start?
+V: answer {a} + {n} days
+A: {e}
+R: That's {e}.
+R: {n:c} days on is {e}.
+
+=== summer-programme
+k = 0..20
+n = 6..8
+let a = date(2026, 6, 22) + days(k)
+let e = a + days(7 * n)
+Q: summer camp from {a}, {n:w} weeks long. what date is {n:w} weeks on from the start?
+V: answer {a} + {n} weeks
+A: {e}
+R: That's {e}.
+R: {n:c} weeks on is {e}.
+
+=== calendar-two-events
+k = 0..100
+p = 10..60
+let a = date(2026, 4, 4) + days(k)
+let b = a + days(p)
+Q: Which is earlier, {b} or {a}? And how many days between them?
+V: answer (earlier: if {a} < {b} then {a} else {b}, between: abs({a} - {b}))
+A: (earlier: {a}, between: {p} days)
+R: {a} is earlier, by {p} days.
+R: {p} days between them; {a} comes first.
+
+=== roster-weeks-done
+k = 0..100
+n = 4..20
+let a = date(2026, 1, 5) + days(k)
+let b = a + days(7 * n + 2)
+Q: Started the rota on {a}, now it's {b}. Whole weeks completed?
+V: answer floor(({b} - {a}) / 1 week)
+A: {n}
+R: {n} whole weeks done.
+R: You've completed {n} weeks.
+
+=== anniv-days
+k = 0..300
+n = 100..800
+let a = date(2024, 2, 1) + days(k)
+let b = a + days(n)
+Q: We got engaged on {a}. Yesterday, {b}, we passed a milestone. How many days since the engagement?
+V: answer {b} - {a}
+A: {n} days
+R: {n} days since the engagement.
+R: It's been {n} days.
+
+=== late-return-weekday
+k = 0..300
+n = 4..11
+let a = date(2026, 2, 2) + days(k)
+let e = a + days(n)
+Q: Can you tell me the date and weekday of {n:w} days past {a}?
+V: answer (date: {a} + {n} days, day: weekday({a} + {n} days))
+A: (date: {e}, day: {weekday(e)})
+R: {e}, which is a {weekday(e):c}.
+R: A {weekday(e):c}: {e}.
+
+=== delivery-cutoff
+k = 0..100
+n = 3..8
+g = 1..14
+let a = date(2026, 12, 1) + days(k)
+let b = a + days(g)
+let e = a + days(n)
+Q: Order by {a} and it comes in {n} days. I need it by {b}. Will it arrive in time?
+V: answer (in_time: {a} + {n} days <= {b}, arrives: {a} + {n} days)
+A: (in_time: {"true" if n <= g else "false"}, arrives: {e})
+R: {"Yes" if n <= g else "No"}, it arrives on {e}.
+R: {"Yes, in time" if n <= g else "No, too late"}: delivery is {e}.
+
+=== old-photo-age
+k = 0..300
+n = 365..2000
+let a = date(2020, 1, 1) + days(k)
+let b = a + days(n)
+Q: Photo taken {a}, now it's {b}. Days between?
+V: answer {b} - {a}
+A: {n} days
+R: {n} days between.
+R: The photo is {n} days old.
+
+=== vacation-weeks-left
+k = 0..40
+n = 3..9
+let a = date(2026, 7, 6) + days(k)
+let b = a + days(7 * n + 4)
+Q: How many weeks and days until I'm on holiday on {b}? Today is {a}.
+V: let gap = {b} - {a}
+   answer (weeks: floor(gap / 1 week), days: gap mod 1 week)
+A: (weeks: {n}, days: 4 days)
+R: {n} weeks and 4 days to go.
+R: Just {n} weeks and 4 days.
+
+=== interview-prep
+k = 0..300
+n = 2..6
+let d = date(2026, 3, 2) + days(k)
+let e = d - days(n)
+Q: The interview is {d} and I want {n:w} days of preparation beforehand and will start that many days before it. What date do I start?
+V: answer {d} - {n} days
+A: {e}
+R: Start on {e}.
+R: Begin preparing on {e}.
+
+=== next-year-weekday
+y = 2027..2035
+let d = date(y, 1, 1)
+Q: What weekday does New Year's Day fall on in {y}, 1 January {y}?
+V: answer weekday(date({y}, 1, 1))
+A: {weekday(d)}
+R: In {y} it's a {weekday(d):c}.
+R: A {weekday(d):c}.
+
+=== plan-b
+k = 0..200
+n = 6..18
+let a = date(2026, 9, 7) + days(k)
+let e = a + days(n)
+Q: The surveyor said {n} days, and I rang him on {a}. If he's right, when will the survey be done?
+V: answer {a} + {n} days
+A: {e}
+R: It'll be done by {e}.
+R: Around {e}.
+
+=== which-bigger-gap
+k = 0..100
+p = 10..40
+q = 10..40
+if p != q
+let a = date(2026, 3, 2) + days(k)
+let b = a + days(p)
+let c = b + days(q)
+Q: My cheques cleared on {a}, {b} and {c}. Was the first gap or the second gap longer, and by how many days?
+V: let one = {b} - {a}
+   let two = {c} - {b}
+   answer (longer: if one > two then "first gap" else "second gap", by: abs(one - two))
+A: (longer: {'"first gap"' if p > q else '"second gap"'}, by: {abs(p - q)} days)
+R: The {"first" if p > q else "second"} gap was longer, by {abs(p - q)} days.
+R: {abs(p - q)} days longer: the {"first" if p > q else "second"} gap.
+
+=== term-final-weekday
+k = 0..20
+n = 10..14
+let a = date(2026, 9, 1) + days(k)
+let e = a + days(7 * n)
+Q: Term starts {a} and goes on for {n:w} weeks, and then it's the end of term day. What weekday is that?
+V: answer weekday({a} + {n} weeks)
+A: {weekday(e)}
+R: It's a {weekday(e):c}.
+R: End of term is a {weekday(e):c}.
+
+=== bank-hold
+k = 0..300
+n = 3..10
+let a = date(2026, 5, 6) + days(k)
+let e = a + days(n)
+Q: They hold the cheque for {n:w} days after I pay it in, which I did on {a}. When can I spend the money?
+V: answer {a} + {n} days
+A: {e}
+R: You can spend it from {e}.
+R: The money's available on {e}.
+
+=== lent-weeks
+k = 0..60
+n = 6..7
+let a = date(2027, 2, 10) + days(k)
+let e = a + days(7 * n)
+Q: The fast begins {a} and lasts {n:w} weeks. First day after it?
+V: answer {a} + {n} weeks
+A: {e}
+R: It's over on {e}.
+R: The first day after is {e}.
+
+=== studio-hire
+k = 0..250
+n = 2..6
+r = 45..120 / 5
+let a = date(2026, 10, 12) + days(k)
+let b = a + days(n)
+Q: Studio booked {a} until {b} at {r} a night, so each night from the first date up to the last. What's the total in pounds?
+V: answer ({b} - {a}) / 1 day * {r}
+A: {n * r}
+R: The total is {n * r} pounds.
+R: {n * r} pounds.
+
+=== bin-day-weekday
+k = 0..300
+n = 2..6
+let a = date(2026, 4, 1) + days(k)
+let e = a + days(14 * n)
+also: 2
+Q: Garden waste is picked up every second week. After the pickup on {a}, what date is the {n:o} one following it?
+V: answer {a} + {n} * 2 weeks
+A: {e}
+R: The {n:o} one is on {e}.
+R: Put it out for {e}.
+
+=== open-until
+k = 0..100
+n = 1..20
+let a = date(2026, 2, 16) + days(k)
+let b = a + days(n)
+Q: Would you work out how many days are left until {b}, given that today is {a}?
+V: answer {b} - {a}
+A: {n} days
+R: {n} days are left.
+R: There are {n} days to go.

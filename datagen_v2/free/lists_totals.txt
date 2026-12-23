@@ -1,0 +1,3763 @@
+=== lt01-slip
+a = 1.20..9.90 / 0.10
+b = 1.20..9.90 / 0.10
+c = 1.20..9.90 / 0.10
+d = 1.20..9.90 / 0.10
+e = 1.20..9.90 / 0.10
+let xs = [a, b, c, d, e]
+Q: Till slip says {a:2}, {b:2}, {c:2}, {d:2}, {e:2}. Total?
+V: let slip = [{a}, {b}, {c}, {d}, {e}]
+answer sum(slip)
+A: {sum(xs)}
+R: The slip comes to {sum(xs):2}.
+R: {sum(xs):2} altogether.
+
+=== lt02-marks-avg
+a = 38..96
+b = 38..96
+c = 38..96
+d = 38..96
+e = 38..96
+f = 38..96
+let xs = [a, b, c, d, e, f]
+Q: got these in my six tests: {a}, {b}, {c}, {d}, {e} and {f}. what mark is that on average
+V: let marks = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(marks), 1)
+A: {dec(sum(xs) / 6, 1)}
+R: Your average mark is {dec(sum(xs) / 6, 1)}.
+R: Across those tests you average {dec(sum(xs) / 6, 1)}.
+
+=== lt03-hottest
+a = 9..31
+b = 9..31
+c = 9..31
+d = 9..31
+e = 9..31
+f = 9..31
+g = 9..31
+let xs = [a, b, c, d, e, f, g]
+Q: Temps this week in degrees: {a} {b} {c} {d} {e} {f} {g}. How hot did it get at most?
+V: let temps = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer max(temps)
+A: {max(xs)}
+R: The warmest day reached {max(xs)} degrees.
+R: At most it hit {max(xs)}.
+
+=== lt04-cheapest-petrol
+a = 1.40..2.10 / 0.01
+b = 1.40..2.10 / 0.01
+c = 1.40..2.10 / 0.01
+d = 1.40..2.10 / 0.01
+e = 1.40..2.10 / 0.01
+let xs = [a, b, c, d, e]
+Q: Petrol at five garages round here is £{a:2}, £{b:2}, £{c:2}, £{d:2} and £{e:2} a litre. What's the lowest price?
+V: let litre = [{a}, {b}, {c}, {d}, {e}]
+answer min(litre)
+A: {min(xs)}
+R: The cheapest is £{min(xs):2} a litre.
+R: Lowest one is £{min(xs):2}.
+
+=== lt05-weight-gap
+a = 60..95 / 0.5
+b = 60..95 / 0.5
+c = 60..95 / 0.5
+d = 60..95 / 0.5
+e = 60..95 / 0.5
+f = 60..95 / 0.5
+let xs = [a, b, c, d, e, f]
+Q: Weigh-in for the rowing crew, kg: {a}, {b}, {c}, {d}, {e}, {f}. How far apart are the heaviest and the lightest?
+V: let kgs = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(kgs) - min(kgs)
+A: {max(xs) - min(xs)}
+R: There are {max(xs) - min(xs)} kg between the heaviest and the lightest.
+R: The spread is {max(xs) - min(xs)} kg.
+
+=== lt06-middle-one
+a = 5..80
+b = 5..80
+c = 5..80
+d = 5..80
+e = 5..80
+let xs = [a, b, c, d, e]
+if len(set(xs)) == 5
+also: 3
+Q: {a}, {b}, {c}, {d}, {e} - which is the middle one when you put them in order?
+V: let s = sort([{a}, {b}, {c}, {d}, {e}])
+answer get(s, 3)
+A: {sorted(xs)[2]}
+R: The middle one is {sorted(xs)[2]}.
+R: Put in order, {sorted(xs)[2]} sits in the centre.
+
+=== lt07-pass-mark
+a = 20..95
+b = 20..95
+c = 20..95
+d = 20..95
+e = 20..95
+f = 20..95
+g = 20..95
+t = 45 | 50 | 55 | 60
+let xs = [a, b, c, d, e, f, g]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Class results: {a}, {b}, {c}, {d}, {e}, {f}, {g}. Pass is anything over {t}. How many passed?
+V: let results = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count r in results where r > {t}
+A: {k}
+R: {k} of them got over {t}.
+R: {k} passed.
+
+=== lt08-saving-target
+a = 12..60
+b = 12..60
+c = 12..60
+d = 12..60
+t = 200 | 250 | 300
+let xs = [a, b, c, d]
+if sum(xs) < t
+Q: Put away £{a}, £{b}, £{c} and £{d} over four weeks, aiming for £{t}. How much more do I need?
+V: answer {t} - sum([{a}, {b}, {c}, {d}])
+A: {t - sum(xs)}
+R: You still need £{t - sum(xs)}.
+R: £{t - sum(xs)} more to reach £{t}.
+
+=== lt09-check-given
+a = 4..40
+b = 4..40
+c = 4..40
+d = 4..40
+e = 4..40
+off = 0 | 0 | 0 | 2 | -3 | 5 | -10
+let xs = [a, b, c, d, e]
+let g = sum(xs) + off
+Q: Added up {a} + {b} + {c} + {d} + {e} and got {g}. Is that right?
+V: answer (right: sum([{a}, {b}, {c}, {d}, {e}]) = {g}, total: sum([{a}, {b}, {c}, {d}, {e}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes" if off == 0 else "No"}, it comes to {sum(xs)}.
+R: {"Yes" if off == 0 else "No"}, the total is {sum(xs)}.
+
+=== lt10-median-six
+a = 10..99
+b = 10..99
+c = 10..99
+d = 10..99
+e = 10..99
+f = 10..99
+let xs = [a, b, c, d, e, f]
+let s = sorted(xs)
+also: 2, 3, 4
+Q: Median of these please: {a}, {b}, {c}, {d}, {e}, {f}
+V: let s = sort([{a}, {b}, {c}, {d}, {e}, {f}])
+answer round((get(s, 3) + get(s, 4)) / 2, 1)
+A: {dec((s[2] + s[3]) / 2, 1)}
+R: The median is {dec((s[2] + s[3]) / 2, 1)}.
+R: Middle of the six works out at {dec((s[2] + s[3]) / 2, 1)}.
+
+=== lt11-minus-top
+a = 8..120
+b = 8..120
+c = 8..120
+d = 8..120
+e = 8..120
+f = 8..120
+let xs = [a, b, c, d, e, f]
+Q: Bills this month were {a}, {b}, {c}, {d}, {e} and {f} euros. What do the rest add up to if I leave out the biggest one?
+V: let bills = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(bills) - max(bills)
+A: {sum(xs) - max(xs)}
+R: Without the biggest bill it's {sum(xs) - max(xs)} euros.
+R: That leaves {sum(xs) - max(xs)} euros.
+
+=== lt12-sort-ages
+a = 3..17
+b = 3..17
+c = 3..17
+d = 3..17
+e = 3..17
+let xs = [a, b, c, d, e]
+Q: line up the kids by age, youngest first: {a}, {b}, {c}, {d}, {e}
+V: answer sort([{a}, {b}, {c}, {d}, {e}])
+A: {sorted(xs)}
+R: Youngest first: {sorted(xs)}.
+R: In order that is {sorted(xs)}.
+
+=== lt13-sort-down
+a = 40..300
+b = 40..300
+c = 40..300
+d = 40..300
+e = 40..300
+f = 40..300
+let xs = [a, b, c, d, e, f]
+Q: Sort my scores biggest to smallest: {a}, {b}, {c}, {d}, {e}, {f}
+V: answer reverse(sort([{a}, {b}, {c}, {d}, {e}, {f}]))
+A: {sorted(xs, reverse=True)}
+R: Biggest to smallest: {sorted(xs, reverse=True)}.
+R: Here they are from the top down: {sorted(xs, reverse=True)}.
+
+=== lt14-avg-lunch
+a = 3.50..14.90 / 0.10
+b = 3.50..14.90 / 0.10
+c = 3.50..14.90 / 0.10
+d = 3.50..14.90 / 0.10
+e = 3.50..14.90 / 0.10
+let xs = [a, b, c, d, e]
+Q: Lunch cost me ${a:2}, ${b:2}, ${c:2}, ${d:2} and ${e:2} this week, so what's the usual per day?
+V: let lunches = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(lunches), 2)
+A: {dec(sum(xs) / 5, 2)}
+R: About ${dec(sum(xs) / 5, 2):2} a day.
+R: Your average lunch is ${dec(sum(xs) / 5, 2):2}.
+
+=== lt15-below-zero
+a = 2..30
+b = 2..30
+c = 2..30
+d = 2..30
+e = 2..30
+f = 2..30
+t = 10 | 12 | 15 | 18
+let xs = [a, b, c, d, e, f]
+if t not in xs
+let k = sum(1 for x in xs if x < t)
+Q: Six mornings: {a}, {b}, {c}, {d}, {e}, {f} degrees. On how many was it colder than {t:w}?
+V: let temps = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in temps where x < {t}
+A: {k}
+R: {k} of the mornings {"was" if k == 1 else "were"} colder than {t}.
+R: It was under {t} degrees on {k:w}.
+
+=== lt16-steps-short
+a = 3000..9000 / 100
+b = 3000..9000 / 100
+c = 3000..9000 / 100
+d = 3000..9000 / 100
+e = 3000..9000 / 100
+let xs = [a, b, c, d, e]
+let t = 50000
+if sum(xs) < t
+Q: Steps Mon to Fri: {a:,}, {b:,}, {c:,}, {d:,}, {e:,}. Goal for the week is {t:,}. How far off am I?
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}])
+A: {t - sum(xs)}
+R: You're {(t - sum(xs)):,} steps short.
+R: {(t - sum(xs)):,} steps to go.
+
+=== lt17-fastest-lap
+a = 62..95
+b = 62..95
+c = 62..95
+d = 62..95
+e = 62..95
+f = 62..95
+let xs = [a, b, c, d, e, f]
+Q: lap times in seconds, {a} / {b} / {c} / {d} / {e} / {f} - best one?
+V: let laps = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer min(laps)
+A: {min(xs)}
+R: The best lap was {min(xs)} seconds.
+R: Fastest is {min(xs)} s.
+
+=== lt18-wettest
+a = 0..48
+b = 0..48
+c = 0..48
+d = 0..48
+e = 0..48
+f = 0..48
+g = 0..48
+let xs = [a, b, c, d, e, f, g]
+if min(xs) >= 1
+Q: Rainfall in mm for the week, Monday first: {a}, {b}, {c}, {d}, {e}, {f}, {g}. How much fell on the wettest day?
+V: let rain = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer max(rain)
+A: {max(xs)}
+R: The wettest day had {max(xs)} mm.
+R: {max(xs)} mm on the wettest day.
+
+=== lt19-temp-spread
+a = -4..22
+b = -4..22
+c = -4..22
+d = -4..22
+e = -4..22
+f = -4..22
+let xs = [a, b, c, d, e, f]
+if max(xs) - min(xs) >= 6
+Q: highs for the last {len(xs):w} days were {a}, {b}, {c}, {d}, {e} and {f}; what is the range?
+V: let highs = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(highs) - min(highs)
+A: {max(xs) - min(xs)}
+R: The range is {max(xs) - min(xs)} degrees.
+R: From lowest to highest it's {max(xs) - min(xs)}.
+
+=== lt20-column-kr
+a = 45..390
+b = 45..390
+c = 45..390
+d = 45..390
+e = 45..390
+f = 45..390
+let xs = [a, b, c, d, e, f]
+Q: Kvittering:
+{a}
+{b}
+{c}
+{d}
+{e}
+{f}
+what does that make in kr
+V: let items = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(items)
+A: {sum(xs)}
+R: That makes {sum(xs)} kr.
+R: {sum(xs)} kr in total.
+
+=== lt21-rain-avg
+a = 0.4..9.8 / 0.2
+b = 0.4..9.8 / 0.2
+c = 0.4..9.8 / 0.2
+d = 0.4..9.8 / 0.2
+e = 0.4..9.8 / 0.2
+f = 0.4..9.8 / 0.2
+let xs = [a, b, c, d, e, f]
+Q: Average rain per day? Gauge showed {a}, {b}, {c}, {d}, {e}, {f} mm.
+V: let gauge = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(gauge), 1)
+A: {dec(sum(xs) / 6, 1)}
+R: On average {dec(sum(xs) / 6, 1)} mm a day fell.
+R: You got {dec(sum(xs) / 6, 1)} mm daily on average.
+
+=== lt22-right-slip
+a = 1.50..19.90 / 0.10
+b = 1.50..19.90 / 0.10
+c = 1.50..19.90 / 0.10
+d = 1.50..19.90 / 0.10
+off = 0 | 0 | 0.50 | -1 | 2 | -0.10
+let xs = [a, b, c, d]
+let g = sum(xs) + off
+Q: Shop charged me {g:2} bucks for four things at {a:2}, {b:2}, {c:2} and {d:2}. Did they get the sum right?
+V: answer (right: sum([{a}, {b}, {c}, {d}]) = {g}, total: sum([{a}, {b}, {c}, {d}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes" if off == 0 else "No"}, the items come to {sum(xs):2} bucks.
+R: {"Yes" if off == 0 else "No"}, it should be {sum(xs):2}.
+
+=== lt23-plank-lengths
+a = 40..240 / 5
+b = 40..240 / 5
+c = 40..240 / 5
+d = 40..240 / 5
+e = 40..240 / 5
+f = 40..240 / 5
+g = 40..240 / 5
+let xs = [a, b, c, d, e, f, g]
+Q: Cut offcuts of {a}, {b}, {c}, {d}, {e}, {f} and {g} cm. If I lay them end to end how long is the run?
+V: let cuts = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(cuts)
+A: {sum(xs)}
+R: End to end they make {sum(xs)} cm.
+R: The run would be {sum(xs)} cm long.
+
+=== lt24-ten-pin-lowest
+a = 85..210
+b = 85..210
+c = 85..210
+d = 85..210
+e = 85..210
+let xs = [a, b, c, d, e]
+Q: my bowling games: {a}, {b}, {c}, {d}, {e}. worst one?
+V: let games = [{a}, {b}, {c}, {d}, {e}]
+answer min(games)
+A: {min(xs)}
+R: Your worst game was {min(xs)}.
+R: The lowest is {min(xs)}.
+
+=== lt25-how-many-over
+a = 10..60
+b = 10..60
+c = 10..60
+d = 10..60
+e = 10..60
+f = 10..60
+g = 10..60
+h = 10..60
+t = 25 | 30 | 35 | 40
+let xs = [a, b, c, d, e, f, g, h]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Minutes each of the {len(xs):w} buses was late: {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}. Anything past {t} minutes gets a refund. How many buses is that?
+V: let late = [{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}]
+answer count m in late where m > {t}
+A: {k}
+R: {k} of the buses {"was" if k == 1 else "were"} over {t} minutes late.
+R: You'd get refunds on {k}.
+
+=== lt26-half-the-top
+a = 6..70
+b = 6..70
+c = 6..70
+d = 6..70
+e = 6..70
+let xs = [a, b, c, d, e]
+Q: What would the total be minus the largest? Numbers: {a}, {b}, {c}, {d}, {e}.
+V: let nums = [{a}, {b}, {c}, {d}, {e}]
+answer sum(nums) - max(nums)
+A: {sum(xs) - max(xs)}
+R: Without the largest, the total is {sum(xs) - max(xs)}.
+R: That would be {sum(xs) - max(xs)}.
+
+=== lt27-quids-avg
+a = 2.5..19.5 / 0.5
+b = 2.5..19.5 / 0.5
+c = 2.5..19.5 / 0.5
+d = 2.5..19.5 / 0.5
+let xs = [a, b, c, d]
+Q: Spent {a:2}, {b:2}, {c:2}, {d:2} quid on four takeaways. Average spend each time?
+V: let spends = [{a}, {b}, {c}, {d}]
+answer round(mean(spends), 2)
+A: {dec(sum(xs) / 4, 2)}
+R: You spent {dec(sum(xs) / 4, 2):2} quid on average.
+R: About {dec(sum(xs) / 4, 2):2} quid per takeaway.
+
+=== lt28-median-seven
+a = 100..900 / 10
+b = 100..900 / 10
+c = 100..900 / 10
+d = 100..900 / 10
+e = 100..900 / 10
+f = 100..900 / 10
+g = 100..900 / 10
+let xs = [a, b, c, d, e, f, g]
+if len(set(xs)) == 7
+also: 4
+Q: House prices on our road in thousands: {a}, {b}, {c}, {d}, {e}, {f}, {g}. What's the median one?
+V: let prices = sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}])
+answer get(prices, 4)
+A: {sorted(xs)[3]}
+R: The median is {sorted(xs)[3]} thousand.
+R: Middle price: {sorted(xs)[3]} thousand.
+
+=== lt29-weeks-to-go
+a = 15..90 / 5
+b = 15..90 / 5
+c = 15..90 / 5
+t = 100 | 150 | 180 | 200
+let xs = [a, b, c]
+if sum(xs) < t
+Q: I've got {a}, {b} and {c} dollars from three jobs and want a {t} dollar jacket. Short by how much?
+V: answer {t} - ({a} + {b} + {c})
+A: {t - sum(xs)}
+R: You're short by {t - sum(xs)} dollars.
+R: Another {t - sum(xs)} dollars and the jacket's yours.
+
+=== lt31-nearest-lowest-price
+a = 12.99..24.99 / 0.5
+b = 12.99..24.99 / 0.5
+c = 12.99..24.99 / 0.5
+d = 12.99..24.99 / 0.5
+let xs = [a, b, c, d]
+Q: Four shops want {a:2}, {b:2}, {c:2} and {d:2} for the same kettle. Where's the best deal, I mean what's the lowest price?
+V: let shops = [{a}, {b}, {c}, {d}]
+answer min(shops)
+A: {min(xs)}
+R: The lowest price is {min(xs):2}.
+R: Best deal is {min(xs):2}.
+
+=== lt32-sorted-money
+a = 5..95
+b = 5..95
+c = 5..95
+d = 5..95
+e = 5..95
+f = 5..95
+let xs = [a, b, c, d, e, f]
+Q: pls put these prices in order from cheapest: {a} {b} {c} {d} {e} {f}
+V: answer sort([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {sorted(xs)}
+R: Cheapest first it goes {sorted(xs)}.
+R: Here's the order: {sorted(xs)}.
+
+=== lt33-three-fifths
+a = 350..650 / 10
+b = 350..650 / 10
+c = 350..650 / 10
+d = 350..650 / 10
+e = 350..650 / 10
+let xs = [a, b, c, d, e]
+Q: Mrs Okafor weighed {a}, {b}, {c}, {d} and {e} grams of flour for five loaves; what total did she weigh out?
+V: let flour = [{a}, {b}, {c}, {d}, {e}]
+answer sum(flour)
+A: {sum(xs)}
+R: She weighed out {sum(xs)} grams.
+R: {sum(xs)} grams of flour in all.
+
+=== lt34-days-above-freezing
+a = -6..9
+b = -6..9
+c = -6..9
+d = -6..9
+e = -6..9
+f = -6..9
+g = -6..9
+let xs = [a, b, c, d, e, f, g]
+let k = sum(1 for x in xs if x > 0)
+if 1 <= k <= 6 and 0 not in xs
+Q: Temperatures at 6 am: {a}, {b}, {c}, {d}, {e}, {f}, {g}. Days above zero?
+V: let temps = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count x in temps where x > 0
+A: {k}
+R: {k} of the days were above zero.
+R: {k:c} {"day was" if k == 1 else "days were"} above freezing.
+
+=== lt35-avg-in-words
+a = 20..70
+b = 20..70
+c = 20..70
+d = 20..70
+e = 20..70
+let xs = [a, b, c, d, e]
+Q: Fifty-ish is typical, but this week my commute took {a}, {b}, {c}, {d} and {e} minutes. Mean?
+V: let trips = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(trips), 1)
+A: {dec(sum(xs) / 5, 1)}
+R: The mean is {dec(sum(xs) / 5, 1)} minutes.
+R: Your commute averaged {dec(sum(xs) / 5, 1)} minutes.
+
+=== lt36-longest-run
+a = 2.5..14 / 0.5
+b = 2.5..14 / 0.5
+c = 2.5..14 / 0.5
+d = 2.5..14 / 0.5
+e = 2.5..14 / 0.5
+f = 2.5..14 / 0.5
+let xs = [a, b, c, d, e, f]
+Q: I ran {a}, {b}, {c}, {d}, {e}, {f} km over the six days. Longest?
+V: let runs = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(runs)
+A: {max(xs)}
+R: Your longest run was {max(xs)} km.
+R: {max(xs)} km was the longest.
+
+=== lt37-spread-times
+a = 14..58
+b = 14..58
+c = 14..58
+d = 14..58
+e = 14..58
+let xs = [a, b, c, d, e]
+if max(xs) - min(xs) > 8
+Q: five swimmers did the length in {a}, {b}, {c}, {d} and {e} seconds, gap between slowest and fastest?
+V: let swims = [{a}, {b}, {c}, {d}, {e}]
+answer max(swims) - min(swims)
+A: {max(xs) - min(xs)}
+R: The gap is {max(xs) - min(xs)} seconds.
+R: Slowest and fastest are {max(xs) - min(xs)} seconds apart.
+
+=== lt38-total-euros-words
+a = 7..49
+b = 7..49
+c = 7..49
+d = 7..49
+let xs = [a, b, c, d]
+Q: Mum gave {a:w} euros, Dad {b:w}, Gran {c:w} and Uncle Jonas {d:w}. How much do I have now?
+V: let gifts = [{a}, {b}, {c}, {d}]
+answer sum(gifts)
+A: {sum(xs)}
+R: You have {sum(xs)} euros now.
+R: Altogether {sum(xs)} euros.
+
+=== lt39-below-budget
+a = 4..30
+b = 4..30
+c = 4..30
+d = 4..30
+e = 4..30
+f = 4..30
+t = 10 | 12 | 15 | 20
+let xs = [a, b, c, d, e, f]
+if t not in xs
+let k = sum(1 for x in xs if x < t)
+Q: My orders cost {a}, {b}, {c}, {d}, {e} and {f} pounds. Less than {t} pounds each counts as small, so how many small?
+V: let orders = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count o in orders where o < {t}
+A: {k}
+R: {k} of them {"is" if k == 1 else "are"} small.
+R: {k:c} came in under {t} pounds.
+
+=== lt40-sum-of-wins
+a = 1..9
+b = 1..9
+c = 1..9
+d = 1..9
+e = 1..9
+f = 1..9
+let xs = [a, b, c, d, e, f]
+Q: goals the team got in their last six games: {a} {b} {c} {d} {e} {f}. total goals?
+V: let goals = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(goals)
+A: {sum(xs)}
+R: They scored {sum(xs)} goals in all.
+R: {sum(xs)} goals altogether.
+
+=== lt41-bag-weights-kg
+a = 1.5..9.5 / 0.5
+b = 1.5..9.5 / 0.5
+c = 1.5..9.5 / 0.5
+d = 1.5..9.5 / 0.5
+e = 1.5..9.5 / 0.5
+let xs = [a, b, c, d, e]
+Q: Luggage allowance is a worry. Bags weigh {a} kg, {b} kg, {c} kg, {d} kg and {e} kg. What do they weigh together?
+V: let bags = [{a} kg, {b} kg, {c} kg, {d} kg, {e} kg]
+answer sum(bags)
+A: {sum(xs)} kg
+R: Together they weigh {sum(xs)} kg.
+R: The five bags come to {sum(xs)} kg.
+
+=== lt42-semicolons
+a = 120..980 / 10
+b = 120..980 / 10
+c = 120..980 / 10
+d = 120..980 / 10
+e = 120..980 / 10
+f = 120..980 / 10
+let xs = [a, b, c, d, e, f]
+Q: calories: {a}; {b}; {c}; {d}; {e}; {f} -> avg?
+V: let cals = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(cals), 1)
+A: {dec(sum(xs) / 6, 1)}
+R: Average is {dec(sum(xs) / 6, 1)} calories.
+R: {dec(sum(xs) / 6, 1)} calories each time, give or take.
+
+=== lt43-dashes
+a = 8..48
+b = 8..48
+c = 8..48
+d = 8..48
+e = 8..48
+let xs = [a, b, c, d, e]
+Q: Number of customers each day was {a}-{b}-{c}-{d}-{e}. What was the busiest day's count?
+V: let days = [{a}, {b}, {c}, {d}, {e}]
+answer max(days)
+A: {max(xs)}
+R: The busiest day had {max(xs)} customers.
+R: Top day: {max(xs)} customers.
+
+=== lt44-need-more
+a = 20..80
+b = 20..80
+c = 20..80
+d = 20..80
+e = 20..80
+t = 300 | 350 | 400
+let xs = [a, b, c, d, e]
+if sum(xs) < t
+Q: Collected {a}, {b}, {c}, {d}, {e} for the leaving present. The gift is {t} in all. What is still missing
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}])
+A: {t - sum(xs)}
+R: {t - sum(xs)} is still missing.
+R: You need {t - sum(xs)} more for the gift.
+
+=== lt45-median-even-four
+a = 10..90
+b = 10..90
+c = 10..90
+d = 10..90
+let xs = [a, b, c, d]
+let s = sorted(xs)
+also: 2, 3
+Q: Whats the median age of our group? We are {a}, {b}, {c} and {d}.
+V: let s = sort([{a}, {b}, {c}, {d}])
+answer round((get(s, 2) + get(s, 3)) / 2, 1)
+A: {dec((s[1] + s[2]) / 2, 1)}
+R: The median age is {dec((s[1] + s[2]) / 2, 1)}.
+R: Median comes out at {dec((s[1] + s[2]) / 2, 1)}.
+
+=== lt46-all-but-biggest-slip
+a = 2.2..14.8 / 0.2
+b = 2.2..14.8 / 0.2
+c = 2.2..14.8 / 0.2
+d = 2.2..14.8 / 0.2
+e = 2.2..14.8 / 0.2
+let xs = [a, b, c, d, e]
+Q: On the slip: {a:2}, {b:2}, {c:2}, {d:2}, {e:2}. If I return the dearest item, what's the total of the others?
+V: let slip = [{a}, {b}, {c}, {d}, {e}]
+answer sum(slip) - max(slip)
+A: {sum(xs) - max(xs)}
+R: The others come to {(sum(xs) - max(xs)):2}.
+R: You'd pay {(sum(xs) - max(xs)):2} for the rest.
+
+=== lt47-given-was-it-right
+a = 100..600 / 10
+b = 100..600 / 10
+c = 100..600 / 10
+d = 100..600 / 10
+off = 0 | 0 | 10 | -20 | 50 | 0
+let xs = [a, b, c, d]
+let g = sum(xs) + off
+Q: The mechanic wrote {a}, {b}, {c} and {d} for the jobs and then {g} at the bottom as the total. Does that add up?
+V: answer (right: sum([{a}, {b}, {c}, {d}]) = {g}, total: sum([{a}, {b}, {c}, {d}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes" if off == 0 else "No"}, the jobs add up to {sum(xs)}.
+R: {"It does" if off == 0 else "It doesn't"}; the right total is {sum(xs)}.
+
+=== lt48-sorted-lowest-first
+a = 11..99
+b = 11..99
+c = 11..99
+d = 11..99
+e = 11..99
+f = 11..99
+g = 11..99
+let xs = [a, b, c, d, e, f, g]
+Q: List the seven players' ages in ascending order: {a}, {b}, {c}, {d}, {e}, {f}, {g}
+V: answer sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}])
+A: {sorted(xs)}
+R: Ascending: {sorted(xs)}.
+R: Smallest to largest, {sorted(xs)}.
+
+=== lt49-above-limit-speeds
+a = 35..90
+b = 35..90
+c = 35..90
+d = 35..90
+e = 35..90
+f = 35..90
+t = 50 | 60 | 70
+let xs = [a, b, c, d, e, f]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Speed camera caught cars at {a}, {b}, {c}, {d}, {e}, {f} km/h on a {t} road. How many were speeding?
+V: let speeds = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count v in speeds where v > {t}
+A: {k}
+R: {k} of the cars {"was" if k == 1 else "were"} over the limit.
+R: {k} {"car was" if k == 1 else "cars were"} going faster than {t}.
+
+=== lt50-lowest-in-words
+a = 3..20
+b = 3..20
+c = 3..20
+d = 3..20
+let xs = [a, b, c, d]
+Q: Our four little ones are {a:w}, {b:w}, {c:w} and {d:w}. How old is the youngest?
+V: let ages = [{a}, {b}, {c}, {d}]
+answer min(ages)
+A: {min(xs)}
+R: The youngest is {min(xs)}.
+R: Youngest child is {min(xs)} years old.
+
+=== lt51-gap-hottest-coldest
+a = 11..38
+b = 11..38
+c = 11..38
+d = 11..38
+e = 11..38
+let xs = [a, b, c, d, e]
+if max(xs) - min(xs) >= 5
+Q: Holiday highs were {a}, {b}, {c}, {d} and {e}. Hottest minus coldest?
+V: let highs = [{a}, {b}, {c}, {d}, {e}]
+answer max(highs) - min(highs)
+A: {max(xs) - min(xs)}
+R: Hottest minus coldest is {max(xs) - min(xs)}.
+R: {max(xs) - min(xs)} degrees difference.
+
+=== lt52-total-pasted-mess
+a = 12..95
+b = 12..95
+c = 12..95
+d = 12..95
+e = 12..95
+let xs = [a, b, c, d, e]
+Q: {a} ,{b},  {c}   ,{d} , {e}  total pls
+V: let nums = [{a}, {b}, {c}, {d}, {e}]
+answer sum(nums)
+A: {sum(xs)}
+R: The total is {sum(xs)}.
+R: They add up to {sum(xs)}.
+
+=== lt53-avg-time-minutes
+a = 12..44
+b = 12..44
+c = 12..44
+d = 12..44
+e = 12..44
+f = 12..44
+g = 12..44
+let xs = [a, b, c, d, e, f, g]
+Q: Bus took {a}, {b}, {c}, {d}, {e}, {f} and {g} minutes this past week. What is its average time?
+V: let rides = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer round(mean(rides), 1)
+A: {dec(sum(xs) / 7, 1)}
+R: The bus averages {dec(sum(xs) / 7, 1)} minutes.
+R: {dec(sum(xs) / 7, 1)} minutes on average.
+
+=== lt54-short-of-goal-km
+a = 3..14
+b = 3..14
+c = 3..14
+d = 3..14
+e = 3..14
+f = 3..14
+t = 60 | 70 | 80
+let xs = [a, b, c, d, e, f]
+if sum(xs) < t
+Q: Cycled {a}, {b}, {c}, {d}, {e} and {f} km. Target {t} km for the month, how many to go?
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {t - sum(xs)}
+R: {t - sum(xs)} km to go.
+R: You have {t - sum(xs)} km left to ride.
+
+=== lt55-biggest-donation
+a = 5..250 / 5
+b = 5..250 / 5
+c = 5..250 / 5
+d = 5..250 / 5
+e = 5..250 / 5
+f = 5..250 / 5
+g = 5..250 / 5
+let xs = [a, b, c, d, e, f, g]
+Q: Seven neighbours gave £{a}, £{b}, £{c}, £{d}, £{e}, £{f}, £{g}. Largest gift?
+V: let gifts = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer max(gifts)
+A: {max(xs)}
+R: The largest gift was £{max(xs)}.
+R: Biggest donation: £{max(xs)}.
+
+=== lt56-middle-of-nine
+a = 5..95
+b = 5..95
+c = 5..95
+d = 5..95
+e = 5..95
+f = 5..95
+g = 5..95
+h = 5..95
+i = 5..95
+let xs = [a, b, c, d, e, f, g, h, i]
+if len(set(xs)) == 9
+also: 5
+Q: The scores were {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}, {i}. Which score is the median?
+V: let s = sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}, {i}])
+answer get(s, 5)
+A: {sorted(xs)[4]}
+R: The median score is {sorted(xs)[4]}.
+R: It's {sorted(xs)[4]}.
+
+=== lt57-under-ten-minutes
+a = 4..24
+b = 4..24
+c = 4..24
+d = 4..24
+e = 4..24
+t = 8 | 10 | 12 | 15
+let xs = [a, b, c, d, e]
+if t not in xs
+let k = sum(1 for x in xs if x < t)
+Q: Five trains: {a}, {b}, {c}, {d}, {e} minutes late. How many under {t:w}?
+V: let late = [{a}, {b}, {c}, {d}, {e}]
+answer count m in late where m < {t}
+A: {k}
+R: {k} {"was" if k == 1 else "were"} under {t} minutes late.
+R: Only {k} came in below {t}.
+
+=== lt58-total-with-currency-kr
+a = 25..175
+b = 25..175
+c = 25..175
+d = 25..175
+let xs = [a, b, c, d]
+Q: Bread {a} kr, milk {b} kr, cheese {c} kr, jam {d} kr. What is the whole lot?
+V: let shop = [{a}, {b}, {c}, {d}]
+answer sum(shop)
+A: {sum(xs)}
+R: It comes to {sum(xs)} kr.
+R: All of it is {sum(xs)} kr.
+
+=== lt59-teacher-avg
+a = 55..100
+b = 55..100
+c = 55..100
+d = 55..100
+e = 55..100
+f = 55..100
+g = 55..100
+h = 55..100
+let xs = [a, b, c, d, e, f, g, h]
+Q: Scores for 4B were {a}, {b}, {c}, {d}, {e}, {f}, {g} and {h}. Class average to one decimal?
+V: let scores = [{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}]
+answer round(mean(scores), 1)
+A: {dec(sum(xs) / 8, 1)}
+R: The class average is {dec(sum(xs) / 8, 1)}.
+R: 4B averaged {dec(sum(xs) / 8, 1)}.
+
+=== lt60-lowest-battery
+a = 8..95
+b = 8..95
+c = 8..95
+d = 8..95
+e = 8..95
+let xs = [a, b, c, d, e]
+Q: battery percentages {a}, {b}, {c}, {d}, {e} across my gadgets - which one is lowest, give me the number
+V: let batt = [{a}, {b}, {c}, {d}, {e}]
+answer min(batt)
+A: {min(xs)}
+R: The lowest is {min(xs)} percent.
+R: {min(xs)} percent is the lowest.
+
+=== lt61-learner-total
+a = 3..25
+b = 3..25
+c = 3..25
+d = 3..25
+e = 3..25
+let xs = [a, b, c, d, e]
+Q: Please, I have five numbers: {a}, {b}, {c}, {d}, {e}. What is when I put together all?
+V: let nums = [{a}, {b}, {c}, {d}, {e}]
+answer sum(nums)
+A: {sum(xs)}
+R: Putting them all together gives {sum(xs)}.
+R: The sum is {sum(xs)}.
+
+=== lt62-kid-biggest
+a = 10..99
+b = 10..99
+c = 10..99
+d = 10..99
+let xs = [a, b, c, d]
+if len(set(xs)) == 4
+Q: which number is the biggest: {a}, {b}, {c} or {d}?
+V: let nums = [{a}, {b}, {c}, {d}]
+answer max(nums)
+A: {max(xs)}
+R: {max(xs)} is the biggest.
+R: The biggest of the four is {max(xs)}.
+
+=== lt63-thinking-aloud
+a = 4..40
+b = 4..40
+c = 4..40
+d = 4..40
+e = 4..40
+let xs = [a, b, c, d, e]
+Q: hmm, so {a} plus {b} plus {c} plus {d} plus {e}... what does it come to
+V: answer sum([{a}, {b}, {c}, {d}, {e}])
+A: {sum(xs)}
+R: It comes to {sum(xs)}.
+R: You get {sum(xs)}.
+
+=== lt64-tiler-total-m2
+a = 2.5..12.5 / 0.5
+b = 2.5..12.5 / 0.5
+c = 2.5..12.5 / 0.5
+d = 2.5..12.5 / 0.5
+e = 2.5..12.5 / 0.5
+let xs = [a, b, c, d, e]
+Q: Five rooms to tile: {a}, {b}, {c}, {d} and {e} square metres. I need the whole area to order from the wholesaler.
+V: let rooms = [{a}, {b}, {c}, {d}, {e}]
+answer sum(rooms)
+A: {sum(xs)}
+R: The whole area is {sum(xs)} square metres.
+R: Order for {sum(xs)} square metres.
+
+=== lt65-which-below-avg
+a = 10..60
+b = 10..60
+c = 10..60
+d = 10..60
+e = 10..60
+f = 10..60
+let xs = [a, b, c, d, e, f]
+Q: What is the mean of {a}, {b}, {c}, {d}, {e}, {f}, to one decimal place?
+V: answer round(mean([{a}, {b}, {c}, {d}, {e}, {f}]), 1)
+A: {dec(sum(xs) / 6, 1)}
+R: The mean is {dec(sum(xs) / 6, 1)}.
+R: Averaged out, {dec(sum(xs) / 6, 1)}.
+
+=== lt66-remove-peak
+a = 120..480 / 10
+b = 120..480 / 10
+c = 120..480 / 10
+d = 120..480 / 10
+e = 120..480 / 10
+f = 120..480 / 10
+g = 120..480 / 10
+let xs = [a, b, c, d, e, f, g]
+Q: Visitor numbers: {a}, {b}, {c}, {d}, {e}, {f}, {g}. The record day was a one-off; what's the total for the other six?
+V: let visitors = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(visitors) - max(visitors)
+A: {sum(xs) - max(xs)}
+R: The other six days total {sum(xs) - max(xs)} visitors.
+R: Leaving out the record day, {sum(xs) - max(xs)}.
+
+=== lt67-check-daughter-sum
+a = 12..48
+b = 12..48
+c = 12..48
+d = 12..48
+e = 12..48
+off = 0 | 0 | 0 | 1 | -2 | 10 | -10
+let xs = [a, b, c, d, e]
+let g = sum(xs) + off
+Q: my daughter says {a} + {b} + {c} + {d} + {e} is {g}. Is she right?
+V: answer (right: sum([{a}, {b}, {c}, {d}, {e}]) = {g}, total: sum([{a}, {b}, {c}, {d}, {e}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes, she is" if off == 0 else "No, she isn't"}; it adds up to {sum(xs)}.
+R: {"Yes" if off == 0 else "No"}, the answer is {sum(xs)}.
+
+=== lt68-sorted-times
+a = 1020..1900 / 5
+b = 1020..1900 / 5
+c = 1020..1900 / 5
+d = 1020..1900 / 5
+e = 1020..1900 / 5
+let xs = [a, b, c, d, e]
+Q: Finish times in seconds for the race: {a}, {b}, {c}, {d}, {e}. Rank them quickest first.
+V: answer sort([{a}, {b}, {c}, {d}, {e}])
+A: {sorted(xs)}
+R: Quickest first: {sorted(xs)}.
+R: Ranked by time, {sorted(xs)}.
+
+=== lt69-how-many-over-budget
+a = 15..120 / 5
+b = 15..120 / 5
+c = 15..120 / 5
+d = 15..120 / 5
+e = 15..120 / 5
+f = 15..120 / 5
+g = 15..120 / 5
+t = 40 | 50 | 60 | 75
+let xs = [a, b, c, d, e, f, g]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: I set myself {t} bucks a day. Spent {a}, {b}, {c}, {d}, {e}, {f}, {g} over a week. On how many days did I blow it?
+V: let spent = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count s in spent where s > {t}
+A: {k}
+R: You went over on {k} {"day" if k == 1 else "days"}.
+R: {k:c} {"day" if k == 1 else "days"} over your {t} bucks.
+
+=== lt70-low-temp-night
+a = -8..12
+b = -8..12
+c = -8..12
+d = -8..12
+e = -8..12
+f = -8..12
+let xs = [a, b, c, d, e, f]
+if len(set(xs)) >= 5
+Q: overnight lows were {a}, {b}, {c}, {d}, {e}, {f}. Coldest night?
+V: let lows = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer min(lows)
+A: {min(xs)}
+R: The coldest night was {min(xs)} degrees.
+R: Coldest: {min(xs)}.
+
+=== lt71-avg-pay
+a = 80..260 / 10
+b = 80..260 / 10
+c = 80..260 / 10
+d = 80..260 / 10
+let xs = [a, b, c, d]
+Q: I earned {a}, {b}, {c} and {d} euros on four shifts. What's my average pay per shift?
+V: let pay = [{a}, {b}, {c}, {d}]
+answer round(mean(pay), 2)
+A: {dec(sum(xs) / 4, 2)}
+R: You make {dec(sum(xs) / 4, 2):2} euros per shift on average.
+R: About {dec(sum(xs) / 4, 2):2} euros a shift.
+
+=== lt72-range-prices
+a = 8..95
+b = 8..95
+c = 8..95
+d = 8..95
+e = 8..95
+let xs = [a, b, c, d, e]
+if max(xs) - min(xs) >= 10
+Q: By how much do the dearest and the cheapest differ? The tags read £{a}, £{b}, £{c}, £{d}, £{e}.
+V: let tags = [{a}, {b}, {c}, {d}, {e}]
+answer max(tags) - min(tags)
+A: {max(xs) - min(xs)}
+R: They differ by £{max(xs) - min(xs)}.
+R: There's £{max(xs) - min(xs)} between the dearest and the cheapest.
+
+=== lt73-median-times
+a = 15..75
+b = 15..75
+c = 15..75
+d = 15..75
+e = 15..75
+f = 15..75
+let xs = [a, b, c, d, e, f]
+let s = sorted(xs)
+also: 2, 3, 4
+Q: Cooking times in minutes were {a}, {b}, {c}, {d}, {e}, {f}. What was the median time?
+V: let s = sort([{a}, {b}, {c}, {d}, {e}, {f}])
+answer round((get(s, 3) + get(s, 4)) / 2, 1)
+A: {dec((s[2] + s[3]) / 2, 1)}
+R: The median time was {dec((s[2] + s[3]) / 2, 1)} minutes.
+R: Median: {dec((s[2] + s[3]) / 2, 1)} minutes.
+
+=== lt74-gap-to-pass
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+t = 200 | 220 | 240
+let xs = [a, b, c, d]
+if sum(xs) < t
+Q: Four modules so far: {a}, {b}, {c}, {d} points. {t} total points are needed to pass the year. How many do I still have to find?
+V: answer {t} - sum([{a}, {b}, {c}, {d}])
+A: {t - sum(xs)}
+R: You still need {t - sum(xs)} points.
+R: {t - sum(xs)} points to find.
+
+=== lt75-rain-days-over
+a = 0..30
+b = 0..30
+c = 0..30
+d = 0..30
+e = 0..30
+f = 0..30
+g = 0..30
+t = 5 | 10 | 15
+let xs = [a, b, c, d, e, f, g]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: mm of rain per day: {a} {b} {c} {d} {e} {f} {g}. Days that got more than {t}?
+V: let rain = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count r in rain where r > {t}
+A: {k}
+R: {k} {"day" if k == 1 else "days"} got more than {t} mm.
+R: More than {t} mm fell on {k}.
+
+=== lt76-total-in-dozens
+a = 12..36
+b = 12..36
+c = 12..36
+let xs = [a, b, c]
+Q: Big party this weekend. We ordered {a} rolls, {b} cakes and {c} pies for the party. Items overall?
+V: let order = [{a}, {b}, {c}]
+answer sum(order)
+A: {sum(xs)}
+R: {sum(xs)} items overall.
+R: You ordered {sum(xs)} things in all.
+
+=== lt77-longest-wait
+a = 5..90
+b = 5..90
+c = 5..90
+d = 5..90
+e = 5..90
+f = 5..90
+let xs = [a, b, c, d, e, f]
+Q: waited {a}, {b}, {c}, {d}, {e}, {f} min at the clinic over six visits, the max wait?
+V: let waits = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(waits)
+A: {max(xs)}
+R: The longest wait was {max(xs)} minutes.
+R: Your max was {max(xs)} min.
+
+=== lt78-without-cheapest-ish
+a = 2..40
+b = 2..40
+c = 2..40
+d = 2..40
+e = 2..40
+f = 2..40
+let xs = [a, b, c, d, e, f]
+Q: Rounds of drinks cost {a}, {b}, {c}, {d}, {e} and {f}. Take away the biggest round: what do the others come to?
+V: let rounds = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(rounds) - max(rounds)
+A: {sum(xs) - max(xs)}
+R: The others come to {sum(xs) - max(xs)}.
+R: That's {sum(xs) - max(xs)} without the biggest.
+
+=== lt79-sorted-six-temps
+a = -5..28
+b = -5..28
+c = -5..28
+d = -5..28
+e = -5..28
+f = -5..28
+let xs = [a, b, c, d, e, f]
+Q: Could you arrange these temperatures from coldest to warmest? {a}, {b}, {c}, {d}, {e}, {f}
+V: answer sort([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {sorted(xs)}
+R: Coldest to warmest: {sorted(xs)}.
+R: In order they run {sorted(xs)}.
+
+=== lt80-three-cheques
+a = 150..950 / 25
+b = 150..950 / 25
+c = 150..950 / 25
+let xs = [a, b, c]
+Q: Customer paid {a}, then {b}, then {c}. Total received so far?
+V: let paid = [{a}, {b}, {c}]
+answer sum(paid)
+A: {sum(xs)}
+R: {sum(xs)} received so far.
+R: So far the total is {sum(xs)}.
+
+=== lt81-electric-kwh
+a = 210..640 / 5
+b = 210..640 / 5
+c = 210..640 / 5
+d = 210..640 / 5
+e = 210..640 / 5
+f = 210..640 / 5
+let xs = [a, b, c, d, e, f]
+Q: Electricity readings the last half year in kWh: {a:,}, {b:,}, {c:,}, {d:,}, {e:,}, {f:,}. Typical month then?
+V: let usage = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(usage), 1)
+A: {dec(sum(xs) / 6, 1)}
+R: A typical month is {dec(sum(xs) / 6, 1)} kWh.
+R: You use {dec(sum(xs) / 6, 1)} kWh a month on average.
+
+=== lt82-golf-low
+a = 68..95
+b = 68..95
+c = 68..95
+d = 68..95
+e = 68..95
+let xs = [a, b, c, d, e]
+Q: golf rounds: {a} {b} {c} {d} {e}. best?
+V: let rounds = [{a}, {b}, {c}, {d}, {e}]
+answer min(rounds)
+A: {min(xs)}
+R: Your best round was {min(xs)}.
+R: {min(xs)} was the best.
+
+=== lt83-pages-read
+a = 8..60
+b = 8..60
+c = 8..60
+d = 8..60
+e = 8..60
+f = 8..60
+g = 8..60
+let xs = [a, b, c, d, e, f, g]
+Q: I read {a} pages on Monday, {b} on Tuesday, {c} Wednesday, {d} Thursday, {e} Friday, {f} Saturday and {g} Sunday. How many pages did I read in the week?
+V: let pages = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(pages)
+A: {sum(xs)}
+R: You read {sum(xs)} pages that week.
+R: {sum(xs)} pages in total.
+
+=== lt84-heights
+a = 138..172
+b = 138..172
+c = 138..172
+d = 138..172
+e = 138..172
+f = 138..172
+let xs = [a, b, c, d, e, f]
+if max(xs) - min(xs) >= 8
+Q: Heights of the girls' relay team in cm: {a}, {b}, {c}, {d}, {e}, {f}. How much taller is the tallest than the shortest?
+V: let heights = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(heights) - min(heights)
+A: {max(xs) - min(xs)}
+R: The tallest is {max(xs) - min(xs)} cm taller than the shortest.
+R: {max(xs) - min(xs)} cm taller.
+
+=== lt85-eggs-per-day
+a = 4..14
+b = 4..14
+c = 4..14
+d = 4..14
+e = 4..14
+f = 4..14
+g = 4..14
+let xs = [a, b, c, d, e, f, g]
+Q: The hens laid {a}, {b}, {c}, {d}, {e}, {f} and {g} eggs over the week. How many eggs is that on average each day?
+V: let eggs = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer round(mean(eggs), 1)
+A: {dec(sum(xs) / 7, 1)}
+R: The hens averaged {dec(sum(xs) / 7, 1)} eggs a day.
+R: {dec(sum(xs) / 7, 1)} eggs a day on average.
+
+=== lt86-median-heights
+a = 140..190
+b = 140..190
+c = 140..190
+d = 140..190
+e = 140..190
+let xs = [a, b, c, d, e]
+if len(set(xs)) == 5
+also: 3
+Q: Find the median height from {a}, {b}, {c}, {d}, {e} (cm).
+V: let hs = sort([{a}, {b}, {c}, {d}, {e}])
+answer get(hs, 3)
+A: {sorted(xs)[2]}
+R: The median height is {sorted(xs)[2]} cm.
+R: {sorted(xs)[2]} cm is the median.
+
+=== lt87-remaining-phone-data
+a = 0.3..2.4 / 0.1
+b = 0.3..2.4 / 0.1
+c = 0.3..2.4 / 0.1
+d = 0.3..2.4 / 0.1
+t = 8 | 10 | 12
+let xs = [a, b, c, d]
+if sum(xs) < t
+Q: Data used each week this month: {a} GB, {b} GB, {c} GB, {d} GB, and the plan gives {t} GB. How much is left?
+V: answer {t} - sum([{a}, {b}, {c}, {d}])
+A: {t - sum(xs)}
+R: You have {t - sum(xs)} GB left.
+R: {t - sum(xs)} GB remain on the plan.
+
+=== lt88-count-above-in-order
+a = 30..100
+b = 30..100
+c = 30..100
+d = 30..100
+e = 30..100
+f = 30..100
+t = 60 | 65 | 70 | 75 | 80
+let xs = [a, b, c, d, e, f]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Number of marks above {t} in this lot: {a}, {b}, {c}, {d}, {e}, {f}?
+V: let marks = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count m in marks where m > {t}
+A: {k}
+R: {k} {"mark is" if k == 1 else "marks are"} above {t}.
+R: {k:c} above {t}.
+
+=== lt89-sum-of-bills-german
+a = 20..180
+b = 20..180
+c = 20..180
+d = 20..180
+let xs = [a, b, c, d]
+Q: Strom {a} Euro, Wasser {b} Euro, Heizung {c} Euro, Internet {d} Euro, what is the total of my bills
+V: let bills = [{a}, {b}, {c}, {d}]
+answer sum(bills)
+A: {sum(xs)}
+R: Your bills total {sum(xs)} euros.
+R: {sum(xs)} euros altogether.
+
+=== lt90-slowest
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+e = 20..60
+let xs = [a, b, c, d, e]
+Q: Five kids finished the puzzle in {a}, {b}, {c}, {d} and {e} minutes. How long did the slowest take?
+V: let times = [{a}, {b}, {c}, {d}, {e}]
+answer max(times)
+A: {max(xs)}
+R: The slowest took {max(xs)} minutes.
+R: {max(xs)} minutes for the slowest.
+
+=== lt91-short-of-rent
+a = 150..400 / 10
+b = 150..400 / 10
+c = 150..400 / 10
+d = 150..400 / 10
+let t = 1200
+let xs = [a, b, c, d]
+if sum(xs) < t
+Q: Housemates put in {a}, {b}, {c} and {d} towards a {t} rent. Who owes what, no - just how much is still missing?
+V: answer {t} - sum([{a}, {b}, {c}, {d}])
+A: {t - sum(xs)}
+R: {t - sum(xs)} is still missing.
+R: The rent is short by {t - sum(xs)}.
+
+=== lt92-sorted-prices-cheap-first
+a = 3.2..18.7 / 0.1
+b = 3.2..18.7 / 0.1
+c = 3.2..18.7 / 0.1
+d = 3.2..18.7 / 0.1
+e = 3.2..18.7 / 0.1
+let xs = [a, b, c, d, e]
+if len(set(xs)) == 5
+Q: Prices in euros: {a:2}, {b:2}, {c:2}, {d:2}, {e:2}. Order them please, cheapest to dearest.
+V: answer sort([{a}, {b}, {c}, {d}, {e}])
+A: {sorted(xs)}
+R: Cheapest to dearest: {sorted(xs)}.
+R: Sorted, that's {sorted(xs)}.
+
+=== lt93-given-total-grocery
+a = 1.2..8.8 / 0.1
+b = 1.2..8.8 / 0.1
+c = 1.2..8.8 / 0.1
+d = 1.2..8.8 / 0.1
+e = 1.2..8.8 / 0.1
+off = 0 | 0 | 0 | 0.5 | -0.4 | 1 | 2
+let xs = [a, b, c, d, e]
+let g = sum(xs) + off
+Q: Self-checkout said {g:2} for {a:2}, {b:2}, {c:2}, {d:2} and {e:2}. Is it right or did it overcharge?
+V: answer (right: sum([{a}, {b}, {c}, {d}, {e}]) = {g}, total: sum([{a}, {b}, {c}, {d}, {e}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"It's right" if off == 0 else "No, it's wrong"}: the items come to {sum(xs):2}.
+R: {"Yes" if off == 0 else "No"}, the correct total is {sum(xs):2}.
+
+=== lt94-days-hot
+a = 14..36
+b = 14..36
+c = 14..36
+d = 14..36
+e = 14..36
+f = 14..36
+g = 14..36
+t = 25 | 28 | 30
+let xs = [a, b, c, d, e, f, g]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Daily maximums were {a}, {b}, {c}, {d}, {e}, {f}, {g}. Any day over {t} is a hot day. How many hot days?
+V: let maxes = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count x in maxes where x > {t}
+A: {k}
+R: There {"was" if k == 1 else "were"} {k} hot {"day" if k == 1 else "days"}.
+R: {k:c} of the days passed {t}.
+
+=== lt95-lowest-dozen
+a = 8..48
+b = 8..48
+c = 8..48
+d = 8..48
+e = 8..48
+f = 8..48
+let xs = [a, b, c, d, e, f]
+Q: Six stalls sell eggs at {a}, {b}, {c}, {d}, {e} and {f} cents each tray. Cheapest?
+V: let trays = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer min(trays)
+A: {min(xs)}
+R: The cheapest is {min(xs)} cents.
+R: {min(xs)} cents is the lowest.
+
+=== lt96-avg-spoken
+a = 100..300 / 5
+b = 100..300 / 5
+c = 100..300 / 5
+d = 100..300 / 5
+let xs = [a, b, c, d]
+Q: Four deliveries came in at {a}, {b}, {c} and {d} kilos. What do they average?
+V: let loads = [{a}, {b}, {c}, {d}]
+answer round(mean(loads), 1)
+A: {dec(sum(xs) / 4, 1)}
+R: They average {dec(sum(xs) / 4, 1)} kilos.
+R: Each delivery was {dec(sum(xs) / 4, 1)} kilos on average.
+
+=== lt97-range-of-ages
+a = 6..60
+b = 6..60
+c = 6..60
+d = 6..60
+e = 6..60
+let xs = [a, b, c, d, e]
+if max(xs) - min(xs) >= 12
+Q: At the table: {a}, {b}, {c}, {d}, {e} years old. Oldest versus youngest, what's the age gap?
+V: let ages = [{a}, {b}, {c}, {d}, {e}]
+answer max(ages) - min(ages)
+A: {max(xs) - min(xs)}
+R: The age gap is {max(xs) - min(xs)} years.
+R: {max(xs) - min(xs)} years between oldest and youngest.
+
+=== lt98-total-no-top-sales
+a = 300..2400 / 50
+b = 300..2400 / 50
+c = 300..2400 / 50
+d = 300..2400 / 50
+e = 300..2400 / 50
+let xs = [a, b, c, d, e]
+Q: Sales figures {a:,}, {b:,}, {c:,}, {d:,}, {e:,}. Strip out the best one and add up the remainder.
+V: let sales = [{a}, {b}, {c}, {d}, {e}]
+answer sum(sales) - max(sales)
+A: {sum(xs) - max(xs)}
+R: The remainder adds up to {(sum(xs) - max(xs)):,}.
+R: Without the best one, {(sum(xs) - max(xs)):,}.
+
+=== lt99-middle-two-words
+a = 20..80
+b = 20..80
+c = 20..80
+d = 20..80
+e = 20..80
+f = 20..80
+let xs = [a, b, c, d, e, f]
+let s = sorted(xs)
+also: 2, 3, 4
+Q: Median of {a}, {b}, {c}, {d}, {e} and {f}, if you would.
+V: let s = sort([{a}, {b}, {c}, {d}, {e}, {f}])
+answer round((get(s, 3) + get(s, 4)) / 2, 1)
+A: {dec((s[2] + s[3]) / 2, 1)}
+R: The median works out as {dec((s[2] + s[3]) / 2, 1)}.
+R: {dec((s[2] + s[3]) / 2, 1)} is the median.
+
+=== lt100-simple-sum-words
+a = 2..19
+b = 2..19
+c = 2..19
+d = 2..19
+let xs = [a, b, c, d]
+Q: {a} and {b} and {c} and {d}, added together?
+V: answer sum([{a}, {b}, {c}, {d}])
+A: {sum(xs)}
+R: Added together they make {sum(xs)}.
+R: That makes {sum(xs)}.
+
+=== lt101-forgot-check
+a = 11..89
+b = 11..89
+c = 11..89
+d = 11..89
+e = 11..89
+f = 11..89
+off = 0 | 0 | 0 | 1 | 10 | -1 | -9
+let xs = [a, b, c, d, e, f]
+let g = sum(xs) + off
+Q: Boss wants a quick check: do {a}, {b}, {c}, {d}, {e} and {f} come to {g}?
+V: answer (right: sum([{a}, {b}, {c}, {d}, {e}, {f}]) = {g}, total: sum([{a}, {b}, {c}, {d}, {e}, {f}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes" if off == 0 else "No"}, they come to {sum(xs)}.
+R: {"Yes, that's correct" if off == 0 else "No, that's off"}; the sum is {sum(xs)}.
+
+=== lt102-highest-loose
+a = 25..400 / 5
+b = 25..400 / 5
+c = 25..400 / 5
+d = 25..400 / 5
+let xs = [a, b, c, d]
+Q: top one out of {a}, {b}, {c}, {d}
+V: let nums = [{a}, {b}, {c}, {d}]
+answer max(nums)
+A: {max(xs)}
+R: The top one is {max(xs)}.
+R: {max(xs)}.
+
+=== lt103-tips
+a = 5..45
+b = 5..45
+c = 5..45
+d = 5..45
+e = 5..45
+f = 5..45
+let xs = [a, b, c, d, e, f]
+Q: Waitress here: tips this week came to £{a}, £{b}, £{c}, £{d}, £{e}, £{f} on my six shifts. What's the grand total?
+V: let tips = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(tips)
+A: {sum(xs)}
+R: Your tips came to £{sum(xs)} in all.
+R: £{sum(xs)} in tips, grand total.
+
+=== lt104-median-pocket
+a = 2..20
+b = 2..20
+c = 2..20
+d = 2..20
+e = 2..20
+let xs = [a, b, c, d, e]
+if len(set(xs)) == 5
+also: 3
+Q: Pocket money in our class is {a}, {b}, {c}, {d} and {e} a week. What's the in-the-middle amount?
+V: let money = sort([{a}, {b}, {c}, {d}, {e}])
+answer get(money, 3)
+A: {sorted(xs)[2]}
+R: The in-the-middle amount is {sorted(xs)[2]}.
+R: Right in the middle is {sorted(xs)[2]} a week.
+
+=== lt105-above-target-sales
+a = 40..200 / 5
+b = 40..200 / 5
+c = 40..200 / 5
+d = 40..200 / 5
+e = 40..200 / 5
+f = 40..200 / 5
+t = 80 | 100 | 120 | 150
+let xs = [a, b, c, d, e, f]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Reps sold {a}, {b}, {c}, {d}, {e} and {f} units. How many hit the {t:w} unit target by going above it?
+V: let sold = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count u in sold where u > {t}
+A: {k}
+R: {k} of them went above the target.
+R: {k} beat {t} units.
+
+=== lt106-lowest-after-trip
+a = 16..30
+b = 16..30
+c = 16..30
+d = 16..30
+e = 16..30
+f = 16..30
+g = 16..30
+let xs = [a, b, c, d, e, f, g]
+Q: Pool temperature each morning: {a}, {b}, {c}, {d}, {e}, {f}, {g}. What's the lowest one it dropped to?
+V: let pool = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer min(pool)
+A: {min(xs)}
+R: It dropped to {min(xs)}.
+R: The lowest reading was {min(xs)}.
+
+=== lt107-mean-grades
+a = 50..100
+b = 50..100
+c = 50..100
+let xs = [a, b, c]
+Q: Three exams: {a}, {b}, {c}. Average?
+V: let exams = [{a}, {b}, {c}]
+answer round(mean(exams), 1)
+A: {dec(sum(xs) / 3, 1)}
+R: Your average is {dec(sum(xs) / 3, 1)}.
+R: {dec(sum(xs) / 3, 1)} on average.
+
+=== lt108-spread-wages
+a = 9..30
+b = 9..30
+c = 9..30
+d = 9..30
+e = 9..30
+f = 9..30
+let xs = [a, b, c, d, e, f]
+if max(xs) - min(xs) >= 5
+Q: hourly rates among the crew are {a}, {b}, {c}, {d}, {e}, {f}. how wide is the spread from top to bottom?
+V: let rates = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(rates) - min(rates)
+A: {max(xs) - min(xs)}
+R: The spread is {max(xs) - min(xs)} from top to bottom.
+R: Top to bottom there's {max(xs) - min(xs)}.
+
+=== lt109-six-sweets
+a = 2..18
+b = 2..18
+c = 2..18
+d = 2..18
+e = 2..18
+f = 2..18
+let xs = [a, b, c, d, e, f]
+Q: Halloween haul: {a}, {b}, {c}, {d}, {e}, {f} sweets from six houses. How many in all?
+V: let haul = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(haul)
+A: {sum(xs)}
+R: You got {sum(xs)} sweets in all!
+R: {sum(xs)} sweets altogether.
+
+=== lt110-sort-reverse-heights
+a = 140..195
+b = 140..195
+c = 140..195
+d = 140..195
+e = 140..195
+let xs = [a, b, c, d, e]
+Q: Heights {a}, {b}, {c}, {d}, {e} cm; tallest first, please.
+V: answer reverse(sort([{a}, {b}, {c}, {d}, {e}]))
+A: {sorted(xs, reverse=True)}
+R: Tallest first: {sorted(xs, reverse=True)}.
+R: {sorted(xs, reverse=True)}, from tallest down.
+
+=== lt111-short-fundraiser
+a = 10..90 / 5
+b = 10..90 / 5
+c = 10..90 / 5
+d = 10..90 / 5
+e = 10..90 / 5
+f = 10..90 / 5
+t = 300 | 400 | 500
+let xs = [a, b, c, d, e, f]
+if sum(xs) < t
+Q: Six donations: {a}, {b}, {c}, {d}, {e}, {f}. We're trying to raise {t}. What remains?
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {t - sum(xs)}
+R: {t - sum(xs)} remains to be raised.
+R: You're {t - sum(xs)} away from {t}.
+
+=== lt112-count-below-zero-fine
+a = -9..9
+b = -9..9
+c = -9..9
+d = -9..9
+e = -9..9
+f = -9..9
+let xs = [a, b, c, d, e, f]
+let k = sum(1 for x in xs if x < 0)
+if 1 <= k <= 5 and 0 not in xs and 1 not in xs and -1 not in xs
+Q: It was {a}, {b}, {c}, {d}, {e}, {f} degrees. How many of them are below freezing?
+V: let temps = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in temps where x < 0
+A: {k}
+R: {k} {"was" if k == 1 else "were"} below freezing.
+R: Below zero: {k}.
+
+=== lt113-total-fares
+a = 4.5..38.5 / 0.5
+b = 4.5..38.5 / 0.5
+c = 4.5..38.5 / 0.5
+d = 4.5..38.5 / 0.5
+let xs = [a, b, c, d]
+Q: Taxi fares today: {a:2}, {b:2}, {c:2}, {d:2}. What did I take in?
+V: let fares = [{a}, {b}, {c}, {d}]
+answer sum(fares)
+A: {sum(xs)}
+R: You took in {sum(xs):2}.
+R: {sum(xs):2} from the fares.
+
+=== lt114-largest-order-words
+a = 12..99
+b = 12..99
+c = 12..99
+d = 12..99
+e = 12..99
+let xs = [a, b, c, d, e]
+Q: What's the biggest of {a:w}, {b:w}, {c:w}, {d:w} and {e:w}?
+V: answer max([{a}, {b}, {c}, {d}, {e}])
+A: {max(xs)}
+R: The biggest is {max(xs)}.
+R: {max(xs):c} is the biggest one.
+
+=== lt115-wrong-sum-hand
+a = 150..900 / 10
+b = 150..900 / 10
+c = 150..900 / 10
+d = 150..900 / 10
+off = 0 | 0 | 0 | 10 | -10 | 100
+let xs = [a, b, c, d]
+let g = sum(xs) + off
+Q: Invoice lines {a}, {b}, {c}, {d} and the bottom line says {g}. Check it for me.
+V: answer (right: sum([{a}, {b}, {c}, {d}]) = {g}, total: sum([{a}, {b}, {c}, {d}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"It's correct" if off == 0 else "It's wrong"}; the lines add up to {sum(xs)}.
+R: {"Yes" if off == 0 else "No"}, the total should be {sum(xs)}.
+
+=== lt116-days-late-count
+a = 0..25
+b = 0..25
+c = 0..25
+d = 0..25
+e = 0..25
+f = 0..25
+g = 0..25
+let xs = [a, b, c, d, e, f, g]
+let k = sum(1 for x in xs if x > 10)
+if 1 <= k <= 6 and 10 not in xs
+Q: Minutes late: {a}, {b}, {c}, {d}, {e}, {f}, {g}. How many times was I more than {10:w} minutes late?
+V: let late = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count m in late where m > 10
+A: {k}
+R: {k} {"time" if k == 1 else "times"} you were more than ten minutes late.
+R: More than ten minutes late: {k}.
+
+=== lt117-mean-with-decimals
+a = 1.1..4.9 / 0.1
+b = 1.1..4.9 / 0.1
+c = 1.1..4.9 / 0.1
+d = 1.1..4.9 / 0.1
+e = 1.1..4.9 / 0.1
+let xs = [a, b, c, d, e]
+Q: Hamster weights this term in grams... no, ounces: {a}, {b}, {c}, {d}, {e}. Mean?
+V: let ozs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(ozs), 2)
+A: {dec(sum(xs) / 5, 2)}
+R: The mean is {dec(sum(xs) / 5, 2)} ounces.
+R: About {dec(sum(xs) / 5, 2)} ounces on average.
+
+=== lt118-lowest-stock
+a = 6..140
+b = 6..140
+c = 6..140
+d = 6..140
+e = 6..140
+f = 6..140
+let xs = [a, b, c, d, e, f]
+Q: Stock counts on the shelf are {a}, {b}, {c}, {d}, {e}, {f}. Which item is closest to running out? Just give me the smallest count.
+V: let stock = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer min(stock)
+A: {min(xs)}
+R: The smallest count is {min(xs)}.
+R: The shelf is lowest at {min(xs)}.
+
+=== lt119-total-minus-best-game
+a = 5..40
+b = 5..40
+c = 5..40
+d = 5..40
+e = 5..40
+let xs = [a, b, c, d, e]
+Q: Points in five games: {a}, {b}, {c}, {d}, {e}. Total without the highest game?
+V: let pts = [{a}, {b}, {c}, {d}, {e}]
+answer sum(pts) - max(pts)
+A: {sum(xs) - max(xs)}
+R: That's {sum(xs) - max(xs)} points without the highest game.
+R: {sum(xs) - max(xs)} points.
+
+=== lt120-median-even-eight
+a = 20..80
+b = 20..80
+c = 20..80
+d = 20..80
+e = 20..80
+f = 20..80
+g = 20..80
+h = 20..80
+let xs = [a, b, c, d, e, f, g, h]
+let s = sorted(xs)
+also: 4, 5
+Q: eight runners, finishing minutes: {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}. median finish?
+V: let s = sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}])
+answer round((get(s, 4) + get(s, 5)) / 2, 1)
+A: {dec((s[3] + s[4]) / 2, 1)}
+R: The median finish is {dec((s[3] + s[4]) / 2, 1)} minutes.
+R: Median: {dec((s[3] + s[4]) / 2, 1)}.
+
+=== lt121-wine-case
+a = 6..24
+b = 6..24
+c = 6..24
+d = 6..24
+e = 6..24
+f = 6..24
+let xs = [a, b, c, d, e, f]
+Q: The six bottles I picked cost {a}, {b}, {c}, {d}, {e}, {f}, I'd like to see what I'm spending in total
+V: let bottles = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(bottles)
+A: {sum(xs)}
+R: You're spending {sum(xs)} in total.
+R: The six bottles cost {sum(xs)}.
+
+=== lt122-average-steps
+a = 4000..13000 / 100
+b = 4000..13000 / 100
+c = 4000..13000 / 100
+d = 4000..13000 / 100
+e = 4000..13000 / 100
+f = 4000..13000 / 100
+g = 4000..13000 / 100
+let xs = [a, b, c, d, e, f, g]
+Q: On average how many steps a day was that? {a:,} {b:,} {c:,} {d:,} {e:,} {f:,} {g:,}
+V: let steps = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer round(mean(steps), 1)
+A: {dec(sum(xs) / 7, 1)}
+R: {dec(sum(xs) / 7, 1)} steps a day on average.
+R: You walked {dec(sum(xs) / 7, 1)} steps daily on average.
+
+=== lt123-cold-room
+a = 14..24
+b = 14..24
+c = 14..24
+d = 14..24
+e = 14..24
+f = 14..24
+let xs = [a, b, c, d, e, f]
+if len(set(xs)) >= 4
+Q: Readings from the thermostat in the six rooms: {a}, {b}, {c}, {d}, {e}, {f}. What is the lowest?
+V: let rooms = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer min(rooms)
+A: {min(xs)}
+R: The lowest is {min(xs)}.
+R: The coolest room reads {min(xs)}.
+
+=== lt124-need-for-trip
+a = 30..150 / 10
+b = 30..150 / 10
+c = 30..150 / 10
+t = 400 | 450 | 500 | 600
+let xs = [a, b, c]
+if sum(xs) < t
+Q: Flights {a}, hotel {b}, food {c} so far - and my budget is {t}. How much headroom is left?
+V: answer {t} - sum([{a}, {b}, {c}])
+A: {t - sum(xs)}
+R: You have {t - sum(xs)} left in the budget.
+R: There's {t - sum(xs)} of headroom.
+
+=== lt125-range-quarter-hour
+a = 5..55
+b = 5..55
+c = 5..55
+d = 5..55
+e = 5..55
+f = 5..55
+g = 5..55
+let xs = [a, b, c, d, e, f, g]
+if max(xs) - min(xs) >= 15
+Q: my homework took {a}, {b}, {c}, {d}, {e}, {f} and {g} minutes. longest minus shortest?
+V: let hw = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer max(hw) - min(hw)
+A: {max(xs) - min(xs)}
+R: Longest minus shortest is {max(xs) - min(xs)} minutes.
+R: {max(xs) - min(xs)} minutes.
+
+=== lt126-total-fruit
+a = 3..30
+b = 3..30
+c = 3..30
+d = 3..30
+let xs = [a, b, c, d]
+Q: Picked {a} apples, {b} pears, {c} plums and {d} figs today. How much fruit is that?
+V: let fruit = [{a}, {b}, {c}, {d}]
+answer sum(fruit)
+A: {sum(xs)}
+R: That's {sum(xs)} pieces of fruit.
+R: {sum(xs)} pieces of fruit today.
+
+=== lt127-sorted-longest-first
+a = 3..45
+b = 3..45
+c = 3..45
+d = 3..45
+e = 3..45
+let xs = [a, b, c, d, e]
+Q: Songs last {a}, {b}, {c}, {d} and {e} minutes. Show them with the longest first.
+V: answer reverse(sort([{a}, {b}, {c}, {d}, {e}]))
+A: {sorted(xs, reverse=True)}
+R: With the longest first: {sorted(xs, reverse=True)}.
+R: The order is {sorted(xs, reverse=True)}.
+
+=== lt128-middle-quote
+a = 100..900 / 5
+b = 100..900 / 5
+c = 100..900 / 5
+let xs = [a, b, c]
+if len(set(xs)) == 3
+also: 2
+Q: Three quotes came in: {a}, {b}, {c}. I'll go with the middle one, how much is that?
+V: let quotes = sort([{a}, {b}, {c}])
+answer get(quotes, 2)
+A: {sorted(xs)[1]}
+R: The middle quote is {sorted(xs)[1]}.
+R: You'd pay {sorted(xs)[1]}.
+
+=== lt129-over-allowance
+a = 20..150
+b = 20..150
+c = 20..150
+d = 20..150
+e = 20..150
+t = 60 | 80 | 100
+let xs = [a, b, c, d, e]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Parcels weighed {a}, {b}, {c}, {d}, {e} kg. Over {t} kg needs a forklift. How many need one?
+V: let parcels = [{a}, {b}, {c}, {d}, {e}]
+answer count p in parcels where p > {t}
+A: {k}
+R: {k} will need a forklift.
+R: {k:c} of the parcels {"goes" if k == 1 else "go"} over {t} kg.
+
+=== lt130-mean-cooking
+a = 12..35
+b = 12..35
+c = 12..35
+d = 12..35
+e = 12..35
+f = 12..35
+let xs = [a, b, c, d, e, f]
+Q: Tell me the average of {a} {b} {c} {d} {e} {f}
+V: let nums = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(nums), 1)
+A: {dec(sum(xs) / 6, 1)}
+R: The average is {dec(sum(xs) / 6, 1)}.
+R: They average out at {dec(sum(xs) / 6, 1)}.
+
+=== lt131-given-total-hours
+a = 3..11
+b = 3..11
+c = 3..11
+d = 3..11
+e = 3..11
+off = 0 | 0 | 0 | 1 | -1 | 2
+let xs = [a, b, c, d, e]
+let g = sum(xs) + off
+Q: Timesheet hours Mon to Fri: {a}, {b}, {c}, {d}, {e}. Payroll says {g} hours. Right?
+V: answer (right: sum([{a}, {b}, {c}, {d}, {e}]) = {g}, total: sum([{a}, {b}, {c}, {d}, {e}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes" if off == 0 else "No"}, the hours total {sum(xs)}.
+R: {"Right" if off == 0 else "Not right"}: it should read {sum(xs)} hours.
+
+=== lt132-highest-price-per-kg
+a = 1.9..9.9 / 0.1
+b = 1.9..9.9 / 0.1
+c = 1.9..9.9 / 0.1
+d = 1.9..9.9 / 0.1
+e = 1.9..9.9 / 0.1
+let xs = [a, b, c, d, e]
+Q: Per-kilo prices at the market: {a:2}, {b:2}, {c:2}, {d:2}, {e:2}. Where is it most expensive?
+V: let kilo = [{a}, {b}, {c}, {d}, {e}]
+answer max(kilo)
+A: {max(xs)}
+R: The most expensive is {max(xs):2} a kilo.
+R: Top price is {max(xs):2} per kilo.
+
+=== lt133-total-miles
+a = 12..78
+b = 12..78
+c = 12..78
+d = 12..78
+e = 12..78
+f = 12..78
+let xs = [a, b, c, d, e, f]
+Q: drove {a} mi, {b} mi, {c} mi, {d} mi, {e} mi and {f} mi on the delivery round. Mileage for the claim?
+V: let legs = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(legs)
+A: {sum(xs)}
+R: Claim {sum(xs)} miles.
+R: That's {sum(xs)} miles for the claim.
+
+=== lt134-fewer-than
+a = 3..30
+b = 3..30
+c = 3..30
+d = 3..30
+e = 3..30
+f = 3..30
+g = 3..30
+t = 8 | 10 | 12 | 15
+let xs = [a, b, c, d, e, f, g]
+if t not in xs
+let k = sum(1 for x in xs if x < t)
+Q: pupils per class: {a} {b} {c} {d} {e} {f} {g}. how many classes have fewer than {t}
+V: let classes = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count c in classes where c < {t}
+A: {k}
+R: {k} {"class has" if k == 1 else "classes have"} fewer than {t}.
+R: {k:c} under {t}.
+
+=== lt135-lowest-score-drop
+a = 40..100
+b = 40..100
+c = 40..100
+d = 40..100
+e = 40..100
+f = 40..100
+let xs = [a, b, c, d, e, f]
+Q: I get to drop my worst result. Marks: {a}, {b}, {c}, {d}, {e}, {f}. What's the worst one that I can drop?
+V: let marks = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer min(marks)
+A: {min(xs)}
+R: The worst is {min(xs)}.
+R: You can drop the {min(xs)}.
+
+=== lt136-avg-bakery-batch
+a = 24..60
+b = 24..60
+c = 24..60
+d = 24..60
+let xs = [a, b, c, d]
+Q: Batches of {a}, {b}, {c} and {d} muffins came out of the oven. Mean per batch?
+V: let batches = [{a}, {b}, {c}, {d}]
+answer round(mean(batches), 1)
+A: {dec(sum(xs) / 4, 1)}
+R: The mean is {dec(sum(xs) / 4, 1)} muffins per batch.
+R: About {dec(sum(xs) / 4, 1)} muffins a batch.
+
+=== lt137-left-after-biggest-removed
+a = 15..95
+b = 15..95
+c = 15..95
+d = 15..95
+e = 15..95
+f = 15..95
+g = 15..95
+let xs = [a, b, c, d, e, f, g]
+Q: Seven invoices: {a}, {b}, {c}, {d}, {e}, {f}, {g}. Customer disputes the largest one. What is the sum of the invoices not in dispute?
+V: let invoices = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(invoices) - max(invoices)
+A: {sum(xs) - max(xs)}
+R: {sum(xs) - max(xs)} is not in dispute.
+R: The undisputed invoices add up to {sum(xs) - max(xs)}.
+
+=== lt138-sort-tiny
+a = 1..9
+b = 1..9
+c = 1..9
+d = 1..9
+e = 1..9
+f = 1..9
+let xs = [a, b, c, d, e, f]
+Q: sort {a} {b} {c} {d} {e} {f}
+V: answer sort([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {sorted(xs)}
+R: Sorted: {sorted(xs)}.
+R: There you go, {sorted(xs)}.
+
+=== lt139-range-sprint
+a = 9.8..14.9 / 0.1
+b = 9.8..14.9 / 0.1
+c = 9.8..14.9 / 0.1
+d = 9.8..14.9 / 0.1
+e = 9.8..14.9 / 0.1
+let xs = [a, b, c, d, e]
+if max(xs) - min(xs) >= 1
+Q: Sprint times {a}, {b}, {c}, {d}, {e} seconds. Fastest and slowest are how far apart?
+V: let sprints = [{a}, {b}, {c}, {d}, {e}]
+answer max(sprints) - min(sprints)
+A: {max(xs) - min(xs)}
+R: They are {max(xs) - min(xs)} seconds apart.
+R: {max(xs) - min(xs)} seconds separate the fastest from the slowest.
+
+=== lt140-sum-grams-words
+a = 50..450 / 50
+b = 50..450 / 50
+c = 50..450 / 50
+let xs = [a, b, c]
+Q: recipe wants {a} g flour, {b} g sugar and {c} g butter, so how heavy is the lot
+V: let parts = [{a} g, {b} g, {c} g]
+answer sum(parts)
+A: {sum(xs)} g
+R: The lot weighs {sum(xs)} g.
+R: {sum(xs)} g in all.
+
+=== lt141-median-odd-seven-days
+a = 300..540
+b = 300..540
+c = 300..540
+d = 300..540
+e = 300..540
+f = 300..540
+g = 300..540
+let xs = [a, b, c, d, e, f, g]
+if len(set(xs)) == 7
+also: 4
+Q: Sleep in minutes per night this week: {a}, {b}, {c}, {d}, {e}, {f}, {g}. I want the middle value.
+V: let nights = sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}])
+answer get(nights, 4)
+A: {sorted(xs)[3]}
+R: The middle value is {sorted(xs)[3]} minutes.
+R: {sorted(xs)[3]} minutes sits in the middle.
+
+=== lt142-three-things-total-euros
+a = 5..60
+b = 5..60
+c = 5..60
+let xs = [a, b, c]
+Q: a shirt for {a}, trousers for {b} and a belt for {c} euros - all together?
+V: let items = [{a}, {b}, {c}]
+answer sum(items)
+A: {sum(xs)}
+R: All together {sum(xs)} euros.
+R: You pay {sum(xs)} euros for the three.
+
+=== lt143-avg-speed-plain
+a = 40..120
+b = 40..120
+c = 40..120
+d = 40..120
+e = 40..120
+let xs = [a, b, c, d, e]
+Q: Speeds I did on the five legs were {a}, {b}, {c}, {d} and {e} km/h. What's the average of those?
+V: let legs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(legs), 1)
+A: {dec(sum(xs) / 5, 1)}
+R: The average is {dec(sum(xs) / 5, 1)} km/h.
+R: {dec(sum(xs) / 5, 1)} km/h on average.
+
+=== lt144-lowest-tenant-rent
+a = 450..1250 / 25
+b = 450..1250 / 25
+c = 450..1250 / 25
+d = 450..1250 / 25
+let xs = [a, b, c, d]
+Q: The flats on the street rent for {a:,}, {b:,}, {c:,} and {d:,}. What is the cheapest rent?
+V: let rents = [{a}, {b}, {c}, {d}]
+answer min(rents)
+A: {min(xs)}
+R: The cheapest rent is {min(xs):,}.
+R: Cheapest: {min(xs):,}.
+
+=== lt145-stamps-short
+a = 8..40
+b = 8..40
+c = 8..40
+d = 8..40
+e = 8..40
+t = 120 | 150 | 180
+let xs = [a, b, c, d, e]
+if sum(xs) < t
+Q: Stamp album: {a}, {b}, {c}, {d}, {e} stamps on the five pages so far. Want {t}. How many more to get?
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}])
+A: {t - sum(xs)}
+R: You need {t - sum(xs)} more stamps.
+R: {t - sum(xs)} more to reach {t}.
+
+=== lt146-check-meter
+a = 20..99
+b = 20..99
+c = 20..99
+off = 0 | 0 | 5 | -5 | 0 | 15
+let xs = [a, b, c]
+let g = sum(xs) + off
+Q: Parking meter log {a}, {b}, {c} coins with {g} written as total - correct?
+V: answer (right: sum([{a}, {b}, {c}]) = {g}, total: sum([{a}, {b}, {c}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Correct" if off == 0 else "Not correct"}, the log adds up to {sum(xs)}.
+R: {"Yes" if off == 0 else "No"}, the coins total {sum(xs)}.
+
+=== lt147-above-in-sorted-world
+a = 100..190 / 5
+b = 100..190 / 5
+c = 100..190 / 5
+d = 100..190 / 5
+e = 100..190 / 5
+f = 100..190 / 5
+g = 100..190 / 5
+h = 100..190 / 5
+t = 120 | 130 | 140 | 150 | 160
+let xs = [a, b, c, d, e, f, g, h]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Blood pressure readings: {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}. The doctor said to watch anything over {t}. Over, how many?
+V: let bp = [{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}]
+answer count r in bp where r > {t}
+A: {k}
+R: {k} {"reading is" if k == 1 else "readings are"} over {t}.
+R: {k} of the eight are over.
+
+=== lt148-peak-month
+a = 55..210
+b = 55..210
+c = 55..210
+d = 55..210
+e = 55..210
+f = 55..210
+let xs = [a, b, c, d, e, f]
+Q: Jan to Jun visitors: {a}, {b}, {c}, {d}, {e}, {f}. Peak?
+V: let visits = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(visits)
+A: {max(xs)}
+R: The peak was {max(xs)} visitors.
+R: {max(xs)} at the peak.
+
+=== lt149-without-the-giant
+a = 10..80
+b = 10..80
+c = 10..80
+d = 10..80
+e = 10..80
+f = 10..80
+g = 10..80
+h = 10..80
+let xs = [a, b, c, d, e, f, g, h]
+Q: The {len(xs):w} boxes weigh {a}, {b}, {c}, {d}, {e}, {f}, {g} and {h} kg. If the heaviest stays behind, how much do I carry?
+V: let boxes = [{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}]
+answer sum(boxes) - max(boxes)
+A: {sum(xs) - max(xs)}
+R: You carry {sum(xs) - max(xs)} kg.
+R: {sum(xs) - max(xs)} kg without the heaviest.
+
+=== lt150-sort-tallest-small
+a = 98..130
+b = 98..130
+c = 98..130
+d = 98..130
+e = 98..130
+f = 98..130
+let xs = [a, b, c, d, e, f]
+Q: Six first graders, {a}, {b}, {c}, {d}, {e} and {f} cm. Put them in a row, shortest to tallest.
+V: answer sort([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {sorted(xs)}
+R: Shortest to tallest: {sorted(xs)}.
+R: The row goes {sorted(xs)}.
+
+=== lt151-avg-fuel
+a = 5.1..9.9 / 0.1
+b = 5.1..9.9 / 0.1
+c = 5.1..9.9 / 0.1
+d = 5.1..9.9 / 0.1
+e = 5.1..9.9 / 0.1
+let xs = [a, b, c, d, e]
+Q: My car did {a}, {b}, {c}, {d} and {e} litres per 100 km on five tanks. Overall average?
+V: let tanks = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(tanks), 2)
+A: {dec(sum(xs) / 5, 2)}
+R: It averages {dec(sum(xs) / 5, 2)} litres per 100 km.
+R: {dec(sum(xs) / 5, 2)} litres per 100 km overall.
+
+=== lt152-lowest-flat
+a = 120..480 / 5
+b = 120..480 / 5
+c = 120..480 / 5
+d = 120..480 / 5
+e = 120..480 / 5
+let xs = [a, b, c, d, e]
+Q: Used-car prices listed: {a:,}, {b:,}, {c:,}, {d:,}, {e:,}. I just need the smallest figure.
+V: let cars = [{a}, {b}, {c}, {d}, {e}]
+answer min(cars)
+A: {min(xs)}
+R: The smallest figure is {min(xs):,}.
+R: {min(xs):,}.
+
+=== lt153-sum-three-days
+a = 6..40
+b = 6..40
+c = 6..40
+d = 6..40
+let xs = [a, b, c, d]
+Q: How many emails did I get in four days? {a} then {b} then {c} then {d}
+V: let mail = [{a}, {b}, {c}, {d}]
+answer sum(mail)
+A: {sum(xs)}
+R: You got {sum(xs)} emails in four days.
+R: {sum(xs)} emails.
+
+=== lt154-gap-weeks
+a = 12..60
+b = 12..60
+c = 12..60
+d = 12..60
+e = 12..60
+f = 12..60
+let xs = [a, b, c, d, e, f]
+if max(xs) - min(xs) >= 10
+Q: Fish caught weekly: {a}, {b}, {c}, {d}, {e}, {f}. Difference between best week and worst?
+V: let catch = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(catch) - min(catch)
+A: {max(xs) - min(xs)}
+R: The difference is {max(xs) - min(xs)} fish.
+R: Best versus worst week: {max(xs) - min(xs)} fish apart.
+
+=== lt155-is-the-bill-correct
+a = 8.5..32.5 / 0.5
+b = 8.5..32.5 / 0.5
+c = 8.5..32.5 / 0.5
+d = 8.5..32.5 / 0.5
+e = 8.5..32.5 / 0.5
+off = 0 | 0 | 0 | 3 | -2.5 | 5
+let xs = [a, b, c, d, e]
+let g = sum(xs) + off
+Q: Dinner for five: {a:2}, {b:2}, {c:2}, {d:2}, {e:2}. The waiter wants {g:2}. Is the bill correct?
+V: answer (right: sum([{a}, {b}, {c}, {d}, {e}]) = {g}, total: sum([{a}, {b}, {c}, {d}, {e}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes" if off == 0 else "No"}, the dishes come to {sum(xs):2}.
+R: {"Yes, it's correct" if off == 0 else "No, it's wrong"}: {sum(xs):2} is the real total.
+
+=== lt156-median-scores-practice
+a = 30..99
+b = 30..99
+c = 30..99
+d = 30..99
+e = 30..99
+f = 30..99
+g = 30..99
+h = 30..99
+let xs = [a, b, c, d, e, f, g, h]
+let s = sorted(xs)
+also: 4, 5
+Q: Median score of eight attempts: {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}
+V: let s = sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}])
+answer round((get(s, 4) + get(s, 5)) / 2, 1)
+A: {dec((s[3] + s[4]) / 2, 1)}
+R: The median score is {dec((s[3] + s[4]) / 2, 1)}.
+R: {dec((s[3] + s[4]) / 2, 1)} is the median.
+
+=== lt157-how-many-under-age
+a = 4..30
+b = 4..30
+c = 4..30
+d = 4..30
+e = 4..30
+f = 4..30
+t = 12 | 16 | 18
+let xs = [a, b, c, d, e, f]
+if t not in xs
+let k = sum(1 for x in xs if x < t)
+Q: Guests are {a}, {b}, {c}, {d}, {e}, {f} years old. Anyone under {t} needs a child menu. How many menus?
+V: let guests = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count g in guests where g < {t}
+A: {k}
+R: You need {k} child {"menu" if k == 1 else "menus"}.
+R: {k:c} {"guest is" if k == 1 else "guests are"} under {t}.
+
+=== lt158-tradesman-total
+a = 18..140
+b = 18..140
+c = 18..140
+d = 18..140
+e = 18..140
+let xs = [a, b, c, d, e]
+Q: materials: timber {a}, screws {b}, glue {c}, paint {d}, sandpaper {e}. total for the invoice
+V: let mats = [{a}, {b}, {c}, {d}, {e}]
+answer sum(mats)
+A: {sum(xs)}
+R: The invoice total for materials is {sum(xs)}.
+R: Materials come to {sum(xs)}.
+
+=== lt159-short-by-buns
+a = 3..12
+b = 3..12
+c = 3..12
+d = 3..12
+t = 36 | 40 | 48
+let xs = [a, b, c, d]
+if sum(xs) < t
+Q: Each of four stalls promised buns: {a}, {b}, {c}, {d}. If I need {t:w} buns, how many am I short?
+V: answer {t} - sum([{a}, {b}, {c}, {d}])
+A: {t - sum(xs)}
+R: You're short by {t - sum(xs)} buns.
+R: {t - sum(xs)} buns short.
+
+=== lt160-top-seller
+a = 25..300
+b = 25..300
+c = 25..300
+d = 25..300
+e = 25..300
+let xs = [a, b, c, d, e]
+Q: items sold per shop: {a}/{b}/{c}/{d}/{e}. max?
+V: let sold = [{a}, {b}, {c}, {d}, {e}]
+answer max(sold)
+A: {max(xs)}
+R: The max is {max(xs)}.
+R: {max(xs)} items at the best shop.
+
+=== lt161-weekend-takings
+a = 120..980 / 10
+b = 120..980 / 10
+c = 120..980 / 10
+d = 120..980 / 10
+e = 120..980 / 10
+let xs = [a, b, c, d, e]
+Q: The stall made £{a:,} on Friday, £{b:,} Saturday, £{c:,} Sunday, £{d:,} Monday and £{e:,} Tuesday. What was the five-day take?
+V: let takings = [{a}, {b}, {c}, {d}, {e}]
+answer sum(takings)
+A: {sum(xs)}
+R: The five-day take was £{sum(xs):,}.
+R: £{sum(xs):,} in five days.
+
+=== lt162-typical-bus-fare
+a = 1.8..5.4 / 0.1
+b = 1.8..5.4 / 0.1
+c = 1.8..5.4 / 0.1
+d = 1.8..5.4 / 0.1
+e = 1.8..5.4 / 0.1
+f = 1.8..5.4 / 0.1
+let xs = [a, b, c, d, e, f]
+Q: Bus fares ran to {a:2}, {b:2}, {c:2}, {d:2}, {e:2} and {f:2} dollars. Avg fare?
+V: let fares = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(fares), 2)
+A: {dec(sum(xs) / 6, 2)}
+R: The average fare is {dec(sum(xs) / 6, 2):2} dollars.
+R: About {dec(sum(xs) / 6, 2):2} dollars a ride.
+
+=== lt163-coldest-city
+a = -12..14
+b = -12..14
+c = -12..14
+d = -12..14
+e = -12..14
+let xs = [a, b, c, d, e]
+if len(set(xs)) == 5
+Q: Five cities, today's temperatures {a}, {b}, {c}, {d}, {e}. Which temperature is the coldest?
+V: let cities = [{a}, {b}, {c}, {d}, {e}]
+answer min(cities)
+A: {min(xs)}
+R: The coldest is {min(xs)}.
+R: {min(xs)} degrees is the coldest.
+
+=== lt164-spread-of-scores-basket
+a = 4..32
+b = 4..32
+c = 4..32
+d = 4..32
+e = 4..32
+f = 4..32
+let xs = [a, b, c, d, e, f]
+if max(xs) - min(xs) >= 8
+Q: Basketball points: {a}, {b}, {c}, {d}, {e}, {f}. Best game minus worst game?
+V: let pts = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(pts) - min(pts)
+A: {max(xs) - min(xs)}
+R: Best minus worst is {max(xs) - min(xs)} points.
+R: {max(xs) - min(xs)} points.
+
+=== lt165-sum-in-parentheses
+a = 15..95
+b = 15..95
+c = 15..95
+d = 15..95
+e = 15..95
+let xs = [a, b, c, d, e]
+Q: ({a}, {b}, {c}, {d}, {e}) all added?
+V: answer sum([{a}, {b}, {c}, {d}, {e}])
+A: {sum(xs)}
+R: Added up: {sum(xs)}.
+R: They make {sum(xs)}.
+
+=== lt166-median-money-even
+a = 4..40
+b = 4..40
+c = 4..40
+d = 4..40
+let xs = [a, b, c, d]
+let s = sorted(xs)
+also: 2, 3
+Q: Four friends paid {a}, {b}, {c}, {d} for their tickets. What is the median price?
+V: let s = sort([{a}, {b}, {c}, {d}])
+answer round((get(s, 2) + get(s, 3)) / 2, 1)
+A: {dec((s[1] + s[2]) / 2, 1)}
+R: The median price is {dec((s[1] + s[2]) / 2, 1)}.
+R: {dec((s[1] + s[2]) / 2, 1)} is the median.
+
+=== lt167-needed-to-win
+a = 40..95
+b = 40..95
+c = 40..95
+d = 40..95
+e = 40..95
+t = 350 | 380 | 400 | 420
+let xs = [a, b, c, d, e]
+if sum(xs) < t
+Q: To win the cup I need a combined {t} over five rounds, and I've scored {a}, {b}, {c}, {d}, {e}. How many points do I still need?
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}])
+A: {t - sum(xs)}
+R: You still need {t - sum(xs)} points.
+R: {t - sum(xs)} points short of the {t}.
+
+=== lt168-oldest
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+e = 20..90
+f = 20..90
+let xs = [a, b, c, d, e, f]
+Q: ages at the reunion: {a}, {b}, {c}, {d}, {e}, {f}. how old is the oldest
+V: let ages = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(ages)
+A: {max(xs)}
+R: The oldest is {max(xs)}.
+R: {max(xs)} years old.
+
+=== lt169-count-bigger-parcels
+a = 1..20
+b = 1..20
+c = 1..20
+d = 1..20
+e = 1..20
+f = 1..20
+g = 1..20
+t = 5 | 8 | 10 | 12
+let xs = [a, b, c, d, e, f, g]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Of these {a}, {b}, {c}, {d}, {e}, {f}, {g}, how many are bigger than {t}?
+V: let nums = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count n in nums where n > {t}
+A: {k}
+R: {k} {"is" if k == 1 else "are"} bigger than {t}.
+R: Bigger than {t}: {k}.
+
+=== lt170-total-minus-worst-day
+a = 30..140
+b = 30..140
+c = 30..140
+d = 30..140
+e = 30..140
+let xs = [a, b, c, d, e]
+Q: Customers Mon-Fri were {a}, {b}, {c}, {d}, {e}. Leave out the busiest day and total the rest.
+V: let cust = [{a}, {b}, {c}, {d}, {e}]
+answer sum(cust) - max(cust)
+A: {sum(xs) - max(xs)}
+R: The rest total {sum(xs) - max(xs)} customers.
+R: {sum(xs) - max(xs)} customers on the other four days.
+
+=== lt171-sorted-bills-down
+a = 20..220
+b = 20..220
+c = 20..220
+d = 20..220
+e = 20..220
+let xs = [a, b, c, d, e]
+Q: Which bill first? Rank {a}, {b}, {c}, {d}, {e} from biggest to smallest.
+V: answer reverse(sort([{a}, {b}, {c}, {d}, {e}]))
+A: {sorted(xs, reverse=True)}
+R: From biggest to smallest: {sorted(xs, reverse=True)}.
+R: Rank them {sorted(xs, reverse=True)}.
+
+=== lt172-mean-heart-rate
+a = 62..98
+b = 62..98
+c = 62..98
+d = 62..98
+let xs = [a, b, c, d]
+Q: pulse taken four times: {a}, {b}, {c} and {d} beats per min, so the mean is
+V: let pulse = [{a}, {b}, {c}, {d}]
+answer round(mean(pulse), 1)
+A: {dec(sum(xs) / 4, 1)}
+R: The mean pulse is {dec(sum(xs) / 4, 1)} beats per minute.
+R: {dec(sum(xs) / 4, 1)} beats per minute.
+
+=== lt173-given-sum-wrong-kids
+a = 3..19
+b = 3..19
+c = 3..19
+d = 3..19
+off = 0 | 0 | 1 | -1 | 2 | 0
+let xs = [a, b, c, d]
+let g = sum(xs) + off
+Q: the four of us are {a}, {b}, {c}, {d} so that makes {g} between us yeah?
+V: answer (right: sum([{a}, {b}, {c}, {d}]) = {g}, total: sum([{a}, {b}, {c}, {d}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yeah" if off == 0 else "No"}, it's {sum(xs)} between you.
+R: {"Yes" if off == 0 else "No"}, you total {sum(xs)}.
+
+=== lt174-lowest-pay-rate
+a = 10..28 / 0.5
+b = 10..28 / 0.5
+c = 10..28 / 0.5
+d = 10..28 / 0.5
+e = 10..28 / 0.5
+let xs = [a, b, c, d, e]
+Q: Pay rates offered: {a:2}, {b:2}, {c:2}, {d:2}, {e:2} an hour. What is the lowest?
+V: let rates = [{a}, {b}, {c}, {d}, {e}]
+answer min(rates)
+A: {min(xs)}
+R: The lowest is {min(xs):2} an hour.
+R: {min(xs):2} an hour is the lowest.
+
+=== lt175-total-in-kg-sacks
+a = 12..50
+b = 12..50
+c = 12..50
+d = 12..50
+e = 12..50
+f = 12..50
+let xs = [a, b, c, d, e, f]
+Q: Farmer loaded sacks of {a}, {b}, {c}, {d}, {e}, {f} kg onto the truck. Total load?
+V: let sacks = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(sacks)
+A: {sum(xs)}
+R: The total load is {sum(xs)} kg.
+R: {sum(xs)} kg on the truck.
+
+=== lt176-days-below-avg
+a = 18..42
+b = 18..42
+c = 18..42
+d = 18..42
+e = 18..42
+f = 18..42
+t = 25 | 28 | 30 | 32
+let xs = [a, b, c, d, e, f]
+if t not in xs
+let k = sum(1 for x in xs if x < t)
+Q: A cool day is anything lower than {t}. Over the six days it was {a}, {b}, {c}, {d}, {e}, {f}. How many cool days?
+V: let temps = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in temps where x < {t}
+A: {k}
+R: {k} cool {"day" if k == 1 else "days"}.
+R: There {"was" if k == 1 else "were"} {k} below {t}.
+
+=== lt177-mid-value-hundredths
+a = 1.00..9.99 / 0.01
+b = 1.00..9.99 / 0.01
+c = 1.00..9.99 / 0.01
+d = 1.00..9.99 / 0.01
+e = 1.00..9.99 / 0.01
+let xs = [a, b, c, d, e]
+if len(set(xs)) == 5
+also: 3
+Q: Take {a:2}, {b:2}, {c:2}, {d:2} and {e:2}. Which sits in the middle when sorted?
+V: let prices = sort([{a}, {b}, {c}, {d}, {e}])
+answer get(prices, 3)
+A: {sorted(xs)[2]}
+R: {sorted(xs)[2]:2} sits in the middle.
+R: The middle one is {sorted(xs)[2]:2}.
+
+=== lt178-range-in-words
+a = 2..30
+b = 2..30
+c = 2..30
+d = 2..30
+let xs = [a, b, c, d]
+if max(xs) - min(xs) >= 6
+Q: Our four dogs weigh {a:w}, {b:w}, {c:w} and {d:w} kilos. How big is the weight range?
+V: let dogs = [{a}, {b}, {c}, {d}]
+answer max(dogs) - min(dogs)
+A: {max(xs) - min(xs)}
+R: The range is {max(xs) - min(xs)} kilos.
+R: {max(xs) - min(xs)} kilos from lightest to heaviest.
+
+=== lt179-total-long-chatty
+a = 5..60
+b = 5..60
+c = 5..60
+d = 5..60
+e = 5..60
+f = 5..60
+let xs = [a, b, c, d, e, f]
+Q: So I've been keeping track of my spending on coffee since the new year and it went like this, {a}, {b}, {c}, {d}, {e}, {f}, one number per month, and I'd really like to know how much that comes to now
+V: let months = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(months)
+A: {sum(xs)}
+R: That comes to {sum(xs)} on coffee.
+R: You've spent {sum(xs)} in total.
+
+=== lt180-closest-to-nothing
+a = 10..99
+b = 10..99
+c = 10..99
+d = 10..99
+let xs = [a, b, c, d]
+Q: min of {a}, {b}, {c}, {d}
+V: answer min([{a}, {b}, {c}, {d}])
+A: {min(xs)}
+R: The min is {min(xs)}.
+R: {min(xs)}.
+
+=== lt181-school-trip-money
+a = 3..20
+b = 3..20
+c = 3..20
+d = 3..20
+e = 3..20
+f = 3..20
+g = 3..20
+let xs = [a, b, c, d, e, f, g]
+Q: Collecting trip money from {len(xs):w} kids: they handed over {a}, {b}, {c}, {d}, {e}, {f} and {g}. How much is in the tin?
+V: let tin = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(tin)
+A: {sum(xs)}
+R: There's {sum(xs)} in the tin.
+R: The tin holds {sum(xs)}.
+
+=== lt182-average-sets-reps
+a = 8..15
+b = 8..15
+c = 8..15
+d = 8..15
+e = 8..15
+let xs = [a, b, c, d, e]
+Q: Reps per set: {a}, {b}, {c}, {d}, {e}. Average reps per set?
+V: let sets = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(sets), 1)
+A: {dec(sum(xs) / 5, 1)}
+R: You averaged {dec(sum(xs) / 5, 1)} reps a set.
+R: {dec(sum(xs) / 5, 1)} reps per set.
+
+=== lt183-hottest-in-june
+a = 18..35
+b = 18..35
+c = 18..35
+d = 18..35
+e = 18..35
+f = 18..35
+g = 18..35
+let xs = [a, b, c, d, e, f, g]
+Q: What was the highest of {a}, {b}, {c}, {d}, {e}, {f}, {g}? (temperatures, one a day)
+V: let temps = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer max(temps)
+A: {max(xs)}
+R: The highest was {max(xs)}.
+R: {max(xs)} was the high.
+
+=== lt184-short-of-the-goal-pages
+a = 10..70
+b = 10..70
+c = 10..70
+d = 10..70
+e = 10..70
+f = 10..70
+t = 200 | 250 | 300
+let xs = [a, b, c, d, e, f]
+if sum(xs) < t
+Q: My book has {t} pages. Read {a}, {b}, {c}, {d}, {e}, {f} over six evenings. Pages remaining?
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {t - sum(xs)}
+R: {t - sum(xs)} pages remain.
+R: You have {t - sum(xs)} pages to go.
+
+=== lt185-sorted-ascending-tills
+a = 100..999
+b = 100..999
+c = 100..999
+d = 100..999
+e = 100..999
+let xs = [a, b, c, d, e]
+Q: till totals tonight {a} {b} {c} {d} {e} in order smallest first thx
+V: answer sort([{a}, {b}, {c}, {d}, {e}])
+A: {sorted(xs)}
+R: Smallest first: {sorted(xs)}.
+R: Sure, {sorted(xs)}.
+
+=== lt186-check-the-teacher-sum
+a = 14..64
+b = 14..64
+c = 14..64
+d = 14..64
+e = 14..64
+off = 0 | 0 | 0 | 0 | 4 | -4 | 10
+let xs = [a, b, c, d, e]
+let g = sum(xs) + off
+Q: I think the total of {a}, {b}, {c}, {d} and {e} is {g}. Am I right?
+V: answer (right: sum([{a}, {b}, {c}, {d}, {e}]) = {g}, total: sum([{a}, {b}, {c}, {d}, {e}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes, you are" if off == 0 else "No, you're not"}; the total is {sum(xs)}.
+R: {"Yes" if off == 0 else "No"}, it's {sum(xs)}.
+
+=== lt187-count-above-two-digits
+a = 40..160
+b = 40..160
+c = 40..160
+d = 40..160
+e = 40..160
+f = 40..160
+g = 40..160
+t = 70 | 90 | 100 | 120
+let xs = [a, b, c, d, e, f, g]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Number of days with more than {t} visitors, from {a}, {b}, {c}, {d}, {e}, {f}, {g}?
+V: let visitors = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count v in visitors where v > {t}
+A: {k}
+R: {k} {"day" if k == 1 else "days"} had more than {t}.
+R: More than {t} visitors on {k}.
+
+=== lt188-lowest-time
+a = 11..29
+b = 11..29
+c = 11..29
+d = 11..29
+e = 11..29
+let xs = [a, b, c, d, e]
+Q: Skating laps clocked {a}, {b}, {c}, {d} and {e} seconds, so what was the quickest?
+V: let laps = [{a}, {b}, {c}, {d}, {e}]
+answer min(laps)
+A: {min(xs)}
+R: The quickest was {min(xs)} seconds.
+R: {min(xs)} seconds.
+
+=== lt189-without-top-donor
+a = 20..500 / 10
+b = 20..500 / 10
+c = 20..500 / 10
+d = 20..500 / 10
+e = 20..500 / 10
+f = 20..500 / 10
+let xs = [a, b, c, d, e, f]
+Q: If the biggest donor pulls out of {a}, {b}, {c}, {d}, {e}, {f}, how much do we have left from the rest?
+V: let donors = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(donors) - max(donors)
+A: {sum(xs) - max(xs)}
+R: You'd have {sum(xs) - max(xs)} left.
+R: {sum(xs) - max(xs)} from the rest.
+
+=== lt190-average-of-money-kr
+a = 80..400 / 5
+b = 80..400 / 5
+c = 80..400 / 5
+d = 80..400 / 5
+e = 80..400 / 5
+let xs = [a, b, c, d, e]
+Q: Snacks cost {a} kr, {b} kr, {c} kr, {d} kr and {e} kr. What does one cost on average?
+V: let snacks = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(snacks), 2)
+A: {dec(sum(xs) / 5, 2)}
+R: One costs {dec(sum(xs) / 5, 2):2} kr on average.
+R: The average is {dec(sum(xs) / 5, 2):2} kr.
+
+=== lt191-median-between
+a = 7..70
+b = 7..70
+c = 7..70
+d = 7..70
+e = 7..70
+f = 7..70
+g = 7..70
+h = 7..70
+i = 7..70
+let xs = [a, b, c, d, e, f, g, h, i]
+if len(set(xs)) == 9
+also: 5
+Q: nine pupils got {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}, {i} - the middle mark?
+V: let marks = sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}, {i}])
+answer get(marks, 5)
+A: {sorted(xs)[4]}
+R: The middle mark is {sorted(xs)[4]}.
+R: {sorted(xs)[4]} is in the middle.
+
+=== lt192-range-in-the-garden
+a = 15..90
+b = 15..90
+c = 15..90
+d = 15..90
+e = 15..90
+let xs = [a, b, c, d, e]
+if max(xs) - min(xs) >= 12
+Q: Plant heights in cm: {a}, {b}, {c}, {d}, {e}. Difference from tallest to shortest?
+V: let plants = [{a}, {b}, {c}, {d}, {e}]
+answer max(plants) - min(plants)
+A: {max(xs) - min(xs)}
+R: The tallest is {max(xs) - min(xs)} cm above the shortest.
+R: {max(xs) - min(xs)} cm difference.
+
+=== lt193-total-with-also-ignored-name
+a = 2..30
+b = 2..30
+c = 2..30
+d = 2..30
+e = 2..30
+f = 2..30
+let xs = [a, b, c, d, e, f]
+Q: Priya, Tom, Ana, Raj, Mei and Luis ran {a}, {b}, {c}, {d}, {e} and {f} laps in that order. How many laps for the whole team?
+V: let laps = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(laps)
+A: {sum(xs)}
+R: The whole team ran {sum(xs)} laps.
+R: {sum(xs)} laps as a team.
+
+=== lt194-short-one-more
+a = 5..30
+b = 5..30
+c = 5..30
+d = 5..30
+t = 100 | 120
+let xs = [a, b, c, d]
+if sum(xs) < t
+Q: Needed: {t} reps. Done: {a}, {b}, {c}, {d}. And left to do?
+V: answer {t} - sum([{a}, {b}, {c}, {d}])
+A: {t - sum(xs)}
+R: {t - sum(xs)} reps left.
+R: You've still got {t - sum(xs)} to do.
+
+=== lt195-sorted-fast-first
+a = 12..40
+b = 12..40
+c = 12..40
+d = 12..40
+e = 12..40
+f = 12..40
+let xs = [a, b, c, d, e, f]
+Q: arrange the times fastest to slowest: {a}, {b}, {c}, {d}, {e}, {f}
+V: answer sort([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {sorted(xs)}
+R: Fastest to slowest: {sorted(xs)}.
+R: The arrangement is {sorted(xs)}.
+
+=== lt196-count-under-cheap
+a = 3..40
+b = 3..40
+c = 3..40
+d = 3..40
+e = 3..40
+f = 3..40
+g = 3..40
+h = 3..40
+t = 10 | 15 | 20
+let xs = [a, b, c, d, e, f, g, h]
+if t not in xs
+let k = sum(1 for x in xs if x < t)
+Q: I priced eight gifts: {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}. Which ones are cheaper than {t}? Just how many.
+V: let gifts = [{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}]
+answer count g in gifts where g < {t}
+A: {k}
+R: {k} {"is" if k == 1 else "are"} cheaper than {t}.
+R: {k} under {t}.
+
+=== lt197-highest-with-tip-info
+a = 18..95
+b = 18..95
+c = 18..95
+d = 18..95
+e = 18..95
+let xs = [a, b, c, d, e]
+Q: Tables paid {a}, {b}, {c}, {d}, {e} euros tonight and the owner wants to know the largest single bill
+V: let bills = [{a}, {b}, {c}, {d}, {e}]
+answer max(bills)
+A: {max(xs)}
+R: The largest single bill was {max(xs)} euros.
+R: {max(xs)} euros.
+
+=== lt198-avg-seven-nights
+a = 5..10
+b = 5..10
+c = 5..10
+d = 5..10
+e = 5..10
+f = 5..10
+g = 5..10
+let xs = [a, b, c, d, e, f, g]
+Q: nights of sleep: {a}h {b}h {c}h {d}h {e}h {f}h {g}h. average per night?
+V: let sleep = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer round(mean(sleep), 1)
+A: {dec(sum(xs) / 7, 1)}
+R: You average {dec(sum(xs) / 7, 1)} hours a night.
+R: {dec(sum(xs) / 7, 1)} hours per night.
+
+=== lt199-pasted-slip-sum
+a = 1.99..24.99 / 0.5
+b = 1.99..24.99 / 0.5
+c = 1.99..24.99 / 0.5
+d = 1.99..24.99 / 0.5
+e = 1.99..24.99 / 0.5
+f = 1.99..24.99 / 0.5
+let xs = [a, b, c, d, e, f]
+Q: {a:2}
+{b:2}
+{c:2}
+{d:2}
+{e:2}
+{f:2}
+sum these for me
+V: let slip = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(slip)
+A: {sum(xs)}
+R: The sum is {sum(xs):2}.
+R: {sum(xs):2} in all.
+
+=== lt200-gap-to-ten-thousand
+a = 800..2400 / 50
+b = 800..2400 / 50
+c = 800..2400 / 50
+d = 800..2400 / 50
+e = 800..2400 / 50
+f = 800..2400 / 50
+let xs = [a, b, c, d, e, f]
+let t = 10000
+if sum(xs) < t
+Q: Collected {a:,}, {b:,}, {c:,}, {d:,}, {e:,} and {f:,} towards {t:,}. How far to the target?
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {t - sum(xs)}
+R: {(t - sum(xs)):,} to go.
+R: You are {(t - sum(xs)):,} short of the target.
+
+=== lt201-median-word-tickets
+a = 12..60
+b = 12..60
+c = 12..60
+d = 12..60
+e = 12..60
+f = 12..60
+g = 12..60
+let xs = [a, b, c, d, e, f, g]
+if len(set(xs)) == 7
+also: 4
+Q: What is the middle one of {a}, {b}, {c}, {d}, {e}, {f} and {g} once they're lined up from small to large?
+V: let line = sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}])
+answer get(line, 4)
+A: {sorted(xs)[3]}
+R: The middle one is {sorted(xs)[3]}.
+R: Lined up, {sorted(xs)[3]} is in the middle.
+
+=== lt202-eurototal-dinner-split-no
+a = 9..42
+b = 9..42
+c = 9..42
+d = 9..42
+let xs = [a, b, c, d]
+Q: Mains were {a}, {b}, {c} and {d}, how much is the food total before drinks?
+V: let mains = [{a}, {b}, {c}, {d}]
+answer sum(mains)
+A: {sum(xs)}
+R: The food comes to {sum(xs)} before drinks.
+R: {sum(xs)} for the mains.
+
+=== lt203-avg-sprint-km
+a = 8..21
+b = 8..21
+c = 8..21
+d = 8..21
+e = 8..21
+f = 8..21
+let xs = [a, b, c, d, e, f]
+Q: Weekly long runs in km were {a}, {b}, {c}, {d}, {e} and {f}; I'd like the average distance please
+V: let runs = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(runs), 1)
+A: {dec(sum(xs) / 6, 1)}
+R: The average is {dec(sum(xs) / 6, 1)} km.
+R: Your long runs average {dec(sum(xs) / 6, 1)} km.
+
+=== lt204-max-pressure
+a = 28..36
+b = 28..36
+c = 28..36
+d = 28..36
+e = 28..36
+f = 28..36
+let xs = [a, b, c, d, e, f]
+Q: Tyre pressures in psi: {a}, {b}, {c}, {d}, {e}, {f}. Highest?
+V: let psi = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(psi)
+A: {max(xs)}
+R: The highest is {max(xs)} psi.
+R: {max(xs)} psi.
+
+=== lt205-min-of-days
+a = 30..60
+b = 30..60
+c = 30..60
+d = 30..60
+e = 30..60
+f = 30..60
+g = 30..60
+let xs = [a, b, c, d, e, f, g]
+Q: Fewest minutes of exercise I did in a day this week, out of {a}, {b}, {c}, {d}, {e}, {f}, {g}?
+V: let mins = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer min(mins)
+A: {min(xs)}
+R: The fewest was {min(xs)} minutes.
+R: {min(xs)} minutes at the least.
+
+=== lt206-is-this-addition-right
+a = 23..79
+b = 23..79
+c = 23..79
+off = 0 | 0 | 0 | 1 | -1 | 10
+let xs = [a, b, c]
+let g = sum(xs) + off
+Q: Quick one. {a} plus {b} plus {c} equals {g}, true or not?
+V: answer (right: sum([{a}, {b}, {c}]) = {g}, total: sum([{a}, {b}, {c}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"True" if off == 0 else "Not true"}, it equals {sum(xs)}.
+R: {"Yes" if off == 0 else "No"}, the sum is {sum(xs)}.
+
+=== lt207-above-bound-pounds
+a = 5..60
+b = 5..60
+c = 5..60
+d = 5..60
+e = 5..60
+f = 5..60
+t = 20 | 25 | 30 | 40
+let xs = [a, b, c, d, e, f]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Prices in pounds: {a}, {b}, {c}, {d}, {e}, {f}. Dearer than {t}? Count them.
+V: let prices = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count p in prices where p > {t}
+A: {k}
+R: {k} {"is" if k == 1 else "are"} dearer than {t} pounds.
+R: {k:c} cost more than {t} pounds.
+
+=== lt208-missing-for-the-form
+a = 4..14
+b = 4..14
+c = 4..14
+d = 4..14
+e = 4..14
+t = 60 | 70 | 80
+let xs = [a, b, c, d, e]
+if sum(xs) < t
+Q: Volunteering hours so far: {a}, {b}, {c}, {d}, {e}. The course needs {t}. What's missing?
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}])
+A: {t - sum(xs)}
+R: {t - sum(xs)} hours are missing.
+R: You still lack {t - sum(xs)} hours.
+
+=== lt209-sort-small-ints-down
+a = 1..60
+b = 1..60
+c = 1..60
+d = 1..60
+e = 1..60
+f = 1..60
+g = 1..60
+let xs = [a, b, c, d, e, f, g]
+Q: biggest to smallest: {a}, {b}, {c}, {d}, {e}, {f}, {g}
+V: answer reverse(sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}]))
+A: {sorted(xs, reverse=True)}
+R: {sorted(xs, reverse=True)} is biggest to smallest.
+R: In that order: {sorted(xs, reverse=True)}.
+
+=== lt210-all-but-highest-temps
+a = 4..24
+b = 4..24
+c = 4..24
+d = 4..24
+e = 4..24
+f = 4..24
+let xs = [a, b, c, d, e, f]
+Q: Daily figures {a}, {b}, {c}, {d}, {e}, {f}. Add everything except the highest.
+V: let daily = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(daily) - max(daily)
+A: {sum(xs) - max(xs)}
+R: Everything but the highest adds up to {sum(xs) - max(xs)}.
+R: {sum(xs) - max(xs)}.
+
+=== lt211-range-beer
+a = 3.5..9.5 / 0.5
+b = 3.5..9.5 / 0.5
+c = 3.5..9.5 / 0.5
+d = 3.5..9.5 / 0.5
+e = 3.5..9.5 / 0.5
+let xs = [a, b, c, d, e]
+if max(xs) - min(xs) >= 2
+Q: A pint is {a:2}, {b:2}, {c:2}, {d:2} or {e:2} depending on the pub. What's the difference between the dearest and the cheapest?
+V: let pints = [{a}, {b}, {c}, {d}, {e}]
+answer max(pints) - min(pints)
+A: {max(xs) - min(xs)}
+R: The difference is {(max(xs) - min(xs)):2}.
+R: {(max(xs) - min(xs)):2} between the dearest and the cheapest.
+
+=== lt212-median-class-sizes
+a = 18..34
+b = 18..34
+c = 18..34
+d = 18..34
+e = 18..34
+f = 18..34
+let xs = [a, b, c, d, e, f]
+let s = sorted(xs)
+also: 2, 3, 4
+Q: Class sizes at our school: {a}, {b}, {c}, {d}, {e}, {f}. Median class size?
+V: let s = sort([{a}, {b}, {c}, {d}, {e}, {f}])
+answer round((get(s, 3) + get(s, 4)) / 2, 1)
+A: {dec((s[2] + s[3]) / 2, 1)}
+R: The median class size is {dec((s[2] + s[3]) / 2, 1)}.
+R: {dec((s[2] + s[3]) / 2, 1)} is the median.
+
+=== lt213-total-parking
+a = 2..15
+b = 2..15
+c = 2..15
+d = 2..15
+e = 2..15
+let xs = [a, b, c, d, e]
+Q: Parked for {a} hours, {b} hours, {c} hours, {d} hours and {e} hours this month. How many hours of parking altogether?
+V: let stays = [{a}, {b}, {c}, {d}, {e}]
+answer sum(stays)
+A: {sum(xs)}
+R: {sum(xs)} hours of parking altogether.
+R: You parked for {sum(xs)} hours.
+
+=== lt214-average-with-extra-number
+a = 60..95
+b = 60..95
+c = 60..95
+d = 60..95
+e = 60..95
+let xs = [a, b, c, d, e]
+Q: Out of 100, the five papers scored {a}, {b}, {c}, {d} and {e}. What did they average?
+V: let papers = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(papers), 1)
+A: {dec(sum(xs) / 5, 1)}
+R: They averaged {dec(sum(xs) / 5, 1)} out of 100.
+R: {dec(sum(xs) / 5, 1)} on average.
+
+=== lt215-highest-single
+a = 1.5..14.5 / 0.5
+b = 1.5..14.5 / 0.5
+c = 1.5..14.5 / 0.5
+d = 1.5..14.5 / 0.5
+e = 1.5..14.5 / 0.5
+f = 1.5..14.5 / 0.5
+let xs = [a, b, c, d, e, f]
+Q: The snowfall in cm on six days: {a}, {b}, {c}, {d}, {e}, {f}. Deepest fall in one day?
+V: let snow = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(snow)
+A: {max(xs)}
+R: The deepest fall was {max(xs)} cm.
+R: {max(xs)} cm in one day.
+
+=== lt216-lowest-of-seven
+a = 22..78
+b = 22..78
+c = 22..78
+d = 22..78
+e = 22..78
+f = 22..78
+g = 22..78
+let xs = [a, b, c, d, e, f, g]
+Q: Which of {a} {b} {c} {d} {e} {f} {g} is the least?
+V: let nums = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer min(nums)
+A: {min(xs)}
+R: The least is {min(xs)}.
+R: {min(xs)} is the least.
+
+=== lt217-count-over-hundred
+a = 60..160
+b = 60..160
+c = 60..160
+d = 60..160
+e = 60..160
+f = 60..160
+let xs = [a, b, c, d, e, f]
+let k = sum(1 for x in xs if x > 100)
+if 1 <= k <= 5 and 100 not in xs
+Q: Which of these went over a hundred? {a}, {b}, {c}, {d}, {e}, {f}. How many?
+V: let nums = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count n in nums where n > 100
+A: {k}
+R: {k} went over a hundred.
+R: {k:c} {"is" if k == 1 else "are"} over a hundred.
+
+=== lt218-owe-for-flights
+a = 80..320 / 10
+b = 80..320 / 10
+c = 80..320 / 10
+t = 600 | 700 | 800
+let xs = [a, b, c]
+if sum(xs) < t
+Q: Paid {a}, {b} and {c} euros of the {t} euro flight deposit. Remaining amount?
+V: answer {t} - sum([{a}, {b}, {c}])
+A: {t - sum(xs)}
+R: {t - sum(xs)} euros remain.
+R: You still owe {t - sum(xs)} euros.
+
+=== lt219-check-in-words
+a = 3..19
+b = 3..19
+c = 3..19
+d = 3..19
+off = 0 | 0 | 1 | -1 | 2
+let xs = [a, b, c, d]
+let g = sum(xs) + off
+Q: Ria says {a:w} and {b:w} and {c:w} and {d:w} make {g:w}. Does she have it right?
+V: answer (right: sum([{a}, {b}, {c}, {d}]) = {g}, total: sum([{a}, {b}, {c}, {d}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes, she does" if off == 0 else "No, she doesn't"}; they make {sum(xs)}.
+R: {"Yes" if off == 0 else "No"}, the right answer is {sum(xs)}.
+
+=== lt220-low-sorted
+a = 15..95
+b = 15..95
+c = 15..95
+d = 15..95
+e = 15..95
+f = 15..95
+g = 15..95
+h = 15..95
+let xs = [a, b, c, d, e, f, g, h]
+Q: Could I get these eight sorted please? {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}
+V: answer sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}])
+A: {sorted(xs)}
+R: Sorted: {sorted(xs)}.
+R: Of course: {sorted(xs)}.
+
+=== lt221-mean-price-pints-sale
+a = 12..58
+b = 12..58
+c = 12..58
+d = 12..58
+e = 12..58
+f = 12..58
+g = 12..58
+let xs = [a, b, c, d, e, f, g]
+Q: Seven jackets in the sale: {a}, {b}, {c}, {d}, {e}, {f}, {g} bucks. Mean price?
+V: let jackets = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer round(mean(jackets), 2)
+A: {dec(sum(xs) / 7, 2)}
+R: The mean price is {dec(sum(xs) / 7, 2):2} bucks.
+R: About {dec(sum(xs) / 7, 2):2} bucks each.
+
+=== lt222-total-last-quarter
+a = 1200..9800 / 100
+b = 1200..9800 / 100
+c = 1200..9800 / 100
+let xs = [a, b, c]
+Q: Revenue for October, November and December was {a:,}, {b:,} and {c:,}. Quarter total?
+V: let months = [{a}, {b}, {c}]
+answer sum(months)
+A: {sum(xs)}
+R: The quarter total is {sum(xs):,}.
+R: {sum(xs):,} for the quarter.
+
+=== lt223-the-top-mark
+a = 41..99
+b = 41..99
+c = 41..99
+d = 41..99
+e = 41..99
+let xs = [a, b, c, d, e]
+Q: Results came back, {a} {b} {c} {d} {e}. Top mark?
+V: let results = [{a}, {b}, {c}, {d}, {e}]
+answer max(results)
+A: {max(xs)}
+R: The top mark is {max(xs)}.
+R: {max(xs)} is the top.
+
+=== lt224-range-of-dates-days
+a = 3..30
+b = 3..30
+c = 3..30
+d = 3..30
+e = 3..30
+f = 3..30
+let xs = [a, b, c, d, e, f]
+if max(xs) - min(xs) >= 6
+Q: Delivery took {a}, {b}, {c}, {d}, {e} and {f} days on six orders. What is the range?
+V: let waits = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(waits) - min(waits)
+A: {max(xs) - min(xs)}
+R: The range is {max(xs) - min(xs)} days.
+R: Between the quickest and slowest delivery: {max(xs) - min(xs)} days.
+
+=== lt225-short-on-sandwich-money
+a = 2..12
+b = 2..12
+c = 2..12
+d = 2..12
+e = 2..12
+t = 35 | 40 | 45
+let xs = [a, b, c, d, e]
+if sum(xs) < t
+Q: Five of us chipped in {a}, {b}, {c}, {d} and {e} for the party food that costs {t}. What do we lack?
+V: answer {t} - sum([{a}, {b}, {c}, {d}, {e}])
+A: {t - sum(xs)}
+R: You lack {t - sum(xs)}.
+R: {t - sum(xs)} is still needed.
+
+=== lt226-median-guess
+a = 10..60
+b = 10..60
+c = 10..60
+d = 10..60
+e = 10..60
+let xs = [a, b, c, d, e]
+if len(set(xs)) == 5
+also: 3
+Q: Quiz answers: {a}, {b}, {c}, {d}, {e}. Median?
+V: let ans = sort([{a}, {b}, {c}, {d}, {e}])
+answer get(ans, 3)
+A: {sorted(xs)[2]}
+R: The median is {sorted(xs)[2]}.
+R: {sorted(xs)[2]}.
+
+=== lt228-fewer-than-limit-bags
+a = 8..28
+b = 8..28
+c = 8..28
+d = 8..28
+e = 8..28
+f = 8..28
+t = 15 | 18 | 20 | 23
+let xs = [a, b, c, d, e, f]
+if t not in xs
+let k = sum(1 for x in xs if x < t)
+Q: Check-in bag weights are {a}, {b}, {c}, {d}, {e}, {f} kg. Under {t} kg is fine for the small plane. How many are fine?
+V: let bags = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count w in bags where w < {t}
+A: {k}
+R: {k} {"bag is" if k == 1 else "bags are"} fine.
+R: {k:c} came in under {t} kg.
+
+=== lt229-avg-of-decimals-temps
+a = 10.5..24.5 / 0.5
+b = 10.5..24.5 / 0.5
+c = 10.5..24.5 / 0.5
+d = 10.5..24.5 / 0.5
+e = 10.5..24.5 / 0.5
+let xs = [a, b, c, d, e]
+Q: Mean temperature over {len(xs):w} days of {a}, {b}, {c}, {d} and {e}?
+V: let temps = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(temps), 1)
+A: {dec(sum(xs) / 5, 1)}
+R: The mean temperature is {dec(sum(xs) / 5, 1)}.
+R: {dec(sum(xs) / 5, 1)} degrees on average.
+
+=== lt230-the-lightest
+a = 3..19 / 0.5
+b = 3..19 / 0.5
+c = 3..19 / 0.5
+d = 3..19 / 0.5
+e = 3..19 / 0.5
+let xs = [a, b, c, d, e]
+Q: Parcels weigh {a}, {b}, {c}, {d}, {e} kg. Lightest?
+V: let parcels = [{a}, {b}, {c}, {d}, {e}]
+answer min(parcels)
+A: {min(xs)}
+R: The lightest is {min(xs)} kg.
+R: {min(xs)} kg.
+
+=== lt231-wrong-or-right-tally
+a = 2..18
+b = 2..18
+c = 2..18
+d = 2..18
+e = 2..18
+f = 2..18
+off = 0 | 0 | 0 | 2 | -2 | 6
+let xs = [a, b, c, d, e, f]
+let g = sum(xs) + off
+Q: Tally sheet: {a}, {b}, {c}, {d}, {e}, {f}. Total written at the bottom: {g}. Correct?
+V: answer (right: sum([{a}, {b}, {c}, {d}, {e}, {f}]) = {g}, total: sum([{a}, {b}, {c}, {d}, {e}, {f}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Correct" if off == 0 else "Incorrect"}; the tally adds up to {sum(xs)}.
+R: {"Yes" if off == 0 else "No"}, it should say {sum(xs)}.
+
+=== lt232-without-the-peak-sales-wk
+a = 12..90
+b = 12..90
+c = 12..90
+d = 12..90
+e = 12..90
+f = 12..90
+g = 12..90
+let xs = [a, b, c, d, e, f, g]
+Q: Cakes sold: Mon {a}, Tue {b}, Wed {c}, Thu {d}, Fri {e}, Sat {f}, Sun {g}. Total not counting the best day?
+V: let cakes = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(cakes) - max(cakes)
+A: {sum(xs) - max(xs)}
+R: Not counting the best day, {sum(xs) - max(xs)} cakes.
+R: {sum(xs) - max(xs)} cakes on the other days.
+
+=== lt233-sorted-ages-old-first
+a = 25..90
+b = 25..90
+c = 25..90
+d = 25..90
+e = 25..90
+let xs = [a, b, c, d, e]
+Q: Seat the guests with the eldest first. Their ages are {a}, {b}, {c}, {d}, {e}.
+V: answer reverse(sort([{a}, {b}, {c}, {d}, {e}]))
+A: {sorted(xs, reverse=True)}
+R: Eldest first: {sorted(xs, reverse=True)}.
+R: Seating by age gives {sorted(xs, reverse=True)}.
+
+=== lt234-pay-total-hours-words
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+e = 3..9
+let xs = [a, b, c, d, e]
+Q: Worked {a:w} hours, then {b:w}, then {c:w}, then {d:w}, then {e:w}. Total hours?
+V: let shifts = [{a}, {b}, {c}, {d}, {e}]
+answer sum(shifts)
+A: {sum(xs)}
+R: That's {sum(xs)} hours in total.
+R: {sum(xs)} hours.
+
+=== lt235-highest-price-ticket
+a = 30..220 / 5
+b = 30..220 / 5
+c = 30..220 / 5
+d = 30..220 / 5
+e = 30..220 / 5
+f = 30..220 / 5
+let xs = [a, b, c, d, e, f]
+Q: tickets cost {a}, {b}, {c}, {d}, {e} and {f} kr, whats the dearest?
+V: let tickets = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(tickets)
+A: {max(xs)}
+R: The dearest is {max(xs)} kr.
+R: {max(xs)} kr.
+
+=== lt236-avg-over-nine
+a = 20..50
+b = 20..50
+c = 20..50
+d = 20..50
+e = 20..50
+f = 20..50
+g = 20..50
+h = 20..50
+i = 20..50
+let xs = [a, b, c, d, e, f, g, h, i]
+Q: Nine matches, minutes played in each: {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}, {i}. Average minutes played per match?
+V: let mins = [{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}, {i}]
+answer round(mean(mins), 1)
+A: {dec(sum(xs) / 9, 1)}
+R: You played {dec(sum(xs) / 9, 1)} minutes per match on average.
+R: {dec(sum(xs) / 9, 1)} minutes a match.
+
+=== lt237-lowest-of-prices-eur
+a = 2.5..15.5 / 0.5
+b = 2.5..15.5 / 0.5
+c = 2.5..15.5 / 0.5
+d = 2.5..15.5 / 0.5
+let xs = [a, b, c, d]
+Q: Same book, four sites: {a:2}, {b:2}, {c:2}, {d:2} euros. Lowest?
+V: let sites = [{a}, {b}, {c}, {d}]
+answer min(sites)
+A: {min(xs)}
+R: The lowest is {min(xs):2} euros.
+R: {min(xs):2} euros.
+
+=== lt238-how-many-reach
+a = 30..100
+b = 30..100
+c = 30..100
+d = 30..100
+e = 30..100
+f = 30..100
+g = 30..100
+t = 50 | 60 | 70
+let xs = [a, b, c, d, e, f, g]
+if t not in xs
+let k = sum(1 for x in xs if x > t)
+Q: Fitness test scores {a}, {b}, {c}, {d}, {e}, {f}, {g}; the bar is {t}. Number clearing it?
+V: let scores = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count s in scores where s > {t}
+A: {k}
+R: {k} cleared it.
+R: {k} {"person" if k == 1 else "people"} got above {t}.
+
+=== lt239-total-weights-grams
+a = 120..980 / 10
+b = 120..980 / 10
+c = 120..980 / 10
+d = 120..980 / 10
+e = 120..980 / 10
+let xs = [a, b, c, d, e]
+Q: Postal scale shows {a} g, {b} g, {c} g, {d} g, {e} g for the five parcels, what's the whole weight
+V: let letters = [{a} g, {b} g, {c} g, {d} g, {e} g]
+answer sum(letters)
+A: {sum(xs)} g
+R: The whole weight is {sum(xs)} g.
+R: {sum(xs)} g altogether.
+
+=== lt240-median-heights-even
+a = 150..190
+b = 150..190
+c = 150..190
+d = 150..190
+e = 150..190
+f = 150..190
+g = 150..190
+h = 150..190
+let xs = [a, b, c, d, e, f, g, h]
+let s = sorted(xs)
+also: 4, 5
+Q: The eight players are {a}, {b}, {c}, {d}, {e}, {f}, {g} and {h} cm tall. What is the median height?
+V: let s = sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}])
+answer round((get(s, 4) + get(s, 5)) / 2, 1)
+A: {dec((s[3] + s[4]) / 2, 1)}
+R: The median height is {dec((s[3] + s[4]) / 2, 1)} cm.
+R: {dec((s[3] + s[4]) / 2, 1)} cm is the median.
+
+=== lt241-spread-timings
+a = 4..28
+b = 4..28
+c = 4..28
+d = 4..28
+e = 4..28
+let xs = [a, b, c, d, e]
+if max(xs) - min(xs) >= 7
+Q: What's the range of {a}, {b}, {c}, {d}, {e}?
+V: let nums = [{a}, {b}, {c}, {d}, {e}]
+answer max(nums) - min(nums)
+A: {max(xs) - min(xs)}
+R: The range is {max(xs) - min(xs)}.
+R: {max(xs) - min(xs)}.
+
+=== lt242-still-need-grams
+a = 50..300 / 25
+b = 50..300 / 25
+c = 50..300 / 25
+t = 500 | 600 | 750
+let xs = [a, b, c]
+if sum(xs) < t
+Q: I have {a}, {b} and {c} grams of dough and the recipe wants {t} grams. How much more do I need to make?
+V: answer {t} - sum([{a}, {b}, {c}])
+A: {t - sum(xs)}
+R: You need {t - sum(xs)} more grams.
+R: Make another {t - sum(xs)} grams.
+
+=== lt243-total-no-peak-words
+a = 2..25
+b = 2..25
+c = 2..25
+d = 2..25
+e = 2..25
+let xs = [a, b, c, d, e]
+Q: Of {len(xs):w} bags with {a}, {b}, {c}, {d} and {e} apples, give the biggest to the neighbour; how many apples do I keep?
+V: let bags = [{a}, {b}, {c}, {d}, {e}]
+answer sum(bags) - max(bags)
+A: {sum(xs) - max(xs)}
+R: You keep {sum(xs) - max(xs)} apples.
+R: {sum(xs) - max(xs)} apples are yours.
+
+=== lt244-avg-income-k
+a = 22..68
+b = 22..68
+c = 22..68
+d = 22..68
+let xs = [a, b, c, d]
+Q: Incomes in the street, in thousands: {a}, {b}, {c}, {d}. Mean?
+V: let incomes = [{a}, {b}, {c}, {d}]
+answer round(mean(incomes), 2)
+A: {dec(sum(xs) / 4, 2)}
+R: The mean is {dec(sum(xs) / 4, 2)} thousand.
+R: {dec(sum(xs) / 4, 2)} thousand on average.
+
+=== lt245-short-sort-time
+a = 4..59
+b = 4..59
+c = 4..59
+d = 4..59
+let xs = [a, b, c, d]
+Q: Rank by minutes, longest wait first: {a}, {b}, {c}, {d}
+V: answer reverse(sort([{a}, {b}, {c}, {d}]))
+A: {sorted(xs, reverse=True)}
+R: Longest wait first: {sorted(xs, reverse=True)}.
+R: Ranked: {sorted(xs, reverse=True)}.
+
+=== lt246-below-line-count-scores
+a = 20..80
+b = 20..80
+c = 20..80
+d = 20..80
+e = 20..80
+f = 20..80
+g = 20..80
+h = 20..80
+t = 35 | 40 | 45 | 50
+let xs = [a, b, c, d, e, f, g, h]
+if t not in xs
+let k = sum(1 for x in xs if x < t)
+Q: Failing means below {t}. Marks: {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}. How many fail?
+V: let marks = [{a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}]
+answer count m in marks where m < {t}
+A: {k}
+R: Failing: {k}.
+R: {k:c} of them below {t}.
+
+=== lt247-given-total-rain-check
+a = 2..40
+b = 2..40
+c = 2..40
+d = 2..40
+e = 2..40
+f = 2..40
+g = 2..40
+off = 0 | 0 | 0 | 1 | -3 | 4
+let xs = [a, b, c, d, e, f, g]
+let g2 = sum(xs) + off
+Q: Rain gauge log in mm: {a}, {b}, {c}, {d}, {e}, {f}, {g}. Weekly total entered as {g2}. Did I add it right?
+V: answer (right: sum([{a}, {b}, {c}, {d}, {e}, {f}, {g}]) = {g2}, total: sum([{a}, {b}, {c}, {d}, {e}, {f}, {g}]))
+A: (right: {"true" if off == 0 else "false"}, total: {sum(xs)})
+R: {"Yes" if off == 0 else "No"}, the week's total is {sum(xs)} mm.
+R: {"You did" if off == 0 else "You didn't"}; it comes to {sum(xs)} mm.
+
+=== lt248-highest-in-column
+a = 100..990 / 10
+b = 100..990 / 10
+c = 100..990 / 10
+d = 100..990 / 10
+e = 100..990 / 10
+let xs = [a, b, c, d, e]
+Q: Column B:
+{a}
+{b}
+{c}
+{d}
+{e}
+highest value in it?
+V: let col = [{a}, {b}, {c}, {d}, {e}]
+answer max(col)
+A: {max(xs)}
+R: The highest value is {max(xs)}.
+R: {max(xs)}.
+
+=== lt249-cheapest-three-decimals
+a = 1.10..2.40 / 0.01
+b = 1.10..2.40 / 0.01
+c = 1.10..2.40 / 0.01
+d = 1.10..2.40 / 0.01
+e = 1.10..2.40 / 0.01
+f = 1.10..2.40 / 0.01
+let xs = [a, b, c, d, e, f]
+Q: Diesel is {a:2}, {b:2}, {c:2}, {d:2}, {e:2}, {f:2} at the six stations along the motorway, where do I fill up cheapest? Price only.
+V: let diesel = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer min(diesel)
+A: {min(xs)}
+R: The cheapest is {min(xs):2}.
+R: Fill up at {min(xs):2}.
+
+=== lt250-total-fruit-baskets
+a = 4..24
+b = 4..24
+c = 4..24
+d = 4..24
+e = 4..24
+f = 4..24
+g = 4..24
+let xs = [a, b, c, d, e, f, g]
+Q: baskets today: {a}, {b}, {c}, {d}, {e}, {f}, {g}; sum them up
+V: let baskets = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(baskets)
+A: {sum(xs)}
+R: The baskets sum to {sum(xs)}.
+R: {sum(xs)} baskets.

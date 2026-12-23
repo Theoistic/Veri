@@ -1,0 +1,2484 @@
+=== co-jacket-sale
+p = 60..220 / 5
+d = 15..60 / 5
+Q: the jacket was £{p} and it's {d}% off, what do I pay?
+V: answer {p} * (1 - {d}%)
+A: {p*(1-d/100)}
+R: You pay £{p*(1-d/100):2} for the jacket.
+R: After {d}% off it comes to £{p*(1-d/100):2}.
+
+=== co-trainers-saving
+p = 45..150 / 5
+d = 10..50 / 5
+Q: Trainers marked {p} euros, minus {d} percent. How much do I save?
+V: answer {d}% * {p}
+A: {d/100*p}
+R: You save {d/100*p:2} euros.
+R: That {d} percent takes {d/100*p:2} euros off.
+
+=== co-before-sale-dress
+b = 40..160 / 10
+d = 20 | 25 | 40 | 50
+let p = b * (100 - d) / 100
+Q: I paid ${p:2} for a dress that was reduced by {d}%. What did it cost before the sale?
+V: answer {p} / (1 - {d}%)
+A: {b}
+R: It was ${b:2} before the sale.
+R: Before the {d}% reduction the dress cost ${b:2}.
+
+=== co-was-now-jeans
+w = 50..120 / 5
+n = 30..100 / 5
+if n < w
+Q: jeans, was £{w}, now £{n}. how much cheaper is that?
+V: answer {w} - {n}
+A: {w-n}
+R: They are £{w-n} cheaper.
+R: £{w-n} off the old price.
+Q: and what percent off is that? round to a whole number please
+V: answer round(({w} - {n}) / {w} * 100, 0)
+A: {dec((w-n)/w*100,0)}
+R: That is about {dec((w-n)/w*100,0)} percent off.
+
+=== co-code-on-top
+p = 70..200 / 10
+d = 20..40 / 10
+c = 5..15 / 5
+Q: Coat is {d}% off already, then I typed a code for another {c}% on top, taken off the sale price. Started at €{p}. Final price?
+V: answer round({p} * (1 - {d}%) * (1 - {c}%), 2)
+A: {dec(p*(1-d/100)*(1-c/100),2)}
+R: You end up paying €{dec(p*(1-d/100)*(1-c/100),2):2}.
+R: The coat comes to €{dec(p*(1-d/100)*(1-c/100),2):2} with both discounts.
+
+=== co-voucher-shirt
+p = 18..45 / 1.5
+n = 2..5
+v = 5..15 / 5
+if n * p > v + 10
+Q: {n:w} shirts at {p:2} quid each and a {v} quid voucher, what's the bill?
+V: answer {n} * {p} - {v}
+A: {n*p - v}
+R: The bill is £{n*p-v:2}.
+R: £{n*p-v:2} after the voucher.
+
+=== co-delivery-free
+p = 22..40 / 2
+n = 1..3
+lim = 60..80 / 10
+dl = 3..6 / 0.5
+Q: Delivery costs {dl:2} bucks unless you spend {lim}. I'm getting {n:w} hoodie{n:s} at {p} each. Will I pay for delivery?
+V: let total = {n} * {p}
+answer (free: total >= {lim}, total: total)
+A: (free: {n*p >= lim}, total: {n*p})
+R: {"No, delivery is free" if n*p >= lim else "Yes, you will pay for delivery"}, the order comes to {n*p} bucks.
+R: {"No, it is free" if n*p >= lim else "Yes, delivery is charged"}, your basket is {n*p} bucks.
+
+=== co-return-one-of-three
+p = 25..80 / 5
+n = 3..5
+r = 1..2
+Q: I ordered {n:w} tops at £{p} each and am sending {r:w} back. What is the refund?
+V: answer {r} * {p}
+A: {r*p}
+R: You get £{r*p} back.
+R: The refund is £{r*p}.
+Q: so what have I kept, in money?
+V: answer ({n} - {r}) * {p}
+A: {(n-r)*p}
+R: You are keeping £{(n-r)*p} worth.
+
+=== co-sizes-send-back
+p = 30..90 / 5
+Q: bought the same boots in 40, 41 and 42 at {p} euros a pair, 41 fits, rest go back. what do I end up paying?
+V: answer {p}
+A: {p}
+R: You pay {p} euros for the pair that fits.
+R: Just {p} euros, for the 41.
+
+=== co-bogof-socks
+p = 4..12 / 0.5
+n = 6..12 / 2
+Q: socks are buy one get one free at {p:2} a pair. i need {n:w} pairs. cost?
+V: answer ({n} / 2) * {p}
+A: {n/2*p}
+R: {n:w} pairs cost you {n/2*p:2}.
+R: You pay for half of them, so {n/2*p:2}.
+
+=== co-two-for-one-odd
+p = 14..40 / 2
+n = 3 | 5 | 7
+Q: Two-for-one on tees at {p} dollars, you pay for the dearer of each pair and they're all the same price. I want {n}. Total?
+V: answer ceiling({n} / 2) * {p}
+A: {ceil(n/2)*p}
+R: {ceil(n/2)*p} dollars in total.
+R: You pay for {ceil(n/2):w} of them, so {ceil(n/2)*p} dollars.
+
+=== co-shop-cheaper
+a = 40..110 / 5
+b = 40..110 / 5
+d = 3..8
+if a != b + d and a != b
+Q: Same parka: {a} at shop A, {b} at shop B plus {d} postage. Which is cheaper and by how much?
+V: let sa = {a}
+let sb = {b} + {d}
+answer (cheaper: if sa < sb then "shop A" else "shop B", by: abs(sa - sb))
+A: (cheaper: "{"shop A" if a < b + d else "shop B"}", by: {abs(a - b - d)})
+R: {"Shop A" if a < b + d else "Shop B"} is cheaper, by {abs(a-b-d)}.
+R: Go with {"shop A" if a < b + d else "shop B"}, it saves you {abs(a-b-d)}.
+
+=== co-outlet-pct
+o = 80..300 / 10
+d = 40 | 50 | 60 | 70
+Q: Outlet says {d} percent off the RRP of {o} on a leather bag, what's the outlet price
+V: answer {o} * (1 - {d}%)
+A: {o*(100-d)/100}
+R: {o*(100-d)/100:2} at the outlet.
+R: The outlet price is {o*(100-d)/100:2}.
+
+=== co-gift-card-left
+g = 50 | 75 | 100 | 150
+p = 20..70 / 5
+q = 5..35 / 5
+if p + q < g
+Q: I've got a ${g} gift card. Bought a belt ({p}) then socks ({q}). How much is still on it?
+V: answer {g} - {p} - {q}
+A: {g-p-q}
+R: ${g-p-q} is left on the card.
+R: You still have ${g-p-q} to spend.
+
+=== co-gift-card-enough
+g = 30..100 / 10
+p = 25..120 / 5
+dl = 4
+Q: Does a {g} pound gift card cover a {p} pound jumper plus {dl} for delivery? How much is missing or left?
+V: let total = {p} + {dl}
+answer (covers: total <= {g}, total: total, left: {g} - total)
+A: (covers: {p + dl <= g}, total: {p + dl}, left: {g - p - dl})
+R: {"Yes" if p + dl <= g else "No"}, the order comes to {p+dl} pounds against {g} on the card, so {abs(g-p-dl)} pounds {"is left" if p + dl <= g else "is missing"}.
+R: {"Yes, it covers it" if p + dl <= g else "No, it falls short"}, the jumper and delivery are {p+dl} pounds and {abs(g-p-dl)} pounds {"remain" if p + dl <= g else "are missing"}.
+
+=== co-pct-plus-delivery
+p = 40..160 / 10
+d = 10..30 / 10
+dl = 3.5 | 4.5 | 5.95
+Q: Hoodie costs {p} before the {d}% discount, then {dl:2} to ship it. All in?
+V: answer {p} * (1 - {d}%) + {dl}
+A: {p*(1-d/100) + dl}
+R: All in it is {p*(1-d/100)+dl:2}.
+R: You pay {p*(1-d/100)+dl:2} including shipping.
+
+=== co-half-price-second
+p = 20..60 / 5
+Q: Second pair half price. Two pairs of {p}-pound jeans, total?
+V: answer {p} + {p} / 2
+A: {p + p/2}
+R: £{p+p/2} for the two.
+R: That comes to £{p+p/2:2}.
+
+=== co-thirds-off
+p = 30..120 / 15
+also: 3
+Q: A third off the {p} coat, how much is it now?
+V: answer {p} - {p} / 3
+A: {p - p/3}
+R: It is {p-p/3:2} now.
+R: A third off leaves {p-p/3:2}.
+
+=== co-shoes-quarter-after
+p = 60..200 / 20
+also: 25
+Q: quarter off shoes that cost {p:w} kroner, price now? and what do i save
+V: answer (pay: {p} * (1 - 25%), save: 25% * {p})
+A: (pay: {p*3/4}, save: {p/4})
+R: You pay {p*3/4} kroner and save {p/4} kroner.
+R: Now {p*3/4} kroner, a saving of {p/4} kroner.
+
+=== co-dozen-socks
+p = 1.5..3.5 / 0.25
+also: 12
+Q: Ordering a dozen pairs of work socks at {p:2} per pair, no delivery fee, what do I owe?
+V: answer 12 * {p}
+A: {12*p}
+R: You owe {12*p:2}.
+R: A dozen pairs come to {12*p:2}.
+
+=== co-free-delivery-short
+t = 20..55 / 5
+lim = 60 | 75 | 100
+Q: basket is {t}, free postage from {lim}. how much more to spend?
+V: answer {lim} - {t}
+A: {lim - t}
+R: Spend {lim-t} more for free postage.
+R: You are {lim-t} short of free delivery.
+
+=== co-pct-from-two-prices
+w = 40..200 / 10
+n = 20..150 / 10
+if n < w
+Q: That jumper used to be {w} pounds and is {n} now. By what percent did it drop, to one decimal?
+V: answer round(({w} - {n}) / {w} * 100, 1)
+A: {dec((w-n)/w*100,1)}
+R: It dropped by {dec((w-n)/w*100,1)} percent.
+R: About {dec((w-n)/w*100,1)}% cheaper than before.
+
+=== co-five-shirts-cart
+n = 4..9
+p = 12..30
+Q: {n} shirts, {p} each, what's the cart total
+V: answer {n} * {p}
+A: {n*p}
+R: The cart total is {n*p}.
+R: {n*p} for the lot.
+
+=== co-sale-then-ship-ask
+p = 35..95 / 5
+d = 20 | 30 | 40
+sh = 4.99 | 5.99 | 6.50
+Q: Hi, the item is listed at {p} and there's {d}% off today, then shipping of {sh:2}. What will the card be charged?
+V: answer round({p} * (1 - {d}%) + {sh}, 2)
+A: {dec(p*(1-d/100)+sh,2)}
+R: Your card will be charged {dec(p*(1-d/100)+sh,2):2}.
+R: The total charge is {dec(p*(1-d/100)+sh,2):2}.
+
+=== co-price-per-item-multi
+t = 36..96 / 6
+n = 3 | 4 | 6
+Q: my order of {n:w} t-shirts was {t:2} altogether. what did each one cost?
+V: answer {t} / {n}
+A: {t/n}
+R: Each one cost {t/n:2}.
+R: {t/n:2} apiece.
+
+=== co-which-bigger-saving
+o1 = 60..150 / 10
+d1 = 20..40 / 10
+o2 = 60..150 / 10
+d2 = 15 | 25 | 35
+let s1 = o1 * d1 / 100
+let s2 = o2 * d2 / 100
+if s1 != s2
+Q: Boots {o1} with {d1}% off, or a bag {o2} with {d2}% off. Which one saves more money, and how much does it save?
+V: let boots = {d1}% * {o1}
+let bag = {d2}% * {o2}
+answer (more: if boots > bag then "boots" else "bag", saving: max(boots, bag))
+A: (more: "{"boots" if s1 > s2 else "bag"}", saving: {max(s1, s2)})
+R: The {"boots" if s1 > s2 else "bag"} saves more, {max(s1,s2):2} off.
+R: Take the {"boots" if s1 > s2 else "bag"}, you save {max(s1,s2):2}.
+
+=== co-restock-gift-card-topup
+g = 20 | 30 | 40
+t = 55..140 / 5
+Q: I have {g} on a gift card and the basket is {t}. how much do I put on my own card
+V: answer {t} - {g}
+A: {t-g}
+R: {t-g} goes on your own card.
+R: You pay {t-g} yourself.
+
+=== co-vat-free-export
+p = 60..240 / 30
+also: 1.2
+Q: Price on the site is {p} with 20% sales tax inside it. What is it without the tax?
+V: answer {p} / 1.2
+A: {dec(p/1.2,2)}
+R: Without the tax it is {dec(p/1.2,2):2}.
+R: {dec(p/1.2,2):2} before tax.
+
+=== co-free-ship-which
+a = 28..60 / 4
+b = 12..30 / 3
+lim = 50
+Q: Two things in the basket, {a} and {b}. Do I reach the {lim} for free shipping?
+V: let total = {a} + {b}
+answer (free: total >= {lim}, total: total)
+A: (free: {a + b >= lim}, total: {a + b})
+R: {"Yes" if a + b >= lim else "No"}, the basket comes to {a+b}.
+R: {"Yes, free shipping applies" if a + b >= lim else "No, not yet"}, the total is {a+b}.
+
+=== co-return-deadline
+k = 0..60
+let d = date(2026, 11, 20) + days(k)
+r = 14 | 28 | 30
+Q: Parcel arrived on {d}, returns are accepted for {r} days. Last day to send it back?
+V: answer {d} + {r} days
+A: {d + days(r)}
+R: The last day is {d + days(r)}.
+R: Send it back by {d + days(r)}.
+
+=== co-delivery-weekday
+k = 0..40
+let d = date(2026, 11, 2) + days(k)
+Q: I ordered boots on {d}. What day of the week was that?
+V: answer weekday({d})
+A: {weekday(d)}
+R: That was a {weekday(d)}.
+R: It was {weekday(d)}.
+
+=== co-days-until-arrival
+k = 5..30
+let d = date(2026, 12, 1)
+Q: Ordered a coat on 1 December 2026 and it turned up {k:w} days later. What date did it arrive?
+V: answer date(2026, 12, 1) + {k} days
+A: {d + days(k)}
+R: It arrived on {d + days(k)}.
+R: {d + days(k)} is when it showed up.
+
+=== co-refund-wait
+k = 3..20
+Q: Posted the return back on 3 January 2027, they say the refund takes {k} days. When do I get the money?
+V: answer date(2027, 1, 3) + {k} days
+A: {date(2027,1,3) + days(k)}
+R: You get the money on {date(2027,1,3) + days(k)}.
+R: Expect it on {date(2027,1,3) + days(k)}.
+
+=== co-three-sizes-return-two
+p = 40..100 / 10
+dl = 4.5 | 5 | 6
+Q: Got a blazer in three sizes at {p} each plus {dl:2} delivery on the whole lot. Two go back and delivery isn't refunded. What have I paid net?
+V: answer {p} + {dl}
+A: {p + dl}
+R: Net you have paid {p+dl:2}.
+R: You are out {p+dl:2} in the end.
+
+=== co-return-fee
+p = 30..90 / 10
+f = 2.5 | 3 | 3.5
+Q: Three pairs of jeans at {p} each, I return one and they charge {f:2} for the return. What do I get refunded?
+V: answer {p} - {f}
+A: {p - f}
+R: You get {p-f:2} back.
+R: The refund is {p-f:2}.
+
+=== co-total-after-returns-list
+a = 20..60 / 5
+b = 15..50 / 5
+c = 10..40 / 5
+d = 25..70 / 5
+Q: Order was a {a} top, a {b} skirt, a {c} scarf and a {d} cardigan. Skirt and scarf go back. What stays on the bill?
+V: answer {a} + {d}
+A: {a + d}
+R: {a+d} stays on the bill.
+R: You keep {a+d} worth.
+
+=== co-total-all-four
+a = 20..60 / 5
+b = 15..50 / 5
+c = 10..40 / 5
+d = 25..70 / 5
+Q: top {a}, skirt {b}, scarf {c}, cardigan {d}. all together?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: Together that is {a+b+c+d}.
+R: {a+b+c+d} for all four.
+
+=== co-priciest-in-cart
+a = 20..60 / 5
+b = 15..50 / 5
+c = 10..40 / 5
+d = 25..70 / 5
+if len({a,b,c,d}) == 4
+Q: What's the most expensive thing and the cheapest thing in my basket? Prices {a}, {b}, {c}, {d}.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (dearest: max(xs), cheapest: min(xs))
+A: (dearest: {max(a,b,c,d)}, cheapest: {min(a,b,c,d)})
+R: The dearest is {max(a,b,c,d)} and the cheapest is {min(a,b,c,d)}.
+R: Most {max(a,b,c,d)}, least {min(a,b,c,d)}.
+
+=== co-average-price
+a = 20..60 / 5
+b = 15..50 / 5
+c = 10..40 / 5
+d = 25..70 / 5
+let t = a + b + c + d
+if t % 4 == 0
+Q: four bits of clothing cost {a}, {b}, {c} and {d}. average price each?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {t/4}
+R: The average is {t/4}.
+R: About {t/4} each on average.
+
+=== co-how-many-over-fifty
+a = 20..80 / 5
+b = 15..80 / 5
+c = 10..80 / 5
+d = 25..80 / 5
+e = 30..90 / 5
+also: 50
+Q: My basket: {a}, {b}, {c}, {d}, {e}. How many of those items cost more than 50?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > 50
+A: {sum(1 for x in (a,b,c,d,e) if x > 50)}
+R: That makes {sum(1 for x in (a,b,c,d,e) if x > 50):w} items over 50.
+R: {sum(1 for x in (a,b,c,d,e) if x > 50)} items are over 50.
+
+=== co-sort-prices
+a = 20..60 / 5
+b = 15..50 / 5
+c = 10..40 / 5
+d = 25..70 / 5
+if len({a,b,c,d}) == 4
+Q: Put these in order from cheapest to dearest: {a}, {b}, {c}, {d}.
+V: answer sort([{a}, {b}, {c}, {d}])
+A: [{", ".join(str(x) for x in sorted([a,b,c,d]))}]
+R: Cheapest first: {", ".join(str(x) for x in sorted([a,b,c,d]))}.
+R: In order, that is {", ".join(str(x) for x in sorted([a,b,c,d]))}.
+
+=== co-two-unknown-pair
+t = 60..120 / 10
+k = 2 | 3
+let s = t / (k + 1)
+if s == floor(s)
+Q: Shirt and trousers came to {t} together on the receipt, trousers were {k:w} times the shirt. What was each?
+V: answer find shirt, trousers in 0..{t}
+  where trousers = {k} * shirt
+    and shirt + trousers = {t}
+A: 1 solution shirt = {s}, trousers = {k*s}
+R: The shirt was {s} and the trousers {k*s}.
+R: Shirt {s}, trousers {k*s}.
+
+=== co-solve-unit-price
+n = 3..8
+p = 12..30
+let tot = n * p + 6
+also: 6
+Q: I bought {n:w} identical tees, paid {tot} including a 6 postage fee. How much was one tee?
+V: answer solve {n} * x + 6 = {tot} for x
+A: x = {p}
+R: Each tee was {p}.
+R: One tee cost {p}.
+
+=== co-dozen-pairs-each-left
+n = 24..60 / 4
+k = 5..9
+Q: I have {n} euros to spend on socks at {k} euros a pair. How many pairs, and what's left?
+V: answer (pairs: {n} div {k}, left: {n} mod {k})
+A: (pairs: {n // k}, left: {n % k})
+R: You can buy {n//k} pairs and have {n%k} euros left.
+R: {n//k} pairs, with {n%k} euros left over.
+
+=== co-boxes-of-hangers
+n = 40..150 / 5
+k = 12
+Q: need {n} hangers for the shop order, they come in packs of {k}, how many packs
+V: answer ceiling({n} / {k})
+A: {ceil(n/k)}
+R: You need {ceil(n/k)} packs.
+R: {ceil(n/k):w} packs will do it.
+
+=== co-five-bucks-off-fifty
+p = 40..90 / 5
+also: 10, 50
+Q: code says 10 off when you spend 50 or more. my basket is {p}. what do I pay
+V: answer if {p} >= 50 then {p} - 10 else {p}
+A: {p - 10 if p >= 50 else p}
+R: You pay {p-10 if p >= 50 else p}.
+R: It comes to {p-10 if p >= 50 else p}.
+
+=== co-sale-stacked-two
+p = 80..200 / 20
+also: 20, 10
+Q: Sandals {p} euros. 20 percent off in the sale, then 10 percent off again at the till. Final?
+V: answer {p} * (1 - 20%) * (1 - 10%)
+A: {p*0.8*0.9}
+R: Final price is {p*0.8*0.9:2} euros.
+R: You pay {p*0.8*0.9:2} euros at the till.
+
+=== co-single-pct-equiv
+p = 100 | 200 | 150
+let two = p * 8 * 9 / 100
+let one = p * 7 / 10
+also: 20, 10, 30
+Q: Is 20% off and then another 10% off the same as 30% off in one go? On a {p} item, how much more do I pay with the two steps?
+V: let two = {p} * (1 - 20%) * (1 - 10%)
+let one = {p} * (1 - 30%)
+answer (same: two = one, more: two - one)
+A: (same: false, more: {two - one})
+R: No, the two steps cost {two-one:2} more than the single 30%.
+R: Not the same, you pay {two-one:2} more with two steps.
+
+=== co-half-off-clearance
+p = 30..120 / 10
+Q: half off everything on the clearance rail!! a {p} dollar skirt is how much now
+V: answer {p} / 2
+A: {p/2}
+R: The skirt is {p/2:2} dollars now.
+R: Half off makes it {p/2:2} dollars.
+
+=== co-two-codes-compare
+p = 100 | 120 | 200 | 300
+also: 15
+Q: Which is the better code on a {p} pound order, 15 pounds off or 10% off? And by how much?
+V: let flat = 15
+let pct = 10% * {p}
+answer (better: if flat > pct then "15 pounds off" else "10% off", by: abs(flat - pct))
+A: (better: "{"15 pounds off" if 15 > p/10 else "10% off"}", by: {abs(15 - p/10)})
+R: {"15 pounds off" if 15 > p/10 else "10% off"} is better, by {abs(15-p/10):2} pounds.
+R: Use the {"15 pounds off" if 15 > p/10 else "10% off"} code, it beats the other by {abs(15-p/10):2}.
+
+=== co-trousers-kids
+n = 3..5
+p = 9..18
+Q: School trousers for my {n:w} boys, {p} a pair, two pairs each. How much?
+V: answer {n} * 2 * {p}
+A: {n*2*p}
+R: That is {n*2*p} altogether.
+R: {n*2*p} for all the trousers.
+
+=== co-sleeper-spent-left
+b = 100..300 / 20
+a = 25..80 / 5
+c = 20..70 / 5
+if a + c < b
+Q: Budget for the week is {b} kr. I've spent {a} on a scarf and {c} on gloves. What's left?
+V: answer {b} - {a} - {c}
+A: {b-a-c}
+R: You have {b-a-c} kr left.
+R: {b-a-c} kr remaining.
+
+=== co-discount-given-both
+o = 60..240 / 20
+n = 30..120 / 10
+if n < o
+Q: Original price {o}, I paid {n}. What percentage discount did I get?
+V: answer round(({o} - {n}) / {o} * 100, 1)
+A: {dec((o-n)/o*100,1)}
+R: You got {dec((o-n)/o*100,1)} percent off.
+R: {dec((o-n)/o*100,1)}% off.
+
+=== co-kid-gift-card
+g = 10..40 / 5
+p = 3..9
+Q: Gift card of ${g}, t-shirts at ${p} each. how many can I get
+V: answer {g} div {p}
+A: {g // p}
+R: You can get {g//p} t-shirts.
+R: {g//p:w} of them.
+
+=== co-cap-and-scarf-set
+a = 12.5 | 14 | 16.5
+b = 18 | 21.5 | 24
+also: 5
+Q: Beanie {a:2}, scarf {b:2}, set price is 5 off the two. Set price?
+V: answer {a} + {b} - 5
+A: {a+b-5}
+R: The set costs {a+b-5:2}.
+R: You pay {a+b-5:2} for the set.
+
+=== co-ship-per-item
+n = 2..6
+p = 15..35 / 5
+s = 2.5 | 3
+Q: shipping is {s:2} per item and I want {n:w} scarves at {p} each. what will I pay in total
+V: answer {n} * ({p} + {s})
+A: {n*(p+s)}
+R: You will pay {n*(p+s):2} in total.
+R: {n*(p+s):2} all in.
+
+=== co-ordered-too-many
+n = 6..10
+p = 25..60 / 5
+k = 2..4
+Q: Oops, ordered {n} tops at £{p}. Sending back {k}. What do I owe now?
+V: answer ({n} - {k}) * {p}
+A: {(n-k)*p}
+R: You owe £{(n-k)*p}.
+R: £{(n-k)*p} for the ones you keep.
+
+=== co-price-before-tax
+p = 48 | 72 | 96 | 120
+also: 1.2
+Q: £{p} including 20% VAT for this coat. what is the VAT part?
+V: answer {p} - {p} / 1.2
+A: {p - p/1.2}
+R: The VAT is £{p-p/1.2:2}.
+R: £{p-p/1.2:2} of it is VAT.
+
+=== co-percent-of-order
+t = 80 | 120 | 160 | 200
+r = 15 | 25 | 35
+Q: they take {r}% restocking fee out of my {t} return, how much do I lose
+V: answer {r}% * {t}
+A: {r*t/100}
+R: You lose {r*t/100:2}.
+R: The fee is {r*t/100:2}.
+
+=== co-what-fee-left
+t = 80 | 120 | 160 | 200
+r = 10 | 20 | 25
+Q: Returning a {t} jacket with a {r} percent fee. What lands back in my account?
+V: answer {t} * (1 - {r}%)
+A: {t*(100-r)/100}
+R: {t*(100-r)/100:2} lands in your account.
+R: You get {t*(100-r)/100:2} back.
+
+=== co-time-delivery-slot
+h = 9..14
+also: 2
+Q: The courier said the parcel comes within two hours of {h}:00. By what time is it surely here?
+V: answer time({h}, 0) + 2 h
+A: time({h+2}, 0)
+R: It will come by {(h+2)*60:T}.
+R: Latest is {(h+2)*60:T}.
+
+=== co-sale-ends
+h = 20..22
+m = 0 | 15 | 30 | 45
+also: 3, 30
+Q: Flash sale started at {h*60+m:t} and runs for 3 hours and 30 minutes. When does it stop?
+V: answer time({h}, {m}) + 3 h + 30 min
+A: time({(h*60+m+210)%1440//60}, {(h*60+m+210)%1440%60})
+R: It ends at {(h*60+m+210) % 1440:t}.
+R: Sale ends {(h*60+m+210) % 1440:t}.
+
+=== co-learner-english
+p = 20..80 / 5
+d = 10..50 / 10
+Q: Please, price is {p} euro and discount is {d} percent. I pay how many euro?
+V: answer {p} * (1 - {d}%)
+A: {p*(100-d)/100}
+R: You pay {p*(100-d)/100:2} euro.
+R: It is {p*(100-d)/100:2} euro after the discount.
+
+=== co-tradesman-boots
+n = 2..6
+p = 85..140 / 5
+also: 10
+Q: Need {n:w} pairs of steel toe boots for the lads, {p} a pair, got a code for 10% off the lot. Total?
+V: answer {n} * {p} * (1 - 10%)
+A: {n*p*0.9}
+R: The total is {n*p*0.9:2}.
+R: {n*p*0.9:2} after the code.
+
+=== co-child-pocket
+m = 20..50 / 5
+p = 6..12
+Q: i have {m} dollars and a tee costs {p}, how many tees and how much is left over
+V: answer (tees: {m} div {p}, left: {m} mod {p})
+A: (tees: {m // p}, left: {m % p})
+R: You can buy {m//p} tees and {m%p} dollars is left.
+R: {m//p:w} tees, with {m%p} dollars left over.
+
+=== co-thinking-aloud
+a = 35..90 / 5
+b = 35..90 / 5
+if a != b
+Q: hmm so the first site wants {a} for the cardigan and the other one {b}... how much do I save going with the cheaper?
+V: answer abs({a} - {b})
+A: {abs(a-b)}
+R: You save {abs(a-b)}.
+R: The cheaper one saves you {abs(a-b)}.
+
+=== co-which-site-cheaper
+a = 35..90 / 5
+b = 35..90 / 5
+if a != b
+Q: site one, {a} bucks. site two, {b}. cheaper?
+V: answer if {a} < {b} then "site one" else "site two"
+A: "{"site one" if a < b else "site two"}"
+R: {"Site one" if a < b else "Site two"} is cheaper.
+R: Buy from {"site one" if a < b else "site two"}.
+
+=== co-three-shops-cheapest
+a = 40..80 / 5
+b = 40..80 / 5
+c = 40..80 / 5
+if len({a,b,c}) == 3
+Q: shoes are {a} in Leeds, {b} at the outlet and {c} online. where is it cheapest?
+V: let price = {{"Leeds": {a}, "the outlet": {b}, "online": {c} }}
+let low = min(values(price))
+answer first([s for s in keys(price) where get(price, s) = low])
+A: "{"Leeds" if a == min(a,b,c) else ("the outlet" if b == min(a,b,c) else "online")}"
+R: It is cheapest {"in Leeds" if a == min(a,b,c) else ("at the outlet" if b == min(a,b,c) else "online")}.
+R: Go {"to Leeds" if a == min(a,b,c) else ("to the outlet" if b == min(a,b,c) else "online")}, it is the lowest.
+
+=== co-cheapest-and-price
+a = 40..80 / 5
+b = 40..80 / 5
+c = 40..80 / 5
+if len({a,b,c}) == 3
+Q: Zalando wants {a}, Asos {b} and the outlet shop {c} for the same trainers. Who's cheapest and what do they charge?
+V: let price = {{"Zalando": {a}, "Asos": {b}, "the outlet shop": {c} }}
+let low = min(values(price))
+answer (who: first([s for s in keys(price) where get(price, s) = low]), price: low)
+A: (who: "{"Zalando" if a == min(a,b,c) else ("Asos" if b == min(a,b,c) else "the outlet shop")}", price: {min(a,b,c)})
+R: {"Zalando" if a == min(a,b,c) else ("Asos" if b == min(a,b,c) else "The outlet shop")} is cheapest at {min(a,b,c)}.
+R: The lowest price is {min(a,b,c)}, at {"Zalando" if a == min(a,b,c) else ("Asos" if b == min(a,b,c) else "the outlet shop")}.
+
+=== co-return-label-minutes
+p = 35..95 / 5
+Q: I'll return the {p} dollar jumper and rebuy the same one for 20% less. What does the new one cost?
+V: answer {p} * (1 - 20%)
+A: {p*0.8}
+R: The new one costs {p*0.8:2} dollars.
+R: {p*0.8:2} dollars.
+
+=== co-shoe-size-cm
+c = 24..30
+Q: My foot is {c} cm long, how many inches is that, to 1 decimal?
+V: answer round({c} cm / 1 inch, 1)
+A: {dec(c/2.54,1)}
+R: That is {dec(c/2.54,1)} inches.
+R: About {dec(c/2.54,1)} in.
+
+=== co-per-item-after-bundle
+n = 3 | 4 | 5 | 6
+t = 30..90 / 6
+Q: Pack of {n:w} vests for {t:2}. What's one vest worth?
+V: answer round({t} / {n}, 2)
+A: {dec(t/n,2)}
+R: One vest comes to {dec(t/n,2):2}.
+R: {dec(t/n,2):2} each.
+
+=== co-bundle-vs-single
+n = 3 | 4 | 6
+s = 6..12
+t = 14..60 / 2
+if t != n * s
+if max(t - n * s, n * s - t) <= 6
+Q: Single vests are {s} each, or you can get a pack of {n:w} for {t}. If I want exactly {n:w}, which way is cheaper, and how much do I save?
+V: let single = {n} * {s}
+let pack = {t}
+answer (cheaper: if single < pack then "single" else "pack", by: abs(single - pack))
+A: (cheaper: "{"single" if n*s < t else "pack"}", by: {abs(n*s - t)})
+R: Buying {"them single" if n*s < t else "the pack"} is cheaper, by {abs(n*s-t)}.
+R: {"Single ones" if n*s < t else "The pack"} win by {abs(n*s-t)}.
+
+=== co-ordered-sizes-fit
+a = 3 | 4
+p = 25..70 / 5
+Q: Ordered {a:w} sizes of the same {p} euro dress so one would fit, keeping one. Cost to me after refunds?
+V: answer {p}
+A: {p}
+R: It costs you {p} euros for the one you keep.
+R: Only {p} euros.
+
+=== co-two-gift-cards
+a = 10..50 / 5
+b = 15..60 / 5
+p = 40..120 / 5
+also: 0
+Q: Two gift cards, {a} and {b}, towards a {p} dress. How much comes out of my own pocket?
+V: answer max({p} - {a} - {b}, 0)
+A: {max(p-a-b, 0)}
+R: {max(p-a-b,0)} comes from your own pocket.
+R: You pay {max(p-a-b,0)} yourself.
+
+=== co-quid-tee-plus-post
+p = 8..25
+s = 2 | 3 | 4
+Q: Cheeky tee for {p} quid plus {s} postage, how much leaves my account
+V: answer {p} + {s}
+A: {p+s}
+R: {p+s} quid leaves your account.
+R: It comes to {p+s} quid.
+
+=== co-sale-sign-reads
+p = 120 | 160 | 240
+d = 25 | 30 | 40 | 50
+Q: The sign says {d}% OFF and the coat tag says {p}. Price at the till please?
+V: answer {p} * (1 - {d}%)
+A: {p*(100-d)/100}
+R: At the till it is {p*(100-d)/100:2}.
+R: {p*(100-d)/100:2} once the {d}% is off.
+
+=== co-wait-for-sale
+p = 90..200 / 10
+d = 20 | 30 | 40
+Q: If I hold off until the sale and it drops {d} percent from {p} euros, how much cheaper will it be, in euros?
+V: answer {d}% * {p}
+A: {d*p/100}
+R: It will be {d*p/100:2} euros cheaper.
+R: You would save {d*p/100:2} euros.
+
+=== co-sale-vs-code
+p = 100 | 150 | 200
+s = 20 | 30
+c = 15 | 25
+if s != c
+Q: Shop A has the {p} jacket {s}% off, shop B has the same one at full price but a {c}% code. Which shop gives the lower price?
+V: let a = {p} * (1 - {s}%)
+let b = {p} * (1 - {c}%)
+answer (shop: if a < b then "shop A" else "shop B", price: min(a, b))
+A: (shop: "{"shop A" if s > c else "shop B"}", price: {p*(100-max(s,c))/100})
+R: {"Shop A" if s > c else "Shop B"} is lower, at {p*(100-max(s,c))/100:2}.
+R: Pick {"shop A" if s > c else "shop B"}, you pay {p*(100-max(s,c))/100:2}.
+
+=== co-bought-for-friend
+a = 22..60 / 2
+Q: ordered two of the same hoodie, one for me one for my brother, order total was {2*a:2}. one hoodie?
+V: answer {2*a} / 2
+A: {a}
+R: One hoodie is {a:2}.
+R: {a:2} each.
+
+=== co-boots-instalments
+p = 90..240 / 30
+n = 3 | 4 | 6
+if p % n == 0
+Q: Paying off the {p} dollar boots in {n:w} equal monthly payments. What's each payment?
+V: answer {p} / {n}
+A: {p/n}
+R: Each payment is {dec(p/n,2):2} dollars.
+R: {dec(p/n,2):2} dollars a month.
+
+=== co-delivery-cost-split
+t = 12..36 / 3
+n = 2..4
+also: 4
+Q: Four of us share one order, {n:w} items, and delivery was {t} for the whole thing. What does each person put in for delivery?
+V: answer {t} / 4
+A: {t/4}
+R: Each person puts in {dec(t/4,2):2}.
+R: {dec(t/4,2):2} each for delivery.
+
+=== co-multi-buy-3for2
+p = 8..20
+n = 3 | 6 | 9
+also: 3, 2
+Q: 3 for 2 on pants at {p} each. For {n:w} pairs, what do I pay?
+V: answer ({n} / 3) * 2 * {p}
+A: {n//3*2*p}
+R: You pay {n//3*2*p} for {n:w} pairs.
+R: {n//3*2*p} in all.
+
+=== co-free-gift-threshold
+t = 60..140 / 10
+if t != 100
+also: 100
+Q: Free tote bag if you spend over 100. I'm at {t}. Do I get it?
+V: answer (free_bag: {t} > 100)
+A: (free_bag: {t > 100})
+R: {"Yes" if t > 100 else "No"}, you are at {t}.
+R: {"Yes, you get the tote" if t > 100 else "No, not yet"}, the basket is {t}.
+
+=== co-two-people-order
+a = 40..100 / 5
+b = 40..100 / 5
+d = 5
+Q: Jo's order is {a} and Sam's is {b}, we combine them so delivery of {d} is paid once instead of twice. How much do we save?
+V: answer {d}
+A: {d}
+R: You save {d}.
+R: {d} less, since delivery is paid once.
+
+=== co-vouch-percent-vs-flat
+p = 30..90 / 10
+also: 20, 10
+if p != 50
+Q: Is 20% off better than 10 off for a {p} item? yes or no and the difference
+V: let a = 20% * {p}
+answer (better: a > 10, by: abs(a - 10))
+A: (better: {p*0.2 > 10}, by: {abs(p*0.2-10)})
+R: {"Yes" if p*0.2 > 10 else "No"}, 20% off is the {"better" if p*0.2 > 10 else "worse"} deal, by {abs(p*0.2-10):2}.
+R: {"Yes" if p*0.2 > 10 else "No"}, the two differ by {abs(p*0.2-10):2}.
+
+=== co-cart-change
+p = 14.99 | 18.50 | 22.45
+n = 3 | 4
+Q: hm, {n:w} packs of socks at {p:2}, how much
+V: answer round({n} * {p}, 2)
+A: {dec(n*p,2)}
+R: {dec(n*p,2):2} for the packs.
+R: That's {dec(n*p,2):2}.
+
+=== co-size-exchange-fee
+f = 3 | 4 | 5
+p = 40..90 / 10
+Q: To swap a size I pay {f} to send it back, and the {p} dress is kept. After the swap all in?
+V: answer {p} + {f}
+A: {p+f}
+R: All in it is {p+f}.
+R: You are at {p+f} after the swap.
+
+=== co-price-hike-before-sale
+o = 40..120 / 10
+r = 10 | 20 | 25
+d = 20 | 25 | 30
+Q: Sneaky shop raised the price {r}% on a {o} euro jacket and then advertised {d}% off. What do I pay?
+V: answer round({o} * (1 + {r}%) * (1 - {d}%), 2)
+A: {dec(o*(100+r)*(100-d)/10000,2)}
+R: You pay {dec(o*(100+r)*(100-d)/10000,2):2} euros.
+R: It works out at {dec(o*(100+r)*(100-d)/10000,2):2} euros.
+
+=== co-over-or-under-original
+o = 40..120 / 10
+r = 10 | 20 | 25
+d = 20 | 25 | 30
+let f = o * (100 + r) * (100 - d) / 10000
+Q: A {o} euro jacket goes up {r}% and then gets {d}% off. Is it cheaper than the original price, and what does it cost?
+V: let f = round({o} * (1 + {r}%) * (1 - {d}%), 2)
+answer (cheaper: f < {o}, price: f)
+A: (cheaper: {f < o}, price: {dec(f,2)})
+R: {"Yes" if f < o else "No"}, it costs {dec(f,2):2} euros.
+R: {"Yes" if f < o else "No"}, you pay {dec(f,2):2} euros for it.
+
+=== co-nephew-hat
+p = 7..20
+also: 2, 12
+Q: my nephew wants 2 hats @ {p}, and a glove set 12. total pls
+V: answer 2 * {p} + 12
+A: {2*p + 12}
+R: Total is {2*p+12}.
+R: {2*p+12} altogether.
+
+=== co-sixty-off-lowest
+a = 30..90 / 10
+b = 30..90 / 10
+c = 30..90 / 10
+if len({a,b,c}) == 3
+Q: Buy three, cheapest one is free. Items at {a}, {b}, {c}. What do I pay?
+V: let xs = [{a}, {b}, {c}]
+answer sum(xs) - min(xs)
+A: {a+b+c-min(a,b,c)}
+R: You pay {a+b+c-min(a,b,c)}.
+R: {a+b+c-min(a,b,c)} after the free one.
+
+=== co-lost-receipt-calc
+t = 100..400 / 20
+also: 1.12
+Q: Bill was {t:2} with 12% tax already inside. What was it before tax?
+V: answer round({t} / 1.12, 2)
+A: {dec(t/1.12,2)}
+R: Before tax it was {dec(t/1.12,2):2}.
+R: {dec(t/1.12,2):2} without the tax.
+
+=== co-three-sizes-all
+n = 3
+p = 28..64 / 4
+t = 6
+Q: ordered {n:w} sizes of {p} leggings, total with {t} for post. What was charged?
+V: answer {n} * {p} + {t}
+A: {n*p + t}
+R: You were charged {n*p+t}.
+R: {n*p+t} in total.
+
+=== co-time-store-open
+h = 7..10
+also: 8
+Q: The online chat is open for eight hours starting at {h} in the morning. When does it close?
+V: answer time({h}, 0) + 8 h
+A: time({h+8}, 0)
+R: It closes at {(h+8)*60:T}.
+R: Closing time is {(h+8)*60:T}.
+
+=== co-how-long-support
+o = 7..10
+c = 16..19
+also: 30
+Q: The returns desk opens at {o}:00 and shuts at {c}:30. How many hours is it open?
+V: answer (time({c}, 30) - time({o}, 0)) in h
+A: {c - o + 0.5} h
+R: It is open {c-o+0.5} hours.
+R: {c-o+0.5} hours a day.
+
+=== co-sale-days-left
+k = 3..25
+also: 31, 12, 15
+Q: The sale closes on 31 December 2026. Today is 15 December 2026 and I get paid in {k} days, do I make it, and how many days are left in the sale?
+V: let left = date(2026, 12, 31) - date(2026, 12, 15)
+answer (makes_it: {k} days <= left, days_left: left)
+A: (makes_it: {k <= 16}, days_left: 16 days)
+R: {"Yes" if k <= 16 else "No"}, the sale has 16 days left.
+R: {"Yes" if k <= 16 else "No"}, there are 16 days to go.
+
+=== co-sizes-two-returned-refund
+p = 35..75 / 5
+n = 4 | 5
+r = 2 | 3
+dl = 4.95 | 5.95
+Q: Ordered {n:w} blouses at {p} each with {dl:2} delivery. {r:w} are going back, delivery fee is not given back. How much is the refund?
+V: answer {r} * {p}
+A: {r*p}
+R: Your refund is {r*p}.
+R: You get {r*p} back.
+
+=== co-sizes-two-returned-net
+p = 35..75 / 5
+n = 4 | 5
+r = 2 | 3
+dl = 4.95 | 5.95
+Q: With the delivery of {dl:2}, {n:w} blouses at {p} each came to what, and what do I pay in the end after sending {r:w} back? The delivery fee is not refunded.
+V: answer (first: {n} * {p} + {dl}, final: ({n} - {r}) * {p} + {dl})
+A: (first: {n*p+dl}, final: {(n-r)*p+dl})
+R: It first came to {n*p+dl:2} and ends at {(n-r)*p+dl:2}.
+R: {n*p+dl:2} at first, {(n-r)*p+dl:2} after the returns.
+
+=== co-two-pairs-same-hurry
+p = 30..80 / 5
+also: 2
+Q: 2 pairs jeans {p} each, go
+V: answer 2 * {p}
+A: {2*p}
+R: {2*p}.
+R: That is {2*p} for the two pairs.
+
+=== co-bag-price-eur-to-pound
+e = 60..300 / 20
+also: 0.85
+Q: bag is {e} euros and one euro buys 0.85 pounds. what's the bag in pounds?
+V: answer {e} * 0.85
+A: {e*0.85}
+R: The bag is {e*0.85:2} pounds.
+R: {e*0.85:2} pounds.
+
+=== co-percent-of-spend
+t = 120..400 / 20
+r = 5 | 10 | 15
+Q: I get {r}% cashback on a {t} order. How much is that?
+V: answer {r}% * {t}
+A: {r*t/100}
+R: You get {r*t/100:2} back.
+R: {r*t/100:2} in cashback.
+
+=== co-cashback-net
+t = 120..400 / 20
+r = 5 | 10 | 15
+Q: Spent {t} on trainers with {r}% cashback. Net cost after the cashback?
+V: answer {t} * (1 - {r}%)
+A: {t*(100-r)/100}
+R: Net it is {t*(100-r)/100:2}.
+R: {t*(100-r)/100:2} after cashback.
+
+=== co-ask-exact-three-items
+a = 18..30
+b = 12..24
+c = 8..20
+also: 60
+Q: Hi! Quick one: skirt £{a}, belt £{b}, tights £{c}. What's the total, and is that under £60?
+V: let t = {a} + {b} + {c}
+answer (under: t < 60, total: t)
+A: (under: {a+b+c < 60}, total: {a+b+c})
+R: {"Yes" if a+b+c < 60 else "No"}, the total is £{a+b+c}.
+R: {"Yes" if a+b+c < 60 else "No"}, it comes to £{a+b+c}.
+
+=== co-tshirt-four-sizes
+p = 9..16
+also: 2
+Q: I'll take S, M, L and XL of the {p} dollar tee, and I'm sending the S and XL back. cost?
+V: answer 2 * {p}
+A: {2*p}
+R: You keep two for {2*p} dollars.
+R: {2*p} dollars.
+
+=== co-bulk-box-discount
+n = 50..200 / 10
+p = 3..8
+d = 10 | 20
+Q: Our club orders {n} printed caps at {p} each with a {d}% club discount. Total?
+V: answer {n} * {p} * (1 - {d}%)
+A: {n*p*(100-d)/100}
+R: The total is {n*p*(100-d)/100:2}.
+R: {n*p*(100-d)/100:2} with the discount.
+
+=== co-gift-wrap
+n = 2..5
+w = 2.5 | 3
+p = 20..45 / 5
+Q: {n:w} gifts at {p} each with wrapping at {w:2} a gift, what do I owe
+V: answer {n} * ({p} + {w})
+A: {n*(p+w)}
+R: You owe {n*(p+w):2}.
+R: {n*(p+w):2} in total.
+
+=== co-hat-pct-cheaper-than
+a = 40..100 / 10
+b = 20..80 / 10
+if b < a
+Q: One hat is {a} and the other is {b}. The cheaper one is what percent less than the dearer?
+V: answer round(({a} - {b}) / {a} * 100, 1)
+A: {dec((a-b)/a*100,1)}
+R: It is {dec((a-b)/a*100,1)} percent less.
+R: {dec((a-b)/a*100,1)}% cheaper.
+
+=== co-hat-pct-more
+a = 40..100 / 10
+b = 20..80 / 10
+if b < a
+Q: One hat is {a} and the other is {b}. How many percent dearer is the first than the second?
+V: answer round(({a} - {b}) / {b} * 100, 1)
+A: {dec((a-b)/b*100,1)}
+R: The first one is {dec((a-b)/b*100,1)} percent dearer.
+R: {dec((a-b)/b*100,1)}% more.
+
+=== co-points-redeem
+pts = 500..2500 / 250
+also: 100
+Q: I have {pts} points and every 100 points is worth 1 dollar off. How many dollars off?
+V: answer {pts} div 100
+A: {pts // 100}
+R: You get {pts//100} dollars off.
+R: {pts//100} dollars.
+
+=== co-points-earned
+t = 40..250 / 10
+also: 2
+Q: Shop gives 2 points a pound spent, I spent {t} pounds, how many points
+V: answer 2 * {t}
+A: {2*t}
+R: You earn {2*t} points.
+R: {2*t} points.
+
+=== co-return-window-days
+d = 1..30
+Q: I bought the coat on 2 November 2026 and will send it back {d:w} days later. What date is the return?
+V: answer date(2026, 11, 2) + {d} days
+A: {date(2026,11,2) + days(d)}
+R: That would be {date(2026,11,2)+days(d)}.
+R: The date is {date(2026,11,2)+days(d)}.
+
+=== co-parcel-weight-limit
+n = 2..6
+w = 350..900 / 50
+also: 2
+Q: Each knit weighs {w} g and I'm ordering {n:w}. The cheap post tier stops at 2 kg. Does it go in that tier, and what does the parcel weigh in kilograms?
+V: let total = {n} * {w} g
+answer (cheap: total <= 2 kg, kg: total in kg)
+A: (cheap: {n*w <= 2000}, kg: {n*w/1000} kg)
+R: {"Yes" if n*w <= 2000 else "No"}, the parcel weighs {n*w/1000} kg.
+R: {"Yes" if n*w <= 2000 else "No"}, that is {n*w/1000} kg of knitwear.
+
+=== co-click-collect-drive
+d = 12..80 / 4
+v = 40 | 50 | 60
+if (d * 60) % v == 0
+Q: Pickup point is {d} km away and I drive about {v} km/h. How many minutes?
+V: answer {d} km / {v} km/h in min
+A: {dec(d*60/v,2)} min
+R: About {dec(d*60/v,0)} minutes.
+R: It takes roughly {dec(d*60/v,0)} minutes.
+
+=== co-gift-card-split-bill
+g = 100..200 / 20
+a = 30..60 / 10
+b = 25..50 / 5
+Q: A {g} gift card for two orders, one of {a} and one of {b}. What do I have left?
+V: answer {g} - {a} - {b}
+A: {g-a-b}
+R: {g-a-b} is left on the card.
+R: You still have {g-a-b}.
+
+=== co-gift-card-orders-count
+g = 100..200 / 20
+p = 15..35 / 5
+Q: I wanna spend a whole {g} euro card on belts that cost {p} each. How many belts, and is there money left?
+V: answer (belts: {g} div {p}, left: {g} mod {p})
+A: (belts: {g // p}, left: {g % p})
+R: {g//p:w} belts, with {g%p} euros left over.
+R: You can buy {g//p} belts and {g%p} euros stays on the card.
+
+=== co-shirt-cuff-length
+a = 80..95
+Q: Sleeve is {a} cm, how many metres
+V: answer {a} cm in m
+A: {a/100} m
+R: {a/100} m.
+R: That is {a/100} metres.
+
+=== co-found-two-prices
+t = 70..130 / 10
+k = 20 | 30
+let b = (t - k) / 2
+if b == floor(b)
+Q: A scarf and a hat cost {t} together. The hat is {k} more than the scarf. What does each cost?
+V: answer find hat, scarf in 0..{t}
+  where hat = scarf + {k}
+    and hat + scarf = {t}
+A: 1 solution hat = {b+k}, scarf = {b}
+R: The scarf is {b} and the hat {b+k}.
+R: Scarf {b}, hat {b+k}.
+
+=== co-two-pairs-differ-price
+a = 40..90 / 10
+k = 10..30 / 10
+Q: the red trainers cost {a} and the blue ones {k} more. Both pairs together?
+V: answer {a} + ({a} + {k})
+A: {2*a + k}
+R: Together they cost {2*a+k}.
+R: {2*a+k} for both pairs.
+
+=== co-pct-of-pct-return
+t = 200 | 250 | 400
+also: 40
+Q: I returned 40% of a {t} order. What did I keep, in money?
+V: answer {t} * (1 - 40%)
+A: {t*0.6}
+R: You kept {t*0.6:2} worth.
+R: {t*0.6:2} stays with you.
+
+=== co-extra-pct-student
+p = 60..200 / 20
+d = 20 | 30
+also: 10
+Q: Student discount is 10% on top of the {d}% sale, but taken off the original price, both added up. {p} item. Price?
+V: answer {p} * (1 - ({d}% + 10%))
+A: {p*(90-d)/100}
+R: Both together come to {p*(90-d)/100:2}.
+R: You pay {p*(90-d)/100:2}.
+
+=== co-who-paid-most
+a = 30..90 / 5
+b = 30..90 / 5
+c = 30..90 / 5
+if len({a,b,c}) == 3
+Q: Ana's order was {a}, Ben's was {b} and Cara's {c}. Who spent the most, and how much?
+V: let spent = {{"Ana": {a}, "Ben": {b}, "Cara": {c} }}
+let top = max(values(spent))
+answer (who: first([p for p in keys(spent) where get(spent, p) = top]), spent: top)
+A: (who: "{"Ana" if a == max(a,b,c) else ("Ben" if b == max(a,b,c) else "Cara")}", spent: {max(a,b,c)})
+R: {"Ana" if a == max(a,b,c) else ("Ben" if b == max(a,b,c) else "Cara")} spent the most, {max(a,b,c)}.
+R: The biggest order was {max(a,b,c)}, from {"Ana" if a == max(a,b,c) else ("Ben" if b == max(a,b,c) else "Cara")}.
+
+=== co-chatty-long-order
+n = 2..4
+p = 25..60 / 5
+dl = 4.99 | 5.49
+d = 10 | 15 | 20
+Q: So I finally caved and went on the website last night, they had these lovely linen shirts at {p} pounds each and I put {n:w} in the basket, then I found a {d}% code in my emails, and there's {dl:2} delivery on top. What did the whole thing come to?
+V: answer round({n} * {p} * (1 - {d}%) + {dl}, 2)
+A: {dec(n*p*(100-d)/100 + dl,2)}
+R: The whole thing came to £{dec(n*p*(100-d)/100+dl,2):2}.
+R: £{dec(n*p*(100-d)/100+dl,2):2} in the end.
+
+=== co-implied-boxes
+n = 4..12
+p = 18..30
+Q: {n} tops, {p} each, total?
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p} in total.
+R: Total is {n*p}.
+
+=== co-pay-in-sale-who
+p = 55..140 / 5
+d = 30..70 / 10
+Q: the tag says {d} percent off {p}. what is the price now
+V: answer {p} * (1 - {d}%)
+A: {p*(100-d)/100}
+R: The price now is {p*(100-d)/100:2}.
+R: {p*(100-d)/100:2} now.
+
+=== co-bargain-hunter-ratio
+a = 3 | 4 | 5
+p = 12..40 / 4
+Q: What does one jumper cost if {a:w} of them are {a*p} together?
+V: answer {a*p} / {a}
+A: {p}
+R: One costs {p}.
+R: {p} each.
+
+=== co-leftover-tshirts
+m = 100..200 / 10
+p = 14..22
+Q: With {m} bucks how many tees at {p} each can I afford, and what remains?
+V: answer (tees: {m} div {p}, left: {m} mod {p})
+A: (tees: {m // p}, left: {m % p})
+R: {m//p} tees, and {m%p} left over.
+R: You can afford {m//p:w} of them, leaving {m%p} in your pocket.
+
+=== co-total-minus-returned-list
+a = 25..50 / 5
+b = 30..60 / 5
+c = 15..40 / 5
+Q: Basket was {a} + {b} + {c}. Dropped the middle one. New total?
+V: answer {a} + {c}
+A: {a+c}
+R: The new total is {a+c}.
+R: {a+c}.
+
+=== co-student-then-free-ship
+p = 40..80 / 10
+also: 15, 50
+if p * 0.85 != 50
+Q: Student code gives 15% off, and shipping's free over 50. Item is {p}. How much and is shipping free?
+V: let net = {p} * (1 - 15%)
+answer (pay: net, free_ship: net > 50)
+A: (pay: {p*0.85}, free_ship: {p*0.85 > 50})
+R: You pay {p*0.85:2}, and shipping is {"free" if p*0.85 > 50 else "not free"}.
+R: It comes to {p*0.85:2}, so shipping is {"free" if p*0.85 > 50 else "not free"}.
+
+=== co-pairs-half-of-dozen
+p = 2..4 / 0.25
+also: 6
+Q: half a dozen pairs of socks at {p:2} a pair?
+V: answer 6 * {p}
+A: {6*p}
+R: Half a dozen pairs cost {6*p:2}.
+R: {6*p:2}.
+
+=== co-quarter-hour-chat
+h = 10..15
+m = 0 | 15 | 30
+also: 15
+Q: The stylist chat started at {h*60+m:t} and went on for quarter of an hour. When did it end?
+V: answer time({h}, {m}) + 15 min
+A: time({(h*60+m+15)//60}, {(h*60+m+15)%60})
+R: It ended at {h*60+m+15:T}.
+R: The chat finished at {h*60+m+15:T}.
+
+=== co-order-minutes-to-pack
+n = 3..9
+also: 4
+Q: Packing a parcel takes 4 minutes. There are {n:w} parcels. How long, in minutes?
+V: answer {n} * 4 min
+A: {4*n} min
+R: It takes {4*n} minutes.
+R: {4*n} minutes in all.
+
+=== co-boxes-of-parcels
+n = 30..90 / 5
+also: 8
+Q: {n} parcels go out today, 8 fit in a crate. Crates needed?
+V: answer ceiling({n} / 8)
+A: {ceil(n/8)}
+R: You need {ceil(n/8)} crates.
+R: {ceil(n/8):w} crates.
+
+=== co-pay-now-later
+p = 60..180 / 20
+also: 3
+if p % 3 == 0
+Q: Buy now pay later: a third now, rest in two goes. {p} dollars item. How much is paid now and how much is left?
+V: answer (now: {p} / 3, left: {p} - {p} / 3)
+A: (now: {dec(p/3,2)}, left: {dec(p - p/3,2)})
+R: {dec(p/3,2):2} now, {dec(p-p/3,2):2} left.
+R: You pay {dec(p/3,2):2} now and {dec(p-p/3,2):2} later.
+
+=== co-late-fee-percent
+p = 50..200 / 25
+also: 5
+Q: pay late and 5% gets added to my {p} balance. what do I owe then
+V: answer {p} * (1 + 5%)
+A: {p*1.05}
+R: You owe {p*1.05:2}.
+R: {p*1.05:2} after the 5%.
+
+=== co-seconds-cheaper
+a = 60..120 / 10
+b = 15..45 / 5
+Q: I found the exact same dress second hand for {b} instead of {a}. What fraction of the new price is that, as a percent?
+V: answer round({b} / {a} * 100, 0)
+A: {dec(b/a*100,0)}
+R: It costs about {dec(b/a*100,0)} percent of the new price.
+R: Roughly {dec(b/a*100,0)}%.
+
+=== co-handbag-tax-free
+p = 150..600 / 50
+also: 12
+Q: Tourist refund returns 12% of the {p} euro bag. What do they give back?
+V: answer 12% * {p}
+A: {p*12/100}
+R: They give back {p*12/100:2} euros.
+R: {p*12/100:2} euros.
+
+=== co-grandad-pension
+p = 24..60 / 6
+d = 10..30 / 10
+Q: My grandson showed me a cardigan for {p} pounds with {d}% knocked off. Is the new price a nice round figure, and what is it?
+V: let n = {p} * (1 - {d}%)
+answer (round: n = floor(n), price: n)
+A: (round: {p*(100-d)/100 == (p*(100-d)//100)}, price: {p*(100-d)/100})
+R: {"Yes" if p*(100-d)/100 == (p*(100-d)//100) else "No"}, the price is {p*(100-d)/100:2} pounds.
+R: {"Yes" if p*(100-d)/100 == (p*(100-d)//100) else "No"}, it comes to {p*(100-d)/100:2} pounds.
+
+=== co-sum-three-different-currencies
+a = 20..60 / 10
+b = 20..60 / 10
+Q: I paid {a} for socks and {b} for a cap, both in kroner, what did I pay?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} kroner.
+R: You paid {a+b} kroner in all.
+
+=== co-last-pair
+n = 5..12
+k = 2..4
+p = 20..35
+Q: Only {n} pairs of the {p} euro slippers in stock and {k} people each want one. How much will the shop take, and how many pairs are left?
+V: answer (takings: {k} * {p}, left: {n} - {k})
+A: (takings: {k*p}, left: {n-k})
+R: The shop takes {k*p} euros and has {n-k} pairs left.
+R: {k*p} euros comes in, leaving {n-k} pairs.
+
+=== co-ended-yesterday
+k = 3..20
+also: 15, 6
+if k > 9
+Q: sale ended on 6 January 2027, today is 15 January 2027 and the shop will honour it for {k:w} days after the end. How many days of that are still left?
+V: answer {k} days - (date(2027, 1, 15) - date(2027, 1, 6))
+A: {k-9} days
+R: There are {k-9} days left.
+R: {k-9} days of grace remain.
+
+=== co-ordered-weekday-delivery
+k = 2..12
+let d = date(2026, 12, 1) + days(k)
+Q: Order arrives {k} days after 1 December 2026. Which day of the week does it show up?
+V: answer weekday(date(2026, 12, 1) + {k} days)
+A: {weekday(d)}
+R: It shows up on a {weekday(d)}.
+R: That is a {weekday(d)}.
+
+=== co-nonrefundable-postage
+t = 60..150 / 10
+p = 5
+Q: Returning an order of {t} dollars that includes {p} postage, and the postage is not refunded. Money back?
+V: answer {t} - {p}
+A: {t-p}
+R: You get {t-p} dollars back.
+R: {t-p} dollars.
+
+=== co-free-pair-cheaper-one
+a = 40..100 / 10
+b = 50..120 / 10
+if a < b
+Q: second pair free and the free one is the cheaper. Pair one {a}, pair two {b}. What do I pay?
+V: answer max({a}, {b})
+A: {b}
+R: You pay {b}.
+R: Just {b}.
+
+=== co-wardrobe-total
+a = 3..6
+p = 20..40 / 5
+b = 2..5
+q = 50..90 / 10
+Q: Need {a:w} shirts at {p} and {b:w} jackets at {q}, what does the whole wardrobe cost?
+V: answer {a} * {p} + {b} * {q}
+A: {a*p + b*q}
+R: The whole wardrobe costs {a*p+b*q}.
+R: {a*p+b*q} for all of it.
+
+=== co-voucher-use-max
+v = 20 | 30 | 50
+p = 10..80 / 5
+also: 0
+Q: I got a voucher worth {v}. A top costs {p}. How much do I still have to pay?
+V: answer max({p} - {v}, 0)
+A: {max(p-v,0)}
+R: You still have to pay {max(p-v,0)}.
+R: {max(p-v,0)} remains to pay.
+
+=== co-gift-card-remaining-pct
+g = 100 | 150 | 200
+s = 30..90 / 10
+Q: What percent of my {g} euro card did I spend if I bought something for {s}?
+V: answer round({s} / {g} * 100, 1)
+A: {dec(s/g*100,1)}
+R: You spent {dec(s/g*100,1)} percent of it.
+R: {dec(s/g*100,1)}%.
+
+=== co-leftover-after-10pct-gift
+g = 50 | 100 | 150
+p = 20..90 / 5
+if p < g
+also: 10
+Q: Gift card {g}, bought a {p} thing with a 10% discount. Balance on the card?
+V: answer {g} - {p} * (1 - 10%)
+A: {g - p*0.9}
+R: {g-p*0.9:2} is left on the card.
+R: The balance is {g-p*0.9:2}.
+
+=== co-pair-for-a-pair
+p = 18..45 / 3
+also: 2, 25
+Q: The shop sells tees at {p} and says buy two get 25% off the lot. So two tees cost me?
+V: answer 2 * {p} * (1 - 25%)
+A: {2*p*0.75}
+R: Two tees cost {2*p*0.75:2}.
+R: {2*p*0.75:2} for the two.
+
+=== co-rounded-up-pack
+n = 7..19
+also: 3
+Q: socks come in 3-packs. I want {n} pairs. how many packs do I have to buy?
+V: answer ceiling({n} / 3)
+A: {ceil(n/3)}
+R: You have to buy {ceil(n/3)} packs.
+R: {ceil(n/3):w} packs.
+
+=== co-seasonal-half-sale
+p = 30..110 / 10
+also: 50
+Q: End of season: take another 50% off the already reduced {p} price. What is it now?
+V: answer {p} * (1 - 50%)
+A: {p/2}
+R: It is {p/2:2} now.
+R: {p/2:2}.
+
+=== co-couple-of-shirts
+p = 20..50 / 5
+also: 2
+Q: a couple of shirts at {p} quid each?
+V: answer 2 * {p}
+A: {2*p}
+R: A couple of shirts come to {2*p} quid.
+R: {2*p} quid.
+
+=== co-dozen-eggs-no-dozen-tees
+p = 5..12
+also: 12
+Q: What would a dozen of those {p} dollar tees set me back? Asking for the school team.
+V: answer 12 * {p}
+A: {12*p}
+R: A dozen would cost {12*p} dollars.
+R: {12*p} dollars for the dozen.
+
+=== co-sale-sixty-pct-explained
+p = 50..250 / 25
+also: 60
+Q: Kid's coat tagged {p}. Sale is sixty percent off. Price?
+V: answer {p} * (1 - 60%)
+A: {p*0.4}
+R: The price is {p*0.4:2}.
+R: {p*0.4:2} in the sale.
+
+=== co-three-quarters-price
+p = 40..160 / 20
+also: 3, 4
+Q: These boots are at three quarters of the original {p} euros. What's the price?
+V: answer {p} * 3 / 4
+A: {p*3/4}
+R: They cost {p*3/4:2} euros.
+R: {p*3/4:2} euros now.
+
+=== co-fifth-off
+p = 50..200 / 25
+also: 5
+Q: Fifth off all knitwear, a jumper at {p}. What do I save?
+V: answer {p} / 5
+A: {p/5}
+R: You save {p/5:2}.
+R: {p/5:2} off.
+
+=== co-final-price-free-ship-compare
+a = 70..110 / 10
+b = 60..100 / 10
+s = 6..12
+if a != b + s
+Q: Shop one has the jeans at {a} with free delivery. Shop two has them at {b} but charges {s} to ship. Where do I pay less, and what is that price?
+V: let one = {a}
+let two = {b} + {s}
+answer (shop: if one < two then "shop one" else "shop two", price: min(one, two))
+A: (shop: "{"shop one" if a < b + s else "shop two"}", price: {min(a, b+s)})
+R: Go with {"shop one" if a < b + s else "shop two"}, you pay {min(a,b+s)}.
+R: {"Shop one" if a < b + s else "Shop two"} is cheaper at {min(a,b+s)}.
+
+=== co-returns-sum-list
+a = 20..50
+b = 15..40
+c = 10..30
+Q: Returning two things worth {a} and {b}, keeping one worth {c}. How much money comes back?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} comes back.
+R: You get {a+b} back.
+
+=== co-pound-off-per-item
+n = 3..8
+p = 12..30
+also: 1
+Q: There is a pound off each item. I have {n:w} things at {p} pounds. How much will I pay?
+V: answer {n} * ({p} - 1)
+A: {n*(p-1)}
+R: You will pay {n*(p-1)} pounds.
+R: {n*(p-1)} pounds.
+
+=== co-per-month-subscription
+m = 10..25
+mo = 6 | 12
+also: 50
+Q: Style club costs {m} euros a month. I stay {mo:w} months and get a 50 euro welcome credit. What did it cost me in the end?
+V: answer {m} * {mo} - 50
+A: {m*mo-50}
+R: It cost you {m*mo-50} euros.
+R: {m*mo-50} euros net.
+
+=== co-reward-tier
+t = 80..300 / 20
+also: 150, 250, 10, 25, 0
+if t != 250 and t != 150
+Q: Reward: spend over 150 get 10 off, over 250 get 25 off. I spend {t}. What's my reward?
+V: answer if {t} > 250 then 25 else if {t} > 150 then 10 else 0
+A: {25 if t > 250 else (10 if t > 150 else 0)}
+R: Your reward is {25 if t > 250 else (10 if t > 150 else 0)} off.
+R: You get {25 if t > 250 else (10 if t > 150 else 0)} off.
+
+=== co-baby-onesies
+n = 3..6
+p = 5..12
+d = 10 | 20
+Q: Baby onesies, {n:w} of them at {p} dollars, first order so {d} percent off. Price?
+V: answer {n} * {p} * (1 - {d}%)
+A: {n*p*(100-d)/100}
+R: The price is {n*p*(100-d)/100:2} dollars.
+R: {n*p*(100-d)/100:2} dollars after the {d} percent.
+
+=== co-checkout-two-codes-only-one
+p = 80..160 / 20
+also: 20, 15
+if p * 0.8 != p - 15
+Q: Two codes at checkout but only one works: 20% off or 15 off. {p} jacket. Which saves more and how much do I pay with the better one?
+V: let a = {p} * (1 - 20%)
+let b = {p} - 15
+answer (better: if a < b then "20% off" else "15 off", pay: min(a, b))
+A: (better: "{"20% off" if p*0.8 < p-15 else "15 off"}", pay: {min(p*0.8, p-15)})
+R: {"The 20% code" if p*0.8 < p-15 else "The 15 off code"} is better and you pay {min(p*0.8,p-15):2}.
+R: Use {"20% off" if p*0.8 < p-15 else "15 off"}, you pay {min(p*0.8,p-15):2}.
+
+=== co-want-both
+a = 24..60 / 6
+b = 30..80 / 10
+g = 100 | 120
+if a + b != g
+Q: Gift card with {g} on it, a {a} top and a {b} skirt in the basket. Can the card pay for both, yes or no?
+V: let t = {a} + {b}
+answer (fits: t <= {g}, total: t)
+A: (fits: {a + b <= g}, total: {a + b})
+R: {"Yes" if a + b <= g else "No"}, together they are {a+b}.
+R: {"Yes" if a + b <= g else "No"}, the pair comes to {a+b}.
+
+=== co-wait-i-have-promo
+p = 40..100 / 10
+also: 2
+Q: Third one at half price when you take three, each {p} dollars. What do three cost?
+V: answer 2 * {p} + {p} / 2
+A: {2*p+p/2}
+R: Three would cost {2*p+p/2:2}.
+R: {2*p+p/2:2}.
+
+=== co-lowest-price-history
+a = 55..95 / 5
+b = 45..85 / 5
+c = 50..90 / 5
+Q: the dress was {a} in spring, {b} in summer and {c} in autumn. What was the lowest price, and how much less than spring was it?
+V: let xs = [{a}, {b}, {c}]
+answer (low: min(xs), below_spring: {a} - min(xs))
+A: (low: {min(a,b,c)}, below_spring: {a - min(a,b,c)})
+R: The lowest was {min(a,b,c)}, which is {a-min(a,b,c)} under spring.
+R: {min(a,b,c)} was the low, {a-min(a,b,c)} less than in spring.
+
+=== co-mixed-delivery
+n = 1..4
+also: 3.5, 1
+if n > 1
+Q: Standard delivery 3.50 for the first item and 1 for each extra. {n:w} item{n:s} in my order. Delivery fee?
+V: answer 3.5 + ({n} - 1) * 1
+A: {3.5 + (n-1)}
+R: Delivery is {3.5+(n-1):2}.
+R: The fee comes to {3.5+(n-1):2}.
+
+=== co-ask-reduced-by-amount
+o = 60..200 / 10
+a = 15..50 / 5
+Q: Price was {o}, reduced by {a}. Price now?
+V: answer {o} - {a}
+A: {o-a}
+R: It is {o-a} now.
+R: {o-a}.
+
+=== co-reduced-by-then-pct
+o = 60..200 / 20
+a = 20..40 / 10
+Q: Reduced from {o} by {a}, and what percent is the reduction of the original?
+V: answer round({a} / {o} * 100, 1)
+A: {dec(a/o*100,1)}
+R: The reduction is {dec(a/o*100,1)} percent.
+R: {dec(a/o*100,1)}% of the original.
+
+=== co-no-sale-fullprice-diff
+a = 80..140 / 10
+b = 60..120 / 10
+if b < a
+Q: Same trainers, I paid {a} in store but they were {b} online. How much did I overpay, in percent of the online price (rounded to a whole number)?
+V: answer round(({a} - {b}) / {b} * 100, 0)
+A: {dec((a-b)/b*100,0)}
+R: You overpaid by about {dec((a-b)/b*100,0)} percent.
+R: About {dec((a-b)/b*100,0)}% more.
+
+=== co-student-quid
+p = 30..90 / 10
+also: 10
+Q: student card gets me tenner off a {p} quid jacket
+V: answer {p} - 10
+A: {p-10}
+R: You'd pay {p-10} quid.
+R: It comes down to {p-10} quid.
+
+=== co-kronor-bundle
+n = 2..5
+p = 100..400 / 50
+also: 100
+Q: {n:w} pairs of jeans, {p} kr each, and the shop takes 100 kr off the whole order. What do I pay?
+V: answer {n} * {p} - 100
+A: {n*p-100}
+R: You pay {n*p-100} kr.
+R: {n*p-100} kr.
+
+=== co-in-store-vs-web
+a = 20..60 / 5
+n = 2..4
+also: 5, 8
+if n * a != n * (a - 5) + 8
+Q: In store each scarf is {a} euros. The web has them at {a-5} but with a flat 8 shipping. For {n:w}, which is cheaper and by how much?
+V: let store = {n} * {a}
+let web = {n} * ({a} - 5) + 8
+answer (cheaper: if store < web then "store" else "web", by: abs(store - web))
+A: (cheaper: "{"store" if n*a < n*(a-5)+8 else "web"}", by: {abs(n*a - n*(a-5) - 8)})
+R: The {"store" if n*a < n*(a-5)+8 else "web"} is cheaper, by {abs(n*a-n*(a-5)-8)} euros.
+R: {"Store" if n*a < n*(a-5)+8 else "Web"} wins by {abs(n*a-n*(a-5)-8)} euros.
+
+=== co-coupon-stack-then-ship
+p = 50..150 / 10
+also: 10, 7
+Q: The {p} dollar jacket has a 10% coupon, and shipping is a flat 7. What's the charge?
+V: answer {p} * (1 - 10%) + 7
+A: {p*0.9+7}
+R: You are charged {p*0.9+7:2}.
+R: {p*0.9+7:2}.
+
+=== co-bought-three-keep-one-pct
+p = 30..90 / 10
+also: 20
+Q: I bought {p}-pound trousers in 3 sizes, kept 1, and there was 20% off at the time. How much did I end up paying?
+V: answer {p} * (1 - 20%)
+A: {p*0.8}
+R: You ended up paying £{p*0.8:2}.
+R: £{p*0.8:2}.
+
+=== co-sock-subs
+n = 4 | 6 | 8
+p = 3..6
+also: 12
+Q: monthly sock subscription, {n} pairs at {p} dollars a pair, for a year. Whole year?
+V: answer 12 * {n} * {p}
+A: {12*n*p}
+R: A year costs {12*n*p} dollars.
+R: {12*n*p} dollars over the year.
+
+=== co-pairs-per-pound
+t = 24..60 / 6
+n = 3..6
+also: 2
+if (2 * t) % n == 0
+Q: {t} quid buys {n:w} identical belts. What is the cost of just two belts?
+V: answer 2 * {t} / {n}
+A: {2*t/n}
+R: Two belts cost {dec(2*t/n,2):2} quid.
+R: {dec(2*t/n,2):2} quid.
+
+=== co-balance-payment
+b = 80..300 / 20
+p = 30..70 / 10
+Q: I owe {b} on the store card and pay {p} now. What's still due?
+V: answer {b} - {p}
+A: {b-p}
+R: {b-p} is still due.
+R: You still owe {b-p}.
+
+=== co-returned-after-sale-price-diff
+a = 70..140 / 10
+b = 40..90 / 10
+if b < a
+Q: Bought at {a}, a week later the same thing was {b}. They'll price-match. What do they refund?
+V: answer {a} - {b}
+A: {a-b}
+R: They refund {a-b}.
+R: {a-b} back to you.
+
+=== co-whats-percent-of
+p = 5 | 10 | 15 | 20 | 25
+t = 40..200 / 20
+Q: what's {p}% of {t}?
+V: answer {p}% * {t}
+A: {p*t/100}
+R: {p*t/100}.
+R: It is {p*t/100}.
+
+=== co-back-from-saving
+s = 10..60 / 5
+d = 20 | 25 | 50
+let p = s * 100 / d
+if p == floor(p)
+Q: I saved {s} dollars, which is {d}% of the price. What was the price?
+V: answer {s} / {d}%
+A: {p}
+R: The price was {p} dollars.
+R: It cost {p} dollars.
+
+=== co-shipping-to-island
+w = 1..5
+r = 2.5 | 3
+f = 6
+Q: Courier charges {f} plus {r:2} for every kilo. Parcel weighs {w:w} kg. Cost?
+V: answer {f} + {w} * {r}
+A: {f + w*r}
+R: The cost is {f+w*r:2}.
+R: {f+w*r:2}.
+
+=== co-pick-two-from-five
+n = 4..8
+also: 2
+Q: I like {n:w} tops and can pick any two. How many different pairs can I choose?
+V: answer binomial({n}, 2)
+A: {comb(n,2)}
+R: You can choose {comb(n,2)} different pairs.
+R: {comb(n,2)} pairs.
+
+=== co-order-sizes-arrange
+n = 3..5
+Q: Laying out {n:w} jumpers in a row on the bed, in how many different orders can they go?
+V: answer factorial({n})
+A: {factorial(n)}
+R: They can go in {factorial(n)} orders.
+R: {factorial(n)} different orders.
+
+=== co-returned-two-of-ten
+n = 8..14
+k = 2..4
+Q: Out of {n} items in a parcel {k:w} are faulty. What fraction is faulty and what percent, to one decimal?
+V: let f = {k} / {n}
+answer (fraction: f, percent: round(f * 100, 1))
+A: (fraction: {k/n}, percent: {dec(k/n*100,1)})
+R: That is {dec(k/n*100,1)} percent faulty.
+R: {dec(k/n*100,1)} percent of them.
+
+=== co-flat-rate-per-order
+n = 4..9
+f = 3.5 | 4.5
+Q: {n:w} separate orders this month and each had {f:2} delivery. Total delivery?
+V: answer {n} * {f}
+A: {n*f}
+R: Delivery came to {n*f:2}.
+R: {n*f:2} in delivery.
+
+=== co-pack-sizes-cheaper
+a = 3 | 4
+b = 6 | 8
+pa = 12..24 / 3
+pb = 24..40 / 4
+if pa / a != pb / b
+Q: Pack of {a:w} vests is {pa}, pack of {b:w} is {pb}. Which pack is cheaper per vest, and what does one vest cost there?
+V: let x = {pa} / {a}
+let y = {pb} / {b}
+answer (pack: if x < y then "{a}-pack" else "{b}-pack", each: round(min(x, y), 2))
+A: (pack: "{str(a) if pa/a < pb/b else str(b)}-pack", each: {dec(min(pa/a, pb/b),2)})
+R: The {a if pa/a < pb/b else b}-pack is cheaper, at {dec(min(pa/a,pb/b),2):2} a vest.
+R: Go for the {a if pa/a < pb/b else b}-pack, {dec(min(pa/a,pb/b),2):2} each.
+
+=== co-chance-fit
+k = 2 | 3
+n = 5 | 6 | 8
+Q: {k:w} of the {n} pairs I ordered fit and I wear one chosen blindly. Chance it fits, as a percent to a whole number?
+V: answer round({k} / {n} * 100, 0)
+A: {dec(k/n*100,0)}
+R: About {dec(k/n*100,0)} percent.
+R: Roughly a {dec(k/n*100,0)} percent chance.
+
+=== co-mystery-sale-pct
+a = 10 | 20
+also: 60, 30
+Q: A spin-the-wheel gives {a}% or 30% off, equal odds. On a 60 euro item, what do I pay with the better and with the worse result?
+V: answer (best: 60 * (1 - 30%), worst: 60 * (1 - {a}%))
+A: (best: 42, worst: {60*(100-a)/100})
+R: At best you pay 42, at worst {60*(100-a)/100}.
+R: 42 with the better spin, {60*(100-a)/100} with the worse.
+
+=== co-hourly-earn-for-coat
+w = 9..15
+p = 90..240 / 30
+Q: I earn {w} an hour. How many hours of work for a {p} coat? Round up.
+V: answer ceiling({p} / {w})
+A: {ceil(p/w)}
+R: About {ceil(p/w)} hours.
+R: You need {ceil(p/w)} hours of work.
+
+=== co-weeks-to-save
+p = 100..300 / 20
+w = 15..35 / 5
+Q: saving {w} a week for a {p} dress. how many weeks? whole weeks
+V: answer ceiling({p} / {w})
+A: {ceil(p/w)}
+R: {ceil(p/w)} weeks.
+R: It takes {ceil(p/w)} weeks.
+
+=== co-sale-length-var
+s = 1..20
+e = 5..25
+let a = date(2026, 6, 1) + days(s)
+let b = date(2026, 7, 1) + days(e)
+Q: The summer sale begins {a} and finishes {b}. How many days apart are those dates?
+V: answer {b} - {a}
+A: {(b-a).days} days
+R: They are {(b-a).days} days apart.
+R: {(b-a).days} days.
+
+=== co-sale-day-of-week
+s = 0..60
+let a = date(2026, 11, 1) + days(s)
+Q: The sale starts on {a}. What weekday is that?
+V: answer weekday({a})
+A: {weekday(a)}
+R: It is a {weekday(a)}.
+R: {weekday(a)}.
+
+=== co-three-shirts-ratio
+a = 2 | 3
+t = 60..120 / 20
+also: 5
+if (5 * t) % a == 0
+Q: Total for {a:w} identical shirts is {t}. What would five cost?
+V: answer 5 * ({t} / {a})
+A: {5*t/a}
+R: Five would cost {dec(5*t/a,2):2}.
+R: {dec(5*t/a,2):2} for five.
+
+=== co-ship-vs-pickup
+p = 5..9
+n = 2..5
+Q: Home delivery adds {p} to the order, store pickup is free. If I order {n:w} times this year, how much do I save by picking up?
+V: answer {n} * {p}
+A: {n*p}
+R: You save {n*p}.
+R: {n*p} saved over the year.
+
+=== co-two-days-shipping-extra
+base = 40..120 / 20
+x = 8..15
+Q: Order is {base}. Express delivery adds {x}. What is the total, and what percent of the order is the extra, to a whole number?
+V: answer (total: {base} + {x}, extra_pct: round({x} / {base} * 100, 0))
+A: (total: {base + x}, extra_pct: {dec(x/base*100,0)})
+R: The total is {base+x} and the extra is about {dec(x/base*100,0)} percent of it.
+R: {base+x} all together, with the extra at {dec(x/base*100,0)} percent.
+
+=== co-sale-plus-tax-added
+p = 60..160 / 20
+also: 1.08
+Q: The tag says {p} before 8% tax is added at the till. What will I pay in all?
+V: answer {p} * 1.08
+A: {p*1.08}
+R: You will pay {p*1.08:2}.
+R: {p*1.08:2} at the till.
+
+=== co-percent-tax-sale-order
+p = 60..160 / 20
+d = 25 | 50
+also: 8
+Q: {d}% off first, then 8% sales tax on the sale price. A {p} item. Final?
+V: answer round({p} * (1 - {d}%) * (1 + 8%), 2)
+A: {dec(p*(100-d)*108/10000,2)}
+R: The final price is {dec(p*(100-d)*108/10000,2):2}.
+R: {dec(p*(100-d)*108/10000,2):2}.
+
+=== co-remaining-stock
+t = 40..100 / 10
+s = 15..35
+Q: {t} dresses in stock, {s} sold in the first hour. How many left, and what percent sold, to a whole number?
+V: answer (left: {t} - {s}, sold_pct: round({s} / {t} * 100, 0))
+A: (left: {t-s}, sold_pct: {dec(s/t*100,0)})
+R: {t-s} are left, and about {dec(s/t*100,0)} percent sold.
+R: {dec(s/t*100,0)} percent are gone, so {t-s} left.
+
+=== co-quick-tenner-off
+p = 35..95 / 5
+also: 30
+Q: any chance you can tell me what a {p} euro top is with 30 percent off
+V: answer {p} * (1 - 30%)
+A: {p*0.7}
+R: With 30 percent off it is {p*0.7:2} euros.
+R: {p*0.7:2} euros.
+
+=== co-half-the-cost
+p = 24..80 / 4
+also: 2
+Q: The pair is half the price of what I paid last year, which was {p}. What is it now?
+V: answer {p} / 2
+A: {p/2}
+R: It is {p/2:2} now.
+R: {p/2:2}.
+
+=== co-double-price-markup
+p = 20..60 / 5
+also: 2
+Q: resellers charge double what the shop does, shop price is {p}. what do resellers want
+V: answer 2 * {p}
+A: {2*p}
+R: Resellers want {2*p}.
+R: {2*p}.
+
+=== co-markup-percent-resale
+p = 40..100 / 10
+m = 20 | 30 | 50
+Q: Reselling trainers I bought for {p} with a {m} percent markup, what will I ask?
+V: answer {p} * (1 + {m}%)
+A: {p*(100+m)/100}
+R: Ask {p*(100+m)/100:2}.
+R: You will ask {p*(100+m)/100:2}.
+
+=== co-profit-resale
+b = 40..100 / 10
+s = 50..140 / 10
+n = 3..6
+if s > b
+Q: Bought {n:w} vintage jackets at {b} each, sold them at {s} each. Profit overall?
+V: answer {n} * ({s} - {b})
+A: {n*(s-b)}
+R: Your profit is {n*(s-b)}.
+R: {n*(s-b)} overall.
+
+=== co-spend-average-month
+a = 40..120 / 10
+b = 30..100 / 10
+c = 50..150 / 10
+if (a + b + c) % 3 == 0
+Q: Spent {a} on clothes in May, {b} in June and {c} in July. What is the monthly average?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {(a+b+c)/3}
+R: The monthly average is {(a+b+c)/3}.
+R: About {(a+b+c)/3} a month.
+
+=== co-bigger-month
+a = 40..120 / 10
+b = 30..100 / 10
+c = 50..150 / 10
+if len({a,b,c}) == 3
+Q: May {a}, June {b}, July {c}, clothes budget. Which month was biggest and how much?
+V: let spend = {{"May": {a}, "June": {b}, "July": {c} }}
+let top = max(values(spend))
+answer (month: first([m for m in keys(spend) where get(spend, m) = top]), amount: top)
+A: (month: "{"May" if a == max(a,b,c) else ("June" if b == max(a,b,c) else "July")}", amount: {max(a,b,c)})
+R: {"May" if a == max(a,b,c) else ("June" if b == max(a,b,c) else "July")} was the biggest, at {max(a,b,c)}.
+R: The biggest was {"May" if a == max(a,b,c) else ("June" if b == max(a,b,c) else "July")}, {max(a,b,c)}.
+
+=== co-exact-refund-clock
+h = 8..16
+also: 90
+Q: Warehouse got my return at {h*60:t} and processing takes 90 minutes. When is the refund processed?
+V: answer time({h}, 0) + 90 min
+A: time({(h*60+90)//60}, {(h*60+90)%60})
+R: It is processed at {h*60+90:T}.
+R: Around {h*60+90:T}.
+
+=== co-late-night-order
+m = 15 | 30 | 45
+also: 24, 1, 0
+Q: ordered at 23:{m} and it was packed by 1:00 am. How many minutes did packing take?
+V: answer (time(1, 0) - time(23, {m}) + 24 h) in min
+A: {60 - m + 60} min
+R: Packing took {120-m} minutes.
+R: {120-m} minutes.
+
+=== co-bag-weights
+a = 300..900 / 100
+b = 200..600 / 100
+Q: Shoes weigh {a} g and the jacket {b} g. Parcel weight in kilograms, packaging ignored?
+V: answer ({a} g + {b} g) in kg
+A: {(a+b)/1000} kg
+R: The parcel weighs {(a+b)/1000} kg.
+R: {(a+b)/1000} kilograms.
+
+=== co-cost-per-wear
+p = 60..180 / 20
+w = 10..30 / 5
+Q: coat cost {p}, I wear it {w} times this winter. cost per wear?
+V: answer round({p} / {w}, 2)
+A: {dec(p/w,2)}
+R: It costs {dec(p/w,2):2} per wear.
+R: {dec(p/w,2):2} each time.
+
+=== co-minimum-spend-code
+t = 40..90 / 5
+m = 50 | 60
+also: 0
+Q: The code needs {m} spent. I'm at {t}. How much more do I need to put in the basket?
+V: answer max({m} - {t}, 0)
+A: {max(m-t,0)}
+R: You need {max(m-t,0)} more.
+R: {max(m-t,0)} more to qualify.
+
+=== co-sale-badge-list
+a = 15..45 / 5
+b = 15..45 / 5
+c = 15..45 / 5
+d = 15..45 / 5
+also: 30
+Q: Items on the rail are {a}, {b}, {c}, {d}. How many cost less than 30?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer count x in xs where x < 30
+A: {sum(1 for x in (a,b,c,d) if x < 30)}
+R: {sum(1 for x in (a,b,c,d) if x < 30)} of them cost less than 30.
+R: There are {sum(1 for x in (a,b,c,d) if x < 30)} under 30.
+
+=== co-gift-for-three
+p = 20..45 / 5
+q = 10..30 / 5
+also: 3
+Q: Three nieces get a {p} dollar sweater each and a {q} dollar hat each. Spend in all?
+V: answer 3 * ({p} + {q})
+A: {3*(p+q)}
+R: You spend {3*(p+q)} dollars in all.
+R: {3*(p+q)} dollars.
+
+=== co-ask-both-saving-and-price
+o = 50..200 / 10
+d = 15 | 20 | 30 | 40
+Q: Tell me two things please, with {d} percent off a {o} bag, the saving and the price I pay.
+V: answer (saving: {d}% * {o}, pay: {o} * (1 - {d}%))
+A: (saving: {o*d/100}, pay: {o*(100-d)/100})
+R: You save {o*d/100:2} and pay {o*(100-d)/100:2}.
+R: The saving is {o*d/100:2}, so you pay {o*(100-d)/100:2}.
+
+=== co-coupon-rounds-down
+p = 29.99 | 39.99 | 49.99 | 59.99 | 79.99
+also: 10
+Q: price shows {p} euros. 10% code, final price to the cent?
+V: answer round({p} * (1 - 10%), 2)
+A: {dec(p*0.9,2)}
+R: The final price is {dec(p*0.9,2):2} euros.
+R: {dec(p*0.9,2):2} euros.
+
+=== co-three-items-which-free-ship
+a = 18..30
+b = 12..28
+c = 20..35
+also: 60
+Q: Free shipping from 60. If I buy the first two items ({a} and {b}), is it enough, or do I need the third at {c} too?
+V: let two = {a} + {b}
+let three = two + {c}
+answer (two_enough: two >= 60, three_enough: three >= 60)
+A: (two_enough: {a+b >= 60}, three_enough: {a+b+c >= 60})
+R: Two items {"are enough" if a+b >= 60 else "are not enough"}, and all three {"are enough" if a+b+c >= 60 else "are not enough"}.
+R: {"Yes" if a+b >= 60 else "No"} for the two, {"yes" if a+b+c >= 60 else "no"} for all three.
+
+=== co-return-remaining-money
+t = 150..300 / 10
+r = 40..100 / 10
+Q: Spent {t} in one go and sent {r} worth back. Now what do I actually spend?
+V: answer {t} - {r}
+A: {t-r}
+R: You actually spend {t-r}.
+R: {t-r}.
+
+=== co-cost-each-of-bundle
+t = 90 | 120 | 150
+n = 5 | 6
+d = 10 | 20
+Q: {n:w} jerseys for {t} total, then {d}% off the lot. What is the cost for each jersey after the discount?
+V: answer round({t} * (1 - {d}%) / {n}, 2)
+A: {dec(t*(100-d)/100/n,2)}
+R: Each jersey costs {dec(t*(100-d)/100/n,2):2}.
+R: {dec(t*(100-d)/100/n,2):2} apiece after the discount.
+
+=== co-four-friends-order
+t = 120..360 / 24
+also: 4
+Q: we four ordered one big pile of clothes, {t:2} with free shipping. how much each if we split evenly
+V: answer {t} / 4
+A: {t/4}
+R: Each of you pays {dec(t/4,2):2}.
+R: {dec(t/4,2):2} each.
+
+=== co-extra-pct-more-than-first
+p = 100 | 200
+also: 30, 20, 50
+Q: Take 30% off {p}, then 20% off that. Is the total reduction more than 50%? Give me the final price.
+V: let f = {p} * (1 - 30%) * (1 - 20%)
+answer (more: {p} - f > {p} * 50%, price: f)
+A: (more: {p - p*0.56 > p*0.5}, price: {p*0.56})
+R: {"Yes" if p - p*0.56 > p*0.5 else "No"}, the final price is {p*0.56:2}.
+R: {"Yes" if p - p*0.56 > p*0.5 else "No"}, you end up at {p*0.56:2}.
+
+=== co-gift-cards-total-remaining
+a = 20..50 / 10
+b = 25..75 / 25
+c = 10..30 / 10
+s = 30..80 / 10
+if a + b + c > s
+Q: gift cards of {a}, {b} and {c}, I spent {s} so far. total left?
+V: answer {a} + {b} + {c} - {s}
+A: {a+b+c-s}
+R: You have {a+b+c-s} left.
+R: {a+b+c-s} remains across the cards.
+
+=== co-pairs-per-order-each-month
+n = 3..8
+m = 2..6
+also: 2
+Q: I buy {n:w} pairs of socks a month for {m:w} months, 2 euros a pair. All together?
+V: answer {n} * {m} * 2
+A: {n*m*2}
+R: All together it is {n*m*2} euros.
+R: {n*m*2} euros.
+
+=== co-stock-clearout
+n = 120..300 / 20
+d = 25 | 50
+also: 80
+Q: {n} jackets at 80 pounds each. If all are sold at {d}% off, what do I take in?
+V: answer {n} * 80 * (1 - {d}%)
+A: {n*80*(100-d)/100}
+R: You take in {n*80*(100-d)/100} pounds.
+R: {n*80*(100-d)/100} pounds.
+
+=== co-no-vat-for-me
+p = 120..360 / 24
+also: 1.25
+if (p * 4) % 5 == 0
+Q: Shop prices include 25% VAT and I'm exempt. The shirt is shown as {p}. What do I pay?
+V: answer {p} / 1.25
+A: {dec(p/1.25,2)}
+R: You pay {dec(p/1.25,2):2}.
+R: {dec(p/1.25,2):2} without VAT.
+
+=== co-price-after-up-and-down
+p = 50..150 / 10
+also: 10
+Q: Price went up 10 percent last month and down 10 percent this month from {p}. Is it back to {p}? What is it?
+V: let f = {p} * (1 + 10%) * (1 - 10%)
+answer (same: f = {p}, price: f)
+A: (same: false, price: {p*0.99})
+R: No, the price is {p*0.99:2}.
+R: No, it ends at {p*0.99:2}.
+
+=== co-bargain-detective
+a = 60..120 / 10
+b = 50..110 / 10
+if b < a
+Q: Shop X lists the sweater at {a}. Shop Y undercuts them at {b}. By what percent is Y cheaper than X, to the nearest whole number?
+V: answer round(({a} - {b}) / {a} * 100, 0)
+A: {dec((a-b)/a*100,0)}
+R: Y is about {dec((a-b)/a*100,0)} percent cheaper.
+R: Around {dec((a-b)/a*100,0)}% less.
+
+=== co-spent-vs-limit
+l = 150..300 / 50
+a = 60..140 / 10
+b = 40..120 / 10
+if a + b != l
+Q: monthly clothes limit {l}, bought a {a} jacket and {b} boots. am I over, and by how much or how much to spare?
+V: let t = {a} + {b}
+answer (within: t <= {l}, gap: abs({l} - t))
+A: (within: {a+b <= l}, gap: {abs(l-a-b)})
+R: {"No, you are within the limit" if a+b <= l else "Yes, you are over the limit"}, by {abs(l-a-b)}.
+R: {"Not over" if a+b <= l else "Over"}, the gap is {abs(l-a-b)}.
+
+=== co-unboxing-count
+n = 5..9
+also: 2
+Q: There were {n:w} items in the box, I kept two. How many am I returning?
+V: answer {n} - 2
+A: {n-2}
+R: You are returning {n-2}.
+R: {n-2:w} go back.
+
+=== co-shoe-pair-eur
+p = 59.9 | 64.5 | 72.25 | 85.5
+n = 2 | 3
+Q: {n:w} pairs of shoes at {p:2} euros, what's my total in euros?
+V: answer {n} * {p}
+A: {n*p}
+R: The total is {n*p:2} euros.
+R: {n*p:2} euros.
+
+=== co-mid-season-pct
+p = 70..190 / 20
+also: 33
+Q: Mid-season sale, 33 percent off, rounded to the cent. Dress {p}. I pay?
+V: answer round({p} * (1 - 33%), 2)
+A: {dec(p*0.67,2)}
+R: You pay {dec(p*0.67,2):2}.
+R: {dec(p*0.67,2):2}.
+
+=== co-deposit-store
+t = 200..600 / 100
+also: 4
+Q: I pay a quarter up front on a {t} order. What do I pay now and what later?
+V: answer (now: {t} / 4, later: {t} - {t} / 4)
+A: (now: {t/4}, later: {t*3/4})
+R: {t/4} now, {t*3/4} later.
+R: You pay {t/4} now and {t*3/4} later.
+
+=== co-multi-size-pick-cheapest-size
+a = 40..60 / 5
+b = 45..65 / 5
+c = 40..70 / 5
+if len({a,b,c}) == 3
+Q: Size S costs {a}, M costs {b}, L costs {c} on this site. Which size is cheapest and which is dearest?
+V: let price = {{"S": {a}, "M": {b}, "L": {c} }}
+let low = min(values(price))
+let high = max(values(price))
+answer (cheapest: first([s for s in keys(price) where get(price, s) = low]), dearest: first([s for s in keys(price) where get(price, s) = high]))
+A: (cheapest: "{"S" if a == min(a,b,c) else ("M" if b == min(a,b,c) else "L")}", dearest: "{"S" if a == max(a,b,c) else ("M" if b == max(a,b,c) else "L")}")
+R: {"S" if a == min(a,b,c) else ("M" if b == min(a,b,c) else "L")} is cheapest and {"S" if a == max(a,b,c) else ("M" if b == max(a,b,c) else "L")} is dearest.
+R: Cheapest is {"S" if a == min(a,b,c) else ("M" if b == min(a,b,c) else "L")}, dearest is {"S" if a == max(a,b,c) else ("M" if b == max(a,b,c) else "L")}.
+
+=== co-total-and-vat-line
+n = 2..5
+p = 20..50 / 10
+also: 1.2
+Q: invoice for {n:w} work shirts at {p} each, VAT of 20% added. What's the invoice total?
+V: answer {n} * {p} * 1.2
+A: {n*p*1.2}
+R: The invoice comes to {n*p*1.2:2}.
+R: {n*p*1.2:2} with VAT.
+
+=== co-trade-in
+p = 90..200 / 10
+t = 15..40 / 5
+Q: trade in the old jacket for {t} credit towards the new {p} one? what's left to pay
+V: answer {p} - {t}
+A: {p-t}
+R: You pay {p-t}.
+R: {p-t} left to pay.
+
+=== co-dozen-vouchers
+v = 5 | 10
+n = 6..12
+Q: The school gave {n:w} vouchers of {v} each for uniforms. Total voucher value?
+V: answer {n} * {v}
+A: {n*v}
+R: Together they are worth {n*v}.
+R: {n*v}.
+
+=== co-voucher-covers-how-many
+v = 40..100 / 20
+p = 12..30 / 6
+Q: How many {p} pound hats can a {v} pound voucher buy, and how much is left on it?
+V: answer (hats: {v} div {p}, left: {v} mod {p})
+A: (hats: {v // p}, left: {v % p})
+R: {v//p:w} hats, with {v%p} pounds left on the voucher.
+R: You can buy {v//p} hats and {v%p} pounds stays on it.
+
+=== co-two-codes-one-per-order
+p = 40..120 / 20
+also: 10, 8
+if p * 0.9 != p - 8
+Q: Can't combine codes. 10% off or 8 off? Price {p}. Which gives the lower total and what is that total?
+V: let a = {p} * (1 - 10%)
+let b = {p} - 8
+answer (use: if a < b then "10% off" else "8 off", pay: min(a, b))
+A: (use: "{"10% off" if p*0.9 < p-8 else "8 off"}", pay: {min(p*0.9, p-8)})
+R: Use {"the 10%" if p*0.9 < p-8 else "the 8 off"} and pay {min(p*0.9,p-8):2}.
+R: {"10% off" if p*0.9 < p-8 else "8 off"} gives you the lower total, {min(p*0.9,p-8):2}.
+
+=== co-price-per-metre
+m = 2..5
+p = 6..14
+also: 5
+Q: The fabric for a dress is {p} a metre and I need {m} metres, plus a 5 zip. What is the cost?
+V: answer {m} * {p} + 5
+A: {m*p+5}
+R: It costs {m*p+5}.
+R: {m*p+5} in all.
+
+=== co-km-to-outlet
+d = 30..120 / 10
+c = 6..9
+also: 100
+Q: The outlet village is {d} km away and my car uses {c} litres per 100 km, so how many litres for the one trip there?
+V: answer {d} * {c} / 100
+A: {d*c/100}
+R: You use {d*c/100} litres.
+R: About {d*c/100} litres each way.
+
+=== co-ten-shirts-half
+n = 6..12
+p = 10..20
+also: 50
+Q: {n} shirts at {p} each, everything 50% off today. What's the cost?
+V: answer {n} * {p} * (1 - 50%)
+A: {n*p/2}
+R: The cost is {n*p/2:2}.
+R: {n*p/2:2}.
+
+=== co-bought-gift-wait-refund
+p = 40..110 / 10
+d = 3..10
+also: 12
+Q: The refund of {p} euros will be paid {d:w} days after 12 March 2027. On what date?
+V: answer date(2027, 3, 12) + {d} days
+A: {date(2027,3,12) + days(d)}
+R: It will be paid on {date(2027,3,12)+days(d)}.
+R: {date(2027,3,12)+days(d)}.
+
+=== co-lowest-of-four-shops
+a = 30..60 / 5
+b = 30..60 / 5
+c = 30..60 / 5
+d = 30..60 / 5
+Q: Same cap at four shops: {a}, {b}, {c}, {d}. How much is the spread between the cheapest and the dearest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs) - min(xs)
+A: {max(a,b,c,d) - min(a,b,c,d)}
+R: The spread is {max(a,b,c,d)-min(a,b,c,d)}.
+R: {max(a,b,c,d)-min(a,b,c,d)} between cheapest and dearest.
+
+=== co-percent-left-on-card
+g = 50 | 100 | 200
+s = 20..90 / 10
+if s < g
+Q: Of a {g} euro gift card I've used {s}. What percent of it remains?
+V: answer round(({g} - {s}) / {g} * 100, 1)
+A: {dec((g-s)/g*100,1)}
+R: {dec((g-s)/g*100,1)} percent remains.
+R: {dec((g-s)/g*100,1)}% is left.
+
+=== co-wedding-guests
+n = 5..9
+p = 60..120 / 20
+also: 15
+Q: bridesmaids dresses, {n:w} of them at {p} dollars, bride's friend gets 15% off the total. pay?
+V: answer {n} * {p} * (1 - 15%)
+A: {n*p*85/100}
+R: You pay {n*p*85/100:2} dollars.
+R: {n*p*85/100:2} dollars after the 15%.
+
+=== co-per-day-rental
+p = 25..60 / 5
+d = 2..5
+Q: Renting a suit online costs {p} for each day and I need it {d:w} days, with a 10 deposit that I get back. What is the cost after I return it?
+V: answer {p} * {d}
+A: {p*d}
+R: The cost is {p*d}.
+R: {p*d} once the deposit is back.
+
+=== co-sale-minus-cashback-order
+p = 100 | 150 | 200
+also: 20, 5
+Q: {p} pounds item, 20% off at the till, then 5% cashback on what I paid. What do I get as cashback and what is the item's real cost?
+V: let paid = {p} * (1 - 20%)
+let back = 5% * paid
+answer (back: back, net: paid - back)
+A: (back: {p*0.8*0.05}, net: {p*0.8*0.95})
+R: Cashback is {p*0.8*0.05:2} and the real cost is {p*0.8*0.95:2}.
+R: You get {p*0.8*0.05:2} back, so it costs {p*0.8*0.95:2}.
+
+=== co-both-halves
+a = 40..90 / 10
+b = 30..80 / 10
+also: 2
+Q: Both of these are half price: a {a} coat and a {b} hat. How much do I save altogether?
+V: answer ({a} + {b}) / 2
+A: {(a+b)/2}
+R: You save {(a+b)/2} altogether.
+R: {(a+b)/2} saved.
+
+=== co-oversize-extra-fee
+p = 15..35 / 5
+n = 2..5
+f = 4
+Q: Big and tall range costs {f} extra per item. {n:w} tees at {p}. Total?
+V: answer {n} * ({p} + {f})
+A: {n*(p+f)}
+R: The total is {n*(p+f)}.
+R: {n*(p+f)}.
+
+=== co-last-chance
+k = 1..9
+also: 20
+Q: Offer ends 20 December 2026. If I buy it {k:w} days before the end, what date am I buying?
+V: answer date(2026, 12, 20) - {k} days
+A: {date(2026,12,20) - days(k)}
+R: You would buy it on {date(2026,12,20)-days(k)}.
+R: That is {date(2026,12,20)-days(k)}.

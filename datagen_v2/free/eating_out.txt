@@ -1,0 +1,2423 @@
+=== latte-muffin
+n = 2..6
+p = 2.20..4.80 / 0.10
+m = 1..4
+q = 3.50..6.50 / 0.50
+Q: {n:w} lattes at ${p:2} each and {m:w} muffin{m:s} at ${q:2} each, what's the total?
+V: answer {n} * {p} + {m} * {q}
+A: {n*p + m*q}
+R: That comes to ${n*p + m*q:2} altogether.
+R: Lattes and muffins together are ${n*p + m*q:2}.
+
+=== tip-percent-up
+b = 24..90
+t = 3..14
+if t * 100 % b != 0
+if t * 100 / b >= 8
+if t * 100 / b <= 25
+Q: Bill was £{b}, I left £{t} on top. What tip percentage is that, rounded up to a whole number?
+V: answer ceiling({t} / {b} * 100)
+A: {ceil(t * 100 / b)}
+R: Your tip works out at {ceil(t * 100 / b)} percent, rounded up.
+R: That's {ceil(t * 100 / b)}% when rounded up.
+
+=== pay-rounded-up
+b = 32..96 / 4
+t = 10..20 / 5
+Q: Dinner came to €{b}. If I add {t}% tip and round up to the next whole euro, what do I hand over?
+V: answer ceiling({b} * (1 + {t}%))
+A: {ceil(b * (100 + t) / 100)}
+R: You hand over €{ceil(b * (100 + t) / 100)}.
+R: Rounded up to the whole euro, that's €{ceil(b * (100 + t) / 100)}.
+
+=== split-with-tip
+b = 48.50..160.50 / 0.50
+t = 10..20 / 5
+n = 3..8
+Q: bill {b:2}, {t} percent tip on top, {n:w} of us splitting evenly. how much each?
+V: answer round({b} * (1 + {t}%) / {n}, 2)
+A: {dec(b * (100 + t) / 100 / n, 2)}
+R: Each of you pays {dec(b * (100 + t) / 100 / n, 2):2}.
+R: {dec(b * (100 + t) / 100 / n, 2):2} per head, tip included.
+
+=== two-menus
+n = 5..9
+a = 3..5
+p1 = 18..26
+p2 = 28..36
+Q: We're {n} at the table. {a:c} of us went for the £{p1} menu and everyone else took the £{p2} one. Total for food?
+V: answer {a} * {p1} + ({n} - {a}) * {p2}
+A: {a * p1 + (n - a) * p2}
+R: The food comes to £{a * p1 + (n - a) * p2}.
+R: £{a * p1 + (n - a) * p2} for all the menus together.
+
+=== one-did-not-drink
+f = 60..120 / 6
+d = 30..72 / 6
+n = 4..7
+Q: Food was ${f} and drinks ${d} for {n:w} people. One person didn't drink anything. If food is shared by all and drinks only by those who drank, what does a drinker pay and what does the teetotaller pay?
+V: answer (drinker: round({f} / {n} + {d} / ({n} - 1), 2), teetotaller: round({f} / {n}, 2))
+A: (drinker: {dec(f / n + d / (n - 1), 2)}, teetotaller: {dec(f / n, 2)})
+R: A drinker pays ${f / n + d / (n - 1):2} and the one who skipped drinks pays ${f / n:2}.
+R: Drinkers owe ${f / n + d / (n - 1):2} each, the non-drinker ${f / n:2}.
+
+=== voucher-flat
+b = 38.00..74.00 / 0.50
+v = 10..20 / 5
+Q: I've got a {v} pound voucher. Meal was {b:2} pounds. What's left to pay?
+V: answer {b} - {v}
+A: {b - v}
+R: You still pay {b - v:2} pounds.
+R: After the voucher it's {b - v:2} pounds.
+
+=== voucher-min-spend
+b = 26..58
+m = 30..45 / 5
+Q: My voucher gives 20% off the whole bill but only if I spend at least ${m}. Bill is ${b}. Does it work, and what do I pay?
+V: answer (valid: {b} >= {m}, pay: if {b} >= {m} then {b} * (1 - 20%) else {b})
+A: (valid: {"true" if b >= m else "false"}, pay: {b * 4 / 5 if b >= m else b})
+R: {"Yes" if b >= m else "No"}, you pay ${b * 4 / 5 if b >= m else b:2}.
+R: {"Yes, the voucher applies" if b >= m else "No, the bill is under the minimum"}, so it's ${b * 4 / 5 if b >= m else b:2}.
+
+=== round-of-four
+a = 4.60..6.20 / 0.20
+w = 5.80..8.40 / 0.20
+s = 2.40..3.60 / 0.20
+Q: My round: two pints at {a:2} each, a glass of wine for {w:2} and a soft drink at {s:2}. How much is that?
+V: answer 2 * {a} + {w} + {s}
+A: {2 * a + w + s}
+R: The round is {2 * a + w + s:2}.
+R: You owe the bar {2 * a + w + s:2}.
+
+=== set-vs-single
+n = 2..6
+s = 22..32
+x = 5..8
+y = 14..20
+z = 5..8
+if s != x + y + z
+Q: A set menu is {s} euros a head. Ordering the same food singly it's {x} for a starter, {y} for a main, {z} for a dessert per person. {n:c} of us. Which is cheaper and by how much?
+V: let a = {n} * {s}
+   let b = {n} * ({x} + {y} + {z})
+   answer (cheaper: if a < b then "set menu" else "single dishes", by: abs(a - b))
+A: (cheaper: "{"set menu" if n * s < n * (x + y + z) else "single dishes"}", by: {abs(n * s - n * (x + y + z))})
+R: {"The set menu" if n * s < n * (x + y + z) else "Single dishes"} wins, by {abs(n * s - n * (x + y + z))} euros.
+R: Go with {"the set menu" if n * s < n * (x + y + z) else "single dishes"}; it saves {abs(n * s - n * (x + y + z))} euros.
+
+=== happy-hour-end
+h = 16..18
+m = 10..50 / 10
+d = 2..3
+Q: Happy hour kicks off at {h*60 + m:T} and runs for {d:w} hours. When's it over?
+V: answer time({h}, {m}) + {d} h
+A: time({h + d}, {m})
+R: It finishes at {(h + d) * 60 + m:T}.
+R: Happy hour ends at {(h + d) * 60 + m:T}.
+
+=== happy-hour-saving
+n = 3..8
+p = 5.50..8.50 / 0.50
+d = 25..50 / 5
+Q: cocktails are {p:2} each normally, {d}% off in happy hour. I'm buying {n:w}. what do I save?
+V: answer round({d}% * {n} * {p}, 2)
+A: {dec(d * n * p / 100, 2)}
+R: You save {dec(d * n * p / 100, 2):2} on the lot.
+R: Happy hour takes {dec(d * n * p / 100, 2):2} off your order.
+
+=== group-deposit
+n = 8..20
+p = 28..45
+also: 4
+Q: Booking a table for {n} at about {p} a head. They want a quarter up front as deposit. How much is that?
+V: answer {n} * {p} / 4
+A: {n * p / 4}
+R: The deposit is {n * p / 4:2}.
+R: They'll want {n * p / 4:2} up front.
+Q: And what is left to pay on the night?
+V: answer {n} * {p} - {n} * {p} / 4
+A: {n * p - n * p / 4}
+R: You'd owe {n * p - n * p / 4:2} on the night.
+
+=== cost-each
+t = 86.40..214.80 / 0.60
+n = 3..9
+Q: Whole thing cost {t:2} euros and we were {n:w}. Cost per person?
+V: answer round({t} / {n}, 2)
+A: {dec(t / n, 2)}
+R: That's {dec(t / n, 2):2} euros each.
+R: {dec(t / n, 2):2} euros per person.
+
+=== takeaway-delivery
+n = 2..5
+p = 9.50..14.50 / 0.50
+d = 2.50..4.00 / 0.50
+Q: ordered {n:w} pizzas at {p:2} and there's a {d:2} delivery fee, what will the driver collect?
+V: answer {n} * {p} + {d}
+A: {n * p + d}
+R: The driver collects {n * p + d:2}.
+R: {n * p + d:2} at the door.
+Q: What if I use a code for 15% off the pizzas only?
+V: answer round({n} * {p} * (1 - 15%) + {d}, 2)
+A: {dec(n * p * 85 / 100 + d, 2)}
+R: With the code it's {dec(n * p * 85 / 100 + d, 2):2}.
+
+=== canteen-weeks
+w = 2..6
+p = 3.20..5.60 / 0.20
+also: 5
+Q: School canteen charges £{p:2} per lunch, I have lunch there every weekday. What do {w:w} weeks cost me?
+V: answer 5 * {w} * {p}
+A: {5 * w * p}
+R: {w:c} weeks of canteen lunches cost £{5 * w * p:2}.
+R: You'll spend £{5 * w * p:2}.
+
+=== treat-how-many
+b = 40..90 / 5
+p = 6..9
+Q: i have {b} dollars to treat friends to burgers at {p} each. how many can i buy for and how much is left
+V: answer (burgers: {b} div {p}, left: {b} mod {p})
+A: (burgers: {b // p}, left: {b % p})
+R: You can buy {b // p} burgers and have ${b % p} left.
+R: {b // p} burgers, with ${b % p} to spare.
+
+=== enough-cash
+c = 40..80 / 5
+a = 14..30
+b = 9..24
+Q: I've only got {c} quid in my pocket. Main is {a}, dessert {b}. Is that enough?
+V: let total = {a} + {b}
+   answer (fits: total <= {c}, total: total, left: {c} - total)
+A: (fits: {"true" if a + b <= c else "false"}, total: {a + b}, left: {c - a - b})
+R: {"Yes" if a + b <= c else "No"}, it comes to {a + b} quid.
+R: {"Yes" if a + b <= c else "No"}: the two cost {a + b} quid and you've {c} quid.
+
+=== rounds-budget
+b = 60..120 / 10
+r = 11.50..17.50 / 0.50
+Q: A round costs {r:2}. With {b} to spend, how many full rounds can we get?
+V: answer {b} div {r}
+A: {b // r}
+R: You can get {b // r} full rounds.
+R: {b // r} rounds fit into {b}.
+
+=== price-before-hh
+p = 3.60..6.40 / 0.40
+d = 10..40 / 10
+Q: Beer was {p:2} after the happy hour {d}% discount. What does it cost at normal time?
+V: answer round({p} / (1 - {d}%), 2)
+A: {dec(p * 100 / (100 - d), 2)}
+R: At normal time it costs {dec(p * 100 / (100 - d), 2):2}.
+R: Normally that beer is {dec(p * 100 / (100 - d), 2):2}.
+
+=== dinner-end
+h = 18..20
+m = 15..45 / 15
+a = 1..2
+b = 15..45 / 15
+Q: Table's booked for {h*60 + m:T}. If we stay {a:w} hour{a:s} and {b} minutes, when do we leave?
+V: answer time({h}, {m}) + {a} h + {b} min
+A: time({h + a + (m + b) // 60}, {(m + b) % 60})
+R: You leave at {h * 60 + m + a * 60 + b:T}.
+R: Out the door by {h * 60 + m + a * 60 + b:T}.
+
+=== kids-free
+a = 2..4
+k = 2..4
+p = 11..16
+Q: Kids eat free here, adults pay £{p}. We're {a:w} adults and {k:w} kids. What's the bill?
+V: answer {a} * {p}
+A: {a * p}
+R: Just the adults pay, so £{a * p}.
+R: It's £{a * p} for the grown-ups, kids free.
+
+=== two-for-one
+n = 3..9
+p = 8..13
+Q: It's two-for-one on pizzas tonight at {p} euros each, and we want {n:w}. Total please?
+V: answer ceiling({n} / 2) * {p}
+A: {ceil(Fraction(n, 2)) * p}
+R: Buy one, get one free, so {ceil(Fraction(n, 2)) * p} euros.
+R: {ceil(Fraction(n, 2)) * p} euros for {n} pizzas.
+
+=== service-charge
+b = 64..180 / 4
+Q: Menu says a 12.5% service charge is added to the bill. Our food and drink came to €{b}. What's the final amount?
+V: answer {b} * (1 + 12.5%)
+A: {b * Fraction(1125, 1000)}
+R: The final amount is €{b * Fraction(1125, 1000):2}.
+R: With service added you pay €{b * Fraction(1125, 1000):2}.
+
+=== delivery-minimum
+m = 15..25 / 5
+s = 8..14
+Q: Min order for delivery is £{m} and my basket's at £{s}. How much more do I need to add?
+V: answer {m} - {s}
+A: {m - s}
+R: Add another £{m - s} to qualify.
+R: You need £{m - s} more.
+
+=== who-paid-most
+a = 12..30
+b = 12..30
+c = 12..30
+if a != b and b != c and a != c
+Q: Tom paid {a} for lunch, Ana {b}, and Raj {c}. Who spent the most, and what was it?
+V: let spend = {{"Tom": {a}, "Ana": {b}, "Raj": {c} }}
+   let best = max(values(spend))
+   answer (who: first([p for p in keys(spend) where get(spend, p) = best]), spent: best)
+A: (who: "{"Tom" if a == max(a, b, c) else "Ana" if b == max(a, b, c) else "Raj"}", spent: {max(a, b, c)})
+R: {"Tom" if a == max(a, b, c) else "Ana" if b == max(a, b, c) else "Raj"} spent the most, {max(a, b, c)}.
+R: The biggest spender was {"Tom" if a == max(a, b, c) else "Ana" if b == max(a, b, c) else "Raj"} at {max(a, b, c)}.
+
+=== cheapest-dish
+a = 9..16
+b = 9..16
+c = 9..16
+d = 9..16
+Q: Mains on the board are {a}, {b}, {c} and {d} dollars. Cheapest one?
+V: let xs = [{a}, {b}, {c}, {d}]
+   answer min(xs)
+A: {min(a, b, c, d)}
+R: The cheapest main is ${min(a, b, c, d)}.
+R: ${min(a, b, c, d)}.
+
+=== avg-spend
+a = 18..40
+b = 18..40
+c = 18..40
+d = 18..40
+Q: Four nights out this month: {a}, {b}, {c} and {d} euros. what's my average night?
+V: let xs = [{a}, {b}, {c}, {d}]
+   answer round(mean(xs), 1)
+A: {dec((a + b + c + d) / 4, 1)}
+R: You average {dec((a + b + c + d) / 4, 1)} euros a night.
+R: About {dec((a + b + c + d) / 4, 1)} euros per night out.
+
+=== coffee-card
+p = 2.80..4.20 / 0.20
+Q: Coffee shop stamp card: pay for nine cups at {p:2}, tenth is free. What's the real price per cup across the ten?
+V: answer round(9 * {p} / 10, 2)
+A: {dec(9 * p / 10, 2)}
+R: Each cup effectively costs {dec(9 * p / 10, 2):2}.
+R: Averaged over ten cups, {dec(9 * p / 10, 2):2} apiece.
+
+=== pizza-slices
+n = 3..7
+Q: one pizza, 8 slices, {n} of us - how many does everyone get and how many are left over
+V: answer (each: 8 div {n}, left: 8 mod {n})
+A: (each: {8 // n}, left: {8 % n})
+R: Everyone gets {8 // n} slice{8 // n:s} and {8 % n} {"is" if 8 % n == 1 else "are"} left.
+R: {8 // n} each, {8 % n} left over.
+
+=== tables-needed
+n = 17..45
+k = 4..6
+Q: Party of {n} is coming and our tables seat {k}. How many tables do we have to push out?
+V: answer ceiling({n} / {k})
+A: {ceil(Fraction(n, k))}
+R: You need {ceil(Fraction(n, k))} tables.
+R: {ceil(Fraction(n, k))} tables will do it.
+
+=== dice-for-the-bill
+k = 5..9
+also: 36
+also: 100
+also: 6
+Q: Two of us roll a pair of dice to see who pays. If the total comes up {k}, I pay. What are my chances, as a percent to one decimal?
+V: answer round((count a in 1..6, b in 1..6 where a + b = {k}) / 36 * 100, 1)
+A: {dec(Fraction(6 - abs(k - 7), 36) * 100, 1)}
+R: You have a {dec(Fraction(6 - abs(k - 7), 36) * 100, 1)} percent chance of paying.
+R: About {dec(Fraction(6 - abs(k - 7), 36) * 100, 1)} percent that it's you.
+
+=== who-orders-what
+x = coffee | tea
+Q: Tom, Ana and Raj each ordered a different one of tea, coffee or juice. Ana had juice and Tom doesn't like {x}. Who got which?
+V: type Drink is tea or coffee or juice
+   answer find tom, ana, raj in Drink
+     where distinct(tom, ana, raj)
+       and tom != {x}
+       and ana = juice
+A: 1 solution tom = {"tea" if x == "coffee" else "coffee"}, ana = juice, raj = {x}
+R: Tom had {"tea" if x == "coffee" else "coffee"}, Ana had juice and Raj had {x}.
+R: That means {"tea" if x == "coffee" else "coffee"} for Tom, juice for Ana, {x} for Raj.
+
+=== coffee-cake-unknown
+c = 2..6
+d = 1..6
+Q: A coffee and a cake together are {2*c + d} dollars, and the cake costs {d} more than the coffee. How much is the coffee?
+V: answer solve x + (x + {d}) = {2*c + d} for x
+A: x = {c}
+R: The coffee is ${c}.
+R: Coffee costs ${c}, cake the rest.
+
+=== find-the-latte
+n = 2..4
+p = 3..5
+k = 3..6
+Q: I paid {n*p + k:2} for {n:w} lattes and a {k} pound cake, what was one latte?
+V: answer solve {n} * x + {k} = {n*p + k} for x
+A: x = {p}
+R: A latte was {p} pounds.
+R: Each latte is {p:2} pounds.
+
+=== long-dinner
+s = 18..20
+m = 0..45 / 15
+Q: We sat down at {s*60 + m:T} and the waiter finally brought the bill at 22:30. How long were we there, in hours?
+V: answer (time(22, 30) - time({s}, {m})) in h
+A: {Fraction(22*60 + 30 - s*60 - m, 60)} h
+R: We were there for {Fraction(22*60 + 30 - s*60 - m, 60)} hours.
+R: That's {Fraction(22*60 + 30 - s*60 - m, 60)} hours at the table.
+
+=== burger-combo
+n = 2..5
+b = 7..11
+f = 2..4
+c = 1.50..3.00 / 0.50
+Q: {n:w} burgers ({b} each), {n:w} fries at {f} each and {n:w} colas at {c:2}. What's the damage?
+V: answer {n} * {b} + {n} * {f} + {n} * {c}
+A: {n * b + n * f + n * c}
+R: The damage is {n * b + n * f + n * c:2}.
+R: Burgers, fries and colas come to {n * b + n * f + n * c:2}.
+
+=== sandwich-meal-deal
+a = 3.25..4.75 / 0.25
+d = 1.20..2.20 / 0.20
+s = 0.80..1.60 / 0.20
+n = 3..8
+Q: Staff lunch run. A sandwich is {a:2}, a drink {d:2} and a bag of crisps {s:2}. If I get all three for {n:w} people, what do I put on the card?
+V: answer {n} * ({a} + {d} + {s})
+A: {n * (a + d + s)}
+R: Put {n * (a + d + s):2} on the card.
+R: The whole run is {n * (a + d + s):2}.
+
+=== tip-in-percent-pub
+b = 35..80 / 5
+p = 3..7
+if p * 100 % b != 0
+Q: Paid {b} for the meal, rounded it up and the waiter got {p}. Roughly what percent tip, rounded up to the next whole percent?
+V: answer ceiling({p} / {b} * 100)
+A: {ceil(Fraction(p * 100, b))}
+R: That's a tip of {ceil(Fraction(p * 100, b))} percent rounded up.
+R: {ceil(Fraction(p * 100, b))} percent, rounding up.
+
+=== tip-amount
+b = 42..118 / 4
+t = 12..18 / 3
+Q: My bill's {b:2} dollars; how much is the {t} percent tip?
+V: answer round({t}% * {b}, 2)
+A: {dec(t * b / 100, 2)}
+R: A {t} percent tip is ${dec(t * b / 100, 2):2}.
+R: Tip ${dec(t * b / 100, 2):2}.
+
+=== tip-round-up-total
+b = 27.40..88.60 / 0.60
+t = 10..15
+Q: Total was {b:2} and I wish to give {t}% extra. Rounded up to the next whole pound, how much do I give?
+V: answer ceiling({b} * (1 + {t}%))
+A: {ceil(b * (100 + t) / 100)}
+R: Give £{ceil(b * (100 + t) / 100)}.
+R: £{ceil(b * (100 + t) / 100)} once you round up.
+
+=== split-unevenly-starters
+n = 4..6
+s = 14..22
+m = 11..17
+Q: Everyone had a main for {m} euros, but only {n:w} of the party also had a starter at {s} euros. How much did the {n} who had starters pay each?
+V: answer {m} + {s}
+A: {m + s}
+R: Each of them paid {m + s} euros.
+R: Starter and main come to {m + s} euros per person.
+
+=== split-the-wine
+n = 4..8
+w = 24..48 / 6
+f = 14..22
+Q: We shared a bottle at {w} quid and everyone had a {f} quid dish. {n:c} people. What does each person owe?
+V: answer round({w} / {n} + {f}, 2)
+A: {dec(Fraction(w, n) + f, 2)}
+R: Each person owes {dec(Fraction(w, n) + f, 2):2} quid.
+R: {dec(Fraction(w, n) + f, 2):2} quid apiece.
+
+=== birthday-dinner-pay
+t = 160..320 / 20
+n = 6..10
+Q: It's Maria's birthday so she doesn't pay. Dinner for the table was ${t}. How much does each of the other guests pay, if there are {n:w} of us in total including her?
+V: answer round({t} / ({n} - 1), 2)
+A: {dec(Fraction(t, n - 1), 2)}
+R: Everyone else pays ${dec(Fraction(t, n - 1), 2):2}.
+R: ${dec(Fraction(t, n - 1), 2):2} each for the others.
+
+=== gift-card-left
+g = 50..100 / 10
+a = 14.50..26.50 / 0.50
+b = 9.50..18.50 / 0.50
+Q: I was given a {g} dollar gift card for the cafe. I've bought a brunch for {a:2} and a smoothie for {b:2}. What's left on the card?
+V: answer {g} - {a} - {b}
+A: {g - a - b}
+R: You still have ${g - a - b:2} on the card.
+R: ${g - a - b:2} left.
+
+=== gift-card-enough
+g = 25..60 / 5
+a = 12..22
+b = 9..18
+Q: gift card has {g} on it. lunch for me {a} and for my sister {b}. covered?
+V: let total = {a} + {b}
+   answer (fits: total <= {g}, total: total, left: {g} - total)
+A: (fits: {"true" if a + b <= g else "false"}, total: {a + b}, left: {g - a - b})
+R: {"Yes" if a + b <= g else "No"}, lunch is {a + b} and the card has {g}.
+R: {"Yes, it's covered" if a + b <= g else "No, it falls short"}: {a + b} against {g}.
+
+=== pints-per-person
+n = 4..9
+r = 2..4
+p = 4.80..6.80 / 0.20
+Q: {n:w} of us, {r:w} pints each, a pint is {p:2}. Pub bill for the beer alone?
+V: answer {n} * {r} * {p}
+A: {n * r * p}
+R: The beer comes to {n * r * p:2}.
+R: {n * r * p:2} in pints.
+
+=== cocktail-pitcher
+j = 18..30 / 2
+n = 3..6
+Q: A jug of sangria costs €{j} and fills six glasses. With {n:w} of us sharing it equally and finishing it off, what's each person's share?
+V: answer round({j} / {n}, 2)
+A: {dec(Fraction(j, n), 2)}
+R: Each person's share is €{dec(Fraction(j, n), 2):2}.
+R: €{dec(Fraction(j, n), 2):2} each.
+
+=== tapas-share
+n = 5..8
+p = 5..9
+Q: We ordered {n} tapas plates between four people. They're {p} euros each. How much does each of us put in?
+V: answer round({n} * {p} / 4, 2)
+A: {dec(Fraction(n * p, 4), 2)}
+R: Each person puts in {dec(Fraction(n * p, 4), 2):2} euros.
+R: {dec(Fraction(n * p, 4), 2):2} euros each.
+
+=== sushi-set
+n = 3..6
+a = 21..29
+p = 2.50..4.50 / 0.50
+Q: Sushi set at {a} each for {n:w} people, then edamame at {p:2} per bowl, one bowl each. How much for everything?
+V: answer {n} * ({a} + {p})
+A: {n * (a + p)}
+R: Everything comes to {n * (a + p):2}.
+R: {n * (a + p):2} in total.
+
+=== lunch-special-vs-alacarte
+n = 2..4
+s = 10..14
+x = 7..10
+y = 3..5
+Q: Lunch special is {s} dollars each. A la carte, the main is {x} and the side {y}. Same lunch for {n:w}, which way costs less?
+V: let a = {n} * {s}
+   let b = {n} * ({x} + {y})
+   answer (cheaper: if a < b then "special" else "a la carte", by: abs(a - b))
+A: (cheaper: "{"special" if n * s < n * (x + y) else "a la carte"}", by: {abs(n * s - n * (x + y))})
+R: The {"special" if n * s < n * (x + y) else "a la carte"} is cheaper, by {abs(n * s - n * (x + y))} dollars.
+R: Pick the {"special" if n * s < n * (x + y) else "a la carte"} and save {abs(n * s - n * (x + y))} dollars.
+
+=== takeaway-curry
+a = 8..12
+b = 3..4
+n = 2..4
+Q: Curry night: {n:w} curries at £{a} and {b:w} naan breads at £{b}. Total, and is it under £50?
+V: let total = {n} * {a} + {b} * {b}
+   answer (fits: total < 50, total: total)
+A: (fits: {"true" if n * a + b * b < 50 else "false"}, total: {n * a + b * b})
+R: {"Yes" if n * a + b * b < 50 else "No"}, it's £{n * a + b * b}.
+R: Total £{n * a + b * b}, so {"yes" if n * a + b * b < 50 else "no"}.
+
+=== group-min-spend
+n = 8..14
+m = 25..40 / 5
+t = 220..420 / 20
+Q: The restaurant needs a minimum spend of {m} euros per head for our party of {n}. We ran up {t}. Did we make it?
+V: let need = {n} * {m}
+   answer (fits: {t} >= need, need: need, diff: {t} - need)
+A: (fits: {"true" if t >= n * m else "false"}, need: {n * m}, diff: {t - n * m})
+R: {"Yes" if t >= n * m else "No"}, the minimum was {n * m} euros.
+R: {"Yes" if t >= n * m else "No"}: you needed {n * m} euros.
+
+=== group-cost-per-head
+n = 12..30
+p = 22..38
+d = 10..20 / 5
+Q: Organising a work dinner for {n} people. Set menu {p} each, plus {d} each for drinks. I need the total booking amount.
+V: answer {n} * ({p} + {d})
+A: {n * (p + d)}
+R: The booking comes to {n * (p + d)}.
+R: You need {n * (p + d)} for the lot.
+
+=== group-deposit-percent
+n = 10..24
+p = 30..50 / 5
+d = 20..30 / 5
+Q: Hold the room for {n} diners at {p} a head, {d}% deposit now. What's the deposit?
+V: answer {d}% * {n} * {p}
+A: {d * n * p / 100}
+R: The deposit is {d * n * p / 100:2}.
+R: Pay {d * n * p / 100:2} now.
+
+=== happy-hour-two-prices
+n = 4..8
+a = 4.50..6.50 / 0.50
+b = 6.00..9.00 / 0.50
+if b > a
+Q: Pint is {a:2} at happy hour, {b:2} after it. If we order {n:w} pints, how much does it save to get them before happy hour ends?
+V: answer {n} * ({b} - {a})
+A: {n * (b - a)}
+R: You save {n * (b - a):2}.
+R: Ordering early saves {n * (b - a):2} on the {n} pints.
+
+=== happy-hour-half
+n = 2..6
+p = 9..14
+Q: Cocktails half price until 7. They're normally {p} euros. How much for {n:w}?
+V: answer {n} * {p} / 2
+A: {n * p / 2}
+R: That's {n * p / 2:2} euros for {n} cocktails.
+R: {n * p / 2:2} euros.
+
+=== happy-hour-window
+h = 16..17
+m = 0..30 / 30
+Q: Happy hour is from {h*60 + m:T} to 19:00. how long is that, in hours?
+V: answer (time(19, 0) - time({h}, {m})) in h
+A: {Fraction(19*60 - h*60 - m, 60)} h
+R: Happy hour lasts {Fraction(19*60 - h*60 - m, 60)} hours.
+R: That's {Fraction(19*60 - h*60 - m, 60)} hours of cheap drinks.
+
+=== hh-hours-minutes
+h = 11..12
+m = 5..55 / 10
+Q: Kitchen opens at {h*60+m:t} and shuts at 15:30. How many hours and minutes is it open?
+V: let gap = time(15, 30) - time({h}, {m})
+   answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(15*60 + 30 - h*60 - m) // 60}, minutes: {(15*60 + 30 - h*60 - m) % 60} min)
+R: The kitchen is open {(15*60 + 30 - h*60 - m) // 60} hours and {(15*60 + 30 - h*60 - m) % 60} minutes.
+R: {(15*60 + 30 - h*60 - m) // 60} hours {(15*60 + 30 - h*60 - m) % 60} minutes.
+
+=== booking-weekday
+d = 1..28
+Q: I reserved a table for {date(2026, 8, d)}. Which day of the week is that?
+V: answer weekday(date(2026, 8, {d}))
+A: {weekday(date(2026, 8, d))}
+R: That's a {weekday(date(2026, 8, d))}.
+R: {weekday(date(2026, 8, d)):c}.
+
+=== booking-date-later
+k = 7..21 / 7
+Q: We eat out on 12 September 2026 and want to do it again {k:w} days later. What date is that?
+V: answer date(2026, 9, 12) + {k} days
+A: {date(2026, 9, 12) + days(k)}
+R: That's {date(2026, 9, 12) + days(k)}.
+R: Your next dinner falls on {date(2026, 9, 12) + days(k)}.
+
+=== brunch-bill-sum
+a = 9.50..14.50 / 0.50
+b = 6.50..11.50 / 0.50
+c = 3.00..4.50 / 0.50
+Q: Eggs benedict {a:2}, pancakes {b:2}, orange juice {c:2}, what's the sum?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: The sum is {a + b + c:2}.
+R: Together it's {a + b + c:2}.
+
+=== bakery-dozen
+n = 2..5
+p = 12..24
+Q: A dozen bagels is {p} bucks. How much for {n:w} dozen?
+V: answer {n} * {p}
+A: {n * p}
+R: {n * p} bucks.
+R: {n:c} dozen cost {n * p} bucks.
+
+=== ice-cream-scoops
+n = 3..6
+s = 2.00..3.50 / 0.50
+c = 0.50..1.00 / 0.25
+Q: scoops {s:2} each, cone {c:2} extra, for {n:w} kids, all the same
+V: answer {n} * ({s} + {c})
+A: {n * (s + c)}
+R: That's {n * (s + c):2} for the lot.
+R: {n * (s + c):2} altogether.
+
+=== late-night-kebab
+a = 6..9
+b = 2..4
+n = 3..6
+Q: Late night, {n:w} of us, everyone gets a kebab at €{a} and a can at €{b}. We pay in one go, tell me how much.
+V: answer {n} * ({a} + {b})
+A: {n * (a + b)}
+R: You pay €{n * (a + b)} in one go.
+R: €{n * (a + b)}.
+
+=== food-truck-queue
+n = 6..14
+t = 3..5
+Q: There are {n} people ahead of me at the food truck and each order takes about {t} minutes. How long will I wait, in minutes?
+V: answer {n} * {t} min
+A: {n * t} min
+R: You'll wait about {n * t} minutes.
+R: {n * t} minutes.
+
+=== fondue-sharing
+t = 70..130 / 10
+n = 2..5
+Q: A cheese fondue for the table costs {t} francs and we share it, {n:w} people. What do I owe?
+V: answer round({t} / {n}, 2)
+A: {dec(Fraction(t, n), 2)}
+R: You owe {dec(Fraction(t, n), 2):2} francs.
+R: {dec(Fraction(t, n), 2):2} francs each.
+
+=== cafe-loyalty-discount
+p = 4.00..7.00 / 0.50
+d = 10..20 / 5
+Q: With my loyalty card I get {d}% off a {p:2} pastry box. What would I pay?
+V: answer round({p} * (1 - {d}%), 2)
+A: {dec(p * (100 - d) / 100, 2)}
+R: You'd pay {dec(p * (100 - d) / 100, 2):2}.
+R: With the card it's {dec(p * (100 - d) / 100, 2):2}.
+
+=== wedding-buffet
+n = 40..120 / 10
+p = 24..45
+Q: Buffet for a wedding party, {n} guests, {p} pounds each. Hall wants the full amount, what is it?
+V: answer {n} * {p}
+A: {n * p}
+R: The full amount is {n * p} pounds.
+R: {n * p} pounds for the whole buffet.
+
+=== coach-trip-lunch
+n = 20..48 / 2
+p = 9..15
+b = 120..250 / 10
+Q: Pensioners' outing: {n} people having lunch at {p} a head, and we also owe the cafe {b} for the room. Total bill for the group?
+V: answer {n} * {p} + {b}
+A: {n * p + b}
+R: The group's bill is {n * p + b}.
+R: {n * p + b} in total, room included.
+
+=== table-for-ten-cost
+p = 3.40..6.20 / 0.20
+Q: ten coffees at {p:2}, how much
+V: answer 10 * {p}
+A: {10 * p}
+R: Ten coffees cost {10 * p:2}.
+R: {10 * p:2}.
+
+=== half-portion
+p = 11..19
+Q: The kids' portion is half the price of the adult one, which is {p} dollars. What does a kid's cost?
+V: answer {p} / 2
+A: {Fraction(p, 2)}
+R: A kid's portion costs ${Fraction(p, 2):2}.
+R: ${Fraction(p, 2):2}.
+
+=== student-discount
+p = 8..14
+n = 2..5
+d = 10..25 / 5
+Q: Pizza lunch is {p} quid, students get {d} percent off, and we're {n:w} students. What does the group pay?
+V: answer round({n} * {p} * (1 - {d}%), 2)
+A: {dec(n * p * (100 - d) / 100, 2)}
+R: The group pays {dec(n * p * (100 - d) / 100, 2):2} quid.
+R: {dec(n * p * (100 - d) / 100, 2):2} quid between you.
+
+=== early-bird
+p = 28..40
+d = 20..30 / 5
+n = 2..4
+Q: Early bird menu takes {d}% off the usual {p} euro dinner if you sit before six. We're {n:w} and we'll be early. How much do we pay?
+V: answer {n} * {p} * (1 - {d}%)
+A: {n * p * (100 - d) / 100}
+R: You pay {n * p * (100 - d) / 100:2} euros in all.
+R: {n * p * (100 - d) / 100:2} euros for the early bird.
+
+=== saving-early-bird
+p = 28..40
+d = 20..30 / 5
+Q: What do I save per person with the early bird {d}% off a {p} euro menu?
+V: answer {d}% * {p}
+A: {d * p / 100}
+R: You save {d * p / 100:2} euros each.
+R: {d * p / 100:2} euros off per head.
+
+=== bottle-vs-glass
+g = 6.50..9.50 / 0.50
+b = 22..34
+n = 4..6
+Q: Glass of wine {g:2}, bottle {b:2}. If {n:w} people each have a glass, is the bottle cheaper, and how much by?
+V: let a = {n} * {g}
+   let c = {b}
+   answer (cheaper: if c < a then "bottle" else "glasses", by: abs(a - c))
+A: (cheaper: "{"bottle" if b < n * g else "glasses"}", by: {abs(n * g - b)})
+R: The {"bottle" if b < n * g else "glasses"} work out cheaper, by {abs(n * g - b):2}.
+R: Go for the {"bottle" if b < n * g else "glasses"}; you save {abs(n * g - b):2}.
+
+=== coffee-vs-beans
+p = 2.80..4.00 / 0.20
+n = 18..30
+b = 8..14
+Q: A cafe latte costs {p:2}. A {b} dollar bag of beans makes {n} cups at home. Cost of one home cup?
+V: answer round({b} / {n}, 2)
+A: {dec(Fraction(b, n), 2)}
+R: A cup at home costs ${dec(Fraction(b, n), 2):2}.
+R: About ${dec(Fraction(b, n), 2):2} a cup.
+
+=== lunch-month
+p = 7.50..12.50 / 0.50
+d = 18..22
+Q: I buy lunch out at {p:2} on each of {d} working days this month. What does that come to?
+V: answer {d} * {p}
+A: {d * p}
+R: That comes to {d * p:2} for the month.
+R: {d * p:2}.
+
+=== lunch-vs-packed
+a = 9..13
+b = 3..5
+w = 4..6
+Q: Buying lunch at the canteen is {a} a day, bringing my own is {b}. Over {w:w} five-day weeks, how much do I save by packing?
+V: answer {w} * 5 * ({a} - {b})
+A: {w * 5 * (a - b)}
+R: You save {w * 5 * (a - b)} over {w} weeks.
+R: Packing saves {w * 5 * (a - b)}.
+
+=== cheapest-order-list
+a = 5..9
+b = 5..9
+c = 5..9
+d = 5..9
+e = 5..9
+Q: Prices on the kids' menu: {a}, {b}, {c}, {d} and {e}. Sort them from the lowest.
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+   answer sort(xs)
+A: {sorted([a, b, c, d, e])}
+R: From the lowest: {sorted([a, b, c, d, e])}.
+R: Sorted, that's {sorted([a, b, c, d, e])}.
+
+=== how-many-over-ten
+a = 6..16
+b = 6..16
+c = 6..16
+d = 6..16
+e = 6..16
+Q: Looking at the menu prices {a}, {b}, {c}, {d} and {e}, how many dishes cost more than ten?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+   answer count x in xs where x > 10
+A: {sum(1 for x in [a, b, c, d, e] if x > 10)}
+R: {sum(1 for x in [a, b, c, d, e] if x > 10)} of them cost more than ten.
+R: Dishes above ten: {sum(1 for x in [a, b, c, d, e] if x > 10)}.
+
+=== top-order
+a = 14..40
+b = 14..40
+c = 14..40
+d = 14..40
+Q: Table tabs came to {a}, {b}, {c} and {d}. What was the biggest tab?
+V: let xs = [{a}, {b}, {c}, {d}]
+   answer max(xs)
+A: {max(a, b, c, d)}
+R: The biggest tab was {max(a, b, c, d)}.
+R: {max(a, b, c, d)}.
+
+=== tab-total
+a = 14..40
+b = 14..40
+c = 14..40
+d = 14..40
+e = 14..40
+Q: Five friends' shares: {a}, {b}, {c}, {d}, {e}. Sum them for me, I'm settling up with the waiter.
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+   answer sum(xs)
+A: {a + b + c + d + e}
+R: The total to settle is {a + b + c + d + e}.
+R: {a + b + c + d + e} all together.
+
+=== seats-ordering
+n = 4..6
+Q: How many different ways can {n:w} friends sit in a row on the bench?
+V: answer factorial({n})
+A: {factorial(n)}
+R: There are {factorial(n)} ways to seat them.
+R: {factorial(n)} different seatings.
+
+=== pick-two-dishes
+n = 6..10
+Q: The menu has {n} desserts and we want to pick two different ones to share. How many pairs are there?
+V: answer binomial({n}, 2)
+A: {comb(n, 2)}
+R: There are {comb(n, 2)} possible pairs.
+R: {comb(n, 2)} ways to choose two.
+
+=== set-menu-combos
+a = 3..4
+b = 3..5
+c = 2..4
+Q: Set menu: pick one of {a:w} starters, one of {b:w} mains and one of {c:w} desserts. How many different meals could I put together?
+V: answer {a} * {b} * {c}
+A: {a * b * c}
+R: You could make {a * b * c} different meals.
+R: {a * b * c} combinations.
+
+=== chance-pay-twice
+n = 4..7
+Q: One of {n} friends is picked at random to pay each time, and picking is independent every time. What are the odds that I am the one who pays two times running, as a percent to 1 decimal?
+V: answer round(1 / {n} * 1 / {n} * 100, 1)
+A: {dec(Fraction(100, n * n), 1)}
+R: The chance is {dec(Fraction(100, n * n), 1)} percent.
+R: About {dec(Fraction(100, n * n), 1)} percent that you pay twice.
+
+=== at-least-one-pays
+n = 3..4
+Q: I toss a coin {n:w} times to decide who pays; what's the chance I get at least one head?
+V: answer 1 - (1 / 2)^{n}
+A: {1 - Fraction(1, 2) ** n}
+R: The chance is {1 - Fraction(1, 2) ** n}.
+R: {1 - Fraction(1, 2) ** n} chance of at least one head.
+
+=== drinks-ml
+n = 4..8
+v = 250..500 / 50
+Q: {n:w} glasses of {v} ml each, how many litres of juice is that?
+V: answer {n} * {v} mL in L
+A: {n * v / 1000} L
+R: That's {n * v / 1000} litres.
+R: {n * v / 1000} litres of juice.
+
+=== ounces-to-grams
+o = 6..16 / 2
+Q: The steak on the menu is {o} oz. About how many grams is that, rounded to a whole number?
+V: answer round({o} oz / 1 g, 0)
+A: {dec(o * Fraction(28349523125, 1000000000000) * 1000, 0)}
+R: That's about {dec(o * Fraction(28349523125, 1000000000000) * 1000, 0)} grams.
+R: Roughly {dec(o * Fraction(28349523125, 1000000000000) * 1000, 0)} g.
+
+=== bbq-weight
+n = 6..12
+g = 200..300 / 50
+Q: BBQ for {n}, {g} g of meat per head, how many kilos should I buy?
+V: answer {n} * {g} g in kg
+A: {n * g / 1000} kg
+R: Buy {n * g / 1000} kilos.
+R: {n * g / 1000} kg of meat.
+
+=== oven-temp
+c = 180..220 / 10
+Q: Recipe on the pizzeria's wall says {c} degrees C. What is that in Fahrenheit?
+V: answer {c} degC in degF
+A: {Fraction(c * 9, 5) + 32} degF
+R: That's {Fraction(c * 9, 5) + 32} degrees Fahrenheit.
+R: {Fraction(c * 9, 5) + 32} F.
+
+=== pasta-per-person
+n = 3..9
+g = 80..100 / 20
+Q: Pasta night, {g} grams per person, {n} people. How many kilos do I need?
+V: answer {n} * {g} g in kg
+A: {n * g / 1000} kg
+R: You need {n * g / 1000} kilos.
+R: {n * g / 1000} kg.
+
+=== reservation-delay
+h = 18..20
+m = 0..45 / 15
+k = 20..50 / 10
+Q: Our table was for {h*60 + m:T}, but we were seated {k} minutes late. What time did we sit down?
+V: answer time({h}, {m}) + {k} min
+A: time({h + (m + k) // 60}, {(m + k) % 60})
+R: You sat down at {h * 60 + m + k:T}.
+R: Seated at {h * 60 + m + k:T}.
+
+=== delivery-eta
+h = 19..20
+m = 5..50 / 5
+k = 25..45 / 5
+Q: ordered at {h*60 + m:t}, app says it'll be here in {k} min, so when does the food turn up?
+V: answer time({h}, {m}) + {k} min
+A: time({h + (m + k) // 60}, {(m + k) % 60})
+R: It arrives at {h * 60 + m + k:t}.
+R: Expect it at {h * 60 + m + k:t}.
+
+=== night-shift-break
+m = 0..45 / 15
+e = 15..45 / 15
+Q: My dinner break starts at {23*60 + m:t} and I'm back on shift at {e:t}. How many minutes do I get?
+V: answer (time(0, {e}) - time(23, {m}) + 24 h) in min
+A: {60 - m + e} min
+R: You get {60 - m + e} minutes.
+R: A {60 - m + e}-minute break.
+
+=== cook-time-pizzas
+n = 4..9
+k = 2..3
+t = 8..12
+Q: oven holds {k} pizzas at once and each batch takes {t} minutes. For {n} pizzas, how many minutes in all?
+V: answer ceiling({n} / {k}) * {t} min
+A: {ceil(Fraction(n, k)) * t} min
+R: It takes {ceil(Fraction(n, k)) * t} minutes in all.
+R: {ceil(Fraction(n, k)) * t} minutes.
+
+=== walk-to-restaurant
+d = 1.5..4.5 / 0.5
+s = 4..6
+Q: The restaurant is {d} km away and I walk at {s} km/h. How long will it take me, in minutes?
+V: answer {d} km / {s} km/h in min
+A: {d / s * 60} min
+R: It takes {d / s * 60} minutes.
+R: About {d / s * 60} minutes on foot.
+
+=== taxi-to-dinner
+d = 10..18 / 2
+r = 30 | 40 | 60
+Q: Taxi to the restaurant, {d} km at {r} km/h. When I leave at 19:00 when do I arrive?
+V: answer time(19, 0) + ({d} km / {r} km/h in min)
+A: time(19, {d * 60 / r})
+R: You arrive at {19 * 60 + d * 60 / r:t}.
+R: Arrival is {19 * 60 + d * 60 / r:t}.
+
+=== waiter-math
+a = 3..6
+p = 4.50..9.50 / 0.50
+Q: Hmm, so if I've got {a:w} soups at {p:2}... and the bread basket is 3.50... what do I owe?
+V: answer {a} * {p} + 3.5
+A: {a * p + Fraction(7, 2)}
+R: You owe {a * p + Fraction(7, 2):2}.
+R: Soups and bread come to {a * p + Fraction(7, 2):2}.
+
+=== grandad-pub-lunch
+a = 8..12
+b = 2..3
+Q: me and the missus had two fish and chips at {a} pounds a plate and {b} teas at 1.80 each, what do we owe
+V: answer 2 * {a} + {b} * 1.8
+A: {2 * a + b * Fraction(9, 5)}
+R: You owe {2 * a + b * Fraction(9, 5):2} pounds.
+R: {2 * a + b * Fraction(9, 5):2} pounds, love.
+
+=== kid-ice-cream-money
+n = 3..7
+p = 1.50..2.50 / 0.50
+Q: I have 20 dollars. Each ice cream is {p:2}. How many ice creams can I buy for my {n} friends and me if I want one each? Do I have enough?
+V: let total = ({n} + 1) * {p}
+   answer (fits: total <= 20, total: total, left: 20 - total)
+A: (fits: {"true" if (n + 1) * p <= 20 else "false"}, total: {(n + 1) * p}, left: {20 - (n + 1) * p})
+R: {"Yes" if (n + 1) * p <= 20 else "No"}, it costs {(n + 1) * p:2} dollars.
+R: {"Yes" if (n + 1) * p <= 20 else "No"}: {(n + 1) * p:2} dollars for everyone.
+
+=== esl-tip
+b = 25..90 / 5
+Q: Excuse me, how I calculate ten percent tip when my bill is {b} euros?
+V: answer 10% * {b}
+A: {b / 10}
+R: Ten percent of {b} euros is {b / 10:2} euros.
+R: You leave {b / 10:2} euros.
+
+=== tradesman-van-lunch
+n = 3..6
+a = 5.50..8.50 / 0.50
+Q: Greggs run for the lads, {n} bacon rolls at {a:2} each. What's it come to?
+V: answer {n} * {a}
+A: {n * a}
+R: It comes to {n * a:2}.
+R: {n * a:2} for the rolls.
+
+=== thinking-aloud-split
+t = 63..147 / 3
+Q: ok so {t} between three of us, that's what each?
+V: answer round({t} / 3, 2)
+A: {dec(Fraction(t, 3), 2)}
+R: That's {dec(Fraction(t, 3), 2):2} each.
+R: {dec(Fraction(t, 3), 2):2} per person.
+
+=== half-and-half
+t = 40..120 / 4
+Q: The bill's {t} euros and my brother says we should go halves. What do I pay?
+V: answer {t} / 2
+A: {Fraction(t, 2)}
+R: You pay {Fraction(t, 2):2} euros.
+R: Halves means {Fraction(t, 2):2} euros each.
+
+=== pays-for-the-rest
+t = 80..160 / 8
+n = 4..8
+k = 2..3
+if n - k >= 2
+Q: {k:c} people from our table of {n} left early after paying nothing, so the rest split the {t} bill. What does each of the others pay?
+V: answer round({t} / ({n} - {k}), 2)
+A: {dec(Fraction(t, n - k), 2)}
+R: Each remaining person pays {dec(Fraction(t, n - k), 2):2}.
+R: {dec(Fraction(t, n - k), 2):2} each for those who stayed.
+
+=== share-ratio
+t = 90..210 / 10
+a = 1..3
+b = 2..4
+if a < b
+Q: Bill {t} dollars. I'll cover {a:w} part{a:s} and my partner {b:w} because she ate more, out of {a + b:w} equal parts. How much do I pay?
+V: answer round({t} * {a} / ({a} + {b}), 2)
+A: {dec(Fraction(t * a, a + b), 2)}
+R: Your part is ${dec(Fraction(t * a, a + b), 2):2}.
+R: You pay ${dec(Fraction(t * a, a + b), 2):2}.
+
+=== two-couples-split
+a = 28..45
+b = 24..40
+Q: Couple one's food was {a} and couple two's was {b}, with a shared dessert for 12. Each couple pays its own food plus half the dessert. How much does couple one pay?
+V: answer {a} + 12 / 2
+A: {a + 6}
+R: The first couple pays {a + 6}.
+R: {a + 6} for couple one.
+
+=== alone-drinks-extra
+f = 90..150 / 10
+n = 5..8
+d = 12..30 / 6
+Q: Food split {n:w} ways for ${f}, but I also had cocktails for ${d} on top that I pay myself. My total please.
+V: answer round({f} / {n} + {d}, 2)
+A: {dec(Fraction(f, n) + d, 2)}
+R: Your total is ${dec(Fraction(f, n) + d, 2):2}.
+R: ${dec(Fraction(f, n) + d, 2):2} for you.
+
+=== voucher-two-for-one-main
+p = 12..20
+n = 2..4
+Q: Voucher says second main free. We're {n:w} people having the same main, {p} dollars. What do we pay?
+V: answer ({n} - {n} div 2) * {p}
+A: {(n - n // 2) * p}
+R: You pay {(n - n // 2) * p} dollars.
+R: {(n - n // 2) * p} dollars after the voucher.
+
+=== voucher-per-person
+v = 5..10
+n = 3..6
+b = 78..132 / 6
+Q: Each of our {n} vouchers takes {v} off. Bill {b} euros. How much do we pay in the end?
+V: answer {b} - {n} * {v}
+A: {b - n * v}
+R: You pay {b - n * v} euros.
+R: {b - n * v} euros after all the vouchers.
+
+=== voucher-vs-percent
+b = 40..90 / 10
+v = 10..15
+d = 15..30 / 5
+Q: Bill is {b}. Which is better, a {v} voucher off the total or {d}% off, and by how much?
+V: let a = {b} - {v}
+   let c = {b} * (1 - {d}%)
+   answer (better: if c < a then "percent off" else "voucher", by: abs(a - c))
+A: (better: "{"percent off" if b * (100 - d) / 100 < b - v else "voucher"}", by: {abs(b - v - b * (100 - d) / 100)})
+R: {"The percent off" if b * (100 - d) / 100 < b - v else "The voucher"} is better, by {abs(b - v - b * (100 - d) / 100):2}.
+R: Take {"the percent off" if b * (100 - d) / 100 < b - v else "the voucher"}; it's {abs(b - v - b * (100 - d) / 100):2} cheaper.
+
+=== tasting-menu
+n = 2..6
+a = 65..95 / 5
+w = 35..55 / 5
+Q: A tasting menu is {a} euros and the wine pairing is {w} euros extra. For {n:w} people, but one doesn't want the wine, what's the total?
+V: answer {n} * {a} + ({n} - 1) * {w}
+A: {n * a + (n - 1) * w}
+R: The total is {n * a + (n - 1) * w} euros.
+R: {n * a + (n - 1) * w} euros all in.
+
+=== set-menu-courses
+a = 22..30
+b = 6..10
+n = 4..8
+Q: Two course set menu {a}, extra cheese course {b}. {n:c} diners, three of whom want the cheese. How much?
+V: answer {n} * {a} + 3 * {b}
+A: {n * a + 3 * b}
+R: That's {n * a + 3 * b}.
+R: {n * a + 3 * b} altogether.
+
+=== set-vs-single-who-cheaper
+a = 24..30
+x = 9..13
+y = 15..20
+Q: Is the {a} dollar two-course set cheaper than ordering a {x} dollar starter and a {y} dollar main?
+V: let single = {x} + {y}
+   answer (fits: {a} < single, single: single)
+A: (fits: {"true" if a < x + y else "false"}, single: {x + y})
+R: {"Yes" if a < x + y else "No"}, the dishes ordered separately cost {x + y}.
+R: {"Yes" if a < x + y else "No"}: singly it'd be {x + y}.
+
+=== dessert-decision
+b = 70..110 / 5
+d = 6..9
+n = 4..6
+m = 120..140 / 5
+Q: Dinner so far is {b} euros. If all {n:w} of us add a dessert at {d} euros, will we stay under {m}?
+V: let total = {b} + {n} * {d}
+   answer (fits: total < {m}, total: total)
+A: (fits: {"true" if b + n * d < m else "false"}, total: {b + n * d})
+R: {"Yes" if b + n * d < m else "No"}, it would be {b + n * d} euros.
+R: {"Yes" if b + n * d < m else "No"}; the total would be {b + n * d}.
+
+=== pay-by-cash-change
+b = 23.40..67.40 / 0.80
+Q: My meal's {b:2}. Hand over a hundred, how much change?
+V: answer 100 - {b}
+A: {100 - b}
+R: Your change is {100 - b:2}.
+R: {100 - b:2} back.
+
+=== notes-and-change
+b = 11.20..34.80 / 0.20
+Q: Coffee and cake {b:2}, I gave the lady a 50. What do I get back?
+V: answer 50 - {b}
+A: {50 - b}
+R: You get back {50 - b:2}.
+R: {50 - b:2} in change.
+
+=== coins-for-tip
+c = 7..15
+Q: I'm leaving the tip in 2 euro coins. The tip is {c*2} euros, how many coins?
+V: answer {c * 2} / 2
+A: {c}
+R: You need {c} coins.
+R: {c} two-euro coins.
+
+=== tipping-by-person
+t = 12..30 / 3
+n = 3..6
+Q: Tip jar at the bar had {t} pounds and the {n:w} bar staff share it equally. Per person?
+V: answer round({t} / {n}, 2)
+A: {dec(Fraction(t, n), 2)}
+R: Each of them gets {dec(Fraction(t, n), 2):2} pounds.
+R: {dec(Fraction(t, n), 2):2} pounds each.
+
+=== tip-share-percent
+s = 3..5
+w = 1200..2400 / 200
+Q: Takings were {w} kr and we tip out {s}% to the kitchen. How much is that?
+V: answer {s}% * {w}
+A: {s * w / 100}
+R: The kitchen gets {s * w / 100} kr.
+R: {s * w / 100} kr.
+
+=== menu-price-up
+p = 14..24
+d = 5..12
+Q: Pasta was {p} euros and went up by {d}% on the new menu, what does it cost now?
+V: answer {p} * (1 + {d}%)
+A: {p * (100 + d) / 100}
+R: It's now {p * (100 + d) / 100:2} euros.
+R: {p * (100 + d) / 100:2} euros on the new menu.
+
+=== price-per-100g-salad
+p = 2.40..5.20 / 0.20
+g = 250..600 / 50
+Q: salad bar charges {p:2} per 100 g, my box weighs {g} g, how much?
+V: answer {g} / 100 * {p}
+A: {g * p / 100}
+R: Your box costs {g * p / 100:2}.
+R: {g * p / 100:2}.
+
+=== buffet-per-hour
+p = 18..30
+h = 2..3
+n = 3..5
+Q: All you can eat for {h:w} hours at {p} a person, {n:w} of us. Cost per person per hour?
+V: answer round({p} / {h}, 2)
+A: {dec(Fraction(p, h), 2)}
+R: Each person pays {dec(Fraction(p, h), 2):2} per hour.
+R: {dec(Fraction(p, h), 2):2} an hour.
+
+=== half-pizza
+p = 12..18
+also: 4
+Q: I only ate a quarter of the {p} pound pizza. What was my share of the cost?
+V: answer {p} / 4
+A: {Fraction(p, 4)}
+R: Your share was {Fraction(p, 4):2} pounds.
+R: {Fraction(p, 4):2} pounds.
+
+=== wine-pour
+g = 125 | 150
+Q: A bottle holds 750 mL and I pour {g} mL glasses. How many full glasses do I get out of one bottle?
+V: answer 750 div {g}
+A: {750 // g}
+R: You get {750 // g} full glasses.
+R: {750 // g} glasses per bottle.
+
+=== dining-room-area
+a = 8..16
+b = 6..12
+Q: Our dining room measures {a} m by {b} m. What's the floor area?
+V: answer {a} m * {b} m
+A: {a * b} m^2
+R: The floor area is {a * b} square metres.
+R: {a * b} m².
+Q: Walking the walls with a strip of lights, how far is that all the way round?
+V: answer 2 * ({a} m + {b} m)
+A: {2 * (a + b)} m
+R: That's {2 * (a + b)} metres.
+
+=== tables-per-room
+a = 12..20
+b = 8..12
+Q: If every table needs 4 square metres and the room is {a} m by {b} m, how many tables fit?
+V: answer floor(({a} m * {b} m) / 4 m^2)
+A: {a * b // 4}
+R: About {a * b // 4} tables fit.
+R: {a * b // 4} tables.
+
+=== lunch-deal-time
+h = 11..12
+m = 0..45 / 15
+also: 30
+Q: Lunch deal starts {h*60+m:T} and runs two and a half hours. When does it stop?
+V: answer time({h}, {m}) + 2 h + 30 min
+A: time({h + 2 + (m + 30) // 60}, {(m + 30) % 60})
+R: It stops at {h * 60 + m + 150:T}.
+R: The deal ends {h * 60 + m + 150:T}.
+
+=== opening-hours
+o = 7..9
+c = 16..18
+Q: Cafe opens at {o}:00 in the morning and closes at {c}:00. How long is it open each day, in hours?
+V: answer (time({c}, 0) - time({o}, 0)) in h
+A: {c - o} h
+R: It's open {c - o} hours a day.
+R: {c - o} hours.
+
+=== week-of-takeaways
+p = 11..19
+d = 3..5
+Q: Takeaway at {p} dollars, {d:w} nights this week. What did I spend?
+V: answer {d} * {p}
+A: {d * p}
+R: You spent {d * p} dollars.
+R: {d * p} dollars on takeaway.
+
+=== monthly-eating-out-budget
+b = 200..400 / 50
+s = 28..45
+Q: I set myself {b} euros a month for eating out, and each meal costs about {s}. How many meals can I have, and how much will be left?
+V: answer (meals: {b} div {s}, left: {b} mod {s})
+A: (meals: {b // s}, left: {b % s})
+R: You can have {b // s} meals with {b % s} euros left over.
+R: {b // s} meals, leaving {b % s} euros.
+
+=== year-of-fridays
+w = 20..52
+p = 25..45
+Q: Friday takeaway at {p} bucks, every week for {w} weeks. What's the total?
+V: answer {w} * {p}
+A: {w * p}
+R: The total is {w * p} bucks.
+R: {w * p} bucks over {w} weeks.
+
+=== anniversary-date
+k = 10..60 / 10
+Q: Our anniversary dinner is {k} days after 20 June 2026. What date is that?
+V: answer date(2026, 6, 20) + {k} days
+A: {date(2026, 6, 20) + days(k)}
+R: That's {date(2026, 6, 20) + days(k)}.
+R: Dinner falls on {date(2026, 6, 20) + days(k)}.
+
+=== days-until-reservation
+d = 1..20
+Q: Today is 10 May 2026 and my table is booked for {d} days after 10 June 2026. How many days away is it?
+V: answer date(2026, 6, 10) + {d} days - date(2026, 5, 10)
+A: {31 + d} days
+R: It's {31 + d} days away.
+R: {31 + d} days to go.
+
+=== sunday-roast
+d = 1..28
+Q: is {date(2026, 11, d)} a day when the pub does its roast? They only do it on a Sunday
+V: answer weekday(date(2026, 11, {d})) = sunday
+A: {"true" if weekday(date(2026, 11, d)) == "sunday" else "false"}
+R: {"Yes" if weekday(date(2026, 11, d)) == "sunday" else "No"}, that's a {weekday(date(2026, 11, d))}.
+R: {"Yes" if weekday(date(2026, 11, d)) == "sunday" else "No"}, it falls on a {weekday(date(2026, 11, d))}.
+
+=== sandwich-soup-pair
+s = 4..7
+d = 2..4
+also: 30
+Q: A sandwich and a soup are {2*s + d} together, and the sandwich is {d} more than the soup. Find the soup and the sandwich prices.
+V: answer find soup, sand in 0..30
+     where sand = soup + {d}
+       and soup + sand = {2*s + d}
+A: 1 solution soup = {s}, sand = {s + d}
+R: The soup is {s} and the sandwich is {s + d}.
+R: Soup {s}, sandwich {s + d}.
+
+=== pints-and-crisps
+p = 4..6
+c = 1..2
+n = 3..5
+Q: {n:c} pints and {n:w} bags of crisps came to {n*p + n*c} euros. Each crisp bag is {c}. What does one pint cost?
+V: answer solve {n} * x + {n} * {c} = {n*p + n*c} for x
+A: x = {p}
+R: One pint costs {p} euros.
+R: A pint is {p} euros.
+
+=== tip-equation
+b = 40..120 / 10
+t = 3..15
+Q: I paid {b + t} in total and the tip was {t}. What was the bill before the tip?
+V: answer {b + t} - {t}
+A: {b}
+R: The bill before tip was {b}.
+R: {b} without the tip.
+
+=== find-bill-before-tip
+b = 40..120 / 10
+t = 10..20 / 5
+Q: I handed over {b * (100 + t) / 100:2} including a {t}% tip. What was the bill itself?
+V: answer round({b * (100 + t) / 100} / (1 + {t}%), 2)
+A: {dec(b, 2)}
+R: The bill itself was {b:2}.
+R: {b:2} before the tip.
+
+=== price-before-discount-voucher
+p = 18..60
+d = 20 | 25 | 40
+Q: After {d}% off my meal cost {p * (100 - d) / 100:2}. What was it before the discount?
+V: answer round({p * (100 - d) / 100} / (1 - {d}%), 2)
+A: {dec(p, 2)}
+R: Before the discount it was {p:2}.
+R: {p:2}.
+
+=== extra-for-party
+n = 6..14
+a = 3..5
+Q: We've got {n} so far but {a:w} more friends just texted that they're coming. How many seats should I tell the restaurant?
+V: answer {n} + {a}
+A: {n + a}
+R: Ask for {n + a} seats.
+R: {n + a} in total.
+
+=== no-show-rate
+n = 8..16
+k = 2..3
+Q: {n} booked but {k:w} didn't show. How many ate?
+V: answer {n} - {k}
+A: {n - k}
+R: {n - k} people ate.
+R: {n - k} showed up.
+
+=== cover-count
+a = 24..60
+b = 24..60
+c = 24..60
+Q: Covers this week: {a} on Friday, {b} on Saturday, {c} on Sunday. Average per day over the three nights, to one decimal?
+V: answer round(({a} + {b} + {c}) / 3, 1)
+A: {dec(Fraction(a + b + c, 3), 1)}
+R: You average {dec(Fraction(a + b + c, 3), 1)} covers a night.
+R: {dec(Fraction(a + b + c, 3), 1)} per night.
+
+=== staff-ratio
+n = 40..90 / 10
+Q: One waiter handles ten guests. For {n} guests how many waiters do I need on the floor?
+V: answer ceiling({n} / 10)
+A: {ceil(Fraction(n, 10))}
+R: You need {ceil(Fraction(n, 10))} waiters.
+R: {ceil(Fraction(n, 10))}.
+
+=== margin-on-dish
+c = 4..8
+p = 14..24
+Q: The ingredients for a {p} euro dish cost us {c} euros. What's the profit per plate?
+V: answer {p} - {c}
+A: {p - c}
+R: The profit is {p - c} euros per plate.
+R: {p - c} euros a plate.
+
+=== dish-sold-out
+n = 30..60 / 5
+s = 18..28
+Q: We make {n} portions of soup and sold {s} by 1 pm. How many are left?
+V: answer {n} - {s}
+A: {n - s}
+R: {n - s} portions are left.
+R: There are {n - s} left.
+
+=== kitchen-batch
+n = 40..100 / 10
+b = 12 | 15 | 20
+Q: Batches of {b} dumplings and I've got {n} guests wanting one each. How many batches do I have to steam?
+V: answer ceiling({n} / {b})
+A: {ceil(Fraction(n, b))}
+R: Steam {ceil(Fraction(n, b))} batches.
+R: {ceil(Fraction(n, b))} batches.
+
+=== pizza-radius
+d = 30 | 35 | 40
+Q: A large pizza is {d} cm across; roughly what is its area in square centimetres, using 3.14 for pi, to the nearest whole?
+V: answer round(3.14 * ({d} / 2)^2, 0)
+A: {dec(Fraction(314, 100) * Fraction(d, 2) ** 2, 0)}
+R: About {dec(Fraction(314, 100) * Fraction(d, 2) ** 2, 0)} square centimetres.
+R: Roughly {dec(Fraction(314, 100) * Fraction(d, 2) ** 2, 0)} cm².
+
+=== bigger-pizza-value
+a = 9..12
+b = 14..18
+x = 8..12
+y = 14..20
+Q: A {a} inch pizza is {x} dollars and a {b} inch one is {y}. Which costs less per inch of width, and by how much per inch, rounded to 2 places?
+V: let p = {x} / {a}
+   let q = {y} / {b}
+   answer (cheaper: if p < q then "small" else "large", by: round(abs(p - q), 2))
+A: (cheaper: "{"small" if Fraction(x, a) < Fraction(y, b) else "large"}", by: {dec(abs(Fraction(x, a) - Fraction(y, b)), 2)})
+R: The {"small" if Fraction(x, a) < Fraction(y, b) else "large"} one is cheaper per inch, by {dec(abs(Fraction(x, a) - Fraction(y, b)), 2):2}.
+R: {"Small" if Fraction(x, a) < Fraction(y, b) else "Large"} wins by {dec(abs(Fraction(x, a) - Fraction(y, b)), 2):2} per inch.
+
+=== tip-percent-rounded-slip
+b = 52..140 / 4
+t = 5..18
+if t * 100 % b != 0
+if t * 100 / b >= 7
+if t * 100 / b <= 22
+Q: the card slip says subtotal {b:2} and tip {t:2}. what percent did i tip? round up pls
+V: answer ceiling({t} / {b} * 100)
+A: {ceil(Fraction(t * 100, b))}
+R: You tipped {ceil(Fraction(t * 100, b))} percent, rounded up.
+R: {ceil(Fraction(t * 100, b))}%.
+
+=== tip-needed-for-percent
+b = 36..120 / 4
+t = 12..20 / 2
+Q: How much tip should I leave on a {b} euro lunch if I want to give {t} percent? Round up to the next euro, please.
+V: answer ceiling({t}% * {b})
+A: {ceil(Fraction(t * b, 100))}
+R: Leave {ceil(Fraction(t * b, 100))} euros.
+R: {ceil(Fraction(t * b, 100))} euros, rounded up.
+
+=== tip-both-ways
+b = 44..96 / 4
+t = 15 | 18 | 20
+Q: Our dinner was ${b}. Work out a {t}% tip.
+V: answer {t}% * {b}
+A: {t * b / 100}
+R: A {t}% tip is ${t * b / 100:2}.
+R: ${t * b / 100:2} for the tip.
+Q: and the total with it?
+V: answer {b} * (1 + {t}%)
+A: {b * (100 + t) / 100}
+R: With the tip you pay ${b * (100 + t) / 100:2}.
+
+=== split-total-rounded-up
+b = 140..260 / 10
+n = 3 | 6 | 7
+Q: {b} euros between {n:w}, everybody pays a whole number of euros rounded up. What does each pay?
+V: answer ceiling({b} / {n})
+A: {ceil(Fraction(b, n))}
+R: Each pays {ceil(Fraction(b, n))} euros.
+R: {ceil(Fraction(b, n))} euros each, rounded up.
+
+=== split-surplus
+b = 140..260 / 10
+n = 3 | 6 | 7
+Q: Bill {b} euros, {n} people, and everyone puts in whole euros rounded up. How much extra does the waiter get from the rounding?
+V: answer ceiling({b} / {n}) * {n} - {b}
+A: {ceil(Fraction(b, n)) * n - b}
+R: The extra is {ceil(Fraction(b, n)) * n - b} euros.
+R: {ceil(Fraction(b, n)) * n - b} euros of rounding goes to the waiter.
+
+=== non-drinker-simple
+a = 18..30
+n = 4..7
+d = 36..72 / 6
+Q: {n:c} friends dinner, the food is {a} each. Drinks came to {d} total but one of us only had water, so the rest split the drinks. What's a drinker's total?
+V: answer round({a} + {d} / ({n} - 1), 2)
+A: {dec(a + Fraction(d, n - 1), 2)}
+R: A drinker's total is {dec(a + Fraction(d, n - 1), 2):2}.
+R: {dec(a + Fraction(d, n - 1), 2):2} for each drinker.
+
+=== designated-driver
+t = 120..240 / 20
+n = 5..8
+d = 36..60 / 6
+Q: Total {t}, of which {d} was alcohol. Our driver didn't touch any. All {n:w} of us split the non-alcohol part, and only the others split the alcohol. What does the driver pay?
+V: answer round(({t} - {d}) / {n}, 2)
+A: {dec(Fraction(t - d, n), 2)}
+R: The driver pays {dec(Fraction(t - d, n), 2):2}.
+R: {dec(Fraction(t - d, n), 2):2} for the driver.
+
+=== coffee-round-colleagues
+n = 5..9
+a = 2.80..3.60 / 0.20
+b = 3.20..4.20 / 0.20
+k = 2..4
+Q: Office coffee run for {n:w}: {k:w} flat whites at {b:2} and everyone else gets a black coffee at {a:2}. What's the whole order?
+V: answer {k} * {b} + ({n} - {k}) * {a}
+A: {k * b + (n - k) * a}
+R: The whole order is {k * b + (n - k) * a:2}.
+R: {k * b + (n - k) * a:2}.
+
+=== rounds-cost-evening
+n = 4..8
+p = 4.80..6.40 / 0.40
+r = 3..5
+Q: Each round is one pint for each of the {n} of us at {p:2}, and we do {r:w} rounds over the evening. Total spent?
+V: answer {r} * {n} * {p}
+A: {r * n * p}
+R: You spend {r * n * p:2} over the evening.
+R: {r * n * p:2}.
+
+=== round-with-soft
+n = 5..8
+k = 1..2
+a = 5.20..6.40 / 0.20
+b = 2.40..3.20 / 0.20
+Q: Round for {n:w}: {k:w} of them are on soft drinks at {b:2}, and the others have beer at {a:2}. How much?
+V: answer ({n} - {k}) * {a} + {k} * {b}
+A: {(n - k) * a + k * b}
+R: The round is {(n - k) * a + k * b:2}.
+R: {(n - k) * a + k * b:2} for the round.
+
+=== round-pays-up
+n = 3..6
+r = 18..32 / 2
+Q: In the pub we {n:w} each buy one round of {r} euros in turn. Everyone has paid once. How much has the group paid in total, and how much has each person put in?
+V: answer (total: {n} * {r}, each: {r})
+A: (total: {n * r}, each: {r})
+R: The group paid {n * r} euros and each person put in {r} euros.
+R: {n * r} euros in all, {r} euros each.
+
+=== happy-hour-pints-budget
+b = 30..60 / 5
+p = 3.00..4.50 / 0.50
+Q: Pints are {p:2} in happy hour. With {b} to spend, how many can I get, and what's left?
+V: answer (pints: {b} div {p}, left: {b} mod {p})
+A: (pints: {b // p}, left: {b % p})
+R: You can get {b // p} pints with {b % p} left over.
+R: {b // p} pints, {b % p} left.
+
+=== happy-hour-two-for-one-cocktail
+n = 3..7
+p = 8..12
+Q: Two-for-one cocktails, {p} each. We want {n:w}. what do we pay?
+V: answer ceiling({n} / 2) * {p}
+A: {ceil(Fraction(n, 2)) * p}
+R: You pay {ceil(Fraction(n, 2)) * p}.
+R: {ceil(Fraction(n, 2)) * p} for {n} cocktails.
+
+=== happy-hour-percent-vs-fixed
+p = 7..10
+d = 3 | 4 | 5
+Q: A beer is normally {p} bucks and happy hour knocks off {d}. What percent of the price is the saving, to one decimal?
+V: answer round({d} / {p} * 100, 1)
+A: {dec(Fraction(d * 100, p), 1)}
+R: The saving is {dec(Fraction(d * 100, p), 1)} percent.
+R: {dec(Fraction(d * 100, p), 1)}% off.
+
+=== happy-hour-evening-saving
+n = 6..12
+p = 6..9
+d = 30..50 / 10
+Q: We had {n:w} drinks that would normally have been {p} each. With {d}% happy hour discount, what did the drinks cost altogether?
+V: answer {n} * {p} * (1 - {d}%)
+A: {n * p * (100 - d) / 100}
+R: The drinks cost {n * p * (100 - d) / 100:2} altogether.
+R: {n * p * (100 - d) / 100:2}.
+
+=== group-booking-rooms
+n = 14..40
+c = 8..12
+Q: The back room fits {c} people at a table, and we're a group of {n}. How many tables to book?
+V: answer ceiling({n} / {c})
+A: {ceil(Fraction(n, c))}
+R: Book {ceil(Fraction(n, c))} tables.
+R: You need {ceil(Fraction(n, c))} tables.
+Q: and how many empty chairs will there be?
+V: answer {c} * ceiling({n} / {c}) - {n}
+A: {c * ceil(Fraction(n, c)) - n}
+R: There'll be {c * ceil(Fraction(n, c)) - n} empty chairs.
+
+=== group-booking-late-cancel
+n = 12..30
+p = 35..60 / 5
+k = 2..4
+Q: We booked {n} places at {p} a head but {k:w} people cancelled. The restaurant still charges for no-shows. How much is the bill for the group?
+V: answer {n} * {p}
+A: {n * p}
+R: You still pay {n * p}.
+R: {n * p}, cancellations don't change it.
+
+=== group-booking-rebate
+n = 12..30
+p = 35..60 / 5
+d = 10
+Q: A group of {n} gets {d}% off the {p} per person menu if it's 12 or more. Cost for the group?
+V: answer {n} * {p} * (1 - {d}%)
+A: {n * p * (100 - d) / 100}
+R: The group pays {n * p * (100 - d) / 100:2}.
+R: {n * p * (100 - d) / 100:2} after the discount.
+
+=== group-per-head-after-deposit
+n = 10..25
+t = 600..1200 / 100
+d = 100..200 / 50
+Q: Total for the party is {t}, we already paid {d} deposit and {n} people are chipping in for the balance. How much each?
+V: answer round(({t} - {d}) / {n}, 2)
+A: {dec(Fraction(t - d, n), 2)}
+R: Each person pays {dec(Fraction(t - d, n), 2):2}.
+R: {dec(Fraction(t - d, n), 2):2} each.
+
+=== group-time-booking
+h = 17..19
+also: 30
+Q: Our table of twenty is booked from {h*60:T} and the restaurant says we get three and a half hours max. When must we be out?
+V: answer time({h}, 0) + 3 h + 30 min
+A: time({h + 3}, 30)
+R: You must be out by {h * 60 + 210:T}.
+R: Be out at {h * 60 + 210:T}.
+
+=== canteen-card-balance
+b = 30..60 / 5
+p = 2.40..4.20 / 0.20
+n = 4..8
+Q: I loaded {b} on my canteen card and have had {n:w} meals at {p:2} so far. What's the balance now?
+V: answer {b} - {n} * {p}
+A: {b - n * p}
+R: Your balance is {b - n * p:2}.
+R: {b - n * p:2} left on the card.
+
+=== canteen-how-many-meals
+b = 30..60 / 5
+p = 2.40..4.20 / 0.20
+Q: balance {b}, one meal costs {p:2}, how many whole meals can I still have?
+V: answer {b} div {p}
+A: {b // p}
+R: You can still have {b // p} meals.
+R: {b // p} more meals.
+
+=== canteen-week-cost
+a = 3.20..4.80 / 0.20
+d = 3..5
+Q: Mum asked what a week of the school canteen costs if I go {d:w} days and a lunch is {a:2}
+V: answer {d} * {a}
+A: {d * a}
+R: A week costs {d * a:2}.
+R: {d * a:2} a week.
+
+=== set-menu-per-person-cost
+t = 360..720 / 40
+n = 8..16
+Q: Party of {n}, set menus came to {t} total. Cost per person to the nearest cent?
+V: answer round({t} / {n}, 2)
+A: {dec(Fraction(t, n), 2)}
+R: That's {dec(Fraction(t, n), 2):2} per person.
+R: {dec(Fraction(t, n), 2):2} a head.
+
+=== set-menu-with-drinks-choice
+s = 30..42 / 2
+d = 3..6
+n = 3..6
+Q: Set menu is {s} per head, plus one drink each at {d}. For {n:w}, how much?
+V: answer {n} * ({s} + {d})
+A: {n * (s + d)}
+R: It comes to {n * (s + d)}.
+R: {n * (s + d)} for the table.
+
+=== single-dish-vs-set-yesno
+s = 28..38 / 2
+a = 12..18
+b = 14..22
+Q: Set menu {s}, or a starter at {a} plus a main at {b}. Is the set better value?
+V: let single = {a} + {b}
+   answer (fits: {s} < single, single: single)
+A: (fits: {"true" if s < a + b else "false"}, single: {a + b})
+R: {"Yes" if s < a + b else "No"}, the two dishes alone come to {a + b}.
+R: {"Yes" if s < a + b else "No"}, ordering singly is {a + b}.
+
+=== set-vs-single-table
+n = 3..6
+s = 26..34
+x = 9..14
+y = 17..24
+z = 5..9
+if s != x + y + z
+Q: Table of {n}. The set at {s} each, or all three dishes (starter {x}, main {y}, pudding {z}) for each person. Which for the whole table is cheaper, and by how much?
+V: let a = {n} * {s}
+   let b = {n} * ({x} + {y} + {z})
+   answer (cheaper: if a < b then "set menu" else "single dishes", by: abs(a - b))
+A: (cheaper: "{"set menu" if s < x + y + z else "single dishes"}", by: {n * abs(s - x - y - z)})
+R: {"The set menu" if s < x + y + z else "Single dishes"} is cheaper, by {n * abs(s - x - y - z)}.
+R: You save {n * abs(s - x - y - z)} with {"the set menu" if s < x + y + z else "single dishes"}.
+
+=== takeaway-order-full
+a = 9..14
+b = 3..5
+c = 2.50..3.50 / 0.50
+Q: One biryani ({a}), {b:w} poppadoms at {c:2} and a delivery fee of £1.99. I'd like the total.
+V: answer {a} + {b} * {c} + 1.99
+A: {a + b * c + Fraction(199, 100)}
+R: The total is £{a + b * c + Fraction(199, 100):2}.
+R: £{a + b * c + Fraction(199, 100):2} delivered.
+
+=== takeaway-split-fee
+n = 2..4
+p = 9..14
+f = 3..5
+Q: Delivery cost {f} and we each ordered a {p} meal. If we share the fee, how much does each of us pay in all, {n:w} people?
+V: answer round({p} + {f} / {n}, 2)
+A: {dec(p + Fraction(f, n), 2)}
+R: Each pays {dec(p + Fraction(f, n), 2):2}.
+R: {dec(p + Fraction(f, n), 2):2} each, fee included.
+
+=== takeaway-free-delivery
+m = 20 | 25 | 30
+b = 12..28
+Q: Free delivery over {m}. My basket is {b}, so do I qualify, and how much short am I or how much over?
+V: answer (fits: {b} > {m}, diff: {b} - {m})
+A: (fits: {"true" if b > m else "false"}, diff: {b - m})
+R: {"Yes" if b > m else "No"}, you're {abs(b - m)} {"over" if b > m else "short"}.
+R: {"Yes" if b > m else "No"}: {abs(b - m)} {"over" if b > m else "under"} the line.
+
+=== lunch-fees-total
+a = 5..8
+b = 3..5
+Q: Let's see, soup {a}, roll {b}, coffee 2.50. Total? Mm?
+V: answer {a} + {b} + 2.5
+A: {a + b + Fraction(5, 2)}
+R: Total is {a + b + Fraction(5, 2):2}.
+R: {a + b + Fraction(5, 2):2}.
+
+=== dozen-doughnuts
+p = 14..26
+also: 6
+Q: Half a dozen doughnuts for {p} bucks. What does a single one cost, to the cent?
+V: answer round({p} / 6, 2)
+A: {dec(Fraction(p, 6), 2)}
+R: One doughnut costs {dec(Fraction(p, 6), 2):2} bucks.
+R: {dec(Fraction(p, 6), 2):2} each.
+
+=== couple-of-hours
+h = 17..19
+Q: We booked at {h}:00 for a couple of hours. What time are we done?
+V: answer time({h}, 0) + 2 h
+A: time({h + 2}, 0)
+R: You're done at {(h + 2) * 60:T}.
+R: Finished by {(h + 2) * 60:T}.
+
+=== quarter-past
+h = 18..20
+also: 15
+Q: Reservation is at {h*60 + 15:t}, quarter past the hour. A table turns over in an hour and forty minutes. When's it free again?
+V: answer time({h}, 15) + 1 h + 40 min
+A: time({h + 1 + 55 // 60}, 55)
+R: The table is free at {h * 60 + 15 + 100:T}.
+R: Free again at {h * 60 + 15 + 100:T}.
+
+=== half-the-bill
+t = 54..146 / 4
+Q: Half of {t} euros is what I owe the restaurant, as the rest is on my friend. How much do I owe?
+V: answer {t} / 2
+A: {Fraction(t, 2)}
+R: You owe {Fraction(t, 2):2} euros.
+R: {Fraction(t, 2):2} euros.
+
+=== third-each
+t = 66..198 / 6
+Q: Three friends, one bill of {t:2} kr, nobody wants to do it in their head. What's a third?
+V: answer {t} / 3
+A: {Fraction(t, 3)}
+R: A third is {Fraction(t, 3):2} kr.
+R: {Fraction(t, 3):2} kr each.
+
+=== bread-basket-free
+n = 4..8
+p = 12..18
+Q: Mains are {p} each, the bread basket is on the house. We're {n:w}. Total?
+V: answer {n} * {p}
+A: {n * p}
+R: Total is {n * p}.
+R: {n * p}, bread basket free.
+
+=== fivers
+a = 3..8
+also: 5
+Q: I owe {a * 5} for the lunch and I only have fivers. How many do I hand over?
+V: answer {a * 5} / 5
+A: {a}
+R: Hand over {a} fivers.
+R: {a} of them.
+
+=== lunch-for-the-team
+n = 12..30
+p = 8..13
+Q: We cater lunch for the team, {n} people. A box is £{p}. Do I fit in the £300 allowance, and by how much am I over or under?
+V: let total = {n} * {p}
+   answer (fits: total <= 300, total: total, left: 300 - total)
+A: (fits: {"true" if n * p <= 300 else "false"}, total: {n * p}, left: {300 - n * p})
+R: {"Yes" if n * p <= 300 else "No"}, the boxes come to £{n * p}.
+R: {"Yes" if n * p <= 300 else "No"}: £{n * p} against £300.
+
+=== daily-allowance
+a = 40..70 / 5
+p = 9..15
+q = 12..20
+Q: Travel per diem is {a} for food. I had lunch at {p} and dinner at {q}. How much of the allowance is unspent?
+V: answer {a} - {p} - {q}
+A: {a - p - q}
+R: {a - p - q} of your allowance is unspent.
+R: You have {a - p - q} left.
+
+=== cost-per-slice
+p = 14..26
+Q: A 12 inch pizza is cut into 8 slices and costs {p}. What does one slice cost, to the cent?
+V: answer round({p} / 8, 2)
+A: {dec(Fraction(p, 8), 2)}
+R: One slice costs {dec(Fraction(p, 8), 2):2}.
+R: {dec(Fraction(p, 8), 2):2} a slice.
+
+=== wings-per-person
+w = 24 | 30 | 36 | 40
+n = 4..7
+Q: A bucket of {w} wings, {n} hungry people. How many wings each and how many are left?
+V: answer (each: {w} div {n}, left: {w} mod {n})
+A: (each: {w // n}, left: {w % n})
+R: {w // n} wings each and {w % n} left.
+R: Everyone gets {w // n}, with {w % n} left over.
+
+=== cupcakes-boxes
+n = 25..70 / 5
+b = 6 | 12
+Q: Need {n} cupcakes for a party, boxes hold {b}. How many boxes?
+V: answer ceiling({n} / {b})
+A: {ceil(Fraction(n, b))}
+R: You need {ceil(Fraction(n, b))} boxes.
+R: {ceil(Fraction(n, b))} boxes.
+
+=== cake-per-guest
+n = 8..20
+Q: The cake serves 12 and we have {n} guests; will it stretch? Yes or no.
+V: answer 12 >= {n}
+A: {"true" if 12 >= n else "false"}
+R: {"Yes" if 12 >= n else "No"}, a cake for 12 {"covers" if 12 >= n else "doesn't cover"} {n:w} guests.
+R: {"Yes" if 12 >= n else "No"}.
+
+=== drink-after-work
+h = 17..18
+m = 0..30 / 30
+k = 90 | 120 | 150
+Q: Left work at {h*60+m:T}, popped for a drink that lasted {k} minutes. What time did I get out of the pub?
+V: answer time({h}, {m}) + {k} min
+A: time({(h*60 + m + k) // 60}, {(h*60 + m + k) % 60})
+R: You left the pub at {h * 60 + m + k:T}.
+R: Out at {h * 60 + m + k:T}.
+
+=== night-out-over-midnight
+h = 22..23
+m = 0..30 / 30
+Q: Kebab shop closes at 1:30 in the night. I got there at {h*60+m:t}. How long, in hours, did it have left before closing?
+V: answer (time(1, 30) - time({h}, {m}) + 24 h) in h
+A: {Fraction(90 + 1440 - h * 60 - m, 60)} h
+R: It had {Fraction(90 + 1440 - h * 60 - m, 60)} hours left.
+R: {Fraction(90 + 1440 - h * 60 - m, 60)} hours before closing.
+
+=== wine-price-bottle-glass
+b = 24..36 / 2
+g = 5..8
+Q: A bottle is {b} and a glass is {g}. A bottle pours five glasses. How much do I save drinking the bottle instead of five glasses?
+V: answer 5 * {g} - {b}
+A: {5 * g - b}
+R: You save {5 * g - b}.
+R: {5 * g - b} by taking the bottle.
+
+=== coffees-this-year
+p = 3.00..4.50 / 0.50
+d = 4..6
+also: 5
+Q: One coffee each weekday at {p:2}... roughly how much is that over {d:w} weeks?
+V: answer {d} * 5 * {p}
+A: {d * 5 * p}
+R: About {d * 5 * p:2} over {d} weeks.
+R: {d * 5 * p:2}.
+
+=== cafe-opening-days
+m = 3..5
+also: 6
+Q: The cafe is shut one day a week. Over {m} weeks how many days does it open?
+V: answer {m} * 6
+A: {m * 6}
+R: It opens {m * 6} days.
+R: {m * 6} days.
+
+=== tea-bags
+n = 30..100 / 10
+d = 3..5
+Q: Mum drinks {d} teas a day and the box has {n} bags. How many full days does the box last?
+V: answer {n} div {d}
+A: {n // d}
+R: The box lasts {n // d} full days.
+R: {n // d} days.
+
+=== loaf-slices-sandwiches
+s = 18..24 / 2
+n = 3..6
+Q: A loaf has {s} slices. Each sandwich uses two. How many sandwiches for the {n} picnic baskets if I put the same number in each?
+V: answer (each: ({s} div 2) div {n}, left: ({s} div 2) mod {n})
+A: (each: {(s // 2) // n}, left: {(s // 2) % n})
+R: That's {(s // 2) // n} per basket, with {(s // 2) % n} left over.
+R: Each basket gets {(s // 2) // n}, leaving {(s // 2) % n}.
+
+=== meal-prep-cost
+c = 2.10..3.40 / 0.10
+n = 5..14
+Q: Cooking for the freezer, each portion costs me {c:2}. I made {n:w} portions. Whole batch cost?
+V: answer {n} * {c}
+A: {n * c}
+R: The batch cost {n * c:2}.
+R: {n * c:2}.
+
+=== comparison-two-cafes
+a = 3.20..4.40 / 0.20
+b = 3.20..4.40 / 0.20
+n = 5..9
+if a != b
+Q: Cafe A sells a coffee for {a:2}, cafe B for {b:2}. Buying {n:w} coffees, where's cheaper and by how much?
+V: let x = {n} * {a}
+   let y = {n} * {b}
+   answer (cheaper: if x < y then "cafe A" else "cafe B", by: abs(x - y))
+A: (cheaper: "{"cafe A" if a < b else "cafe B"}", by: {n * abs(a - b)})
+R: {"Cafe A" if a < b else "Cafe B"} is cheaper, by {n * abs(a - b):2}.
+R: Go to {"cafe A" if a < b else "cafe B"} and save {n * abs(a - b):2}.
+
+=== price-per-litre-juice
+p = 1.80..3.60 / 0.20
+v = 250 | 330 | 500
+Q: A bottle of juice is {p:2} for {v} mL. What would a litre cost at that price?
+V: answer round({p} * 1000 / {v}, 2)
+A: {dec(p * 1000 / v, 2)}
+R: A litre would cost {dec(p * 1000 / v, 2):2}.
+R: {dec(p * 1000 / v, 2):2} per litre.
+
+=== drive-thru
+k = 8..20
+s = 1..4
+Q: There are {k} cars in the drive-thru and the line moves one car every {s:w} minutes. How long till I'm served, in minutes, if I join at the back and need to wait for all of them?
+V: answer {k} * {s} min
+A: {k * s} min
+R: About {k * s} minutes.
+R: {k * s} minutes.
+
+=== cost-of-staying-late
+h = 2..4
+c = 5..9
+Q: Parking by the restaurant is {c} dollars an hour and we'll be {h:w} hours. How much?
+V: answer {h} * {c}
+A: {h * c}
+R: {h * c} dollars.
+R: Parking will cost {h * c} dollars.
+
+=== lunch-meeting-budget
+n = 5..9
+p = 14..24
+Q: Client lunch for {n}, entrees are {p} each. We're allowed 150. Is that enough and what's left over, or how much over?
+V: let total = {n} * {p}
+   answer (fits: total <= 150, total: total, left: 150 - total)
+A: (fits: {"true" if n * p <= 150 else "false"}, total: {n * p}, left: {150 - n * p})
+R: {"Yes" if n * p <= 150 else "No"}, the entrees come to {n * p}.
+R: {"Yes" if n * p <= 150 else "No"}, you'd spend {n * p} of the 150.
+
+=== voucher-stacking
+b = 60..110 / 10
+v = 10 | 15
+d = 10 | 20
+Q: Does it matter if the {d}% discount comes before or after the {v} voucher? I mean, take the discount first, then the voucher, on a {b} bill. What's left to pay?
+V: answer {b} * (1 - {d}%) - {v}
+A: {b * (100 - d) / 100 - v}
+R: You pay {b * (100 - d) / 100 - v:2}.
+R: {b * (100 - d) / 100 - v:2} in the end.
+
+=== voucher-cover-people
+v = 40..60 / 10
+n = 4..8
+p = 12..20
+Q: We've a {v} voucher towards the {n:w} dinners at {p} each. What do we still owe?
+V: answer {n} * {p} - {v}
+A: {n * p - v}
+R: You still owe {n * p - v}.
+R: {n * p - v} after the voucher.
+
+=== voucher-too-big
+v = 25 | 30 | 50
+b = 12..24
+Q: i have a {v} voucher and the bill's {b}. will it cover it and how much is left on the voucher
+V: let left = {v} - {b}
+   answer (fits: {b} <= {v}, left: left)
+A: (fits: {"true" if b <= v else "false"}, left: {v - b})
+R: {"Yes" if b <= v else "No"}, {v - b} is left on it.
+R: {"Yes" if b <= v else "No"}, that leaves {v - b} on the voucher.
+
+=== free-dessert-vouchers
+n = 3..6
+d = 5..8
+Q: Every voucher means one free dessert; we've {n:w} vouchers and the desserts are {d} apiece. How much have we saved?
+V: answer {n} * {d}
+A: {n * d}
+R: You've saved {n * d}.
+R: {n * d} saved.
+
+=== loyalty-points
+p = 12..30
+k = 5..9
+Q: I earn one loyalty point per pound spent. After {k:w} dinners at around {p} pounds each, how many points?
+V: answer {k} * {p}
+A: {k * p}
+R: You'd have {k * p} points.
+R: {k * p} points.
+
+=== uneven-rooms
+a = 3..5
+b = 2..4
+t = 180..300 / 10
+Q: Bill's {t}. {a:c} adults eat in full, {b:w} kids count as half a person each. How much does one adult pay?
+V: answer round({t} / ({a} + {b} / 2), 2)
+A: {dec(t / (a + Fraction(b, 2)), 2)}
+R: An adult pays {dec(t / (a + Fraction(b, 2)), 2):2}.
+R: {dec(t / (a + Fraction(b, 2)), 2):2} each for adults.
+
+=== uneven-kids
+a = 3..5
+b = 2..4
+t = 180..300 / 10
+Q: {a:c} adults and {b} kids ate for {t} total. Kids count as half a share. What does one kid's share come to?
+V: answer round({t} / ({a} + {b} / 2) / 2, 2)
+A: {dec(t / (a + Fraction(b, 2)) / 2, 2)}
+R: One kid's share is {dec(t / (a + Fraction(b, 2)) / 2, 2):2}.
+R: {dec(t / (a + Fraction(b, 2)) / 2, 2):2} per kid.
+
+=== pay-your-own-plus
+f = 15..30
+o = 20..60 / 5
+n = 4..8
+Q: I order what I want ({f}) and we split the wine ({o}) between {n:w}. Total for me?
+V: answer round({f} + {o} / {n}, 2)
+A: {dec(f + Fraction(o, n), 2)}
+R: You pay {dec(f + Fraction(o, n), 2):2}.
+R: {dec(f + Fraction(o, n), 2):2} for you.
+
+=== i-had-the-salad
+mine = 9..14
+t = 80..140 / 10
+n = 5..8
+Q: Total was {t} between {n}. But I only had a {mine} salad and some tap water. What do I save compared with an even split?
+V: answer round({t} / {n} - {mine}, 2)
+A: {dec(Fraction(t, n) - mine, 2)}
+R: You save {dec(Fraction(t, n) - mine, 2):2}.
+R: {dec(Fraction(t, n) - mine, 2):2} less than an even share.
+
+=== who-owes-whom
+p = 30..80 / 10
+q = 20..60 / 10
+Q: Ellie paid {p} and Sam paid {q} for the shared meal. Sharing equally, how much does Sam need to pay Ellie?
+V: answer ({p} - {q}) / 2
+A: {Fraction(p - q, 2)}
+R: Sam owes Ellie {Fraction(p - q, 2):2}.
+R: {Fraction(p - q, 2):2}.
+
+=== share-three-paid
+a = 30..60 / 10
+b = 10..50 / 10
+c = 0 | 10 | 20
+Q: Pia put {a} on the card for dinner, Leo {b} on his, and Sue {c} cash. How much did dinner cost in all?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: Dinner cost {a + b + c}.
+R: {a + b + c}.
+
+=== bar-tab-total
+n = 4..8
+a = 4.50..6.50 / 0.50
+b = 6.00..9.00 / 0.50
+k = 2..4
+Q: Tab: {n} lagers at {a:2} and {k} gins at {b:2}. What's it add up to?
+V: answer {n} * {a} + {k} * {b}
+A: {n * a + k * b}
+R: The tab adds up to {n * a + k * b:2}.
+R: {n * a + k * b:2}.
+
+=== bar-tab-pay-share
+n = 4..8
+a = 4.50..6.50 / 0.50
+k = 2..4
+p = 3..5
+Q: Tab was {n:w} lagers at {a:2}, split among {p:w} people evenly. How much each, rounded to the cent?
+V: answer round({n} * {a} / {p}, 2)
+A: {dec(n * a / p, 2)}
+R: Each person pays {dec(n * a / p, 2):2}.
+R: {dec(n * a / p, 2):2} each.
+
+=== soft-drinks-cheaper
+a = 4.50..6.00 / 0.50
+b = 2.00..3.00 / 0.50
+n = 4..8
+Q: Pint {a:2} against a soft drink at {b:2}. If {n:w} of us swap beer for soft, how much do we save?
+V: answer {n} * ({a} - {b})
+A: {n * (a - b)}
+R: You save {n * (a - b):2}.
+R: {n * (a - b):2}.
+
+=== wedding-open-bar
+n = 60..120 / 10
+d = 3..5
+p = 4..7
+Q: Open bar: {n} guests drinking about {d} drinks each at {p} a drink. Estimated bar cost?
+V: answer {n} * {d} * {p}
+A: {n * d * p}
+R: The bar will cost about {n * d * p}.
+R: Around {n * d * p}.
+
+=== beer-barrel
+l = 30 | 50
+Q: A keg holds {l} litres. How many half-litre glasses is that, if nothing's wasted?
+V: answer {l} L / 0.5 L
+A: {l * 2}
+R: You can pour {l * 2} glasses.
+R: {l * 2} glasses.
+
+=== pitcher-glasses
+v = 1.5 | 2
+g = 250 | 300
+Q: A {v} litre jug of lemonade into {g} mL glasses. How many whole glasses?
+V: answer floor({v} L / {g} mL)
+A: {floor(Fraction(v) * 1000 / g)}
+R: You get {floor(Fraction(v) * 1000 / g)} glasses.
+R: {floor(Fraction(v) * 1000 / g)} full glasses.
+
+=== kcal-lunch
+a = 350..650 / 50
+b = 120..250 / 10
+c = 80..150 / 10
+Q: Sandwich {a} kcal, crisps {b} kcal, juice {c} kcal. How many calories is the meal?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: The meal is {a + b + c} kcal.
+R: {a + b + c} calories.
+
+=== bite-size-budget
+b = 700 | 800 | 900
+a = 300..500 / 50
+Q: I can eat {b} calories at lunch. The main is {a}. How many calories do I have left for a dessert?
+V: answer {b} - {a}
+A: {b - a}
+R: You have {b - a} calories left.
+R: {b - a}.
+
+=== speed-eating
+h = 12..25
+m = 5..12
+Q: Contest: {h} hot dogs in {m} minutes. How many per minute, to one decimal?
+V: answer round({h} / {m}, 1)
+A: {dec(Fraction(h, m), 1)}
+R: That's {dec(Fraction(h, m), 1)} per minute.
+R: {dec(Fraction(h, m), 1)} a minute.
+
+=== table-turnover
+n = 4..6
+h = 8..12
+t = 90 | 120
+Q: A restaurant is open {h} hours, a sitting takes {t} minutes. How many full sittings per table?
+V: answer {h} h div {t} min
+A: {h * 60 // t}
+R: {h * 60 // t} sittings.
+R: You can fit {h * 60 // t} full sittings.
+
+=== restaurant-revenue
+c = 40..90 / 10
+a = 22..38
+Q: {c} diners tonight, the average spend is {a} euros each. Takings?
+V: answer {c} * {a}
+A: {c * a}
+R: Takings are {c * a} euros.
+R: {c * a} euros.
+
+=== busy-night-compare
+a = 60..120 / 10
+b = 60..120 / 10
+c = 60..120 / 10
+if a != b and b != c and a != c
+Q: Friday {a} covers, Saturday {b}, Sunday {c}. Which night was busiest?
+V: let night = {{"Friday": {a}, "Saturday": {b}, "Sunday": {c} }}
+   let best = max(values(night))
+   answer (who: first([p for p in keys(night) where get(night, p) = best]), score: best)
+A: (who: "{"Friday" if a == max(a, b, c) else "Saturday" if b == max(a, b, c) else "Sunday"}", score: {max(a, b, c)})
+R: {"Friday" if a == max(a, b, c) else "Saturday" if b == max(a, b, c) else "Sunday"} was busiest with {max(a, b, c)}.
+R: The busiest night was {"Friday" if a == max(a, b, c) else "Saturday" if b == max(a, b, c) else "Sunday"}, {max(a, b, c)} covers.
+
+=== pepper-mill
+p = 6..9
+n = 3..7
+Q: {n:c} tables, one pepper mill each at {p} apiece. what's that cost?
+V: answer {n} * {p}
+A: {n * p}
+R: {n * p} for the mills.
+R: That's {n * p}.
+
+=== menu-printing
+n = 50..120 / 10
+p = 0.6..1.4 / 0.2
+Q: Menus cost {p:2} each to print and we need {n} of them. Print bill?
+V: answer {n} * {p}
+A: {n * p}
+R: The print bill is {n * p:2}.
+R: {n * p:2}.
+
+=== napkin-packs
+n = 100 | 150 | 200
+k = 35..70 / 5
+Q: We use about {k} napkins a day. A pack has {n}. How many days does a pack last?
+V: answer {n} div {k}
+A: {n // k}
+R: A pack lasts {n // k} days.
+R: {n // k} days.
+
+=== reservation-times-gap
+a = 18..19
+b = 20..21
+Q: One group's booked at {a}:30 and another at {b}:15. How long, in hours and minutes, between them?
+V: let gap = time({b}, 15) - time({a}, 30)
+   answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {((b * 60 + 15) - (a * 60 + 30)) // 60}, minutes: {((b * 60 + 15) - (a * 60 + 30)) % 60} min)
+R: {((b * 60 + 15) - (a * 60 + 30)) // 60} hours and {((b * 60 + 15) - (a * 60 + 30)) % 60} minutes.
+R: There's a gap of {((b * 60 + 15) - (a * 60 + 30)) // 60} hours {((b * 60 + 15) - (a * 60 + 30)) % 60} minutes.
+
+=== ramen-queue-time
+n = 6..15
+t = 7 | 8 | 10
+Q: Ramen place seats {n} before me and each leaves after {t} minutes, one at a time. I arrive at noon. When does my turn come?
+V: answer time(12, 0) + {n} * {t} min
+A: time({(720 + n * t) // 60}, {(720 + n * t) % 60})
+R: Your turn comes at {720 + n * t:t}.
+R: At {720 + n * t:t}.
+
+=== cafe-wifi-hours
+h = 2..5
+p = 2..4
+Q: Cafe charges {p} euros an hour for the good seat by the window. I sat for {h:w} hours. What do I owe?
+V: answer {h} * {p}
+A: {h * p}
+R: You owe {h * p} euros.
+R: {h * p} euros.
+
+=== dessert-share-cost
+d = 7..12
+n = 2..4
+Q: One {d} euro dessert shared among {n:w}. How much per spoon... I mean per person?
+V: answer round({d} / {n}, 2)
+A: {dec(Fraction(d, n), 2)}
+R: {dec(Fraction(d, n), 2):2} euros each.
+R: Each pays {dec(Fraction(d, n), 2):2} euros.
+
+=== wine-ratio
+n = 6..12
+Q: A bottle serves five. We're {n} at the table. How many bottles should we order so that nobody goes without?
+V: answer ceiling({n} / 5)
+A: {ceil(Fraction(n, 5))}
+R: Order {ceil(Fraction(n, 5))} bottles.
+R: {ceil(Fraction(n, 5))} bottles.
+
+=== bill-check-sum
+a = 11..19
+b = 11..19
+c = 6..12
+t = 40..70
+Q: The waiter wrote a total of {t} for {a}, {b} and {c}. Is his total right?
+V: let total = {a} + {b} + {c}
+   answer (fits: total = {t}, total: total)
+A: (fits: {"true" if a + b + c == t else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c == t else "No"}, the items add up to {a + b + c}.
+R: {"Yes" if a + b + c == t else "No"}: they sum to {a + b + c}.
+
+=== bottomless-brunch
+n = 4..8
+p = 28..40 / 2
+Q: Bottomless brunch is {p} each. We're {n:w}, can the whole thing stay under 250?
+V: let total = {n} * {p}
+   answer (fits: total < 250, total: total)
+A: (fits: {"true" if n * p < 250 else "false"}, total: {n * p})
+R: {"Yes" if n * p < 250 else "No"}, it comes to {n * p}.
+R: {"Yes" if n * p < 250 else "No"}: {n * p} for the table.
+
+=== tapas-time
+h = 20..21
+Q: We sat down at {h*60:T} and ordered 35 minutes later. What time was it when we ordered?
+V: answer time({h}, 0) + 35 min
+A: time({h}, 35)
+R: You ordered at {h * 60 + 35:T}.
+R: {h * 60 + 35:T}.
+
+=== lunch-queue-deal
+p = 7..11
+n = 3..6
+Q: Buy {n:w} sandwiches at {p} and the cheapest of the lot is free if you take three or more. The sandwiches are all the same price. What's the bill?
+V: answer ({n} - 1) * {p}
+A: {(n - 1) * p}
+R: The bill is {(n - 1) * p}.
+R: {(n - 1) * p} with one free.
+
+=== chef-salary-per-meal
+s = 24 | 30 | 36
+m = 12..20
+Q: The cook earns {s} an hour and makes {m} meals an hour. What's the labour cost of one meal, to the cent?
+V: answer round({s} / {m}, 2)
+A: {dec(Fraction(s, m), 2)}
+R: Labour for one meal is {dec(Fraction(s, m), 2):2}.
+R: {dec(Fraction(s, m), 2):2} a meal.
+
+=== food-festival-stalls
+a = 6..9
+b = 5..8
+c = 3..6
+Q: I'm at the festival: noodles {a}, dumplings {b}, bubble tea {c}. Is it under 20 for one of each?
+V: let total = {a} + {b} + {c}
+   answer (fits: total < 20, total: total)
+A: (fits: {"true" if a + b + c < 20 else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c < 20 else "No"}, it's {a + b + c}.
+R: {"Yes" if a + b + c < 20 else "No"}: one of each is {a + b + c}.
+
+=== festival-tokens
+t = 2 | 3
+n = 12..30
+Q: Each stall dish is {t} tokens and I bought {n} tokens. How many dishes can I get and how many tokens are left?
+V: answer (dishes: {n} div {t}, left: {n} mod {t})
+A: (dishes: {n // t}, left: {n % t})
+R: You can get {n // t} dishes, and the tokens left over come to {n % t}.
+R: Dishes {n // t}, tokens left {n % t}.
+
+=== cold-brew-ratio
+n = 3..6
+g = 60 | 80
+Q: Cold brew takes {g} g of coffee per litre. For {n:w} litres how many kilograms of coffee?
+V: answer {n} * {g} g in kg
+A: {n * g / 1000} kg
+R: You need {n * g / 1000} kilograms.
+R: {n * g / 1000} kg.
+
+=== tab-with-service
+b = 60..140 / 10
+s = 10 | 12.5
+Q: Final tab with {s}% service added on top of {b}?
+V: answer {b} * (1 + {s}%)
+A: {b * (100 + Fraction(s)) / 100}
+R: The final tab is {b * (100 + Fraction(s)) / 100:2}.
+R: {b * (100 + Fraction(s)) / 100:2}.
+
+=== last-order-time
+h = 21..22
+m = 0..30 / 30
+Q: Kitchen shuts at {h*60+m:T}, last orders are forty-five minutes before. When are last orders?
+V: answer time({h}, {m}) - 45 min
+A: time({(h * 60 + m - 45) // 60}, {(h * 60 + m - 45) % 60})
+R: Last orders are at {h * 60 + m - 45:T}.
+R: {h * 60 + m - 45:T}.
+
+=== tip-jar-weekly
+d = 18..45
+w = 5 | 6
+Q: Our tip jar collects about {d} euros a day, {w:w} days a week. What's a week's worth?
+V: answer {w} * {d}
+A: {w * d}
+R: A week's worth is {w * d} euros.
+R: {w * d} euros.

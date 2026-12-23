@@ -1,0 +1,3213 @@
+=== wallet-tickets
+n = 2..6
+p = 18..34
+w = 60..140 / 10
+if n * p != w
+Q: I've got {w} euros in my wallet and the concert tickets are {p} euros each, {n:w} of us going. Enough?
+V: let total = {n} * {p}
+answer (fits: total <= {w}, total: total, left: {w} - total)
+A: (fits: {"true" if n*p <= w else "false"}, total: {n*p}, left: {w - n*p})
+R: {"Yes" if n*p <= w else "No"}, the tickets come to {n*p} euros and you have {w}.
+R: {"Yes, it's enough" if n*p <= w else "No, not enough"}: {n*p} euros for the tickets.
+Q: By how much?
+V: answer abs({w} - {n} * {p})
+A: {abs(w - n*p)}
+R: {abs(w - n*p)} euros {"to spare" if n*p <= w else "short"}.
+R: You are {abs(w - n*p)} euros {"in the clear" if n*p <= w else "short"}.
+
+=== car-seats
+s = 4 | 5 | 7
+n = 3..9
+if n != s
+Q: Does everyone fit in my {s}-seater if {n} people come, me included?
+V: answer (fits: {n} <= {s}, people: {n}, seats: {s})
+A: (fits: {"true" if n <= s else "false"}, people: {n}, seats: {s})
+R: {"Yes" if n <= s else "No"}, {n} people for {s} seats.
+R: {"Yes, all fit" if n <= s else "No, not everyone fits"}: {n} people, {s} seats.
+Q: How many cars would we need then?
+V: answer ceiling({n} / {s})
+A: {ceil(n/s)}
+R: You'd need {ceil(n/s)} car{ceil(n/s):s} like that.
+R: {ceil(n/s):c} car{ceil(n/s):s} would do it.
+
+=== bag-too-heavy
+L = 20 | 23
+a = 12..22
+b = 3..9
+if a + b != L
+Q: Airline allows {L} kilos checked. Suitcase {a} kg, plus a box of {b} kg going in the same booking. Over the limit?
+V: let total = {a} + {b}
+answer (over: total > {L}, total: total)
+A: (over: {"true" if a + b > L else "false"}, total: {a + b})
+R: {"Yes, over" if a + b > L else "No, within the limit"}, it's {a + b} kg against {L}.
+R: {"Yes" if a + b > L else "No"}: {a + b} kg altogether.
+
+Q: By how many kilos?
+V: answer abs({a} + {b} - {L})
+A: {abs(a + b - L)}
+R: {abs(a + b - L)} kg {"over" if a + b > L else "under"}.
+R: You're {abs(a + b - L)} kg {"over" if a + b > L else "under"} it.
+=== tank-range
+t = 35..60
+c = 5..9
+d = 400..800 / 50
+Q: Tank holds {t} litres and the car does {c} litres per 100 km. Can I do {d} km without stopping for fuel?
+V: let range = {t} / {c} * 100
+answer (fits: {d} <= range, range: round(range, 1))
+A: (fits: {"true" if d <= t*100/c else "false"}, range: {dec(t*100/c, 1)})
+R: {"Yes" if d <= t*100/c else "No"}, a full tank takes you {dec(t*100/c, 1)} km.
+R: {"Yes, you make it" if d <= t*100/c else "No, you won't make it"}: range is {dec(t*100/c, 1)} km.
+
+=== phone-battery-film
+b = 30..90 / 5
+r = 6 | 8 | 10 | 12
+h = 3..7
+if r * h != b
+Q: Phone's on {b}% and watching video drains about {r}% an hour. Will it last a {h:w} hour trip?
+V: let left = {b} - {r} * {h}
+answer (lasts: left >= 0, left: left)
+A: (lasts: {"true" if b - r*h >= 0 else "false"}, left: {b - r*h})
+R: {"Yes" if b - r*h >= 0 else "No"}, you'd end at {b - r*h}%.
+R: {"Yes, it lasts" if b - r*h >= 0 else "No, it dies before the end"}: {b - r*h}% by the end.
+
+Q: And how many hours would it last in total?
+V: answer round({b} / {r}, 2)
+A: {dec(b/r, 2)}
+R: About {dec(b/r, 2)} hours.
+R: It would last {dec(b/r, 2)} hours.
+=== data-cap-days
+cap = 20 | 30 | 50
+u = 8..40
+d = 2..5
+x = 1..4
+if u < cap
+Q: Used {u} gigs of my {cap} gig plan this month, and I burn about {x} a day. Am I over after {d:w} more days?
+V: let total = {u} + {x} * {d}
+answer (over: total > {cap}, total: total)
+A: (over: {"true" if u + x*d > cap else "false"}, total: {u + x*d})
+R: {"Yes, over" if u + x*d > cap else "No, still under"}, you'd be at {u + x*d} gigs.
+R: {"Yes" if u + x*d > cap else "No"}: {u + x*d} gigs of {cap}.
+
+Q: How much have I got left right now?
+V: answer {cap} - {u}
+A: {cap - u}
+R: {cap - u} gigs left.
+R: You have {cap - u} gigs left today.
+=== calorie-day
+lim = 1800 | 2000 | 2200
+a = 350..600 / 10
+b = 500..900 / 10
+c = 600..1100 / 10
+sn = 100..250 / 50
+if a + b + c != lim
+Q: Eating {a} at breakfast, {b} at lunch and {c} for dinner, am I within my {lim} calorie limit?
+V: let total = {a} + {b} + {c}
+answer (within: total <= {lim}, total: total)
+A: (within: {"true" if a + b + c <= lim else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c <= lim else "No"}, that's {a + b + c} calories.
+R: {"Yes, within it" if a + b + c <= lim else "No, you're over"}: {a + b + c} calories.
+Q: and with a {sn} calorie snack on top?
+V: answer {sn} + {a} + {b} + {c}
+A: {sn + a + b + c}
+R: Then you'd be on {sn + a + b + c} calories.
+R: {sn + a + b + c} calories, {"still within" if sn + a + b + c <= lim else "over"} the {lim}.
+
+=== novel-by-friday
+p = 180..420 / 30
+d = 3..6
+r = 40..90 / 10
+if p != d * r
+Q: {p} pages left in the book, {d:w} days till book club, I read {r} pages a day. Will I finish?
+V: let read = {d} * {r}
+answer (done: read >= {p}, read: read)
+A: (done: {"true" if d*r >= p else "false"}, read: {d*r})
+R: {"Yes" if d*r >= p else "No"}, you'd read {d*r} pages.
+R: {"Yes, you'll finish" if d*r >= p else "No, you won't finish"}: {d*r} pages in {d} days.
+
+Q: How many pages a day would I need?
+V: answer ceiling({p} / {d})
+A: {ceil(p/d)}
+R: You'd need {ceil(p/d)} pages a day.
+R: {ceil(p/d)} a day.
+=== bus-or-not
+t = 480..540 / 5
+w = 12..30
+n = 460..520 / 5
+if n + w != t
+Q: Bus leaves at {t:t}. I'm out the door at {n:t} and it's a {w} minute walk to the stop, will I catch it?
+V: let arrive = time({n//60}, {n%60}) + {w} min
+answer (fits: arrive <= time({t//60}, {t%60}), arrive: arrive)
+A: (fits: {"true" if n + w <= t else "false"}, arrive: time({(n+w)//60}, {(n+w)%60}))
+R: {"Yes" if n + w <= t else "No"}, you'd reach the stop at {n + w:t}.
+R: {"Yes, in time" if n + w <= t else "No, you'd miss it"}: you get there at {n + w:t}.
+
+=== rent-affordable
+inc = 1800 | 2000 | 2400 | 2800
+rent = 900..1500 / 100
+f = 400..800 / 100
+if rent + f != inc
+Q: take-home is {inc} a month, rent {rent}, food about {f}. do I have anything left over?
+V: let left = {inc} - {rent} - {f}
+answer (spare: left > 0, left: left)
+A: (spare: {"true" if inc - rent - f > 0 else "false"}, left: {inc - rent - f})
+R: {"Yes, you have" if inc - rent - f > 0 else "No, you're short by"} {abs(inc - rent - f)}.
+R: {"Yes, some" if inc - rent - f > 0 else "No, nothing"}: {abs(inc - rent - f)} {"left" if inc - rent - f > 0 else "short"} after rent and food.
+
+=== bike-fund
+g = 240..420 / 20
+w = 12..30
+r = 10..25
+s = 20..80 / 10
+Q: Saving for a {g} pound bike. Got {s} so far, putting by {r} a week for {w:w} weeks. Will I get there?
+V: let pot = {s} + {r} * {w}
+answer (reached: pot >= {g}, pot: pot)
+A: (reached: {"true" if s + r*w >= g else "false"}, pot: {s + r*w})
+R: {"Yes" if s + r*w >= g else "No"}, you'd have {s + r*w} pounds.
+R: {"Yes, you'll reach it" if s + r*w >= g else "No, you'll fall short"}: {s + r*w} pounds by then.
+Q: how many weeks does it take from now?
+V: answer ceiling(({g} - {s}) / {r})
+A: {ceil((g - s)/r)}
+R: It takes {ceil((g - s)/r)} weeks.
+R: About {ceil((g - s)/r)} weeks from now.
+
+=== lift-limit
+L = 300 | 400 | 500
+n = 3..6
+w = 60..95 / 5
+if n * w != L
+Q: Lift sign says max {L} kg. {n} of us get in, about {w} kg each. Is it too heavy?
+V: let load = {n} * {w}
+answer (heavy: load > {L}, load: load)
+A: (heavy: {"true" if n*w > L else "false"}, load: {n*w})
+R: {"Yes" if n*w > L else "No"}, that's {n*w} kg.
+R: {"Yes, too heavy" if n*w > L else "No, fine"}: {n*w} kg against {L}.
+
+Q: How many of us could ride at once?
+V: answer {L} div {w}
+A: {L // w}
+R: {L // w} people could ride.
+R: Up to {L // w} at once.
+=== shelf-books
+s = 60 | 80 | 90 | 100
+a = 12..30
+b = 12..30
+c = 12..30
+if a + b + c != s
+Q: Shelf is {s} cm wide. Three boxes: {a}, {b} and {c} cm. Do they all go on?
+V: let width = {a} + {b} + {c}
+answer (fits: width <= {s}, width: width)
+A: (fits: {"true" if a+b+c <= s else "false"}, width: {a+b+c})
+R: {"Yes" if a+b+c <= s else "No"}, together {a+b+c} cm.
+R: {"Yes, they fit" if a+b+c <= s else "No, they don't fit"}: {a+b+c} cm against {s}.
+
+Q: How many cm to spare?
+V: answer abs({s} - ({a} + {b} + {c}))
+A: {abs(s - a - b - c)}
+R: {abs(s - a - b - c)} cm {"to spare" if a + b + c <= s else "over"}.
+R: {abs(s - a - b - c)} cm {"spare" if a + b + c <= s else "too many"}.
+=== van-load
+L = 800 | 1000 | 1200
+n = 8..30
+w = 25..60 / 5
+if n * w != L
+Q: Van's payload is {L} kg. I'm loading {n} crates of {w} kg. OK to go?
+V: let load = {n} * {w}
+answer (ok: load <= {L}, load: load)
+A: (ok: {"true" if n*w <= L else "false"}, load: {n*w})
+R: {"Yes" if n*w <= L else "No"}, the load is {n*w} kg.
+R: {"Yes, fine" if n*w <= L else "No, overloaded"}: {n*w} kg on board.
+Q: and how many crates can I take at most?
+V: answer {L} div {w}
+A: {L // w}
+R: At most {L // w} crates.
+R: {L // w} crates is the max.
+
+=== pizza-slices
+n = 3..9
+k = 2 | 3 | 4
+z = 2..6
+Q: {n:c} of us, everyone eats {k:w} slices, and we've ordered {z:w} pizzas of eight slices each. Is that enough?
+V: let have = {z} * 8
+answer (enough: have >= {n} * {k}, have: have, need: {n} * {k})
+A: (enough: {"true" if z*8 >= n*k else "false"}, have: {z*8}, need: {n*k})
+R: {"Yes" if z*8 >= n*k else "No"}, you have {z*8} slices and need {n*k}.
+R: {"Yes, enough" if z*8 >= n*k else "No, not enough"}: {z*8} slices for {n*k} wanted.
+
+=== parking-meter
+p = 1.50 | 2 | 2.50
+h = 2..5
+c = 3..14
+Q: Meter charges {p} per hour and I've fed it {c} in coins. I'm staying {h:w} hours, is that covered?
+V: let cost = {h} * {p}
+answer (covered: cost <= {c}, cost: cost)
+A: (covered: {"true" if h*p <= c else "false"}, cost: {h*p})
+R: {"Yes" if h*p <= c else "No"}, {h:w} hours cost {h*p:2}.
+R: {"Yes, covered" if h*p <= c else "No, not covered"}: it comes to {h*p:2}.
+
+Q: How many hours does that buy?
+V: answer floor({c} / {p})
+A: {floor(c/p)}
+R: That buys {floor(c/p)} hours.
+R: {floor(c/p)} hours.
+=== paint-wall
+w = 14..40
+cov = 8 | 10 | 12
+l = 2..4
+Q: Wall is {w} square metres, one litre covers {cov}. I bought {l:w} litres of paint. Will it do a single coat?
+V: let area = {l} * {cov}
+answer (enough: area >= {w}, area: area)
+A: (enough: {"true" if l*cov >= w else "false"}, area: {l*cov})
+R: {"Yes" if l*cov >= w else "No"}, your paint covers {l*cov} square metres.
+R: {"Yes, it will do" if l*cov >= w else "No, you'll run out"}: {l*cov} square metres of paint.
+Q: How many litres do I really need?
+V: answer ceiling({w} / {cov})
+A: {ceil(w/cov)}
+R: You need {ceil(w/cov)} litres.
+R: {ceil(w/cov)} litres will cover it.
+
+=== flour-for-bread
+need = 250 | 300 | 500
+n = 2..4
+have = 600..1200 / 100
+if need * n != have
+Q: Each loaf takes {need} g of flour. Got {have} g in the cupboard, want to bake {n:w}. Enough flour?
+V: let total = {need} * {n}
+answer (enough: total <= {have}, total: total)
+A: (enough: {"true" if need*n <= have else "false"}, total: {need*n})
+R: {"Yes" if need*n <= have else "No"}, {n:w} loaves need {need*n} g.
+R: {"Yes, enough" if need*n <= have else "No, short"}: you need {need*n} g.
+
+=== hotel-budget
+b = 400 | 500 | 600 | 800
+n = 3..7
+p = 70..160 / 10
+if n * p != b
+Q: Hotel is {p} a night, we're staying {n} nights, and our budget is {b}. Can we afford it?
+V: let cost = {n} * {p}
+answer (afford: cost <= {b}, cost: cost)
+A: (afford: {"true" if n*p <= b else "false"}, cost: {n*p})
+R: {"Yes" if n*p <= b else "No"}, it's {n*p} for the stay.
+R: {"Yes, we can" if n*p <= b else "No, we can't"}: {n*p} for {n} nights.
+
+Q: How many nights could I afford?
+V: answer {b} div {p}
+A: {b // p}
+R: You could afford {b // p} nights.
+R: {b // p} nights.
+=== free-shipping
+th = 50 | 75 | 100
+a = 18..45
+b = 12..40
+if a + b != th
+Q: Shop gives free delivery from {th} kr. I've a jumper at {a} and socks at {b}. Do I get it free?
+V: let basket = {a} + {b}
+answer (free: basket >= {th}, basket: basket)
+A: (free: {"true" if a + b >= th else "false"}, basket: {a + b})
+R: {"Yes" if a + b >= th else "No"}, the basket is {a + b} kr.
+R: {"Yes, free" if a + b >= th else "No, you pay for delivery"}: {a + b} kr in the basket.
+Q: How far off am I?
+V: answer abs({a} + {b} - {th})
+A: {abs(a + b - th)}
+R: {abs(a + b - th)} kr {"over" if a + b >= th else "short"}.
+R: You are {abs(a + b - th)} kr {"over it" if a + b >= th else "short of it"}.
+
+=== exam-pass
+ps = 50 | 55 | 60
+a = 40..80
+b = 40..80
+if a + b != 2 * ps
+Q: Pass mark's an average of {ps}. I got {a} and {b} in my two papers. Did I pass?
+V: let avg = ({a} + {b}) / 2
+answer (passed: avg >= {ps}, average: avg)
+A: (passed: {"true" if a + b >= 2*ps else "false"}, average: {(a + b)/2})
+R: {"Yes" if a + b >= 2*ps else "No"}, your average is {(a + b)/2}.
+R: {"Yes, you passed" if a + b >= 2*ps else "No, you didn't pass"}: average {(a + b)/2}.
+
+=== ride-height
+m = 110 | 120 | 130 | 140
+h = 100..150 / 5
+if h != m
+Q: you need to be {m} cm for the rollercoaster and my daughter is {h} cm. can she ride?
+V: answer (rides: {h} >= {m}, diff: {h} - {m})
+A: (rides: {"true" if h >= m else "false"}, diff: {h - m})
+R: {"Yes" if h >= m else "No"}, she's {h} cm against the {m} cm line.
+R: {"Yes, she can" if h >= m else "No, not yet"}: {h} cm against {m}.
+
+=== ten-k-pace
+d = 5 | 8 | 10
+m = 35..70
+v = 8..14
+Q: Want {d} km done in under {m} minutes. I run {v} km/h, will I manage?
+V: let t = {d} km / {v} km/h in min
+answer (makes: t <= {m} min, minutes: round(t / 1 min, 1))
+A: (makes: {"true" if d*60/v <= m else "false"}, minutes: {dec(d*60/v, 1)})
+R: {"Yes" if d*60/v <= m else "No"}, you'd take {dec(d*60/v, 1)} minutes.
+R: {"Yes, you'll manage" if d*60/v <= m else "No, too slow"}: {dec(d*60/v, 1)} minutes.
+
+=== sleep-seven
+a = 1290..1410 / 15
+b = 360..480 / 15
+Q: Lights out {a:T}, alarm {b:T}. That's enough sleep, right? I need seven hours.
+V: let sleep = (time({b//60}, {b%60}) - time({a//60}, {a%60}) + 24 h) / 1 h
+answer (enough: sleep >= 7, hours: round(sleep, 2))
+A: (enough: {"true" if b + 1440 - a >= 420 else "false"}, hours: {dec((b + 1440 - a)/60, 2)})
+R: {"Yes" if b + 1440 - a >= 420 else "No"}, you'd get {dec((b + 1440 - a)/60, 2)} hours.
+R: {"Yes, enough" if b + 1440 - a >= 420 else "No, not enough"}: that's {dec((b + 1440 - a)/60, 2)} hours.
+
+=== speed-camera
+L = 50 | 60 | 80
+d = 3..9
+t = 3..8
+Q: Did I break the {L} limit? I covered {d} km in {t} minutes.
+V: let v = {d} / {t} * 60
+answer (over: v > {L}, speed: round(v, 1))
+A: (over: {"true" if d*60/t > L else "false"}, speed: {dec(d*60/t, 1)})
+R: {"Yes" if d*60/t > L else "No"}, your average was {dec(d*60/t, 1)} km/h.
+R: {"Yes, over it" if d*60/t > L else "No, under it"}: {dec(d*60/t, 1)} km/h on average.
+
+=== low-bridge
+h = 3.2..4.4 / 0.1
+b = 3.6 | 3.9 | 4.0
+if h != b
+Q: Lorry's {h} metres tall and the bridge ahead says {b}. Do we squeeze under?
+V: answer (clear: {h} < {b}, gap: {b} - {h})
+A: (clear: {"true" if h < b else "false"}, gap: {b - h})
+R: {"Yes" if h < b else "No"}, the bridge is {b} metres and you're {h}.
+R: {"Yes, you clear it" if h < b else "No, you won't fit"}: {h} against {b} metres.
+
+=== steps-goal
+a = 2500..6500 / 100
+b = 1800..5200 / 100
+also: 10000
+Q: 10k steps a day is the aim and I did {a} before lunch and {b} after. Did I get there?
+V: let steps = {a} + {b}
+answer (reached: steps >= 10000, steps: steps)
+A: (reached: {"true" if a + b >= 10000 else "false"}, steps: {a + b})
+R: {"Yes" if a + b >= 10000 else "No"}, {a + b} steps in total.
+R: {"Yes, goal reached" if a + b >= 10000 else "No, not quite"}: you did {a + b} steps.
+
+Q: how many more steps to go?
+V: answer max(10000 - ({a} + {b}), 0)
+A: {max(10000 - a - b, 0)}
+R: {max(10000 - a - b, 0)} steps to go.
+R: You need {max(10000 - a - b, 0)} more.
+=== power-bill
+a = 84..130
+b = 84..130
+if a != b
+Q: Electric bill was {a} last month and {b} this month. Is this month's more?
+V: answer (more: {b} > {a}, change: {b} - {a})
+A: (more: {"true" if b > a else "false"}, change: {b - a})
+R: {"Yes" if b > a else "No"}, {b} against {a} before.
+R: {"Yes, it went up" if b > a else "No, it went down"}: {a} then, {b} now.
+
+=== multipack-deal
+n = 4 | 6 | 8 | 12
+q = 0.80..1.60 / 0.05
+p = 3.5..22 / 0.5
+if p >= n * q * 0.75
+if p <= n * q * 1.15
+Q: Singles are {q} each, or a pack of {n:w} for {p}. Is the pack the cheaper way?
+V: let singles = {n} * {q}
+answer (cheaper: {p} < singles, singles: singles)
+A: (cheaper: {"true" if p < n*q else "false"}, singles: {n*q})
+R: {"Yes" if p < n*q else "No"}, singles would be {n*q:2} and the pack is {p:2}.
+R: {"Yes, take the pack" if p < n*q else "No, buy singles"}: {n*q:2} for singles.
+
+=== tip-over-ten
+b = 40..140 / 5
+r = 10 | 12 | 15 | 18
+Q: Bill was {b} and I want to leave {r}%. Will the tip be over ten bucks?
+V: let tip = {r}% * {b}
+answer (over: tip > 10, tip: tip)
+A: (over: {"true" if b*r/100 > 10 else "false"}, tip: {b*r/100})
+R: {"Yes" if b*r/100 > 10 else "No"}, the tip is {b*r/100:2} bucks.
+R: {"Yes, over ten" if b*r/100 > 10 else "No, under ten"}: {b*r/100:2}.
+
+Q: What's the tip then?
+V: answer {r}% * {b}
+A: {b*r/100}
+R: The tip is {b*r/100:2}.
+R: {b*r/100:2}.
+=== lasagne-timing
+s = 1050 | 1080 | 1110 | 1140
+m = 50 | 55 | 60 | 75
+d = 1170 | 1185 | 1200
+Q: Putting the lasagne in at {s:T}. It needs {m} minutes. Dinner's at {d:T}, so will it be ready?
+V: let done = time({s//60}, {s%60}) + {m} min
+answer (ready: done <= time({d//60}, {d%60}), done: done)
+A: (ready: {"true" if s + m <= d else "false"}, done: time({(s+m)//60}, {(s+m)%60}))
+R: {"Yes" if s + m <= d else "No"}, it'll be done at {s + m:T}.
+R: {"Yes, in time" if s + m <= d else "No, too late"}: ready at {s + m:T}.
+
+=== pool-kilometre
+n = 30..50
+L = 25 | 33
+Q: I've swum {n} lengths of a {L} m pool. Have I done a kilometre yet?
+V: let metres = {n} * {L}
+answer (done: metres >= 1000, metres: metres)
+A: (done: {"true" if n*L >= 1000 else "false"}, metres: {n*L})
+R: {"Yes" if n*L >= 1000 else "No"}, that's {n*L} metres.
+R: {"Yes, past it" if n*L >= 1000 else "No, not yet"}: {n*L} metres so far.
+
+Q: How many more lengths for a kilometre?
+V: answer max(ceiling(1000 / {L}) - {n}, 0)
+A: {max(ceil(1000/L) - n, 0)}
+R: {max(ceil(1000/L) - n, 0)} more lengths.
+R: You need {max(ceil(1000/L) - n, 0)} more.
+=== raise-income
+s = 38000..64000 / 2000
+r = 2 | 3 | 4 | 5
+Q: My boss offered {r}% on {s}. Does that take me over 40000?
+V: let new = {s} * (1 + {r}%)
+answer (over: new > 40000, new: new)
+A: (over: {"true" if s*(1 + r/100) > 40000 else "false"}, new: {s*(1 + r/100)})
+R: {"Yes" if s*(1 + r/100) > 40000 else "No"}, you'd be on {s*(1 + r/100):2}.
+R: {"Yes, over" if s*(1 + r/100) > 40000 else "No, not over"}: new pay is {s*(1 + r/100):2}.
+
+=== vat-budget
+p = 60..140 / 5
+b = 110 | 130 | 150
+if p * 1.2 != b
+Q: Net price {p}, VAT is 20% on top, I have {b} to spend. Does it fit?
+V: let gross = {p} * (1 + 20%)
+answer (fits: gross <= {b}, gross: gross)
+A: (fits: {"true" if p*1.2 <= b else "false"}, gross: {p*1.2})
+R: {"Yes" if p*1.2 <= b else "No"}, with VAT it's {p*1.2:2}.
+R: {"Yes, it fits" if p*1.2 <= b else "No, it doesn't fit"}: {p*1.2:2} with VAT.
+
+=== party-cups
+n = 18..40
+k = 2 | 3
+pk = 4..12
+also: 10
+Q: Having {n} guests, each gets {k:w} cups over the night. I bought {pk} packs of ten. Enough cups?
+V: let cups = {pk} * 10
+answer (enough: cups >= {n} * {k}, cups: cups, need: {n} * {k})
+A: (enough: {"true" if pk*10 >= n*k else "false"}, cups: {pk*10}, need: {n*k})
+R: {"Yes" if pk*10 >= n*k else "No"}, you have {pk*10} cups and need {n*k}.
+R: {"Yes, plenty" if pk*10 >= n*k else "No, you're short"}: {pk*10} cups for {n*k} uses.
+
+Q: How many packs would I need?
+V: answer ceiling({n} * {k} / 10)
+A: {ceil(n*k/10)}
+R: You'd need {ceil(n*k/10)} packs.
+R: {ceil(n*k/10)} packs.
+=== eggs-cakes
+k = 2 | 3 | 4
+n = 2..6
+Q: A dozen eggs in the box and every cake takes {k:w}. I want to bake {n:w} cakes. Do I have enough eggs?
+V: let need = {k} * {n}
+answer (enough: need <= 12, need: need)
+A: (enough: {"true" if k*n <= 12 else "false"}, need: {k*n})
+R: {"Yes" if k*n <= 12 else "No"}, you need {k*n} eggs.
+R: {"Yes, enough" if k*n <= 12 else "No, not enough"}: {k*n} eggs for the cakes.
+
+Q: How many cakes could I bake with them?
+V: answer 12 div {k}
+A: {12 // k}
+R: You could bake {12 // k} cakes.
+R: {12 // k} cakes.
+=== carpet-room
+a = 3..6
+b = 3..5
+r = 12 | 15 | 18
+Q: Room is {a} by {b} metres and the carpet roll left in the shop has {r} square metres. Will it cover the floor?
+V: let area = {a} * {b}
+answer (covers: {r} >= area, area: area)
+A: (covers: {"true" if r >= a*b else "false"}, area: {a*b})
+R: {"Yes" if r >= a*b else "No"}, the floor is {a*b} square metres.
+R: {"Yes, it covers it" if r >= a*b else "No, too small"}: {a*b} square metres of floor.
+
+Q: How many square metres spare or short?
+V: answer abs({r} - {a} * {b})
+A: {abs(r - a*b)}
+R: {abs(r - a*b)} square metres {"spare" if r >= a*b else "short"}.
+R: You're {abs(r - a*b)} square metres {"over" if r >= a*b else "short"}.
+=== cabin-bag
+a = 50..58
+b = 35..42
+c = 18..26
+Q: Cabin bag rule is 115 cm for length plus width plus depth. Mine's {a} x {b} x {c}. Allowed?
+V: let total = {a} + {b} + {c}
+answer (allowed: total <= 115, total: total)
+A: (allowed: {"true" if a + b + c <= 115 else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c <= 115 else "No"}, it adds up to {a + b + c} cm.
+R: {"Yes, allowed" if a + b + c <= 115 else "No, too big"}: {a + b + c} cm.
+
+=== note-cover
+a = 6..22
+b = 4..16
+c = 5..14
+n = 25 | 30 | 40
+Q: Three items at {a}, {b} and {c} kroner, paying with a {n} kroner note. Can the note cover them?
+V: let total = {a} + {b} + {c}
+answer (covers: total <= {n}, total: total)
+A: (covers: {"true" if a + b + c <= n else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c <= n else "No"}, they come to {a + b + c} kroner.
+R: {"Yes, it covers it" if a + b + c <= n else "No, it doesn't"}: {a + b + c} kroner.
+Q: What do the three come to in all?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: {a + b + c} kroner altogether.
+R: Together they cost {a + b + c} kroner.
+
+=== return-window
+k = 0..40
+g = 12..45
+let d1 = date(2026, 3, 1) + days(k)
+let d2 = d1 + days(g)
+also: 30
+Q: Bought a kettle on {d1} and I'm taking it back on {d2}. Returns are within 30 days, so does it still count?
+V: let gap = {d2} - {d1}
+answer (ok: gap <= 30 days, gap: gap)
+A: (ok: {"true" if g <= 30 else "false"}, gap: {g} days)
+R: {"Yes" if g <= 30 else "No"}, that's {g} days.
+R: {"Yes, it counts" if g <= 30 else "No, too late"}: {g} days since you bought it.
+
+=== hike-water
+h = 3..6
+m = 300 | 400 | 500
+b = 1000 | 1500 | 2000
+Q: Going on a {h:w} hour hike. I drink about {m} ml an hour and carry {b} ml. Is that enough water?
+V: let need = {h} * {m}
+answer (enough: {b} >= need, need: need)
+A: (enough: {"true" if b >= h*m else "false"}, need: {h*m})
+R: {"Yes" if b >= h*m else "No"}, you'd drink {h*m} ml.
+R: {"Yes, enough" if b >= h*m else "No, not enough"}: {h*m} ml needed against {b}.
+
+Q: How many ml short or spare?
+V: answer abs({b} - {h} * {m})
+A: {abs(b - h*m)}
+R: {abs(b - h*m)} ml {"spare" if b >= h*m else "short"}.
+R: You're {abs(b - h*m)} ml {"over" if b >= h*m else "short"}.
+=== dog-food
+w = 3..8
+d = 250 | 300 | 350
+k = 8 | 10 | 12
+Q: Bag of dog food is {k} kg and Bruno eats {d} grams a day. We're away {w:w} weeks, will one bag last?
+V: let eaten = {w} * 7 * {d} g
+answer (lasts: eaten <= {k} kg, eaten: eaten in kg)
+A: (lasts: {"true" if w*7*d <= k*1000 else "false"}, eaten: {dec(w*7*d/1000, 3)} kg)
+R: {"Yes" if w*7*d <= k*1000 else "No"}, he'd eat {dec(w*7*d/1000, 3)} kg.
+R: {"Yes, it lasts" if w*7*d <= k*1000 else "No, it runs out"}: {dec(w*7*d/1000, 3)} kg over {w} weeks.
+
+=== printer-sheets
+n = 12..40
+c = 15..60
+p = 500
+Q: Pack has 500 sheets. I'm printing {c} copies of a {n} page report. Will the pack cover it?
+V: let sheets = {n} * {c}
+answer (covers: sheets <= 500, sheets: sheets)
+A: (covers: {"true" if n*c <= 500 else "false"}, sheets: {n*c})
+R: {"Yes" if n*c <= 500 else "No"}, that needs {n*c} sheets.
+R: {"Yes, it covers it" if n*c <= 500 else "No, you'll need more"}: {n*c} sheets.
+
+Q: How many copies fit in one pack?
+V: answer 500 div {n}
+A: {500 // n}
+R: One pack does {500 // n} copies.
+R: {500 // n} copies.
+=== ev-range
+b = 40..100 / 10
+r = 4 | 5 | 6
+d = 150..400 / 25
+Q: Electric car shows {b}% charge and I get {r} km for each percent. Can I reach a place {d} km away?
+V: let range = {b} * {r}
+answer (reaches: range >= {d}, range: range)
+A: (reaches: {"true" if b*r >= d else "false"}, range: {b*r})
+R: {"Yes" if b*r >= d else "No"}, you have {b*r} km of range.
+R: {"Yes, you'll reach it" if b*r >= d else "No, you won't"}: {b*r} km on the battery.
+
+=== hike-cheaper-pass
+t = 3.2 | 3.6 | 4.1
+n = 8..14
+p = 25 | 30 | 35
+Q: Single bus ticket {t}, I ride {n:w} times this month, or a monthly pass for {p}. Pass cheaper?
+V: let singles = {n} * {t}
+answer (cheaper: {p} < singles, singles: singles)
+A: (cheaper: {"true" if p < n*t else "false"}, singles: {n*t})
+R: {"Yes" if p < n*t else "No"}, singles would cost {n*t:2}.
+R: {"Yes, the pass wins" if p < n*t else "No, stay with singles"}: {n*t:2} for singles against {p}.
+Q: and how much do I save?
+V: answer abs({n} * {t} - {p})
+A: {abs(n*t - p)}
+R: The difference is {abs(n*t - p):2}.
+R: {abs(n*t - p):2} apart.
+
+=== fuel-money
+l = 35..55
+p = 1.50..2.10 / 0.05
+b = 60..100 / 5
+Q: Need to fill {l} litres at {p} a litre. I have {b} in my pocket, is that sufficient?
+V: let cost = {l} * {p}
+answer (enough: cost <= {b}, cost: cost)
+A: (enough: {"true" if l*p <= b else "false"}, cost: {l*p})
+R: {"Yes" if l*p <= b else "No"}, the fuel is {l*p:2}.
+R: {"Yes, sufficient" if l*p <= b else "No, not enough"}: {l*p:2} for the fill.
+
+Q: How many litres could I buy with it?
+V: answer floor({b} / {p})
+A: {floor(b/p)}
+R: You could buy {floor(b/p)} litres.
+R: {floor(b/p)} litres.
+=== bucket-jugs
+c = 10 | 12 | 15
+j = 1.5 | 2 | 2.5
+n = 4..9
+Q: My {c} litre bucket, {n:w} jugs of {j} litres, will the water all go in at once?
+V: let water = {n} * {j}
+answer (fits: water <= {c}, water: water)
+A: (fits: {"true" if n*j <= c else "false"}, water: {n*j})
+R: {"Yes" if n*j <= c else "No"}, that's {n*j} litres of water.
+R: {"Yes, it all fits" if n*j <= c else "No, it overflows"}: {n*j} litres for a {c} litre bucket.
+
+=== late-train-change
+a = 600..780 / 5
+g = 6 | 8 | 10 | 12
+w = 3..14
+Q: First train gets in at {a:t}, my connection departs {g} minutes later, and I need {w} minutes to walk across the station. Will I get it?
+V: let reach = time({a//60}, {a%60}) + {w} min
+answer (makes: reach <= time({a//60}, {a%60}) + {g} min, reach: reach)
+A: (makes: {"true" if w <= g else "false"}, reach: time({(a+w)//60}, {(a+w)%60}))
+R: {"Yes" if w <= g else "No"}, you'd be on the platform at {a + w:t}.
+R: {"Yes, you make it" if w <= g else "No, you miss it"}: you'd arrive at {a + w:t}.
+
+=== marathon-training
+w = 4..16
+k = 20..45
+g = 300 | 400
+Q: I'm doing {k} km a week for {w:w} weeks. Will that add up to more than {g} km?
+V: let total = {w} * {k}
+answer (more: total > {g}, total: total)
+A: (more: {"true" if w*k > g else "false"}, total: {w*k})
+R: {"Yes" if w*k > g else "No"}, it adds up to {w*k} km.
+R: {"Yes, over it" if w*k > g else "No, under it"}: {w*k} km in all.
+
+=== guests-chairs
+c = 20..36
+t = 4 | 5 | 6
+n = 4..8
+Q: {c} guests are coming. Tables seat {t} each and I set up {n:w}. Anyone left standing?
+V: let seats = {t} * {n}
+answer (standing: {c} > seats, seats: seats)
+A: (standing: {"true" if c > t*n else "false"}, seats: {t*n})
+R: {"Yes" if c > t*n else "No"}, the tables seat {t*n} and there are {c} people.
+R: {"Yes, some stand" if c > t*n else "No, everyone sits"}: {t*n} seats for {c}.
+
+=== sweet-coins
+c = 20 | 50
+n = 2..6
+p = 60..180 / 10
+if n * c != p
+Q: I have {n:w} coins and each one is {c}p. The sweet costs {p}p, can I get it?
+V: let have = {n} * {c}
+answer (enough: have >= {p}, have: have)
+A: (enough: {"true" if n*c >= p else "false"}, have: {n*c})
+R: {"Yes" if n*c >= p else "No"}, you have {n*c}p.
+R: {"Yes, you can" if n*c >= p else "No, not yet"}: {n*c}p in your hand.
+
+Q: How many coins would I need for it?
+V: answer ceiling({p} / {c})
+A: {ceil(p/c)}
+R: You'd need {ceil(p/c)} coins.
+R: {ceil(p/c)} coins.
+=== cable-drum
+n = 9..18 / 0.5
+d = 8..20 / 0.5
+if n != d
+Q: Run is {n} m from the board to the pump. Drum's got {d} m left on it. Long enough or do I fetch another?
+V: answer (long_enough: {d} >= {n}, spare: {d} - {n})
+A: (long_enough: {"true" if d >= n else "false"}, spare: {d - n})
+R: {"Long enough" if d >= n else "Fetch another"}: the drum has {d} m for a {n} m run.
+R: {"Yes, long enough" if d >= n else "No, it's too short"}, {d} m against {n} m.
+
+=== kilo-esl
+w = 12..26
+L = 15 | 20
+if w != L
+Q: My luggage weight is {w} kilo. The limit of airline is {L} kilo. I must pay more?
+V: answer (pay: {w} > {L}, weight: {w})
+A: (pay: {"true" if w > L else "false"}, weight: {w})
+R: {"Yes, you pay more" if w > L else "No, you do not pay more"}. Your bag is {w} kilo and the limit is {L}.
+R: {"Yes" if w > L else "No"}, {w} kilo against {L}.
+
+=== nights-fee
+n = 2..5
+p = 60..130 / 5
+f = 30 | 40 | 50
+b = 250 | 300 | 350 | 400
+if n * p + f != b
+Q: so {n:w} nights at {p} plus the {f} cleaning fee, is that under {b}?
+V: let total = {n} * {p} + {f}
+answer (under: total < {b}, total: total)
+A: (under: {"true" if n*p + f < b else "false"}, total: {n*p + f})
+R: {"Yes" if n*p + f < b else "No"}, it comes to {n*p + f}.
+R: {"Yes, under" if n*p + f < b else "No, over"}: {n*p + f} all in.
+
+Q: and for one night more?
+V: answer ({n} + 1) * {p} + {f}
+A: {(n + 1)*p + f}
+R: One more night makes it {(n + 1)*p + f}.
+R: {(n + 1)*p + f} with the extra night.
+=== booth-seats
+n = 4..9
+s = 4 | 6 | 8
+if n != s
+Q: There's {n} of us and the corner booth takes {s}. Do we all sit?
+V: answer (fits: {n} <= {s}, spare: {s} - {n})
+A: (fits: {"true" if n <= s else "false"}, spare: {s - n})
+R: {"Yes" if n <= s else "No"}, {n} people and {s} places.
+R: {"Yes, all of you" if n <= s else "No, not all of you"}: the booth takes {s}.
+
+=== rice-for-crowd
+n = 3..10
+r = 70 | 80 | 90
+h = 400 | 500 | 600 | 800
+if n * r != h
+Q: Cooking for {n} tonight, around {r} g of rice each, and there's {h} g in the bag. Enough rice?
+V: let need = {n} * {r}
+answer (enough: need <= {h}, need: need)
+A: (enough: {"true" if n*r <= h else "false"}, need: {n*r})
+R: {"Yes" if n*r <= h else "No"}, you need {n*r} g.
+R: {"Yes, there's enough" if n*r <= h else "No, you're short"}: {n*r} g wanted.
+
+=== phone-charge-window
+b = 10..50 / 5
+r = 15 | 20 | 25
+s = 1080..1170 / 15
+d = 60 | 90 | 120
+Q: Phone's at {b}% when I plug it in at {s:T}. Charger gives {r}% an hour and I leave {d} minutes later. Will it be at 60% or more?
+V: let pct = {b} + {r} * ({d} min / 1 h)
+answer (ok: pct >= 60, percent: pct)
+A: (ok: {"true" if b + r*d/60 >= 60 else "false"}, percent: {b + r*d/60})
+R: {"Yes" if b + r*d/60 >= 60 else "No"}, you'd be at {b + r*d/60}%.
+R: {"Yes, it'll get there" if b + r*d/60 >= 60 else "No, it won't"}: about {b + r*d/60}%.
+
+=== boot-width
+b = 100 | 110 | 120
+a = 50..70
+c = 45..65
+Q: Boot is {b} cm wide and I want the two suitcases side by side, {a} and {c} cm. Do they go in?
+V: let width = {a} + {c}
+answer (fit: width <= {b}, width: width)
+A: (fit: {"true" if a + c <= b else "false"}, width: {a + c})
+R: {"Yes" if a + c <= b else "No"}, together they're {a + c} cm.
+R: {"Yes, they go in" if a + c <= b else "No, they don't"}: {a + c} cm side by side.
+
+=== pills-trip
+n = 20..60
+k = 2 | 3
+d = 7..28
+Q: {n} tablets left, {k:w} a day, and the trip is {d} days. Have I got enough?
+V: let need = {k} * {d}
+answer (enough: {n} >= need, need: need)
+A: (enough: {"true" if n >= k*d else "false"}, need: {k*d})
+R: {"Yes" if n >= k*d else "No"}, you'd need {k*d}.
+R: {"Yes, enough" if n >= k*d else "No, you'll run out"}: {k*d} tablets for the trip.
+
+Q: How many days do the tablets last?
+V: answer {n} div {k}
+A: {n // k}
+R: They last {n // k} days.
+R: {n // k} days.
+=== dozen-doughnuts
+n = 4..9
+k = 2 | 3
+Q: A dozen doughnuts on the table, {n:w} kids, and each one wants {k:w}. Go round?
+V: let wanted = {n} * {k}
+answer (enough: wanted <= 12, wanted: wanted)
+A: (enough: {"true" if n*k <= 12 else "false"}, wanted: {n*k})
+R: {"Yes" if n*k <= 12 else "No"}, the kids want {n*k}.
+R: {"Yes, they go round" if n*k <= 12 else "No, they don't"}: {n*k} doughnuts wanted.
+
+Q: How many does each kid get if I share evenly?
+V: answer 12 div {n}
+A: {12 // n}
+R: Each kid gets {12 // n}.
+R: {12 // n} each.
+=== half-tank
+t = 40 | 50 | 60
+c = 6 | 7 | 8
+d = 250..450 / 25
+Q: Tank's half full, it holds {t} litres, and the car drinks {c} litres every 100 km. {d} km to go. Will the petrol last?
+V: let have = {t} / 2
+let need = {d} / 100 * {c}
+answer (makes: have >= need, need: need)
+A: (makes: {"true" if t/2 >= d*c/100 else "false"}, need: {d*c/100})
+R: {"Yes" if t/2 >= d*c/100 else "No"}, the trip takes {d*c/100} litres.
+R: {"Yes, it'll last" if t/2 >= d*c/100 else "No, you'll need to stop"}: {d*c/100} litres needed.
+
+=== video-space
+f = 8..30
+m = 30..120 / 10
+r = 0.2 | 0.3 | 0.4
+Q: {f} gigs free on the phone. 4K takes {r} gigs a minute. Can I film a {m} minute wedding speech?
+V: let need = {m} * {r}
+answer (fits: need <= {f}, need: need)
+A: (fits: {"true" if m*r <= f else "false"}, need: {m*r})
+R: {"Yes" if m*r <= f else "No"}, it needs {m*r} gigs.
+R: {"Yes, it fits" if m*r <= f else "No, it won't fit"}: {m*r} gigs for the film.
+
+=== spend-and-save
+a = 30..58
+b = 6..24
+t = 60 | 75
+if a + b != t
+Q: Spend {t} and get 10 off, says the banner. I'm at {a} already and about to add a {b} thing. Do I get the discount?
+V: let basket = {a} + {b}
+answer (gets: basket >= {t}, basket: basket)
+A: (gets: {"true" if a + b >= t else "false"}, basket: {a + b})
+R: {"Yes" if a + b >= t else "No"}, the basket is {a + b}.
+R: {"Yes, you get it" if a + b >= t else "No, not yet"}: {a + b} in the basket.
+
+=== meeting-length
+s = 540..840 / 15
+l = 45 | 60 | 75 | 90 | 105 | 120
+Q: Meeting runs {s:T} to {s + l:T}. Is that longer than an hour?
+V: let len = time({(s+l)//60}, {(s+l)%60}) - time({s//60}, {s%60})
+answer (longer: len > 60 min, minutes: len in min)
+A: (longer: {"true" if l > 60 else "false"}, minutes: {l} min)
+R: {"Yes" if l > 60 else "No"}, it's {l} minutes.
+R: {"Yes, longer" if l > 60 else "No, not longer"}: {l} minutes in all.
+
+=== night-shift-hours
+a = 1260 | 1290 | 1320 | 1350
+b = 360 | 390 | 420 | 450 | 480
+Q: Working nights, in at {a:T} and finishing {b:T}. More than eight hours?
+V: let len = (time({b//60}, {b%60}) - time({a//60}, {a%60}) + 24 h) in h
+answer (over: len > 8 h, hours: len)
+A: (over: {"true" if b + 1440 - a > 480 else "false"}, hours: {dec((b + 1440 - a)/60, 1)} h)
+R: {"Yes" if b + 1440 - a > 480 else "No"}, the shift is {dec((b + 1440 - a)/60, 1)} hours.
+R: {"Yes, over eight" if b + 1440 - a > 480 else "No, eight or fewer"}: {dec((b + 1440 - a)/60, 1)} hours.
+
+=== gas-bottle-camping
+b = 11 | 13 | 15
+k = 0.3 | 0.4 | 0.5
+w = 2..5
+Q: Camping for {w:w} weeks with a {b} kg gas bottle, and the stove eats about {k} kg a day. Does it hold out?
+V: let used = {w} * 7 * {k}
+answer (holds: used <= {b}, used: used)
+A: (holds: {"true" if w*7*k <= b else "false"}, used: {w*7*k})
+R: {"Yes" if w*7*k <= b else "No"}, you'd use {w*7*k} kg.
+R: {"Yes, it holds out" if w*7*k <= b else "No, it runs dry"}: {w*7*k} kg over {w} weeks.
+
+Q: How many days will the bottle last?
+V: answer floor({b} / {k})
+A: {floor(b/k)}
+R: It lasts {floor(b/k)} days.
+R: {floor(b/k)} days.
+=== firewood-nights
+n = 8..20
+k = 2 | 3 | 4
+c = 30 | 40 | 50
+Q: Crate has {c} logs and we burn {k} a night. We're there {n} nights. Enough wood?
+V: let need = {k} * {n}
+answer (enough: {c} >= need, need: need)
+A: (enough: {"true" if c >= k*n else "false"}, need: {k*n})
+R: {"Yes" if c >= k*n else "No"}, you'll burn {k*n} logs.
+R: {"Yes, enough" if c >= k*n else "No, get another crate"}: {k*n} logs needed.
+
+Q: How many nights will the crate last?
+V: answer {c} div {k}
+A: {c // k}
+R: The crate lasts {c // k} nights.
+R: {c // k} nights.
+=== film-night-leave
+s = 1170 | 1185 | 1200 | 1215
+l = 1110 | 1125 | 1140 | 1155
+d = 25 | 35 | 45
+p = 5 | 10 | 15
+Q: Film starts {s:T}. I leave at {l:T}, the drive is {d} minutes and parking another {p}. Am I on time?
+V: let arrive = time({l//60}, {l%60}) + {d} min + {p} min
+answer (on_time: arrive <= time({s//60}, {s%60}), arrive: arrive)
+A: (on_time: {"true" if l + d + p <= s else "false"}, arrive: time({(l+d+p)//60}, {(l+d+p)%60}))
+R: {"Yes" if l + d + p <= s else "No"}, you'd be there at {l + d + p:T}.
+R: {"Yes, on time" if l + d + p <= s else "No, late"}: in your seat at {l + d + p:T}.
+
+=== roast-ready
+w = 1.5..3.5 / 0.5
+m = 40 | 50 | 60
+s = 840 | 870 | 900 | 930
+d = 1020 | 1050 | 1080
+let e = s + w*m
+Q: Roast takes {m} minutes per kilo and mine weighs {w} kg. Going in the oven at {s:T}, and we eat at {d:T}. Will it be done?
+V: let done = time({s//60}, {s%60}) + {w} * {m} min
+answer (ready: done <= time({d//60}, {d%60}), done: done)
+A: (ready: {"true" if e <= d else "false"}, done: time({e//60}, {e%60}))
+R: {"Yes" if e <= d else "No"}, it will be done at {e:T}.
+R: {"Yes, in time" if e <= d else "No, too late"}: ready at {e:T}.
+
+=== thesis-pages
+p = 150..300 / 10
+d = 6..14
+r = 12 | 15 | 20 | 25
+Q: Need {p} pages by the deadline, which is {d:w} days away. If I manage {r} pages a day, am I okay?
+V: let total = {d} * {r}
+answer (ok: total >= {p}, total: total)
+A: (ok: {"true" if d*r >= p else "false"}, total: {d*r})
+R: {"Yes" if d*r >= p else "No"}, you'd write {d*r} pages.
+R: {"Yes, you're okay" if d*r >= p else "No, you'd fall short"}: {d*r} pages by then.
+
+=== essay-words
+n = 3..6
+w = 110..180 / 10
+L = 500 | 600
+Q: Wrote {n:w} paragraphs, about {w} words each. The limit is {L}. Over?
+V: let words = {n} * {w}
+answer (over: words > {L}, words: words)
+A: (over: {"true" if n*w > L else "false"}, words: {n*w})
+R: {"Yes" if n*w > L else "No"}, that's {n*w} words.
+R: {"Yes, over" if n*w > L else "No, within it"}: {n*w} words.
+
+=== garden-row
+n = 10..24
+s = 30 | 40 | 50
+L = 6 | 8 | 10
+Q: Planting {n} lettuces with {s} cm for each, in a bed that's {L} metres long. Will they all fit in one row?
+V: let row = {n} * {s} cm
+answer (fits: row <= {L} m, row: row in m)
+A: (fits: {"true" if n*s <= L*100 else "false"}, row: {n*s/100} m)
+R: {"Yes" if n*s <= L*100 else "No"}, they need {n*s/100} metres.
+R: {"Yes, they fit" if n*s <= L*100 else "No, too long"}: {n*s/100} metres of row.
+
+=== rent-share
+r = 1800..3000 / 100
+n = 3 | 4 | 5
+b = 450..800 / 50
+Q: Flat's {r} a month between {n:w} of us, and I can't go over {b} each. Does that work?
+V: let each = {r} / {n}
+answer (works: each <= {b}, each: round(each, 2))
+A: (works: {"true" if r/n <= b else "false"}, each: {dec(r/n, 2)})
+R: {"Yes" if r/n <= b else "No"}, it's {dec(r/n, 2)} each.
+R: {"Yes, that works" if r/n <= b else "No, too much"}: {dec(r/n, 2)} a head.
+
+=== shelf-weight
+L = 20 | 25 | 30
+n = 20..60
+w = 0.4..0.9 / 0.1
+Q: Shelf holds {L} kg. I'm putting up {n} paperbacks, each about {w} kg. Will it hold?
+V: let load = {n} * {w}
+answer (holds: load <= {L}, load: load)
+A: (holds: {"true" if n*w <= L else "false"}, load: {n*w})
+R: {"Yes" if n*w <= L else "No"}, the books weigh {n*w} kg.
+R: {"Yes, it holds" if n*w <= L else "No, too heavy"}: {n*w} kg of books.
+
+=== old-enough
+y = 2006..2012
+m = 16 | 18
+Q: Born in {y}. Will I be at least {m} years old by the end of 2026?
+V: let age = 2026 - {y}
+answer (old_enough: age >= {m}, age: age)
+A: (old_enough: {"true" if 2026 - y >= m else "false"}, age: {2026 - y})
+R: {"Yes" if 2026 - y >= m else "No"}, you turn {2026 - y} this year.
+R: {"Yes, old enough" if 2026 - y >= m else "No, not yet"}: age {2026 - y}.
+
+=== percent-beats
+p = 20 | 25 | 35 | 40
+n = 180..320 / 20
+k = 60..110 / 10
+Q: Does {p}% of {n} beat {k}?
+V: let part = {p}% * {n}
+answer (beats: part > {k}, part: part)
+A: (beats: {"true" if n*p/100 > k else "false"}, part: {n*p/100})
+R: {"Yes" if n*p/100 > k else "No"}, {p}% of {n} is {n*p/100}.
+R: {"Yes, it beats it" if n*p/100 > k else "No, it doesn't"}: {n*p/100}.
+
+=== coat-sale
+p = 70..130 / 5
+r = 15 | 20 | 25 | 30
+b = 70 | 80 | 90
+Q: Coat's {p} quid with {r}% off in the sale. Is it under {b} then?
+V: let price = {p} * (1 - {r}%)
+answer (under: price < {b}, price: price)
+A: (under: {"true" if p*(1 - r/100) < b else "false"}, price: {p*(1 - r/100)})
+R: {"Yes" if p*(1 - r/100) < b else "No"}, it comes to {p*(1 - r/100):2} quid.
+R: {"Yes, under" if p*(1 - r/100) < b else "No, not under"}: {p*(1 - r/100):2} quid.
+
+=== unit-price-rice
+w1 = 500 | 1000
+p1 = 1.8..3.2 / 0.1
+w2 = 2000 | 2500
+p2 = 3..16 / 0.1
+if p2 / w2 >= p1 / w1 * 0.75
+if p2 / w2 <= p1 / w1 * 1.1
+also: 1000
+Q: Rice, {w1} g for {p1} or {w2} g for {p2}. Is the big bag cheaper per kilo?
+V: let small = {p1} / {w1} * 1000
+let big = {p2} / {w2} * 1000
+answer (big_cheaper: big < small, small: round(small, 2), big: round(big, 2))
+A: (big_cheaper: {"true" if p2/w2 < p1/w1 else "false"}, small: {dec(p1/w1*1000, 2)}, big: {dec(p2/w2*1000, 2)})
+R: {"Yes" if p2/w2 < p1/w1 else "No"}, the small bag is {dec(p1/w1*1000, 2)} a kilo and the big one {dec(p2/w2*1000, 2)}.
+R: {"Yes, the big bag" if p2/w2 < p1/w1 else "No, the small bag"} wins, {dec(p2/w2*1000, 2)} against {dec(p1/w1*1000, 2)} a kilo.
+
+=== phone-minutes
+m = 200 | 300 | 400
+k = 6..20 / 2
+w = 4 | 5
+Q: Plan gives {m} minutes a month. I talk about {k} minutes a day, and a month is {w:w} weeks of seven days. Will I go over?
+V: let used = {k} * {w} * 7
+answer (over: used > {m}, used: used)
+A: (over: {"true" if k*w*7 > m else "false"}, used: {k*w*7})
+R: {"Yes" if k*w*7 > m else "No"}, you'd talk {k*w*7} minutes.
+R: {"Yes, over" if k*w*7 > m else "No, under"}: {k*w*7} minutes in the month.
+
+=== burn-it-off
+c = 400..900 / 50
+r = 60 | 70 | 80 | 90
+k = 4..12
+Q: Had a {c} calorie burger, then ran {k} km at about {r} calories a km. Did I burn it off?
+V: let burned = {k} * {r}
+answer (burned_off: burned >= {c}, burned: burned)
+A: (burned_off: {"true" if k*r >= c else "false"}, burned: {k*r})
+R: {"Yes" if k*r >= c else "No"}, you burned {k*r} calories.
+R: {"Yes, burned off" if k*r >= c else "No, not all of it"}: {k*r} calories gone.
+
+Q: by how many calories?
+V: answer abs({k} * {r} - {c})
+A: {abs(k*r - c)}
+R: {abs(k*r - c)} calories {"over" if k*r >= c else "short"}.
+R: You're {abs(k*r - c)} calories {"over" if k*r >= c else "short"}.
+=== water-glasses
+g = 4..12
+m = 200 | 250 | 300
+also: 2000
+Q: Aim for two litres of water a day. Drank {g:w} glasses of {m} ml. Hit it?
+V: let drunk = {g} * {m}
+answer (hit: drunk >= 2000, ml: drunk)
+A: (hit: {"true" if g*m >= 2000 else "false"}, ml: {g*m})
+R: {"Yes" if g*m >= 2000 else "No"}, you drank {g*m} ml.
+R: {"Yes, hit it" if g*m >= 2000 else "No, short"}: {g*m} ml so far.
+
+=== drive-by-eleven
+s = 540 | 555 | 570 | 585 | 600
+d = 90..210 / 30
+v = 60 | 90 | 120
+let e = s + d*60/v
+Q: Leaving {s:t}, and it's {d} km at {v} km/h on average. Meeting is at 11:30. Can I make it?
+V: let arrive = time({s//60}, {s%60}) + {d} km / {v} km/h
+answer (makes: arrive <= time(11, 30), arrive: arrive)
+A: (makes: {"true" if e <= 690 else "false"}, arrive: time({e//60}, {e%60}))
+R: {"Yes" if e <= 690 else "No"}, you'd arrive at {e:t}.
+R: {"Yes, you make it" if e <= 690 else "No, you're late"}: arrival {e:t}.
+
+=== library-fine
+d = 14 | 21
+r = 15..40
+f = 0.20 | 0.25 | 0.30
+if r > d
+Q: Book was due after {d} days, I handed it in on day {r}. They charge {f} a day late. Is the fine over two quid?
+V: let fine = ({r} - {d}) * {f}
+answer (over: fine > 2, fine: fine)
+A: (over: {"true" if (r - d)*f > 2 else "false"}, fine: {(r - d)*f})
+R: {"Yes" if (r - d)*f > 2 else "No"}, the fine is {(r - d)*f:2} quid.
+R: {"Yes, over" if (r - d)*f > 2 else "No, under"}: {(r - d)*f:2} quid.
+
+=== order-of-cans
+n = 3..8
+k = 24
+o = 100 | 120 | 150
+Q: Customer wants {o} cans. We've {n:w} cases of twenty-four. Do we cover the order?
+V: let have = {n} * 24
+answer (covers: have >= {o}, have: have)
+A: (covers: {"true" if n*24 >= o else "false"}, have: {n*24})
+R: {"Yes" if n*24 >= o else "No"}, you have {n*24} cans.
+R: {"Yes, covered" if n*24 >= o else "No, short"}: {n*24} cans in stock.
+
+=== wedding-tables
+t = 6..10
+s = 8 | 10
+g = 60..100 / 4
+Q: {t} tables of {s} at the wedding, and {g} guests said yes. Is there a seat for everyone?
+V: let seats = {t} * {s}
+answer (enough: seats >= {g}, seats: seats)
+A: (enough: {"true" if t*s >= g else "false"}, seats: {t*s})
+R: {"Yes" if t*s >= g else "No"}, there are {t*s} seats.
+R: {"Yes, everyone sits" if t*s >= g else "No, some are left over"}: {t*s} seats for {g} guests.
+
+Q: how many seats spare or short?
+V: answer abs({t} * {s} - {g})
+A: {abs(t*s - g)}
+R: {abs(t*s - g)} {"spare" if t*s >= g else "short"}.
+R: You're {abs(t*s - g)} {"over" if t*s >= g else "short"} on seats.
+=== weight-goal
+w = 0.4 | 0.5 | 0.6
+n = 4..12
+g = 3 | 4 | 5
+Q: Losing {w} kg a week, {n:w} weeks in. Target was {g} kg. Reached it?
+V: let lost = {n} * {w}
+answer (reached: lost >= {g}, lost: lost)
+A: (reached: {"true" if n*w >= g else "false"}, lost: {n*w})
+R: {"Yes" if n*w >= g else "No"}, you've lost {n*w} kg.
+R: {"Yes, target reached" if n*w >= g else "No, not yet"}: {n*w} kg so far.
+
+=== interest-forty
+s = 1000..3000 / 250
+r = 2 | 3 | 4
+Q: Put {s} in at {r}% for a year. Will the interest top 60?
+V: let interest = {s} * {r}%
+answer (tops: interest > 60, interest: interest)
+A: (tops: {"true" if s*r/100 > 60 else "false"}, interest: {s*r/100})
+R: {"Yes" if s*r/100 > 60 else "No"}, you'd earn {s*r/100:2}.
+R: {"Yes, it tops it" if s*r/100 > 60 else "No, it doesn't"}: {s*r/100:2} interest.
+
+=== roaming-calls
+k = 0.25 | 0.30 | 0.40
+m = 8..30
+b = 5 | 8 | 10
+Q: Roaming call rate is {k} euros a minute and I have to talk {m} minutes. Staying within {b} euros?
+V: let cost = {m} * {k}
+answer (within: cost <= {b}, cost: cost)
+A: (within: {"true" if m*k <= b else "false"}, cost: {m*k})
+R: {"Yes" if m*k <= b else "No"}, the call costs {m*k:2} euros.
+R: {"Yes, within it" if m*k <= b else "No, over"}: {m*k:2} euros.
+
+=== bag-of-books
+n = 4..10
+w = 1.0..1.8 / 0.2
+L = 8 | 10
+Q: Is my bag okay for {n:w} textbooks at {w} kg apiece? It's rated for {L} kg.
+V: let load = {n} * {w}
+answer (okay: load <= {L}, load: load)
+A: (okay: {"true" if n*w <= L else "false"}, load: {n*w})
+R: {"Yes" if n*w <= L else "No"}, the books weigh {n*w} kg.
+R: {"Yes, okay" if n*w <= L else "No, too much"}: {n*w} kg of books.
+
+=== data-month
+g = 1 | 1.5 | 2
+Q: Plan has 40 GB for the month and I use {g} GB a day. Thirty days. Over?
+V: let used = 30 * {g}
+answer (over: used > 40, used: used)
+A: (over: {"true" if 30*g > 40 else "false"}, used: {30*g})
+R: {"Yes" if 30*g > 40 else "No"}, you'd use {30*g} GB.
+R: {"Yes, over" if 30*g > 40 else "No, under"}: {30*g} GB in the month.
+
+=== laps-two-k
+n = 3..8
+Q: Track is 400 m, I've done {n:w} laps. Is that over two kilometres?
+V: let dist = {n} * 400 m
+answer (over: dist > 2 km, dist: dist)
+A: (over: {"true" if n*400 > 2000 else "false"}, dist: {n*400} m)
+R: {"Yes" if n*400 > 2000 else "No"}, you've run {n*400} m.
+R: {"Yes, over" if n*400 > 2000 else "No, not over"}: {n*400} metres so far.
+
+=== check-the-float
+a = 12..30
+b = 12..30
+c = 6..20
+f = 50 | 60 | 80
+if a + b + c != f
+Q: Tell me whether {f} in the till float covers three refunds: {a}, {b} and {c}.
+V: let refunds = {a} + {b} + {c}
+answer (covers: refunds <= {f}, refunds: refunds)
+A: (covers: {"true" if a + b + c <= f else "false"}, refunds: {a + b + c})
+R: {"Yes" if a + b + c <= f else "No"}, the refunds come to {a + b + c}.
+R: {"Yes, it covers them" if a + b + c <= f else "No, it doesn't cover them"}: {a + b + c} in refunds.
+
+=== quick-one-seats
+r = 8..14
+s = 6..10
+g = 60..120 / 10
+Q: Quick one, {r} rows with {s} seats in each, and {g} people booked. Does everyone get a seat?
+V: let seats = {r} * {s}
+answer (enough: seats >= {g}, seats: seats)
+A: (enough: {"true" if r*s >= g else "false"}, seats: {r*s})
+R: {"Yes" if r*s >= g else "No"}, the hall has {r*s} seats.
+R: {"Yes, all seated" if r*s >= g else "No, some stand"}: {r*s} seats.
+
+=== grams-of-butter
+a = 100..250 / 25
+n = 2..4
+h = 250 | 500
+Q: The cake wants {a} g of butter and I'm making {n:w} of them. I've got a {h} g block. Have I got enough butter?
+V: let need = {a} * {n}
+answer (enough: {h} >= need, need: need)
+A: (enough: {"true" if h >= a*n else "false"}, need: {a*n})
+R: {"Yes" if h >= a*n else "No"}, you need {a*n} g.
+R: {"Yes, the block is enough" if h >= a*n else "No, it's not enough"}: {a*n} g wanted.
+
+=== speed-limit-school
+d = 400..900 / 50
+t = 40..80 / 5
+Q: My car did {d} metres in {t} seconds near the school. Limit there is thirty. Was I speeding?
+V: let v = round({d} m / {t} s / 1 km/h, 1)
+answer (speeding: v > 30, speed: v)
+A: (speeding: {"true" if d/t*3.6 > 30 else "false"}, speed: {dec(d/t*3.6, 1)})
+R: {"Yes" if d/t*3.6 > 30 else "No"}, you averaged {dec(d/t*3.6, 1)} km/h.
+R: {"Yes, speeding" if d/t*3.6 > 30 else "No, within the limit"}: {dec(d/t*3.6, 1)} km/h.
+
+=== haircut-and-tip
+c = 25..60 / 5
+t = 10 | 15 | 20
+b = 40 | 50 | 60
+Q: Haircut was {c} and I'd like to tip {t}%. I've only got a {b} note. Will it do?
+V: let total = {c} * (1 + {t}%)
+answer (covers: total <= {b}, total: total)
+A: (covers: {"true" if c*(1 + t/100) <= b else "false"}, total: {c*(1 + t/100)})
+R: {"Yes" if c*(1 + t/100) <= b else "No"}, with the tip it's {c*(1 + t/100):2}.
+R: {"Yes, the note will do" if c*(1 + t/100) <= b else "No, the note won't do"}: {c*(1 + t/100):2} in all.
+
+=== tube-time
+a = 1020 | 1035 | 1050 | 1065
+w = 7 | 9 | 12
+s = 4..16
+if s != w
+Q: Last train out at {a:T}. I finish at {a - s:T}, and the walk to the station is {w} minutes. Do I get it?
+V: let reach = time({(a-s)//60}, {(a-s)%60}) + {w} min
+answer (makes: reach <= time({a//60}, {a%60}), reach: reach)
+A: (makes: {"true" if a - s + w <= a else "false"}, reach: time({(a-s+w)//60}, {(a-s+w)%60}))
+R: {"Yes" if w <= s else "No"}, you'd reach the station at {a - s + w:T}.
+R: {"Yes, you get it" if w <= s else "No, you miss it"}: at the station {a - s + w:T}.
+
+=== crate-stack
+h = 30..48
+n = 4..8
+c = 200 | 240
+Q: stacking {n:w} crates, {h} cm each, ceiling is {c} cm. clears?
+V: let tower = {n} * {h}
+answer (clears: tower < {c}, tower: tower)
+A: (clears: {"true" if n*h < c else "false"}, tower: {n*h})
+R: {"Yes" if n*h < c else "No"}, the stack is {n*h} cm.
+R: {"Yes, it clears" if n*h < c else "No, it doesn't"}: {n*h} cm tall.
+
+=== kids-ticket-family
+a = 12 | 14 | 16
+k = 7 | 9 | 10
+b = 40..80 / 5
+Q: Two adults at {a} each and two kids at {k} each, is {b} enough?
+V: let total = 2 * {a} + 2 * {k}
+answer (enough: total <= {b}, total: total)
+A: (enough: {"true" if 2*a + 2*k <= b else "false"}, total: {2*a + 2*k})
+R: {"Yes" if 2*a + 2*k <= b else "No"}, the tickets come to {2*a + 2*k}.
+R: {"Yes, enough" if 2*a + 2*k <= b else "No, not enough"}: {2*a + 2*k} for the four.
+
+=== sack-of-potatoes
+w = 10 | 15 | 25
+n = 4..10
+k = 1.5 | 2 | 2.5
+Q: I'm after {n:w} meals' worth of spuds at {k} kg a meal, and the sack's {w} kg. Should be plenty, no?
+V: let need = {n} * {k}
+answer (plenty: {w} >= need, need: need)
+A: (plenty: {"true" if w >= n*k else "false"}, need: {n*k})
+R: {"Yes" if w >= n*k else "No"}, you need {n*k} kg.
+R: {"Yes, plenty" if w >= n*k else "No, not enough"}: {n*k} kg for the meals.
+
+=== sock-budget
+p = 3.5 | 4 | 4.5 | 5
+n = 3..8
+b = 15 | 20 | 25
+Q: Do {n:w} pairs of socks at {p} a pair stay under {b}?
+V: let total = {n} * {p}
+answer (under: total < {b}, total: total)
+A: (under: {"true" if n*p < b else "false"}, total: {n*p})
+R: {"Yes" if n*p < b else "No"}, they come to {n*p:2}.
+R: {"Yes, under" if n*p < b else "No, not under"}: {n*p:2}.
+
+=== marks-reach-pass
+a = 52..75
+b = 52..75
+c = 40..80
+n = 60 | 65
+also: 4
+if (a + b + c) / 3 != n
+Q: I scored {a}, {b} and {c} in the three tests. Do I average {n} or more?
+V: let avg = ({a} + {b} + {c}) / 3
+answer (reached: avg >= {n}, average: round(avg, 1))
+A: (reached: {"true" if a + b + c >= 3*n else "false"}, average: {dec((a + b + c)/3, 1)})
+R: {"Yes" if a + b + c >= 3*n else "No"}, your average is {dec((a + b + c)/3, 1)}.
+R: {"Yes, you reach it" if a + b + c >= 3*n else "No, you don't"}: {dec((a + b + c)/3, 1)} on average.
+Q: What would I need in a fourth test to average {n}?
+V: answer {n} * 4 - ({a} + {b} + {c})
+A: {4*n - a - b - c}
+R: You'd need {4*n - a - b - c} in the fourth.
+R: A {4*n - a - b - c} would do it.
+
+=== flight-checkin
+t = 360..540 / 30
+d = 40 | 45 | 60
+a = 30..90 / 5
+if a != d
+Q: My flight leaves at {t:t} and check-in shuts {d} minutes before that. I'm getting to the airport at {t - a:t}. Will I get checked in?
+V: let close = time({t//60}, {t%60}) - {d} min
+answer (ok: time({(t-a)//60}, {(t-a)%60}) <= close, close: close)
+A: (ok: {"true" if a >= d else "false"}, close: time({(t-d)//60}, {(t-d)%60}))
+R: {"Yes" if a >= d else "No"}, check-in shuts at {t - d:t}.
+R: {"Yes, you'll be in time" if a >= d else "No, it will have shut"}: it closes at {t - d:t}.
+=== sandpit-load
+v = 2 | 3 | 4
+t = 1.2 | 1.5 | 1.8
+c = 3 | 4 | 5
+Q: Sandpit needs {v} cubic metres and a truck brings {c} loads of {t}. Is that going to be enough sand?
+V: let sand = {c} * {t}
+answer (enough: sand >= {v}, sand: sand)
+A: (enough: {"true" if c*t >= v else "false"}, sand: {c*t})
+R: {"Yes" if c*t >= v else "No"}, that's {c*t} cubic metres.
+R: {"Yes, enough" if c*t >= v else "No, short"}: {c*t} cubic metres.
+
+=== bakery-queue
+n = 3..9
+m = 2..4
+Q: {n:c} people in front and each takes about {m} minutes. Shop shuts in twenty minutes. Will I be served?
+V: let wait = {n} * {m} min
+answer (served: wait < 20 min, wait: wait)
+A: (served: {"true" if n*m < 20 else "false"}, wait: {n*m} min)
+R: {"Yes" if n*m < 20 else "No"}, you'd wait {n*m} minutes.
+R: {"Yes, you'll be served" if n*m < 20 else "No, you won't"}: a {n*m} minute wait.
+
+=== timer-egg
+a = 4 | 6 | 8 | 10
+b = 3..12
+Q: My egg wants {a} minutes and the timer's at {b} minutes. Done yet?
+V: answer (done: {b} >= {a}, diff: {b} - {a})
+A: (done: {"true" if b >= a else "false"}, diff: {b - a})
+R: {"Yes" if b >= a else "No"}, it needs {a} minutes and you're at {b}.
+R: {"Yes, done" if b >= a else "No, not yet"}: {b} against {a} minutes.
+
+=== trip-budget-days
+b = 600..1500 / 100
+d = 4..10
+p = 90..180 / 10
+Q: Holiday kitty is {b} kr and the hostel's {p} kr a night for {d:w} nights. Can I afford it?
+V: let cost = {d} * {p}
+answer (afford: cost <= {b}, cost: cost)
+A: (afford: {"true" if d*p <= b else "false"}, cost: {d*p})
+R: {"Yes" if d*p <= b else "No"}, the hostel is {d*p} kr.
+R: {"Yes, you can" if d*p <= b else "No, you can't"}: {d*p} kr for the stay.
+
+=== gym-visits
+f = 25 | 30 | 35
+v = 3..12
+p = 4 | 5 | 6
+Q: Gym membership is {f} a month, or pay {p} a visit. I go {v:w} times a month. Is membership cheaper?
+V: let visits = {v} * {p}
+answer (cheaper: {f} < visits, visits: visits)
+A: (cheaper: {"true" if f < v*p else "false"}, visits: {v*p})
+R: {"Yes" if f < v*p else "No"}, pay-per-visit would be {v*p}.
+R: {"Yes, membership wins" if f < v*p else "No, pay per visit"}: {v*p} by visits against {f}.
+
+=== moving-boxes
+n = 20..48
+c = 6 | 8 | 10
+t = 4..6
+Q: {n} boxes to move and the van takes {c} a trip. I can only manage {t:w} trips. Will it all go?
+V: let moved = {c} * {t}
+answer (everything: moved >= {n}, moved: moved)
+A: (everything: {"true" if c*t >= n else "false"}, moved: {c*t})
+R: {"Yes" if c*t >= n else "No"}, you can move {c*t} boxes.
+R: {"Yes, all of it" if c*t >= n else "No, not all of it"}: {c*t} boxes in {t} trips.
+Q: How many trips would it really take?
+V: answer ceiling({n} / {c})
+A: {ceil(n/c)}
+R: It takes {ceil(n/c)} trips.
+R: {ceil(n/c)} trips.
+
+
+=== parcels-total
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+L = 20 | 25
+Q: Four parcels going in one box, {a}, {b}, {c} and {d} kilos, and the courier takes {L} max. Okay?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (ok: sum(xs) <= {L}, total: sum(xs))
+A: (ok: {"true" if a + b + c + d <= L else "false"}, total: {a + b + c + d})
+R: {"Yes" if a + b + c + d <= L else "No"}, together they weigh {a + b + c + d} kilos.
+R: {"Yes, okay" if a + b + c + d <= L else "No, too heavy"}: {a + b + c + d} kilos in total.
+
+=== receipts-claim
+a = 8..40
+b = 8..40
+c = 8..40
+d = 8..40
+L = 80 | 100 | 120
+if a + b + c + d != L
+Q: Expense claim limit is {L}. My receipts: {a}, {b}, {c}, {d}. Am I over?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (over: sum(xs) > {L}, total: sum(xs))
+A: (over: {"true" if a + b + c + d > L else "false"}, total: {a + b + c + d})
+R: {"Yes" if a + b + c + d > L else "No"}, your receipts add up to {a + b + c + d}.
+R: {"Yes, over" if a + b + c + d > L else "No, under"}: {a + b + c + d} in all.
+
+=== visa-flight
+k = 0..30
+j = 5..60
+let v = date(2026, 5, 1) + days(j)
+let f = date(2026, 5, 1) + days(k)
+if k != j
+Q: Visa is valid until {v} and my flight home is on {f}. Am I all right on dates?
+V: let visa = {v}
+let flight = {f}
+answer (ok: flight <= visa, gap: if flight <= visa then visa - flight else flight - visa)
+A: (ok: {"true" if k <= j else "false"}, gap: {abs(j - k)} days)
+R: {"Yes" if k <= j else "No"}, the flight and the visa end are {abs(j - k)} days apart.
+R: {"Yes, you're fine" if k <= j else "No, the visa runs out first"}: {abs(j - k)} days between them.
+
+=== time-to-finish-dates
+k = 0..20
+g = 5..30
+Q: It's {date(2026,9,1)+days(k)} today, the report is due on {date(2026,9,1)+days(k+g)} and I need ten days for it. Do I have enough time?
+V: let left = {date(2026,9,1)+days(k+g)} - {date(2026,9,1)+days(k)}
+answer (enough: left >= 10 days, left: left)
+A: (enough: {"true" if g >= 10 else "false"}, left: {g} days)
+R: {"Yes" if g >= 10 else "No"}, you have {g} days.
+R: {"Yes, enough time" if g >= 10 else "No, not enough time"}: {g} days to go.
+
+=== post-small-rate
+a = 400..900 / 50
+b = 300..800 / 50
+c = 500..900 / 50
+Q: Small parcel rate stops at 2 kg. In the box: {a} g, {b} g and {c} g. Does it still count as small?
+V: let total = {a} g + {b} g + {c} g
+answer (small: total <= 2 kg, total: total)
+A: (small: {"true" if a + b + c <= 2000 else "false"}, total: {a + b + c} g)
+R: {"Yes" if a + b + c <= 2000 else "No"}, it weighs {a + b + c} g.
+R: {"Yes, small rate" if a + b + c <= 2000 else "No, not small"}: {a + b + c} g in all.
+
+=== bath-fill
+r = 8 | 10 | 12 | 15
+m = 8..20
+b = 120 | 150 | 180
+Q: The tap runs at {r} litres a minute. I'll leave it {m} minutes. Bath holds {b} litres, will it be full?
+V: let water = {r} * {m}
+answer (full: water >= {b}, water: water)
+A: (full: {"true" if r*m >= b else "false"}, water: {r*m})
+R: {"Yes" if r*m >= b else "No"}, that's {r*m} litres in.
+R: {"Yes, full" if r*m >= b else "No, not full"}: {r*m} litres after {m} minutes.
+
+=== oven-hot-enough
+c = 190 | 200 | 210 | 220 | 230
+Q: Recipe says at least 400 Fahrenheit. My oven reads {c} Celsius. Is it hot enough?
+V: let f = {c} degC in degF
+answer (hot: f >= 400 degF, f: f)
+A: (hot: {"true" if c*9/5 + 32 >= 400 else "false"}, f: {c*9/5 + 32} degF)
+R: {"Yes" if c*9/5 + 32 >= 400 else "No"}, {c} Celsius is {c*9/5 + 32} Fahrenheit.
+R: {"Yes, hot enough" if c*9/5 + 32 >= 400 else "No, not hot enough"}: {c*9/5 + 32} Fahrenheit.
+
+=== piggy-bank
+n = 8..20
+m = 6..25
+g = 25 | 30 | 35
+Q: In the piggy bank: {n} two-euro coins and {m} one-euro coins. Is that enough for a {g} euro present?
+V: let total = {n} * 2 + {m}
+answer (enough: total >= {g}, total: total)
+A: (enough: {"true" if 2*n + m >= g else "false"}, total: {2*n + m})
+R: {"Yes" if 2*n + m >= g else "No"}, you have {2*n + m} euros.
+R: {"Yes, enough" if 2*n + m >= g else "No, not enough"}: {2*n + m} euros in coins.
+
+=== read-on-break
+w = 1800..3600 / 200
+r = 180 | 200 | 220 | 250
+b = 10 | 12 | 15
+Q: Article is {w} words, I read {r} a minute. Can I finish it in a {b} minute break?
+V: let need = {w} / {r}
+answer (finishes: need <= {b}, minutes: round(need, 1))
+A: (finishes: {"true" if w/r <= b else "false"}, minutes: {dec(w/r, 1)})
+R: {"Yes" if w/r <= b else "No"}, it takes about {dec(w/r, 1)} minutes.
+R: {"Yes, you can" if w/r <= b else "No, you can't"}: {dec(w/r, 1)} minutes of reading.
+
+=== download-time
+s = 800..4000 / 200
+v = 20 | 25 | 40
+m = 1..3
+Q: File's {s} MB, connection does {v} MB per second. Down in under {m:w} minutes?
+V: let t = ({s} / {v}) * 1 s in min
+answer (under: t < {m} min, time: round(t / 1 min, 2))
+A: (under: {"true" if s/v < m*60 else "false"}, time: {dec(s/v/60, 2)})
+R: {"Yes" if s/v < m*60 else "No"}, it takes {dec(s/v/60, 2)} minutes.
+R: {"Yes, under" if s/v < m*60 else "No, over"}: {dec(s/v/60, 2)} minutes to download.
+
+=== desk-alcove
+a = 120 | 135 | 140 | 150 | 160
+b = 1.3 | 1.4 | 1.5
+if a != b * 100
+Q: Desk is {a} cm wide. The alcove is {b} metres. Does it go in?
+V: answer (fits: {a} cm <= {b} m, desk: {a} cm)
+A: (fits: {"true" if a <= b*100 else "false"}, desk: {a} cm)
+R: {"Yes" if a <= b*100 else "No"}, the desk is {a} cm and the alcove {b} metres.
+R: {"Yes, it goes in" if a <= b*100 else "No, it doesn't go in"}: {a} cm against {b} metres.
+
+=== soup-jars
+j = 4..8
+m = 300 | 350 | 400
+s = 2 | 2.5 | 3
+Q: {j:w} jars of {m} ml to fill and I have {s} litres of soup. Is there enough?
+V: let need = {j} * {m} mL
+answer (enough: need <= {s} L, need: round(need / 1 L, 2))
+A: (enough: {"true" if j*m <= s*1000 else "false"}, need: {dec(j*m/1000, 2)})
+R: {"Yes" if j*m <= s*1000 else "No"}, the jars take {dec(j*m/1000, 2)} litres.
+R: {"Yes, enough" if j*m <= s*1000 else "No, not enough"}: {dec(j*m/1000, 2)} litres needed.
+
+=== coach-pupils
+c = 45 | 50 | 55
+n = 80..140 / 5
+t = 6..10
+Q: Two coaches with {c} seats each, {n} pupils and {t} teachers all going. Room for everyone?
+V: let seats = 2 * {c}
+let people = {n} + {t}
+answer (room: people <= seats, people: people)
+A: (room: {"true" if n + t <= 2*c else "false"}, people: {n + t})
+R: {"Yes" if n + t <= 2*c else "No"}, {n + t} people going.
+R: {"Yes, room for all" if n + t <= 2*c else "No, not enough seats"}: {n + t} travellers.
+
+Q: How many seats would be left?
+V: answer 2 * {c} - ({n} + {t})
+A: {2*c - n - t}
+R: {abs(2*c - n - t)} seats {"left" if 2*c >= n + t else "short"}.
+R: You'd have {abs(2*c - n - t)} seats {"free" if 2*c >= n + t else "short"}.
+=== raffle-chance
+t = 3..12
+n = 50 | 80 | 100
+Q: Raffle sells {n} tickets and I bought {t:w}. Is my chance of winning better than 5 percent?
+V: let chance = {t} / {n}
+answer (better: chance > 5%, percent: round(chance * 100, 1))
+A: (better: {"true" if t/n > 0.05 else "false"}, percent: {dec(t/n*100, 1)})
+R: {"Yes" if t/n > 0.05 else "No"}, you have a {dec(t/n*100, 1)} percent chance.
+R: {"Yes, better" if t/n > 0.05 else "No, worse"}: {dec(t/n*100, 1)} percent.
+
+=== freezer-tubs
+c = 60 | 80 | 100
+n = 4..9
+v = 10 | 12 | 15
+Q: Freezer takes {c} litres and I want in {n:w} ice-cream tubs of {v} litres. Space for all?
+V: let vol = {n} * {v}
+answer (fits: vol <= {c}, vol: vol)
+A: (fits: {"true" if n*v <= c else "false"}, vol: {n*v})
+R: {"Yes" if n*v <= c else "No"}, the tubs are {n*v} litres.
+R: {"Yes, they fit" if n*v <= c else "No, they don't fit"}: {n*v} litres of tubs.
+
+=== trainers-pocket-money
+a = 4 | 5 | 6
+w = 6..14
+p = 45 | 55 | 65
+s = 0 | 5 | 10
+Q: Pocket money {a} a week and I've already got {s} saved. Trainers are {p}. In {w:w} weeks can I buy them?
+V: let pot = {s} + {w} * {a}
+answer (buy: pot >= {p}, pot: pot)
+A: (buy: {"true" if s + w*a >= p else "false"}, pot: {s + w*a})
+R: {"Yes" if s + w*a >= p else "No"}, you'd have {s + w*a}.
+R: {"Yes, you can buy them" if s + w*a >= p else "No, not yet"}: {s + w*a} saved by then.
+
+=== wages-cover-rent
+h = 12 | 14.5 | 16
+t = 25..40 / 5
+r = 380..560 / 20
+Q: Earn {h} an hour for {t} hours a week, and the rent is {r} a week. Does one week's pay cover it?
+V: let pay = {h} * {t}
+answer (covers: pay >= {r}, pay: pay)
+A: (covers: {"true" if h*t >= r else "false"}, pay: {h*t})
+R: {"Yes" if h*t >= r else "No"}, a week's pay is {h*t:2}.
+R: {"Yes, it covers it" if h*t >= r else "No, it doesn't"}: {h*t:2} against the rent.
+
+=== marathon-pace
+p = 5 | 5.5 | 6 | 6.5 | 7
+h = 4 | 5
+Q: Marathon is forty-two kilometres. If I hold {p} minutes per kilometre, do I get in under {h:w} hours?
+V: let t = 42 * {p} min
+answer (under: t < {h} h, time: t in h)
+A: (under: {"true" if 42*p < h*60 else "false"}, time: {dec(42*p/60, 2)} h)
+R: {"Yes" if 42*p < h*60 else "No"}, you'd take {dec(42*p/60, 2)} hours.
+R: {"Yes, under" if 42*p < h*60 else "No, over"}: {dec(42*p/60, 2)} hours.
+
+=== cat-tins
+t = 10..20
+d = 24..50 / 2
+also: 3
+Q: Our cat gets a third of a tin a day. We have {t} tins and I'm away {d} days. Enough tins?
+V: let need = {d} / 3
+answer (enough: {t} >= need, need: round(need, 2))
+A: (enough: {"true" if t >= d/3 else "false"}, need: {dec(d/3, 2)})
+R: {"Yes" if t >= d/3 else "No"}, the cat needs {dec(d/3, 2)} tins.
+R: {"Yes, enough" if t >= d/3 else "No, not enough"}: {dec(d/3, 2)} tins.
+
+=== free-trial-still
+k = 0..40
+g = 5..25
+Q: Signed up for the trial on {date(2026,2,1)+days(k)}, it runs fifteen days and today is {date(2026,2,1)+days(k+g)}. Is it still on?
+V: let gap = {date(2026,2,1)+days(k+g)} - {date(2026,2,1)+days(k)}
+answer (on: gap <= 15 days, gap: gap)
+A: (on: {"true" if g <= 15 else "false"}, gap: {g} days)
+R: {"Yes" if g <= 15 else "No"}, it's been {g} days.
+R: {"Yes, still running" if g <= 15 else "No, it has ended"}: {g} days since you signed up.
+
+=== bike-light
+b = 5 | 6 | 8
+r = 5..10 / 0.5
+if b != r
+Q: Bike light lasts {b} hours on a charge and the ride will be {r} hours. Does it last?
+V: answer (lasts: {r} h <= {b} h, spare: {b} h - {r} h)
+A: (lasts: {"true" if r <= b else "false"}, spare: {b - r} h)
+R: {"Yes" if r <= b else "No"}, {r} hours of riding on {b} hours of light.
+R: {"Yes, it lasts" if r <= b else "No, it dies early"}: {b} hours against {r}.
+
+=== round-of-flat-whites
+n = 3..7
+p = 3.2..4.6 / 0.2
+w = 15 | 20 | 25
+Q: Is {w} enough for {n:w} flat whites at {p} each?
+V: let total = {n} * {p}
+answer (enough: total <= {w}, total: total)
+A: (enough: {"true" if n*p <= w else "false"}, total: {n*p})
+R: {"Yes" if n*p <= w else "No"}, they come to {n*p:2}.
+R: {"Yes, enough" if n*p <= w else "No, not enough"}: {n*p:2} for the round.
+Q: And with two more?
+V: let total = ({n} + 2) * {p}
+answer (enough: total <= {w}, total: total)
+A: (enough: {"true" if (n + 2)*p <= w else "false"}, total: {(n + 2)*p})
+R: {"Yes" if (n + 2)*p <= w else "No"}, that makes {(n + 2)*p:2}.
+R: {"Yes, enough" if (n + 2)*p <= w else "No, not enough"}: {(n + 2)*p:2} for {n + 2:w}.
+
+=== taxi-home
+b = 3 | 4 | 5
+k = 1.6 | 1.9 | 2.2
+d = 6..22
+w = 25 | 30 | 35 | 40
+Q: Cab starts at {b} and charges {k} per km, I'm {d} km from home and I've got {w} on me. Can I pay it?
+V: let fare = {b} + {k} * {d}
+answer (can: fare <= {w}, fare: fare)
+A: (can: {"true" if b + k*d <= w else "false"}, fare: {b + k*d})
+R: {"Yes" if b + k*d <= w else "No"}, the fare is {b + k*d:2}.
+R: {"Yes, you can pay it" if b + k*d <= w else "No, you can't"}: {b + k*d:2} for the ride.
+Q: by how much?
+V: answer abs({w} - ({b} + {k} * {d}))
+A: {abs(w - b - k*d)}
+R: {abs(w - b - k*d):2} {"to spare" if b + k*d <= w else "short"}.
+R: You'd be {abs(w - b - k*d):2} {"better off" if b + k*d <= w else "short"}.
+
+=== popcorn-and-ticket
+t = 9..14
+c = 4.5 | 5 | 6
+d = 3 | 3.5 | 4
+b = 20 | 25
+Q: Ticket {t}, popcorn {c}, and a drink {d}. All I've got is {b}. Do I manage all three?
+V: let total = {t} + {c} + {d}
+answer (manage: total <= {b}, total: total)
+A: (manage: {"true" if t + c + d <= b else "false"}, total: {t + c + d})
+R: {"Yes" if t + c + d <= b else "No"}, all three cost {t + c + d:2}.
+R: {"Yes, you manage" if t + c + d <= b else "No, you don't"}: {t + c + d:2} in all.
+
+=== ev-short-by
+b = 30..90 / 5
+r = 3.5 | 4 | 4.5
+d = 150..350 / 10
+Q: Car says {b}% battery, around {r} km for every percent. Destination is {d} km. Do I get there without charging?
+V: let range = {b} * {r}
+answer (gets: range >= {d}, range: range)
+A: (gets: {"true" if b*r >= d else "false"}, range: {b*r})
+R: {"Yes" if b*r >= d else "No"}, your range is {b*r} km.
+R: {"Yes, you get there" if b*r >= d else "No, you don't"}: {b*r} km on the battery.
+Q: how far off am I?
+V: answer abs({b} * {r} - {d})
+A: {abs(b*r - d)}
+R: {abs(b*r - d)} km {"to spare" if b*r >= d else "short"}.
+R: You are {abs(b*r - d)} km {"inside" if b*r >= d else "short of"} the distance.
+
+=== back-at-the-car
+p = 780 | 810 | 840
+w = 25 | 35 | 45 | 60
+Q: Meter's paid till {p:T}. It's {p - 40:T} now and I need {w} minutes to get back to the car. Will I beat the ticket?
+V: let back = time({(p-40)//60}, {(p-40)%60}) + {w} min
+answer (beats: back <= time({p//60}, {p%60}), back: back)
+A: (beats: {"true" if w <= 40 else "false"}, back: time({(p-40+w)//60}, {(p-40+w)%60}))
+R: {"Yes" if w <= 40 else "No"}, you'd be back at {p - 40 + w:T}.
+R: {"Yes, you beat it" if w <= 40 else "No, you don't"}: you're at the car at {p - 40 + w:T}.
+Q: And how many minutes of margin?
+V: answer abs(time({p//60}, {p%60}) - (time({(p-40)//60}, {(p-40)%60}) + {w} min)) in min
+A: {abs(40 - w)} min
+R: {abs(40 - w)} minutes {"to spare" if w <= 40 else "late"}.
+R: You'd be {abs(40 - w)} minutes {"early" if w <= 40 else "late"}.
+
+=== bike-to-nine
+v = 15 | 20 | 30
+d = 6..16
+t = 450 | 460 | 470 | 480
+let e = t + d*60/v
+Q: Cycling {d} km to work at {v} km/h. I set off at {t:t} and have to be there for 9:00. Will I make it?
+V: let arrive = time({t//60}, {t%60}) + {d} km / {v} km/h
+answer (makes: arrive <= time(9, 0), arrive: arrive)
+A: (makes: {"true" if e <= 540 else "false"}, arrive: time({e//60}, {e%60}))
+R: {"Yes" if e <= 540 else "No"}, you'd arrive at {e:t}.
+R: {"Yes, you make it" if e <= 540 else "No, you're late"}: arrival at {e:t}.
+Q: When would I get there?
+V: answer time({t//60}, {t%60}) + {d} km / {v} km/h
+A: time({e//60}, {e%60})
+R: You'd get there at {e:t}.
+R: At {e:t}.
+
+=== leave-days
+a = 25 | 28
+t = 14..24
+b = 4..10
+Q: I get {a} days of leave a year, took {t} already, and now I'd like to book {b:w} more. Is there enough left?
+V: let left = {a} - {t}
+answer (enough: left >= {b}, left: left)
+A: (enough: {"true" if a - t >= b else "false"}, left: {a - t})
+R: {"Yes" if a - t >= b else "No"}, you have {a - t} days left.
+R: {"Yes, enough" if a - t >= b else "No, not enough"}: {a - t} days remain.
+Q: How many would be left afterwards?
+V: answer {a} - {t} - {b}
+A: {a - t - b}
+R: {abs(a - t - b)} days {"left" if a - t - b >= 0 else "short"} after the booking.
+R: You'd be {abs(a - t - b)} days {"to the good" if a - t - b >= 0 else "short"}.
+
+=== caravan-tow
+L = 1500 | 1600 | 1800
+c = 1000 | 1100 | 1200
+x = 200..600 / 50
+Q: My car can tow {L} kg. Caravan weighs {c} and I'm packing {x} kg of stuff into it. Still under the limit?
+V: let total = {c} + {x}
+answer (under: total <= {L}, total: total)
+A: (under: {"true" if c + x <= L else "false"}, total: {c + x})
+R: {"Yes" if c + x <= L else "No"}, the caravan comes to {c + x} kg.
+R: {"Yes, under" if c + x <= L else "No, over"}: {c + x} kg all in.
+Q: How much more could I put in?
+V: answer {L} - ({c} + {x})
+A: {L - c - x}
+R: {"Room for" if L - c - x >= 0 else "You're already over by"} {abs(L - c - x)} kg{" more" if L - c - x >= 0 else ""}.
+R: {"You'd have" if L - c - x >= 0 else "No room, you're over by"} {abs(L - c - x)} kg{" of room" if L - c - x >= 0 else ""}.
+
+=== meal-deal-compare
+a = 2.5 | 2.8 | 3.2
+b = 1.2 | 1.5 | 1.8
+c = 1.0 | 1.2 | 1.4
+d = 4 | 4.5 | 5
+Q: Meal deal is {d}. Separately it's a sandwich at {a}, a drink at {b} and crisps at {c}. Is the deal the better buy?
+V: let apart = {a} + {b} + {c}
+answer (better: {d} < apart, apart: apart)
+A: (better: {"true" if d < a + b + c else "false"}, apart: {a + b + c})
+R: {"Yes" if d < a + b + c else "No"}, bought apart it's {a + b + c:2}.
+R: {"Yes, take the deal" if d < a + b + c else "No, buy them separately"}: {a + b + c:2} separately.
+Q: By how much?
+V: answer abs({d} - ({a} + {b} + {c}))
+A: {abs(d - a - b - c)}
+R: By {abs(d - a - b - c):2}.
+R: The difference is {abs(d - a - b - c):2}.
+
+=== coffee-points
+p = 12 | 15 | 20
+n = 15..40
+Q: Free coffee at 500 points. I get {p} points per visit and I've been {n:w} times. Got there yet?
+V: let points = {p} * {n}
+answer (got: points >= 500, points: points)
+A: (got: {"true" if p*n >= 500 else "false"}, points: {p*n})
+R: {"Yes" if p*n >= 500 else "No"}, you have {p*n} points.
+R: {"Yes, you've got there" if p*n >= 500 else "No, not yet"}: {p*n} points so far.
+Q: and how many more visits?
+V: answer ceiling(max(500 - {p} * {n}, 0) / {p})
+A: {ceil(max(500 - p*n, 0)/p)}
+R: {ceil(max(500 - p*n, 0)/p)} more visit{ceil(max(500 - p*n, 0)/p):s}.
+R: You need {ceil(max(500 - p*n, 0)/p)} more.
+
+=== quarter-tank
+t = 44 | 48 | 52
+c = 6 | 7 | 8
+d = 70..160 / 10
+also: 4
+Q: Gauge shows a quarter of a {t} litre tank, the car uses {c} litres per 100 km, and the next pump is {d} km away. Do I reach it?
+V: let have = {t} / 4
+let need = {d} / 100 * {c}
+answer (reach: have >= need, have: have)
+A: (reach: {"true" if t/4 >= d*c/100 else "false"}, have: {t/4})
+R: {"Yes" if t/4 >= d*c/100 else "No"}, you have {t/4} litres.
+R: {"Yes, you reach it" if t/4 >= d*c/100 else "No, you won't"}: {t/4} litres left.
+
+=== turf-rolls
+a = 6..9
+b = 4..6
+r = 2
+n = 12..30
+Q: Lawn is {a} m by {b} m and each turf roll covers {r} square metres. Bought {n} rolls, is that enough?
+V: let area = {a} * {b}
+answer (enough: {n} * {r} >= area, area: area, covered: {n} * {r})
+A: (enough: {"true" if n*r >= a*b else "false"}, area: {a*b}, covered: {n*r})
+R: {"Yes" if n*r >= a*b else "No"}, the lawn is {a*b} square metres and the rolls cover {n*r}.
+R: {"Yes, enough" if n*r >= a*b else "No, not enough"}: {n*r} square metres of turf for {a*b}.
+Q: how many rolls does it need in all?
+V: answer ceiling({a} * {b} / {r})
+A: {ceil(a*b/r)}
+R: It needs {ceil(a*b/r)} rolls.
+R: {ceil(a*b/r)} rolls in all.
+
+=== rope-pieces
+a = 2..4 / 0.5
+b = 2..4 / 0.5
+c = 1.5..3 / 0.5
+L = 6 | 8 | 10
+Q: Got a {L} metre rope and need three pieces off it: {a}, {b} and {c} metres. Is it long enough?
+V: let need = {a} + {b} + {c}
+answer (enough: need <= {L}, need: need)
+A: (enough: {"true" if a + b + c <= L else "false"}, need: {a + b + c})
+R: {"Yes" if a + b + c <= L else "No"}, the pieces add up to {a + b + c} metres.
+R: {"Yes, long enough" if a + b + c <= L else "No, too short"}: {a + b + c} metres wanted.
+
+=== film-and-last-bus
+s = 1170 | 1200 | 1230
+h = 1 | 2 | 3
+m = 5 | 15 | 30 | 45
+if s + h*60 + m < 1440
+Q: Film starts {s:T}, runs {h:w} hour{h:s} and {m} minutes, and the last bus goes at 11:15 pm. Can I see the end and catch it, if the bus stop is right outside?
+V: let over = time({s//60}, {s%60}) + {h} h + {m} min
+answer (catches: over <= time(23, 15), over: over)
+A: (catches: {"true" if s + h*60 + m <= 1395 else "false"}, over: time({(s + h*60 + m)//60}, {(s + h*60 + m)%60}))
+R: {"Yes" if s + h*60 + m <= 1395 else "No"}, the film ends at {s + h*60 + m:T}.
+R: {"Yes, you catch it" if s + h*60 + m <= 1395 else "No, you miss it"}: it's over at {s + h*60 + m:T}.
+
+=== jug-and-glasses
+j = 1.2 | 1.5 | 2
+n = 5..9
+g = 200 | 250 | 300
+Q: Pitcher holds {j} litres and I'm filling {n:w} glasses of {g} ml. Does the pitcher last?
+V: let need = {n} * {g} mL
+answer (lasts: need <= {j} L, need: round(need / 1 L, 2))
+A: (lasts: {"true" if n*g <= j*1000 else "false"}, need: {dec(n*g/1000, 2)})
+R: {"Yes" if n*g <= j*1000 else "No"}, the glasses take {dec(n*g/1000, 2)} litres.
+R: {"Yes, it lasts" if n*g <= j*1000 else "No, it runs out"}: {dec(n*g/1000, 2)} litres needed.
+
+=== stamps-letters
+s = 10..20
+n = 4..12
+Q: Every letter needs two stamps and I've {s} stamps. Posting {n:w} letters. Enough stamps?
+V: let need = 2 * {n}
+answer (enough: {s} >= need, need: need)
+A: (enough: {"true" if s >= 2*n else "false"}, need: {2*n})
+R: {"Yes" if s >= 2*n else "No"}, you need {2*n} stamps.
+R: {"Yes, enough" if s >= 2*n else "No, not enough"}: {2*n} stamps for the letters.
+
+Q: How many letters could I post?
+V: answer {s} div 2
+A: {s // 2}
+R: You could post {s // 2} letters.
+R: {s // 2} letters.
+=== cheese-block
+a = 150 | 200 | 250 | 300
+b = 0.2 | 0.25 | 0.3 | 0.35
+if a != b * 1000
+Q: Recipe asks for {a} g of cheese and the block is {b} kg. Enough?
+V: answer (enough: {b} kg >= {a} g, block: {b} kg in g)
+A: (enough: {"true" if b*1000 >= a else "false"}, block: {b*1000} g)
+R: {"Yes" if b*1000 >= a else "No"}, the block is {b*1000} g.
+R: {"Yes, enough" if b*1000 >= a else "No, not enough"}: {b*1000} g in the block.
+
+=== rain-warning
+r = 8..40
+Q: {r} mm of rain in the gauge today. The warning kicks in at 25 mm. Have we hit it?
+V: answer (hit: {r} >= 25, rain: {r})
+A: (hit: {"true" if r >= 25 else "false"}, rain: {r})
+R: {"Yes" if r >= 25 else "No"}, the gauge shows {r} mm.
+R: {"Yes, we've hit it" if r >= 25 else "No, not yet"}: {r} mm so far.
+Q: how much more would it take?
+V: answer max(25 - {r}, 0)
+A: {max(25 - r, 0)}
+R: {max(25 - r, 0)} mm more{"" if r < 25 else ", you're already there"}.
+R: It would take {max(25 - r, 0)} mm more{"" if r < 25 else ", it's already hit"}.
+
+=== student-ticket
+p = 12 | 14 | 16 | 18
+n = 2..4
+b = 25 | 30 | 35 | 40
+Q: Student discount is 20% off a {p} ticket, and there are {n:w} of us. Does it all come in under {b}?
+V: let total = {n} * {p} * (1 - 20%)
+answer (under: total < {b}, total: total)
+A: (under: {"true" if n*p*0.8 < b else "false"}, total: {n*p*0.8})
+R: {"Yes" if n*p*0.8 < b else "No"}, the tickets come to {n*p*0.8:2}.
+R: {"Yes, under" if n*p*0.8 < b else "No, not under"}: {n*p*0.8:2} in all.
+
+=== lemonade-profit
+n = 20..60
+p = 0.75 | 1 | 1.25
+c = 15 | 20 | 25
+Q: Sold {n} cups of lemonade at {p} each and the lemons and sugar cost me {c}. Did I make a profit?
+V: let takings = {n} * {p}
+answer (profit: takings > {c}, takings: takings)
+A: (profit: {"true" if n*p > c else "false"}, takings: {n*p})
+R: {"Yes" if n*p > c else "No"}, you took {n*p:2}.
+R: {"Yes, a profit" if n*p > c else "No, a loss"}: takings of {n*p:2} against {c}.
+Q: how much?
+V: answer abs({n} * {p} - {c})
+A: {abs(n*p - c)}
+R: {abs(n*p - c):2} {"profit" if n*p > c else "loss"}.
+R: A {"profit" if n*p > c else "loss"} of {abs(n*p - c):2}.
+
+=== concrete-bags
+a = 3..6
+b = 2..4
+c = 0.5
+n = 12..30
+Q: Slab is {a} by {b} metres. Each bag does {c} square metres at the thickness I want. {n} bags in the garage. Will that do?
+V: let area = {a} * {b}
+answer (enough: {n} * {c} >= area, area: area, covered: {n} * {c})
+A: (enough: {"true" if n*c >= a*b else "false"}, area: {a*b}, covered: {n*c})
+R: {"Yes" if n*c >= a*b else "No"}, the slab is {a*b} square metres and the bags cover {n*c}.
+R: {"Yes, that will do" if n*c >= a*b else "No, not enough"}: {n*c} square metres of bags for {a*b}.
+
+=== solar-day
+p = 2.2 | 2.6 | 3.0
+u = 2.4 | 3.0 | 3.6
+d = 2..5
+Q: Panels give {p} kWh a day and the house uses {u} kWh a day. After {d:w} days, have we made enough to cover what we used?
+V: let made = {d} * {p}
+let used = {d} * {u}
+answer (covered: made >= used, made: made, used: used)
+A: (covered: {"true" if p >= u else "false"}, made: {d*p}, used: {d*u})
+R: {"Yes" if p >= u else "No"}, the panels made {d*p} kWh and you used {d*u}.
+R: {"Yes, covered" if p >= u else "No, not covered"}: {d*p} made against {d*u} used.
+
+=== ferry-queue
+q = 2..24
+c = 10..20
+Q: {q} cars ahead of me, and each ferry takes {c} cars. I'm hoping for the next one. Do I get on it?
+V: answer (gets_on: {q} < {c}, ahead: {q})
+A: (gets_on: {"true" if q < c else "false"}, ahead: {q})
+R: {"Yes" if q < c else "No"}, there are {q} cars ahead.
+R: {"Yes, you get on" if q < c else "No, not the next one"}: {q} ahead and room for {c}.
+
+=== screen-time-kid
+a = 15..40 / 5
+b = 20..45 / 5
+c = 10..35 / 5
+Q: Mum said I can play for ninety minutes. I did {a} minutes, then {b}, and then {c}. Was that too much?
+V: let xs = [{a}, {b}, {c}]
+answer (too_much: sum(xs) > 90, total: sum(xs))
+A: (too_much: {"true" if a + b + c > 90 else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c > 90 else "No"}, you played {a + b + c} minutes.
+R: {"Yes, too much" if a + b + c > 90 else "No, not too much"}: {a + b + c} minutes.
+
+=== room-space-esl
+r = 10..16
+a = 4 | 5 | 6
+b = 2 | 3 | 4
+c = 2 | 3 | 4
+Q: My room is {r} square meter. Bed need {a}, wardrobe {b}, and desk {c}. All can fit?
+V: let used = {a} + {b} + {c}
+answer (fits: used <= {r}, used: used)
+A: (fits: {"true" if a + b + c <= r else "false"}, used: {a + b + c})
+R: {"Yes" if a + b + c <= r else "No"}, together they need {a + b + c} square meters.
+R: {"Yes, all can fit" if a + b + c <= r else "No, not all can fit"}: {a + b + c} square meters of furniture.
+
+=== tile-boxes
+a = 2.5 | 3 | 3.5 | 4
+b = 2 | 2.4 | 2.8
+n = 4..9
+Q: Bathroom floor measures {a} m by {b} m. Boxes of tile do 1.5 square metres each and I've got {n:w} boxes. Does it finish the floor?
+V: let area = {a} * {b}
+answer (enough: {n} * 1.5 >= area, area: area, tiles: {n} * 1.5)
+A: (enough: {"true" if n*1.5 >= a*b else "false"}, area: {a*b}, tiles: {n*1.5})
+R: {"Yes" if n*1.5 >= a*b else "No"}, the floor is {a*b} square metres and the boxes cover {n*1.5}.
+R: {"Yes, it finishes it" if n*1.5 >= a*b else "No, not quite"}: {n*1.5} square metres of tile for {a*b}.
+
+=== family-ticket
+p = 22..34
+n = 4 | 5
+f = 85 | 95 | 105
+Q: Singles are {p} each, family ticket is {f}, and there's {n:w} of us. Is the family one cheaper?
+V: let singles = {n} * {p}
+answer (cheaper: {f} < singles, singles: singles)
+A: (cheaper: {"true" if f < n*p else "false"}, singles: {n*p})
+R: {"Yes" if f < n*p else "No"}, singles come to {n*p}.
+R: {"Yes, take the family ticket" if f < n*p else "No, take singles"}: {n*p} for singles against {f}.
+
+=== broadband-month
+g = 2 | 3 | 4
+h = 3..7
+c = 400 | 500 | 600
+Q: We stream about {h:w} hours a day and an hour of HD eats {g} gigs. Our broadband is capped at {c} gigs. Thirty-day month. Over the cap?
+V: let used = {h} * {g} * 30
+answer (over: used > {c}, used: used)
+A: (over: {"true" if h*g*30 > c else "false"}, used: {h*g*30})
+R: {"Yes" if h*g*30 > c else "No"}, you'd use {h*g*30} gigs.
+R: {"Yes, over" if h*g*30 > c else "No, under"}: {h*g*30} gigs a month.
+
+=== drone-batteries
+m = 20 | 25 | 28
+b = 2..4
+s = 45..110 / 5
+Q: The drone flies {m} minutes per battery. I've {b:w} batteries and the shoot runs {s} minutes. Will the batteries cover it?
+V: let air = {b} * {m} min
+answer (covers: air >= {s} min, air: air)
+A: (covers: {"true" if b*m >= s else "false"}, air: {b*m} min)
+R: {"Yes" if b*m >= s else "No"}, the batteries give {b*m} minutes.
+R: {"Yes, they cover it" if b*m >= s else "No, they run out"}: {b*m} minutes of flying.
+
+=== mower-fuel
+t = 1.2 | 1.5 | 2
+r = 0.5 | 0.6 | 0.8
+h = 2..5
+Q: Mower tank holds {t} litres and burns {r} litres an hour. The whole garden takes {h:w} hours. Can I do it in one go?
+V: let need = {h} * {r}
+answer (one_go: need <= {t}, need: need)
+A: (one_go: {"true" if h*r <= t else "false"}, need: {h*r})
+R: {"Yes" if h*r <= t else "No"}, you need {h*r} litres.
+R: {"Yes, in one go" if h*r <= t else "No, you'll refuel"}: {h*r} litres for the job.
+Q: how many hours does one tank last?
+V: answer round({t} / {r}, 2)
+A: {dec(t/r, 2)}
+R: One tank lasts {dec(t/r, 2)} hours.
+R: About {dec(t/r, 2)} hours.
+
+=== snack-allowance
+a = 70..110 / 5
+b = 80..100 / 5
+n = 2..4
+c = 200 | 250 | 300
+Q: Snack allowance is {c} calories. I fancy {n:w} biscuits at {a} each and an apple at {b}. Okay?
+V: let total = {n} * {a} + {b}
+answer (okay: total <= {c}, total: total)
+A: (okay: {"true" if n*a + b <= c else "false"}, total: {n*a + b})
+R: {"Yes" if n*a + b <= c else "No"}, that's {n*a + b} calories.
+R: {"Yes, okay" if n*a + b <= c else "No, too much"}: {n*a + b} calories.
+
+=== minivan-load
+s = 7 | 8 | 9
+k = 4..8
+a = 2 | 3 | 4
+Q: Minivan has {s} seats including the driver's. Taking {k:w} kids and {a:w} adults, and one of the adults drives. Is that too many?
+V: let people = {k} + {a}
+answer (too_many: people > {s}, people: people)
+A: (too_many: {"true" if k + a > s else "false"}, people: {k + a})
+R: {"Yes" if k + a > s else "No"}, that's {k + a} people.
+R: {"Yes, too many" if k + a > s else "No, it works"}: {k + a} people for {s} seats.
+
+=== lease-affordable
+p = 1900..3200 / 100
+l = 400..800 / 50
+c = 600 | 700 | 800
+o = 250 | 300 | 350
+Q: Take-home is {p:,} a month. Loan {l}, rent {c}, bills {o}. Can I add a car lease of 250 without going negative?
+V: let left = {p} - {l} - {c} - {o} - 250
+answer (ok: left >= 0, left: left)
+A: (ok: {"true" if p - l - c - o - 250 >= 0 else "false"}, left: {p - l - c - o - 250})
+R: {"Yes" if p - l - c - o - 250 >= 0 else "No"}, you'd end up with {p - l - c - o - 250}.
+R: {"Yes, you can" if p - l - c - o - 250 >= 0 else "No, you can't"}: {p - l - c - o - 250} left.
+
+=== plank-in-car
+a = 2.0 | 2.2 | 2.4 | 2.6
+b = 2.1 | 2.3 | 2.5
+if a != b
+Q: Plank's {a} m and the seats fold flat to give {b} m. Does it go in the car?
+V: answer (fits: {a} <= {b}, spare: {b} - {a})
+A: (fits: {"true" if a <= b else "false"}, spare: {b - a})
+R: {"Yes" if a <= b else "No"}, the plank is {a} m and the space {b} m.
+R: {"Yes, it goes in" if a <= b else "No, it's too long"}: {a} m against {b} m.
+
+=== kayak-limit
+L = 180 | 200 | 220
+a = 65..95 / 5
+b = 55..90 / 5
+c = 10..40 / 5
+Q: Kayak is rated for {L} kg. Two of us, {a} kg and {b} kg, with {c} kg of gear. Safe?
+V: let load = {a} + {b} + {c}
+answer (safe: load <= {L}, load: load)
+A: (safe: {"true" if a + b + c <= L else "false"}, load: {a + b + c})
+R: {"Yes" if a + b + c <= L else "No"}, the load is {a + b + c} kg.
+R: {"Yes, safe" if a + b + c <= L else "No, overloaded"}: {a + b + c} kg on board.
+
+=== dentist-walk
+t = 870 | 885 | 900
+n = 20..50 / 5
+w = 25 | 30 | 35 | 40
+Q: Dentist at {t:T}, it's {t - n:T} now and the walk takes me {w} minutes. Am I late?
+V: let arrive = time({(t-n)//60}, {(t-n)%60}) + {w} min
+answer (late: arrive > time({t//60}, {t%60}), arrive: arrive)
+A: (late: {"true" if n < w else "false"}, arrive: time({(t-n+w)//60}, {(t-n+w)%60}))
+R: {"Yes" if n < w else "No"}, you'd arrive at {t - n + w:T}.
+R: {"Yes, you'd be late" if n < w else "No, you're on time"}: you get there at {t - n + w:T}.
+
+=== homework-window
+a = 960 | 990 | 1020
+b = 1110 | 1140 | 1170
+h = 2 | 2.5 | 3
+Q: Free between {a:T} and {b:T}. Homework will take {h} hours. Does it fit in the gap?
+V: let gap = time({b//60}, {b%60}) - time({a//60}, {a%60})
+answer (fits: {h} h <= gap, gap: gap in h)
+A: (fits: {"true" if h*60 <= b - a else "false"}, gap: {(b - a)/60} h)
+R: {"Yes" if h*60 <= b - a else "No"}, the gap is {(b - a)/60} hours.
+R: {"Yes, it fits" if h*60 <= b - a else "No, it doesn't fit"}: {(b - a)/60} hours free.
+
+=== commission-vs-fee
+s = 2000..9000 / 500
+r = 4 | 5 | 6
+f = 250 | 300 | 350
+Q: Is {r}% commission on {s} worth more than a flat {f}?
+V: let comm = {r}% * {s}
+answer (more: comm > {f}, comm: comm)
+A: (more: {"true" if s*r/100 > f else "false"}, comm: {s*r/100})
+R: {"Yes" if s*r/100 > f else "No"}, the commission is {s*r/100}.
+R: {"Yes, worth more" if s*r/100 > f else "No, worth less"}: {s*r/100} against {f}.
+Q: By how much?
+V: answer abs({r}% * {s} - {f})
+A: {abs(s*r/100 - f)}
+R: By {abs(s*r/100 - f)}.
+R: The gap is {abs(s*r/100 - f)}.
+
+=== pushups-week
+a = 15..30
+b = 15..30
+c = 15..30
+d = 15..30
+e = 15..30
+Q: Push-ups this week, Mon to Fri: {a}, {b}, {c}, {d}, {e}. Target was a hundred. Made it?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer (made: sum(xs) >= 100, total: sum(xs))
+A: (made: {"true" if a + b + c + d + e >= 100 else "false"}, total: {a + b + c + d + e})
+R: {"Yes" if a + b + c + d + e >= 100 else "No"}, you did {a + b + c + d + e}.
+R: {"Yes, you made it" if a + b + c + d + e >= 100 else "No, you didn't"}: {a + b + c + d + e} push-ups.
+
+Q: How far off a hundred am I?
+V: answer abs(100 - ({a} + {b} + {c} + {d} + {e}))
+A: {abs(100 - a - b - c - d - e)}
+R: {abs(100 - a - b - c - d - e)} {"over" if a + b + c + d + e >= 100 else "short"}.
+R: You're {abs(100 - a - b - c - d - e)} {"over" if a + b + c + d + e >= 100 else "short"}.
+=== babysitter-midnight
+s = 1230 | 1260 | 1290
+e = 30 | 60 | 90 | 120
+Q: We're out from {s:T} until {e:T} the next morning, and the babysitter is booked for five hours. Is that long enough?
+V: let len = time({e//60}, {e%60}) - time({s//60}, {s%60}) + 24 h
+answer (long_enough: len <= 5 h, hours: round(len / 1 h, 2))
+A: (long_enough: {"true" if e + 1440 - s <= 300 else "false"}, hours: {dec((e + 1440 - s)/60, 2)})
+R: {"Yes" if e + 1440 - s <= 300 else "No"}, you'd be out {dec((e + 1440 - s)/60, 2)} hours.
+R: {"Yes, long enough" if e + 1440 - s <= 300 else "No, not long enough"}: {dec((e + 1440 - s)/60, 2)} hours out.
+
+=== income-allowance
+i = 11000..16000 / 500
+a = 12500 | 12570
+Q: I earned {i:,} and the tax-free allowance is {a:,}. Do I owe anything?
+V: answer (owe: {i} > {a}, over: {i} - {a})
+A: (owe: {"true" if i > a else "false"}, over: {i - a})
+R: {"Yes" if i > a else "No"}, you earned {i:,} against the allowance of {a:,}.
+R: {"Yes, you owe tax" if i > a else "No, nothing"}: {i:,} against {a:,}.
+Q: how much is taxable then?
+V: answer max({i} - {a}, 0)
+A: {max(i - a, 0)}
+R: {max(i - a, 0):,} is taxable.
+R: The taxable part is {max(i - a, 0):,}.
+
+=== dorm-beds
+t = 6 | 8 | 10
+b = 2..9
+g = 2..4
+if b < t
+Q: Dorm has {t} beds and {b} are booked. We're a group of {g:w}. Can we get in?
+V: let free = {t} - {b}
+answer (room: free >= {g}, free: free)
+A: (room: {"true" if t - b >= g else "false"}, free: {t - b})
+R: {"Yes" if t - b >= g else "No"}, there are {t - b} beds free.
+R: {"Yes, there's room" if t - b >= g else "No, no room"}: {t - b} free beds.
+
+=== cookie-scale
+c = 12 | 24
+g = 100 | 120 | 150
+n = 24..48 / 6
+h = 200 | 250 | 300
+Q: The recipe makes {c} cookies with {g} g of sugar. I want {n} cookies and have {h} g of sugar. Enough?
+V: let need = {n} / {c} * {g}
+answer (enough: {h} >= need, need: need)
+A: (enough: {"true" if h >= n*g/c else "false"}, need: {n*g/c})
+R: {"Yes" if h >= n*g/c else "No"}, you need {n*g/c} g.
+R: {"Yes, enough" if h >= n*g/c else "No, not enough"}: {n*g/c} g of sugar needed.
+
+=== walk-ten-k
+v = 3.5 | 4 | 4.5 | 5
+h = 2 | 2.5 | 3
+Q: At {v} km/h for {h} hours, will I have walked ten kilometres?
+V: let dist = {v} km/h * {h} h
+answer (done: dist >= 10 km, dist: dist)
+A: (done: {"true" if v*h >= 10 else "false"}, dist: {v*h} km)
+R: {"Yes" if v*h >= 10 else "No"}, you'd cover {v*h} km.
+R: {"Yes, ten km done" if v*h >= 10 else "No, short of ten"}: {v*h} km.
+
+=== train-under-eighty
+d = 100 | 120 | 140 | 160
+v = 80 | 90 | 100 | 120
+Q: {d} km by train at {v} km/h. Under eighty minutes?
+V: let t = {d} km / {v} km/h in min
+answer (under: t < 80 min, minutes: round(t / 1 min, 1))
+A: (under: {"true" if d*60/v < 80 else "false"}, minutes: {dec(d*60/v, 1)})
+R: {"Yes" if d*60/v < 80 else "No"}, it takes {dec(d*60/v, 1)} minutes.
+R: {"Yes, under" if d*60/v < 80 else "No, over"}: {dec(d*60/v, 1)} minutes.
+
+=== shower-budget
+r = 8 | 9 | 10 | 12
+m = 4..10
+b = 60 | 80
+Q: Shower uses {r} litres a minute, I stand there {m} minutes, and the daily water budget for it is {b}. Within it?
+V: let used = {r} * {m}
+answer (within: used <= {b}, used: used)
+A: (within: {"true" if r*m <= b else "false"}, used: {r*m})
+R: {"Yes" if r*m <= b else "No"}, you'd use {r*m} litres.
+R: {"Yes, within it" if r*m <= b else "No, over it"}: {r*m} litres.
+
+=== overtime-week
+a = 7..9 / 0.5
+b = 7..9 / 0.5
+c = 7..9 / 0.5
+d = 7..9 / 0.5
+e = 7..9 / 0.5
+Q: Overtime starts after forty hours. This week I did {a}, {b}, {c}, {d} and {e} hours Monday to Friday. Any overtime?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer (overtime: sum(xs) > 40, hours: sum(xs))
+A: (overtime: {"true" if a + b + c + d + e > 40 else "false"}, hours: {a + b + c + d + e})
+R: {"Yes" if a + b + c + d + e > 40 else "No"}, you worked {a + b + c + d + e} hours.
+R: {"Yes, overtime" if a + b + c + d + e > 40 else "No overtime"}: {a + b + c + d + e} hours.
+
+=== oil-tank-days
+t = 400 | 500 | 600
+u = 4 | 5 | 6
+d = 70..120 / 5
+Q: Oil tank holds {t} litres and the boiler burns {u} litres a day. Will it get us through {d} days of cold?
+V: let need = {u} * {d}
+answer (enough: {t} >= need, need: need)
+A: (enough: {"true" if t >= u*d else "false"}, need: {u*d})
+R: {"Yes" if t >= u*d else "No"}, you'd burn {u*d} litres.
+R: {"Yes, it gets us through" if t >= u*d else "No, it runs out"}: {u*d} litres needed.
+Q: How many full days does it last?
+V: answer {t} div {u}
+A: {t // u}
+R: It lasts {t // u} full days.
+R: {t // u} days.
+
+=== split-the-bill
+b = 52..140 / 0.5
+n = 4 | 5 | 6
+m = 15 | 20 | 25
+Q: Bill's {b} and {n:w} of us are splitting it. Is it under {m} each?
+V: let each = {b} / {n}
+answer (under: each < {m}, each: round(each, 2))
+A: (under: {"true" if b/n < m else "false"}, each: {dec(b/n, 2)})
+R: {"Yes" if b/n < m else "No"}, it's {dec(b/n, 2)} each.
+R: {"Yes, under" if b/n < m else "No, over"}: {dec(b/n, 2)} a head.
+
+=== library-limit
+h = 4..9
+w = 2..6
+Q: Library lets me have ten books out. I've got {h} and want to borrow {w:w} more. Allowed?
+V: let after = {h} + {w}
+answer (allowed: after <= 10, after: after)
+A: (allowed: {"true" if h + w <= 10 else "false"}, after: {h + w})
+R: {"Yes" if h + w <= 10 else "No"}, you'd have {h + w} books.
+R: {"Yes, allowed" if h + w <= 10 else "No, not allowed"}: {h + w} books out.
+Q: how many can I take?
+V: answer 10 - {h}
+A: {10 - h}
+R: You can take {10 - h} more.
+R: {10 - h} more books.
+
+=== wonder-if-lunch
+a = 7.5..12 / 0.5
+b = 1.8..3.5 / 0.1
+w = 11 | 12 | 13 | 14
+Q: I wonder whether a sandwich at {a} plus a juice at {b} would still leave me inside a {w} lunch budget.
+V: let total = {a} + {b}
+answer (inside: total <= {w}, total: total)
+A: (inside: {"true" if a + b <= w else "false"}, total: {a + b})
+R: {"Yes" if a + b <= w else "No"}, the two come to {a + b:2}.
+R: {"Yes, inside it" if a + b <= w else "No, outside it"}: {a + b:2} for lunch.
+Q: what's left if I skip the juice?
+V: answer {w} - {a}
+A: {w - a}
+R: {w - a:2} {"left" if w >= a else "short"}.
+R: You'd have {w - a:2} {"left over" if w >= a else "short"}.
+
+=== honest-calories
+a = 450..750 / 50
+b = 250..450 / 50
+c = 150..350 / 50
+l = 1200 | 1400 | 1500
+Q: Be honest: {a} for lunch, {b} for the cake and {c} for the hot chocolate, is that still under my {l} for the day?
+V: let total = {a} + {b} + {c}
+answer (under: total < {l}, total: total)
+A: (under: {"true" if a + b + c < l else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c < l else "No"}, that's {a + b + c} so far.
+R: {"Yes, still under" if a + b + c < l else "No, not under"}: {a + b + c} calories.
+Q: and how many are left?
+V: answer {l} - ({a} + {b} + {c})
+A: {l - a - b - c}
+R: {l - a - b - c} calories {"left" if l - a - b - c >= 0 else "over"}.
+R: That leaves {l - a - b - c}.
+
+=== is-it-true-hundred
+n = 3..9
+k = 12 | 15 | 18
+Q: Is it true that {n:w} boxes of {k} bolts is over a hundred bolts?
+V: let total = {n} * {k}
+answer (over: total > 100, total: total)
+A: (over: {"true" if n*k > 100 else "false"}, total: {n*k})
+R: {"Yes" if n*k > 100 else "No"}, that's {n*k} bolts.
+R: {"Yes, over a hundred" if n*k > 100 else "No, not over a hundred"}: {n*k} bolts.
+
+=== elevator-kids
+w = 20..40 / 5
+n = 6..14
+L = 250 | 300 | 350
+Q: School trip, {n} kids going up in the lift at about {w} kg each, sign says {L} kg. Safe to go all at once?
+V: let load = {n} * {w}
+answer (safe: load <= {L}, load: load)
+A: (safe: {"true" if n*w <= L else "false"}, load: {n*w})
+R: {"Yes" if n*w <= L else "No"}, the kids weigh {n*w} kg.
+R: {"Yes, safe" if n*w <= L else "No, split them up"}: {n*w} kg against {L}.
+Q: How many could go?
+V: answer {L} div {w}
+A: {L // w}
+R: {L // w} at a time.
+R: Up to {L // w} kids.
+
+=== solar-lamp-night
+h = 6 | 8 | 10
+l = 0.8 | 1 | 1.2
+b = 6..14
+Q: The garden lamp lights for {l} hours for every hour of sun it gets. Today it got {h} hours of sun and the night lasts {b} hours. Does it stay on all night?
+V: let lit = {h} * {l}
+answer (all_night: lit >= {b}, lit: lit)
+A: (all_night: {"true" if h*l >= b else "false"}, lit: {h*l})
+R: {"Yes" if h*l >= b else "No"}, it'd run {h*l} hours.
+R: {"Yes, all night" if h*l >= b else "No, it goes out"}: {h*l} hours of light.
+
+=== phone-photos
+f = 16 | 32 | 64
+p = 3000 | 5000 | 8000
+s = 4 | 5 | 6
+also: 1000
+Q: Phone has {f} gigabytes free, each photo is about {s} MB. I want to keep {p} photos. Will they fit?
+V: let need = {p} * {s} / 1000
+answer (fits: need <= {f}, need: need)
+A: (fits: {"true" if p*s/1000 <= f else "false"}, need: {p*s/1000})
+R: {"Yes" if p*s/1000 <= f else "No"}, they need {p*s/1000} gigabytes.
+R: {"Yes, they fit" if p*s/1000 <= f else "No, they don't fit"}: {p*s/1000} gigabytes for the photos.
+
+Q: How many photos would fit?
+V: answer floor({f} * 1000 / {s})
+A: {floor(f*1000/s)}
+R: {floor(f*1000/s)} photos would fit.
+R: About {floor(f*1000/s)} photos.
+=== backpack-cabin-kg
+a = 4..9
+b = 1..3 / 0.5
+c = 2..5
+L = 8 | 10
+Q: Hand luggage can't top {L} kg. Laptop bag {a} kg, jacket {b} kg, shoes {c} kg, all in the one bag. Is it over?
+V: let total = {a} + {b} + {c}
+answer (over: total > {L}, total: total)
+A: (over: {"true" if a + b + c > L else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c > L else "No"}, it comes to {a + b + c} kg.
+R: {"Yes, over" if a + b + c > L else "No, within it"}: {a + b + c} kg in the bag.
+Q: what do I need to take out?
+V: answer max({a} + {b} + {c} - {L}, 0)
+A: {max(a + b + c - L, 0)}
+R: {max(a + b + c - L, 0)} kg to take out{"" if a + b + c > L else ", it's within the limit already"}.
+R: You'd need to remove {max(a + b + c - L, 0)} kg{"" if a + b + c > L else ", it's already fine"}.
+
+=== chairs-wedding-aisle
+r = 8..14
+c = 6 | 8 | 10
+g = 70..130 / 10
+Q: {r} rows, {c} chairs a row. {g} guests. Anybody standing?
+V: let seats = {r} * {c}
+answer (standing: {g} > seats, seats: seats)
+A: (standing: {"true" if g > r*c else "false"}, seats: {r*c})
+R: {"Yes" if g > r*c else "No"}, there are {r*c} seats.
+R: {"Yes, some stand" if g > r*c else "No, everyone sits"}: {r*c} seats for {g}.
+Q: how many chairs short?
+V: answer max({g} - {r} * {c}, 0)
+A: {max(g - r*c, 0)}
+R: {max(g - r*c, 0)} short.
+R: You're {max(g - r*c, 0)} chairs short.
+
+=== grocery-sixty
+a = 12..25
+b = 8..20
+c = 6..18
+d = 9..24
+Q: milk and bread {a}, veg {b}, cheese {c}, washing stuff {d}. Under sixty?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (under: sum(xs) < 60, total: sum(xs))
+A: (under: {"true" if a + b + c + d < 60 else "false"}, total: {a + b + c + d})
+R: {"Yes" if a + b + c + d < 60 else "No"}, the shop comes to {a + b + c + d}.
+R: {"Yes, under" if a + b + c + d < 60 else "No, over"}: {a + b + c + d} in all.
+
+=== sixth-grade-pages
+p = 120..240 / 20
+d = 4..8
+r = 18 | 22 | 25 | 30
+Q: Our teacher wants us to read {p} pages by Friday. Today's got {d:w} days left including Friday and I read {r} pages a day. Do I make it?
+V: let total = {d} * {r}
+answer (makes: total >= {p}, total: total)
+A: (makes: {"true" if d*r >= p else "false"}, total: {d*r})
+R: {"Yes" if d*r >= p else "No"}, you'd read {d*r} pages.
+R: {"Yes, you make it" if d*r >= p else "No, you don't"}: {d*r} pages by Friday.
+Q: How many pages a day would I need?
+V: answer ceiling({p} / {d})
+A: {ceil(p/d)}
+R: You'd need {ceil(p/d)} pages a day.
+R: {ceil(p/d)} a day.
+
+=== cinema-day-pass
+a = 9 | 10 | 11
+n = 3..6
+d = 28 | 32 | 36
+Q: Seeing {n:w} films this week at {a} each, or a pass for {d}. Does the pass pay off?
+V: let singles = {n} * {a}
+answer (pays: {d} < singles, singles: singles)
+A: (pays: {"true" if d < n*a else "false"}, singles: {n*a})
+R: {"Yes" if d < n*a else "No"}, single tickets would be {n*a}.
+R: {"Yes, it pays off" if d < n*a else "No, it doesn't"}: {n*a} for singles.
+Q: with one film more?
+V: let singles = ({n} + 1) * {a}
+answer (pays: {d} < singles, singles: singles)
+A: (pays: {"true" if d < (n + 1)*a else "false"}, singles: {(n + 1)*a})
+R: {"Yes" if d < (n + 1)*a else "No"}, singles would be {(n + 1)*a}.
+R: {"Yes, it pays off" if d < (n + 1)*a else "No, it doesn't"}: {(n + 1)*a} for singles.
+
+=== workshop-drill-hours
+l = 7..12
+h = 1.5 | 2 | 2.5
+d = 3..6
+Q: The drill battery runs {h} hours and I've {d:w} spare batteries on charge, plus the one in the drill. The job is {l} hours of drilling. Enough battery?
+V: let total = ({d} + 1) * {h}
+answer (enough: total >= {l}, total: total)
+A: (enough: {"true" if (d + 1)*h >= l else "false"}, total: {(d + 1)*h})
+R: {"Yes" if (d + 1)*h >= l else "No"}, that's {(d + 1)*h} hours.
+R: {"Yes, enough" if (d + 1)*h >= l else "No, not enough"}: {(d + 1)*h} hours of battery.
+
+=== fence-posts-run
+L = 20..50 / 5
+g = 2 | 2.5 | 3
+p = 10..24
+Q: A fence of {L} metres needs a post every {g} metres, counting one at the end. I have {p} posts. Enough?
+V: let need = {L} / {g} + 1
+answer (enough: {p} >= need, need: need)
+A: (enough: {"true" if p >= L/g + 1 else "false"}, need: {L/g + 1})
+R: {"Yes" if p >= L/g + 1 else "No"}, the fence needs {L/g + 1} posts.
+R: {"Yes, enough" if p >= L/g + 1 else "No, not enough"}: {L/g + 1} posts needed.
+
+=== petrol-station-cash
+p = 1.6..2.0 / 0.05
+l = 30..50 / 5
+c = 55..90 / 5
+Q: Petrol's {p} a litre. I want to fill up with {l} litres. Got {c} in cash. Will that cover it?
+V: let cost = {p} * {l}
+answer (covers: cost <= {c}, cost: cost)
+A: (covers: {"true" if p*l <= c else "false"}, cost: {p*l})
+R: {"Yes" if p*l <= c else "No"}, the fill costs {p*l:2}.
+R: {"Yes, it covers it" if p*l <= c else "No, it doesn't"}: {p*l:2} for the petrol.
+Q: how many litres could I get with the cash?
+V: answer floor({c} / {p})
+A: {floor(c/p)}
+R: You could get {floor(c/p)} litres.
+R: {floor(c/p)} litres.
+
+=== hours-between-dates
+k = 0..60
+g = 20..50
+Q: Contract started {date(2026,1,10)+days(k)}, and today is {date(2026,1,10)+days(k+g)}. Notice period is thirty days. Past it yet?
+V: let gap = {date(2026,1,10)+days(k+g)} - {date(2026,1,10)+days(k)}
+answer (past: gap > 30 days, gap: gap)
+A: (past: {"true" if g > 30 else "false"}, gap: {g} days)
+R: {"Yes" if g > 30 else "No"}, it's been {g} days.
+R: {"Yes, past it" if g > 30 else "No, not yet"}: {g} days so far.
+
+=== baby-bottles
+m = 120 | 150 | 180
+n = 5..8
+c = 700 | 800 | 900 | 1000
+Q: She has {n:w} feeds a day at {m} ml each, and I've made up {c} ml for the day. Is that enough?
+V: let day = {n} * {m}
+answer (enough: {c} >= day, day: day)
+A: (enough: {"true" if c >= n*m else "false"}, day: {n*m})
+R: {"Yes" if c >= n*m else "No"}, a day needs {n*m} ml.
+R: {"Yes, enough" if c >= n*m else "No, not enough"}: {n*m} ml in a day.
+
+=== bakery-slices
+l = 3..6
+s = 10 | 12 | 14
+n = 30..70 / 5
+Q: {l:c} loaves with {s} slices each. I need slices for {n} sandwiches, two slices per sandwich. Have I got enough bread?
+V: let slices = {l} * {s}
+answer (enough: slices >= 2 * {n}, slices: slices)
+A: (enough: {"true" if l*s >= 2*n else "false"}, slices: {l*s})
+R: {"Yes" if l*s >= 2*n else "No"}, you have {l*s} slices.
+R: {"Yes, enough" if l*s >= 2*n else "No, not enough"}: {l*s} slices on hand.
+
+=== long-haul-allowance
+h = 6..14
+m = 0 | 15 | 30 | 45
+Q: Flight's {h} hours {m} minutes. Neck pillow rental says up to eight hours. Is the flight longer than that?
+V: let len = {h} h + {m} min
+answer (longer: len > 8 h, len: len in h)
+A: (longer: {"true" if h*60 + m > 480 else "false"}, len: {(h*60 + m)/60} h)
+R: {"Yes" if h*60 + m > 480 else "No"}, it's {(h*60 + m)/60} hours.
+R: {"Yes, longer" if h*60 + m > 480 else "No, not longer"}: {(h*60 + m)/60} hours.
+
+=== speed-ticket-rounding
+v = 52 | 58 | 63 | 67 | 72
+L = 50 | 60 | 70
+if v != L
+Q: Limit is {L} and the speed camera clocked me at {v}. Over?
+V: answer (over: {v} > {L}, by: {v} - {L})
+A: (over: {"true" if v > L else "false"}, by: {v - L})
+R: {"Yes" if v > L else "No"}, you were at {v} in a {L} zone.
+R: {"Yes, over" if v > L else "No, under"}: {v} against {L}.
+Q: by how much?
+V: answer abs({v} - {L})
+A: {abs(v - L)}
+R: By {abs(v - L)}, {"over" if v > L else "under"} the limit.
+R: {abs(v - L)} {"over" if v > L else "under"} the limit.
+
+=== lunch-for-the-team
+n = 6..14
+p = 7..11 / 0.5
+b = 70..130 / 10
+Q: Ordering lunch for {n} of the team at {p} a head, and the petty cash tin has {b}. Does it cover it?
+V: let total = {n} * {p}
+answer (covers: total <= {b}, total: total)
+A: (covers: {"true" if n*p <= b else "false"}, total: {n*p})
+R: {"Yes" if n*p <= b else "No"}, lunch comes to {n*p:2}.
+R: {"Yes, it covers it" if n*p <= b else "No, it doesn't"}: {n*p:2} for the team.
+Q: and if two more join?
+V: let total = ({n} + 2) * {p}
+answer (covers: total <= {b}, total: total)
+A: (covers: {"true" if (n + 2)*p <= b else "false"}, total: {(n + 2)*p})
+R: {"Yes" if (n + 2)*p <= b else "No"}, that would be {(n + 2)*p:2}.
+R: {"Yes, still covered" if (n + 2)*p <= b else "No, not covered"}: {(n + 2)*p:2} with the extra two.
+
+=== stairs-kcal
+f = 8..20
+k = 3 | 4 | 5
+c = 80 | 100 | 120
+Q: Climbed {f} floors, each floor around {k} calories. Did that beat my {c} calorie target?
+V: let burned = {f} * {k}
+answer (beat: burned > {c}, burned: burned)
+A: (beat: {"true" if f*k > c else "false"}, burned: {f*k})
+R: {"Yes" if f*k > c else "No"}, you burned {f*k}.
+R: {"Yes, beat it" if f*k > c else "No, didn't beat it"}: {f*k} calories.
+
+=== pasta-for-eight
+n = 4..12
+g = 75 | 80 | 100
+p = 500 | 750 | 1000
+Q: Pasta packet is {p} g. Everyone gets {g} g and there are {n:w} at the table. Is one packet enough?
+V: let need = {n} * {g}
+answer (enough: {p} >= need, need: need)
+A: (enough: {"true" if p >= n*g else "false"}, need: {n*g})
+R: {"Yes" if p >= n*g else "No"}, you need {n*g} g.
+R: {"Yes, one is enough" if p >= n*g else "No, you need more"}: {n*g} g for the table.
+Q: How many packets would I need?
+V: answer ceiling({n} * {g} / {p})
+A: {ceil(n*g/p)}
+R: {ceil(n*g/p):c} packet{ceil(n*g/p):s}.
+R: You need {ceil(n*g/p)} packet{ceil(n*g/p):s}.
+
+=== sauna-time
+m = 8..20
+Q: Sauna sign says fifteen minutes max and I've been in for {m}. Time to get out?
+V: answer (out: {m} >= 15, minutes: {m})
+A: (out: {"true" if m >= 15 else "false"}, minutes: {m})
+R: {"Yes" if m >= 15 else "No"}, you've been in {m} minutes.
+R: {"Yes, get out" if m >= 15 else "No, you've got time"}: {m} minutes so far.
+
+=== second-hand-bike
+p = 120..260 / 20
+r = 15 | 20 | 25
+b = 100..200 / 20
+Q: Bike's listed at {p}, but the seller knocks off {r}%. I've saved {b}. Can I buy it now?
+V: let price = {p} * (1 - {r}%)
+answer (can: price <= {b}, price: price)
+A: (can: {"true" if p*(1 - r/100) <= b else "false"}, price: {p*(1 - r/100)})
+R: {"Yes" if p*(1 - r/100) <= b else "No"}, the price drops to {p*(1 - r/100):2}.
+R: {"Yes, you can" if p*(1 - r/100) <= b else "No, not yet"}: it's {p*(1 - r/100):2} after the discount.
+Q: how much do I still need?
+V: answer max({p} * (1 - {r}%) - {b}, 0)
+A: {max(p*(1 - r/100) - b, 0)}
+R: {max(p*(1 - r/100) - b, 0):2} more.
+R: You still need {max(p*(1 - r/100) - b, 0):2}.
+
+=== boat-life-jackets
+j = 6 | 8 | 10
+a = 2..5
+k = 2..6
+Q: Hire boat comes with {j} life jackets. {a:c} adults and {k:w} kids want to go out. A jacket each, do we have enough?
+V: let people = {a} + {k}
+answer (enough: {j} >= people, people: people)
+A: (enough: {"true" if j >= a + k else "false"}, people: {a + k})
+R: {"Yes" if j >= a + k else "No"}, there are {a + k} of you.
+R: {"Yes, enough" if j >= a + k else "No, not enough"}: {a + k} people and {j} jackets.
+
+=== usb-stick
+c = 16 | 32 | 64
+n = 8..40
+s = 1.5 | 2 | 3
+Q: USB stick holds {c} gigabytes. Dropping on {n:w} videos at about {s} gigabytes each. All fit?
+V: let need = {n} * {s}
+answer (fits: need <= {c}, need: need)
+A: (fits: {"true" if n*s <= c else "false"}, need: {n*s})
+R: {"Yes" if n*s <= c else "No"}, the videos take {n*s} gigabytes.
+R: {"Yes, all fit" if n*s <= c else "No, not all fit"}: {n*s} gigabytes of video.
+Q: how many would fit?
+V: answer floor({c} / {s})
+A: {floor(c/s)}
+R: {floor(c/s)} videos would fit.
+R: Up to {floor(c/s)}.
+
+=== sunday-roast-budget
+m = 9..16
+v = 3..6
+d = 4..8
+b = 18 | 22 | 25
+Q: Joint of beef {m}, veg {v}, and dessert {d}, with {b} to spend on Sunday. Is it all covered?
+V: let total = {m} + {v} + {d}
+answer (covered: total <= {b}, total: total)
+A: (covered: {"true" if m + v + d <= b else "false"}, total: {m + v + d})
+R: {"Yes" if m + v + d <= b else "No"}, the three come to {m + v + d}.
+R: {"Yes, covered" if m + v + d <= b else "No, not covered"}: {m + v + d} for Sunday.
+
+=== long-weekend-drive
+d = 220..520 / 20
+v = 70 | 80 | 90 | 100
+h = 3 | 4 | 5 | 6
+Q: Is {d} km at an average of {v} km/h doable in {h:w} hours?
+V: let t = {d} km / {v} km/h in h
+answer (doable: t <= {h} h, hours: round(t / 1 h, 2))
+A: (doable: {"true" if d/v <= h else "false"}, hours: {dec(d/v, 2)})
+R: {"Yes" if d/v <= h else "No"}, it takes {dec(d/v, 2)} hours.
+R: {"Yes, doable" if d/v <= h else "No, not doable"}: {dec(d/v, 2)} hours of driving.
+
+=== mugs-gift
+n = 6..12
+p = 3.5..7 / 0.5
+c = 40 | 50
+Q: Gift for the whole class: {n:w} mugs at {p} each, spend limit is {c}. Fine?
+V: let total = {n} * {p}
+answer (fine: total <= {c}, total: total)
+A: (fine: {"true" if n*p <= c else "false"}, total: {n*p})
+R: {"Yes" if n*p <= c else "No"}, the mugs come to {n*p:2}.
+R: {"Yes, fine" if n*p <= c else "No, too much"}: {n*p:2} for the mugs.
+Q: By how much?
+V: answer abs({n} * {p} - {c})
+A: {abs(n*p - c)}
+R: {abs(n*p - c):2} {"under" if n*p <= c else "over"}.
+R: You'd be {abs(n*p - c):2} {"under" if n*p <= c else "over"} the limit.
+
+=== video-call-slot
+s = 600 | 630 | 660
+l = 25 | 40 | 50
+n = 660 | 690 | 720
+Q: Call starts at {s:t} and I'd say it runs {l} minutes. I have another meeting at {n:t}. Will the call be over before it?
+V: let finish = time({s//60}, {s%60}) + {l} min
+answer (over: finish <= time({n//60}, {n%60}), finish: finish)
+A: (over: {"true" if s + l <= n else "false"}, finish: time({(s+l)//60}, {(s+l)%60}))
+R: {"Yes" if s + l <= n else "No"}, the call ends at {s + l:t}.
+R: {"Yes, over in time" if s + l <= n else "No, it runs into it"}: it finishes at {s + l:t}.
+
+=== sprinkler-lawn
+r = 6..12
+m = 20..40 / 5
+a = 120 | 150 | 200
+Q: Sprinkler puts out {r} litres a minute. After {m} minutes will the lawn have had its {a} litres?
+V: let water = {r} * {m}
+answer (enough: water >= {a}, water: water)
+A: (enough: {"true" if r*m >= a else "false"}, water: {r*m})
+R: {"Yes" if r*m >= a else "No"}, it gives {r*m} litres.
+R: {"Yes, it's had it" if r*m >= a else "No, not yet"}: {r*m} litres so far.
+
+=== marbles-bag
+a = 12..30
+b = 12..30
+c = 5..14
+n = 40 | 50
+Q: I counted {a} red, {b} blue and {c} green marbles. Is that more than {n} in all?
+V: let total = {a} + {b} + {c}
+answer (more: total > {n}, total: total)
+A: (more: {"true" if a + b + c > n else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c > n else "No"}, there are {a + b + c}.
+R: {"Yes, more" if a + b + c > n else "No, not more"}: {a + b + c} marbles.
+
+=== curtain-fabric
+w = 2..5
+h = 2.0 | 2.2 | 2.5
+r = 10 | 12 | 14
+also: 2
+Q: Curtains need two drops of {h} m for each of {w:w} windows... the roll in the shop has {r} metres. Is that enough fabric?
+V: let need = {w} * 2 * {h}
+answer (enough: {r} >= need, need: need)
+A: (enough: {"true" if r >= w*2*h else "false"}, need: {w*2*h})
+R: {"Yes" if r >= w*2*h else "No"}, you need {w*2*h} metres.
+R: {"Yes, enough" if r >= w*2*h else "No, not enough"}: {w*2*h} metres of fabric.
+
+=== bottle-deposit
+n = 30..80 / 5
+d = 0.1 | 0.15 | 0.25
+t = 5 | 8 | 10
+Q: Taking back {n} bottles, deposit is {d} each, and I need {t} for the bus pass top-up. Do I get that much?
+V: let back = {n} * {d}
+answer (enough: back >= {t}, back: back)
+A: (enough: {"true" if n*d >= t else "false"}, back: {n*d})
+R: {"Yes" if n*d >= t else "No"}, you get back {n*d:2}.
+R: {"Yes, enough" if n*d >= t else "No, not enough"}: {n*d:2} from the bottles.
+Q: how many bottles for the full {t}?
+V: answer ceiling({t} / {d})
+A: {ceil(t/d)}
+R: You'd need {ceil(t/d)} bottles.
+R: {ceil(t/d)} bottles.
+
+=== train-seat-reserved
+c = 6..10
+s = 56 | 64 | 72
+p = 300..600 / 30
+Q: Train has {c:w} carriages with {s} seats each and {p} passengers are booked. Seats for all?
+V: let seats = {c} * {s}
+answer (enough: seats >= {p}, seats: seats)
+A: (enough: {"true" if c*s >= p else "false"}, seats: {c*s})
+R: {"Yes" if c*s >= p else "No"}, there are {c*s} seats.
+R: {"Yes, seats for all" if c*s >= p else "No, not enough seats"}: {c*s} seats for {p} people.
+
+=== walking-pace-late
+d = 2..5 / 0.5
+v = 4 | 5
+t = 25..60 / 5
+Q: School is {d} km away and I walk at {v} km/h. Bell is in {t} minutes. Will I make it on foot?
+V: let need = {d} km / {v} km/h in min
+answer (makes: need <= {t} min, need: need)
+A: (makes: {"true" if d*60/v <= t else "false"}, need: {d*60/v} min)
+R: {"Yes" if d*60/v <= t else "No"}, the walk takes {d*60/v} minutes.
+R: {"Yes, you make it" if d*60/v <= t else "No, you're late"}: {d*60/v} minutes.
+Q: and if I jogged at eight?
+V: answer {d} km / 8 km/h in min
+A: {d*60/8} min
+R: Jogging it would take {d*60/8} minutes.
+R: {d*60/8} minutes.
+
+=== lottery-win-chance
+n = 4 | 5 | 6 | 8
+Q: {n:c} of us each bought one ticket from a pool of fifty. Does the group have a better than 10 percent chance?
+V: let chance = {n} / 50
+answer (better: chance > 10%, percent: round(chance * 100, 1))
+A: (better: {"true" if n/50 > 0.1 else "false"}, percent: {dec(n/50*100, 1)})
+R: {"Yes" if n/50 > 0.1 else "No"}, your chance is {dec(n/50*100, 1)} percent.
+R: {"Yes, better" if n/50 > 0.1 else "No, not better"}: {dec(n/50*100, 1)} percent.
+
+=== wine-bottles
+g = 20..60 / 5
+b = 0.75
+n = 8..24
+Q: Each guest has about two glasses. Bottle gives five glasses. {g} guests, {n} bottles. Is there enough wine?
+V: let glasses = {n} * 5
+answer (enough: glasses >= {g} * 2, glasses: glasses)
+A: (enough: {"true" if n*5 >= g*2 else "false"}, glasses: {n*5})
+R: {"Yes" if n*5 >= g*2 else "No"}, the bottles give {n*5} glasses.
+R: {"Yes, enough" if n*5 >= g*2 else "No, not enough"}: {n*5} glasses for {g} guests.
+
+=== work-from-home-hours
+d = 4 | 5
+h = 6.5 | 7 | 7.5 | 8
+c = 32 | 35 | 38
+Q: Contract says {c} hours a week. I clock {h} hours for {d:w} days. Have I done my hours?
+V: let total = {d} * {h}
+answer (done: total >= {c}, total: total)
+A: (done: {"true" if d*h >= c else "false"}, total: {d*h})
+R: {"Yes" if d*h >= c else "No"}, you worked {d*h} hours.
+R: {"Yes, done" if d*h >= c else "No, not yet"}: {d*h} hours in the week.
+Q: by how much?
+V: answer abs({d} * {h} - {c})
+A: {abs(d*h - c)}
+R: {abs(d*h - c)} hours {"over" if d*h >= c else "short"}.
+R: You're {abs(d*h - c)} hours {"over" if d*h >= c else "short"}.
+
+=== stadium-gate
+t = 1140 | 1170 | 1200
+e = 20..70 / 5
+q = 15..45 / 5
+Q: Kick-off is {t:T}. I'm at the ground at {t - e:T}, but the queue to the turnstile takes {q} minutes. Am I in before kick-off?
+V: let inside = time({(t-e)//60}, {(t-e)%60}) + {q} min
+answer (in_time: inside <= time({t//60}, {t%60}), inside: inside)
+A: (in_time: {"true" if q <= e else "false"}, inside: time({(t-e+q)//60}, {(t-e+q)%60}))
+R: {"Yes" if q <= e else "No"}, you'd be in at {t - e + q:T}.
+R: {"Yes, in time" if q <= e else "No, you'd miss the start"}: through the gate at {t - e + q:T}.
+
+=== sugar-cubes
+c = 2 | 3
+n = 20..60
+b = 50 | 100
+Q: Everyone takes {c:w} sugars and there are {n} people. Box has {b} cubes. Does the box last?
+V: let need = {c} * {n}
+answer (lasts: {b} >= need, need: need)
+A: (lasts: {"true" if b >= c*n else "false"}, need: {c*n})
+R: {"Yes" if b >= c*n else "No"}, you need {c*n} cubes.
+R: {"Yes, it lasts" if b >= c*n else "No, it runs out"}: {c*n} cubes.
+
+=== two-bags-checkin
+a = 14..24
+b = 6..16
+L = 23 | 30 | 32
+Q: Two bags on one ticket, {a} kg and {b} kg, the rule is {L} kg together. Okay?
+V: let total = {a} + {b}
+answer (okay: total <= {L}, total: total)
+A: (okay: {"true" if a + b <= L else "false"}, total: {a + b})
+R: {"Yes" if a + b <= L else "No"}, together they weigh {a + b} kg.
+R: {"Yes, okay" if a + b <= L else "No, too heavy"}: {a + b} kg.
+Q: how many kilos over or under?
+V: answer abs({a} + {b} - {L})
+A: {abs(a + b - L)}
+R: {abs(a + b - L)} kg {"under" if a + b <= L else "over"}.
+R: You're {abs(a + b - L)} kg {"under" if a + b <= L else "over"}.
+
+=== running-club-km
+w = 3..10
+k = 5 | 6 | 8
+g = 40 | 50
+Q: Run club does {k} km each session, {w:w} sessions so far. Hit {g} km yet?
+V: let total = {w} * {k}
+answer (hit: total >= {g}, total: total)
+A: (hit: {"true" if w*k >= g else "false"}, total: {w*k})
+R: {"Yes" if w*k >= g else "No"}, you're on {w*k} km.
+R: {"Yes, hit it" if w*k >= g else "No, not yet"}: {w*k} km so far.
+Q: And how many sessions to go?
+V: answer max(ceiling({g} / {k}) - {w}, 0)
+A: {max(ceil(g/k) - w, 0)}
+R: {max(ceil(g/k) - w, 0)} more session{max(ceil(g/k) - w, 0):s}.
+R: You've {max(ceil(g/k) - w, 0)} to go.
+
+=== ink-cartridge
+p = 600 | 800 | 1000
+d = 40..100 / 10
+u = 3 | 4 | 5
+Q: Cartridge prints about {p} pages, and I print {d} pages a week. I use {u:w} weeks of it already. Can I get through another {u + 2} weeks?
+V: let left = {p} - {d} * {u}
+answer (ok: left >= {d} * ({u} + 2), left: left)
+A: (ok: {"true" if p - d*u >= d*(u + 2) else "false"}, left: {p - d*u})
+R: {"Yes" if p - d*u >= d*(u + 2) else "No"}, there are about {p - d*u} pages left.
+R: {"Yes, you can" if p - d*u >= d*(u + 2) else "No, it runs out"}: {p - d*u} pages left in it.
+
+=== kid-bike-ride-time
+s = 960 | 990 | 1005
+d = 5 | 6 | 8 | 9
+v = 12 | 15
+let e = s + d*60/v
+Q: Biking to Gran's, {d} km at {v} km/h, leaving at {s:T}. Tea's at 5:00 pm. Will I be there by then?
+V: let arrive = time({s//60}, {s%60}) + {d} km / {v} km/h
+answer (there: arrive <= time(17, 0), arrive: arrive)
+A: (there: {"true" if e <= 1020 else "false"}, arrive: time({e//60}, {e%60}))
+R: {"Yes" if e <= 1020 else "No"}, you'd arrive at {e:T}.
+R: {"Yes, by then" if e <= 1020 else "No, late for tea"}: arrival {e:T}.
+
+=== kitchen-cabinet
+w = 80 | 90 | 100
+a = 28..45
+b = 24..40
+c = 18..30
+Q: Cupboard's {w} cm wide. I want the toaster ({a} cm), kettle ({b}) and blender ({c}) side by side. Fit?
+V: let total = {a} + {b} + {c}
+answer (fits: total <= {w}, total: total)
+A: (fits: {"true" if a + b + c <= w else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c <= w else "No"}, they need {a + b + c} cm.
+R: {"Yes, they fit" if a + b + c <= w else "No, they don't fit"}: {a + b + c} cm against {w}.
+
+=== petrol-cost-share
+d = 120..300 / 20
+c = 6 | 7 | 8
+p = 1.6 | 1.8 | 2
+n = 3 | 4
+m = 6 | 8 | 10 | 12
+Q: Trip is {d} km, car does {c} litres per 100 km, petrol's {p} a litre, split between {n:w}. Is it under {m} each?
+V: let cost = {d} / 100 * {c} * {p}
+let each = cost / {n}
+answer (under: each < {m}, each: round(each, 2))
+A: (under: {"true" if d*c*p/100/n < m else "false"}, each: {dec(d*c*p/100/n, 2)})
+R: {"Yes" if d*c*p/100/n < m else "No"}, it's {dec(d*c*p/100/n, 2)} each.
+R: {"Yes, under" if d*c*p/100/n < m else "No, over"}: {dec(d*c*p/100/n, 2)} a head.
+
+=== school-fair-stall
+n = 50..140 / 10
+p = 0.5 | 0.75 | 1
+t = 40 | 60 | 80
+Q: Sold {n} cakes at {p} each. Aim was {t} for the school fund. Did we reach it?
+V: let takings = {n} * {p}
+answer (reached: takings >= {t}, takings: takings)
+A: (reached: {"true" if n*p >= t else "false"}, takings: {n*p})
+R: {"Yes" if n*p >= t else "No"}, we took {n*p:2}.
+R: {"Yes, reached it" if n*p >= t else "No, not quite"}: {n*p:2} raised.
+Q: how many more would we need?
+V: answer ceiling(max({t} - {n} * {p}, 0) / {p})
+A: {ceil(max(t - n*p, 0)/p)}
+R: {ceil(max(t - n*p, 0)/p)} more cake{ceil(max(t - n*p, 0)/p):s}.
+R: We'd need {ceil(max(t - n*p, 0)/p)} more.
+
+=== plane-wifi-battery
+b = 2..6
+h = 6..24 / 2
+l = 4 | 5 | 6
+Q: Tablet gives {l} hours per charge and I charged it {b:w} time{b:s} today. Trip's {h} hours. Will the tablet stay alive?
+V: answer (alive: {b} * {l} >= {h}, hours: {b} * {l})
+A: (alive: {"true" if b*l >= h else "false"}, hours: {b*l})
+R: {"Yes" if b*l >= h else "No"}, you'd have {b*l} hours.
+R: {"Yes, alive" if b*l >= h else "No, it dies"}: {b*l} hours of battery.
+
+=== guest-room-linen
+n = 3..8
+s = 2 | 3
+h = 10..30 / 2
+Q: Linen cupboard has {h} sheets. {n:w} guest beds, {s:w} sheets per bed. Enough?
+V: let need = {n} * {s}
+answer (enough: {h} >= need, need: need)
+A: (enough: {"true" if h >= n*s else "false"}, need: {n*s})
+R: {"Yes" if h >= n*s else "No"}, you need {n*s} sheets.
+R: {"Yes, enough" if h >= n*s else "No, not enough"}: {n*s} sheets for the beds.
+
+=== office-parking
+s = 18..40
+c = 22..50
+Q: {c} staff cars and only {s} bays in the lot. Is it too many cars?
+V: answer (too_many: {c} > {s}, cars: {c})
+A: (too_many: {"true" if c > s else "false"}, cars: {c})
+R: {"Yes" if c > s else "No"}, {c} cars for {s} bays.
+R: {"Yes, too many" if c > s else "No, it's fine"}: {c} cars and {s} bays.
+Q: how many are left without a bay?
+V: answer max({c} - {s}, 0)
+A: {max(c - s, 0)}
+R: {max(c - s, 0)} {"cars" if max(c - s, 0) != 1 else "car"} without a bay.
+R: {max(c - s, 0)} left over.
+
+=== trail-mix-snack
+a = 30..60 / 5
+b = 20..50 / 5
+c = 20..50 / 5
+L = 100 | 120 | 140
+Q: Trail mix: {a} g nuts, {b} g raisins and {c} g chocolate chips. Bag only holds {L} g. Does it all go in?
+V: let total = {a} + {b} + {c}
+answer (fits: total <= {L}, total: total)
+A: (fits: {"true" if a + b + c <= L else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c <= L else "No"}, together {a + b + c} g.
+R: {"Yes, it all goes in" if a + b + c <= L else "No, it doesn't"}: {a + b + c} g.
+
+=== monthly-gym-visits-goal
+v = 2..5
+g = 12 | 16
+Q: Gym goal is {g} visits this month. I go {v:w} times a week, four weeks. Do I reach it?
+V: let total = {v} * 4
+answer (reach: total >= {g}, total: total)
+A: (reach: {"true" if v*4 >= g else "false"}, total: {v*4})
+R: {"Yes" if v*4 >= g else "No"}, that's {v*4} visits.
+R: {"Yes, you reach it" if v*4 >= g else "No, you don't"}: {v*4} visits.
+
+=== crates-of-apples
+n = 8..16
+k = 18 | 20 | 24
+o = 200 | 250 | 300
+Q: {n} crates, {k} in each. Order is for {o} apples. Covered?
+V: let stock = {n} * {k}
+answer (covered: stock >= {o}, stock: stock)
+A: (covered: {"true" if n*k >= o else "false"}, stock: {n*k})
+R: {"Yes" if n*k >= o else "No"}, you have {n*k} apples.
+R: {"Yes, covered" if n*k >= o else "No, short"}: {n*k} apples in stock.
+Q: and how short or spare?
+V: answer abs({n} * {k} - {o})
+A: {abs(n*k - o)}
+R: {abs(n*k - o)} {"spare" if n*k >= o else "short"}.
+R: You're {abs(n*k - o)} {"over" if n*k >= o else "short"}.
+
+=== cinema-hall-fit
+r = 9..14
+s = 12..18
+a = 100..220 / 10
+if a <= r * s
+Q: Screen two has {r} rows of {s}. Booked {a} so far. Anything left?
+V: let seats = {r} * {s}
+answer (left: seats > {a}, free: seats - {a})
+A: (left: {"true" if r*s > a else "false"}, free: {r*s - a})
+R: {"Yes" if r*s > a else "No"}, there are {r*s - a} seats free.
+R: {"Yes, some left" if r*s > a else "No, full"}: {r*s - a} free.
+
+=== grandma-pills-week
+a = 1 | 2
+n = 10..30
+Q: Grandma takes {a:w} tablet{a:s} twice a day and the pot has {n} tablets. Do they last the week?
+V: let need = {a} * 2 * 7
+answer (lasts: {n} >= need, need: need)
+A: (lasts: {"true" if n >= a*2*7 else "false"}, need: {a*2*7})
+R: {"Yes" if n >= a*2*7 else "No"}, a week takes {a*2*7} tablets.
+R: {"Yes, they last" if n >= a*2*7 else "No, they run out"}: {a*2*7} tablets needed.
+
+=== power-bank-phone
+c = 10000 | 20000
+p = 3000 | 4000 | 5000
+n = 2..6
+Q: Power bank is {c} mAh and my phone battery is {p} mAh. How about {n:w} full charges, is that doable?
+V: let need = {n} * {p}
+answer (doable: need <= {c}, need: need)
+A: (doable: {"true" if n*p <= c else "false"}, need: {n*p})
+R: {"Yes" if n*p <= c else "No"}, you'd need {n*p} mAh.
+R: {"Yes, doable" if n*p <= c else "No, not doable"}: {n*p} mAh for the charges.
+Q: how many full charges can I get?
+V: answer {c} div {p}
+A: {c // p}
+R: You can get {c // p} full charges.
+R: {c // p} charges.
+
+=== newspaper-round
+h = 40..90 / 5
+a = 18..30
+b = 25..45
+Q: Paper round is {h} houses. I carry {a} papers in the bag, and have another {b} in the trolley. Enough for every house?
+V: let papers = {a} + {b}
+answer (enough: papers >= {h}, papers: papers)
+A: (enough: {"true" if a + b >= h else "false"}, papers: {a + b})
+R: {"Yes" if a + b >= h else "No"}, you carry {a + b} papers.
+R: {"Yes, enough" if a + b >= h else "No, not enough"}: {a + b} papers for {h} houses.
+
+=== fish-tank-fill
+l = 40..100 / 10
+j = 4 | 5 | 8
+n = 5..20
+Q: Tank holds {l} litres and I'm filling it with a {j} litre jug, {n:w} trips. Is it full?
+V: let water = {j} * {n}
+answer (full: water >= {l}, water: water)
+A: (full: {"true" if j*n >= l else "false"}, water: {j*n})
+R: {"Yes" if j*n >= l else "No"}, that's {j*n} litres in.
+R: {"Yes, full" if j*n >= l else "No, not full"}: {j*n} litres so far.
+Q: how many trips would fill it?
+V: answer ceiling({l} / {j})
+A: {ceil(l/j)}
+R: {ceil(l/j)} trips.
+R: It takes {ceil(l/j)} trips.
+
+=== pizza-night-money
+p = 10..16
+n = 3..5
+b = 40 | 50 | 60
+d = 3 | 4
+Q: {n:c} large pizzas at {p} each, plus {d} drinks at 2.50. Is {b} enough?
+V: let total = {n} * {p} + {d} * 2.5
+answer (enough: total <= {b}, total: total)
+A: (enough: {"true" if n*p + d*2.5 <= b else "false"}, total: {n*p + d*2.5})
+R: {"Yes" if n*p + d*2.5 <= b else "No"}, the order is {n*p + d*2.5:2}.
+R: {"Yes, enough" if n*p + d*2.5 <= b else "No, not enough"}: {n*p + d*2.5:2} altogether.
+
+=== pace-for-the-bus
+d = 1.0..2.0 / 0.25
+t = 12..30
+Q: Bus in {t} minutes. Stop is {d} km away, I walk about a kilometre every twelve minutes... can I walk it in time?
+V: let need = {d} * 12
+answer (walk: need <= {t}, need: need)
+A: (walk: {"true" if d*12 <= t else "false"}, need: {d*12})
+R: {"Yes" if d*12 <= t else "No"}, the walk takes {d*12} minutes.
+R: {"Yes, you can" if d*12 <= t else "No, you can't"}: {d*12} minutes to walk.
+
+=== smoothie-fruit
+b = 150 | 200
+n = 4..9
+h = 600 | 800 | 1000
+Q: Smoothie needs {b} g of fruit per glass. Making {n:w} glasses and I have {h} g in the fridge. Enough?
+V: let need = {b} * {n}
+answer (enough: {h} >= need, need: need)
+A: (enough: {"true" if h >= b*n else "false"}, need: {b*n})
+R: {"Yes" if h >= b*n else "No"}, you need {b*n} g.
+R: {"Yes, enough" if h >= b*n else "No, not enough"}: {b*n} g of fruit.
+
+=== balcony-planters
+L = 3 | 3.5 | 4
+p = 60 | 80 | 100
+n = 4..9
+Q: Balcony is {L} m long and the planter boxes are {p} cm each. I'd like {n:w} in a row. Do they all fit?
+V: let row = {n} * {p} cm
+answer (fits: row <= {L} m, row: round(row / 1 m, 2))
+A: (fits: {"true" if n*p <= L*100 else "false"}, row: {dec(n*p/100, 2)})
+R: {"Yes" if n*p <= L*100 else "No"}, they'd take {dec(n*p/100, 2)} metres.
+R: {"Yes, they all fit" if n*p <= L*100 else "No, they don't all fit"}: {dec(n*p/100, 2)} metres of boxes.
+
+=== swim-lessons-bundle
+p = 14 | 16 | 18
+n = 5 | 6 | 8
+b = 55 | 70 | 90
+Q: Swim lessons are {p} each, or a bundle of {n:w} for {b}. Bundle cheaper?
+V: let singles = {n} * {p}
+answer (cheaper: {b} < singles, singles: singles)
+A: (cheaper: {"true" if b < n*p else "false"}, singles: {n*p})
+R: {"Yes" if b < n*p else "No"}, {n:w} singles would be {n*p}.
+R: {"Yes, the bundle" if b < n*p else "No, singles"}: {n*p} for singles against {b}.
+
+=== phone-contract-vs-sim
+c = 25 | 30 | 35
+m = 12 | 18 | 24
+s = 10 | 12 | 15
+h = 250 | 300 | 400
+Q: Contract phone is {c} a month for {m} months, or the handset outright at {h} plus a SIM at {s} a month. Is the contract the cheaper one?
+V: let contract = {c} * {m}
+let outright = {h} + {s} * {m}
+answer (cheaper: contract < outright, contract: contract, outright: outright)
+A: (cheaper: {"true" if c*m < h + s*m else "false"}, contract: {c*m}, outright: {h + s*m})
+R: {"Yes" if c*m < h + s*m else "No"}, the contract is {c*m} and the other way is {h + s*m}.
+R: {"Yes, the contract" if c*m < h + s*m else "No, buy outright"}: {c*m} against {h + s*m}.
+
+=== paper-towel-rolls
+r = 24 | 36 | 48 | 60
+s = 2 | 3
+w = 10..30
+Q: Pack has {r} rolls, I use {s:w} rolls a week, and the pack has to last {w} weeks. Does it?
+V: let need = {s} * {w}
+answer (lasts: {r} >= need, need: need)
+A: (lasts: {"true" if r >= s*w else "false"}, need: {s*w})
+R: {"Yes" if r >= s*w else "No"}, you need {s*w} rolls.
+R: {"Yes, it lasts" if r >= s*w else "No, it doesn't"}: {s*w} rolls for {w} weeks.
+
+=== noodle-lunch-kr
+n = 3..6
+p = 45..85 / 5
+b = 200 | 250 | 300
+Q: Noodle place charges {p} kr a bowl and {n:w} of us are eating. We have {b} kr between us. Do we manage?
+V: let total = {n} * {p}
+answer (manage: total <= {b}, total: total)
+A: (manage: {"true" if n*p <= b else "false"}, total: {n*p})
+R: {"Yes" if n*p <= b else "No"}, the bowls come to {n*p} kr.
+R: {"Yes, we manage" if n*p <= b else "No, we don't"}: {n*p} kr for the bowls.
+Q: and with a drink each at twenty-five?
+V: let total = {n} * ({p} + 25)
+answer (manage: total <= {b}, total: total)
+A: (manage: {"true" if n*(p + 25) <= b else "false"}, total: {n*(p + 25)})
+R: {"Yes" if n*(p + 25) <= b else "No"}, with drinks it's {n*(p + 25)} kr.
+R: {"Still fine" if n*(p + 25) <= b else "Not then"}: {n*(p + 25)} kr in all.
+
+=== trailer-bricks
+L = 600 | 750 | 900
+n = 100..300 / 20
+w = 2.5 | 3 | 3.5
+Q: My trailer can take {L} kg. {n} bricks at {w} kg each. Is it overloaded?
+V: let load = {n} * {w}
+answer (overloaded: load > {L}, load: load)
+A: (overloaded: {"true" if n*w > L else "false"}, load: {n*w})
+R: {"Yes" if n*w > L else "No"}, the bricks weigh {n*w} kg.
+R: {"Yes, overloaded" if n*w > L else "No, fine"}: {n*w} kg of bricks.
+Q: How many bricks can it carry?
+V: answer floor({L} / {w})
+A: {floor(L/w)}
+R: It can carry {floor(L/w)} bricks.
+R: {floor(L/w)} bricks.
+
+=== school-run-clock
+t = 495 | 510 | 525
+g = 20 | 25 | 30
+d = 12..36
+if d != g
+Q: Gates close at {t:t} and the school run takes {d} minutes door to door. We walk out at {t - g:t}. Will we make it?
+V: let arrive = time({(t-g)//60}, {(t-g)%60}) + {d} min
+answer (makes: arrive <= time({t//60}, {t%60}), arrive: arrive)
+A: (makes: {"true" if d <= g else "false"}, arrive: time({(t-g+d)//60}, {(t-g+d)%60}))
+R: {"Yes" if d <= g else "No"}, you'd get there at {t - g + d:t}.
+R: {"Yes, you make it" if d <= g else "No, you're late"}: arrival at {t - g + d:t}.
+Q: And how many minutes early or late?
+V: answer abs(time({t//60}, {t%60}) - (time({(t-g)//60}, {(t-g)%60}) + {d} min)) in min
+A: {abs(g - d)} min
+R: {abs(g - d)} minutes {"early" if d <= g else "late"}.
+R: You'd be {abs(g - d)} minutes {"early" if d <= g else "late"}.
+
+=== ice-lolly-freezer
+n = 12..30
+k = 6 | 8 | 10
+c = 3..6
+Q: Freezer tray makes {k} lollies at a time, and I've done {c:w} batches. Party has {n} kids. One each, is that enough?
+V: let made = {k} * {c}
+answer (enough: made >= {n}, made: made)
+A: (enough: {"true" if k*c >= n else "false"}, made: {k*c})
+R: {"Yes" if k*c >= n else "No"}, you've made {k*c}.
+R: {"Yes, enough" if k*c >= n else "No, not enough"}: {k*c} lollies for {n} kids.
+Q: how many batches would I need in all?
+V: answer ceiling({n} / {k})
+A: {ceil(n/k)}
+R: You'd need {ceil(n/k)} batches.
+R: {ceil(n/k)} batches in all.

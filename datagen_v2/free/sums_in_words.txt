@@ -1,0 +1,2293 @@
+=== siw-plus-basic
+a = 12..89
+b = 11..76
+Q: what's {a} plus {b}?
+V: answer {a} + {b}
+A: {a+b}
+R: {a} plus {b} is {a+b}.
+R: That makes {a+b}.
+
+=== siw-take-away
+a = 40..99
+b = 11..39
+Q: {a} take away {b}
+V: answer {a} - {b}
+A: {a-b}
+R: Take {b} from {a} and you get {a-b}.
+R: It's {a-b}.
+
+=== siw-times-words
+a = 3..12
+b = 3..12
+Q: how much is {a:w} times {b:w}
+V: answer {a} * {b}
+A: {a*b}
+R: {a:c} times {b} is {a*b}.
+R: The answer is {a*b}.
+
+=== siw-shared-by
+d = 3..9
+q = 4..15
+let n = d * q
+Q: share {n} between {d:w} people, how many each?
+V: answer {n} / {d}
+A: {q}
+R: Each person gets {q}.
+R: {q} each.
+
+=== siw-added-to
+a = 105..480 / 5
+b = 25..95
+Q: {b} added to {a}?
+V: answer {a} + {b}
+A: {a+b}
+R: Adding {b} to {a} gives {a+b}.
+R: {a+b}.
+
+=== siw-double
+a = 14..76
+Q: Double {a}, please
+V: answer 2 * {a}
+A: {2*a}
+R: Double {a} is {2*a}.
+R: That's {2*a}.
+
+=== siw-half-of
+a = 20..180 / 2
+Q: whats half of {a}
+V: answer {a} / 2
+A: {a/2}
+R: Half of {a} is {a/2}.
+R: It is {a/2}.
+
+=== siw-difference
+a = 31..95
+b = 12..30
+Q: What is the difference between {a} and {b}?
+V: answer {a} - {b}
+A: {a-b}
+R: The difference is {a-b}.
+R: {a} and {b} are {a-b} apart.
+
+=== siw-goes-into
+d = 3..9
+q = 5..14
+let n = d * q
+Q: How many times does {d} go into {n}?
+V: answer {n} div {d}
+A: {q}
+R: {d} goes into {n} exactly {q} times.
+R: {q} times.
+
+=== siw-remainder
+d = 3..9
+q = 4..12
+r = 1..2
+let n = d * q + r
+Q: what is the remainder when {n} is divided by {d}?
+V: answer {n} mod {d}
+A: {r}
+R: The remainder is {r}.
+R: You are left with {r}.
+
+=== siw-squared
+a = 3..15
+Q: {a} squared
+V: answer {a}^2
+A: {a*a}
+R: {a} squared is {a*a}.
+R: {a*a}.
+
+=== siw-power
+a = 2..5
+p = 3..5
+Q: What's {a} to the power of {p:w}?
+V: answer {a}^{p}
+A: {a**p}
+R: {a} to the power of {p} is {a**p}.
+R: That comes to {a**p}.
+
+=== siw-brackets-words
+a = 2..9
+b = 3..12
+c = 2..6
+Q: open bracket {a} plus {b} close bracket, times {c}
+V: answer ({a} + {b}) * {c}
+A: {(a+b)*c}
+R: Worked through, you get {(a+b)*c}.
+R: {(a+b)*c}.
+
+=== siw-three-numbers
+a = 5..30
+b = 5..30
+c = 5..30
+Q: add {a}, {b} and {c} together
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Together they make {a+b+c}.
+R: {a+b+c} in total.
+
+=== siw-decimal-plus
+a = 1.2..8.8 / 0.1
+b = 0.3..4.9 / 0.1
+Q: {a} + {b} = ?
+V: answer {a} + {b}
+A: {a+b}
+R: {a} plus {b} equals {a+b}.
+R: The sum is {a+b}.
+
+=== siw-big
+a = 12000..95000 / 500
+b = 3000..48000 / 500
+Q: what is {a:,} plus {b:,}
+V: answer {a} + {b}
+A: {a+b}
+R: Altogether that's {(a+b):,}.
+R: {a:,} plus {b:,} makes {(a+b):,}.
+
+=== siw-round
+a = 134..986
+Q: round {a} to the nearest ten
+V: answer round({a} / 10, 0) * 10
+A: {dec(a/10,0)*10}
+R: {a} rounded to the nearest ten is {dec(a/10,0)*10}.
+R: It rounds to {dec(a/10,0)*10}.
+
+=== siw-check-true
+a = 6..9
+b = 6..9
+Q: is {a} times {b} {a*b}?
+V: answer {a} * {b} = {a*b}
+A: true
+R: Yes, {a} times {b} is {a*b}.
+R: Yes, that's right.
+
+=== siw-check-false
+a = 6..9
+b = 6..9
+let w = a * b + 2
+Q: somebody told me {a} times {b} is {w}, is that right?
+V: answer {a} * {b} = {w}
+A: false
+R: No, {a} times {b} is not {w}.
+R: No, that's not right.
+
+=== siw-must-add
+a = 23..68
+t = 100..150 / 10
+Q: what must I add to {a} to get to {t}?
+V: answer {t} - {a}
+A: {t-a}
+R: You must add {t-a}.
+R: {t-a} more gets you to {t}.
+
+=== siw-how-many-more
+a = 41..79
+t = 100
+Q: I have {a}. How many more to reach {t}?
+V: answer 100 - {a}
+A: {100-a}
+R: You need {100-a} more.
+R: {100-a}.
+
+=== siw-product-of
+a = 4..12
+b = 4..12
+Q: product of {a:w} and {b:w}
+V: answer {a} * {b}
+A: {a*b}
+R: The product is {a*b}.
+R: {a:c} times {b} gives {a*b}.
+
+=== siw-sum-of
+a = 20..90
+b = 20..90
+Q: the sum of {a} and {b}, what is it
+V: answer {a} + {b}
+A: {a+b}
+R: Their sum is {a+b}.
+R: It's {a+b}.
+
+=== siw-quotient
+d = 4..9
+q = 6..19
+let n = d * q
+Q: {n} over {d}?
+V: answer {n} / {d}
+A: {q}
+R: {n} over {d} is {q}.
+R: {q}.
+
+=== siw-triple
+a = 13..49
+Q: triple {a} and tell me what you get
+V: answer 3 * {a}
+A: {3*a}
+R: Three times {a} is {3*a}.
+R: You get {3*a}.
+
+=== siw-quarter
+a = 40..200 / 4
+also: 4
+Q: A quarter of {a}?
+V: answer {a} / 4
+A: {a/4}
+R: A quarter of {a} is {a/4}.
+R: {a/4}.
+
+=== siw-dozen
+n = 2..9
+Q: how many eggs in {n:w} dozen?
+V: answer {n} * 12
+A: {12*n}
+R: {n:c} dozen is {12*n} eggs.
+R: That's {12*n} eggs.
+
+=== siw-minus-neg
+a = 5..40
+b = 2..9
+Q: {a} minus minus {b}
+V: answer {a} - (0 - {b})
+A: {a+b}
+R: Minus a minus makes a plus, so it's {a+b}.
+R: {a+b}.
+
+=== siw-remove-from
+a = 150..400 / 10
+b = 35..99
+Q: Take {b} off {a}, what's left?
+V: answer {a} - {b}
+A: {a-b}
+R: You're left with {a-b}.
+R: {a-b} is left.
+
+=== siw-times-decimal
+a = 2..9
+b = 1.5..6.5 / 0.5
+Q: {a} lots of {b}
+V: answer {a} * {b}
+A: {a*b}
+R: {a} lots of {b} is {a*b}.
+R: {a*b}.
+
+=== siw-percent-of
+p = 10..90 / 10
+a = 40..300 / 10
+Q: what is {p} percent of {a}?
+V: answer {p}% * {a}
+A: {p*a/100}
+R: {p} percent of {a} is {p*a/100}.
+R: It comes to {p*a/100}.
+
+=== siw-brackets-minus
+a = 20..40
+b = 3..9
+c = 2..8
+Q: {a} minus, in brackets, {b} plus {c}
+V: answer {a} - ({b} + {c})
+A: {a-(b+c)}
+R: With the brackets worked first, you get {a-(b+c)}.
+R: {a-(b+c)}.
+
+=== siw-two-step
+a = 3..9
+b = 4..11
+c = 2..8
+Q: multiply {a} by {b} then take away {c}
+V: answer {a} * {b} - {c}
+A: {a*b-c}
+R: Times {b} and then minus {c} comes to {a*b-c}.
+R: {a*b-c}.
+
+=== siw-mixed-answer
+n = 17..59
+d = 4..8
+let q = n // d
+let r = n % d
+if r > 0
+Q: divide {n} by {d}, whole number and what's left
+V: answer (each: {n} div {d}, left: {n} mod {d})
+A: (each: {q}, left: {r})
+R: {q} with {r} left over.
+R: It goes {q} times with {r} left.
+
+=== siw-doubled-plus
+a = 11..45
+b = 3..19
+Q: double {a} and then add {b}
+V: answer 2 * {a} + {b}
+A: {2*a+b}
+R: Doubling {a} and adding {b} makes {2*a+b}.
+R: {2*a+b}.
+
+=== siw-half-add
+a = 20..100 / 2
+b = 6..30
+Q: half of {a}, plus {b}
+V: answer {a} / 2 + {b}
+A: {a/2+b}
+R: Half of {a} with {b} added gives {a/2+b}.
+R: {a/2+b}.
+
+=== siw-teacher-shares
+d = 4..8
+q = 3..9
+let n = d * q
+Q: Miss, if {n} sweets are split equally among {d:w} of us, what do I get?
+V: answer {n} / {d}
+A: {q}
+R: You get {q} sweets.
+R: {q} each, so enjoy.
+
+=== siw-kid-plus
+a = 6..19
+b = 4..17
+Q: I have {a} stickers and my brother gives me {b} more. How many now?
+V: answer {a} + {b}
+A: {a+b}
+R: Now you have {a+b} stickers.
+R: That's {a+b} stickers altogether.
+
+=== siw-thinking-aloud
+a = 7..9
+b = 6..9
+Q: hmm, seven eights... no wait, I mean {a} times {b}
+V: answer {a} * {b}
+A: {a*b}
+R: {a} times {b} is {a*b}.
+R: That one is {a*b}.
+
+=== siw-english-learner
+a = 15..60
+b = 5..14
+Q: Please, what is the number if I make {a} smaller by {b}?
+V: answer {a} - {b}
+A: {a-b}
+R: The number is {a-b}.
+R: Making {a} smaller by {b} gives {a-b}.
+
+=== siw-tradesman
+a = 240..960 / 20
+b = 35..115 / 5
+Q: got {a} in one pile and {b} in the other, what's the lot?
+V: answer {a} + {b}
+A: {a+b}
+R: The lot is {a+b}.
+R: {a+b} all told.
+
+=== siw-in-a-hurry
+a = 14..39
+b = 3..9
+Q: quick, {a} x {b}
+V: answer {a} * {b}
+A: {a*b}
+R: {a*b}.
+R: It's {a*b}, quick as that.
+
+=== siw-check-sum-true
+a = 120..480 / 10
+b = 35..95
+Q: Am I right that {a} plus {b} comes to {a+b}?
+V: answer {a} + {b} = {a+b}
+A: true
+R: Yes, {a} plus {b} is {a+b}.
+R: Yes, you're right.
+
+=== siw-check-sum-false
+a = 120..480 / 10
+b = 35..95
+let w = a + b + 10
+Q: my calculator says {a} + {b} = {w}. Can that be?
+V: answer {a} + {b} = {w}
+A: false
+R: No, {a} plus {b} does not make {w}.
+R: No, something's off with that.
+
+=== siw-check-half-true
+a = 26..98 / 2
+Q: Is {a/2} half of {a}?
+V: answer {a} / 2 = {a/2}
+A: true
+R: Yes, {a/2} is half of {a}.
+R: Yes it is.
+
+=== siw-check-double-false
+a = 12..48
+let w = 2 * a + 4
+Q: Would double {a} be {w}?
+V: answer 2 * {a} = {w}
+A: false
+R: No, double {a} is not {w}.
+R: No, it wouldn't.
+
+=== siw-check-division
+d = 4..9
+q = 7..14
+let n = d * q
+let w = q + 1
+Q: Dad says {n} divided by {d} is {w}. Is he right?
+V: answer {n} / {d} = {w}
+A: false
+R: No, {n} divided by {d} is not {w}.
+R: No, he's mistaken this time.
+
+=== siw-check-square-true
+a = 6..14
+Q: is {a} squared equal to {a*a}?
+V: answer {a}^2 = {a*a}
+A: true
+R: Yes, {a} squared is {a*a}.
+R: Yes, correct.
+
+=== siw-check-power-false
+a = 2..4
+p = 3..4
+let w = a ** p + a
+Q: I think {a} to the {p:o} power is {w}, am I right?
+V: answer {a}^{p} = {w}
+A: false
+R: No, {a} to the {p:o} power is not {w}.
+R: No, I'm afraid not.
+
+=== siw-add-to-reach
+a = 125..475 / 5
+t = 500..900 / 50
+Q: I'm at {a} and want to hit {t}. What's the gap?
+V: answer {t} - {a}
+A: {t-a}
+R: The gap is {t-a}.
+R: You need {t-a} more.
+
+=== siw-add-reach-1000
+a = 120..880 / 10
+also: 1000
+Q: How far is {a} from one thousand?
+V: answer 1000 - {a}
+A: {1000-a}
+R: {a} is {1000-a} short of one thousand.
+R: {1000-a}.
+
+=== siw-subtract-from-reach
+a = 62..150
+b = 9..40
+Q: what do I have to take from {a} to be left with {b}?
+V: answer {a} - {b}
+A: {a-b}
+R: Take away {a-b}.
+R: You must take {a-b}.
+
+=== siw-times-what
+a = 4..9
+q = 5..12
+let n = a * q
+Q: {a} times what is {n}?
+V: answer {n} / {a}
+A: {q}
+R: {a} times {q} is {n}.
+R: It's {q}.
+
+=== siw-negative-times
+a = 3..9
+b = 2..8
+Q: negative {a} times {b}
+V: answer (0 - {a}) * {b}
+A: {-a*b}
+R: Negative {a} times {b} is {-a*b}.
+R: You get {-a*b}.
+
+=== siw-negative-plus
+a = 3..14
+b = 15..30
+Q: what's minus {b} plus {a}?
+V: answer (0 - {b}) + {a}
+A: {a-b}
+R: That's {a-b}.
+R: Minus {b} plus {a} gives {a-b}.
+
+=== siw-neg-temp
+a = 2..9
+b = 11..20
+Q: It's {a} degrees below zero and the temperature falls another {b}. What is it now?
+V: answer (0 - {a}) - {b}
+A: {-a-b}
+R: It is {-a-b} degrees now.
+R: Now it's {-a-b}.
+
+=== siw-neg-times-neg
+a = 3..9
+b = 3..9
+Q: What is minus {a} times minus {b}?
+V: answer (0 - {a}) * (0 - {b})
+A: {a*b}
+R: Two minuses make a plus, so it's {a*b}.
+R: {a*b}, and it's positive.
+
+=== siw-decimal-times
+a = 1.5..9.5 / 0.5
+b = 2..9
+Q: Multiply {a} by {b}.
+V: answer {a} * {b}
+A: {a*b}
+R: {a} times {b} is {a*b}.
+R: The result is {a*b}.
+
+=== siw-decimal-div
+q = 1.5..8.5 / 0.5
+d = 2..6
+let n = q * d
+Q: divide {n} by {d:w}, please
+V: answer {n} / {d}
+A: {q}
+R: You get {q}.
+R: {n} divided by {d} is {q}.
+
+=== siw-point-five
+a = 4..40
+also: 0.5
+Q: nought point five times {a}
+V: answer 0.5 * {a}
+A: {a/2}
+R: That's {a/2}.
+R: {a/2}, which is half of {a}.
+
+=== siw-decimal-diff
+a = 7.5..19.5 / 0.5
+b = 0.4..6.4 / 0.1
+Q: how much bigger is {a} than {b}?
+V: answer {a} - {b}
+A: {a-b}
+R: {a} is bigger by {a-b}.
+R: By {a-b}.
+
+=== siw-big-minus
+a = 250000..900000 / 10000
+b = 12000..190000 / 1000
+Q: {a:,} minus {b:,}, what remains?
+V: answer {a} - {b}
+A: {a-b}
+R: {(a-b):,} remains.
+R: What remains is {(a-b):,}.
+
+=== siw-big-times
+a = 200..900 / 100
+b = 2000..9000 / 1000
+Q: A million is too many for me. What's {a:,} times {b:,}?
+V: answer {a} * {b}
+A: {a*b}
+R: {a:,} times {b:,} is {(a*b):,}.
+R: The answer is {(a*b):,}.
+
+=== siw-big-words
+a = 3..9
+also: 10
+Q: how much is {a:w} thousand multiplied by ten?
+V: answer {a} * 1000 * 10
+A: {a*10000}
+R: That's {(a*10000):,}.
+R: {(a*10000):,}.
+
+=== siw-round-hundred
+a = 1234..9876
+Q: Could you round {a:,} to the nearest hundred?
+V: answer round({a} / 100, 0) * 100
+A: {dec(a/100,0)*100}
+R: To the nearest hundred, {a:,} becomes {dec(a/100,0)*100:,}.
+R: {dec(a/100,0)*100:,} is the closest hundred.
+
+=== siw-round-decimal
+a = 2..9
+b = 3..7
+if a % b != 0
+Q: what is {a} divided by {b}, to two decimal places
+V: answer round({a} / {b}, 2)
+A: {dec(Fraction(a,b),2)}
+R: It comes to about {dec(Fraction(a,b),2)}.
+R: Roughly {dec(Fraction(a,b),2)}.
+
+=== siw-round-one
+a = 10..99
+b = 3..7
+if a % b != 0
+Q: {a} shared by {b:w}, answer to one decimal place
+V: answer round({a} / {b}, 1)
+A: {dec(Fraction(a,b),1)}
+R: Rounded to one decimal that's {dec(Fraction(a,b),1)}.
+R: About {dec(Fraction(a,b),1)}.
+
+=== siw-three-times-chain
+a = 12..40
+b = 5..20
+c = 3..9
+Q: {a} and {b} and {c}: add the first two, take off the last
+V: answer {a} + {b} - {c}
+A: {a+b-c}
+R: You end up with {a+b-c}.
+R: {a+b-c}.
+
+=== siw-three-product
+a = 2..6
+b = 3..7
+c = 2..5
+Q: {a:w} times {b:w} times {c:w}
+V: answer {a} * {b} * {c}
+A: {a*b*c}
+R: That multiplies out to {a*b*c}.
+R: {a*b*c}.
+
+=== siw-biggest-of-three
+a = 20..90
+b = 20..90
+c = 20..90
+if len({a, b, c}) == 3
+Q: Which of {a}, {b} and {c} is the biggest, and what do the three add up to?
+V: answer (biggest: max([{a}, {b}, {c}]), total: {a} + {b} + {c})
+A: (biggest: {max(a,b,c)}, total: {a+b+c})
+R: The biggest is {max(a,b,c)} and the total is {a+b+c}.
+R: Biggest {max(a,b,c)}; all three make {a+b+c}.
+
+=== siw-average-two
+a = 20..90
+b = 20..90
+if (a + b) % 2 == 0
+Q: Find the middle of {a} and {b}
+V: answer ({a} + {b}) / 2
+A: {(a+b)/2}
+R: The middle is {(a+b)/2}.
+R: Halfway between them is {(a+b)/2}.
+
+=== siw-bracket-times-words
+a = 2..9
+b = 2..9
+c = 2..9
+if b > c
+Q: {a} times, in brackets, {b} minus {c}
+V: answer {a} * ({b} - {c})
+A: {a*(b-c)}
+R: That gives {a*(b-c)}.
+R: {a*(b-c)}.
+
+=== siw-add-then-double
+a = 12..40
+b = 5..25
+Q: add {a} and {b} first, then double the lot
+V: answer ({a} + {b}) * 2
+A: {(a+b)*2}
+R: Doubled, it makes {(a+b)*2}.
+R: You end up with {(a+b)*2}.
+
+=== siw-half-then-minus
+a = 40..120 / 2
+b = 3..15
+Q: half of {a} less {b}
+V: answer {a} / 2 - {b}
+A: {a/2-b}
+R: That is {a/2-b}.
+R: You're left with {a/2-b}.
+
+=== siw-square-plus
+a = 4..12
+b = 2..9
+Q: square {a}, then add {b}
+V: answer {a}^2 + {b}
+A: {a*a+b}
+R: It comes to {a*a+b}.
+R: {a*a+b}.
+
+=== siw-cube
+a = 2..6
+also: 3
+Q: {a} cubed?
+V: answer {a}^3
+A: {a**3}
+R: {a} cubed is {a**3}.
+R: {a**3}.
+
+=== siw-so-many-groups
+d = 6..12
+q = 3..9
+r = 1..5
+if r < d
+let n = d * q + r
+Q: I've got {n} marbles and bags that hold {d} each. How many full bags can I fill, and how many marbles are left loose?
+V: answer (bags: {n} div {d}, loose: {n} mod {d})
+A: (bags: {q}, loose: {r})
+R: You can fill {q} bags and have {r} marbles loose.
+R: {q} full bags, with {r} marbles left over.
+
+=== siw-goes-into-rem
+d = 5..9
+q = 4..12
+r = 1..4
+let n = d * q + r
+Q: how many times can {d} fit in {n}, and what's left?
+V: answer (times: {n} div {d}, left: {n} mod {d})
+A: (times: {q}, left: {r})
+R: {d} fits {q} times with {r} left.
+R: It fits {q} times, leaving {r}.
+
+=== siw-mod-short
+d = 3..9
+q = 6..20
+r = 1..2
+let n = d * q + r
+Q: {n} mod {d}?
+V: answer {n} mod {d}
+A: {r}
+R: {n} mod {d} is {r}.
+R: The remainder is {r}.
+
+=== siw-even-or-odd
+n = 20..99
+also: 2
+Q: Is {n} an even number?
+V: answer {n} mod 2 = 0
+A: {"true" if n % 2 == 0 else "false"}
+R: {"Yes" if n % 2 == 0 else "No"}, {n} is {"even" if n % 2 == 0 else "odd"}.
+R: {"Yes" if n % 2 == 0 else "No"}, it is {"even" if n % 2 == 0 else "odd"}.
+
+=== siw-divisible
+d = 3..9
+q = 8..25
+w = 0..1
+let n = d * q + w
+Q: can {n} be divided by {d} with nothing left over?
+V: answer {n} mod {d} = 0
+A: {"true" if w == 0 else "false"}
+R: {"Yes" if w == 0 else "No"}, {n} {"divides" if w == 0 else "does not divide"} by {d} evenly.
+R: {"Yes" if w == 0 else "No"}, with {d} it {"comes out even" if w == 0 else "leaves something over"}.
+
+=== siw-product-check-rounded
+a = 11..19
+b = 11..19
+let w = a * b + 10
+Q: is {a} by {b} equal to {w}?
+V: answer {a} * {b} = {w}
+A: false
+R: No, {a} by {b} is not {w}.
+R: No, it doesn't match.
+
+=== siw-wants-to-know-total-difference
+a = 55..140
+b = 20..54
+Q: I scored {a} and my friend scored {b}. How much more did I score than my friend, and what was the combined score?
+V: answer (more: {a} - {b}, combined: {a} + {b})
+A: (more: {a-b}, combined: {a+b})
+R: You scored {a-b} more, and together it was {a+b}.
+R: {a-b} more than your friend; {a+b} combined.
+
+=== siw-half-and-double
+a = 12..60 / 2
+Q: give me half of {a} and double of {a}
+V: answer (half: {a} / 2, double: 2 * {a})
+A: (half: {a/2}, double: {2*a})
+R: Half is {a/2} and double is {2*a}.
+R: {a/2} for half, {2*a} for double.
+
+=== siw-increase-by
+a = 40..400 / 10
+p = 5..50 / 5
+Q: increase {a} by {p} percent
+V: answer {a} * (1 + {p}%)
+A: {a*(1+Fraction(p,100))}
+R: Increased by {p} percent, {a} becomes {a*(1+Fraction(p,100))}.
+R: You get {a*(1+Fraction(p,100))}.
+
+=== siw-decrease-by
+a = 40..400 / 20
+p = 10..50 / 10
+Q: what do you get when {a} goes down by {p} percent?
+V: answer {a} * (1 - {p}%)
+A: {a*(1-Fraction(p,100))}
+R: You get {a*(1-Fraction(p,100))}.
+R: Down {p} percent, {a} is {a*(1-Fraction(p,100))}.
+
+=== siw-fraction-of
+n = 3..9
+d = 10
+a = 20..200 / 10
+Q: {n} tenths of {a}, what is that?
+V: answer {a} * {n} / 10
+A: {a*n/10}
+R: {n} tenths of {a} is {a*n/10}.
+R: That's {a*n/10}.
+
+=== siw-two-thirds
+a = 12..90 / 3
+also: 3
+Q: two thirds of {a} is how many?
+V: answer {a} * 2 / 3
+A: {a*2/3}
+R: Two thirds of {a} is {a*2/3}.
+R: {a*2/3}.
+
+=== siw-how-many-times-bigger
+a = 3..9
+q = 3..9
+let b = a * q
+Q: how many times bigger is {b} than {a}?
+V: answer {b} / {a}
+A: {q}
+R: {b} is {q} times bigger than {a}.
+R: {q} times.
+
+=== siw-ratio-split
+a = 2..5
+b = 3..6
+k = 4..12
+if a != b
+let n = (a + b) * k
+Q: split {n} in the ratio {a} to {b}
+V: answer (first: {n} / ({a} + {b}) * {a}, second: {n} / ({a} + {b}) * {b})
+A: (first: {k*a}, second: {k*b})
+R: The parts are {k*a} and {k*b}.
+R: You get {k*a} and {k*b}.
+
+=== siw-sum-series
+n = 5..12
+Q: What do you get adding the whole numbers from one up to {n:w}?
+V: answer sum([x for x in 1..{n}])
+A: {n*(n+1)//2}
+R: They add up to {n*(n+1)//2}.
+R: The total is {n*(n+1)//2}.
+
+=== siw-odd-one
+a = 25..75
+b = 2..9
+Q: Take {b:w} from {a}, then take {b:w} again.
+V: answer {a} - {b} - {b}
+A: {a-2*b}
+R: You finish on {a-2*b}.
+R: That leaves {a-2*b}.
+
+=== siw-n-times-subtract
+a = 100..300 / 10
+b = 5..12
+c = 3..6
+Q: {a} minus {c} lots of {b}
+V: answer {a} - {c} * {b}
+A: {a-c*b}
+R: The answer is {a-c*b}.
+R: You have {a-c*b} left.
+
+=== siw-add-times-order
+a = 3..12
+b = 2..9
+c = 2..9
+Q: Which comes first, the plus or the times, in {a} + {b} * {c}? Just give me the answer.
+V: answer {a} + {b} * {c}
+A: {a+b*c}
+R: Times comes first, and the answer is {a+b*c}.
+R: The answer is {a+b*c}.
+
+=== siw-with-brackets-first
+a = 3..12
+b = 2..9
+c = 2..9
+Q: Same but with brackets round the first two: ({a} + {b}) * {c}
+V: answer ({a} + {b}) * {c}
+A: {(a+b)*c}
+R: With the brackets it's {(a+b)*c}.
+R: {(a+b)*c}.
+
+=== siw-square-root-exact
+r = 3..15
+let n = r * r
+Q: what number times itself makes {n}?
+V: answer sqrt({n})
+A: {r}
+R: {r} times itself makes {n}.
+R: It's {r}.
+
+=== siw-sqrt-estimate
+n = 10..99
+if n not in (16, 25, 36, 49, 64, 81)
+Q: Roughly what is the square root of {n}? Two decimal places is plenty.
+V: answer estimate sqrt({n}) to 2 digits
+A: ≈ {Fraction(floor(n**0.5*100),100)}
+R: Roughly {Fraction(floor(n**0.5*100),100)}.
+R: It's about {Fraction(floor(n**0.5*100),100)}.
+
+=== siw-money-sum
+a = 3.40..9.80 / 0.10
+b = 1.20..6.90 / 0.10
+Q: A coffee at {a:2} and a bun at {b:2}, what are they together, in pounds?
+V: answer {a} + {b}
+A: {a+b}
+R: Together they cost £{a+b:2}.
+R: £{a+b:2} for the two.
+
+=== siw-money-change
+p = 3..18
+also: 20
+Q: I pay with a twenty for something that costs {p} euros. What's my change?
+V: answer 20 - {p}
+A: {20-p}
+R: Your change is {20-p} euros.
+R: You get {20-p} euros back.
+
+=== siw-money-times
+n = 3..9
+p = 2.50..9.50 / 0.50
+Q: {n:w} tickets at {p:2} each, what's the cost
+V: answer {n} * {p}
+A: {n*p}
+R: {n:c} tickets come to {n*p:2}.
+R: The cost is {n*p:2}.
+
+=== siw-kr-half
+a = 100..900 / 50
+Q: Halv of {a} kr, hvor meget er det?
+V: answer {a} / 2
+A: {a/2}
+R: Half of {a} kr is {a/2} kr.
+R: That's {a/2} kr.
+
+=== siw-aside
+a = 8..30
+b = 4..15
+Q: Between you and me, I always forget: what's {a} less {b}?
+V: answer {a} - {b}
+A: {a-b}
+R: {a} less {b} is {a-b}.
+R: It's {a-b}.
+
+=== siw-only-numbers-add
+a = 120..990
+b = 120..990
+Q: {a} and {b}, total?
+V: answer {a} + {b}
+A: {a+b}
+R: The total is {a+b}.
+R: {a+b}.
+
+=== siw-reverse-times
+a = 6..12
+b = 4..9
+Q: Could you work out {b} multiplied by {a}, please?
+V: answer {b} * {a}
+A: {a*b}
+R: {b} multiplied by {a} is {a*b}.
+R: Of course, it's {a*b}.
+
+=== siw-twice-as-many
+a = 8..45
+Q: Twice as many as {a} would be?
+V: answer 2 * {a}
+A: {2*a}
+R: Twice as many as {a} is {2*a}.
+R: That would be {2*a}.
+
+=== siw-three-quarters
+a = 8..100 / 4
+also: 4
+Q: three quarters of {a}
+V: answer {a} * 3 / 4
+A: {a*3/4}
+R: Three quarters of {a} is {a*3/4}.
+R: {a*3/4}.
+
+=== siw-1-percent
+a = 100..900 / 100
+also: 1
+Q: One percent of {a}?
+V: answer 1% * {a}
+A: {a/100}
+R: One percent of {a} is {a/100}.
+R: {a/100}.
+
+=== siw-sixty-ten
+a = 3..9
+also: 3
+Q: What do I get if I multiply {a} by itself and then by {a} once more?
+V: answer {a}^3
+A: {a**3}
+R: You get {a**3}.
+R: {a**3}.
+
+=== siw-tens-and-ones
+t = 2..9
+o = 2..9
+also: 10
+Q: What number has {t:w} tens and {o:w} ones?
+V: answer {t} * 10 + {o}
+A: {t*10+o}
+R: The number is {t*10+o}.
+R: {t*10+o}.
+
+=== siw-exceeds
+a = 30..90
+b = 30..90
+if a != b
+Q: Which is more, {a} or {b}, and by how much?
+V: answer (more: max([{a}, {b}]), by: abs({a} - {b}))
+A: (more: {max(a,b)}, by: {abs(a-b)})
+R: {max(a,b)} is more, by {abs(a-b)}.
+R: It's {max(a,b)}, ahead by {abs(a-b)}.
+
+=== siw-smaller-one
+a = 12..60
+b = 12..60
+if a != b
+Q: is {a} smaller than {b}?
+V: answer {a} < {b}
+A: {"true" if a < b else "false"}
+R: {"Yes" if a < b else "No"}, {a} is {"smaller" if a < b else "not smaller"} than {b}.
+R: {"Yes" if a < b else "No"}, it {"is" if a < b else "isn't"}.
+
+=== siw-add-and-halve
+a = 10..60 / 2
+b = 10..60 / 2
+Q: add {a} to {b} and halve what you get
+V: answer ({a} + {b}) / 2
+A: {(a+b)/2}
+R: Halved, that's {(a+b)/2}.
+R: You get {(a+b)/2}.
+
+=== siw-grandma-socks
+a = 14..38
+b = 9..25
+Q: Grandma knitted {a:w} socks on Monday and {b:w} on Tuesday, how many have we got now?
+V: answer {a} + {b}
+A: {a+b}
+R: She has made {a+b} socks so far.
+R: You have {a+b} socks now.
+
+=== siw-follow-halve
+a = 60..240 / 10
+also: 4
+Q: tell me what {a} divided by two is
+V: answer {a} / 2
+A: {a/2}
+R: It's {a/2}.
+R: {a} divided by two is {a/2}.
+Q: Now halve it again
+V: answer {a} / 4
+A: {a/4}
+R: Halved again that is {a/4}.
+R: Then you get {a/4}.
+
+=== siw-follow-minus
+a = 70..140
+b = 12..39
+c = 5..11
+Q: Start with {a} and take away {b}. What have you got?
+V: answer {a} - {b}
+A: {a-b}
+R: You have {a-b}.
+R: You've got {a-b} left.
+Q: Now take away {c} more
+V: answer {a} - {b} - {c}
+A: {a-b-c}
+R: Then you have {a-b-c}.
+R: That leaves {a-b-c}.
+
+=== siw-follow-times
+a = 6..12
+b = 6..12
+Q: what's {a} times {b}
+V: answer {a} * {b}
+A: {a*b}
+R: {a} times {b} is {a*b}.
+R: {a*b}.
+Q: and one more of them added on?
+V: answer {a} * {b} + {a}
+A: {a*b+a}
+R: One more {a} added on makes {a*b+a}.
+R: Then it is {a*b+a}.
+
+=== siw-follow-check
+a = 7..9
+b = 6..9
+let w = a * b + 1
+Q: seven fives is thirty-five, I know that one. What about {a} sixes... wait, {a} times {b}?
+V: answer {a} * {b}
+A: {a*b}
+R: {a} times {b} is {a*b}.
+R: It's {a*b}.
+Q: so is {w} right?
+V: answer {a} * {b} = {w}
+A: false
+R: No, {w} is not right.
+R: No, it's not {w}.
+
+=== siw-shopkeeper-quick
+a = 12..48
+b = 12..48
+c = 12..48
+Q: pens {a}, pencils {b}, rulers {c}. Everything together?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Everything together is {a+b+c}.
+R: That's {a+b+c} in all.
+
+=== siw-what-times-itself
+a = 5..13
+Q: Multiply {a} by itself, please.
+V: answer {a} * {a}
+A: {a*a}
+R: {a} times {a} is {a*a}.
+R: You get {a*a}.
+
+=== siw-take-away-words
+a = 20..90
+b = 6..19
+Q: If I start with {a:w} and subtract {b:w}, where do I land?
+V: answer {a} - {b}
+A: {a-b}
+R: You land on {a-b}.
+R: On {a-b}.
+
+=== siw-how-much-less
+a = 80..200 / 5
+b = 15..70
+Q: By how much is {b} less than {a}?
+V: answer {a} - {b}
+A: {a-b}
+R: {b} is less than {a} by {a-b}.
+R: By {a-b}.
+
+=== siw-how-much-more-than
+a = 85..240 / 5
+b = 20..80
+Q: How much more than {b} is {a}?
+V: answer {a} - {b}
+A: {a-b}
+R: {a} is {a-b} more than {b}.
+R: {a-b} more.
+
+=== siw-split-three
+q = 4..30
+let n = 3 * q
+also: 3
+Q: three of us found {n} coins, we share them out equally. How many coins does each of us get?
+V: answer {n} / 3
+A: {q}
+R: Each of you gets {q} coins.
+R: {q} coins each.
+
+=== siw-groups-of
+n = 24..96 / 6
+g = 3..8
+if n % g == 0
+Q: if I make groups of {g:w} out of {n}, how many groups do I get?
+V: answer {n} / {g}
+A: {n//g}
+R: You get {n//g} groups.
+R: {n//g} groups.
+
+=== siw-divide-fraction-result
+a = 3..9
+b = 2..8
+if a % b != 0
+Q: Can you give me {a} divided by {b} as a fraction?
+V: answer {a} / {b}
+A: {Fraction(a,b)}
+R: {a} divided by {b} is {Fraction(a,b)}.
+R: As a fraction that's {Fraction(a,b)}.
+
+=== siw-decimal-from-fraction
+a = 2..7
+also: 8
+Q: how do you write {a} eighths as a decimal?
+V: answer {a} / 8
+A: {a/8}
+R: {a} eighths is {a/8} as a decimal.
+R: It's {a/8}.
+
+=== siw-percent-first-w
+p = 5..95 / 5
+also: 200
+Q: {p:w} percent of two hundred
+V: answer {p}% * 200
+A: {p*2}
+R: {p:c} percent of two hundred is {p*2}.
+R: That's {p*2}.
+
+=== siw-which-percent
+a = 10..40 / 2
+also: 50, 100
+Q: out of fifty, {a} is what percent?
+V: answer {a} / 50 * 100
+A: {a*2}
+R: {a} out of fifty is {a*2} percent.
+R: {a*2} percent.
+
+=== siw-negative-diff
+a = 5..20
+b = 22..45
+Q: if I take {b} from {a} I go below zero, so what do I end up with?
+V: answer {a} - {b}
+A: {a-b}
+R: You end up with {a-b}.
+R: {a-b}.
+
+=== siw-zero-crossing
+a = 3..15
+b = 3..15
+c = 20..35
+Q: A diver is {c} metres down, rises {a} metres, then goes {b} down again. What depth is that?
+V: answer {c} - {a} + {b}
+A: {c-a+b}
+R: The diver is at {c-a+b} metres.
+R: {c-a+b} metres down.
+
+=== siw-reach-from-neg
+a = 4..18
+t = 5..12
+Q: it is minus {a} and I want it to be {t}. How much does it need to go up?
+V: answer {t} - (0 - {a})
+A: {t+a}
+R: It needs to go up by {t+a}.
+R: Up by {t+a}.
+
+=== siw-sum-neg-three
+a = 4..20
+b = 4..20
+c = 4..20
+Q: What is minus {a}, minus {b}, minus {c} altogether?
+V: answer (0 - {a}) - {b} - {c}
+A: {-a-b-c}
+R: Altogether it's {-a-b-c}.
+R: You get {-a-b-c}.
+
+=== siw-three-numbers-mixed
+a = 30..90
+b = 10..29
+c = 5..9
+Q: from {a} subtract {b}, then add {c}
+V: answer {a} - {b} + {c}
+A: {a-b+c}
+R: The answer is {a-b+c}.
+R: You get {a-b+c}.
+
+=== siw-three-numbers-times
+a = 3..9
+b = 2..9
+c = 10..40
+Q: {a} threes... I mean {a} times {b}, and then {c} more
+V: answer {a} * {b} + {c}
+A: {a*b+c}
+R: That's {a*b+c}.
+R: You get {a*b+c} in the end.
+
+=== siw-big-sum-three
+a = 120000..480000 / 10000
+b = 30000..90000 / 10000
+c = 5000..9000 / 1000
+Q: What do {a:,}, {b:,} and {c:,} come to in total?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: They come to {(a+b+c):,} in total.
+R: The total is {(a+b+c):,}.
+
+=== siw-big-division
+q = 12..95
+also: 1000
+Q: Divide {q*1000:,} by a thousand
+V: answer {q*1000} / 1000
+A: {q}
+R: That gives {q}.
+R: {q}.
+
+=== siw-big-halve
+a = 1200000..9800000 / 200000
+Q: half of {a:,}, can you tell me?
+V: answer {a} / 2
+A: {a/2}
+R: Half of {a:,} is {(a/2):,}.
+R: {(a/2):,}.
+
+=== siw-million-words
+a = 2..9
+b = 100..900 / 100
+also: 1000000
+Q: Add {b:,} to {a:w} million.
+V: answer {a} * 1000000 + {b}
+A: {a*1000000+b}
+R: You get {(a*1000000+b):,}.
+R: {(a*1000000+b):,}.
+
+=== siw-round-thousand
+a = 12345..98765
+also: 1000
+Q: {a:,}, rounded to the nearest thousand?
+V: answer round({a} / 1000, 0) * 1000
+A: {dec(Fraction(a,1000),0)*1000}
+R: It rounds to {dec(Fraction(a,1000),0)*1000:,}.
+R: {dec(Fraction(a,1000),0)*1000:,}.
+
+=== siw-round-whole
+a = 3.1..98.9 / 0.1
+Q: what is {a} to the nearest whole number?
+V: answer round({a}, 0)
+A: {dec(a,0)}
+R: To the nearest whole number it's {dec(a,0)}.
+R: About {dec(a,0)}.
+
+=== siw-round-after-divide
+a = 20..99
+b = 6..9
+if a % b != 0
+Q: I divided {a} by {b} and want the answer rounded to a whole number
+V: answer round({a} / {b}, 0)
+A: {dec(Fraction(a,b),0)}
+R: Rounded, it's {dec(Fraction(a,b),0)}.
+R: You get {dec(Fraction(a,b),0)}.
+
+=== siw-round-up-needed
+a = 20..99
+b = 6..9
+if a % b != 0
+Q: I need to carry {a} boxes and each trip takes {b}. How many trips at the very least?
+V: answer ceiling({a} / {b})
+A: {ceil(Fraction(a,b))}
+R: You need {ceil(Fraction(a,b))} trips.
+R: At least {ceil(Fraction(a,b))} trips.
+
+=== siw-power-of-ten
+p = 2..6
+also: 10
+Q: ten to the power {p:w}, how big is that?
+V: answer 10^{p}
+A: {10**p}
+R: Ten to the power {p} is {(10**p):,}.
+R: That's {(10**p):,}.
+
+=== siw-two-to-the
+p = 4..12
+also: 2
+Q: two to the {p:o}? the whole number please
+V: answer 2^{p}
+A: {2**p}
+R: Two to the {p:o} is {2**p}.
+R: {2**p}.
+
+=== siw-square-diff
+a = 7..15
+b = 3..6
+Q: Take {b} squared away from {a} squared.
+V: answer {a}^2 - {b}^2
+A: {a*a-b*b}
+R: You get {a*a-b*b}.
+R: {a*a-b*b}.
+
+=== siw-nested
+a = 2..6
+b = 2..6
+c = 2..6
+d = 2..6
+Q: Work out the brackets {a} plus {b} and {c} plus {d}, then multiply the two answers.
+V: answer ({a} + {b}) * ({c} + {d})
+A: {(a+b)*(c+d)}
+R: Multiplied, that gives {(a+b)*(c+d)}.
+R: The answer is {(a+b)*(c+d)}.
+
+=== siw-bracket-divide
+a = 3..9
+b = 3..9
+d = 2..5
+Q: take {a} and {b}, add them, and share that between {d}
+V: answer ({a} + {b}) / {d}
+A: {Fraction(a+b,d)}
+R: Shared out, that is {Fraction(a+b,d)}.
+R: Each share is {Fraction(a+b,d)}.
+
+=== siw-bus-driver
+a = 14..40
+b = 6..13
+c = 3..9
+Q: Bus had {a} on board, {b} got off at the market and {c} got on. How many aboard now?
+V: answer {a} - {b} + {c}
+A: {a-b+c}
+R: There are {a-b+c} aboard now.
+R: {a-b+c} people on the bus.
+
+=== siw-lego
+n = 3..9
+m = 12..40
+Q: There are {n:w} boxes of lego with {m} bricks in each. I have to know how many bricks in all.
+V: answer {n} * {m}
+A: {n*m}
+R: There are {n*m} bricks in all.
+R: {n*m} bricks altogether.
+
+=== siw-hard-sum-check
+a = 13..29
+b = 13..29
+Q: Check this for me: {a} x {b} = {a*b}.
+V: answer {a} * {b} = {a*b}
+A: true
+R: Yes, that checks out.
+R: Yes, {a} times {b} is {a*b}.
+
+=== siw-subtraction-check
+a = 100..400 / 5
+b = 25..99
+let w = a - b + 10
+Q: is it true that {a} take away {b} leaves {w}?
+V: answer {a} - {b} = {w}
+A: false
+R: No, that leaves a different number.
+R: No, it doesn't leave {w}.
+
+=== siw-subtraction-check-true
+a = 100..400 / 5
+b = 25..99
+Q: I make it {a-b} when I take {b} off {a}. Right?
+V: answer {a} - {b} = {a-b}
+A: true
+R: Yes, you are right.
+R: Yes, {a} less {b} is {a-b}.
+
+=== siw-division-check-remainder
+d = 4..9
+q = 5..14
+r = 1..3
+let n = d * q + r
+Q: Does {d} go into {n} exactly?
+V: answer {n} mod {d} = 0
+A: false
+R: No, there is a bit left over.
+R: No, {d} does not go into {n} exactly.
+
+=== siw-which-bigger-product
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+let x = a * b
+let y = c * d
+if x != y
+Q: Who's got the bigger answer: {a} times {b}, or {c} times {d}?
+V: answer (bigger: if {a} * {b} > {c} * {d} then "first" else "second", first: {a} * {b}, second: {c} * {d})
+A: (bigger: "{"first" if x > y else "second"}", first: {x}, second: {y})
+R: The {"first" if x > y else "second"} one is bigger: {x} against {y}.
+R: {x} and {y}, so the {"first" if x > y else "second"} is bigger.
+
+=== siw-equal-check
+a = 2..9
+b = 2..9
+c = 2..9
+d = 2..9
+let x = a + b
+let y = c + d
+Q: do {a} plus {b} and {c} plus {d} give the same answer?
+V: answer (same: {a} + {b} = {c} + {d}, first: {a} + {b}, second: {c} + {d})
+A: (same: {"true" if x == y else "false"}, first: {x}, second: {y})
+R: {"Yes" if x == y else "No"}, {a} plus {b} is {x} and {c} plus {d} is {y}.
+R: {"Yes" if x == y else "No"}, the two come to {x} and {y}.
+
+=== siw-missing-number
+a = 11..60
+t = 61..120
+Q: {a} plus something is {t}. What is the something?
+V: answer {t} - {a}
+A: {t-a}
+R: The something is {t-a}.
+R: It's {t-a}.
+
+=== siw-missing-minus
+a = 70..150
+r = 12..60
+Q: I took a number away from {a} and got {r}. Which number was it?
+V: answer {a} - {r}
+A: {a-r}
+R: You took away {a-r}.
+R: It was {a-r}.
+
+=== siw-missing-divisor
+q = 4..9
+d = 3..9
+let n = q * d
+Q: when I divide {n} by a number I get {q}. What number?
+V: answer {n} / {q}
+A: {d}
+R: The number is {d}.
+R: You divided by {d}.
+
+=== siw-equation-spoken
+x = 3..15
+a = 2..6
+b = 3..20
+let r = a * x + b
+Q: Three... sorry, {a:w} lots of a number, plus {b}, makes {r}. Find the number.
+V: answer solve {a} * x + {b} = {r} for x
+A: x = {x}
+R: The number is {x}.
+R: It's {x}.
+
+=== siw-equation-simple
+x = 6..40
+a = 5..30
+let r = x + a
+Q: x plus {a} is {r}, what's x?
+V: answer solve x + {a} = {r} for x
+A: x = {x}
+R: x is {x}.
+R: x equals {x}.
+
+=== siw-two-unknowns-sum
+a = 5..40
+b = 2..9
+if a > b
+let s = a + b
+let d = a - b
+Q: Two numbers add up to {s} and differ by {d}. What are they?
+V: answer find big, small in 0..100
+  where big + small = {s}
+    and big - small = {d}
+A: 1 solution big = {a}, small = {b}
+R: They are {a} and {b}.
+R: The numbers are {a} and {b}.
+
+=== siw-doubled-is
+a = 12..60
+Q: A number doubled gives {2*a}, so what was the number?
+V: answer {2*a} / 2
+A: {a}
+R: The number was {a}.
+R: It was {a}.
+
+=== siw-thought-of
+a = 4..20
+b = 3..9
+let r = a * b
+Q: I'm thinking of a number. Times {b:w} it is {r}.
+V: answer {r} / {b}
+A: {a}
+R: Your number is {a}.
+R: It's {a}.
+
+=== siw-number-plus-itself
+a = 6..45
+Q: A number plus itself is {2*a}. Which number is it?
+V: answer {2*a} / 2
+A: {a}
+R: The number is {a}.
+R: It is {a}.
+
+=== siw-add-decimals-three
+a = 0.5..3.5 / 0.1
+b = 0.5..3.5 / 0.1
+c = 0.5..3.5 / 0.1
+Q: What do {a}, {b} and {c} make when you add them up?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: They make {a+b+c}.
+R: Added up, {a+b+c}.
+
+=== siw-metres-sum
+a = 2.5..9.5 / 0.5
+b = 1.5..6.5 / 0.5
+Q: One plank is {a} metres and the other {b} metres. Laid end to end?
+V: answer {a} m + {b} m
+A: {a+b} m
+R: Laid end to end they're {a+b} metres.
+R: {a+b} metres long.
+
+=== siw-kilos
+a = 12..48
+b = 3..9
+Q: Take {b:w} kilos out of a {a} kilo sack, how heavy is it now?
+V: answer {a} kg - {b} kg
+A: {a-b} kg
+R: It weighs {a-b} kilos now.
+R: {a-b} kilos.
+
+=== siw-litres-times
+a = 3..9
+b = 2.5..7.5 / 0.5
+Q: {a} jugs, each of {b} litres. How much water?
+V: answer {a} * {b} L
+A: {a*b} L
+R: That's {a*b} litres of water.
+R: {a*b} litres.
+
+=== siw-counting-back
+a = 40..90
+b = 4..9
+Q: start at {a} and count back in steps of {b:w}, just give me the number after the first step
+V: answer {a} - {b}
+A: {a-b}
+R: After the first step you're at {a-b}.
+R: {a-b}.
+
+=== siw-skip-count
+a = 3..9
+n = 5..12
+Q: What's the {n:o} number if you count in {a:w}s from {a}?
+V: answer {a} * {n}
+A: {a*n}
+R: The {n:o} number is {a*n}.
+R: {a*n}.
+
+=== siw-year-sum
+a = 1100..1999
+b = 12..70
+Q: the year {a} plus {b} years
+V: answer {a} + {b}
+A: {a+b}
+R: That brings you to the year {a+b}.
+R: {a+b}.
+
+=== siw-age-sum
+a = 12..40
+b = 3..9
+Q: I am {a} and my sister is {b} years younger, how old is she?
+V: answer {a} - {b}
+A: {a-b}
+R: Your sister is {a-b}.
+R: She is {a-b} years old.
+
+=== siw-age-together
+a = 25..60
+b = 3..14
+Q: Together, a man of {a} and a boy of {b}: how many years have they lived between them?
+V: answer {a} + {b}
+A: {a+b}
+R: Between them they've lived {a+b} years.
+R: {a+b} years.
+
+=== siw-in-n-years
+a = 18..70
+n = 5..25
+Q: how old will I be in {n} years if I'm {a} today?
+V: answer {a} + {n}
+A: {a+n}
+R: You'll be {a+n}.
+R: In {n} years you'll be {a+n}.
+
+=== siw-left-after-sharing
+n = 40..200 / 4
+d = 3..8
+if n % d != 0
+Q: {n} shared out evenly among {d} gives how many each, with how many over?
+V: answer (each: {n} div {d}, over: {n} mod {d})
+A: (each: {n//d}, over: {n%d})
+R: {n//d} each, with {n%d} over.
+R: Each gets {n//d} and {n%d} is left.
+
+=== siw-percentage-sum
+a = 20..200 / 10
+p = 10..50 / 10
+Q: ten percent... no, {p} percent of {a} plus the {a} itself?
+V: answer {a} + {p}% * {a}
+A: {a+a*Fraction(p,100)}
+R: That makes {a+a*Fraction(p,100)}.
+R: {a+a*Fraction(p,100)}.
+
+=== siw-half-of-half
+a = 40..240 / 8
+Q: Half of half of {a}
+V: answer {a} / 2 / 2
+A: {a/4}
+R: That's {a/4}.
+R: A quarter of {a}, so {a/4}.
+
+=== siw-double-double
+a = 7..30
+Q: double {a} and double it again
+V: answer {a} * 2 * 2
+A: {a*4}
+R: You end up with {a*4}.
+R: {a*4}.
+
+=== siw-product-sum-difference
+a = 6..15
+b = 3..9
+Q: for {a} and {b}, give me the sum, the difference, and the product
+V: answer (sum: {a} + {b}, difference: {a} - {b}, product: {a} * {b})
+A: (sum: {a+b}, difference: {a-b}, product: {a*b})
+R: The sum is {a+b}, the difference {a-b} and the product {a*b}.
+R: {a+b}, {a-b} and {a*b}, in that order.
+
+=== siw-quotient-remainder-spoken
+d = 4..9
+q = 8..30
+r = 1..3
+let n = d * q + r
+Q: {n} divided by {d}: what's the quotient and what's the remainder?
+V: answer (quotient: {n} div {d}, remainder: {n} mod {d})
+A: (quotient: {q}, remainder: {r})
+R: The quotient is {q} and the remainder is {r}.
+R: {q} remainder {r}.
+
+=== siw-subtract-twice-chain
+a = 200..500 / 10
+b = 15..40
+c = 15..40
+Q: A tank holds {a} litres. We pour out {b}, then pour out {c} more. What's still in it?
+V: answer {a} - {b} - {c}
+A: {a-b-c}
+R: There are {a-b-c} litres still in it.
+R: {a-b-c} litres.
+
+=== siw-reverse-diff-sign
+a = 12..40
+b = 41..80
+Q: What do I get for {a} minus {b}?
+V: answer {a} - {b}
+A: {a-b}
+R: You get {a-b}.
+R: It's below zero: {a-b}.
+
+=== siw-pennies-pounds
+n = 3..12
+also: 100
+Q: how many pence is {n} pounds?
+V: answer {n} * 100
+A: {n*100}
+R: {n} pounds is {n*100} pence.
+R: That's {n*100} pence.
+
+=== siw-minutes-hours
+h = 2..9
+also: 60
+Q: how many minutes are there in {h:w} hours
+V: answer {h} * 60
+A: {h*60}
+R: There are {h*60} minutes in {h} hours.
+R: {h*60} minutes.
+
+=== siw-sixty-share
+h = 2..8
+m = 5..45 / 5
+also: 60
+Q: {h} hours and {m} minutes, how many minutes is that in all?
+V: answer {h} * 60 + {m}
+A: {h*60+m}
+R: That's {h*60+m} minutes in all.
+R: {h*60+m} minutes.
+
+=== siw-week-days
+w = 3..15
+also: 7
+Q: In {w:w} weeks, how many days?
+V: answer {w} * 7
+A: {w*7}
+R: {w:c} weeks is {w*7} days.
+R: That's {w*7} days.
+
+=== siw-timestable-chat
+a = 6..9
+b = 7..9
+Q: mate, {a} by {b}, go
+V: answer {a} * {b}
+A: {a*b}
+R: {a} by {b} is {a*b}, mate.
+R: {a*b}.
+
+=== siw-pocket-money
+a = 4..15
+b = 2..9
+Q: My pocket money is {a} quid a week and I spend {b}. How much am I saving?
+V: answer {a} - {b}
+A: {a-b}
+R: You save {a-b} quid.
+R: {a-b} quid goes in the piggy bank.
+
+=== siw-bucks-split
+n = 3..6
+q = 4..19
+let t = n * q
+Q: we won {t} bucks and there are {n:w} of us, so what's each person's cut
+V: answer {t} / {n}
+A: {q}
+R: Each person's cut is {q} bucks.
+R: {q} bucks each.
+
+=== siw-euro-times
+a = 3..9
+p = 4..19
+Q: nine... no, {a:w} packets at {p} euros each, what do I owe?
+V: answer {a} * {p}
+A: {a*p}
+R: You owe {a*p} euros.
+R: {a*p} euros.
+
+=== siw-how-many-go
+d = 4..9
+q = 5..14
+r = 0..3
+let n = d * q + r
+Q: How many whole times does {d} go into {n}?
+V: answer {n} div {d}
+A: {q}
+R: {d} goes into {n} {q} whole times.
+R: {q} times.
+
+=== siw-go-into-money
+p = 3..9
+q = 4..15
+let n = p * q
+Q: How many {p}-euro stamps can I buy with {n} euros?
+V: answer {n} div {p}
+A: {q}
+R: You can buy {q} stamps.
+R: {q} stamps.
+
+=== siw-leftover-coins
+n = 25..99
+d = 5..9
+if n % d > 1
+Q: I have {n} cents and want as many {d}-cent sweets as possible. How many sweets, and how many cents left?
+V: answer (sweets: {n} div {d}, left: {n} mod {d})
+A: (sweets: {n//d}, left: {n%d})
+R: You get {n//d} sweets with {n%d} cents left.
+R: {n//d} sweets, and {n%d} cents left over.
+
+=== siw-opposite
+a = 20..90
+Q: what is the opposite of {a} on the number line?
+V: answer 0 - {a}
+A: {-a}
+R: It is {-a}.
+R: The opposite of {a} is {-a}.
+
+=== siw-absolute
+a = 3..30
+b = 31..70
+Q: how far apart are {a} and {b} on the number line?
+V: answer abs({a} - {b})
+A: {b-a}
+R: They are {b-a} apart.
+R: {b-a} apart.
+
+=== siw-double-and-minus
+a = 15..60
+b = 3..14
+Q: Double {a}, minus {b}.
+V: answer 2 * {a} - {b}
+A: {2*a-b}
+R: The answer is {2*a-b}.
+R: You get {2*a-b}.
+
+=== siw-total-of-products
+a = 2..6
+b = 3..9
+c = 2..6
+d = 3..9
+Q: {a} bags with {b} apples and {c} bags with {d} apples, how many apples is that?
+V: answer {a} * {b} + {c} * {d}
+A: {a*b+c*d}
+R: You have {a*b+c*d} apples.
+R: {a*b+c*d} apples in all.
+
+=== siw-diff-of-products
+a = 5..9
+b = 5..9
+c = 2..4
+d = 2..4
+Q: What's {a} times {b} minus {c} times {d}?
+V: answer {a} * {b} - {c} * {d}
+A: {a*b-c*d}
+R: The answer is {a*b-c*d}.
+R: That comes to {a*b-c*d}.
+
+=== siw-fraction-of-money
+a = 12..120 / 12
+also: 3, 4
+Q: A third of {a} kr plus a quarter of {a} kr?
+V: answer {a} / 3 + {a} / 4
+A: {Fraction(a,3)+Fraction(a,4)}
+R: That comes to {Fraction(a,3)+Fraction(a,4)} kr.
+R: {Fraction(a,3)+Fraction(a,4)} kr.
+
+=== siw-twice-the-sum
+a = 4..20
+b = 4..20
+Q: twice the sum of {a} and {b}
+V: answer 2 * ({a} + {b})
+A: {2*(a+b)}
+R: Twice the sum is {2*(a+b)}.
+R: {2*(a+b)}.
+
+=== siw-half-the-difference
+a = 40..100 / 2
+b = 10..38 / 2
+Q: what is half the difference between {a} and {b}?
+V: answer ({a} - {b}) / 2
+A: {(a-b)/2}
+R: Half the difference is {(a-b)/2}.
+R: {(a-b)/2}.
+
+=== siw-square-then-half
+a = 4..20 / 2
+Q: Square {a} and halve it, if you would.
+V: answer {a}^2 / 2
+A: {a*a/2}
+R: Squared and halved, it's {a*a/2}.
+R: That gives {a*a/2}.
+
+=== siw-sum-of-squares
+a = 3..9
+b = 3..9
+Q: what's {a} squared plus {b} squared?
+V: answer {a}^2 + {b}^2
+A: {a*a+b*b}
+R: It comes to {a*a+b*b}.
+R: {a*a+b*b}.
+
+=== siw-tip-style
+b = 20..90 / 5
+Q: Round {b} up to the next ten.
+V: answer ceiling({b} / 10) * 10
+A: {ceil(Fraction(b,10))*10}
+R: Up to the next ten, it's {ceil(Fraction(b,10))*10}.
+R: {ceil(Fraction(b,10))*10}.
+
+=== siw-round-down
+b = 111..989
+Q: round {b} down to the nearest ten
+V: answer floor({b} / 10) * 10
+A: {floor(Fraction(b,10))*10}
+R: Rounded down, that's {floor(Fraction(b,10))*10}.
+R: {floor(Fraction(b,10))*10}.
+
+=== siw-add-percent-words
+a = 50..500 / 50
+also: 10
+Q: What's {a} plus a tenth of itself?
+V: answer {a} + {a} / 10
+A: {a+Fraction(a,10)}
+R: That makes {a+Fraction(a,10)}.
+R: {a+Fraction(a,10)}.
+
+=== siw-whole-minus-percent
+a = 40..400 / 20
+also: 4
+Q: I want {a} less a quarter of it.
+V: answer {a} - {a} / 4
+A: {a-Fraction(a,4)}
+R: That leaves {a-Fraction(a,4)}.
+R: {a-Fraction(a,4)}.
+
+=== siw-factorial
+n = 3..8
+Q: five... no, what is {n} factorial?
+V: answer factorial({n})
+A: {factorial(n)}
+R: {n} factorial is {factorial(n)}.
+R: It's {factorial(n)}.
+
+=== siw-choose
+n = 5..10
+also: 2
+Q: How many ways are there to choose two from {n:w}?
+V: answer binomial({n}, 2)
+A: {comb(n,2)}
+R: There are {comb(n,2)} ways.
+R: {comb(n,2)}.
+
+=== siw-answer-first
+a = 6..14
+b = 6..14
+Q: I need the number for {a} multiplied by {b}, then I'll know if my shelf is long enough.
+V: answer {a} * {b}
+A: {a*b}
+R: {a} multiplied by {b} is {a*b}.
+R: The number is {a*b}.
+
+=== siw-ten-less
+a = 30..200
+also: 10
+Q: ten less than {a}?
+V: answer {a} - 10
+A: {a-10}
+R: Ten less than {a} is {a-10}.
+R: {a-10}.
+
+=== siw-ten-more
+a = 30..900
+also: 10
+Q: what is ten more than {a}
+V: answer {a} + 10
+A: {a+10}
+R: Ten more than {a} is {a+10}.
+R: It is {a+10}.
+
+=== siw-hundred-less
+a = 120..990
+also: 100
+Q: A hundred less than {a:,}, quick as you can
+V: answer {a} - 100
+A: {a-100}
+R: A hundred less than {a:,} is {a-100:,}.
+R: That's {a-100:,}.
+
+=== siw-times-ten
+a = 2.5..9.5 / 0.5
+also: 10
+Q: Move {a} up by multiplying with ten
+V: answer {a} * 10
+A: {a*10}
+R: Multiplied by ten, it's {a*10}.
+R: You get {a*10}.
+
+=== siw-divide-by-ten
+a = 20..900 / 10
+also: 10
+Q: divide {a} by ten, it's for a map scale
+V: answer {a} / 10
+A: {a/10}
+R: That gives {a/10}.
+R: {a} divided by ten is {a/10}.
+
+=== siw-multiples
+a = 4..9
+n = 4..9
+Q: List... no, just tell me the {n:o} multiple of {a}.
+V: answer {a} * {n}
+A: {a*n}
+R: The {n:o} multiple of {a} is {a*n}.
+R: {a*n}.
+
+=== siw-in-between
+a = 10..40
+b = 50..90
+if (a + b) % 2 == 0
+Q: what number sits exactly in the middle of {a} and {b}?
+V: answer ({a} + {b}) / 2
+A: {(a+b)//2}
+R: The number halfway is {(a+b)//2}.
+R: It's {(a+b)//2}.
+
+=== siw-coins-total
+a = 2..9
+b = 2..9
+also: 50, 20
+Q: I have {a:w} fifty-pence coins and {b:w} twenty-pence coins. How many pence is that?
+V: answer {a} * 50 + {b} * 20
+A: {a*50+b*20}
+R: That is {a*50+b*20} pence.
+R: {a*50+b*20}p in all.
+
+=== siw-days-left
+a = 20..31
+b = 5..18
+Q: There are {a} days in the month and {b} are gone. How many are left?
+V: answer {a} - {b}
+A: {a-b}
+R: {a-b} days are left.
+R: You've got {a-b} days left.
+
+=== siw-pages-read
+a = 150..500 / 10
+b = 35..140
+Q: My book has {a} pages; I'm on page {b}. How many pages remain after that page?
+V: answer {a} - {b}
+A: {a-b}
+R: {a-b} pages remain.
+R: There are {a-b} pages to go.
+
+=== siw-floor-division
+a = 50..250
+d = 6..12
+if a % d != 0
+Q: fifty... sorry, {a} divided by {d}, but just the whole part, no decimals
+V: answer {a} div {d}
+A: {a//d}
+R: The whole part is {a//d}.
+R: {a//d}.
+
+=== siw-decimal-division
+a = 1..9
+also: 4
+Q: What is {a} divided by four, as a decimal?
+V: answer {a} / 4
+A: {a/4}
+R: {a} divided by four is {a/4}.
+R: {a/4}.
+
+=== siw-check-rounding
+a = 100..900
+let r = dec(Fraction(a,100),0) * 100
+also: 100
+Q: I rounded {a} to the nearest hundred and said {r+100}. Is that right?
+V: answer round({a} / 100, 0) * 100 = {r+100}
+A: false
+R: No, that's not the nearest hundred.
+R: No, {r+100} is not right.
+
+=== siw-check-percent
+a = 40..400 / 20
+p = 10..50 / 10
+let w = a * p / 100 + 1
+Q: Somebody said {p} percent of {a} is {w}. True or false?
+V: answer {p}% * {a} = {w}
+A: false
+R: False, {p} percent of {a} is not {w}.
+R: False.
+
+=== siw-check-power
+a = 2..6
+let w = a * a
+Q: {a} squared and {a} times two, are they the same number?
+V: answer {a}^2 = {a} * 2
+A: {"true" if a == 2 else "false"}
+R: {"Yes" if a == 2 else "No"}, {a} squared and {a} times two {"match" if a == 2 else "differ"}.
+R: {"Yes" if a == 2 else "No"}, they {"are" if a == 2 else "aren't"}.
+
+=== siw-multiplied-and-added
+a = 7..19
+b = 3..9
+c = 11..49
+Q: what's {a} times {b}, plus {c}? Say it in plain numbers.
+V: answer {a} * {b} + {c}
+A: {a*b+c}
+R: In plain numbers, {a*b+c}.
+R: {a*b+c}.
+
+=== siw-farmer-eggs
+n = 6..14
+m = 5..12
+Q: The hens laid {n} eggs in the morning and {m} in the afternoon, so what's the day's lot?
+V: answer {n} + {m}
+A: {n+m}
+R: The day's lot is {n+m} eggs.
+R: {n+m} eggs.
+
+=== siw-lazy-multiply
+a = 13..25
+b = 11..19
+Q: could u multiply {a} and {b}, im too lazy
+V: answer {a} * {b}
+A: {a*b}
+R: Sure, {a} times {b} is {a*b}.
+R: It comes to {a*b}.
+
+=== siw-stranger-sum
+a = 46..99
+b = 18..45
+Q: I'm no good at maths. Can you tell me how much {a} minus {b} is?
+V: answer {a} - {b}
+A: {a-b}
+R: {a} minus {b} is {a-b}.
+R: It's {a-b}, no trouble.
+
+=== siw-half-dozen-plus
+n = 7..30
+also: 6
+Q: Half a dozen plus {n}?
+V: answer 6 + {n}
+A: {6+n}
+R: Half a dozen plus {n} is {6+n}.
+R: That's {6+n}.
+
+=== siw-a-couple
+n = 12..60
+Q: a couple of times {n}
+V: answer 2 * {n}
+A: {2*n}
+R: A couple of times {n} is {2*n}.
+R: {2*n}.
+
+=== siw-score-card
+a = 40..99
+b = 40..99
+c = 40..99
+also: 3
+Q: Scores were {a}, {b} and {c}. Total and average please, to one decimal.
+V: answer (total: {a} + {b} + {c}, average: round(({a} + {b} + {c}) / 3, 1))
+A: (total: {a+b+c}, average: {dec(Fraction(a+b+c,3),1)})
+R: The total is {a+b+c} and the average {dec(Fraction(a+b+c,3),1)}.
+R: {a+b+c} in total, {dec(Fraction(a+b+c,3),1)} on average.
+
+=== siw-cube-root-guess
+r = 2..9
+let n = r ** 3
+also: 20
+Q: which number multiplied by itself three times gives {n}?
+V: answer find x in 1..20 where x * x * x = {n}
+A: 1 solution x = {r}
+R: The number is {r}.
+R: It is {r}.
+
+=== siw-mean-of-four
+a = 10..40
+b = 10..40
+c = 10..40
+d = 10..40
+if (a + b + c + d) % 4 == 0
+also: 4
+Q: what's the mean of {a}, {b}, {c} and {d}?
+V: answer ({a} + {b} + {c} + {d}) / 4
+A: {(a+b+c+d)//4}
+R: The mean is {(a+b+c+d)//4}.
+R: {(a+b+c+d)//4} is the mean.
+
+=== siw-add-subtract-neg
+a = 10..40
+b = 12..30
+c = 15..50
+Q: Start with {a}, go down by {b}, then up by {c}. Where do you stop?
+V: answer {a} - {b} + {c}
+A: {a-b+c}
+R: You stop at {a-b+c}.
+R: {a-b+c}.
+
+=== siw-too-many
+a = 120..480 / 10
+b = 30..110
+c = 20..90
+Q: out of {a} tickets I sold {b} on Friday and {c} on Saturday, how many are unsold?
+V: answer {a} - {b} - {c}
+A: {a-b-c}
+R: {a-b-c} tickets are unsold.
+R: There are {a-b-c} left unsold.
+
+=== siw-one-third
+a = 9..99 / 9
+also: 3
+Q: One third of {a}, please.
+V: answer {a} / 3
+A: {a/3}
+R: One third of {a} is {a/3}.
+R: That's {a/3}.
+
+=== siw-euros-per-person
+t = 90..240 / 30
+n = 3..6
+if t % n == 0
+Q: The meal came to {t} euros, split it among {n:w} friends.
+V: answer {t} / {n}
+A: {t//n}
+R: That's {t//n} euros each.
+R: {t//n} euros per friend.
+
+=== siw-metres-to-cm
+m = 2..9
+also: 100
+Q: how many centimetres is {m:w} metres
+V: answer {m} * 100
+A: {m*100}
+R: {m:c} metres is {m*100} centimetres.
+R: {m*100} centimetres.
+
+=== siw-remainder-days
+d = 10..90
+also: 7
+Q: After {d} days, how many whole weeks have gone and how many days are left in the new week?
+V: answer (weeks: {d} div 7, days: {d} mod 7)
+A: (weeks: {d//7}, days: {d%7})
+R: {d//7} whole weeks and {d%7} days.
+R: {d//7} weeks have gone, with {d%7} days extra.
+
+=== siw-product-of-three
+a = 2..5
+b = 2..5
+c = 2..5
+Q: if I multiply {a}, {b} and {c}, what is it?
+V: answer {a} * {b} * {c}
+A: {a*b*c}
+R: It's {a*b*c}.
+R: Multiplying them gives {a*b*c}.
+
+=== siw-last-one
+a = 25..95
+b = 25..95
+Q: right, last one: {a} and then {b} on top, all together now
+V: answer {a} + {b}
+A: {a+b}
+R: All together that's {a+b}.
+R: {a+b}.

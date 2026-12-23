@@ -1,0 +1,4572 @@
+=== lc01
+a = 8..25
+b = 8..25
+c = 8..25
+d = 8..25
+e = 5..20
+Q: Pages I read this week: {a}, {b}, {c} and {d}. Total?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: You read {a+b+c+d} pages in all.
+R: That makes {a+b+c+d} pages.
+Q: Oh, I forgot Friday, {e} more pages.
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer sum(xs)
+A: {a+b+c+d+e}
+R: With Friday it comes to {a+b+c+d+e} pages.
+R: Then the total is {a+b+c+d+e} pages.
+=== lc02
+a = 120..170
+b = 120..170
+c = 120..170
+d = 120..170
+Q: Bowling last night: {a}, {b}, {c}, {d}. What's my average?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: Your average is {dec((a+b+c+d)/4, 1)}.
+R: That works out at {dec((a+b+c+d)/4, 1)} a game.
+Q: Leave out the first game, I was only warming up.
+V: let xs = [{b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((b+c+d)/3, 1)}
+R: Without it your average is {dec((b+c+d)/3, 1)}.
+R: Then it is {dec((b+c+d)/3, 1)}.
+=== lc03
+a = 12..22
+b = 12..22
+c = 12..22
+d = 12..22
+peak = 24..30
+fix = 15..23
+Q: Max temps in degrees this week, Mon to Fri: {a}, {peak}, {b}, {c}, {d}. What was the highest?
+V: let xs = [{a}, {peak}, {b}, {c}, {d}]
+answer max(xs)
+A: {peak}
+R: The highest was {peak} degrees.
+R: {peak} degrees was the top.
+Q: Sorry, the {peak} was a typo, it was {fix}. Highest now?
+V: let xs = [{a}, {fix}, {b}, {c}, {d}]
+answer max(xs)
+A: {max(a,b,c,d,fix)}
+R: Now the highest is {max(a,b,c,d,fix)} degrees.
+R: It comes out at {max(a,b,c,d,fix)} degrees.
+=== lc04
+a = 31..49
+b = 31..49
+c = 31..49
+low = 22..29
+if len(set([a, b, c])) == 3
+Q: kettle prices I found: £{a}, £{b} and £{c}. which is the lowest
+V: let xs = [{a}, {b}, {c}]
+answer min(xs)
+A: {min(a,b,c)}
+R: The cheapest is £{min(a,b,c)}.
+R: Lowest price is £{min(a,b,c)}.
+Q: a fourth shop has it for £{low}
+V: let xs = [{a}, {b}, {c}, {low}]
+answer min(xs)
+A: {low}
+R: Then £{low} is the lowest.
+R: The new one wins at £{low}.
+=== lc05
+a = 40..90
+b = 40..90
+c = 40..90
+d = 40..90
+t = 60..80
+Q: Test marks: {a} {b} {c} {d}. How many are over {t}?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer count x in xs where x > {t}
+A: {len([x for x in [a,b,c,d] if x > t])}
+R: {len([x for x in [a,b,c,d] if x > t])} of the marks are over {t}.
+R: Over {t}: {len([x for x in [a,b,c,d] if x > t])}.
+Q: And over {t - 15}?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer count x in xs where x > {t - 15}
+A: {len([x for x in [a,b,c,d] if x > t - 15])}
+R: {len([x for x in [a,b,c,d] if x > t - 15])} are over {t - 15}.
+R: That gives {len([x for x in [a,b,c,d] if x > t - 15])}.
+=== lc06
+a = 20..60
+b = 20..60
+c = 20..60
+t = 150..220
+if a + b + c + 10 < t
+Q: Saved {a}, {b} and {c} euros in three months, aiming for {t}. How much is still missing?
+V: let xs = [{a}, {b}, {c}]
+answer {t} - sum(xs)
+A: {t - a - b - c}
+R: You still need {t - a - b - c} euros.
+R: {t - a - b - c} euros to go.
+Q: Wait, the {b} was really {b + 10}.
+V: let xs = [{a}, {b + 10}, {c}]
+answer {t} - sum(xs)
+A: {t - a - b - c - 10}
+R: Then {t - a - b - c - 10} euros are still missing.
+R: You'd need {t - a - b - c - 10} more.
+=== lc07
+a = 10..30
+b = 10..30
+c = 10..30
+d = 10..30
+if len(set([a, b, c, d])) == 4
+let s = [a, b, c]
+let who = ["Tom", "Ana", "Raj"][s.index(max(s))]
+let s2 = [a, b, c, d]
+let who2 = ["Tom", "Ana", "Raj", "Mira"][s2.index(max(s2))]
+Q: Tom: {a}, Ana: {b}, Raj: {c}. who is ahead?
+V: let score = {{"Tom": {a}, "Ana": {b}, "Raj": {c} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{who}", score: {max(s)})
+R: {who} is ahead with {max(s)}.
+R: {who} leads on {max(s)} points.
+Q: Mira has {d}, I forgot her.
+V: let score = {{"Tom": {a}, "Ana": {b}, "Raj": {c}, "Mira": {d} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{who2}", score: {max(s2)})
+R: With Mira in, {who2} is ahead on {max(s2)}.
+R: {who2} leads with {max(s2)}.
+=== lc08
+a = 12..40
+b = 12..40
+c = 12..40
+d = 8..30
+Q: Raffle tickets sold: Mia {a}, Omar {b}, Lena {c}. How many in total?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Together they sold {a+b+c} tickets.
+R: {a+b+c} tickets in total.
+Q: Jonas sold {d} too, put him in as well.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: With Jonas it is {a+b+c+d} tickets.
+R: Then the four of them sold {a+b+c+d}.
+=== lc09
+a = 15..40
+b = 15..40
+c = 15..40
+d = 15..40
+e = 15..40
+c2 = 41..55
+Q: Push-ups per set: {a} {b} {c} {d} {e}. Average per set?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: On average {dec((a+b+c+d+e)/5, 1)} per set.
+R: That is {dec((a+b+c+d+e)/5, 1)} push-ups a set.
+Q: the third one was {c2}, i typed it wrong
+V: let xs = [{a}, {b}, {c2}, {d}, {e}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c2+d+e)/5, 1)}
+R: Then the average is {dec((a+b+c2+d+e)/5, 1)}.
+R: It becomes {dec((a+b+c2+d+e)/5, 1)} per set.
+=== lc10
+a = 40..95
+b = 40..95
+c = 40..95
+d = 40..95
+if len(set([a, b, c, d])) == 4
+let s = [a, b, c]
+let who = ["Elif", "Bo", "Sven"][s.index(max(s))]
+let s2 = [a, b, c, d]
+let who2 = ["Elif", "Bo", "Sven", "Dara"][s2.index(max(s2))]
+Q: Quiz night, Elif: {a}, Bo: {b}, Sven: {c}. Who's in front?
+V: let score = {{"Elif": {a}, "Bo": {b}, "Sven": {c} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{who}", score: {max(s)})
+R: {who} is in front with {max(s)}.
+R: {who}, on {max(s)} points.
+Q: Dara just finished with {d}, who leads now?
+V: let score = {{"Elif": {a}, "Bo": {b}, "Sven": {c}, "Dara": {d} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{who2}", score: {max(s2)})
+R: {who2} leads on {max(s2)}.
+R: Now it is {who2} out in front with {max(s2)}.
+=== lc11
+a = 50..150
+b = 50..150
+c = 50..150
+t = 400..500
+t2 = 520..650
+if a + b + c < 380
+Q: We have raised {a}, {b} and {c} dollars for the school trip. The goal is {t}. How much more do we need?
+V: let raised = [{a}, {b}, {c}]
+answer {t} - sum(raised)
+A: {t - a - b - c}
+R: You need {t - a - b - c} dollars more.
+R: Another {t - a - b - c} dollars to go.
+Q: The teacher says the goal is now {t2}.
+V: let raised = [{a}, {b}, {c}]
+answer {t2} - sum(raised)
+A: {t2 - a - b - c}
+R: Then {t2 - a - b - c} dollars are still missing.
+R: You would need {t2 - a - b - c} more.
+=== lc12
+a = 6..17
+b = 6..17
+c = 6..17
+d = 6..17
+e = 6..17
+t = 9..13
+Q: kids ages {a}, {b}, {c} and {d}. how many are older than {t}?
+V: let ages = [{a}, {b}, {c}, {d}]
+answer count x in ages where x > {t}
+A: {len([x for x in [a,b,c,d] if x > t])}
+R: {len([x for x in [a,b,c,d] if x > t])} of them are older than {t}.
+R: Older than {t}: {len([x for x in [a,b,c,d] if x > t])}.
+Q: a fifth one comes, she is {e}
+V: let ages = [{a}, {b}, {c}, {d}, {e}]
+answer count x in ages where x > {t}
+A: {len([x for x in [a,b,c,d,e] if x > t])}
+R: Now {len([x for x in [a,b,c,d,e] if x > t])} are older than {t}.
+R: That makes {len([x for x in [a,b,c,d,e] if x > t])} over {t}.
+=== lc13
+a = 3..9
+b = 3..9
+c = 3..9
+d = 1..9
+if len(set([a, b, c, d])) == 4
+let s = [a, b, c]
+let who = ["Hana", "Luca", "Femi"][s.index(min(s))]
+let s2 = [a, b, c, d]
+let who2 = ["Hana", "Luca", "Femi", "Kofi"][s2.index(min(s2))]
+Q: Goals this season: Hana {a}, Luca {b}, Femi {c}. Who has the fewest?
+V: let goals = {{"Hana": {a}, "Luca": {b}, "Femi": {c} }}
+let least = min(values(goals))
+answer (who: first([p for p in keys(goals) where get(goals, p) = least]), goals: least)
+A: (who: "{who}", goals: {min(s)})
+R: {who} has the fewest, {min(s)} goals.
+R: Fewest goals: {who} with {min(s)}.
+Q: Kofi has {d} as well, who's fewest with him in?
+V: let goals = {{"Hana": {a}, "Luca": {b}, "Femi": {c}, "Kofi": {d} }}
+let least = min(values(goals))
+answer (who: first([p for p in keys(goals) where get(goals, p) = least]), goals: least)
+A: (who: "{who2}", goals: {min(s2)})
+R: {who2} has the fewest with {min(s2)}.
+R: It's {who2}, {min(s2)} goals.
+=== lc14
+p = 1.20..2.90 / 0.10
+q = 1.50..4.80 / 0.10
+r = 2.20..6.90 / 0.10
+Q: Milk {p:2}, cheese {q:2}, bread {r:2}. What's the bill?
+V: answer {p} + {q} + {r}
+A: {p+q+r:2}
+R: The bill is {p+q+r:2}.
+R: That comes to {p+q+r:2} in all.
+Q: Add a bag of apples for {q:2}, same as the cheese.
+V: answer {p} + {q} + {r} + {q}
+A: {p+2*q+r:2}
+R: With the apples it is {p+2*q+r:2}.
+R: Then you pay {p+2*q+r:2}.
+=== lc15
+a = 25..60
+b = 25..60
+c = 25..60
+d = 25..60
+e = 25..60
+if e != a and e != b and e != c and e != d
+Q: Run times in minutes: {a}, {b}, {c}, {d} and {e}. Average?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: The average is {dec((a+b+c+d+e)/5, 1)} minutes.
+R: {dec((a+b+c+d+e)/5, 1)} minutes on average.
+Q: Without the {e} one?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: Then it's {dec((a+b+c+d)/4, 1)} minutes.
+R: The other four average {dec((a+b+c+d)/4, 1)}.
+=== lc16
+a = 3..15
+b = 3..15
+c = 3..15
+d = 2..12
+Q: Three parcels to post, {a}, {b} and {c} kilos. What do they weigh all together?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Together they weigh {a+b+c} kilos.
+R: {a+b+c} kilos in total.
+Q: Oh wait, there is a fourth one, {d} kilos.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Then it is {a+b+c+d} kilos.
+R: All four weigh {a+b+c+d} kilos.
+=== lc17
+a = 150..190
+b = 150..190
+c = 150..190
+d = 150..190
+if len(set([a, b, c, d])) == 4
+Q: Petrol prices round here in cents per litre: {a} / {b} / {c} / {d}. The cheapest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer min(xs)
+A: {min(a,b,c,d)}
+R: The cheapest is {min(a,b,c,d)} cents a litre.
+R: {min(a,b,c,d)} cents.
+Q: The first station is closed, ignore it.
+V: let xs = [{b}, {c}, {d}]
+answer min(xs)
+A: {min(b,c,d)}
+R: Then the cheapest is {min(b,c,d)} cents.
+R: Without it, {min(b,c,d)} cents a litre.
+=== lc18
+a = 9..15
+b = 9..15
+c = 9..15
+d = 9..15
+Q: Ana is {a}, Ben is {b}, Cleo is {c} and Dev is {d}. What's their average age?
+V: let ages = [{a}, {b}, {c}, {d}]
+answer round(mean(ages), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: Their average age is {dec((a+b+c+d)/4, 1)}.
+R: {dec((a+b+c+d)/4, 1)} years on average.
+Q: Ben is not coming. Average of the other three?
+V: let ages = [{a}, {c}, {d}]
+answer round(mean(ages), 1)
+A: {dec((a+c+d)/3, 1)}
+R: Without Ben it is {dec((a+c+d)/3, 1)} years.
+R: The other three average {dec((a+c+d)/3, 1)}.
+=== lc19
+a = 15..35
+b = 15..35
+c = 15..35
+bonus = 4..12
+t = 90..100
+if a + b + c + bonus < t
+Q: To pass I need {t} points. I have {a}, {b} and {c} from the first three tasks. How many more do I need?
+V: let got = [{a}, {b}, {c}]
+answer {t} - sum(got)
+A: {t - a - b - c}
+R: You need {t - a - b - c} more points.
+R: {t - a - b - c} points short.
+Q: There are also {bonus} bonus points I forgot.
+V: let got = [{a}, {b}, {c}, {bonus}]
+answer {t} - sum(got)
+A: {t - a - b - c - bonus}
+R: Then you still need {t - a - b - c - bonus}.
+R: With the bonus you are {t - a - b - c - bonus} short.
+=== lc20
+a = 4..19
+b = 4..19
+c = 4..19
+d = 4..19
+if len(set([a, b, c, d])) == 4
+let s = [a, b, c]
+let who = ["Red", "Blue", "Green"][s.index(max(s))]
+let s2 = [a, b, c, d]
+let who2 = ["Red", "Blue", "Green", "Yellow"][s2.index(max(s2))]
+Q: red {a} blue {b} green {c}, which team is ahead
+V: let score = {{"Red": {a}, "Blue": {b}, "Green": {c} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{who}", score: {max(s)})
+R: {who} is ahead with {max(s)}.
+R: Team {who}, on {max(s)}.
+Q: yellow just got {d}
+V: let score = {{"Red": {a}, "Blue": {b}, "Green": {c}, "Yellow": {d} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{who2}", score: {max(s2)})
+R: {who2} is ahead with {max(s2)}.
+R: Now it's {who2}, on {max(s2)}.
+=== lc21
+a = 8.50..14.50 / 0.50
+b = 6.00..12.00 / 0.50
+c = 10.00..18.00 / 0.50
+Q: Receipts: {a:2}, {b:2}, {c:2}. What did I spend in total?
+V: answer {a} + {b} + {c}
+A: {a+b+c:2}
+R: You spent {a+b+c:2} in total.
+R: Altogether that's {a+b+c:2}.
+Q: Actually the second one wasn't mine, leave it out.
+V: answer {a} + {c}
+A: {a+c:2}
+R: Without it, {a+c:2}.
+R: Then you spent {a+c:2}.
+=== lc23
+a = 150..165
+b = 160..180
+c = 160..180
+d = 170..185
+if len(set([a, b, c, d])) == 4
+let s = [a, b, c]
+let who = ["Pia", "Joe", "Max"][s.index(max(s))]
+let s2 = [a, b, c, d]
+let who2 = ["Pia", "Joe", "Max", "Eva"][s2.index(max(s2))]
+Q: Heights in cm: Pia {a}, Joe {b}, Max {c}. Who is the tallest?
+V: let h = {{"Pia": {a}, "Joe": {b}, "Max": {c} }}
+let top = max(values(h))
+answer (who: first([p for p in keys(h) where get(h, p) = top]), cm: top)
+A: (who: "{who}", cm: {max(s)})
+R: {who} is the tallest at {max(s)} cm.
+R: {who}, {max(s)} cm.
+Q: Eva is {d} cm. Does she change it?
+V: let h = {{"Pia": {a}, "Joe": {b}, "Max": {c}, "Eva": {d} }}
+let top = max(values(h))
+answer (who: first([p for p in keys(h) where get(h, p) = top]), cm: top)
+A: (who: "{who2}", cm: {max(s2)})
+R: Now the tallest is {who2} at {max(s2)} cm.
+R: {who2} is tallest with {max(s2)} cm.
+=== lc24
+a = 60..110
+b = 60..110
+c = 60..110
+d = 60..110
+e = 20..45
+if a + b + c + d + e < 400
+Q: Got a 400 cm length of pipe. Cut {a}, {b}, {c} and {d} off it. What's left, cm?
+V: let cuts = [{a}, {b}, {c}, {d}]
+answer 400 - sum(cuts)
+A: {400 - a - b - c - d}
+R: {400 - a - b - c - d} cm left.
+R: You have {400 - a - b - c - d} cm of pipe left.
+Q: Forgot one more cut of {e}.
+V: let cuts = [{a}, {b}, {c}, {d}, {e}]
+answer 400 - sum(cuts)
+A: {400 - a - b - c - d - e}
+R: Then {400 - a - b - c - d - e} cm is left.
+R: That leaves {400 - a - b - c - d - e} cm.
+=== lc25
+a = 3..12
+b = 3..12
+c = 3..12
+d = 2..8
+Q: I got {a} stickers from Mum, {b} from Dad and {c} from Gran. How many do I have?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: You have {a+b+c} stickers!
+R: That is {a+b+c} stickers in all.
+Q: and my uncle gave {d} too
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Now you have {a+b+c+d} stickers.
+R: With your uncle's it's {a+b+c+d}.
+=== lc26
+a = 10..45
+b = 10..45
+c = 10..45
+d = 10..45
+e = 50..90
+if len(set([a, b, c, d])) == 4
+Q: Please, my numbers is {a}, {b}, {c}, {d}. What is the biggest and the smallest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (big: max(xs), small: min(xs))
+A: (big: {max(a,b,c,d)}, small: {min(a,b,c,d)})
+R: The biggest is {max(a,b,c,d)} and the smallest is {min(a,b,c,d)}.
+R: Biggest {max(a,b,c,d)}, smallest {min(a,b,c,d)}.
+Q: I forget one number, {e}. Again please.
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer (big: max(xs), small: min(xs))
+A: (big: {e}, small: {min(a,b,c,d)})
+R: Now the biggest is {e} and the smallest is {min(a,b,c,d)}.
+R: Biggest {e}, smallest {min(a,b,c,d)}.
+=== lc27
+a = 1..6
+b = 1..6
+c = 1..6
+d = 1..6
+e = 1..6
+t = 2..4
+Q: Board game, I threw {a}, {b}, {c} and {d}. How many throws were above {t}?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer count x in xs where x > {t}
+A: {len([x for x in [a,b,c,d] if x > t])}
+R: Above {t}: {len([x for x in [a,b,c,d] if x > t])}.
+R: That is {len([x for x in [a,b,c,d] if x > t])} of the throws.
+Q: Then I threw a {e}. Count again?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > {t}
+A: {len([x for x in [a,b,c,d,e] if x > t])}
+R: Now {len([x for x in [a,b,c,d,e] if x > t])} are above {t}.
+R: With the new throw it is {len([x for x in [a,b,c,d,e] if x > t])}.
+=== lc28
+a = 12..30
+b = 12..30
+c = 12..30
+d = 12..30
+if len(set([a, b, c])) == 3 and len(set([a, b + 6, c])) == 3
+let s = [a, b, c]
+let who = ["Tom", "Ana", "Raj"][s.index(max(s))]
+let s3 = [a, b + 6, c]
+Q: Hey, Tom did {a} laps, Ana did {b} and Raj did {c}. Who did the most?
+V: let laps = {{"Tom": {a}, "Ana": {b}, "Raj": {c} }}
+let top = max(values(laps))
+answer (who: first([p for p in keys(laps) where get(laps, p) = top]), laps: top)
+A: (who: "{who}", laps: {max(s)})
+R: {who} did the most, {max(s)} laps.
+R: Most laps: {who}, with {max(s)}.
+Q: Oh and Ana actually did {b + 6}, I miscounted.
+V: let laps = {{"Tom": {a}, "Ana": {b + 6}, "Raj": {c} }}
+let top = max(values(laps))
+answer (who: first([p for p in keys(laps) where get(laps, p) = top]), laps: top)
+A: (who: "{['Tom','Ana','Raj'][s3.index(max(s3))]}", laps: {max(s3)})
+R: Then {['Tom','Ana','Raj'][s3.index(max(s3))]} did the most with {max(s3)} laps.
+R: {['Tom','Ana','Raj'][s3.index(max(s3))]} is on top with {max(s3)}.
+=== lc29
+a = 14..30
+b = 14..30
+c = 14..30
+d = 14..30
+e = 14..30
+f = 3..9
+Q: A tradesman's day: jobs took {a}, {b}, {c}, {d} and {e} minutes. Average per job?
+V: let jobs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(jobs), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: {dec((a+b+c+d+e)/5, 1)} minutes per job on average.
+R: Your average is {dec((a+b+c+d+e)/5, 1)} minutes.
+Q: One quick job of {f} minutes got left off the list.
+V: let jobs = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(jobs), 1)
+A: {dec((a+b+c+d+e+f)/6, 1)}
+R: With that job the average is {dec((a+b+c+d+e+f)/6, 1)} minutes.
+R: It drops to {dec((a+b+c+d+e+f)/6, 1)} minutes.
+=== lc30
+a = 100..250
+b = 100..250
+c = 100..250
+d = 100..250
+t = 600..800
+if a + b + c + d < t - 100
+Q: Sales this week in dollars were {a}, {b}, {c} and {d}, and I want to hit {t}. What's missing?
+V: let sales = [{a}, {b}, {c}, {d}]
+answer {t} - sum(sales)
+A: {t - a - b - c - d}
+R: You are {t - a - b - c - d} dollars short.
+R: {t - a - b - c - d} dollars missing.
+Q: The target was lowered to {t - 100}.
+V: let sales = [{a}, {b}, {c}, {d}]
+answer {t - 100} - sum(sales)
+A: {t - 100 - a - b - c - d}
+R: Then you need {t - 100 - a - b - c - d} dollars more.
+R: Only {t - 100 - a - b - c - d} dollars missing now.
+=== lc31
+a = 4..11
+b = 4..11
+c = 4..11
+if len(set([a, b, c])) == 3 and len(set([a + 5, b, c])) == 3
+let s = [a, b, c]
+let who = ["Nils", "Sofia", "Kwame"][s.index(max(s))]
+Q: Nils has {a} points, Sofia has {b}, Kwame has {c}. Who's winning?
+V: let pts = {{"Nils": {a}, "Sofia": {b}, "Kwame": {c} }}
+let top = max(values(pts))
+answer (who: first([p for p in keys(pts) where get(pts, p) = top]), points: top)
+A: (who: "{who}", points: {max(s)})
+R: {who} is winning with {max(s)} points.
+R: {who}, {max(s)} points.
+Q: What if Nils gets {a + 5} instead?
+V: let pts = {{"Nils": {a + 5}, "Sofia": {b}, "Kwame": {c} }}
+let top = max(values(pts))
+answer (who: first([p for p in keys(pts) where get(pts, p) = top]), points: top)
+A: (who: "{['Nils','Sofia','Kwame'][[a+5,b,c].index(max(a+5,b,c))]}", points: {max(a+5,b,c)})
+R: Then {['Nils','Sofia','Kwame'][[a+5,b,c].index(max(a+5,b,c))]} would lead with {max(a+5,b,c)}.
+R: {['Nils','Sofia','Kwame'][[a+5,b,c].index(max(a+5,b,c))]} with {max(a+5,b,c)} points.
+=== lc32
+a = 3..8
+b = 3..8
+c = 3..8
+d = 3..8
+Q: Homework hours Mon to Thu were {a}, {b}, {c} and {d}. Total for the four days?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: {a+b+c+d} hours of homework in total.
+R: Over the four days that's {a+b+c+d} hours.
+Q: Friday I did {a} again.
+V: answer {a} + {b} + {c} + {d} + {a}
+A: {2*a+b+c+d}
+R: Then the week comes to {2*a+b+c+d} hours.
+R: Altogether {2*a+b+c+d} hours.
+=== lc33
+a = 2.0..4.5 / 0.5
+b = 2.0..4.5 / 0.5
+c = 2.0..4.5 / 0.5
+d = 2.0..4.5 / 0.5
+Q: Four runs this month, {a:2}, {b:2}, {c:2}, {d:2} km. Mean distance?
+V: let runs = [{a}, {b}, {c}, {d}]
+answer round(mean(runs), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: The mean is {dec((a+b+c+d)/4, 2)} km.
+R: About {dec((a+b+c+d)/4, 2)} km a run.
+Q: add my fifth run, {a + 1:2}
+V: let runs = [{a}, {b}, {c}, {d}, {a + 1}]
+answer round(mean(runs), 2)
+A: {dec((2*a+b+c+d+1)/5, 2)}
+R: Then it is {dec((2*a+b+c+d+1)/5, 2)} km on average.
+R: The new mean is {dec((2*a+b+c+d+1)/5, 2)} km.
+=== lc34
+a = 40..99
+b = 40..99
+c = 40..99
+d = 40..99
+e = 40..99
+t = 60..75
+Q: marks {a} {b} {c} {d} {e}, pass is {t} — how many passed (at least {t})?
+V: let marks = [{a}, {b}, {c}, {d}, {e}]
+answer count x in marks where x >= {t}
+A: {len([x for x in [a,b,c,d,e] if x >= t])}
+R: Number that passed: {len([x for x in [a,b,c,d,e] if x >= t])}.
+R: {len([x for x in [a,b,c,d,e] if x >= t])} reached {t} or more.
+Q: What if pass was {t + 10}?
+V: let marks = [{a}, {b}, {c}, {d}, {e}]
+answer count x in marks where x >= {t + 10}
+A: {len([x for x in [a,b,c,d,e] if x >= t + 10])}
+R: With a pass mark of {t + 10}: {len([x for x in [a,b,c,d,e] if x >= t + 10])}.
+R: Then {len([x for x in [a,b,c,d,e] if x >= t + 10])} would pass.
+=== lc35
+a = 20..60
+b = 20..60
+c = 20..60
+t = 100..150
+if a + b + 2 * c < t - 5
+Q: I want to read {t} pages by Sunday. Did {a} Friday, {b} Saturday and {c} today. How far off am I?
+V: let done = [{a}, {b}, {c}]
+answer {t} - sum(done)
+A: {t - a - b - c}
+R: You still have {t - a - b - c} pages to go.
+R: {t - a - b - c} pages left to read.
+Q: ok and if I'd also done {c} yesterday?
+V: let done = [{a}, {b}, {c}, {c}]
+answer {t} - sum(done)
+A: {t - a - b - 2*c}
+R: Then you would have {t - a - b - 2*c} pages left.
+R: That leaves {t - a - b - 2*c}.
+=== lc36
+a = 120..300
+b = 120..300
+c = 120..300
+d = 120..300
+Q: Four tickets cost {a}, {b}, {c} and {d} kr. Which is the dearest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs)
+A: {max(a,b,c,d)}
+R: The dearest costs {max(a,b,c,d)} kr.
+R: {max(a,b,c,d)} kr is the most expensive.
+Q: If I leave out the first, what is the dearest?
+V: let xs = [{b}, {c}, {d}]
+answer max(xs)
+A: {max(b,c,d)}
+R: Then the dearest is {max(b,c,d)} kr.
+R: {max(b,c,d)} kr.
+=== lc37
+a = 5..15
+b = 5..15
+c = 5..15
+d = 5..15
+e = 5..15
+Q: Five days of swimming, lengths per day: {a}, {b}, {c}, {d}, {e}. How many lengths in total?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer sum(xs)
+A: {a+b+c+d+e}
+R: {a+b+c+d+e} lengths in total.
+R: You swam {a+b+c+d+e} lengths that week.
+Q: The {c} was really {c + 3}.
+V: let xs = [{a}, {b}, {c + 3}, {d}, {e}]
+answer sum(xs)
+A: {a+b+c+d+e+3}
+R: Then it is {a+b+c+d+e+3} lengths.
+R: Corrected, you swam {a+b+c+d+e+3} lengths.
+=== lc38
+a = 60..95
+b = 60..95
+c = 60..95
+d = 60..95
+if len(set([a, b, c, d])) == 4
+Q: I need the best and the worst of my four quiz results: {a}, {b}, {c}, {d}.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (best: max(xs), worst: min(xs))
+A: (best: {max(a,b,c,d)}, worst: {min(a,b,c,d)})
+R: Best was {max(a,b,c,d)}, worst was {min(a,b,c,d)}.
+R: {max(a,b,c,d)} at best and {min(a,b,c,d)} at worst.
+Q: Throw out the worst one. Best and worst now?
+V: let xs = [{a}, {b}, {c}, {d}]
+let rest = [x for x in xs where x > min(xs)]
+answer (best: max(rest), worst: min(rest))
+A: (best: {max(a,b,c,d)}, worst: {sorted([a,b,c,d])[1]})
+R: Best is still {max(a,b,c,d)} and worst is now {sorted([a,b,c,d])[1]}.
+R: {max(a,b,c,d)} best, {sorted([a,b,c,d])[1]} worst.
+=== lc39
+a = 12..40
+b = 12..40
+c = 12..40
+d = 8..30
+Q: Three of us compared step counts in thousands, {a}, {b} and {c}. What do we have in total?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} thousand steps between you.
+R: Together that's {a+b+c} thousand.
+Q: Mei was left out, her number is {d}.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: With Mei it is {a+b+c+d} thousand.
+R: All four add up to {a+b+c+d} thousand.
+=== lc40
+a = 2.50..6.50 / 0.25
+b = 2.50..6.50 / 0.25
+c = 2.50..6.50 / 0.25
+d = 2.50..6.50 / 0.25
+Q: Rounds of drinks cost {a:2}, {b:2} and {c:2}. Average round?
+V: let rounds = [{a}, {b}, {c}]
+answer round(mean(rounds), 2)
+A: {dec((a+b+c)/3, 2)}
+R: An average round costs {dec((a+b+c)/3, 2)}.
+R: {dec((a+b+c)/3, 2)} a round on average.
+Q: There was a fourth round, {d:2}.
+V: let rounds = [{a}, {b}, {c}, {d}]
+answer round(mean(rounds), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: Then an average round is {dec((a+b+c+d)/4, 2)}.
+R: Over four rounds it's {dec((a+b+c+d)/4, 2)} each.
+=== lc41
+a = 20..80
+b = 20..80
+c = 20..80
+d = 20..80
+if len(set([a, b, c, d, a + 5])) == 5
+Q: Passengers on the bus at the first four stops: {a}, {b}, {c}, {d}. Which stop had the fewest?
+V: let stop = {{"first": {a}, "second": {b}, "third": {c}, "fourth": {d} }}
+let least = min(values(stop))
+answer (stop: first([k for k in keys(stop) where get(stop, k) = least]), people: least)
+A: (stop: "{['first','second','third','fourth'][[a,b,c,d].index(min(a,b,c,d))]}", people: {min(a,b,c,d)})
+R: The {['first','second','third','fourth'][[a,b,c,d].index(min(a,b,c,d))]} stop had the fewest, {min(a,b,c,d)}.
+R: Fewest at the {['first','second','third','fourth'][[a,b,c,d].index(min(a,b,c,d))]} stop: {min(a,b,c,d)}.
+Q: The fifth stop had {a + 5} getting on. Now which stop had the fewest?
+V: let stop = {{"first": {a}, "second": {b}, "third": {c}, "fourth": {d}, "fifth": {a + 5} }}
+let least = min(values(stop))
+answer (stop: first([k for k in keys(stop) where get(stop, k) = least]), people: least)
+A: (stop: "{['first','second','third','fourth','fifth'][[a,b,c,d,a+5].index(min(a,b,c,d,a+5))]}", people: {min(a,b,c,d,a+5)})
+R: The {['first','second','third','fourth','fifth'][[a,b,c,d,a+5].index(min(a,b,c,d,a+5))]} stop had the fewest, {min(a,b,c,d,a+5)}.
+R: Fewest: the {['first','second','third','fourth','fifth'][[a,b,c,d,a+5].index(min(a,b,c,d,a+5))]} stop with {min(a,b,c,d,a+5)}.
+=== lc42
+a = 18..60
+b = 18..60
+c = 18..60
+d = 18..60
+e = 18..60
+Q: rain in mm for the five days: {a}, {b}, {c}, {d}, {e}. How much fell in all?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer sum(xs)
+A: {a+b+c+d+e}
+R: {a+b+c+d+e} mm of rain in all.
+R: Altogether {a+b+c+d+e} mm fell.
+Q: average per day?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: {dec((a+b+c+d+e)/5, 1)} mm a day.
+R: That is {dec((a+b+c+d+e)/5, 1)} mm per day.
+Q: it was dry on a sixth day, count that one too
+V: let xs = [{a}, {b}, {c}, {d}, {e}, 0]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d+e)/6, 1)}
+R: Over six days it is {dec((a+b+c+d+e)/6, 1)} mm a day.
+R: {dec((a+b+c+d+e)/6, 1)} mm per day then.
+=== lc43
+a = 1500..2400
+b = 1500..2400
+c = 1500..2400
+d = 1500..2400
+t = 6000..7200
+Q: Calories over three days: {a}, {b}, {c}. I promised myself no more than {t} for the three. Did I keep to it?
+V: let eaten = [{a}, {b}, {c}]
+let total = sum(eaten)
+answer (fits: total <= {t}, total: total, left: {t} - total)
+A: (fits: {"true" if a+b+c <= t else "false"}, total: {a+b+c}, left: {t - a - b - c})
+R: {"Yes" if a+b+c <= t else "No"}, you ate {a+b+c} in total.
+R: {"Yes" if a+b+c <= t else "No"}, the three days came to {a+b+c}.
+Q: Forgot a fourth day, {d}, and the limit for four days is {t + 2000}.
+V: let eaten = [{a}, {b}, {c}, {d}]
+let total = sum(eaten)
+answer (fits: total <= {t + 2000}, total: total, left: {t + 2000} - total)
+A: (fits: {"true" if a+b+c+d <= t + 2000 else "false"}, total: {a+b+c+d}, left: {t + 2000 - a - b - c - d})
+R: {"Yes" if a+b+c+d <= t + 2000 else "No"}, the four days came to {a+b+c+d}.
+R: {"Yes" if a+b+c+d <= t + 2000 else "No"}, you ate {a+b+c+d} in total.
+=== lc44
+a = 2..9
+b = 2..9
+c = 2..9
+d = 2..9
+Q: I ate {a:w} biscuits at ten, {b:w} at two and {c:w} at tea time. How many biscuits is that?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: That is {a+b+c} biscuits.
+R: You had {a+b+c} biscuits altogether.
+Q: Oh and {d:w} more before bed.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Then it is {a+b+c+d} biscuits.
+R: With those, {a+b+c+d} biscuits.
+=== lc45
+a = 4..16 / 2
+b = 3..12
+Q: Walked {a} km Monday, {b} km Tuesday and half of Monday's distance on Wednesday. What's the three-day total in km?
+V: answer {a} + {b} + {a} / 2
+A: {a + b + Fraction(a, 2)}
+R: You walked {a + b + Fraction(a, 2)} km in total.
+R: {a + b + Fraction(a, 2)} km over the three days.
+Q: Thursday was {b} again. Total now?
+V: answer {a} + {b} + {a} / 2 + {b}
+A: {a + 2*b + Fraction(a, 2)}
+R: Now it is {a + 2*b + Fraction(a, 2)} km.
+R: That brings it to {a + 2*b + Fraction(a, 2)} km.
+=== lc46
+a = 6..20
+b = 6..20
+c = 2..8
+if a != b
+Q: Pia has {a} marbles and Joe has {b}. Who has more, and by how many?
+V: let pia = {a}
+let joe = {b}
+answer (who: if pia > joe then "Pia" else "Joe", by: abs(pia - joe))
+A: (who: "{"Pia" if a > b else "Joe"}", by: {abs(a - b)})
+R: {"Pia" if a > b else "Joe"} has more, by {abs(a - b)}.
+R: {"Pia" if a > b else "Joe"} is ahead by {abs(a - b)} marbles.
+Q: Joe finds {c} more.
+V: let pia = {a}
+let joe = {b} + {c}
+answer (who: if pia > joe then "Pia" else if joe > pia then "Joe" else "nobody", by: abs(pia - joe))
+A: (who: "{"Pia" if a > b + c else "Joe" if b + c > a else "nobody"}", by: {abs(a - b - c)})
+R: {"Pia" if a > b + c else "Joe" if b + c > a else "Nobody"} is ahead, by {abs(a - b - c)}.
+R: The lead is {abs(a - b - c)}, for {"Pia" if a > b + c else "Joe" if b + c > a else "nobody"}.
+=== lc47
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+Q: Darts, 301 to go. I've hit {a}, {b}, {c} and {d}. What do I still need?
+V: let hits = [{a}, {b}, {c}, {d}]
+answer 301 - sum(hits)
+A: {301 - a - b - c - d}
+R: You still need {301 - a - b - c - d}.
+R: {301 - a - b - c - d} to go.
+Q: Add a treble twenty, so sixty more.
+V: let hits = [{a}, {b}, {c}, {d}, 60]
+answer 301 - sum(hits)
+A: {301 - a - b - c - d - 60}
+R: Now you need {301 - a - b - c - d - 60}.
+R: That leaves {301 - a - b - c - d - 60}.
+=== lc48
+a = 5..20
+b = 5..20
+c = 5..20
+if len(set([a, b, c])) == 3 and len(set([a, b + 7, c])) == 3
+let s = [a, b, c]
+let who = ["Lars", "Mina", "Yusuf"][s.index(max(s))]
+Q: Pocket money this week: Lars {a}, Mina {b}, Yusuf {c} euros. Who got the most, and what did they all get together?
+V: let m = {{"Lars": {a}, "Mina": {b}, "Yusuf": {c} }}
+let top = max(values(m))
+answer (who: first([k for k in keys(m) where get(m, k) = top]), together: sum(values(m)))
+A: (who: "{who}", together: {a+b+c})
+R: {who} got the most and together it is {a+b+c} euros.
+R: Most went to {who}; the three got {a+b+c} euros between them.
+Q: Mina's money should be {b + 7}.
+V: let m = {{"Lars": {a}, "Mina": {b + 7}, "Yusuf": {c} }}
+let top = max(values(m))
+answer (who: first([k for k in keys(m) where get(m, k) = top]), together: sum(values(m)))
+A: (who: "{["Lars","Mina","Yusuf"][[a,b+7,c].index(max(a,b+7,c))]}", together: {a+b+c+7})
+R: {["Lars","Mina","Yusuf"][[a,b+7,c].index(max(a,b+7,c))]} got the most and together it is {a+b+c+7} euros.
+R: Most went to {["Lars","Mina","Yusuf"][[a,b+7,c].index(max(a,b+7,c))]}; the three got {a+b+c+7} euros between them.
+=== lc49
+a = 11..29
+b = 11..29
+c = 11..29
+d = 11..29
+Q: here are my numbers; {a}; {b}; {c}; {d}. total pls
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: The total is {a+b+c+d}.
+R: {a+b+c+d} altogether.
+Q: and the average
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: The average is {dec((a+b+c+d)/4, 1)}.
+R: {dec((a+b+c+d)/4, 1)} on average.
+=== lc50
+a = 60..140
+b = 60..140
+c = 60..140
+Q: Three electricity bills came: {a}, {b} and {c} pounds. Average bill?
+V: let bills = [{a}, {b}, {c}]
+answer round(mean(bills), 2)
+A: {dec((a+b+c)/3, 2)}
+R: Your average bill is £{dec((a+b+c)/3, 2):2}.
+R: £{dec((a+b+c)/3, 2):2} per bill.
+Q: The {b} one was an error, it was only {b - 20}.
+V: let bills = [{a}, {b - 20}, {c}]
+answer round(mean(bills), 2)
+A: {dec((a+b+c-20)/3, 2)}
+R: Corrected, the average is £{dec((a+b+c-20)/3, 2):2}.
+R: Then it is £{dec((a+b+c-20)/3, 2):2} a bill.
+=== lc51
+a = 55..95
+b = 55..95
+c = 55..95
+d = 55..95
+e = 55..95
+t = 65..75
+r = 76..90
+Q: Class marks were {a}, {b}, {c}, {d}, {e}. How many got {t} or more?
+V: let marks = [{a}, {b}, {c}, {d}, {e}]
+answer count x in marks where x >= {t}
+A: {len([x for x in [a,b,c,d,e] if x >= t])}
+R: {len([x for x in [a,b,c,d,e] if x >= t])} pupils got {t} or more.
+R: At {t} or more: {len([x for x in [a,b,c,d,e] if x >= t])}.
+Q: Miss Kim re-marked the first paper and it's {r} now.
+V: let marks = [{r}, {b}, {c}, {d}, {e}]
+answer count x in marks where x >= {t}
+A: {len([x for x in [r,b,c,d,e] if x >= t])}
+R: Then {len([x for x in [r,b,c,d,e] if x >= t])} got {t} or more.
+R: After the re-mark, {len([x for x in [r,b,c,d,e] if x >= t])}.
+=== lc53
+a = 8..30
+b = 8..30
+c = 8..30
+if len(set([a, b, c])) == 3
+let s = [a, b, c]
+let who = ["Maya", "Ben", "Chen"][s.index(max(s))]
+let s2 = [a, b - 6, c]
+let who2 = ["Maya", "Ben", "Chen"][s2.index(max(s2))]
+if len(set(s2)) == 3 and b > 14
+Q: Maya has {a} stickers, Ben has {b} and Chen has {c}. Who has the most?
+V: let st = {{"Maya": {a}, "Ben": {b}, "Chen": {c} }}
+let top = max(values(st))
+answer (who: first([k for k in keys(st) where get(st, k) = top]), stickers: top)
+A: (who: "{who}", stickers: {max(s)})
+R: {who} has the most, {max(s)} stickers.
+R: It is {who} with {max(s)}.
+Q: Hold on, Ben has {b - 6}, not {b}.
+V: let st = {{"Maya": {a}, "Ben": {b - 6}, "Chen": {c} }}
+let top = max(values(st))
+answer (who: first([k for k in keys(st) where get(st, k) = top]), stickers: top)
+A: (who: "{who2}", stickers: {max(s2)})
+R: Then {who2} has the most, {max(s2)} stickers.
+R: {who2} leads with {max(s2)}.
+=== lc54
+a = 80..150
+b = 80..150
+c = 80..150
+x = 40..90
+if a + b + c + x < 500
+Q: Our team needs 500 points. So far: {a}, {b}, {c}. How many are still missing?
+V: let got = [{a}, {b}, {c}]
+answer 500 - sum(got)
+A: {500 - a - b - c}
+R: {500 - a - b - c} points are still missing.
+R: You need {500 - a - b - c} more.
+Q: A late score of {x} came in.
+V: let got = [{a}, {b}, {c}, {x}]
+answer 500 - sum(got)
+A: {500 - a - b - c - x}
+R: Then {500 - a - b - c - x} are still missing.
+R: That leaves {500 - a - b - c - x} to find.
+=== lc55
+a = 3..12
+b = 3..12
+c = 3..12
+d = 3..12
+t = 5..8
+Q: Rides at the park took {a}, {b}, {c} and {d} minutes. How many were under {t} minutes?
+V: let rides = [{a}, {b}, {c}, {d}]
+answer count x in rides where x < {t}
+A: {len([x for x in [a,b,c,d] if x < t])}
+R: Rides under {t} minutes: {len([x for x in [a,b,c,d] if x < t])}.
+R: Under {t} minutes: {len([x for x in [a,b,c,d] if x < t])}.
+Q: And how many under {t + 3}?
+V: let rides = [{a}, {b}, {c}, {d}]
+answer count x in rides where x < {t + 3}
+A: {len([x for x in [a,b,c,d] if x < t + 3])}
+R: Rides under {t + 3} minutes: {len([x for x in [a,b,c,d] if x < t + 3])}.
+R: That is {len([x for x in [a,b,c,d] if x < t + 3])}.
+=== lc56
+a = 8..20
+b = 8..20
+c = 4..12
+d = 4..12
+n = 3..6
+Q: Dinner for four came to pizza {a:2}, pasta {b:2}, salad {c:2} and drinks {d:2}. What's that split four ways?
+V: let bill = [{a}, {b}, {c}, {d}]
+answer round(sum(bill) / 4, 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: Each person pays {dec((a+b+c+d)/4, 2):2}.
+R: {dec((a+b+c+d)/4, 2):2} each.
+Q: What if there were {n:w} of us instead?
+V: let bill = [{a}, {b}, {c}, {d}]
+answer round(sum(bill) / {n}, 2)
+A: {dec((a+b+c+d)/n, 2)}
+R: Then it is {dec((a+b+c+d)/n, 2):2} each.
+R: Each would pay {dec((a+b+c+d)/n, 2):2}.
+=== lc57
+a = 10..60
+b = 10..60
+c = 10..60
+d = 10..60
+e = 10..60
+Q: Wages for the staff, in pounds a day: {a}, {b}, {c}, {d}, {e}. How many earn more than the average?
+V: let w = [{a}, {b}, {c}, {d}, {e}]
+let avg = mean(w)
+answer count x in w where x > avg
+A: {len([x for x in [a,b,c,d,e] if x * 5 > a+b+c+d+e])}
+R: {len([x for x in [a,b,c,d,e] if x * 5 > a+b+c+d+e])} earn above the average.
+R: Above average: {len([x for x in [a,b,c,d,e] if x * 5 > a+b+c+d+e])} people.
+Q: The last one is leaving, so without them?
+V: let w = [{a}, {b}, {c}, {d}]
+let avg = mean(w)
+answer count x in w where x > avg
+A: {len([x for x in [a,b,c,d] if x * 4 > a+b+c+d])}
+R: Then {len([x for x in [a,b,c,d] if x * 4 > a+b+c+d])} are above the average.
+R: Without the last one it is {len([x for x in [a,b,c,d] if x * 4 > a+b+c+d])}.
+=== lc58
+a = 40..180
+b = 40..180
+c = 40..180
+d = 10..60
+Q: Three jars: {a} cents, {b} cents, {c} cents. How much is in all of them?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: There are {a+b+c} cents in the jars.
+R: {a+b+c} cents altogether.
+Q: Found {d} cents under the sofa too!
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Now it is {a+b+c+d} cents.
+R: With the sofa money, {a+b+c+d} cents.
+=== lc59
+a = 180..300
+b = 180..300
+c = 180..300
+d = 280..360
+if len(set([a, b, c])) == 3
+Q: Joists measure {a}, {b} and {c} cm. Longest?
+V: let xs = [{a}, {b}, {c}]
+answer max(xs)
+A: {max(a,b,c)}
+R: The longest is {max(a,b,c)} cm.
+R: {max(a,b,c)} cm.
+Q: Swap the {b} one for a {d} cm one.
+V: let xs = [{a}, {d}, {c}]
+answer max(xs)
+A: {max(a,c,d)}
+R: Then the longest is {max(a,c,d)} cm.
+R: It becomes {max(a,c,d)} cm.
+=== lc60
+a = 5..10
+b = 5..10
+c = 5..10
+d = 5..10
+e = 5..10
+if e != a and e != b and e != c and e != d
+Q: My English scores: {a} {b} {c} {d} {e}. What is the average, please?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: Your average is {dec((a+b+c+d+e)/5, 1)}.
+R: The average is {dec((a+b+c+d+e)/5, 1)}.
+Q: The score {e} was wrong. It is {e - 3}.
+V: let xs = [{a}, {b}, {c}, {d}, {e - 3}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d+e-3)/5, 1)}
+R: Then the average is {dec((a+b+c+d+e-3)/5, 1)}.
+R: With that change it is {dec((a+b+c+d+e-3)/5, 1)}.
+=== lc61
+a = 40..120
+b = 40..120
+c = 40..120
+d = 40..120
+e = 40..120
+f = 40..120
+if len(set([a, b, c, d, e, f])) == 6
+let s = [a, b, c, d, e]
+let day = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"][s.index(max(s))]
+Q: The bakery sold {a} loaves on Monday, {b} on Tuesday, {c} on Wednesday, {d} on Thursday and {e} on Friday. Which day sold the most?
+V: let sold = {{"Monday": {a}, "Tuesday": {b}, "Wednesday": {c}, "Thursday": {d}, "Friday": {e} }}
+let top = max(values(sold))
+answer (day: first([k for k in keys(sold) where get(sold, k) = top]), loaves: top)
+A: (day: "{day}", loaves: {max(s)})
+R: {day} sold the most, {max(s)} loaves.
+R: Best day was {day} with {max(s)}.
+Q: Saturday sold {f}. Which day is the best now?
+V: let sold = {{"Monday": {a}, "Tuesday": {b}, "Wednesday": {c}, "Thursday": {d}, "Friday": {e}, "Saturday": {f} }}
+let top = max(values(sold))
+answer (day: first([k for k in keys(sold) where get(sold, k) = top]), loaves: top)
+A: (day: "{["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][[a,b,c,d,e,f].index(max(a,b,c,d,e,f))]}", loaves: {max(a,b,c,d,e,f)})
+R: {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][[a,b,c,d,e,f].index(max(a,b,c,d,e,f))]} is the best, {max(a,b,c,d,e,f)} loaves.
+R: The best day is {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][[a,b,c,d,e,f].index(max(a,b,c,d,e,f))]} with {max(a,b,c,d,e,f)}.
+=== lc62
+a = 68..80
+b = 68..80
+c = 68..80
+d = 68..80
+if len(set([a, b, c, d])) == 4 and len(set([a, b + 5, c, d])) == 4
+let s = [a, b, c, d]
+let who = ["Alvaro", "Ingrid", "Tariq", "Zoe"][s.index(min(s))]
+Q: Golf, lowest wins. Alvaro {a}, Ingrid {b}, Tariq {c}, Zoe {d}. Who's winning?
+V: let strokes = {{"Alvaro": {a}, "Ingrid": {b}, "Tariq": {c}, "Zoe": {d} }}
+let low = min(values(strokes))
+answer (who: first([k for k in keys(strokes) where get(strokes, k) = low]), strokes: low)
+A: (who: "{who}", strokes: {min(s)})
+R: {who} is winning with {min(s)} strokes.
+R: {who}, on {min(s)}.
+Q: Ingrid had a penalty and she's on {b + 5} now.
+V: let strokes = {{"Alvaro": {a}, "Ingrid": {b + 5}, "Tariq": {c}, "Zoe": {d} }}
+let low = min(values(strokes))
+answer (who: first([k for k in keys(strokes) where get(strokes, k) = low]), strokes: low)
+A: (who: "{["Alvaro", "Ingrid", "Tariq", "Zoe"][[a, b + 5, c, d].index(min(a, b + 5, c, d))]}", strokes: {min(a, b + 5, c, d)})
+R: Now {["Alvaro", "Ingrid", "Tariq", "Zoe"][[a, b + 5, c, d].index(min(a, b + 5, c, d))]} is winning with {min(a, b + 5, c, d)}.
+R: {["Alvaro", "Ingrid", "Tariq", "Zoe"][[a, b + 5, c, d].index(min(a, b + 5, c, d))]} leads on {min(a, b + 5, c, d)}.
+=== lc63
+a = 50..99
+b = 50..99
+c = 50..99
+d = 50..99
+Q: Monthly electricity units: {a}, {b}, {c}, {d}. How much did I use over the four months?
+V: let units = [{a}, {b}, {c}, {d}]
+answer sum(units)
+A: {a+b+c+d}
+R: {a+b+c+d} units over the four months.
+R: You used {a+b+c+d} units.
+Q: Oops, month three was {c + 12}.
+V: let units = [{a}, {b}, {c + 12}, {d}]
+answer sum(units)
+A: {a+b+c+d+12}
+R: Then it is {a+b+c+d+12} units.
+R: Corrected, that is {a+b+c+d+12} units.
+=== lc64
+a = 120..250
+b = 120..250
+c = 120..250
+t = 700..900
+if a + b + c + a // 4 < t
+Q: Booked three holiday things: flights {a}, hotel {b}, trips {c} euros. If my budget is {t}, how much of it is left?
+V: let costs = [{a}, {b}, {c}]
+answer {t} - sum(costs)
+A: {t - a - b - c}
+R: You have {t - a - b - c} euros left.
+R: {t - a - b - c} euros of the budget is left.
+Q: Insurance is {a // 4} more.
+V: let costs = [{a}, {b}, {c}, {a // 4}]
+answer {t} - sum(costs)
+A: {t - a - b - c - a // 4}
+R: Then {t - a - b - c - a // 4} euros are left.
+R: That leaves {t - a - b - c - a // 4} euros.
+=== lc65
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+t = 30..45
+Q: Customers per hour were {a}, {b}, {c} and {d}. In how many hours did we get over {t}?
+V: let hours = [{a}, {b}, {c}, {d}]
+answer count x in hours where x > {t}
+A: {len([x for x in [a,b,c,d] if x > t])}
+R: Hours over {t}: {len([x for x in [a,b,c,d] if x > t])}.
+R: {len([x for x in [a,b,c,d] if x > t])} of the hours were over {t}.
+Q: Make that {t + 10} and over.
+V: let hours = [{a}, {b}, {c}, {d}]
+answer count x in hours where x >= {t + 10}
+A: {len([x for x in [a,b,c,d] if x >= t + 10])}
+R: Hours with {t + 10} or more: {len([x for x in [a,b,c,d] if x >= t + 10])}.
+R: Then it is {len([x for x in [a,b,c,d] if x >= t + 10])}.
+=== lc66
+a = 10..30
+b = 10..30
+c = 10..30
+d = 10..30
+e = 10..30
+f = 10..30
+Q: {a} {b} {c} {d} {e} - add them up
+V: answer {a} + {b} + {c} + {d} + {e}
+A: {a+b+c+d+e}
+R: They add up to {a+b+c+d+e}.
+R: {a+b+c+d+e}.
+Q: plus {f}
+V: answer {a} + {b} + {c} + {d} + {e} + {f}
+A: {a+b+c+d+e+f}
+R: That makes {a+b+c+d+e+f}.
+R: {a+b+c+d+e+f} now.
+=== lc67
+a = 8..20
+b = 8..20
+c = 8..20
+Q: Ola scored {a} and Pim scored {b} and Qin scored {c}, what do the three of them have together?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: The three have {a+b+c} together.
+R: Together {a+b+c} points.
+Q: Ola's was {a + 2} really.
+V: answer {a + 2} + {b} + {c}
+A: {a+b+c+2}
+R: Then they have {a+b+c+2} together.
+R: With Ola's right score, {a+b+c+2}.
+=== lc68
+a = 45..60
+b = 45..60
+c = 45..60
+d = 40..44
+if len(set([a, b, c])) == 3
+let s = [a, b, c]
+let who = ["Ann", "Bo", "Cy"][s.index(min(s))]
+Q: Swim race in seconds, fastest wins: Ann {a}, Bo {b}, Cy {c}. Who won?
+V: let t = {{"Ann": {a}, "Bo": {b}, "Cy": {c} }}
+let fast = min(values(t))
+answer (who: first([k for k in keys(t) where get(t, k) = fast]), seconds: fast)
+A: (who: "{who}", seconds: {min(s)})
+R: {who} won in {min(s)} seconds.
+R: The winner is {who}, {min(s)} seconds.
+Q: Di's time was {d}, she swam late.
+V: let t = {{"Ann": {a}, "Bo": {b}, "Cy": {c}, "Di": {d} }}
+let fast = min(values(t))
+answer (who: first([k for k in keys(t) where get(t, k) = fast]), seconds: fast)
+A: (who: "Di", seconds: {d})
+R: Di wins in {d} seconds.
+R: Then Di is first with {d} seconds.
+=== lc69
+a = 280..400
+b = 280..400
+c = 280..400
+d = 280..400
+e = 280..400
+p = 450..600
+Q: Phone sales today in euros: {a}, {b}, {c}, {d}, {e}, {p}. What's the biggest sale?
+V: let sales = [{a}, {b}, {c}, {d}, {e}, {p}]
+answer max(sales)
+A: {p}
+R: The biggest sale was {p} euros.
+R: {p} euros.
+Q: The {p} one got refunded. Biggest now?
+V: let sales = [{a}, {b}, {c}, {d}, {e}]
+answer max(sales)
+A: {max(a,b,c,d,e)}
+R: Then the biggest is {max(a,b,c,d,e)} euros.
+R: {max(a,b,c,d,e)} euros now.
+=== lc70
+a = 55..95
+b = 55..95
+c = 55..95
+d = 55..95
+e = 55..95
+if len(set([a, b, c, d, e])) == 5
+let r = [x for x in [a, b, c, d, e] if x != min(a, b, c, d, e)]
+Q: Grades so far: {a}, {b}, {c}, {d}, {e}. What's the average?
+V: let g = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(g), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: The average is {dec((a+b+c+d+e)/5, 1)}.
+R: {dec((a+b+c+d+e)/5, 1)} on average.
+Q: The teacher drops the lowest grade. And now?
+V: let g = [{a}, {b}, {c}, {d}, {e}]
+let rest = [x for x in g where x > min(g)]
+answer round(mean(rest), 1)
+A: {dec(sum(r)/4, 1)}
+R: Then the average is {dec(sum(r)/4, 1)}.
+R: Without the lowest one it is {dec(sum(r)/4, 1)}.
+=== lc71
+a = 1..3
+b = 1..3
+c = 1..3
+t = 12..15
+t2 = 16..20
+Q: Practice hours: {a:w} on Monday, {b:w} on Tuesday, {c:w} on Wednesday. I want {t} hours this week. How many are missing?
+V: let hrs = [{a}, {b}, {c}]
+answer {t} - sum(hrs)
+A: {t - a - b - c}
+R: {t - a - b - c} hours are missing.
+R: You still need {t - a - b - c} hours.
+Q: Coach says make it {t2} hours.
+V: let hrs = [{a}, {b}, {c}]
+answer {t2} - sum(hrs)
+A: {t2 - a - b - c}
+R: Then {t2 - a - b - c} hours are missing.
+R: You'd need {t2 - a - b - c} more hours.
+=== lc72
+a = 9..30
+b = 9..30
+c = 9..30
+d = 9..30
+e = 9..30
+Q: ages: {a}, {b}, {c}, {d}, {e}. how many under 18?
+V: let ages = [{a}, {b}, {c}, {d}, {e}]
+answer count x in ages where x < 18
+A: {len([x for x in [a,b,c,d,e] if x < 18])}
+R: Under 18: {len([x for x in [a,b,c,d,e] if x < 18])}.
+R: {len([x for x in [a,b,c,d,e] if x < 18])} of them are under 18.
+Q: and under 21?
+V: let ages = [{a}, {b}, {c}, {d}, {e}]
+answer count x in ages where x < 21
+A: {len([x for x in [a,b,c,d,e] if x < 21])}
+R: Under 21: {len([x for x in [a,b,c,d,e] if x < 21])}.
+R: {len([x for x in [a,b,c,d,e] if x < 21])} are under 21.
+=== lc73
+a = 0.5..4.0 / 0.1
+b = 0.5..4.0 / 0.1
+c = 0.5..4.0 / 0.1
+d = 0.5..2.0 / 0.1
+Q: Weighed the veg: {a} kg, {b} kg and {c} kg. How heavy is it all?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: It all weighs {a+b+c} kg.
+R: {a+b+c} kg in total.
+Q: I forgot the onions, {d} kg.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: With the onions it is {a+b+c+d} kg.
+R: That makes {a+b+c+d} kg.
+=== lc74
+a = 20..80
+b = 20..80
+c = 20..80
+Q: tips tonight 3 of us: {a} bucks, {b} bucks, {c} bucks. what's each person's average and the total?
+V: let tips = [{a}, {b}, {c}]
+answer (total: sum(tips), average: round(mean(tips), 1))
+A: (total: {a+b+c}, average: {dec((a+b+c)/3, 1)})
+R: Total {a+b+c} bucks, average {dec((a+b+c)/3, 1)} bucks.
+R: You made {a+b+c} bucks, so {dec((a+b+c)/3, 1)} on average.
+Q: A fourth guy had {a} too.
+V: let tips = [{a}, {b}, {c}, {a}]
+answer (total: sum(tips), average: round(mean(tips), 1))
+A: (total: {2*a+b+c}, average: {dec((2*a+b+c)/4, 1)})
+R: Total {2*a+b+c} bucks, average {dec((2*a+b+c)/4, 1)} bucks.
+R: Now it is {2*a+b+c} bucks, {dec((2*a+b+c)/4, 1)} on average.
+=== lc75
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+e = 20..60
+if len(set([a, b, c, d, e])) == 5 and len(set([a, b, c, d, e - 3])) == 5
+let n = ["Quinn", "Rosa", "Sean", "Tess", "Zed"]
+let s = [a, b, c, d, e]
+let s2 = [a, b, c, d, e - 3]
+Q: Quinn {a}, Rosa {b}, Sean {c}, Tess {d} and Zed {e}. Who is leading?
+V: let pts = {{"Quinn": {a}, "Rosa": {b}, "Sean": {c}, "Tess": {d}, "Zed": {e} }}
+let top = max(values(pts))
+answer (who: first([k for k in keys(pts) where get(pts, k) = top]), points: top)
+A: (who: "{n[s.index(max(s))]}", points: {max(s)})
+R: {n[s.index(max(s))]} is leading with {max(s)}.
+R: {n[s.index(max(s))]}, on {max(s)} points.
+Q: Zed lost 3 points for a foul.
+V: let pts = {{"Quinn": {a}, "Rosa": {b}, "Sean": {c}, "Tess": {d}, "Zed": {e} - 3 }}
+let top = max(values(pts))
+answer (who: first([k for k in keys(pts) where get(pts, k) = top]), points: top)
+A: (who: "{n[s2.index(max(s2))]}", points: {max(s2)})
+R: Now {n[s2.index(max(s2))]} leads with {max(s2)}.
+R: {n[s2.index(max(s2))]} is in front on {max(s2)}.
+=== lc76
+a = 2..6
+b = 2..6
+c = 2..6
+d = 2..6
+e = 2..6
+f = 2..6
+g = 1..5
+if a + b + c != d + e + f and a + b + c != d + e + f + g
+Q: Shop A: bread {a}, milk {b}, eggs {c}. Shop B: bread {d}, milk {e}, eggs {f}. Which basket is cheaper, and by how much?
+V: let shop_a = {a} + {b} + {c}
+let shop_b = {d} + {e} + {f}
+answer (cheaper: if shop_a < shop_b then "shop A" else "shop B", by: abs(shop_a - shop_b))
+A: (cheaper: "{"shop A" if a+b+c < d+e+f else "shop B"}", by: {abs(a+b+c-d-e-f)})
+R: {"Shop A" if a+b+c < d+e+f else "Shop B"} is cheaper, by {abs(a+b+c-d-e-f)}.
+R: The cheaper basket is at {"shop A" if a+b+c < d+e+f else "shop B"}, by {abs(a+b+c-d-e-f)}.
+Q: Add butter at {g} to the Shop B basket. Which is cheaper now?
+V: let shop_a = {a} + {b} + {c}
+let shop_b = {d} + {e} + {f} + {g}
+answer (cheaper: if shop_a < shop_b then "shop A" else "shop B", by: abs(shop_a - shop_b))
+A: (cheaper: "{"shop A" if a+b+c < d+e+f+g else "shop B"}", by: {abs(a+b+c-d-e-f-g)})
+R: {"Shop A" if a+b+c < d+e+f+g else "Shop B"} is cheaper, by {abs(a+b+c-d-e-f-g)}.
+R: Then {"shop A" if a+b+c < d+e+f+g else "shop B"} wins, by {abs(a+b+c-d-e-f-g)}.
+=== lc77
+a = 44..80
+b = 44..80
+c = 44..80
+d = 44..80
+e = 44..80
+Q: The speed camera caught {a}, {b}, {c}, {d} and {e} km/h on a road with a limit of 60. How many were speeding?
+V: let speeds = [{a}, {b}, {c}, {d}, {e}]
+answer count x in speeds where x > 60
+A: {len([x for x in [a,b,c,d,e] if x > 60])}
+R: Cars speeding: {len([x for x in [a,b,c,d,e] if x > 60])}.
+R: {len([x for x in [a,b,c,d,e] if x > 60])} of them were over the limit.
+Q: Sorry, the limit there is 70.
+V: let speeds = [{a}, {b}, {c}, {d}, {e}]
+answer count x in speeds where x > 70
+A: {len([x for x in [a,b,c,d,e] if x > 70])}
+R: With a limit of 70: {len([x for x in [a,b,c,d,e] if x > 70])}.
+R: Then {len([x for x in [a,b,c,d,e] if x > 70])} were speeding.
+=== lc78
+a = 15..50
+b = 15..50
+c = 15..50
+d = 15..50
+e = 5..70
+Q: Daily visitors to the stall: {a}, {b}, {c}, {d}. Give me the busiest and the quietest day's numbers.
+V: let v = [{a}, {b}, {c}, {d}]
+answer (busiest: max(v), quietest: min(v))
+A: (busiest: {max(a,b,c,d)}, quietest: {min(a,b,c,d)})
+R: Busiest {max(a,b,c,d)}, quietest {min(a,b,c,d)}.
+R: The busiest day had {max(a,b,c,d)} and the quietest {min(a,b,c,d)}.
+Q: Sunday had {e}, add that.
+V: let v = [{a}, {b}, {c}, {d}, {e}]
+answer (busiest: max(v), quietest: min(v))
+A: (busiest: {max(a,b,c,d,e)}, quietest: {min(a,b,c,d,e)})
+R: Busiest {max(a,b,c,d,e)}, quietest {min(a,b,c,d,e)}.
+R: Now the busiest had {max(a,b,c,d,e)} and the quietest {min(a,b,c,d,e)}.
+=== lc79
+a = 15..40
+b = 15..40
+c = 15..40
+d = 15..40
+Q: Four weeks of savings in kr: {a}, {b}, {c}, {d}. What have I saved?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: You have saved {a+b+c+d} kr.
+R: {a+b+c+d} kr so far.
+Q: The goal is {2 * (a+b+c+d)} kr; what's missing?
+V: let saved = [{a}, {b}, {c}, {d}]
+answer {2 * (a+b+c+d)} - sum(saved)
+A: {a+b+c+d}
+R: You need {a+b+c+d} kr more.
+R: {a+b+c+d} kr missing.
+=== lc80
+a = 120..220
+b = 120..220
+c = 120..220
+d = 120..220
+e = 120..220
+f = 120..260
+if len(set([a, b, c, d, e])) == 5 and len(set([a, b, c, d, e, f])) == 6
+Q: Km driven per day: {a}, {b}, {c}, {d}, {e}. Which day was longest?
+V: let km = {{"day one": {a}, "day two": {b}, "day three": {c}, "day four": {d}, "day five": {e} }}
+let top = max(values(km))
+answer (day: first([k for k in keys(km) where get(km, k) = top]), km: top)
+A: (day: "{["day one","day two","day three","day four","day five"][[a,b,c,d,e].index(max(a,b,c,d,e))]}", km: {max(a,b,c,d,e)})
+R: {["Day one","Day two","Day three","Day four","Day five"][[a,b,c,d,e].index(max(a,b,c,d,e))]} was the longest, {max(a,b,c,d,e)} km.
+R: Longest: {["day one","day two","day three","day four","day five"][[a,b,c,d,e].index(max(a,b,c,d,e))]} with {max(a,b,c,d,e)} km.
+Q: I forgot day six, it was {f} km. Which is longest now?
+V: let km = {{"day one": {a}, "day two": {b}, "day three": {c}, "day four": {d}, "day five": {e}, "day six": {f} }}
+let top = max(values(km))
+answer (day: first([k for k in keys(km) where get(km, k) = top]), km: top)
+A: (day: "{["day one","day two","day three","day four","day five","day six"][[a,b,c,d,e,f].index(max(a,b,c,d,e,f))]}", km: {max(a,b,c,d,e,f)})
+R: Now {["day one","day two","day three","day four","day five","day six"][[a,b,c,d,e,f].index(max(a,b,c,d,e,f))]} is the longest, {max(a,b,c,d,e,f)} km.
+R: The longest is {["day one","day two","day three","day four","day five","day six"][[a,b,c,d,e,f].index(max(a,b,c,d,e,f))]}, {max(a,b,c,d,e,f)} km.
+=== lc81
+a = 10..50
+b = 10..50
+c = 10..50
+d = 10..50
+Q: In my wallet I have notes of {a}, {b}, {c} and {d} euros. How much cash is that?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: You have {a+b+c+d} euros in cash.
+R: That is {a+b+c+d} euros.
+Q: The {c} one is fake, throw it out.
+V: answer {a} + {b} + {d}
+A: {a+b+d}
+R: Without it you have {a+b+d} euros.
+R: Then it's {a+b+d} euros.
+=== lc82
+a = 30..90
+b = 30..90
+c = 30..90
+x = 20..60
+t = 250..320
+if a + b + c + x < t
+Q: Petition needs {t} signatures. Pages so far have {a}, {b} and {c}. How many more do we need?
+V: let pages = [{a}, {b}, {c}]
+answer {t} - sum(pages)
+A: {t - a - b - c}
+R: You need {t - a - b - c} more signatures.
+R: {t - a - b - c} more to go.
+Q: Another page just came in with {x}.
+V: let pages = [{a}, {b}, {c}, {x}]
+answer {t} - sum(pages)
+A: {t - a - b - c - x}
+R: Now you need {t - a - b - c - x} more.
+R: That leaves {t - a - b - c - x}.
+=== lc83
+a = 6..10
+b = 6..10
+c = 6..10
+d = 6..10
+Q: My four marks were {a:w}, {b:w}, {c:w} and {d:w} out of ten. What is the average mark?
+V: let marks = [{a}, {b}, {c}, {d}]
+answer round(mean(marks), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: The average is {dec((a+b+c+d)/4, 2)}.
+R: You average {dec((a+b+c+d)/4, 2)} out of ten.
+Q: Next test I got {a:w} as well.
+V: let marks = [{a}, {b}, {c}, {d}, {a}]
+answer round(mean(marks), 2)
+A: {dec((2*a+b+c+d)/5, 2)}
+R: Then the average is {dec((2*a+b+c+d)/5, 2)}.
+R: It comes to {dec((2*a+b+c+d)/5, 2)}.
+=== lc84
+a = 5..25
+b = 5..25
+c = 5..25
+d = 5..25
+e = 5..25
+if len(set([a, b, c, d])) == 4 and len(set([a, b, c, d, e])) == 5
+let n = ["Iris", "Jack", "Kiri", "Leo", "Mo"]
+Q: Iris has {a} sweets, Jack has {b}, Kiri has {c} and Leo has {d}. Who has the fewest?
+V: let sw = {{"Iris": {a}, "Jack": {b}, "Kiri": {c}, "Leo": {d} }}
+let least = min(values(sw))
+answer (who: first([k for k in keys(sw) where get(sw, k) = least]), sweets: least)
+A: (who: "{n[[a,b,c,d].index(min(a,b,c,d))]}", sweets: {min(a,b,c,d)})
+R: {n[[a,b,c,d].index(min(a,b,c,d))]} has the fewest, only {min(a,b,c,d)}.
+R: The fewest is {n[[a,b,c,d].index(min(a,b,c,d))]} with {min(a,b,c,d)}.
+Q: Mo joins with {e}.
+V: let sw = {{"Iris": {a}, "Jack": {b}, "Kiri": {c}, "Leo": {d}, "Mo": {e} }}
+let least = min(values(sw))
+answer (who: first([k for k in keys(sw) where get(sw, k) = least]), sweets: least)
+A: (who: "{n[[a,b,c,d,e].index(min(a,b,c,d,e))]}", sweets: {min(a,b,c,d,e)})
+R: Now {n[[a,b,c,d,e].index(min(a,b,c,d,e))]} has the fewest, {min(a,b,c,d,e)}.
+R: With Mo in, it is {n[[a,b,c,d,e].index(min(a,b,c,d,e))]} on {min(a,b,c,d,e)}.
+=== lc85
+a = 130..175
+b = 130..175
+c = 130..175
+d = 130..175
+e = 130..175
+f = 130..175
+Q: Heights of the club in cm: {a}, {b}, {c}, {d}, {e}. How many are taller than 150?
+V: let h = [{a}, {b}, {c}, {d}, {e}]
+answer count x in h where x > 150
+A: {len([x for x in [a,b,c,d,e] if x > 150])}
+R: Taller than 150: {len([x for x in [a,b,c,d,e] if x > 150])}.
+R: {len([x for x in [a,b,c,d,e] if x > 150])} of them are over 150 cm.
+Q: A new girl, {f}, joined.
+V: let h = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in h where x > 150
+A: {len([x for x in [a,b,c,d,e,f] if x > 150])}
+R: Now {len([x for x in [a,b,c,d,e,f] if x > 150])} are taller than 150.
+R: With her it is {len([x for x in [a,b,c,d,e,f] if x > 150])}.
+=== lc86
+a = 14..26
+b = 14..26
+c = 14..26
+d = 14..26
+t = 18..22
+Q: The luggage weighs {a}, {b}, {c} and {d} kg and the limit per bag is {t} kg. How many bags are too heavy?
+V: let bags = [{a}, {b}, {c}, {d}]
+answer count x in bags where x > {t}
+A: {len([x for x in [a,b,c,d] if x > t])}
+R: Too heavy: {len([x for x in [a,b,c,d] if x > t])}.
+R: {len([x for x in [a,b,c,d] if x > t])} of the bags are over {t} kg.
+Q: The airline allows {t + 3} kg on this flight.
+V: let bags = [{a}, {b}, {c}, {d}]
+answer count x in bags where x > {t + 3}
+A: {len([x for x in [a,b,c,d] if x > t + 3])}
+R: With {t + 3} kg allowed, too heavy: {len([x for x in [a,b,c,d] if x > t + 3])}.
+R: Then {len([x for x in [a,b,c,d] if x > t + 3])} bags are over.
+=== lc87
+a = 25..90
+b = 25..90
+c = 25..90
+d = 25..90
+Q: Tickets sold at the gate over four nights: {a}, {b}, {c}, {d}. I need the total and the best night.
+V: let t = [{a}, {b}, {c}, {d}]
+answer (total: sum(t), best: max(t))
+A: (total: {a+b+c+d}, best: {max(a,b,c,d)})
+R: Total {a+b+c+d}, and the best night had {max(a,b,c,d)}.
+R: You sold {a+b+c+d} in all; the best night was {max(a,b,c,d)}.
+Q: One more night, {a + 20} tickets.
+V: let t = [{a}, {b}, {c}, {d}, {a + 20}]
+answer (total: sum(t), best: max(t))
+A: (total: {2*a+b+c+d+20}, best: {max(a+20,b,c,d)})
+R: Total {2*a+b+c+d+20}, best night {max(a+20,b,c,d)}.
+R: That makes {2*a+b+c+d+20} in all, with a best night of {max(a+20,b,c,d)}.
+=== lc88
+a = 30..90
+b = 30..90
+c = 30..90
+d = 30..90
+e = 10..29
+f = 5..9
+Q: Prices of the same lamp: {a}, {b}, {c}, {d}. Cheapest?
+V: let p = [{a}, {b}, {c}, {d}]
+answer min(p)
+A: {min(a,b,c,d)}
+R: The cheapest is {min(a,b,c,d)}.
+R: {min(a,b,c,d)} is the lowest price.
+Q: Found one for {e} online.
+V: let p = [{a}, {b}, {c}, {d}, {e}]
+answer min(p)
+A: {e}
+R: Then {e} is the cheapest.
+R: Online wins at {e}.
+Q: But it adds {f} for the post. What's the cheapest all in?
+V: let p = [{a}, {b}, {c}, {d}, {e} + {f}]
+answer min(p)
+A: {min(a,b,c,d,e+f)}
+R: All in, the cheapest is {min(a,b,c,d,e+f)}.
+R: {min(a,b,c,d,e+f)} is the lowest.
+=== lc89
+a = 40..120
+b = 40..120
+c = 40..120
+d = 40..120
+if len(set([a, b, c, d])) == 4
+let n = ["Red", "Green", "Blue", "Gold"]
+Q: House points: Red {a}, Green {b}, Blue {c}, Gold {d}. Which house is ahead?
+V: let pts = {{"Red": {a}, "Green": {b}, "Blue": {c}, "Gold": {d} }}
+let top = max(values(pts))
+answer (house: first([k for k in keys(pts) where get(pts, k) = top]), points: top)
+A: (house: "{n[[a,b,c,d].index(max(a,b,c,d))]}", points: {max(a,b,c,d)})
+R: {n[[a,b,c,d].index(max(a,b,c,d))]} is ahead with {max(a,b,c,d)}.
+R: House {n[[a,b,c,d].index(max(a,b,c,d))]}, on {max(a,b,c,d)} points.
+Q: Which one is last?
+V: let pts = {{"Red": {a}, "Green": {b}, "Blue": {c}, "Gold": {d} }}
+let low = min(values(pts))
+answer (house: first([k for k in keys(pts) where get(pts, k) = low]), points: low)
+A: (house: "{n[[a,b,c,d].index(min(a,b,c,d))]}", points: {min(a,b,c,d)})
+R: {n[[a,b,c,d].index(min(a,b,c,d))]} is last with {min(a,b,c,d)}.
+R: Last place: {n[[a,b,c,d].index(min(a,b,c,d))]}, {min(a,b,c,d)} points.
+=== lc90
+a = 14..30
+b = 14..30
+c = 14..30
+d = 14..30
+e = 14..30
+f = 14..30
+g = 14..30
+Q: Eggs collected over the week: {a}, {b}, {c}, {d}, {e}, {f}, {g}. How many in all?
+V: let eggs = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(eggs)
+A: {a+b+c+d+e+f+g}
+R: You collected {a+b+c+d+e+f+g} eggs.
+R: {a+b+c+d+e+f+g} eggs for the week.
+Q: Per day on average?
+V: let eggs = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer round(mean(eggs), 1)
+A: {dec((a+b+c+d+e+f+g)/7, 1)}
+R: {dec((a+b+c+d+e+f+g)/7, 1)} eggs a day.
+R: About {dec((a+b+c+d+e+f+g)/7, 1)} per day.
+=== lc91
+a = 12..40
+b = 12..40
+c = 12..40
+d = 12..40
+Q: Bike rides this week, in km: {a}, {b}, {c}, {d}. What was my shortest one?
+V: let rides = [{a}, {b}, {c}, {d}]
+answer min(rides)
+A: {min(a,b,c,d)}
+R: Your shortest was {min(a,b,c,d)} km.
+R: {min(a,b,c,d)} km.
+Q: And the sum of them?
+V: let rides = [{a}, {b}, {c}, {d}]
+answer sum(rides)
+A: {a+b+c+d}
+R: You rode {a+b+c+d} km in all.
+R: Together it is {a+b+c+d} km.
+=== lc92
+a = 100..500
+b = 100..500
+c = 100..500
+d = 100..500
+t = 800..1200
+if a + b + c + d + a // 2 < t
+Q: My phone plan has {t} minutes. I used {a}, {b}, {c} and {d} on four weeks. Minutes remaining?
+V: let used = [{a}, {b}, {c}, {d}]
+answer {t} - sum(used)
+A: {t - a - b - c - d}
+R: You have {t - a - b - c - d} minutes remaining.
+R: {t - a - b - c - d} minutes left.
+Q: Add {a // 2} for a call I forgot.
+V: let used = [{a}, {b}, {c}, {d}, {a // 2}]
+answer {t} - sum(used)
+A: {t - a - b - c - d - a // 2}
+R: Then {t - a - b - c - d - a // 2} minutes remain.
+R: That leaves {t - a - b - c - d - a // 2}.
+=== lc93
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+e = 3..9
+Q: counted my coins in piles: {a}, {b}, {c}, {d} and {e}. how many coins?
+V: let piles = [{a}, {b}, {c}, {d}, {e}]
+answer sum(piles)
+A: {a+b+c+d+e}
+R: {a+b+c+d+e} coins!
+R: You have {a+b+c+d+e} coins.
+Q: no wait the last pile is {e + 4}
+V: let piles = [{a}, {b}, {c}, {d}, {e + 4}]
+answer sum(piles)
+A: {a+b+c+d+e+4}
+R: Then you have {a+b+c+d+e+4} coins.
+R: {a+b+c+d+e+4} coins now.
+=== lc94
+a = 50..100
+b = 50..100
+c = 50..100
+t = 60..80
+if len(set([a, b, c])) == 3
+let n = ["Hugo", "Isla", "Jon"]
+Q: Hugo's lap time was {a} seconds, Isla's was {b} and Jon's was {c}. Who was the quickest?
+V: let t = {{"Hugo": {a}, "Isla": {b}, "Jon": {c} }}
+let fast = min(values(t))
+answer (who: first([k for k in keys(t) where get(t, k) = fast]), seconds: fast)
+A: (who: "{n[[a,b,c].index(min(a,b,c))]}", seconds: {min(a,b,c)})
+R: {n[[a,b,c].index(min(a,b,c))]} was quickest with {min(a,b,c)} seconds.
+R: The quickest was {n[[a,b,c].index(min(a,b,c))]}, {min(a,b,c)} seconds.
+Q: How many of the three took under {t} seconds?
+V: let times = [{a}, {b}, {c}]
+answer count x in times where x < {t}
+A: {len([x for x in [a,b,c] if x < t])}
+R: Under {t} seconds: {len([x for x in [a,b,c] if x < t])}.
+R: {len([x for x in [a,b,c] if x < t])} were under {t} seconds.
+=== lc95
+a = 14..28
+b = 14..28
+c = 14..28
+d = 14..28
+e = 14..28
+f = 14..28
+g = 14..28
+Q: Temperatures through the week (Mon-Sun): {a}, {b}, {c}, {d}, {e}, {f}, {g}. How many days were above 20?
+V: let temps = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count x in temps where x > 20
+A: {len([x for x in [a,b,c,d,e,f,g] if x > 20])}
+R: Days above 20: {len([x for x in [a,b,c,d,e,f,g] if x > 20])}.
+R: {len([x for x in [a,b,c,d,e,f,g] if x > 20])} of the days were above 20.
+Q: Count only the weekdays, the first five.
+V: let temps = [{a}, {b}, {c}, {d}, {e}]
+answer count x in temps where x > 20
+A: {len([x for x in [a,b,c,d,e] if x > 20])}
+R: On weekdays: {len([x for x in [a,b,c,d,e] if x > 20])}.
+R: Over the first five days it is {len([x for x in [a,b,c,d,e] if x > 20])}.
+=== lc96
+a = 200..500
+b = 200..500
+c = 100..400
+d = 50..250
+Q: Recipe: flour {a} g, sugar {b} g, butter {c} g. What's the total weight in grams?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} grams in all.
+R: Together the ingredients weigh {a+b+c} g.
+Q: I'm adding {d} g of chocolate as well.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Then it is {a+b+c+d} g.
+R: With the chocolate, {a+b+c+d} grams.
+=== lc97
+a = 5..15
+b = 5..15
+c = 5..15
+d = 5..15
+e = 5..15
+f = 5..15
+g = 5..15
+if a + b + c != d + e + f and a + b + c + g != d + e + f
+let r = a + b + c
+let q = d + e + f
+Q: Team A scored {a}, {b} and {c} in three rounds; team B scored {d}, {e} and {f}. Who is ahead and by how much?
+V: let ta = {a} + {b} + {c}
+let tb = {d} + {e} + {f}
+answer (ahead: if ta > tb then "team A" else "team B", by: abs(ta - tb))
+A: (ahead: "{"team A" if r > q else "team B"}", by: {abs(r - q)})
+R: {"Team A" if r > q else "Team B"} is ahead by {abs(r - q)}.
+R: {abs(r - q)} points separate them, with {"team A" if r > q else "team B"} in front.
+Q: Round four: team A got {g}.
+V: let ta = {a} + {b} + {c} + {g}
+let tb = {d} + {e} + {f}
+answer (ahead: if ta > tb then "team A" else "team B", by: abs(ta - tb))
+A: (ahead: "{"team A" if r + g > q else "team B"}", by: {abs(r + g - q)})
+R: {"Team A" if r + g > q else "Team B"} is ahead by {abs(r + g - q)}.
+R: {"Team A" if r + g > q else "Team B"} leads by {abs(r + g - q)} now.
+=== lc98
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+Q: Tiles per room: the kitchen takes {a}, the hall {b} and the bathroom {c}. How many tiles do I order?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Order {a+b+c} tiles.
+R: You need {a+b+c} tiles in all.
+Q: Hang on, the porch needs {d} too.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Then order {a+b+c+d} tiles.
+R: With the porch it is {a+b+c+d} tiles.
+=== lc99
+a = 5..10
+b = 5..10
+c = 5..10
+d = 5..10
+Q: My three test scores were {a:w}, {b:w} and {c:w}. What's my average?
+V: let tests = [{a}, {b}, {c}]
+answer round(mean(tests), 2)
+A: {dec((a+b+c)/3, 2)}
+R: Your average is {dec((a+b+c)/3, 2)}.
+R: It works out at {dec((a+b+c)/3, 2)}.
+Q: I got {d:w} on the fourth one.
+V: let tests = [{a}, {b}, {c}, {d}]
+answer round(mean(tests), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: Now your average is {dec((a+b+c+d)/4, 2)}.
+R: With the fourth test it is {dec((a+b+c+d)/4, 2)}.
+=== lc100
+a = 2.40..4.90 / 0.05
+b = 2.40..4.90 / 0.05
+c = 2.40..4.90 / 0.05
+d = 1.00..2.50 / 0.05
+if len(set([a, b, c])) == 3
+Q: Apples are {a:2}, pears {b:2} and grapes {c:2} a kilo. Which one's the dearest?
+V: let price = {{"apples": {a}, "pears": {b}, "grapes": {c} }}
+let top = max(values(price))
+answer (fruit: first([k for k in keys(price) where get(price, k) = top]), price: top)
+A: (fruit: "{["apples","pears","grapes"][[a,b,c].index(max(a,b,c))]}", price: {max(a,b,c)})
+R: The {["apples","pears","grapes"][[a,b,c].index(max(a,b,c))]} are the dearest at {max(a,b,c):2}.
+R: {max(a,b,c):2} a kilo for the {["apples","pears","grapes"][[a,b,c].index(max(a,b,c))]}.
+Q: What do one kilo of each cost together?
+V: answer {a} + {b} + {c}
+A: {a+b+c:2}
+R: Together it is {a+b+c:2}.
+R: One kilo of each costs {a+b+c:2}.
+=== lc101
+a = 40..160
+b = 40..160
+c = 40..160
+d = 40..160
+e = 40..160
+Q: Spent {a}, {b}, {c}, {d} and {e} euros on five days. On how many days did I spend over 100?
+V: let spend = [{a}, {b}, {c}, {d}, {e}]
+answer count x in spend where x > 100
+A: {len([x for x in [a,b,c,d,e] if x > 100])}
+R: Days over 100: {len([x for x in [a,b,c,d,e] if x > 100])}.
+R: {len([x for x in [a,b,c,d,e] if x > 100])} of the days were over 100 euros.
+Q: Over 80?
+V: let spend = [{a}, {b}, {c}, {d}, {e}]
+answer count x in spend where x > 80
+A: {len([x for x in [a,b,c,d,e] if x > 80])}
+R: Over 80: {len([x for x in [a,b,c,d,e] if x > 80])}.
+R: {len([x for x in [a,b,c,d,e] if x > 80])} days were over 80.
+=== lc102
+a = 8..20
+b = 8..20
+c = 8..20
+if len(set([a, b, c])) == 3
+let n = ["Mia", "Noah", "Olga"]
+Q: Mia did {a} laps, Noah {b} laps, Olga {c}. Who is in the lead?
+V: let laps = {{"Mia": {a}, "Noah": {b}, "Olga": {c} }}
+let top = max(values(laps))
+answer (who: first([k for k in keys(laps) where get(laps, k) = top]), laps: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", laps: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} leads with {max(a,b,c)} laps.
+R: In the lead: {n[[a,b,c].index(max(a,b,c))]}, {max(a,b,c)} laps.
+Q: How many laps did the three do together?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Together they did {a+b+c} laps.
+R: {a+b+c} laps in total.
+=== lc103
+a = 15..40
+b = 15..40
+c = 15..40
+t = 100..140
+x = 10..30
+if a + b + c + x < t
+Q: How many more points to reach {t}? I have {a}, {b} and {c} from the three games.
+V: let games = [{a}, {b}, {c}]
+answer {t} - sum(games)
+A: {t - a - b - c}
+R: You need {t - a - b - c} more points.
+R: {t - a - b - c} to go.
+Q: A fourth game gave me {x}.
+V: let games = [{a}, {b}, {c}, {x}]
+answer {t} - sum(games)
+A: {t - a - b - c - x}
+R: Then you need {t - a - b - c - x} more.
+R: That leaves {t - a - b - c - x} to reach {t}.
+=== lc104
+a = 36.0..39.5 / 0.1
+b = 36.0..39.5 / 0.1
+c = 36.0..39.5 / 0.1
+d = 36.0..39.5 / 0.1
+Q: A patient's temperature readings: {a}, {b}, {c} and {d}. What was the average?
+V: let temps = [{a}, {b}, {c}, {d}]
+answer round(mean(temps), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: The average was {dec((a+b+c+d)/4, 2)}.
+R: {dec((a+b+c+d)/4, 2)} on average.
+Q: The nurse says the reading {a} was a mistake, ignore it.
+V: let temps = [{b}, {c}, {d}]
+answer round(mean(temps), 2)
+A: {dec((b+c+d)/3, 2)}
+R: Without it the average is {dec((b+c+d)/3, 2)}.
+R: Then it is {dec((b+c+d)/3, 2)}.
+=== lc105
+a = 100..500
+b = 100..500
+c = 100..500
+d = 100..500
+Q: Gigs this tour drew {a}, {b}, {c} and {d} people. What was the biggest crowd and the average crowd?
+V: let crowds = [{a}, {b}, {c}, {d}]
+answer (biggest: max(crowds), average: round(mean(crowds), 1))
+A: (biggest: {max(a,b,c,d)}, average: {dec((a+b+c+d)/4, 1)})
+R: The biggest crowd was {max(a,b,c,d)} and the average was {dec((a+b+c+d)/4, 1)}.
+R: Biggest {max(a,b,c,d)}, average {dec((a+b+c+d)/4, 1)}.
+Q: Add a fifth gig with {a // 2} people.
+V: let crowds = [{a}, {b}, {c}, {d}, {a // 2}]
+answer (biggest: max(crowds), average: round(mean(crowds), 1))
+A: (biggest: {max(a,b,c,d)}, average: {dec((a+b+c+d+a//2)/5, 1)})
+R: Biggest {max(a,b,c,d)}, average {dec((a+b+c+d+a//2)/5, 1)}.
+R: The biggest stays {max(a,b,c,d)}; the average is {dec((a+b+c+d+a//2)/5, 1)}.
+=== lc106
+a = 4..15
+b = 4..15
+c = 4..15
+d = 4..15
+e = 4..15
+Q: Pocket money in pounds for the five cousins is {a}, {b}, {c}, {d} and {e}. What does each get on average?
+V: let money = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(money), 2)
+A: {dec((a+b+c+d+e)/5, 2)}
+R: On average each gets £{dec((a+b+c+d+e)/5, 2):2}.
+R: £{dec((a+b+c+d+e)/5, 2):2} each on average.
+Q: The youngest cousin gets nothing this week, so leave off the last one.
+V: let money = [{a}, {b}, {c}, {d}]
+answer round(mean(money), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: Then the average is £{dec((a+b+c+d)/4, 2):2}.
+R: £{dec((a+b+c+d)/4, 2):2} each on average then.
+=== lc107
+a = 15..55
+b = 15..55
+c = 15..55
+d = 15..55
+e = 15..55
+f = 15..55
+g = 15..55
+if len(set([a, b, c, d, e, f, g])) == 7
+Q: Reading minutes Mon to Sun: {a}, {b}, {c}, {d}, {e}, {f}, {g}. Which day was the lowest?
+V: let mins = {{"Mon": {a}, "Tue": {b}, "Wed": {c}, "Thu": {d}, "Fri": {e}, "Sat": {f}, "Sun": {g} }}
+let low = min(values(mins))
+answer (day: first([k for k in keys(mins) where get(mins, k) = low]), minutes: low)
+A: (day: "{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][[a,b,c,d,e,f,g].index(min(a,b,c,d,e,f,g))]}", minutes: {min(a,b,c,d,e,f,g)})
+R: The lowest day was {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][[a,b,c,d,e,f,g].index(min(a,b,c,d,e,f,g))]}, with {min(a,b,c,d,e,f,g)} minutes.
+R: {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][[a,b,c,d,e,f,g].index(min(a,b,c,d,e,f,g))]} was lowest: {min(a,b,c,d,e,f,g)} minutes.
+Q: Total minutes for the week?
+V: let mins = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(mins)
+A: {a+b+c+d+e+f+g}
+R: {a+b+c+d+e+f+g} minutes in total.
+R: You read for {a+b+c+d+e+f+g} minutes.
+=== lc108
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+if len(set([a, b, c, d])) == 4 and len(set([a + a // 3, b, c, d])) == 4
+let n = ["the fern", "the cactus", "the basil", "the ivy"]
+Q: Plant heights in cm: fern {a}, cactus {b}, basil {c}, ivy {d}. Which is the tallest?
+V: let h = {{"the fern": {a}, "the cactus": {b}, "the basil": {c}, "the ivy": {d} }}
+let top = max(values(h))
+answer (plant: first([k for k in keys(h) where get(h, k) = top]), cm: top)
+A: (plant: "{n[[a,b,c,d].index(max(a,b,c,d))]}", cm: {max(a,b,c,d)})
+R: {n[[a,b,c,d].index(max(a,b,c,d))]} is the tallest at {max(a,b,c,d)} cm.
+R: Tallest: {n[[a,b,c,d].index(max(a,b,c,d))]}, {max(a,b,c,d)} cm.
+Q: The fern grew {a // 3} cm overnight, is it the tallest now?
+V: let h = {{"the fern": {a} + {a // 3}, "the cactus": {b}, "the basil": {c}, "the ivy": {d} }}
+let top = max(values(h))
+answer (plant: first([k for k in keys(h) where get(h, k) = top]), cm: top)
+A: (plant: "{n[[a+a//3,b,c,d].index(max(a+a//3,b,c,d))]}", cm: {max(a+a//3,b,c,d)})
+R: The tallest is {n[[a+a//3,b,c,d].index(max(a+a//3,b,c,d))]} at {max(a+a//3,b,c,d)} cm.
+R: Now it is {n[[a+a//3,b,c,d].index(max(a+a//3,b,c,d))]}, {max(a+a//3,b,c,d)} cm.
+=== lc109
+a = 200..400
+b = 200..400
+c = 200..400
+d = 200..400
+Q: Milk tanks gave {a}, {b}, {c} litres on Monday, Tuesday, Wednesday. Total?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} litres in total.
+R: That is {a+b+c} litres.
+Q: Thursday's tank was {d} litres.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Then it is {a+b+c+d} litres.
+R: Four days make {a+b+c+d} litres.
+=== lc110
+a = 5..10
+b = 5..10
+c = 5..10
+d = 5..10
+e = 5..10
+if len(set([a, b, c, d, e])) == 5
+let r = [x for x in [a, b, c, d, e] if x != min(a, b, c, d, e) and x != max(a, b, c, d, e)]
+Q: Five judges gave {a}, {b}, {c}, {d} and {e}. We drop the highest and the lowest score. What's the average of the rest?
+V: let marks = [{a}, {b}, {c}, {d}, {e}]
+let rest = [x for x in marks where x > min(marks) and x < max(marks)]
+answer round(mean(rest), 2)
+A: {dec(Fraction(sum(r), 3), 2)}
+R: The average of the rest is {dec(Fraction(sum(r), 3), 2)}.
+R: {dec(Fraction(sum(r), 3), 2)} after dropping them.
+Q: And with all five counted?
+V: let marks = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(marks), 2)
+A: {dec((a+b+c+d+e)/5, 2)}
+R: With all five it is {dec((a+b+c+d+e)/5, 2)}.
+R: Counting all five: {dec((a+b+c+d+e)/5, 2)}.
+=== lc111
+a = 30..55
+b = 30..55
+c = 30..55
+d = 30..55
+t = 40..50
+Q: Fill-ups were {a}, {b}, {c} and {d} litres. How many were more than {t} litres?
+V: let fills = [{a}, {b}, {c}, {d}]
+answer count x in fills where x > {t}
+A: {len([x for x in [a,b,c,d] if x > t])}
+R: Fill-ups of more than {t}: {len([x for x in [a,b,c,d] if x > t])}.
+R: {len([x for x in [a,b,c,d] if x > t])} of them were over {t} litres.
+Q: How many litres did I buy altogether?
+V: let fills = [{a}, {b}, {c}, {d}]
+answer sum(fills)
+A: {a+b+c+d}
+R: You bought {a+b+c+d} litres in total.
+R: {a+b+c+d} litres altogether.
+=== lc112
+a = 45..130
+b = 45..130
+c = 45..130
+d = 45..130
+e = 20..70
+Q: Meetings today ran {a}, {b}, {c} and {d} minutes. How long in total?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: {a+b+c+d} minutes in meetings.
+R: The meetings took {a+b+c+d} minutes in all.
+Q: Plus a {e} minute call.
+V: answer {a} + {b} + {c} + {d} + {e}
+A: {a+b+c+d+e}
+R: Then it's {a+b+c+d+e} minutes.
+R: With the call, {a+b+c+d+e} minutes.
+=== lc113
+a = 10..40
+b = 10..40
+c = 10..40
+d = 10..40
+if len(set([a, b, c, d])) == 4
+let n = ["Dara", "Emil", "Fay", "Gus"]
+Q: Dara {a} Emil {b} Fay {c} Gus {d} - biggest number wins, who won?
+V: let sc = {{"Dara": {a}, "Emil": {b}, "Fay": {c}, "Gus": {d} }}
+let top = max(values(sc))
+answer (who: first([k for k in keys(sc) where get(sc, k) = top]), score: top)
+A: (who: "{n[[a,b,c,d].index(max(a,b,c,d))]}", score: {max(a,b,c,d)})
+R: {n[[a,b,c,d].index(max(a,b,c,d))]} won with {max(a,b,c,d)}.
+R: The winner is {n[[a,b,c,d].index(max(a,b,c,d))]}, {max(a,b,c,d)}.
+Q: Gus gets a bonus of ten.
+V: let sc = {{"Dara": {a}, "Emil": {b}, "Fay": {c}, "Gus": {d} + 10 }}
+let top = max(values(sc))
+answer (who: first([k for k in keys(sc) where get(sc, k) = top]), score: top)
+A: (who: "{n[[a,b,c,d+10].index(max(a,b,c,d+10))]}", score: {max(a,b,c,d+10)})
+R: Now {n[[a,b,c,d+10].index(max(a,b,c,d+10))]} wins with {max(a,b,c,d+10)}.
+R: With the bonus the winner is {n[[a,b,c,d+10].index(max(a,b,c,d+10))]}, on {max(a,b,c,d+10)}.
+=== lc114
+a = 8..16
+b = 8..16
+c = 8..16
+d = 8..16
+t = 50..70
+if 2 * a + b + c + d < t
+Q: Steps in thousands this week: {a}, {b}, {c}, {d}. Target is {t} thousand, how far off am I?
+V: let steps = [{a}, {b}, {c}, {d}]
+answer {t} - sum(steps)
+A: {t - a - b - c - d}
+R: You are {t - a - b - c - d} thousand steps short.
+R: {t - a - b - c - d} thousand to go.
+Q: Add {a} thousand from the weekend.
+V: let steps = [{a}, {b}, {c}, {d}, {a}]
+answer {t} - sum(steps)
+A: {t - 2*a - b - c - d}
+R: Then you are {t - 2*a - b - c - d} thousand short.
+R: {t - 2*a - b - c - d} thousand to go then.
+=== lc115
+a = 30..70
+b = 30..70
+c = 30..70
+Q: Got three bills, {a}, {b} and {c} quid. What's the lot?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: The lot comes to {a+b+c} quid.
+R: {a+b+c} quid all in.
+Q: I already paid {a} of it, how much do I still owe?
+V: answer {a} + {b} + {c} - {a}
+A: {b+c}
+R: You still owe {b+c} quid.
+R: {b+c} quid left to pay.
+=== lc116
+a = 1..9
+b = 1..9
+c = 1..9
+d = 1..9
+e = 1..9
+Q: Overdue fines on my five books are {a}, {b}, {c}, {d} and {e} euros. How many fines are more than {a + 1}?
+V: let fines = [{a}, {b}, {c}, {d}, {e}]
+answer count x in fines where x > {a + 1}
+A: {len([x for x in [a,b,c,d,e] if x > a + 1])}
+R: More than {a + 1} euros: {len([x for x in [a,b,c,d,e] if x > a + 1])}.
+R: Fines over {a + 1} euros: {len([x for x in [a,b,c,d,e] if x > a + 1])}.
+Q: What do they come to?
+V: let fines = [{a}, {b}, {c}, {d}, {e}]
+answer sum(fines)
+A: {a+b+c+d+e}
+R: They come to {a+b+c+d+e} euros.
+R: {a+b+c+d+e} euros in fines.
+=== lc117
+a = 2..12
+b = 2..12
+c = 2..12
+if len(set([a, b, c])) == 3
+let n = ["Ravi", "Sol", "Tina"]
+Q: Fishing contest: Ravi landed {a} fish, Sol {b}, Tina {c}. Who caught the most?
+V: let fish = {{"Ravi": {a}, "Sol": {b}, "Tina": {c} }}
+let top = max(values(fish))
+answer (who: first([k for k in keys(fish) where get(fish, k) = top]), fish: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", fish: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} caught the most, {max(a,b,c)}.
+R: The most, {max(a,b,c)}, was caught by {n[[a,b,c].index(max(a,b,c))]}.
+Q: Sol catches {a + c} more in the afternoon.
+V: let fish = {{"Ravi": {a}, "Sol": {b} + {a + c}, "Tina": {c} }}
+let top = max(values(fish))
+answer (who: first([k for k in keys(fish) where get(fish, k) = top]), fish: top)
+A: (who: "{n[[a,b+a+c,c].index(max(a,b+a+c,c))]}", fish: {max(a,b+a+c,c)})
+R: Now {n[[a,b+a+c,c].index(max(a,b+a+c,c))]} has the most, {max(a,b+a+c,c)}.
+R: {n[[a,b+a+c,c].index(max(a,b+a+c,c))]} leads with {max(a,b+a+c,c)}.
+=== lc118
+a = 1..5
+b = 1..5
+c = 1..5
+d = 1..5
+Q: Slices of pizza eaten: me {a}, Dad {b}, Mum {c}, sis {d}. How many slices altogether?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: {a+b+c+d} slices in all.
+R: Altogether you ate {a+b+c+d} slices.
+Q: Gran had {a + 1} too.
+V: answer {a} + {b} + {c} + {d} + {a + 1}
+A: {2*a+b+c+d+1}
+R: Then it is {2*a+b+c+d+1} slices.
+R: With Gran, {2*a+b+c+d+1} slices.
+=== lc119
+a = 0..6
+b = 0..6
+c = 0..6
+d = 0..6
+e = 0..6
+if a + b + c + d + e > 3
+Q: Days off sick this term, per pupil: {a}, {b}, {c}, {d}, {e}. What's the average per pupil?
+V: let days = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(days), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: {dec((a+b+c+d+e)/5, 1)} days per pupil on average.
+R: The average is {dec((a+b+c+d+e)/5, 1)} days.
+Q: A sixth pupil had {a + 2}.
+V: let days = [{a}, {b}, {c}, {d}, {e}, {a + 2}]
+answer round(mean(days), 1)
+A: {dec((a+b+c+d+e+a+2)/6, 1)}
+R: Then it is {dec((a+b+c+d+e+a+2)/6, 1)} days on average.
+R: With the sixth pupil, {dec((a+b+c+d+e+a+2)/6, 1)}.
+=== lc120
+a = 2..9
+b = 2..9
+c = 2..9
+if len(set([a, b, c])) == 3
+let n = ["Jan", "Kit", "Lou"]
+Q: Jan sold {a:w} cakes, Kit sold {b:w} and Lou sold {c:w}. Who sold the most?
+V: let sold = {{"Jan": {a}, "Kit": {b}, "Lou": {c} }}
+let top = max(values(sold))
+answer (who: first([k for k in keys(sold) where get(sold, k) = top]), cakes: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", cakes: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} sold the most, {max(a,b,c):w}.
+R: It was {n[[a,b,c].index(max(a,b,c))]}, with {max(a,b,c):w} cakes.
+Q: How many cakes did they sell together?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Together they sold {a+b+c:w} cakes.
+R: {a+b+c:w} cakes in all.
+=== lc121
+a = 300..600
+b = 300..600
+c = 300..600
+d = 300..600
+t = 1500..2000
+if a + b + c + d < t
+Q: Rent shares collected: {a}, {b}, {c}. We need {t} for the month. How much are we short?
+V: let paid = [{a}, {b}, {c}]
+answer {t} - sum(paid)
+A: {t - a - b - c}
+R: You are {t - a - b - c} short.
+R: {t - a - b - c} still to collect.
+Q: The fourth flatmate paid {d}.
+V: let paid = [{a}, {b}, {c}, {d}]
+answer {t} - sum(paid)
+A: {t - a - b - c - d}
+R: Then you are {t - a - b - c - d} short.
+R: {t - a - b - c - d} left to collect.
+=== lc122
+a = 0..5
+b = 0..5
+c = 0..5
+d = 0..5
+e = 0..5
+f = 0..5
+if a + b + c + d + e + f > 4
+Q: Goals in our last six matches: {a}, {b}, {c}, {d}, {e}, {f}. In how many matches did we score more than one?
+V: let goals = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in goals where x > 1
+A: {len([x for x in [a,b,c,d,e,f] if x > 1])}
+R: Matches with more than one goal: {len([x for x in [a,b,c,d,e,f] if x > 1])}.
+R: {len([x for x in [a,b,c,d,e,f] if x > 1])} of the six.
+Q: And how many goals in total?
+V: let goals = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(goals)
+A: {a+b+c+d+e+f}
+R: {a+b+c+d+e+f} goals in total.
+R: You scored {a+b+c+d+e+f} goals.
+=== lc123
+a = 1800..3500
+b = 1800..3500
+c = 1800..3500
+d = 1800..3500
+if len(set([a, b, c, d])) == 4
+Q: Salaries in the shop: {a}, {b}, {c}, {d} a month. What are the lowest and the highest?
+V: let pay = [{a}, {b}, {c}, {d}]
+answer (lowest_pay: min(pay), highest_pay: max(pay))
+A: (lowest_pay: {min(a,b,c,d)}, highest_pay: {max(a,b,c,d)})
+R: The lowest is {min(a,b,c,d)} and the highest is {max(a,b,c,d)}.
+R: Lowest {min(a,b,c,d)}, highest {max(a,b,c,d)}.
+Q: The boss, on {a + b}, joins the list.
+V: let pay = [{a}, {b}, {c}, {d}, {a} + {b}]
+answer (lowest_pay: min(pay), highest_pay: max(pay))
+A: (lowest_pay: {min(a,b,c,d)}, highest_pay: {a+b})
+R: Lowest {min(a,b,c,d)}, highest {a+b}.
+R: Still {min(a,b,c,d)} at the bottom and now {a+b} at the top.
+=== lc124
+a = 2..5
+b = 2..5
+c = 2..5
+d = 2..5
+if len(set([a, b, c, d])) >= 3
+Q: Loaf prices at four bakeries: {a}, {b}, {c}, {d} euros. What's the lowest price?
+V: let p = [{a}, {b}, {c}, {d}]
+answer min(p)
+A: {min(a,b,c,d)}
+R: The lowest price is {min(a,b,c,d)} euros.
+R: {min(a,b,c,d)} euros is the lowest.
+Q: How many of them charge more than the lowest?
+V: let p = [{a}, {b}, {c}, {d}]
+answer count x in p where x > min(p)
+A: {len([x for x in [a,b,c,d] if x > min(a,b,c,d)])}
+R: Charging more than the lowest: {len([x for x in [a,b,c,d] if x > min(a,b,c,d)])}.
+R: {len([x for x in [a,b,c,d] if x > min(a,b,c,d)])} of the bakeries.
+=== lc125
+a = 12..30
+b = 12..30
+c = 12..30
+d = 12..30
+Q: Lengths swum in each session: {a}, {b}, {c}, {d}. What's the average per session?
+V: let s = [{a}, {b}, {c}, {d}]
+answer round(mean(s), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: {dec((a+b+c+d)/4, 1)} lengths per session.
+R: On average {dec((a+b+c+d)/4, 1)} lengths a session.
+Q: Next session I did {a + b}.
+V: let s = [{a}, {b}, {c}, {d}, {a + b}]
+answer round(mean(s), 1)
+A: {dec((2*a+2*b+c+d)/5, 1)}
+R: Then the average is {dec((2*a+2*b+c+d)/5, 1)}.
+R: {dec((2*a+2*b+c+d)/5, 1)} per session now.
+=== lc126
+a = 5..25
+b = 5..25
+c = 5..25
+d = 5..25
+e = 5..25
+if len(set([a, b, c, d, e])) == 5 and len(set([a, b, c, d + 10, e])) == 5
+Q: Daily run in km: Monday {a}, Tuesday {b}, Wednesday {c}, Thursday {d}, Friday {e}. Which was the farthest day?
+V: let km = {{"Monday": {a}, "Tuesday": {b}, "Wednesday": {c}, "Thursday": {d}, "Friday": {e} }}
+let top = max(values(km))
+answer (day: first([k for k in keys(km) where get(km, k) = top]), km: top)
+A: (day: "{["Monday","Tuesday","Wednesday","Thursday","Friday"][[a,b,c,d,e].index(max(a,b,c,d,e))]}", km: {max(a,b,c,d,e)})
+R: {["Monday","Tuesday","Wednesday","Thursday","Friday"][[a,b,c,d,e].index(max(a,b,c,d,e))]} was the farthest, {max(a,b,c,d,e)} km.
+R: The farthest day was {["Monday","Tuesday","Wednesday","Thursday","Friday"][[a,b,c,d,e].index(max(a,b,c,d,e))]}, {max(a,b,c,d,e)} km.
+Q: Thursday was really {d + 10} km. Same question.
+V: let km = {{"Monday": {a}, "Tuesday": {b}, "Wednesday": {c}, "Thursday": {d + 10}, "Friday": {e} }}
+let top = max(values(km))
+answer (day: first([k for k in keys(km) where get(km, k) = top]), km: top)
+A: (day: "{["Monday","Tuesday","Wednesday","Thursday","Friday"][[a,b,c,d+10,e].index(max(a,b,c,d+10,e))]}", km: {max(a,b,c,d+10,e)})
+R: {["Monday","Tuesday","Wednesday","Thursday","Friday"][[a,b,c,d+10,e].index(max(a,b,c,d+10,e))]} was the farthest, {max(a,b,c,d+10,e)} km.
+R: Now the farthest day was {["Monday","Tuesday","Wednesday","Thursday","Friday"][[a,b,c,d+10,e].index(max(a,b,c,d+10,e))]}, {max(a,b,c,d+10,e)} km.
+=== lc127
+a = 6..30
+b = 6..30
+c = 6..30
+d = 6..30
+Q: Our table: Elsa wrote {a} lines, Finn {b}, Gwen {c}, Hal {d}. Total lines?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Between them {a+b+c+d} lines.
+R: {a+b+c+d} lines in total.
+Q: Leave out Finn and Hal.
+V: answer {a} + {c}
+A: {a+c}
+R: The two of them wrote {a+c} lines.
+R: Elsa and Gwen wrote {a+c} lines.
+=== lc128
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+e = 3..9
+f = 3..9
+if a + b + c != d + e + f
+Q: Anna's scores in three rounds were {a}, {b} and {c}. Ben's were {d}, {e} and {f}. Whose total is higher, and by how many?
+V: let anna = {a} + {b} + {c}
+let ben = {d} + {e} + {f}
+answer (higher: if anna > ben then "Anna" else "Ben", by: abs(anna - ben))
+A: (higher: "{"Anna" if a+b+c > d+e+f else "Ben"}", by: {abs(a+b+c-d-e-f)})
+R: {"Anna" if a+b+c > d+e+f else "Ben"} is higher, by {abs(a+b+c-d-e-f)}.
+R: By {abs(a+b+c-d-e-f)}, {"Anna" if a+b+c > d+e+f else "Ben"} has the higher total.
+Q: What are their totals?
+V: let anna = {a} + {b} + {c}
+let ben = {d} + {e} + {f}
+answer (anna: anna, ben: ben)
+A: (anna: {a+b+c}, ben: {d+e+f})
+R: Anna has {a+b+c} and Ben has {d+e+f}.
+R: Anna {a+b+c}, Ben {d+e+f}.
+=== lc129
+a = 2..6
+b = 2..6
+c = 2..6
+d = 2..6
+cap = 12..16
+Q: My bag can hold {cap} kilos. I'm packing things of {a}, {b}, {c} and {d} kilos. Does it all fit?
+V: let total = {a} + {b} + {c} + {d}
+answer (fits: total <= {cap}, total: total, left: {cap} - total)
+A: (fits: {"true" if a+b+c+d <= cap else "false"}, total: {a+b+c+d}, left: {cap - a - b - c - d})
+R: {"Yes" if a+b+c+d <= cap else "No"}, the load is {a+b+c+d} kilos.
+R: {"Yes" if a+b+c+d <= cap else "No"}, it all weighs {a+b+c+d} kilos.
+Q: I also want to bring a {a} kilo book.
+V: let total = {a} + {b} + {c} + {d} + {a}
+answer (fits: total <= {cap}, total: total, left: {cap} - total)
+A: (fits: {"true" if 2*a+b+c+d <= cap else "false"}, total: {2*a+b+c+d}, left: {cap - 2*a - b - c - d})
+R: {"Yes" if 2*a+b+c+d <= cap else "No"}, the load is {2*a+b+c+d} kilos.
+R: {"Yes" if 2*a+b+c+d <= cap else "No"}, it weighs {2*a+b+c+d} kilos.
+=== lc130
+a = 20..50
+b = 20..50
+c = 20..50
+d = 20..50
+e = 20..50
+t = 25..40
+Q: Chats answered per hour: {a} {b} {c} {d} {e}. In how many hours did we answer at least {t}?
+V: let chats = [{a}, {b}, {c}, {d}, {e}]
+answer count x in chats where x >= {t}
+A: {len([x for x in [a,b,c,d,e] if x >= t])}
+R: Hours with at least {t}: {len([x for x in [a,b,c,d,e] if x >= t])}.
+R: {len([x for x in [a,b,c,d,e] if x >= t])} hours hit {t} or more.
+Q: Raise the bar to {t + 8}.
+V: let chats = [{a}, {b}, {c}, {d}, {e}]
+answer count x in chats where x >= {t + 8}
+A: {len([x for x in [a,b,c,d,e] if x >= t + 8])}
+R: Hours with at least {t + 8}: {len([x for x in [a,b,c,d,e] if x >= t + 8])}.
+R: At {t + 8} or more, {len([x for x in [a,b,c,d,e] if x >= t + 8])} hours.
+=== lc131
+a = 50..120
+b = 50..120
+c = 50..120
+d = 50..120
+bud = 300..400
+Q: I have {bud} dollars. Presents cost {a}, {b}, {c} and {d}. Is it enough?
+V: let total = {a} + {b} + {c} + {d}
+answer (fits: total <= {bud}, total: total, left: {bud} - total)
+A: (fits: {"true" if a+b+c+d <= bud else "false"}, total: {a+b+c+d}, left: {bud - a - b - c - d})
+R: {"Yes" if a+b+c+d <= bud else "No"}, the presents cost {a+b+c+d} dollars.
+R: {"Yes" if a+b+c+d <= bud else "No"}, they come to {a+b+c+d} dollars.
+Q: Drop the {d} one.
+V: let total = {a} + {b} + {c}
+answer (fits: total <= {bud}, total: total, left: {bud} - total)
+A: (fits: {"true" if a+b+c <= bud else "false"}, total: {a+b+c}, left: {bud - a - b - c})
+R: {"Yes" if a+b+c <= bud else "No"}, the three cost {a+b+c} dollars.
+R: {"Yes" if a+b+c <= bud else "No"}, it is {a+b+c} dollars then.
+=== lc132
+a = 4..12
+b = 4..12
+c = 4..12
+d = 4..12
+e = 4..12
+Q: Quiz team scores per round: {a}, {b}, {c}, {d}, {e}. Best round?
+V: let r = [{a}, {b}, {c}, {d}, {e}]
+answer max(r)
+A: {max(a,b,c,d,e)}
+R: The best round was {max(a,b,c,d,e)}.
+R: {max(a,b,c,d,e)} in the best round.
+Q: Worst round?
+V: let r = [{a}, {b}, {c}, {d}, {e}]
+answer min(r)
+A: {min(a,b,c,d,e)}
+R: The worst round was {min(a,b,c,d,e)}.
+R: {min(a,b,c,d,e)} in the worst round.
+Q: They did a sixth round and got {a + b}. What is the total over all six rounds?
+V: let r = [{a}, {b}, {c}, {d}, {e}, {a + b}]
+answer sum(r)
+A: {2*a+2*b+c+d+e}
+R: The total over six rounds is {2*a+2*b+c+d+e}.
+R: {2*a+2*b+c+d+e} points in total.
+=== lc133
+a = 5..50
+b = 5..50
+c = 5..50
+d = 5..50
+e = 5..50
+Q: Donations were {a}, {b}, {c}, {d}, {e} pounds. How much was raised, and what was the average gift?
+V: let gifts = [{a}, {b}, {c}, {d}, {e}]
+answer (raised: sum(gifts), average: round(mean(gifts), 2))
+A: (raised: {a+b+c+d+e}, average: {dec((a+b+c+d+e)/5, 2)})
+R: £{a+b+c+d+e} was raised, an average of £{dec((a+b+c+d+e)/5, 2):2}.
+R: Total £{a+b+c+d+e}, average gift £{dec((a+b+c+d+e)/5, 2):2}.
+Q: One more donor gave {a * 2}. Total and average now?
+V: let gifts = [{a}, {b}, {c}, {d}, {e}, {a * 2}]
+answer (raised: sum(gifts), average: round(mean(gifts), 2))
+A: (raised: {3*a+b+c+d+e}, average: {dec((3*a+b+c+d+e)/6, 2)})
+R: £{3*a+b+c+d+e} raised, an average of £{dec((3*a+b+c+d+e)/6, 2):2}.
+R: Total £{3*a+b+c+d+e}, average £{dec((3*a+b+c+d+e)/6, 2):2}.
+=== lc134
+a = 24..70
+b = 24..70
+c = 24..70
+d = 24..70
+if len(set([a, b, c, d])) == 4
+Q: Ages in the choir: {a}, {b}, {c}, {d}. Oldest and youngest?
+V: let ages = [{a}, {b}, {c}, {d}]
+answer (oldest: max(ages), youngest: min(ages))
+A: (oldest: {max(a,b,c,d)}, youngest: {min(a,b,c,d)})
+R: Oldest {max(a,b,c,d)}, youngest {min(a,b,c,d)}.
+R: The oldest is {max(a,b,c,d)} and the youngest {min(a,b,c,d)}.
+Q: A new singer of {a - 10} arrives.
+V: let ages = [{a}, {b}, {c}, {d}, {a - 10}]
+answer (oldest: max(ages), youngest: min(ages))
+A: (oldest: {max(a,b,c,d)}, youngest: {min(a-10,b,c,d)})
+R: Oldest {max(a,b,c,d)}, youngest {min(a-10,b,c,d)}.
+R: Now the youngest is {min(a-10,b,c,d)} and the oldest {max(a,b,c,d)}.
+=== lc135
+a = 6..20
+b = 6..20
+c = 6..20
+d = 6..20
+Q: loaves baked: Mon {a}, Tue {b}, Wed {c}, Thu {d}. how many by Thursday night?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: {a+b+c+d} loaves by Thursday night.
+R: You will have baked {a+b+c+d} loaves.
+Q: Friday {b + 5}
+V: answer {a} + {b} + {c} + {d} + {b + 5}
+A: {a+2*b+c+d+5}
+R: Then it's {a+2*b+c+d+5} loaves by Friday.
+R: By Friday, {a+2*b+c+d+5}.
+=== lc136
+a = 20..80
+b = 20..80
+c = 20..80
+d = 20..80
+e = 20..80
+Q: Each of us put in {a}, {b}, {c}, {d} and {e} kroner for the party. What is the average contribution?
+V: let money = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(money), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: The average is {dec((a+b+c+d+e)/5, 1)} kroner.
+R: {dec((a+b+c+d+e)/5, 1)} kroner on average.
+Q: How many put in more than the average?
+V: let money = [{a}, {b}, {c}, {d}, {e}]
+let avg = mean(money)
+answer count x in money where x > avg
+A: {len([x for x in [a,b,c,d,e] if 5 * x > a+b+c+d+e])}
+R: {len([x for x in [a,b,c,d,e] if 5 * x > a+b+c+d+e])} put in more than the average.
+R: Above the average: {len([x for x in [a,b,c,d,e] if 5 * x > a+b+c+d+e])}.
+=== lc137
+a = 12..40
+b = 12..40
+c = 12..40
+Q: Right, so Dad: {a}, Mum: {b}, me: {c}. Add it up.
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: That adds up to {a+b+c}.
+R: {a+b+c} in all.
+Q: My brother has {a - 5}, put him in too.
+V: answer {a} + {b} + {c} + {a - 5}
+A: {2*a+b+c-5}
+R: With your brother it is {2*a+b+c-5}.
+R: Then the total is {2*a+b+c-5}.
+=== lc138
+a = 90..150
+b = 90..150
+c = 90..150
+d = 90..150
+t = 100..140
+Q: Blood pressure readings {a}, {b}, {c}, {d}; how many above {t}?
+V: let bp = [{a}, {b}, {c}, {d}]
+answer count x in bp where x > {t}
+A: {len([x for x in [a,b,c,d] if x > t])}
+R: Above {t}: {len([x for x in [a,b,c,d] if x > t])}.
+R: Readings above {t}: {len([x for x in [a,b,c,d] if x > t])}.
+Q: the second one was wrong, it's {b - 20}
+V: let bp = [{a}, {b - 20}, {c}, {d}]
+answer count x in bp where x > {t}
+A: {len([x for x in [a,b-20,c,d] if x > t])}
+R: Then above {t}: {len([x for x in [a,b-20,c,d] if x > t])}.
+R: Now the number above {t} is {len([x for x in [a,b-20,c,d] if x > t])}.
+=== lc139
+a = 40..150
+b = 40..150
+c = 40..150
+d = 40..150
+e = 40..150
+t = 500..650
+if 2 * a + b + c + d + e < t
+Q: I'm saving for a bike that's {t} euros. In five weeks I put away {a}, {b}, {c}, {d} and {e}. What do I still lack?
+V: let saved = [{a}, {b}, {c}, {d}, {e}]
+answer {t} - sum(saved)
+A: {t - a - b - c - d - e}
+R: You still lack {t - a - b - c - d - e} euros.
+R: {t - a - b - c - d - e} euros to go.
+Q: My aunt gives me {a} euros. Now?
+V: let saved = [{a}, {b}, {c}, {d}, {e}, {a}]
+answer {t} - sum(saved)
+A: {t - 2*a - b - c - d - e}
+R: Then you lack {t - 2*a - b - c - d - e} euros.
+R: That leaves {t - 2*a - b - c - d - e} euros.
+=== lc140
+a = 80..99
+b = 80..99
+c = 80..99
+if len(set([a, b, c])) == 3
+let n = ["Nadia", "Olek", "Pavel"]
+Q: Nadia {a}, Olek {b}, Pavel {c}: whose result is best?
+V: let r = {{"Nadia": {a}, "Olek": {b}, "Pavel": {c} }}
+let top = max(values(r))
+answer (who: first([k for k in keys(r) where get(r, k) = top]), result: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", result: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} has the best result, {max(a,b,c)}.
+R: The best is {n[[a,b,c].index(max(a,b,c))]} with {max(a,b,c)}.
+Q: And whose is worst?
+V: let r = {{"Nadia": {a}, "Olek": {b}, "Pavel": {c} }}
+let low = min(values(r))
+answer (who: first([k for k in keys(r) where get(r, k) = low]), result: low)
+A: (who: "{n[[a,b,c].index(min(a,b,c))]}", result: {min(a,b,c)})
+R: {n[[a,b,c].index(min(a,b,c))]} has the worst, {min(a,b,c)}.
+R: The worst is {n[[a,b,c].index(min(a,b,c))]} with {min(a,b,c)}.
+=== lc141
+a = 8..25
+b = 8..25
+c = 8..25
+d = 8..25
+Q: Our four shifts were {a}, {b}, {c} and {d} hours this month. I need the hours added up.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: That is {a+b+c+d} hours.
+R: The shifts add up to {a+b+c+d} hours.
+Q: Another shift of {a} hours was missed from the list.
+V: answer {a} + {b} + {c} + {d} + {a}
+A: {2*a+b+c+d}
+R: Then it's {2*a+b+c+d} hours.
+R: With the missed shift, {2*a+b+c+d} hours.
+=== lc142
+a = 18..45
+b = 18..45
+c = 18..45
+d = 18..45
+e = 18..45
+if sorted([a, b, c, d, e])[-1] != sorted([a, b, c, d, e])[-2]
+Q: Average of {a}, {b}, {c}, {d} and {e}, two decimals please.
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(xs), 2)
+A: {dec((a+b+c+d+e)/5, 2)}
+R: The average is {dec((a+b+c+d+e)/5, 2)}.
+R: {dec((a+b+c+d+e)/5, 2)}.
+Q: Same but without the largest.
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+let rest = [x for x in xs where x < max(xs)]
+answer round(mean(rest), 2)
+A: {dec(Fraction(sum([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)]), len([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)])), 2)}
+R: Without the largest it's {dec(Fraction(sum([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)]), len([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)])), 2)}.
+R: Then the average is {dec(Fraction(sum([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)]), len([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)])), 2)}.
+=== lc143
+a = 25..90
+b = 25..90
+c = 25..90
+d = 25..90
+Q: ice creams sold: {a} on Friday, {b} on Saturday, {c} on Sunday. total for the weekend?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} ice creams over the weekend.
+R: You sold {a+b+c} in total.
+Q: Bank holiday Monday we sold {d} more.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Then it is {a+b+c+d} ice creams.
+R: With Monday, {a+b+c+d} in total.
+=== lc144
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+if len(set([a, b, c, d])) == 4
+let n = ["Uma", "Vik", "Wen", "Xan"]
+Q: Tips at the cafe: Uma {a}, Vik {b}, Wen {c}. Who took home the most?
+V: let tips = {{"Uma": {a}, "Vik": {b}, "Wen": {c} }}
+let top = max(values(tips))
+answer (who: first([k for k in keys(tips) where get(tips, k) = top]), tips: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", tips: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} took home the most, {max(a,b,c)}.
+R: Most tips: {n[[a,b,c].index(max(a,b,c))]}, with {max(a,b,c)}.
+Q: Xan had {d} in tips.
+V: let tips = {{"Uma": {a}, "Vik": {b}, "Wen": {c}, "Xan": {d} }}
+let top = max(values(tips))
+answer (who: first([k for k in keys(tips) where get(tips, k) = top]), tips: top)
+A: (who: "{n[[a,b,c,d].index(max(a,b,c,d))]}", tips: {max(a,b,c,d)})
+R: Then {n[[a,b,c,d].index(max(a,b,c,d))]} took the most, {max(a,b,c,d)}.
+R: With Xan it is {n[[a,b,c,d].index(max(a,b,c,d))]} on {max(a,b,c,d)}.
+=== lc145
+a = 4000..12000
+b = 4000..12000
+c = 4000..12000
+d = 4000..12000
+Q: Steps counted this week were {a}, {b}, {c}, {d}. How many on average per day?
+V: let steps = [{a}, {b}, {c}, {d}]
+answer round(mean(steps), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: {dec((a+b+c+d)/4, 1)} steps per day on average.
+R: On average {dec((a+b+c+d)/4, 1)} a day.
+Q: The watch missed {a} steps on one more day, so add that day.
+V: let steps = [{a}, {b}, {c}, {d}, {a}]
+answer round(mean(steps), 1)
+A: {dec((2*a+b+c+d)/5, 1)}
+R: Then it's {dec((2*a+b+c+d)/5, 1)} a day.
+R: The new average is {dec((2*a+b+c+d)/5, 1)} steps.
+=== lc146
+a = 25..95
+b = 25..95
+c = 25..95
+d = 25..95
+e = 25..95
+f = 25..95
+Q: Exam results: {a}, {b}, {c}, {d}, {e}, {f}. Fail is under 50. How many failed?
+V: let marks = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in marks where x < 50
+A: {len([x for x in [a,b,c,d,e,f] if x < 50])}
+R: Failed: {len([x for x in [a,b,c,d,e,f] if x < 50])}.
+R: {len([x for x in [a,b,c,d,e,f] if x < 50])} did not reach 50.
+Q: What if the pass mark was 40?
+V: let marks = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in marks where x < 40
+A: {len([x for x in [a,b,c,d,e,f] if x < 40])}
+R: Under 40: {len([x for x in [a,b,c,d,e,f] if x < 40])}.
+R: Then {len([x for x in [a,b,c,d,e,f] if x < 40])} would fail.
+=== lc147
+a = 5..15
+b = 5..15
+c = 5..15
+d = 5..15
+t = 60..80
+t2 = 90..120
+if a + b + c + d < t
+Q: Birthday money was {a}, {b}, {c}, {d} dollars. A game costs {t}. How much more do I need?
+V: let gifts = [{a}, {b}, {c}, {d}]
+answer {t} - sum(gifts)
+A: {t - a - b - c - d}
+R: You need {t - a - b - c - d} dollars more.
+R: {t - a - b - c - d} dollars to go.
+Q: I'd rather have the bigger one for {t2}.
+V: let gifts = [{a}, {b}, {c}, {d}]
+answer {t2} - sum(gifts)
+A: {t2 - a - b - c - d}
+R: Then you need {t2 - a - b - c - d} dollars more.
+R: That one is {t2 - a - b - c - d} dollars away.
+=== lc148
+a = 12..30
+b = 12..30
+c = 12..30
+d = 12..30
+if len(set([a, b, c, d])) == 4
+let n = ["Rex", "Pip", "Bear", "Duke"]
+Q: Dogs at the kennel weigh Rex {a} kg, Pip {b}, Bear {c}, Duke {d}. Which is the heaviest?
+V: let w = {{"Rex": {a}, "Pip": {b}, "Bear": {c}, "Duke": {d} }}
+let top = max(values(w))
+answer (dog: first([k for k in keys(w) where get(w, k) = top]), kg: top)
+A: (dog: "{n[[a,b,c,d].index(max(a,b,c,d))]}", kg: {max(a,b,c,d)})
+R: {n[[a,b,c,d].index(max(a,b,c,d))]} is the heaviest at {max(a,b,c,d)} kg.
+R: Heaviest: {n[[a,b,c,d].index(max(a,b,c,d))]}, {max(a,b,c,d)} kg.
+Q: And their total weight?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Together they weigh {a+b+c+d} kg.
+R: {a+b+c+d} kg in total.
+=== lc149
+a = 2.50..12.00 / 0.50
+b = 2.50..12.00 / 0.50
+c = 2.50..12.00 / 0.50
+d = 2.50..12.00 / 0.50
+e = 2.50..12.00 / 0.50
+bud = 30..45
+Q: Groceries: {a:2}, {b:2}, {c:2}, {d:2}, {e:2}. I have {bud} to spend. Enough?
+V: let total = {a} + {b} + {c} + {d} + {e}
+answer (fits: total <= {bud}, total: total, left: {bud} - total)
+A: (fits: {"true" if a+b+c+d+e <= bud else "false"}, total: {a+b+c+d+e}, left: {bud - a - b - c - d - e})
+R: {"Yes" if a+b+c+d+e <= bud else "No"}, the groceries come to {a+b+c+d+e:2}.
+R: {"Yes" if a+b+c+d+e <= bud else "No"}, that's {a+b+c+d+e:2} in all.
+Q: Put the {e:2} item back.
+V: let total = {a} + {b} + {c} + {d}
+answer (fits: total <= {bud}, total: total, left: {bud} - total)
+A: (fits: {"true" if a+b+c+d <= bud else "false"}, total: {a+b+c+d}, left: {bud - a - b - c - d})
+R: {"Yes" if a+b+c+d <= bud else "No"}, it comes to {a+b+c+d:2}.
+R: {"Yes" if a+b+c+d <= bud else "No"}, that's {a+b+c+d:2}.
+=== lc150
+a = 5..30
+b = 5..30
+c = 5..30
+if len(set([a, b, c])) == 3 and len(set([a, b + 9, c])) == 3
+let n = ["Dan", "Eve", "Fox"]
+Q: Sales by rep this week: Dan {a}, Eve {b}, Fox {c}. Top seller?
+V: let sales = {{"Dan": {a}, "Eve": {b}, "Fox": {c} }}
+let top = max(values(sales))
+answer (who: first([k for k in keys(sales) where get(sales, k) = top]), sales: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", sales: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} is top with {max(a,b,c)}.
+R: Top seller: {n[[a,b,c].index(max(a,b,c))]}, {max(a,b,c)}.
+Q: Eve forgot {9} deals, add them to hers.
+V: let sales = {{"Dan": {a}, "Eve": {b} + 9, "Fox": {c} }}
+let top = max(values(sales))
+answer (who: first([k for k in keys(sales) where get(sales, k) = top]), sales: top)
+A: (who: "{n[[a,b+9,c].index(max(a,b+9,c))]}", sales: {max(a,b+9,c)})
+R: Now {n[[a,b+9,c].index(max(a,b+9,c))]} is top with {max(a,b+9,c)}.
+R: Then it's {n[[a,b+9,c].index(max(a,b+9,c))]}, {max(a,b+9,c)}.
+=== lc151
+a = 3..10
+b = 3..10
+c = 3..10
+d = 3..10
+e = 3..10
+Q: Hours volunteered per week for five weeks: {a}, {b}, {c}, {d}, {e}. Total hours, and the average?
+V: let hrs = [{a}, {b}, {c}, {d}, {e}]
+answer (total: sum(hrs), average: round(mean(hrs), 1))
+A: (total: {a+b+c+d+e}, average: {dec((a+b+c+d+e)/5, 1)})
+R: {a+b+c+d+e} hours in total, {dec((a+b+c+d+e)/5, 1)} a week on average.
+R: Total {a+b+c+d+e} hours, average {dec((a+b+c+d+e)/5, 1)}.
+Q: Week six was {a + 4} hours. Total and average now?
+V: let hrs = [{a}, {b}, {c}, {d}, {e}, {a + 4}]
+answer (total: sum(hrs), average: round(mean(hrs), 1))
+A: (total: {2*a+b+c+d+e+4}, average: {dec((2*a+b+c+d+e+4)/6, 1)})
+R: {2*a+b+c+d+e+4} hours in total, {dec((2*a+b+c+d+e+4)/6, 1)} a week on average.
+R: Total {2*a+b+c+d+e+4} hours, average {dec((2*a+b+c+d+e+4)/6, 1)}.
+=== lc152
+a = 2..9
+b = 2..9
+c = 2..9
+d = 2..9
+e = 2..9
+t = 4..6
+Q: Water bottles drunk each day: {a}, {b}, {c}, {d}, {e}. On how many days did I drink fewer than {t}?
+V: let bottles = [{a}, {b}, {c}, {d}, {e}]
+answer count x in bottles where x < {t}
+A: {len([x for x in [a,b,c,d,e] if x < t])}
+R: Days with fewer than {t}: {len([x for x in [a,b,c,d,e] if x < t])}.
+R: {len([x for x in [a,b,c,d,e] if x < t])} of the days were under {t}.
+Q: Count the fifth day as {e + 3} instead.
+V: let bottles = [{a}, {b}, {c}, {d}, {e + 3}]
+answer count x in bottles where x < {t}
+A: {len([x for x in [a,b,c,d,e+3] if x < t])}
+R: Days with fewer than {t}: {len([x for x in [a,b,c,d,e+3] if x < t])}.
+R: Then {len([x for x in [a,b,c,d,e+3] if x < t])} days were under {t}.
+=== lc153
+a = 10..60
+b = 10..60
+c = 10..60
+if len(set([a, b, c])) == 3 and len(set([a, b, c + a])) == 3
+let n = ["Left party", "Green party", "Blue party"]
+Q: Votes counted: Left party {a}, Green party {b}, Blue party {c}. Who is winning?
+V: let v = {{"Left party": {a}, "Green party": {b}, "Blue party": {c} }}
+let top = max(values(v))
+answer (who: first([k for k in keys(v) where get(v, k) = top]), votes: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", votes: {max(a,b,c)})
+R: The {n[[a,b,c].index(max(a,b,c))]} is winning with {max(a,b,c)} votes.
+R: {n[[a,b,c].index(max(a,b,c))]}, {max(a,b,c)} votes.
+Q: Another box brought {a} votes for the Blue party.
+V: let v = {{"Left party": {a}, "Green party": {b}, "Blue party": {c} + {a} }}
+let top = max(values(v))
+answer (who: first([k for k in keys(v) where get(v, k) = top]), votes: top)
+A: (who: "{n[[a,b,c+a].index(max(a,b,c+a))]}", votes: {max(a,b,c+a)})
+R: Now the {n[[a,b,c+a].index(max(a,b,c+a))]} is winning with {max(a,b,c+a)} votes.
+R: {n[[a,b,c+a].index(max(a,b,c+a))]} leads with {max(a,b,c+a)}.
+=== lc154
+a = 20..70
+b = 20..70
+c = 20..70
+d = 20..70
+t = 320..400
+if a + b + c + d < t
+Q: A novel has {t} pages. I read {a}, {b}, {c} and {d} on four evenings. How many pages are left?
+V: let read = [{a}, {b}, {c}, {d}]
+answer {t} - sum(read)
+A: {t - a - b - c - d}
+R: {t - a - b - c - d} pages left.
+R: You have {t - a - b - c - d} pages to go.
+Q: I skipped the {a} page evening, it was really {a // 2}.
+V: let read = [{a // 2}, {b}, {c}, {d}]
+answer {t} - sum(read)
+A: {t - a // 2 - b - c - d}
+R: Then {t - a // 2 - b - c - d} pages are left.
+R: That leaves {t - a // 2 - b - c - d} pages.
+=== lc155
+a = 6..30
+b = 6..30
+c = 6..30
+d = 6..30
+if len(set([a, b, c, d])) == 4
+let n = ["tomatoes", "peppers", "onions", "beans"]
+Q: Veg sold at the market: tomatoes {a} kg, peppers {b}, onions {c}, beans {d}. What sold the least?
+V: let sold = {{"tomatoes": {a}, "peppers": {b}, "onions": {c}, "beans": {d} }}
+let low = min(values(sold))
+answer (veg: first([k for k in keys(sold) where get(sold, k) = low]), kg: low)
+A: (veg: "{n[[a,b,c,d].index(min(a,b,c,d))]}", kg: {min(a,b,c,d)})
+R: The {n[[a,b,c,d].index(min(a,b,c,d))]} sold the least, {min(a,b,c,d)} kg.
+R: Least: {n[[a,b,c,d].index(min(a,b,c,d))]}, {min(a,b,c,d)} kg.
+Q: How much veg in total?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: {a+b+c+d} kg in total.
+R: You sold {a+b+c+d} kg.
+=== lc156
+a = 6..14
+b = 6..14
+c = 6..14
+d = 6..14
+Q: Words per line in my poem: {a}, {b}, {c}, {d}. What's the average?
+V: let w = [{a}, {b}, {c}, {d}]
+answer round(mean(w), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: The average is {dec((a+b+c+d)/4, 2)} words a line.
+R: {dec((a+b+c+d)/4, 2)} words per line.
+Q: A fifth line has {a} words as well.
+V: let w = [{a}, {b}, {c}, {d}, {a}]
+answer round(mean(w), 2)
+A: {dec((2*a+b+c+d)/5, 2)}
+R: Then it is {dec((2*a+b+c+d)/5, 2)} words a line.
+R: The new average is {dec((2*a+b+c+d)/5, 2)}.
+=== lc157
+a = 60..140
+b = 60..140
+c = 60..140
+d = 60..140
+e = 60..140
+Q: Customers in each of the five hours: {a}, {b}, {c}, {d}, {e}. On how many of those hours did we get over 100?
+V: let hrs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in hrs where x > 100
+A: {len([x for x in [a,b,c,d,e] if x > 100])}
+R: Over 100: {len([x for x in [a,b,c,d,e] if x > 100])} hours.
+R: {len([x for x in [a,b,c,d,e] if x > 100])} of the hours had over 100.
+Q: What was the busiest hour?
+V: let hrs = [{a}, {b}, {c}, {d}, {e}]
+answer max(hrs)
+A: {max(a,b,c,d,e)}
+R: The busiest had {max(a,b,c,d,e)} customers.
+R: {max(a,b,c,d,e)} customers in the busiest hour.
+=== lc158
+a = 100..400
+b = 100..400
+c = 100..400
+t = 700..1000
+d = 80..200
+if a + b + c < t
+Q: I owe {t} euros on a loan and paid back {a}, {b} and {c} so far. How much do I still owe?
+V: let paid = [{a}, {b}, {c}]
+answer {t} - sum(paid)
+A: {t - a - b - c}
+R: You still owe {t - a - b - c} euros.
+R: {t - a - b - c} euros are left to pay.
+Q: There was another payment of {d} that I forgot.
+V: let paid = [{a}, {b}, {c}, {d}]
+answer {t} - sum(paid)
+A: {t - a - b - c - d}
+R: Then you still owe {t - a - b - c - d} euros.
+R: That leaves {t - a - b - c - d} euros.
+=== lc159
+a = 14..40
+b = 14..40
+c = 14..40
+d = 14..40
+Q: Monthly bus fares were {a}, {b}, {c}, {d} pounds. Total for the four months?
+V: let fares = [{a}, {b}, {c}, {d}]
+answer sum(fares)
+A: {a+b+c+d}
+R: That's £{a+b+c+d} for the four months.
+R: £{a+b+c+d} in all.
+Q: What's the average per month?
+V: let fares = [{a}, {b}, {c}, {d}]
+answer round(mean(fares), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: £{dec((a+b+c+d)/4, 2):2} a month on average.
+R: The average is £{dec((a+b+c+d)/4, 2):2}.
+=== lc160
+a = 4..20
+b = 4..20
+c = 4..20
+d = 4..20
+if len(set([a, b, c, d])) == 4
+Q: Which candle is the shortest? They're {a}, {b}, {c} and {d} cm.
+V: let cs = [{a}, {b}, {c}, {d}]
+answer min(cs)
+A: {min(a,b,c,d)}
+R: The shortest is {min(a,b,c,d)} cm.
+R: {min(a,b,c,d)} cm.
+Q: Light the shortest one, then what's the shortest of the rest?
+V: let cs = [{a}, {b}, {c}, {d}]
+let rest = [x for x in cs where x > min(cs)]
+answer min(rest)
+A: {sorted([a,b,c,d])[1]}
+R: Then the shortest is {sorted([a,b,c,d])[1]} cm.
+R: {sorted([a,b,c,d])[1]} cm.
+=== lc161
+a = 100..400
+b = 100..400
+c = 100..400
+d = 100..400
+Q: Four invoices, {a} - {b} - {c} - {d} in euros, what do I bill in total?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: You bill {a+b+c+d} euros in total.
+R: {a+b+c+d} euros.
+Q: Take off the second invoice, the client cancelled.
+V: answer {a} + {c} + {d}
+A: {a+c+d}
+R: Then you bill {a+c+d} euros.
+R: That leaves {a+c+d} euros.
+=== lc162
+a = 5..16
+b = 5..16
+c = 5..16
+d = 5..16
+Q: Three kids picked apples, {a} for the first one, {b} for the second and {c} for the third. How many apples did they pick between them?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Between them they picked {a+b+c} apples.
+R: {a+b+c} apples.
+Q: Then what is the average per kid?
+V: let apples = [{a}, {b}, {c}]
+answer round(mean(apples), 1)
+A: {dec((a+b+c)/3, 1)}
+R: {dec((a+b+c)/3, 1)} apples per kid.
+R: Each picked {dec((a+b+c)/3, 1)} on average.
+Q: A fourth kid joined, with {d}. What is the average now?
+V: let apples = [{a}, {b}, {c}, {d}]
+answer round(mean(apples), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: With four kids it is {dec((a+b+c+d)/4, 1)} each on average.
+R: Then the average is {dec((a+b+c+d)/4, 1)}.
+=== lc163
+a = 60..150
+b = 60..150
+c = 60..150
+d = 60..150
+e = 60..150
+f = 60..150
+g = 60..150
+Q: Visitors each day this week: {a}, {b}, {c}, {d}, {e}, {f}, {g}. How many days had more than 100?
+V: let v = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer count x in v where x > 100
+A: {len([x for x in [a,b,c,d,e,f,g] if x > 100])}
+R: Days with more than 100: {len([x for x in [a,b,c,d,e,f,g] if x > 100])}.
+R: {len([x for x in [a,b,c,d,e,f,g] if x > 100])} days had over 100.
+Q: Sorry, the third day had {c + 40}, not {c}.
+V: let v = [{a}, {b}, {c + 40}, {d}, {e}, {f}, {g}]
+answer count x in v where x > 100
+A: {len([x for x in [a,b,c+40,d,e,f,g] if x > 100])}
+R: Days with more than 100: {len([x for x in [a,b,c+40,d,e,f,g] if x > 100])}.
+R: Now {len([x for x in [a,b,c+40,d,e,f,g] if x > 100])} days had over 100.
+=== lc164
+a = 800..1500
+b = 800..1500
+c = 800..1500
+t = 3000..4000
+if a + b + c < t
+Q: Need {t} dollars for the deposit. Got {a}, {b} and {c} saved in three accounts. How short am I?
+V: let acc = [{a}, {b}, {c}]
+answer {t} - sum(acc)
+A: {t - a - b - c}
+R: You're {t - a - b - c} dollars short.
+R: {t - a - b - c} dollars short of the deposit.
+Q: Wait, the {a} account has {a + 150} in it.
+V: let acc = [{a + 150}, {b}, {c}]
+answer {t} - sum(acc)
+A: {t - a - b - c - 150}
+R: Then you're {t - a - b - c - 150} dollars short.
+R: Now it's {t - a - b - c - 150} short.
+=== lc165
+a = 0.99..5.99 / 0.05
+b = 0.99..5.99 / 0.05
+c = 0.99..5.99 / 0.05
+d = 0.99..5.99 / 0.05
+Q: Subscriptions cost {a:2}, {b:2}, {c:2} and {d:2} a month. What's the monthly total?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d:2}
+R: {a+b+c+d:2} a month in total.
+R: Together they cost {a+b+c+d:2} a month.
+Q: Cancel the first one.
+V: answer {b} + {c} + {d}
+A: {b+c+d:2}
+R: Then it's {b+c+d:2} a month.
+R: You'd pay {b+c+d:2} monthly.
+=== lc166
+a = 8..20
+b = 8..20
+c = 8..20
+d = 8..20
+e = 8..20
+f = 8..20
+if a + b + c != d + e + f
+Q: Round scores, me: {a}, {b}, {c}; my sister: {d}, {e}, {f}. Who's winning?
+V: let me = {a} + {b} + {c}
+let sis = {d} + {e} + {f}
+answer (winner: if me > sis then "me" else "my sister", by: abs(me - sis))
+A: (winner: "{"me" if a+b+c > d+e+f else "my sister"}", by: {abs(a+b+c-d-e-f)})
+R: {"You are" if a+b+c > d+e+f else "Your sister is"} winning by {abs(a+b+c-d-e-f)}.
+R: By {abs(a+b+c-d-e-f)}, {"you" if a+b+c > d+e+f else "your sister"} {"are" if a+b+c > d+e+f else "is"} ahead.
+Q: how many points do we have together?
+V: answer {a} + {b} + {c} + {d} + {e} + {f}
+A: {a+b+c+d+e+f}
+R: Together you have {a+b+c+d+e+f} points.
+R: {a+b+c+d+e+f} points between you.
+=== lc167
+a = 6..20 / 2
+b = 6..20
+c = 6..20
+Q: Spent {a} on Monday, {b} on Tuesday, and half of Monday's amount on Wednesday, in pounds. What's my total?
+V: answer {a} + {b} + {a} / 2
+A: {a + b + Fraction(a, 2)}
+R: You spent £{a + b + Fraction(a, 2)} in total.
+R: £{a + b + Fraction(a, 2)} altogether.
+Q: Thursday I spent {c}. Total now?
+V: answer {a} + {b} + {a} / 2 + {c}
+A: {a + b + c + Fraction(a, 2)}
+R: Now it is £{a + b + c + Fraction(a, 2)}.
+R: With Thursday, £{a + b + c + Fraction(a, 2)}.
+=== lc168
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+if len(set([a, b, c, d])) == 4
+let n = ["north", "south", "east", "west"]
+Q: North side {a}, south {b}, east {c}, west {d} flowers counted. Which side has the most?
+V: let f = {{"north": {a}, "south": {b}, "east": {c}, "west": {d} }}
+let top = max(values(f))
+answer (side: first([k for k in keys(f) where get(f, k) = top]), flowers: top)
+A: (side: "{n[[a,b,c,d].index(max(a,b,c,d))]}", flowers: {max(a,b,c,d)})
+R: The {n[[a,b,c,d].index(max(a,b,c,d))]} side has the most, {max(a,b,c,d)}.
+R: Most flowers: {n[[a,b,c,d].index(max(a,b,c,d))]}, {max(a,b,c,d)}.
+Q: How many flowers altogether?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: {a+b+c+d} flowers altogether.
+R: In all there are {a+b+c+d} flowers.
+=== lc169
+a = 150..300
+b = 150..300
+c = 150..300
+d = 150..300
+Q: Rival hotels charge {a}, {b}, {c} and {d} kr a night. What's the cheapest one?
+V: let p = [{a}, {b}, {c}, {d}]
+answer min(p)
+A: {min(a,b,c,d)}
+R: The cheapest is {min(a,b,c,d)} kr a night.
+R: {min(a,b,c,d)} kr.
+Q: I stay three nights at the cheapest. What does that cost?
+V: let p = [{a}, {b}, {c}, {d}]
+answer 3 * min(p)
+A: {3 * min(a,b,c,d)}
+R: Three nights cost {3 * min(a,b,c,d)} kr.
+R: {3 * min(a,b,c,d)} kr for the three nights.
+=== lc170
+a = 2..8
+b = 2..8
+c = 2..8
+d = 2..8
+e = 2..8
+Q: Homework tasks per day: {a} {b} {c} {d} {e}. Total tasks?
+V: let tasks = [{a}, {b}, {c}, {d}, {e}]
+answer sum(tasks)
+A: {a+b+c+d+e}
+R: {a+b+c+d+e} tasks in total.
+R: That makes {a+b+c+d+e} tasks.
+Q: how many days with more than {a}
+V: let tasks = [{a}, {b}, {c}, {d}, {e}]
+answer count x in tasks where x > {a}
+A: {len([x for x in [a,b,c,d,e] if x > a])}
+R: Days with more than {a}: {len([x for x in [a,b,c,d,e] if x > a])}.
+R: {len([x for x in [a,b,c,d,e] if x > a])} of the days.
+=== lc171
+a = 12..45
+b = 12..45
+c = 12..45
+d = 12..45
+e = 12..45
+Q: The relay legs took {a}, {b}, {c}, {d} and {e} seconds. What was the slowest leg?
+V: let legs = [{a}, {b}, {c}, {d}, {e}]
+answer max(legs)
+A: {max(a,b,c,d,e)}
+R: The slowest leg took {max(a,b,c,d,e)} seconds.
+R: {max(a,b,c,d,e)} seconds.
+Q: And the fastest?
+V: let legs = [{a}, {b}, {c}, {d}, {e}]
+answer min(legs)
+A: {min(a,b,c,d,e)}
+R: The fastest took {min(a,b,c,d,e)} seconds.
+R: {min(a,b,c,d,e)} seconds.
+=== lc172
+a = 3..12
+b = 3..12
+c = 3..12
+d = 3..12
+Q: Chapter lengths in pages: {a}, {b}, {c}, {d}. How many pages does the book have?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: The book has {a+b+c+d} pages.
+R: {a+b+c+d} pages.
+Q: There is a short epilogue of {a} pages at the end.
+V: answer {a} + {b} + {c} + {d} + {a}
+A: {2*a+b+c+d}
+R: Then it has {2*a+b+c+d} pages.
+R: With the epilogue, {2*a+b+c+d} pages.
+=== lc173
+a = 15..60
+b = 15..60
+c = 15..60
+d = 15..60
+e = 15..60
+t = 30..45
+Q: Delivery times in minutes were {a}, {b}, {c}, {d}, {e}. We promise {t}. How many were late?
+V: let times = [{a}, {b}, {c}, {d}, {e}]
+answer count x in times where x > {t}
+A: {len([x for x in [a,b,c,d,e] if x > t])}
+R: Late deliveries: {len([x for x in [a,b,c,d,e] if x > t])}.
+R: {len([x for x in [a,b,c,d,e] if x > t])} took longer than {t}.
+Q: If we promise {t + 10} instead?
+V: let times = [{a}, {b}, {c}, {d}, {e}]
+answer count x in times where x > {t + 10}
+A: {len([x for x in [a,b,c,d,e] if x > t + 10])}
+R: Late then: {len([x for x in [a,b,c,d,e] if x > t + 10])}.
+R: {len([x for x in [a,b,c,d,e] if x > t + 10])} would take longer than {t + 10}.
+=== lc174
+a = 30..120
+b = 30..120
+c = 30..120
+if len(set([a, b, c])) == 3
+let n = ["Ines", "Jamal", "Klara"]
+Q: Jamal's total is {b}, Ines has {a} and Klara has {c}. Highest?
+V: let tot = {{"Ines": {a}, "Jamal": {b}, "Klara": {c} }}
+let top = max(values(tot))
+answer (who: first([k for k in keys(tot) where get(tot, k) = top]), total: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", total: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} has the highest, {max(a,b,c)}.
+R: The highest is {n[[a,b,c].index(max(a,b,c))]}'s, {max(a,b,c)}.
+Q: Add the three together.
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Together they have {a+b+c}.
+R: The three add up to {a+b+c}.
+=== lc175
+a = 4..14
+b = 4..14
+c = 4..14
+d = 4..14
+e = 4..14
+f = 4..14
+Q: pizzas ordered by six tables: {a} {b} {c} {d} {e} {f}. how many pizzas to make?
+V: let orders = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(orders)
+A: {a+b+c+d+e+f}
+R: Make {a+b+c+d+e+f} pizzas.
+R: {a+b+c+d+e+f} pizzas in all.
+Q: table four cancelled
+V: let orders = [{a}, {b}, {c}, {e}, {f}]
+answer sum(orders)
+A: {a+b+c+e+f}
+R: Then make {a+b+c+e+f} pizzas.
+R: {a+b+c+e+f} pizzas now.
+=== lc176
+a = 40..90
+b = 40..90
+c = 40..90
+d = 40..90
+Q: the pool temps at noon were {a}, {b}, {c}, {d} degrees Fahrenheit across four days, what's the hottest and the coolest?
+V: let temps = [{a}, {b}, {c}, {d}]
+answer (hottest: max(temps), coolest: min(temps))
+A: (hottest: {max(a,b,c,d)}, coolest: {min(a,b,c,d)})
+R: Hottest {max(a,b,c,d)}, coolest {min(a,b,c,d)}.
+R: The hottest was {max(a,b,c,d)} and the coolest {min(a,b,c,d)}.
+Q: A fifth day was {a + 5}.
+V: let temps = [{a}, {b}, {c}, {d}, {a + 5}]
+answer (hottest: max(temps), coolest: min(temps))
+A: (hottest: {max(a+5,b,c,d)}, coolest: {min(a,b,c,d)})
+R: Hottest {max(a+5,b,c,d)}, coolest {min(a,b,c,d)}.
+R: Now the hottest is {max(a+5,b,c,d)} and the coolest {min(a,b,c,d)}.
+=== lc177
+a = 20..50
+b = 20..50
+c = 20..50
+d = 20..50
+t = 130..180
+Q: Our class collected {a}, {b}, {c} and {d} cans in four weeks. Contest needs {t}. How many do we lack?
+V: let cans = [{a}, {b}, {c}, {d}]
+answer {t} - sum(cans)
+A: {t - a - b - c - d}
+R: You lack {t - a - b - c - d} cans.
+R: {t - a - b - c - d} cans short.
+Q: What if the contest only needs {t - 30}?
+V: let cans = [{a}, {b}, {c}, {d}]
+answer {t - 30} - sum(cans)
+A: {t - 30 - a - b - c - d}
+R: Then you would lack {t - 30 - a - b - c - d} cans.
+R: {t - 30 - a - b - c - d} cans short then.
+=== lc178
+a = 2..9
+b = 2..9
+c = 2..9
+d = 2..9
+e = 2..9
+Q: Goals scored by our five strikers: {a:w}, {b:w}, {c:w}, {d:w} and {e:w}. What do they have in total?
+V: answer {a} + {b} + {c} + {d} + {e}
+A: {a+b+c+d+e}
+R: They scored {a+b+c+d+e} goals in total.
+R: {a+b+c+d+e} goals between them.
+Q: The first one gets {a:w} more.
+V: answer {a} + {a} + {b} + {c} + {d} + {e}
+A: {2*a+b+c+d+e}
+R: Then it is {2*a+b+c+d+e} goals.
+R: With those, {2*a+b+c+d+e} goals.
+=== lc179
+a = 60..120
+b = 60..120
+c = 60..120
+d = 60..120
+Q: Four electricity readings for the month: {a} {b} {c} {d} kWh. Average please?
+V: let kwh = [{a}, {b}, {c}, {d}]
+answer round(mean(kwh), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: The average is {dec((a+b+c+d)/4, 1)} kWh.
+R: {dec((a+b+c+d)/4, 1)} kWh on average.
+Q: And how many were above that average?
+V: let kwh = [{a}, {b}, {c}, {d}]
+let avg = mean(kwh)
+answer count x in kwh where x > avg
+A: {len([x for x in [a,b,c,d] if 4 * x > a+b+c+d])}
+R: Above the average: {len([x for x in [a,b,c,d] if 4 * x > a+b+c+d])}.
+R: {len([x for x in [a,b,c,d] if 4 * x > a+b+c+d])} were above it.
+=== lc180
+a = 20..70
+b = 20..70
+c = 20..70
+if len(set([a, b, c])) == 3 and len(set([a + 10, b, c])) == 3
+let n = ["Abe", "Bea", "Cal"]
+Q: Abe {a}, Bea {b}, Cal {c} - who is behind (lowest)?
+V: let sc = {{"Abe": {a}, "Bea": {b}, "Cal": {c} }}
+let low = min(values(sc))
+answer (who: first([k for k in keys(sc) where get(sc, k) = low]), score: low)
+A: (who: "{n[[a,b,c].index(min(a,b,c))]}", score: {min(a,b,c)})
+R: {n[[a,b,c].index(min(a,b,c))]} is behind with {min(a,b,c)}.
+R: Lowest: {n[[a,b,c].index(min(a,b,c))]}, on {min(a,b,c)}.
+Q: Abe gets 10 more points. Who is behind now?
+V: let sc = {{"Abe": {a} + 10, "Bea": {b}, "Cal": {c} }}
+let low = min(values(sc))
+answer (who: first([k for k in keys(sc) where get(sc, k) = low]), score: low)
+A: (who: "{n[[a+10,b,c].index(min(a+10,b,c))]}", score: {min(a+10,b,c)})
+R: Now {n[[a+10,b,c].index(min(a+10,b,c))]} is behind with {min(a+10,b,c)}.
+R: {n[[a+10,b,c].index(min(a+10,b,c))]} is lowest on {min(a+10,b,c)}.
+=== lc181
+a = 10..45
+b = 10..45
+c = 10..45
+d = 10..45
+Q: Cousins' ages: {a}, {b}, {c}, {d}. Sum them for me.
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Their ages sum to {a+b+c+d}.
+R: {a+b+c+d} years combined.
+Q: Cousin number two is leaving, what do the rest sum to?
+V: answer {a} + {c} + {d}
+A: {a+c+d}
+R: The rest sum to {a+c+d}.
+R: {a+c+d} years.
+=== lc182
+a = 5..20
+b = 5..20
+c = 5..20
+d = 5..20
+e = 5..20
+Q: Matches won by five clubs: {a}, {b}, {c}, {d}, {e}. What is the average number of wins?
+V: let wins = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(wins), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: The clubs average {dec((a+b+c+d+e)/5, 1)} wins.
+R: {dec((a+b+c+d+e)/5, 1)} wins on average.
+Q: How many won more than {c}?
+V: let wins = [{a}, {b}, {c}, {d}, {e}]
+answer count x in wins where x > {c}
+A: {len([x for x in [a,b,c,d,e] if x > c])}
+R: Clubs with more than {c} wins: {len([x for x in [a,b,c,d,e] if x > c])}.
+R: The number above {c} wins is {len([x for x in [a,b,c,d,e] if x > c])}.
+=== lc183
+a = 25..80
+b = 25..80
+c = 25..80
+t = 150..200
+d = 10..40
+if a + b + c + d < t
+Q: For the trip I have {a}, {b} and {c} euros from three relatives and need {t}. What is missing?
+V: let money = [{a}, {b}, {c}]
+answer {t} - sum(money)
+A: {t - a - b - c}
+R: {t - a - b - c} euros are missing.
+R: You need {t - a - b - c} euros more.
+Q: A fourth relative added {d}.
+V: let money = [{a}, {b}, {c}, {d}]
+answer {t} - sum(money)
+A: {t - a - b - c - d}
+R: Then {t - a - b - c - d} euros are missing.
+R: Still {t - a - b - c - d} euros short.
+=== lc184
+a = 12..30
+b = 12..30
+c = 12..30
+d = 12..30
+if len(set([a, b, c, d])) == 4
+let n = ["Lena", "Marc", "Nia", "Otto"]
+Q: Books read this year: Lena {a}, Marc {b}, Nia {c}, Otto {d}. Biggest reader?
+V: let books = {{"Lena": {a}, "Marc": {b}, "Nia": {c}, "Otto": {d} }}
+let top = max(values(books))
+answer (who: first([k for k in keys(books) where get(books, k) = top]), books: top)
+A: (who: "{n[[a,b,c,d].index(max(a,b,c,d))]}", books: {max(a,b,c,d)})
+R: {n[[a,b,c,d].index(max(a,b,c,d))]} is the biggest reader with {max(a,b,c,d)} books.
+R: {n[[a,b,c,d].index(max(a,b,c,d))]}, {max(a,b,c,d)} books.
+Q: How many books did the four read in all?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Together they read {a+b+c+d} books.
+R: {a+b+c+d} books in all.
+=== lc185
+a = 30..80
+b = 30..80
+c = 30..80
+d = 30..80
+cap = 250..320
+Q: The van takes {cap} kg. Deliveries today weigh {a}, {b}, {c} and {d} kg. Does it all go in?
+V: let loads = [{a}, {b}, {c}, {d}]
+let total = sum(loads)
+answer (fits: total <= {cap}, total: total, left: {cap} - total)
+A: (fits: {"true" if a+b+c+d <= cap else "false"}, total: {a+b+c+d}, left: {cap - a - b - c - d})
+R: {"Yes" if a+b+c+d <= cap else "No"}, the load is {a+b+c+d} kg.
+R: {"Yes" if a+b+c+d <= cap else "No"}, together it is {a+b+c+d} kg.
+Q: And with a fifth parcel of {a}?
+V: let loads = [{a}, {b}, {c}, {d}, {a}]
+let total = sum(loads)
+answer (fits: total <= {cap}, total: total, left: {cap} - total)
+A: (fits: {"true" if 2*a+b+c+d <= cap else "false"}, total: {2*a+b+c+d}, left: {cap - 2*a - b - c - d})
+R: {"Yes" if 2*a+b+c+d <= cap else "No"}, the load is {2*a+b+c+d} kg.
+R: {"Yes" if 2*a+b+c+d <= cap else "No"}, together it is {2*a+b+c+d} kg.
+=== lc186
+a = 8..30
+b = 8..30
+c = 8..30
+d = 8..30
+e = 8..30
+if sorted([a, b, c, d, e])[-1] != sorted([a, b, c, d, e])[-2]
+Q: Customers' bills in dollars: {a}, {b}, {c}, {d}, {e}. What's the largest bill, and what's the total?
+V: let bills = [{a}, {b}, {c}, {d}, {e}]
+answer (largest: max(bills), total: sum(bills))
+A: (largest: {max(a,b,c,d,e)}, total: {a+b+c+d+e})
+R: The largest bill is {max(a,b,c,d,e)} dollars and the total is {a+b+c+d+e} dollars.
+R: Largest {max(a,b,c,d,e)} dollars, total {a+b+c+d+e} dollars.
+Q: Take out the largest. What are the largest bill and the total now?
+V: let bills = [{a}, {b}, {c}, {d}, {e}]
+let rest = [x for x in bills where x < max(bills)]
+answer (largest: max(rest), total: sum(rest))
+A: {(lambda r: "(largest: %s, total: %s)" % (max(r), sum(r)))([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)])}
+R: Then the largest is {max([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)])} dollars and the total is {sum([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)])} dollars.
+R: Largest {max([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)])} dollars, total {sum([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)])} dollars.
+=== lc187
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+Q: I walked {a}, {b}, {c} and {d} km on four mornings. What did the four mornings add up to?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: The four mornings add up to {a+b+c+d} km.
+R: {a+b+c+d} km.
+Q: Then a fifth morning, same as the first.
+V: answer {a} + {b} + {c} + {d} + {a}
+A: {2*a+b+c+d}
+R: Then it's {2*a+b+c+d} km.
+R: That brings it to {2*a+b+c+d} km.
+=== lc188
+a = 60..140
+b = 60..140
+c = 60..140
+d = 60..140
+e = 60..140
+t = 90..110
+Q: My daily blood sugar was {a}, {b}, {c}, {d}, {e}. How many readings were above {t}?
+V: let bs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in bs where x > {t}
+A: {len([x for x in [a,b,c,d,e] if x > t])}
+R: Readings above {t}: {len([x for x in [a,b,c,d,e] if x > t])}.
+R: {len([x for x in [a,b,c,d,e] if x > t])} of them were above {t}.
+Q: What's the average?
+V: let bs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(bs), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: The average is {dec((a+b+c+d+e)/5, 1)}.
+R: {dec((a+b+c+d+e)/5, 1)} on average.
+=== lc189
+a = 14..50
+b = 14..50
+c = 14..50
+if len(set([a, b, c])) == 3
+let n = ["Pedro", "Quinta", "Rolf"]
+Q: Pedro walked {a} minutes, Quinta {b} and Rolf {c}. Who walked the longest?
+V: let w = {{"Pedro": {a}, "Quinta": {b}, "Rolf": {c} }}
+let top = max(values(w))
+answer (who: first([k for k in keys(w) where get(w, k) = top]), minutes: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", minutes: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} walked the longest, {max(a,b,c)} minutes.
+R: {n[[a,b,c].index(max(a,b,c))]}, with {max(a,b,c)} minutes.
+Q: And the shortest?
+V: let w = {{"Pedro": {a}, "Quinta": {b}, "Rolf": {c} }}
+let low = min(values(w))
+answer (who: first([k for k in keys(w) where get(w, k) = low]), minutes: low)
+A: (who: "{n[[a,b,c].index(min(a,b,c))]}", minutes: {min(a,b,c)})
+R: {n[[a,b,c].index(min(a,b,c))]} walked the shortest, {min(a,b,c)} minutes.
+R: {n[[a,b,c].index(min(a,b,c))]}, with {min(a,b,c)} minutes.
+=== lc190
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+Q: Four phone chargers cost {a}, {b}, {c} and {d}. I'll buy them all, so what's the sum?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: The sum is {a+b+c+d}.
+R: Buying them all costs {a+b+c+d}.
+Q: Skip the dearest one.
+V: let p = [{a}, {b}, {c}, {d}]
+answer sum(p) - max(p)
+A: {a+b+c+d-max(a,b,c,d)}
+R: Without the dearest it's {a+b+c+d-max(a,b,c,d)}.
+R: Then it costs {a+b+c+d-max(a,b,c,d)}.
+=== lc191
+a = 5..15
+b = 5..15
+c = 5..15
+d = 5..15
+e = 5..15
+t = 40..60
+if a + b + c + d + e + 5 < t
+Q: Pages of my report per day: {a} {b} {c} {d} {e}. It must be {t} pages. How many are missing?
+V: let pages = [{a}, {b}, {c}, {d}, {e}]
+answer {t} - sum(pages)
+A: {t - a - b - c - d - e}
+R: {t - a - b - c - d - e} pages are missing.
+R: You still need {t - a - b - c - d - e} pages.
+Q: Hold on, day three should have been {c + 5}.
+V: let pages = [{a}, {b}, {c + 5}, {d}, {e}]
+answer {t} - sum(pages)
+A: {t - a - b - c - d - e - 5}
+R: Then {t - a - b - c - d - e - 5} pages are missing.
+R: That leaves {t - a - b - c - d - e - 5} to write.
+=== lc192
+a = 100..300
+b = 100..300
+c = 100..300
+d = 100..300
+Q: Prices I saw for the same chair: {a}, {b}, {c}, {d}. How much cheaper is the cheapest than the dearest?
+V: let p = [{a}, {b}, {c}, {d}]
+answer max(p) - min(p)
+A: {max(a,b,c,d) - min(a,b,c,d)}
+R: It is {max(a,b,c,d) - min(a,b,c,d)} cheaper.
+R: The difference is {max(a,b,c,d) - min(a,b,c,d)}.
+Q: If I leave out the first price?
+V: let p = [{b}, {c}, {d}]
+answer max(p) - min(p)
+A: {max(b,c,d) - min(b,c,d)}
+R: Then the difference is {max(b,c,d) - min(b,c,d)}.
+R: It is {max(b,c,d) - min(b,c,d)} then.
+=== lc193
+a = 8..30
+b = 8..30
+c = 8..30
+d = 8..30
+e = 8..30
+Q: sweets in each bag: {a}, {b}, {c}, {d}, {e}. how many sweets is that in the lot?
+V: let bags = [{a}, {b}, {c}, {d}, {e}]
+answer sum(bags)
+A: {a+b+c+d+e}
+R: {a+b+c+d+e} sweets in the lot.
+R: That's {a+b+c+d+e} sweets.
+Q: and if I eat the biggest bag?
+V: let bags = [{a}, {b}, {c}, {d}, {e}]
+answer sum(bags) - max(bags)
+A: {a+b+c+d+e-max(a,b,c,d,e)}
+R: Then {a+b+c+d+e-max(a,b,c,d,e)} sweets are left.
+R: You have {a+b+c+d+e-max(a,b,c,d,e)} sweets left.
+=== lc194
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+if len(set([a, b, c, d])) == 4
+let n = ["Sam", "Tara", "Uri", "Val"]
+Q: Sam, Tara, Uri and Val ran {a}, {b}, {c} and {d} minutes. Who ran the longest?
+V: let run = {{"Sam": {a}, "Tara": {b}, "Uri": {c}, "Val": {d} }}
+let top = max(values(run))
+answer (who: first([k for k in keys(run) where get(run, k) = top]), minutes: top)
+A: (who: "{n[[a,b,c,d].index(max(a,b,c,d))]}", minutes: {max(a,b,c,d)})
+R: {n[[a,b,c,d].index(max(a,b,c,d))]} ran the longest, {max(a,b,c,d)} minutes.
+R: The longest run was {n[[a,b,c,d].index(max(a,b,c,d))]}'s, {max(a,b,c,d)} minutes.
+Q: What did they run on average?
+V: let run = [{a}, {b}, {c}, {d}]
+answer round(mean(run), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: They ran {dec((a+b+c+d)/4, 1)} minutes on average.
+R: {dec((a+b+c+d)/4, 1)} minutes each on average.
+=== lc195
+a = 1..9
+b = 1..9
+c = 1..9
+d = 1..9
+e = 1..9
+Q: Kids in each car: {a}, {b}, {c}, {d}, {e}. How many kids altogether?
+V: answer {a} + {b} + {c} + {d} + {e}
+A: {a+b+c+d+e}
+R: {a+b+c+d+e} kids altogether.
+R: There are {a+b+c+d+e} kids.
+Q: A sixth car brings {b} more.
+V: answer {a} + {b} + {c} + {d} + {e} + {b}
+A: {a+2*b+c+d+e}
+R: Then there are {a+2*b+c+d+e} kids.
+R: Now it's {a+2*b+c+d+e} kids in total.
+=== lc196
+a = 3..8
+b = 3..8
+c = 3..8
+d = 3..8
+t = 4..6
+Q: How many of the scores {a}, {b}, {c}, {d} are {t} or higher?
+V: let s = [{a}, {b}, {c}, {d}]
+answer count x in s where x >= {t}
+A: {len([x for x in [a,b,c,d] if x >= t])}
+R: Scores of {t} or higher: {len([x for x in [a,b,c,d] if x >= t])}.
+R: {len([x for x in [a,b,c,d] if x >= t])} reach {t} or higher.
+Q: What if the line was {t + 2}?
+V: let s = [{a}, {b}, {c}, {d}]
+answer count x in s where x >= {t + 2}
+A: {len([x for x in [a,b,c,d] if x >= t + 2])}
+R: Scores of {t + 2} or higher: {len([x for x in [a,b,c,d] if x >= t + 2])}.
+R: Then {len([x for x in [a,b,c,d] if x >= t + 2])} would reach it.
+=== lc197
+a = 150..400
+b = 150..400
+c = 150..400
+t = 700..1000
+if a + b + c + floor(a / 2) < t
+Q: To get the loan I need {t} dollars in the bank. I've got {a}, {b}, {c} in three accounts. What's the gap?
+V: let acc = [{a}, {b}, {c}]
+answer {t} - sum(acc)
+A: {t - a - b - c}
+R: The gap is {t - a - b - c} dollars.
+R: You're {t - a - b - c} dollars short.
+Q: I'll move {floor(a / 2)} dollars over from my savings.
+V: let acc = [{a}, {b}, {c}, {floor(a / 2)}]
+answer {t} - sum(acc)
+A: {t - a - b - c - floor(a / 2)}
+R: Then the gap is {t - a - b - c - floor(a / 2)} dollars.
+R: That leaves you {t - a - b - c - floor(a / 2)} short.
+=== lc198
+a = 12..60
+b = 12..60
+c = 12..60
+d = 12..60
+Q: scoreboard: Ali {a}, Bea {b}, Cho {c}, Dee {d}. total points on the board?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: {a+b+c+d} points on the board.
+R: Total on the board is {a+b+c+d}.
+Q: Cho's score is {c + 11} actually
+V: answer {a} + {b} + {c + 11} + {d}
+A: {a+b+c+d+11}
+R: Then it's {a+b+c+d+11} points.
+R: Corrected total, {a+b+c+d+11}.
+=== lc199
+a = 70..95
+b = 70..95
+c = 70..95
+d = 70..95
+if len(set([a, b, c, d])) == 4
+let n = ["maths", "history", "art", "music"]
+Q: My marks: maths {a}, history {b}, art {c}, music {d}. Which subject is my best?
+V: let m = {{"maths": {a}, "history": {b}, "art": {c}, "music": {d} }}
+let top = max(values(m))
+answer (subject: first([k for k in keys(m) where get(m, k) = top]), mark: top)
+A: (subject: "{n[[a,b,c,d].index(max(a,b,c,d))]}", mark: {max(a,b,c,d)})
+R: Your best is {n[[a,b,c,d].index(max(a,b,c,d))]}, with {max(a,b,c,d)}.
+R: {n[[a,b,c,d].index(max(a,b,c,d))]} is best at {max(a,b,c,d)}.
+Q: And my weakest?
+V: let m = {{"maths": {a}, "history": {b}, "art": {c}, "music": {d} }}
+let low = min(values(m))
+answer (subject: first([k for k in keys(m) where get(m, k) = low]), mark: low)
+A: (subject: "{n[[a,b,c,d].index(min(a,b,c,d))]}", mark: {min(a,b,c,d)})
+R: Your weakest is {n[[a,b,c,d].index(min(a,b,c,d))]}, with {min(a,b,c,d)}.
+R: {n[[a,b,c,d].index(min(a,b,c,d))]} is weakest at {min(a,b,c,d)}.
+=== lc200
+a = 5..25
+b = 5..25
+c = 5..25
+d = 5..25
+e = 5..25
+Q: Parking fees this week: {a}, {b}, {c}, {d} and {e} euros. What's the total, and what's the average a day?
+V: let fees = [{a}, {b}, {c}, {d}, {e}]
+answer (total: sum(fees), average: round(mean(fees), 2))
+A: (total: {a+b+c+d+e}, average: {dec((a+b+c+d+e)/5, 2)})
+R: Total {a+b+c+d+e} euros, average {dec((a+b+c+d+e)/5, 2):2} euros a day.
+R: You paid {a+b+c+d+e} euros, so {dec((a+b+c+d+e)/5, 2):2} a day.
+Q: There was a sixth day, free parking.
+V: let fees = [{a}, {b}, {c}, {d}, {e}, 0]
+answer (total: sum(fees), average: round(mean(fees), 2))
+A: (total: {a+b+c+d+e}, average: {dec((a+b+c+d+e)/6, 2)})
+R: Total {a+b+c+d+e} euros, average {dec((a+b+c+d+e)/6, 2):2} euros a day.
+R: Still {a+b+c+d+e} euros, so {dec((a+b+c+d+e)/6, 2):2} a day.
+=== lc201
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+e = 10..30
+g = 150..250
+if a + b + c + d + e < g
+Q: Four friends chipped in {a}, {b}, {c} and {d} dollars toward a {g} dollar gift. How much is still missing?
+V: let chips = [{a}, {b}, {c}, {d}]
+answer {g} - sum(chips)
+A: {g - a - b - c - d}
+R: {g - a - b - c - d} dollars are still missing.
+R: You are {g - a - b - c - d} dollars short.
+Q: A fifth friend gave {e}.
+V: let chips = [{a}, {b}, {c}, {d}, {e}]
+answer {g} - sum(chips)
+A: {g - a - b - c - d - e}
+R: Then {g - a - b - c - d - e} dollars are missing.
+R: Now you are {g - a - b - c - d - e} dollars short.
+=== lc202
+a = 6..18
+b = 6..18
+c = 6..18
+d = 6..18
+e = 6..18
+f = 3..5
+if len(set([a, b, c, d, e])) == 5
+Q: Quiz scores were {a}, {b}, {c}, {d} and {e}. Highest score?
+V: let q = [{a}, {b}, {c}, {d}, {e}]
+answer max(q)
+A: {max(a,b,c,d,e)}
+R: The highest score was {max(a,b,c,d,e)}.
+R: {max(a,b,c,d,e)} was the highest.
+Q: The scorer says the top score was a mistake and should be {f}. Highest now?
+V: let q = [{a}, {b}, {c}, {d}, {e}]
+let rest = [x for x in q where x < max(q)]
+let top = max(rest)
+answer if top > {f} then top else {f}
+A: {max([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)] + [f])}
+R: The highest now is {max([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)] + [f])}.
+R: Now the top score is {max([x for x in [a,b,c,d,e] if x < max(a,b,c,d,e)] + [f])}.
+=== lc203
+a = 30..100
+b = 30..100
+c = 30..100
+d = 30..100
+Q: This month's four phone bills: {a}, {b}, {c}, {d}. Which was the smallest?
+V: let bills = [{a}, {b}, {c}, {d}]
+answer min(bills)
+A: {min(a,b,c,d)}
+R: The smallest was {min(a,b,c,d)}.
+R: {min(a,b,c,d)} was the smallest bill.
+Q: and the total of all four
+V: let bills = [{a}, {b}, {c}, {d}]
+answer sum(bills)
+A: {a+b+c+d}
+R: All four total {a+b+c+d}.
+R: {a+b+c+d} in all.
+=== lc204
+a = 10..40
+b = 10..40
+c = 10..40
+d = 10..40
+e = 10..40
+f = 10..40
+t = 20..30
+Q: Fines issued each day: {a}, {b}, {c}, {d}, {e}. How many days had more than {t}?
+V: let fines = [{a}, {b}, {c}, {d}, {e}]
+answer count x in fines where x > {t}
+A: {len([x for x in [a,b,c,d,e] if x > t])}
+R: Days with more than {t}: {len([x for x in [a,b,c,d,e] if x > t])}.
+R: {len([x for x in [a,b,c,d,e] if x > t])} of the days had more than {t}.
+Q: Saturday had {f} as well.
+V: let fines = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in fines where x > {t}
+A: {len([x for x in [a,b,c,d,e,f] if x > t])}
+R: Now it is {len([x for x in [a,b,c,d,e,f] if x > t])} days.
+R: With Saturday, {len([x for x in [a,b,c,d,e,f] if x > t])} days had more than {t}.
+=== lc205
+a = 20..70
+b = 20..70
+c = 20..70
+if len(set([a, b, c])) == 3 and len(set([a, b, c + 15])) == 3
+let n = ["Gita", "Hugo", "Ivy"]
+Q: Gita {a}, Hugo {b}, Ivy {c}. Whoever has the highest number wins. Who?
+V: let sc = {{"Gita": {a}, "Hugo": {b}, "Ivy": {c} }}
+let top = max(values(sc))
+answer (who: first([k for k in keys(sc) where get(sc, k) = top]), score: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", score: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} wins with {max(a,b,c)}.
+R: The winner is {n[[a,b,c].index(max(a,b,c))]}, {max(a,b,c)}.
+Q: Ivy's was really {c + 15}.
+V: let sc = {{"Gita": {a}, "Hugo": {b}, "Ivy": {c + 15} }}
+let top = max(values(sc))
+answer (who: first([k for k in keys(sc) where get(sc, k) = top]), score: top)
+A: (who: "{n[[a,b,c+15].index(max(a,b,c+15))]}", score: {max(a,b,c+15)})
+R: Then {n[[a,b,c+15].index(max(a,b,c+15))]} wins with {max(a,b,c+15)}.
+R: The winner is {n[[a,b,c+15].index(max(a,b,c+15))]} now, {max(a,b,c+15)}.
+=== lc206
+a = 40..90
+b = 40..90
+c = 40..90
+d = 40..90
+Q: Weights of four crates: {a}, {b}, {c}, {d} kg. What's the mean weight?
+V: let w = [{a}, {b}, {c}, {d}]
+answer round(mean(w), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: The mean weight is {dec((a+b+c+d)/4, 1)} kg.
+R: {dec((a+b+c+d)/4, 1)} kg.
+Q: The last crate doesn't count.
+V: let w = [{a}, {b}, {c}]
+answer round(mean(w), 1)
+A: {dec((a+b+c)/3, 1)}
+R: Then it is {dec((a+b+c)/3, 1)} kg.
+R: The mean of the other three is {dec((a+b+c)/3, 1)} kg.
+=== lc208
+a = 40..90
+b = 40..90
+c = 40..90
+d = 40..90
+if len(set([a, b, c, d])) == 4
+let n = ["Willa", "Xavi", "Yara", "Zane"]
+Q: Who owes the least? Willa owes {a}, Xavi {b}, Yara {c}, Zane {d}.
+V: let owe = {{"Willa": {a}, "Xavi": {b}, "Yara": {c}, "Zane": {d} }}
+let low = min(values(owe))
+answer (who: first([k for k in keys(owe) where get(owe, k) = low]), owes: low)
+A: (who: "{n[[a,b,c,d].index(min(a,b,c,d))]}", owes: {min(a,b,c,d)})
+R: {n[[a,b,c,d].index(min(a,b,c,d))]} owes the least, {min(a,b,c,d)}.
+R: Least owed: {n[[a,b,c,d].index(min(a,b,c,d))]}, with {min(a,b,c,d)}.
+Q: What do they owe together?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Together they owe {a+b+c+d}.
+R: {a+b+c+d} in total.
+=== lc209
+a = 4.50..19.50 / 0.50
+b = 4.50..19.50 / 0.50
+c = 4.50..19.50 / 0.50
+d = 4.50..19.50 / 0.50
+if len(set([a, b, c, d])) == 4
+Q: Menu prices: {a:2}, {b:2}, {c:2}, {d:2}. What are the dearest and the cheapest dish?
+V: let p = [{a}, {b}, {c}, {d}]
+answer (dearest: max(p), cheapest: min(p))
+A: (dearest: {max(a,b,c,d)}, cheapest: {min(a,b,c,d)})
+R: The dearest is {max(a,b,c,d):2} and the cheapest {min(a,b,c,d):2}.
+R: Dearest {max(a,b,c,d):2}, cheapest {min(a,b,c,d):2}.
+Q: What do all four dishes cost together?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d:2}
+R: Together they cost {a+b+c+d:2}.
+R: {a+b+c+d:2} for all four.
+=== lc210
+a = 5..12
+b = 5..12
+c = 5..12
+d = 5..12
+e = 5..12
+f = 5..12
+g = 5..12
+Q: Hours worked Mon-Sun: {a}, {b}, {c}, {d}, {e}, {f}, {g}. Total for the week?
+V: let hrs = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(hrs)
+A: {a+b+c+d+e+f+g}
+R: {a+b+c+d+e+f+g} hours for the week.
+R: You worked {a+b+c+d+e+f+g} hours.
+Q: Only the first five days?
+V: let hrs = [{a}, {b}, {c}, {d}, {e}]
+answer sum(hrs)
+A: {a+b+c+d+e}
+R: The first five days are {a+b+c+d+e} hours.
+R: {a+b+c+d+e} hours.
+=== lc211
+a = 25..60
+b = 25..60
+c = 25..60
+d = 25..60
+if len(set([a, b, c, d])) == 4
+Q: Order the lap times from fastest to slowest: {a}, {b}, {c}, {d} seconds.
+V: answer sort([{a}, {b}, {c}, {d}])
+A: {sorted([a,b,c,d])}
+R: Fastest to slowest: {sorted([a,b,c,d])}.
+R: In order: {sorted([a,b,c,d])}.
+Q: What's the gap between the fastest and the slowest?
+V: let t = [{a}, {b}, {c}, {d}]
+answer max(t) - min(t)
+A: {max(a,b,c,d) - min(a,b,c,d)}
+R: The gap is {max(a,b,c,d) - min(a,b,c,d)} seconds.
+R: {max(a,b,c,d) - min(a,b,c,d)} seconds between them.
+=== lc212
+a = 4..14
+b = 4..14
+c = 4..14
+d = 4..14
+if c != a and c != b and c != d
+Q: Typing these into my budget app: {a}, {b}, {c}, {d}. What's the total?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: The total is {a+b+c+d}.
+R: {a+b+c+d} in total.
+Q: Oh, the {c} should have been {c + 10}.
+V: let xs = [{a}, {b}, {c + 10}, {d}]
+answer sum(xs)
+A: {a+b+c+d+10}
+R: Then the total is {a+b+c+d+10}.
+R: Corrected, it is {a+b+c+d+10}.
+=== lc213
+a = 14..60
+b = 14..60
+c = 14..60
+d = 14..60
+e = 14..60
+f = 14..60
+t = 30..45
+Q: Heart rates during the run were {a}, {b}, {c}, {d}, {e}, {f} beats a minute above rest. How many readings were over {t}?
+V: let hr = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in hr where x > {t}
+A: {len([x for x in [a,b,c,d,e,f] if x > t])}
+R: Readings over {t}: {len([x for x in [a,b,c,d,e,f] if x > t])}.
+R: {len([x for x in [a,b,c,d,e,f] if x > t])} of the six were over {t}.
+Q: Make that the first four only.
+V: let hr = [{a}, {b}, {c}, {d}]
+answer count x in hr where x > {t}
+A: {len([x for x in [a,b,c,d] if x > t])}
+R: Over {t} in the first four: {len([x for x in [a,b,c,d] if x > t])}.
+R: Then it is {len([x for x in [a,b,c,d] if x > t])}.
+=== lc214
+a = 100..300
+b = 100..300
+c = 100..300
+t = 600..800
+if a + b + c < t
+Q: My rent is {t} a month. I've earned {a}, {b} and {c} from three small jobs this month. How much do I need to find?
+V: let jobs = [{a}, {b}, {c}]
+answer {t} - sum(jobs)
+A: {t - a - b - c}
+R: You need to find {t - a - b - c}.
+R: {t - a - b - c} is still missing.
+Q: What if the rent goes up by {a // 10}?
+V: let jobs = [{a}, {b}, {c}]
+answer {t} + {a // 10} - sum(jobs)
+A: {t + a // 10 - a - b - c}
+R: Then you need to find {t + a // 10 - a - b - c}.
+R: It would be {t + a // 10 - a - b - c} missing.
+=== lc215
+a = 6..20
+b = 6..20
+c = 6..20
+d = 6..20
+if len(set([a, b, c, d])) == 4
+let n = ["Beth", "Carlos", "Dina", "Ed"]
+Q: Beth {a}, Carlos {b}, Dina {c}, Ed {d} - the points after round one. Who is on top?
+V: let pts = {{"Beth": {a}, "Carlos": {b}, "Dina": {c}, "Ed": {d} }}
+let top = max(values(pts))
+answer (who: first([k for k in keys(pts) where get(pts, k) = top]), points: top)
+A: (who: "{n[[a,b,c,d].index(max(a,b,c,d))]}", points: {max(a,b,c,d)})
+R: {n[[a,b,c,d].index(max(a,b,c,d))]} is on top with {max(a,b,c,d)}.
+R: On top: {n[[a,b,c,d].index(max(a,b,c,d))]}, {max(a,b,c,d)} points.
+Q: Everyone gets {a} more in round two. What's the total on the table?
+V: let pts = [{a}, {b}, {c}, {d}]
+answer sum(pts) + length(pts) * {a}
+A: {a+b+c+d+4*a}
+R: The total on the table is {a+b+c+d+4*a}.
+R: {a+b+c+d+4*a} points.
+=== lc216
+a = 3..9
+b = 3..9
+c = 3..9
+Q: I swam {a:w} lengths, then {b:w}, then {c:w}. What's the average per swim?
+V: let swims = [{a}, {b}, {c}]
+answer round(mean(swims), 1)
+A: {dec((a+b+c)/3, 1)}
+R: The average is {dec((a+b+c)/3, 1)} lengths.
+R: {dec((a+b+c)/3, 1)} lengths per swim.
+Q: Then I added a fourth swim of {a + b} lengths.
+V: let swims = [{a}, {b}, {c}, {a + b}]
+answer round(mean(swims), 1)
+A: {dec((2*a+2*b+c)/4, 1)}
+R: Then the average is {dec((2*a+2*b+c)/4, 1)} lengths.
+R: {dec((2*a+2*b+c)/4, 1)} lengths per swim now.
+=== lc217
+a = 150..450
+b = 150..450
+c = 150..450
+d = 150..450
+Q: kr {a}, kr {b}, kr {c} and kr {d} - the four parts of the repair. How much altogether?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: Altogether {a+b+c+d} kr.
+R: The repair costs {a+b+c+d} kr.
+Q: The second part was free after all.
+V: answer {a} + {c} + {d}
+A: {a+c+d}
+R: Then it is {a+c+d} kr.
+R: {a+c+d} kr then.
+=== lc218
+a = 25..60
+b = 25..60
+c = 25..60
+d = 25..60
+e = 25..60
+Q: Daily active users in thousands: {a}, {b}, {c}, {d}. The best day?
+V: let users = [{a}, {b}, {c}, {d}]
+answer max(users)
+A: {max(a,b,c,d)}
+R: The best day had {max(a,b,c,d)} thousand.
+R: {max(a,b,c,d)} thousand users.
+Q: Day five came in at {e}. Best day now?
+V: let users = [{a}, {b}, {c}, {d}, {e}]
+answer max(users)
+A: {max(a,b,c,d,e)}
+R: The best day is now {max(a,b,c,d,e)} thousand.
+R: {max(a,b,c,d,e)} thousand.
+=== lc219
+a = 20..80
+b = 20..80
+c = 20..80
+d = 20..80
+e = 20..80
+f = 20..80
+Q: Out of these six counts, {a}, {b}, {c}, {d}, {e} and {f}, how many are over fifty?
+V: let counts = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in counts where x > 50
+A: {len([x for x in [a,b,c,d,e,f] if x > 50])}
+R: Over fifty: {len([x for x in [a,b,c,d,e,f] if x > 50])}.
+R: {len([x for x in [a,b,c,d,e,f] if x > 50])} of the six are over fifty.
+Q: Same question, but over thirty.
+V: let counts = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in counts where x > 30
+A: {len([x for x in [a,b,c,d,e,f] if x > 30])}
+R: Over thirty: {len([x for x in [a,b,c,d,e,f] if x > 30])}.
+R: {len([x for x in [a,b,c,d,e,f] if x > 30])} are over thirty.
+=== lc220
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+bud = 180..250
+if a + b + c + d < bud
+Q: Budget {bud}. I've bought a shirt for {a}, jeans for {b}, shoes for {c} and a belt for {d}. How much is left?
+V: let bought = [{a}, {b}, {c}, {d}]
+answer {bud} - sum(bought)
+A: {bud - a - b - c - d}
+R: You have {bud - a - b - c - d} left.
+R: {bud - a - b - c - d} left to spend.
+Q: I'm returning the jeans.
+V: let bought = [{a}, {c}, {d}]
+answer {bud} - sum(bought)
+A: {bud - a - c - d}
+R: Then you have {bud - a - c - d} left.
+R: That makes {bud - a - c - d} left.
+=== lc221
+a = 6..15
+b = 6..15
+c = 6..15
+d = 6..15
+Q: Gym reps: {a}, {b}, {c}, {d}. Total reps?
+V: let reps = [{a}, {b}, {c}, {d}]
+answer sum(reps)
+A: {a+b+c+d}
+R: {a+b+c+d} reps.
+R: You did {a+b+c+d} reps in total.
+Q: And one more set of {a + 2}
+V: let reps = [{a}, {b}, {c}, {d}, {a + 2}]
+answer sum(reps)
+A: {2*a+b+c+d+2}
+R: Then {2*a+b+c+d+2} reps.
+R: That is {2*a+b+c+d+2} reps in total.
+=== lc222
+a = 30..90
+b = 30..90
+c = 30..90
+d = 30..90
+e = 30..90
+Q: Seeds planted per row were {a}, {b}, {c}, {d} and {e}. What did we plant on average per row?
+V: let rows = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(rows), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: On average {dec((a+b+c+d+e)/5, 1)} seeds per row.
+R: {dec((a+b+c+d+e)/5, 1)} seeds a row.
+Q: And in total?
+V: let rows = [{a}, {b}, {c}, {d}, {e}]
+answer sum(rows)
+A: {a+b+c+d+e}
+R: {a+b+c+d+e} seeds in total.
+R: You planted {a+b+c+d+e} seeds.
+=== lc223
+a = 12..28
+b = 12..28
+c = 12..28
+d = 12..28
+if len(set([a, b, c, d])) == 4
+let n = ["Mo", "Nell", "Ozzy", "Pru"]
+Q: Pupils: Mo {a} Nell {b} Ozzy {c} Pru {d} stickers. Who has the most, who has the fewest?
+V: let st = {{"Mo": {a}, "Nell": {b}, "Ozzy": {c}, "Pru": {d} }}
+let top = max(values(st))
+let low = min(values(st))
+answer (most: first([k for k in keys(st) where get(st, k) = top]), fewest: first([k for k in keys(st) where get(st, k) = low]))
+A: (most: "{n[[a,b,c,d].index(max(a,b,c,d))]}", fewest: "{n[[a,b,c,d].index(min(a,b,c,d))]}")
+R: {n[[a,b,c,d].index(max(a,b,c,d))]} has the most and {n[[a,b,c,d].index(min(a,b,c,d))]} the fewest.
+R: Most: {n[[a,b,c,d].index(max(a,b,c,d))]}, fewest: {n[[a,b,c,d].index(min(a,b,c,d))]}.
+Q: How many stickers in all?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: {a+b+c+d} stickers in all.
+R: Together they have {a+b+c+d} stickers.
+=== lc224
+a = 15..60
+b = 15..60
+c = 15..60
+d = 15..60
+e = 15..60
+Q: Museum visitors per hour, {a}, {b}, {c}, {d}, {e}. Which hour was quietest, I mean how many came then?
+V: let v = [{a}, {b}, {c}, {d}, {e}]
+answer min(v)
+A: {min(a,b,c,d,e)}
+R: {min(a,b,c,d,e)} came in the quietest hour.
+R: The quietest hour had {min(a,b,c,d,e)} visitors.
+Q: Skip the quietest hour and give me the total.
+V: let v = [{a}, {b}, {c}, {d}, {e}]
+answer sum(v) - min(v)
+A: {a+b+c+d+e-min(a,b,c,d,e)}
+R: Without it the total is {a+b+c+d+e-min(a,b,c,d,e)}.
+R: {a+b+c+d+e-min(a,b,c,d,e)} visitors.
+=== lc225
+a = 40..120
+b = 40..120
+c = 40..120
+t = 300..380
+x = 20..60
+if a + b + c + x < t
+Q: Our group's goal is {t} points. We have {a}, {b} and {c} from the first three days. What do we lack?
+V: let days = [{a}, {b}, {c}]
+answer {t} - sum(days)
+A: {t - a - b - c}
+R: You lack {t - a - b - c} points.
+R: {t - a - b - c} points to go.
+Q: Day four brought {x}.
+V: let days = [{a}, {b}, {c}, {x}]
+answer {t} - sum(days)
+A: {t - a - b - c - x}
+R: Now you lack {t - a - b - c - x} points.
+R: Then {t - a - b - c - x} to go.
+=== lc226
+a = 2..12
+b = 2..12
+c = 2..12
+d = 2..12
+e = 2..12
+Q: Dishes washed per night: {a}, {b}, {c}, {d}, {e}. How many nights did I wash more than {a}?
+V: let nights = [{a}, {b}, {c}, {d}, {e}]
+answer count x in nights where x > {a}
+A: {len([x for x in [a,b,c,d,e] if x > a])}
+R: Nights with more than {a}: {len([x for x in [a,b,c,d,e] if x > a])}.
+R: {len([x for x in [a,b,c,d,e] if x > a])} of the nights.
+Q: How many dishes did I wash in total?
+V: let nights = [{a}, {b}, {c}, {d}, {e}]
+answer sum(nights)
+A: {a+b+c+d+e}
+R: {a+b+c+d+e} dishes in total.
+R: You washed {a+b+c+d+e} dishes.
+=== lc227
+a = 80..200
+b = 80..200
+c = 80..200
+d = 80..200
+e = 60..79
+Q: Roof quotes came in at {a}, {b}, {c} and {d} pounds. Give me the cheapest, and how much it saves against the dearest.
+V: let q = [{a}, {b}, {c}, {d}]
+answer (cheapest: min(q), saving: max(q) - min(q))
+A: (cheapest: {min(a,b,c,d)}, saving: {max(a,b,c,d) - min(a,b,c,d)})
+R: The cheapest is {min(a,b,c,d)}, saving {max(a,b,c,d) - min(a,b,c,d)} against the dearest.
+R: Cheapest {min(a,b,c,d)}; that saves {max(a,b,c,d) - min(a,b,c,d)}.
+Q: A fifth firm quoted {e}.
+V: let q = [{a}, {b}, {c}, {d}, {e}]
+answer (cheapest: min(q), saving: max(q) - min(q))
+A: (cheapest: {e}, saving: {max(a,b,c,d) - e})
+R: The cheapest is {e}, saving {max(a,b,c,d) - e} against the dearest.
+R: Cheapest {e}; that saves {max(a,b,c,d) - e}.
+=== lc228
+a = 5..30
+b = 5..30
+c = 5..30
+d = 5..30
+Q: Dev: {a}, Eli: {b}, Fay: {c}. Add those up.
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Those add up to {a+b+c}.
+R: {a+b+c} together.
+Q: Gus: {d}
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d}
+R: With Gus it's {a+b+c+d}.
+R: {a+b+c+d} now.
+=== lc229
+a = 40..95
+b = 40..95
+c = 40..95
+d = 40..95
+e = 40..95
+Q: Averaging these five sensor readings: {a}, {b}, {c}, {d}, {e}.
+V: let r = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(r), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: The average is {dec((a+b+c+d+e)/5, 1)}.
+R: {dec((a+b+c+d+e)/5, 1)}.
+Q: Throw away the last two.
+V: let r = [{a}, {b}, {c}]
+answer round(mean(r), 1)
+A: {dec((a+b+c)/3, 1)}
+R: Then the average is {dec((a+b+c)/3, 1)}.
+R: Of the first three, {dec((a+b+c)/3, 1)}.
+=== lc230
+a = 1..9
+b = 1..9
+c = 1..9
+d = 1..9
+e = 1..9
+t = 4..6
+Q: Stars given by five reviewers: {a}, {b}, {c}, {d}, {e}. How many gave at least {t}?
+V: let stars = [{a}, {b}, {c}, {d}, {e}]
+answer count x in stars where x >= {t}
+A: {len([x for x in [a,b,c,d,e] if x >= t])}
+R: Reviewers giving at least {t}: {len([x for x in [a,b,c,d,e] if x >= t])}.
+R: {len([x for x in [a,b,c,d,e] if x >= t])} of them gave {t} or more.
+Q: Another reviewer gave {a}.
+V: let stars = [{a}, {b}, {c}, {d}, {e}, {a}]
+answer count x in stars where x >= {t}
+A: {len([x for x in [a,b,c,d,e,a] if x >= t])}
+R: Reviewers giving at least {t} now: {len([x for x in [a,b,c,d,e,a] if x >= t])}.
+R: Then {len([x for x in [a,b,c,d,e,a] if x >= t])} gave {t} or more.
+=== lc231
+a = 20..80
+b = 20..80
+c = 20..80
+t = 200..260
+t2 = 160..190
+if a + b + c < t2
+Q: The fund aims for {t}. It has {a}, {b} and {c} from three donors. How much more is needed?
+V: let d = [{a}, {b}, {c}]
+answer {t} - sum(d)
+A: {t - a - b - c}
+R: {t - a - b - c} more is needed.
+R: You need {t - a - b - c} more.
+Q: The committee lowers the aim to {t2}.
+V: let d = [{a}, {b}, {c}]
+answer {t2} - sum(d)
+A: {t2 - a - b - c}
+R: Then {t2 - a - b - c} more is needed.
+R: That leaves {t2 - a - b - c} to raise.
+=== lc232
+a = 10..50
+b = 10..50
+c = 10..50
+d = 5..25
+if len(set([a, b, c])) == 3 and len(set([a, b, c - d])) == 3
+let n = ["Jo", "Kai", "Lou"]
+Q: Jo {a} Kai {b} Lou {c}, who's ahead
+V: let sc = {{"Jo": {a}, "Kai": {b}, "Lou": {c} }}
+let top = max(values(sc))
+answer (who: first([k for k in keys(sc) where get(sc, k) = top]), score: top)
+A: (who: "{n[[a,b,c].index(max(a,b,c))]}", score: {max(a,b,c)})
+R: {n[[a,b,c].index(max(a,b,c))]} is ahead with {max(a,b,c)}.
+R: {n[[a,b,c].index(max(a,b,c))]}, {max(a,b,c)}.
+Q: Lou lost {d} for a foul.
+V: let sc = {{"Jo": {a}, "Kai": {b}, "Lou": {c} - {d} }}
+let top = max(values(sc))
+answer (who: first([k for k in keys(sc) where get(sc, k) = top]), score: top)
+A: (who: "{n[[a,b,c-d].index(max(a,b,c-d))]}", score: {max(a,b,c-d)})
+R: Now {n[[a,b,c-d].index(max(a,b,c-d))]} is ahead with {max(a,b,c-d)}.
+R: {n[[a,b,c-d].index(max(a,b,c-d))]} leads on {max(a,b,c-d)}.
+=== lc233
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+e = 5..90
+Q: Distances of the four legs: {a}, {b}, {c}, {d} km. Longest and shortest leg?
+V: let legs = [{a}, {b}, {c}, {d}]
+answer (longest: max(legs), shortest: min(legs))
+A: (longest: {max(a,b,c,d)}, shortest: {min(a,b,c,d)})
+R: Longest {max(a,b,c,d)} km, shortest {min(a,b,c,d)} km.
+R: The longest leg is {max(a,b,c,d)} km and the shortest {min(a,b,c,d)} km.
+Q: I forgot a fifth leg of {e} km.
+V: let legs = [{a}, {b}, {c}, {d}, {e}]
+answer (longest: max(legs), shortest: min(legs))
+A: (longest: {max(a,b,c,d,e)}, shortest: {min(a,b,c,d,e)})
+R: Longest {max(a,b,c,d,e)} km, shortest {min(a,b,c,d,e)} km.
+R: Now the longest is {max(a,b,c,d,e)} km and the shortest {min(a,b,c,d,e)} km.
+=== lc234
+a = 1.20..6.80 / 0.10
+b = 1.20..6.80 / 0.10
+c = 1.20..6.80 / 0.10
+d = 1.20..6.80 / 0.10
+Q: Coffee {a:2}, tea {b:2}, juice {c:2} and a muffin {d:2}. What do I owe?
+V: answer {a} + {b} + {c} + {d}
+A: {a+b+c+d:2}
+R: You owe {a+b+c+d:2}.
+R: That's {a+b+c+d:2}.
+Q: I'll skip the muffin.
+V: answer {a} + {b} + {c}
+A: {a+b+c:2}
+R: Then you owe {a+b+c:2}.
+R: It comes to {a+b+c:2}.
+=== lc235
+a = 10..40
+b = 10..40
+c = 10..40
+d = 10..40
+e = 10..40
+t = 15..30
+Q: Waiting times at the clinic were {a}, {b}, {c}, {d}, {e} minutes. How many waited under {t}?
+V: let w = [{a}, {b}, {c}, {d}, {e}]
+answer count x in w where x < {t}
+A: {len([x for x in [a,b,c,d,e] if x < t])}
+R: Waited under {t}: {len([x for x in [a,b,c,d,e] if x < t])}.
+R: {len([x for x in [a,b,c,d,e] if x < t])} of the waits were under {t} minutes.
+Q: And under {t + 10}?
+V: let w = [{a}, {b}, {c}, {d}, {e}]
+answer count x in w where x < {t + 10}
+A: {len([x for x in [a,b,c,d,e] if x < t + 10])}
+R: Under {t + 10}: {len([x for x in [a,b,c,d,e] if x < t + 10])}.
+R: {len([x for x in [a,b,c,d,e] if x < t + 10])} waited under {t + 10} minutes.
+=== lc236
+a = 4..10
+b = 4..10
+c = 4..10
+d = 4..10
+Q: Rated {a:w}, {b:w}, {c:w} and {d:w} out of ten by four judges. Mean rating?
+V: let r = [{a}, {b}, {c}, {d}]
+answer round(mean(r), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: The mean rating is {dec((a+b+c+d)/4, 2)}.
+R: {dec((a+b+c+d)/4, 2)} out of ten.
+Q: The fourth judge changed it to {a:w}.
+V: let r = [{a}, {b}, {c}, {a}]
+answer round(mean(r), 2)
+A: {dec((2*a+b+c)/4, 2)}
+R: Then the mean is {dec((2*a+b+c)/4, 2)}.
+R: {dec((2*a+b+c)/4, 2)} out of ten now.
+=== lc237
+a = 8..30
+b = 8..30
+c = 8..30
+if len(set([a, b, c])) == 3
+let n = ["Ruth", "Saul", "Tess"]
+Q: Ruth ate {a} grapes, Saul ate {b}, Tess {c}. Who ate the fewest?
+V: let g = {{"Ruth": {a}, "Saul": {b}, "Tess": {c} }}
+let low = min(values(g))
+answer (who: first([k for k in keys(g) where get(g, k) = low]), grapes: low)
+A: (who: "{n[[a,b,c].index(min(a,b,c))]}", grapes: {min(a,b,c)})
+R: {n[[a,b,c].index(min(a,b,c))]} ate the fewest, {min(a,b,c)}.
+R: Fewest grapes: {n[[a,b,c].index(min(a,b,c))]}, {min(a,b,c)}.
+Q: How many grapes did they eat all together?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Together they ate {a+b+c} grapes.
+R: {a+b+c} grapes all together.
+=== lc238
+a = 12..40
+b = 12..40
+c = 12..40
+d = 12..40
+e = 12..40
+f = 12..40
+Q: Tickets sold on six nights: {a}, {b}, {c}, {d}, {e}, {f}. Total sold?
+V: let t = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer sum(t)
+A: {a+b+c+d+e+f}
+R: {a+b+c+d+e+f} tickets sold.
+R: In total {a+b+c+d+e+f} tickets.
+Q: The fifth night was {e + 7}, not {e}.
+V: let t = [{a}, {b}, {c}, {d}, {e + 7}, {f}]
+answer sum(t)
+A: {a+b+c+d+e+f+7}
+R: Then {a+b+c+d+e+f+7} tickets were sold.
+R: Corrected, it's {a+b+c+d+e+f+7}.
+=== lc239
+a = 15..40
+b = 15..40
+c = 15..40
+d = 10..30
+e = 10..30
+bud = 150..220
+if a + b + c + d + e < bud
+Q: I have {bud} euros. Spent {a}, {b} and {c} so far. How much is left?
+V: let spent = [{a}, {b}, {c}]
+answer {bud} - sum(spent)
+A: {bud - a - b - c}
+R: You have {bud - a - b - c} euros left.
+R: {bud - a - b - c} euros left.
+Q: Then I spent {d} on lunch.
+V: let spent = [{a}, {b}, {c}, {d}]
+answer {bud} - sum(spent)
+A: {bud - a - b - c - d}
+R: Now you have {bud - a - b - c - d} euros left.
+R: That leaves {bud - a - b - c - d} euros.
+Q: And {e} on the bus.
+V: let spent = [{a}, {b}, {c}, {d}, {e}]
+answer {bud} - sum(spent)
+A: {bud - a - b - c - d - e}
+R: Then {bud - a - b - c - d - e} euros are left.
+R: You have {bud - a - b - c - d - e} euros left now.
+=== lc240
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+e = 20..90
+f = 20..90
+if len(set([a, b, c, d, e, f])) == 6
+let n = ["Ada", "Bram", "Cleo", "Dov", "Esme", "Finn"]
+Q: Points: Ada {a}, Bram {b}, Cleo {c}, Dov {d}, Esme {e}. Who is ahead?
+V: let p = {{"Ada": {a}, "Bram": {b}, "Cleo": {c}, "Dov": {d}, "Esme": {e} }}
+let top = max(values(p))
+answer (who: first([k for k in keys(p) where get(p, k) = top]), points: top)
+A: (who: "{n[[a,b,c,d,e].index(max(a,b,c,d,e))]}", points: {max(a,b,c,d,e)})
+R: {n[[a,b,c,d,e].index(max(a,b,c,d,e))]} is ahead with {max(a,b,c,d,e)}.
+R: Ahead: {n[[a,b,c,d,e].index(max(a,b,c,d,e))]}, {max(a,b,c,d,e)} points.
+Q: Finn comes in with {f}.
+V: let p = {{"Ada": {a}, "Bram": {b}, "Cleo": {c}, "Dov": {d}, "Esme": {e}, "Finn": {f} }}
+let top = max(values(p))
+answer (who: first([k for k in keys(p) where get(p, k) = top]), points: top)
+A: (who: "{n[[a,b,c,d,e,f].index(max(a,b,c,d,e,f))]}", points: {max(a,b,c,d,e,f)})
+R: Now {n[[a,b,c,d,e,f].index(max(a,b,c,d,e,f))]} is ahead with {max(a,b,c,d,e,f)}.
+R: With Finn in, {n[[a,b,c,d,e,f].index(max(a,b,c,d,e,f))]} leads on {max(a,b,c,d,e,f)}.
+=== lc241
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+Q: Lap times in seconds: {a}, {b}, {c}, {d}. What's my average lap?
+V: let laps = [{a}, {b}, {c}, {d}]
+answer round(mean(laps), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: Your average lap is {dec((a+b+c+d)/4, 1)} seconds.
+R: {dec((a+b+c+d)/4, 1)} seconds a lap.
+Q: The first lap was a warm-up, drop it.
+V: let laps = [{b}, {c}, {d}]
+answer round(mean(laps), 1)
+A: {dec((b+c+d)/3, 1)}
+R: Then it is {dec((b+c+d)/3, 1)} seconds.
+R: {dec((b+c+d)/3, 1)} seconds a lap without it.
+=== lc242
+a = 5..30
+b = 5..30
+c = 5..30
+d = 5..30
+e = 5..30
+t = 10..20
+Q: Texts sent per day: {a}, {b}, {c}, {d}, {e}. On how many days was it over {t}?
+V: let texts = [{a}, {b}, {c}, {d}, {e}]
+answer count x in texts where x > {t}
+A: {len([x for x in [a,b,c,d,e] if x > t])}
+R: Days over {t}: {len([x for x in [a,b,c,d,e] if x > t])}.
+R: {len([x for x in [a,b,c,d,e] if x > t])} of the days.
+Q: Over {t + 5}?
+V: let texts = [{a}, {b}, {c}, {d}, {e}]
+answer count x in texts where x > {t + 5}
+A: {len([x for x in [a,b,c,d,e] if x > t + 5])}
+R: Days over {t + 5}: {len([x for x in [a,b,c,d,e] if x > t + 5])}.
+R: {len([x for x in [a,b,c,d,e] if x > t + 5])} of the days.
+Q: Over {t + 10}?
+V: let texts = [{a}, {b}, {c}, {d}, {e}]
+answer count x in texts where x > {t + 10}
+A: {len([x for x in [a,b,c,d,e] if x > t + 10])}
+R: Days over {t + 10}: {len([x for x in [a,b,c,d,e] if x > t + 10])}.
+R: {len([x for x in [a,b,c,d,e] if x > t + 10])} of the days.
+=== lc243
+a = 5..60
+b = 5..60
+c = 5..60
+d = 5..60
+e = 5..60
+if len(set([a, b, c, d, e])) == 5
+Q: Sort these ages from the youngest: {a}, {b}, {c}, {d}, {e}.
+V: answer sort([{a}, {b}, {c}, {d}, {e}])
+A: {sorted([a,b,c,d,e])}
+R: From the youngest: {sorted([a,b,c,d,e])}.
+R: Sorted: {sorted([a,b,c,d,e])}.
+Q: Take out the {a} and sort again.
+V: answer sort([{b}, {c}, {d}, {e}])
+A: {sorted([b,c,d,e])}
+R: Without it: {sorted([b,c,d,e])}.
+R: Sorted again: {sorted([b,c,d,e])}.
+=== lc244
+a = 40..180
+b = 40..180
+c = 40..180
+d = 40..180
+e = 40..180
+Q: Stage lengths in km: {a}, {b}, {c}, {d}, {e}. How long is the whole race?
+V: let stages = [{a}, {b}, {c}, {d}, {e}]
+answer sum(stages)
+A: {a+b+c+d+e}
+R: The race is {a+b+c+d+e} km long.
+R: {a+b+c+d+e} km in all.
+Q: They shortened stage four to {d - 20}.
+V: let stages = [{a}, {b}, {c}, {d - 20}, {e}]
+answer sum(stages)
+A: {a+b+c+d+e-20}
+R: Then it is {a+b+c+d+e-20} km.
+R: Now the race is {a+b+c+d+e-20} km long.
+=== lc245
+a = 30..90
+b = 30..90
+c = 30..90
+d = 30..90
+e = 30..90
+if len(set([a, b, c, d, e])) == 5
+let n = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+Q: Rain in mm: Monday {a}, Tuesday {b}, Wednesday {c}, Thursday {d}, Friday {e}. Which day was the wettest?
+V: let rain = {{"Monday": {a}, "Tuesday": {b}, "Wednesday": {c}, "Thursday": {d}, "Friday": {e} }}
+let top = max(values(rain))
+answer (day: first([k for k in keys(rain) where get(rain, k) = top]), mm: top)
+A: (day: "{n[[a,b,c,d,e].index(max(a,b,c,d,e))]}", mm: {max(a,b,c,d,e)})
+R: {n[[a,b,c,d,e].index(max(a,b,c,d,e))]} was the wettest, {max(a,b,c,d,e)} mm.
+R: The wettest day was {n[[a,b,c,d,e].index(max(a,b,c,d,e))]}, {max(a,b,c,d,e)} mm.
+Q: And the driest?
+V: let rain = {{"Monday": {a}, "Tuesday": {b}, "Wednesday": {c}, "Thursday": {d}, "Friday": {e} }}
+let low = min(values(rain))
+answer (day: first([k for k in keys(rain) where get(rain, k) = low]), mm: low)
+A: (day: "{n[[a,b,c,d,e].index(min(a,b,c,d,e))]}", mm: {min(a,b,c,d,e)})
+R: {n[[a,b,c,d,e].index(min(a,b,c,d,e))]} was the driest, {min(a,b,c,d,e)} mm.
+R: The driest day was {n[[a,b,c,d,e].index(min(a,b,c,d,e))]}, {min(a,b,c,d,e)} mm.
+=== lc246
+a = 10..30
+b = 10..30
+c = 10..30
+d = 10..30
+t = 90..120
+x = 10..25
+if a + b + c + d + x < t
+Q: I must do {t} sit-ups this week. I've done {a}, {b}, {c} and {d}. How many are left?
+V: let done = [{a}, {b}, {c}, {d}]
+answer {t} - sum(done)
+A: {t - a - b - c - d}
+R: {t - a - b - c - d} sit-ups are left.
+R: You have {t - a - b - c - d} to go.
+Q: I did {x} more just now.
+V: let done = [{a}, {b}, {c}, {d}, {x}]
+answer {t} - sum(done)
+A: {t - a - b - c - d - x}
+R: Then {t - a - b - c - d - x} are left.
+R: Now you have {t - a - b - c - d - x} to go.
+=== lc247
+a = 20..70
+b = 20..70
+c = 20..70
+d = 20..70
+Q: Calls taken by four agents: {a}, {b}, {c}, {d}. Total calls and the busiest agent's count?
+V: let calls = [{a}, {b}, {c}, {d}]
+answer (total: sum(calls), busiest: max(calls))
+A: (total: {a+b+c+d}, busiest: {max(a,b,c,d)})
+R: Total {a+b+c+d} calls; the busiest took {max(a,b,c,d)}.
+R: {a+b+c+d} calls in all, with the busiest at {max(a,b,c,d)}.
+Q: A fifth agent took {a + 15}. Total and busiest now?
+V: let calls = [{a}, {b}, {c}, {d}, {a + 15}]
+answer (total: sum(calls), busiest: max(calls))
+A: (total: {2*a+b+c+d+15}, busiest: {max(a+15,b,c,d)})
+R: Total {2*a+b+c+d+15} calls; the busiest took {max(a+15,b,c,d)}.
+R: {2*a+b+c+d+15} calls in all, with the busiest at {max(a+15,b,c,d)}.
+=== lc248
+a = 25..80
+b = 25..80
+c = 25..80
+d = 25..80
+Q: Four stalls sell the same scarf for {a}, {b}, {c} and {d}. Cheapest price?
+V: let p = [{a}, {b}, {c}, {d}]
+answer min(p)
+A: {min(a,b,c,d)}
+R: The cheapest scarf costs {min(a,b,c,d)}.
+R: {min(a,b,c,d)} is the cheapest.
+Q: Ignore the last stall, it's closed.
+V: let p = [{a}, {b}, {c}]
+answer min(p)
+A: {min(a,b,c)}
+R: Then the cheapest is {min(a,b,c)}.
+R: {min(a,b,c)} without it.
+=== lc249
+a = 5..40
+b = 5..40
+c = 5..40
+d = 5..40
+Q: Tips by table: {a}, {b}, {c}, {d}. What did we make?
+V: let tips = [{a}, {b}, {c}, {d}]
+answer sum(tips)
+A: {a+b+c+d}
+R: You made {a+b+c+d}.
+R: {a+b+c+d} in tips.
+Q: Table five tipped {a}. What's the average per table now?
+V: let tips = [{a}, {b}, {c}, {d}, {a}]
+answer round(mean(tips), 2)
+A: {dec((2*a+b+c+d)/5, 2)}
+R: The average is {dec((2*a+b+c+d)/5, 2)} per table.
+R: {dec((2*a+b+c+d)/5, 2)} a table.
+=== lc250
+a = 50..100
+b = 50..100
+c = 50..100
+d = 50..100
+e = 50..100
+Q: Average of {a}, {b}, {c}, {d}, {e}?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d+e)/5, 1)}
+R: The average is {dec((a+b+c+d+e)/5, 1)}.
+R: {dec((a+b+c+d+e)/5, 1)}.
+Q: How many are above it?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+let avg = mean(xs)
+answer count x in xs where x > avg
+A: {len([x for x in [a,b,c,d,e] if 5 * x > a+b+c+d+e])}
+R: Above the average: {len([x for x in [a,b,c,d,e] if 5 * x > a+b+c+d+e])}.
+R: {len([x for x in [a,b,c,d,e] if 5 * x > a+b+c+d+e])} of them.

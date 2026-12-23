@@ -1,0 +1,2690 @@
+=== die-sum
+s = 3..11
+if s != 7
+let c = (6 - abs(s - 7)) / 36
+also: 6, 36
+Q: Throw two dice, what are the chances the two numbers add up to {s}?
+V: answer (count a in 1..6, b in 1..6 where a + b = {s}) / 36
+A: {c}
+R: The chance of a total of {s} is {c}.
+R: It is {c} that two dice add up to {s}.
+Q: Give me that as a percentage to one place.
+V: let chance = (count a in 1..6, b in 1..6 where a + b = {s}) / 36
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: About {dec(c*100, 1)}% of the time.
+
+=== die-above
+k = 2..5
+let c = (6 - k) / 6
+also: 6
+Q: One die. Probability of rolling higher than {k}?
+V: answer (count a in 1..6 where a > {k}) / 6
+A: {c}
+R: The probability is {c}.
+R: Higher than {k} comes up with a chance of {c}.
+
+=== die-below-pct
+k = 3..6
+let c = (k - 1) / 6
+also: 6
+Q: if I roll a die what percent of the time will it come up under {k}, one decimal place please
+V: let chance = (count a in 1..6 where a < {k}) / 6
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: It comes up under {k} about {dec(c*100, 1)} percent of the time.
+R: Roughly {dec(c*100, 1)}%.
+
+=== die-even
+let c = 1 / 2
+also: 6
+Q: Is an even number on my die likely? I want the exact chance.
+V: answer (count a in 1..6 where a mod 2 = 0) / 6
+A: {c}
+R: The chance of an even number is {c}.
+R: Exactly {c}.
+
+=== die-six-twice
+let c = 1 / 36
+also: 6
+Q: What are the odds of two sixes in a row with one die?
+V: answer (1 / 6)^2
+A: {c}
+R: Two sixes in a row has a chance of {c}.
+R: That is {c}.
+
+=== die-three-sixes
+let c = 1 / 216
+also: 6
+Q: Chances of throwing a six three times running?
+V: answer (1 / 6)^3
+A: {c}
+R: The chance is {c}.
+R: Three sixes in a row comes to {c}.
+
+=== die-six-in-n
+n = 2..6
+let c = 1 - (5/6)**n
+also: 6, 5
+Q: I get {n:w} throws of a die. How likely is it that I see at least one six?
+V: answer 1 - (5 / 6)^{n}
+A: {c}
+R: The chance of at least one six is {c}.
+R: It is {c}.
+Q: And as a percentage, one decimal?
+V: let chance = 1 - (5 / 6)^{n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%, rounded to one place.
+
+=== die-no-six
+n = 2..5
+let c = (5/6)**n
+also: 6, 5
+Q: {n:c} rolls, not a single six. Chance?
+V: answer (5 / 6)^{n}
+A: {c}
+R: The chance of no six at all is {c}.
+R: It is {c}.
+
+=== dice-double
+let c = 1 / 6
+also: 6, 36
+Q: two dice, same number on both, what is the chance
+V: answer (count a in 1..6, b in 1..6 where a = b) / 36
+A: {c}
+R: The chance is {c}.
+R: Matching dice come up with a chance of {c}.
+
+=== dice-bigger-than
+k = 7..11
+let c = (12 - k) * (13 - k) / 2 / 36
+also: 6, 36
+Q: My son rolls two dice and wins if the total is above {k}. What are his chances?
+V: answer (count a in 1..6, b in 1..6 where a + b > {k}) / 36
+A: {c}
+R: He wins with a chance of {c}.
+R: His chance is {c}.
+
+=== dice-first-bigger
+let c = 5 / 12
+also: 6, 36
+Q: Red die and blue die, thrown together. Chance that the red one shows the higher number?
+V: answer (count r in 1..6, b in 1..6 where r > b) / 36
+A: {c}
+R: Red shows the higher number with a chance of {c}.
+R: The chance is {c}.
+
+=== dice-product-even
+let c = 3 / 4
+also: 6, 36
+Q: What's the chance that two dice multiplied together give an even number?
+V: answer (count a in 1..6, b in 1..6 where (a * b) mod 2 = 0) / 36
+A: {c}
+R: The chance of an even product is {c}.
+R: It comes to {c}.
+
+=== dice-no-one
+let c = 25 / 36
+also: 6, 36
+Q: Two dice and neither shows a one: how likely is that?
+V: answer (count a in 1..6, b in 1..6 where a != 1 and b != 1) / 36
+A: {c}
+R: Neither shows a one with a chance of {c}.
+R: The chance is {c}.
+
+=== dice-at-least-one-one
+let c = 11 / 36
+also: 6, 36
+Q: Chance of seeing at least one 1 when two dice are rolled?
+V: answer (count a in 1..6, b in 1..6 where a = 1 or b = 1) / 36
+A: {c}
+R: The chance is {c}.
+R: Seeing a one at least once has a chance of {c}.
+Q: Percent please, to a decimal.
+V: let chance = (count a in 1..6, b in 1..6 where a = 1 or b = 1) / 36
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That works out to {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== coin-heads-n
+n = 2..6
+let c = 1 / 2**n
+also: 2
+Q: flip a coin {n:w} times, every one heads. what are the chances?
+V: answer (1 / 2)^{n}
+A: {c}
+R: All heads has a chance of {c}.
+R: The chance is {c}.
+
+=== coin-one-head-at-least
+n = 2..7
+let c = 1 - 1 / 2**n
+also: 2
+Q: Tossing a fair coin {n} times, what's the chance of at least one head?
+V: answer 1 - (1 / 2)^{n}
+A: {c}
+R: At least one head has a chance of {c}.
+R: It is {c}.
+Q: In percent, one place after the point.
+V: let chance = 1 - (1 / 2)^{n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: {dec(c*100, 1)} percent.
+R: That is {dec(c*100, 1)}%.
+
+=== coin-exactly
+n = 3..8
+k = 1..2
+let c = comb(n, k) / 2**n
+also: 2
+Q: How likely is it that exactly {k:w} of {n} coin flips land heads?
+V: answer binomial({n}, {k}) / 2^{n}
+A: {c}
+R: Exactly {k:w} heads out of {n} has a chance of {c}.
+R: The chance is {c}.
+
+=== coin-half-n
+n = 4..10 / 2
+let c = comb(n, n/2) / 2**n
+also: 2
+Q: {n:c} tosses of a fair coin, and I'd like heads exactly half the time. What chance is that?
+V: answer binomial({n}, {n} div 2) / 2^{n}
+A: {c}
+R: Half of them heads has a chance of {c}.
+R: The chance is {c}.
+
+=== two-coins-both
+let c = 1 / 4
+also: 2
+Q: Two coins in the air. Both land tails?
+V: answer (1 / 2)^2
+A: {c}
+R: Both landing tails has a chance of {c}.
+R: That happens with a chance of {c}.
+
+=== coins-and-die
+let c = 1 / 12
+also: 2, 6
+Q: I flip a coin and roll a die. Chance of heads and a six?
+V: answer 1 / 2 * 1 / 6
+A: {c}
+R: The chance of heads and a six is {c}.
+R: It is {c}.
+
+=== coin-after-streak
+n = 3..6
+let c = 1 / 2
+also: 2
+Q: A coin has come up heads {n:w} times in a row. What are the chances the next flip is heads again?
+V: answer 1 / 2
+A: {c}
+R: Still {c}, the coin has no memory.
+R: The chance is {c}.
+
+=== card-ace
+let c = 1 / 13
+also: 52, 4
+Q: Pull a card out of a full deck, chance of an ace?
+V: answer 4 / 52
+A: {c}
+R: The chance of an ace is {c}.
+R: It is {c}.
+
+=== card-suit
+suit = hearts | spades | diamonds | clubs
+let c = 1 / 4
+also: 52, 13
+Q: Shuffled pack, one card off the top. Is it {suit}? How likely?
+V: answer 13 / 52
+A: {c}
+R: The chance that it is {suit} is {c}.
+R: Being {suit} has a chance of {c}.
+
+=== card-face
+let c = 3 / 13
+also: 52
+Q: what are the odds that a random card from 52 is a jack, queen or king
+V: answer 12 / 52
+A: {c}
+R: A face card has a chance of {c}.
+R: It is {c}.
+Q: Give me the percentage to one decimal.
+V: let chance = 12 / 52
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== card-red-king
+let c = 1 / 26
+also: 52
+Q: Chance that the card is a king and also red?
+V: answer 2 / 52
+A: {c}
+R: A red king has a chance of {c}.
+R: It is {c}.
+
+=== card-red-or-king
+let c = 7 / 13
+also: 52, 26, 2
+Q: A card from a normal deck: red or a king, which chance is that?
+V: answer (26 + 2) / 52
+A: {c}
+R: The chance of a red card or a king is {c}.
+R: That comes to {c}.
+
+=== card-two-aces
+let c = 1 / 221
+also: 52, 51, 4, 3
+Q: Two cards dealt off the top, no putting back. What's the chance both are aces?
+V: answer 4 / 52 * 3 / 51
+A: {c}
+R: Both aces has a chance of {c}.
+R: The chance is {c}.
+
+=== card-two-hearts
+let c = 1 / 17
+also: 52, 51, 13, 12
+Q: Dealing myself two cards from 52. Both hearts, how likely?
+V: answer 13 / 52 * 12 / 51
+A: {c}
+R: Two hearts has a chance of {c}.
+R: It is {c}.
+Q: As a percent with one decimal.
+V: let chance = 13 / 52 * 12 / 51
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== card-put-back
+let c = 1 / 169
+also: 52, 4
+Q: Draw an ace, put it back, shuffle, draw again. Chance of two aces?
+V: answer (4 / 52)^2
+A: {c}
+R: Two aces with putting back has a chance of {c}.
+R: It is {c}.
+
+=== card-high-low
+let c = 4 / 13
+also: 52, 16
+Q: how likely is a number card from 2 to 5 off the top of a deck
+V: answer 16 / 52
+A: {c}
+R: A card from two to five has a chance of {c}.
+R: The chance is {c}.
+
+=== card-not-spade
+let c = 3 / 4
+also: 52, 13
+Q: Not a spade: what chance on a single draw?
+V: answer 1 - 13 / 52
+A: {c}
+R: Not a spade has a chance of {c}.
+R: It is {c}.
+
+=== card-black-then-red
+let c = 13 / 51
+also: 52, 51, 26
+Q: Two cards without replacement. First black, then red, what chance?
+V: answer 26 / 52 * 26 / 51
+A: {c}
+R: Black then red has a chance of {c}.
+R: The chance is {c}.
+
+=== card-hand-ace
+n = 2..5
+let c = 1 - comb(48, n) / comb(52, n)
+also: 52, 48
+Q: Dealt {n:w} cards. How likely is it that I get at least one ace?
+V: answer 1 - binomial(48, {n}) / binomial(52, {n})
+A: {c}
+R: At least one ace has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-red-one
+r = 3..9
+b = 4..12
+let t = r + b
+let c = r / t
+Q: A bag holds {r:w} red balls and {b} blue ones. Reach in and take one without looking: what is the chance it's red?
+V: answer {r} / ({r} + {b})
+A: {c}
+R: The chance of red is {c}.
+R: It is {c}.
+
+=== ball-green-pct
+r = 4..9
+b = 3..8
+g = 2..7
+let t = r + b + g
+let c = g / t
+Q: {r} red, {b} blue and {g} green balls in a sack. Percentage chance that a blind grab gives green? Round to one place.
+V: let total = {r} + {b} + {g}
+let chance = {g} / total
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: Green comes up about {dec(c*100, 1)} percent of the time.
+R: {dec(c*100, 1)}%.
+
+=== ball-not-red
+r = 5..14
+b = 3..9
+let t = r + b
+let c = b / t
+Q: there are {r} red marbles and {b} yellow marbles in a jar, what are the chances I pick a marble that is not red
+V: answer 1 - {r} / ({r} + {b})
+A: {c}
+R: Not red has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-two-red-without
+r = 4..9
+b = 3..8
+let t = r + b
+let c = r * (r - 1) / (t * (t - 1))
+Q: Two balls are taken out one after the other and not put back, from a box with {r} red and {b} blue. How likely are both red?
+V: let total = {r} + {b}
+answer {r} / total * ({r} - 1) / (total - 1)
+A: {c}
+R: Both red has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-two-red-with
+r = 3..8
+b = 3..8
+let t = r + b
+let c = (r / t) ** 2
+Q: I take a ball from a bag of {r} red and {b} white, look, drop it back in and take another. What's the chance of red both times?
+V: let total = {r} + {b}
+answer ({r} / total)^2
+A: {c}
+R: Red both times has a chance of {c}.
+R: It is {c}.
+Q: Same thing but I keep the first ball out.
+V: let total = {r} + {b}
+answer {r} / total * ({r} - 1) / (total - 1)
+A: {r * (r - 1) / (t * (t - 1))}
+R: Then it is {r * (r - 1) / (t * (t - 1))}.
+R: Without putting back the chance is {r * (r - 1) / (t * (t - 1))}.
+
+=== ball-one-each
+r = 3..8
+b = 3..8
+let t = r + b
+let c = 2 * r * b / (t * (t - 1))
+also: 2
+Q: Two out of a bag, {r} red and {b} blue in there, nothing goes back. One of each colour, in whichever order, what chance?
+V: let total = {r} + {b}
+answer 2 * {r} / total * {b} / (total - 1)
+A: {c}
+R: One of each colour has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-same-colour
+r = 3..8
+b = 3..8
+let t = r + b
+let c = (r * (r - 1) + b * (b - 1)) / (t * (t - 1))
+Q: Drawing two without replacing from {r} red and {b} blue balls, how likely are the two to match in colour?
+V: let total = {r} + {b}
+answer ({r} * ({r} - 1) + {b} * ({b} - 1)) / (total * (total - 1))
+A: {c}
+R: Matching colours has a chance of {c}.
+R: It is {c}.
+
+=== ball-red-then-blue
+r = 3..8
+b = 3..8
+let t = r + b
+let c = r * b / (t * (t - 1))
+Q: Bag: {r} red, {b} blue. First pick red, second pick blue, and I don't return the first. What are the odds?
+V: let total = {r} + {b}
+answer {r} / total * {b} / (total - 1)
+A: {c}
+R: Red then blue has a chance of {c}.
+R: The odds are {c}.
+
+=== ball-red-in-two-with
+r = 2..6
+b = 3..9
+let t = r + b
+let c = 1 - (b / t) ** 2
+Q: Two draws with putting back from {r} red and {b} green balls, at least one red. Chance?
+V: let total = {r} + {b}
+answer 1 - ({b} / total)^2
+A: {c}
+R: At least one red has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-no-red-three
+r = 2..5
+b = 5..10
+let t = r + b
+let c = (b / t) ** 3
+Q: Three draws, ball goes back each time. The bag has {r} red and {b} black. Chance I never get red?
+V: let total = {r} + {b}
+answer ({b} / total)^3
+A: {c}
+R: Never red has a chance of {c}.
+R: It is {c}.
+Q: In percent please, one decimal.
+V: let total = {r} + {b}
+let chance = ({b} / total)^3
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== ball-three-without
+r = 4..8
+b = 3..6
+let t = r + b
+let c = r * (r - 1) * (r - 2) / (t * (t - 1) * (t - 2))
+Q: Pull out three balls in a row from {r} red and {b} blue, keeping them. All three red?
+V: let total = {r} + {b}
+answer {r} / total * ({r} - 1) / (total - 1) * ({r} - 2) / (total - 2)
+A: {c}
+R: All three red has a chance of {c}.
+R: It is {c}.
+
+=== ball-lottery-three
+r = 5..9
+b = 4..8
+let t = r + b
+let c = comb(r, 3) / comb(t, 3)
+Q: A handful of three from {r} red and {b} blue balls, taken all at once. Chance they are all red?
+V: answer binomial({r}, 3) / binomial({r} + {b}, 3)
+A: {c}
+R: All red has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-numbered
+n = 10..30 / 5
+k = 3..8
+let c = k / n
+Q: Balls numbered 1 to {n} go in a drum. What chance that the first one out is {k} or lower?
+V: answer {k} / {n}
+A: {c}
+R: A number of {k} or lower has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-multiple
+n = 10..30 / 5
+let c = floor(n / 3) / n
+Q: Numbers 1 to {n} on balls, one picked. Is it a multiple of three? How likely?
+V: answer (count x in 1..{n} where x mod 3 = 0) / {n}
+A: {c}
+R: A multiple of three has a chance of {c}.
+R: The chance is {c}.
+
+=== socks-pair
+w = 3..8
+k = 3..8
+let t = w + k
+let c = (w * (w - 1) + k * (k - 1)) / (t * (t - 1))
+Q: It's dark and my drawer has {w} white and {k} black socks all loose. I grab two. What are the chances they match?
+V: let total = {w} + {k}
+answer ({w} * ({w} - 1) + {k} * ({k} - 1)) / (total * (total - 1))
+A: {c}
+R: The socks match with a chance of {c}.
+R: It is {c}.
+
+=== socks-black-pair
+w = 4..9
+k = 4..9
+let t = w + k
+let c = k * (k - 1) / (t * (t - 1))
+Q: Sock drawer: {w} grey, {k} navy. Two taken blind. Both navy?
+V: let total = {w} + {k}
+answer {k} / total * ({k} - 1) / (total - 1)
+A: {c}
+R: Both navy has a chance of {c}.
+R: The chance is {c}.
+
+=== socks-pair-pct
+w = 5..10
+k = 5..10
+let t = w + k
+let c = (w * (w - 1) + k * (k - 1)) / (t * (t - 1))
+Q: Pulled two socks out of a bag with {w} blue and {k} red ones. Percent chance that I got a pair? One decimal.
+V: let total = {w} + {k}
+let chance = ({w} * ({w} - 1) + {k} * ({k} - 1)) / (total * (total - 1))
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: A pair comes up about {dec(c*100, 1)} percent of the time.
+R: {dec(c*100, 1)}%.
+
+=== socks-odd
+w = 3..7
+k = 3..7
+let t = w + k
+let c = 2 * w * k / (t * (t - 1))
+also: 2
+Q: How likely is a mismatched pair if I take two socks from {w} white and {k} black?
+V: let total = {w} + {k}
+answer 2 * {w} / total * {k} / (total - 1)
+A: {c}
+R: A mismatched pair has a chance of {c}.
+R: The chance is {c}.
+
+=== sweets-red
+m = 4..12
+f = 5..15
+let t = m + f
+let c = m / t
+Q: My daughter has a bag with {m} mints and {f} fruit gums. If she takes one at random, how likely is a mint?
+V: answer {m} / ({m} + {f})
+A: {c}
+R: A mint has a chance of {c}.
+R: It is {c}.
+
+=== sweets-two-same
+m = 4..9
+f = 4..9
+let t = m + f
+let c = (m * (m - 1) + f * (f - 1)) / (t * (t - 1))
+Q: Bag of sweets, {m} mints and {f} toffees. I eat two, picked blindly. Both the same kind: what chance?
+V: let total = {m} + {f}
+answer ({m} * ({m} - 1) + {f} * ({f} - 1)) / (total * (total - 1))
+A: {c}
+R: Two of a kind has a chance of {c}.
+R: The chance is {c}.
+
+=== sweets-favourite-twice
+m = 3..8
+f = 6..12
+let t = m + f
+let c = (m / t) ** 2
+Q: Kid takes a sweet, puts it back because she's unsure, and takes another. {m:c} of the {t} sweets are lollipops. Both lollipops?
+V: answer ({m} / {t})^2
+A: {c}
+R: Two lollipops has a chance of {c}.
+R: It is {c}.
+
+=== sweets-one-of-three
+a = 3..7
+b = 3..7
+d = 3..7
+let t = a + b + d
+let c = 1 - a / t
+Q: Sweets in a jar: {a} strawberry, {b} lemon, {d} cola. First one out is not strawberry, how probable is that?
+V: answer 1 - {a} / ({a} + {b} + {d})
+A: {c}
+R: Not strawberry has a chance of {c}.
+R: The chance is {c}.
+
+=== sweets-lemon-last
+a = 2..6
+b = 4..8
+let t = a + b
+let c = a * (a - 1) / (t * (t - 1))
+Q: {t} sweets, {a} of them sour. Two kids grab one each, no looking. Chance that both get sour ones?
+V: answer {a} / {t} * ({a} - 1) / ({t} - 1)
+A: {c}
+R: Both getting sour has a chance of {c}.
+R: The chance is {c}.
+
+=== raffle-one
+n = 100..500 / 50
+k = 2..10
+let c = k / n
+Q: {n} raffle tickets were sold and I bought {k:w}. One winner. My chances?
+V: answer {k} / {n}
+A: {c}
+R: Your chance is {c}.
+R: It is {c}.
+Q: As a percent, one place.
+V: let chance = {k} / {n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== raffle-two-prizes
+n = 40..120 / 20
+k = 3..6
+let c = 1 - (n - k) * (n - k - 1) / (n * (n - 1))
+Q: Tickets numbered 1 to {n}, two are drawn for prizes and a ticket can only win once. I hold {k:w} of them. What chance do I win something?
+V: answer 1 - ({n} - {k}) / {n} * ({n} - {k} - 1) / ({n} - 1)
+A: {c}
+R: You win something with a chance of {c}.
+R: The chance is {c}.
+
+=== raffle-both-prizes
+n = 20..60 / 10
+k = 3..7
+let c = k * (k - 1) / (n * (n - 1))
+Q: Of {n} tickets in the hat I own {k}. They draw first prize, then second prize from what's left. Chance that both come to me?
+V: answer {k} / {n} * ({k} - 1) / ({n} - 1)
+A: {c}
+R: Winning both has a chance of {c}.
+R: It is {c}.
+
+=== raffle-friend
+n = 50..200 / 25
+a = 4..9
+b = 3..8
+let c = (a + b) / n
+Q: Raffle with {n} tickets. I have {a:w}, my sister has {b:w}. What are the odds that one of us wins the top prize?
+V: answer ({a} + {b}) / {n}
+A: {c}
+R: One of you wins with a chance of {c}.
+R: The odds are {c}.
+
+=== raffle-not-win
+n = 100..300 / 50
+k = 5..12
+let c = 1 - k / n
+Q: I'm in the raffle with {k} out of {n} tickets, what is the chance I don't win?
+V: answer 1 - {k} / {n}
+A: {c}
+R: Not winning has a chance of {c}.
+R: It is {c}.
+
+=== raffle-three-prizes
+n = 30..60 / 10
+k = 2..5
+let c = 1 - comb(n - k, 3) / comb(n, 3)
+Q: There are {n} tickets and three prizes get handed out by drawing. I hold {k:w} tickets, how likely is it that I win at least one prize?
+V: answer 1 - binomial({n} - {k}, 3) / binomial({n}, 3)
+A: {c}
+R: At least one prize has a chance of {c}.
+R: The chance is {c}.
+
+=== rain-both-days
+p = 20..80 / 10
+q = 20..70 / 10
+let c = p / 100 * q / 100
+Q: The forecast says {p} percent chance of rain on Saturday and {q} percent on Sunday. What's the chance it rains on both days?
+V: answer {p}% * {q}%
+A: {c}
+R: Rain on both days has a chance of {c}.
+R: The chance of both days being wet is {c}.
+Q: Say it as a percent, one decimal.
+V: let chance = {p}% * {q}%
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== rain-neither
+p = 20..80 / 10
+q = 30..80 / 10
+let c = (1 - p / 100) * (1 - q / 100)
+Q: {p}% rain tomorrow, {q}% the day after. Chance of staying dry on both?
+V: answer (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: Dry on both days has a chance of {c}.
+R: The chance is {c}.
+
+=== rain-at-least-one
+p = 10..60 / 10
+q = 10..60 / 10
+let c = 1 - (1 - p / 100) * (1 - q / 100)
+Q: Wednesday has a {p} percent chance of rain and Thursday {q} percent. I need to know how likely it is to rain at least once over the two days.
+V: answer 1 - (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: At least one wet day has a chance of {c}.
+R: The chance is {c}.
+
+=== rain-one-day-only
+p = 20..70 / 10
+q = 20..70 / 10
+let c = p / 100 * (1 - q / 100) + q / 100 * (1 - p / 100)
+Q: Rain is {p}% likely on the first day and {q}% on the second. What are the chances of getting wet on exactly one of them?
+V: answer {p}% * (1 - {q}%) + {q}% * (1 - {p}%)
+A: {c}
+R: Exactly one wet day has a chance of {c}.
+R: It is {c}.
+
+=== rain-first-not-second
+p = 30..80 / 10
+q = 20..70 / 10
+let c = p / 100 * (1 - q / 100)
+Q: Chance of rain Monday is {p} percent, Tuesday {q} percent. Picnic is on if it rains Monday but is dry Tuesday, hmm, what chance of that?
+V: answer {p}% * (1 - {q}%)
+A: {c}
+R: Wet Monday and dry Tuesday has a chance of {c}.
+R: The chance is {c}.
+
+=== rain-three-days
+p = 10..40 / 10
+let c = (1 - p / 100) ** 3
+Q: {p}% chance of showers every day this long weekend, three days. Dry all three?
+V: answer (1 - {p}%)^3
+A: {c}
+R: Three dry days has a chance of {c}.
+R: It is {c}.
+
+=== rain-week
+p = 10..30 / 5
+let c = 1 - (1 - p / 100) ** 5
+also: 5
+Q: With a {p} percent chance of rain each day Monday to Friday, how likely am I to get rained on at least once?
+V: answer 1 - (1 - {p}%)^5
+A: {c}
+R: At least one wet day has a chance of {c}.
+R: The chance is {c}.
+Q: And in percent to one decimal?
+V: let chance = 1 - (1 - {p}%)^5
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== bus-both-late
+p = 10..40 / 5
+q = 10..40 / 5
+let c = p / 100 * q / 100
+Q: My bus is late {p}% of the time and the train {q}% of the time. Both late on the same trip, what chance?
+V: answer {p}% * {q}%
+A: {c}
+R: Both late has a chance of {c}.
+R: It is {c}.
+
+=== bus-on-time-both
+p = 70..95 / 5
+q = 60..95 / 5
+let c = p / 100 * q / 100
+Q: Our morning bus runs on time {p}% of days, and the connecting tram {q}%. Chance I'm on time for both, going in?
+V: answer {p}% * {q}%
+A: {c}
+R: Both on time has a chance of {c}.
+R: The chance is {c}.
+Q: Give me the percentage with one decimal.
+V: let chance = {p}% * {q}%
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== machine-fails
+p = 2..10
+q = 3..12
+let c = (1 - p / 100) * (1 - q / 100)
+Q: Machine A breaks in {p} out of every hundred shifts and machine B in {q} out of a hundred. Probability that neither one breaks?
+V: answer (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: Neither breaking has a chance of {c}.
+R: It is {c}.
+
+=== machine-one-fails
+p = 5..15
+q = 5..15
+let c = 1 - (1 - p / 100) * (1 - q / 100)
+Q: The oven fails on {p}% of Saturdays and the fridge on {q}%. Will at least one of them go wrong this Saturday? I mean how likely.
+V: answer 1 - (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: At least one failing has a chance of {c}.
+R: The chance is {c}.
+
+=== goals-both
+p = 30..70 / 10
+q = 30..70 / 10
+let c = p / 100 * q / 100
+Q: Ali scores from a penalty {p} times in 100, Ben {q} times in 100. They each take one. What's the chance they both score?
+V: answer {p}% * {q}%
+A: {c}
+R: Both scoring has a chance of {c}.
+R: The chance is {c}.
+
+=== goals-either
+p = 30..70 / 10
+q = 30..70 / 10
+let c = 1 - (1 - p / 100) * (1 - q / 100)
+Q: Two shots at a target, the first hits {p}% of the time and the second {q}%. How likely is it to hit with at least one?
+V: answer 1 - (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: At least one hit has a chance of {c}.
+R: It is {c}.
+
+=== free-throw-n
+p = 50..90 / 10
+n = 2..4
+let c = (p / 100) ** n
+Q: She makes {p}% of her free throws. {n:c} shots, what's the chance she sinks them all?
+V: answer {p}%^{n}
+A: {c}
+R: All {n:w} going in has a chance of {c}.
+R: The chance is {c}.
+
+=== free-throw-miss
+p = 60..90 / 10
+let c = 1 - p / 100
+Q: He hits {p}% of his shots. Chance he misses the next one?
+V: answer 1 - {p}%
+A: {c}
+R: A miss has a chance of {c}.
+R: It is {c}.
+
+=== alarm-fail
+p = 5..20 / 5
+q = 5..20 / 5
+let c = p / 100 * q / 100
+Q: My phone alarm fails {p} percent of mornings, and the backup clock {q} percent. How likely is it that both fail and I oversleep?
+V: answer {p}% * {q}%
+A: {c}
+R: Oversleeping has a chance of {c}.
+R: Both failing has a chance of {c}.
+
+=== sick-two
+p = 5..20 / 5
+q = 5..20 / 5
+let c = (1 - p / 100) * (1 - q / 100)
+Q: Each day {p}% of the pupils in class A are away sick and {q}% in class B. If I pick one pupil from each, what chance both are in school?
+V: answer (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: Both being in school has a chance of {c}.
+R: The chance is {c}.
+
+=== printer-jam
+p = 5..25 / 5
+n = 3..6
+let c = 1 - (1 - p / 100) ** n
+Q: The office printer jams on {p}% of print jobs. If I send {n:w} jobs, how likely is at least one jam?
+V: answer 1 - (1 - {p}%)^{n}
+A: {c}
+R: At least one jam has a chance of {c}.
+R: The chance is {c}.
+Q: In percent please, one decimal.
+V: let chance = 1 - (1 - {p}%)^{n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That comes to {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== seeds-sprout
+p = 70..95 / 5
+n = 2..5
+let c = (p / 100) ** n
+Q: Each seed sprouts {p} times out of a hundred. I plant {n:w}, all of them coming up, how likely?
+V: answer {p}%^{n}
+A: {c}
+R: All sprouting has a chance of {c}.
+R: It is {c}.
+
+=== seeds-none
+p = 60..90 / 10
+n = 2..4
+let c = (1 - p / 100) ** n
+Q: seeds: {p}% come up. I sowed {n:w}. what is the probability that none do?
+V: answer (1 - {p}%)^{n}
+A: {c}
+R: None coming up has a chance of {c}.
+R: The chance is {c}.
+
+=== two-exams
+p = 60..95 / 5
+q = 60..95 / 5
+let c = 1 - (1 - p / 100) * (1 - q / 100)
+Q: I pass maths {p}% of the time when I take it and chemistry {q}%. Passing one or both of them, what are my chances?
+V: answer 1 - (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: Passing at least one has a chance of {c}.
+R: It is {c}.
+
+=== first-then-second
+p = 40..90 / 10
+q = 40..90 / 10
+let c = p / 100 * q / 100
+Q: What are the chances of both interviews going well, if the first goes well {p} percent of the time and the second {q} percent, independently?
+V: answer {p}% * {q}%
+A: {c}
+R: Both going well has a chance of {c}.
+R: The chance is {c}.
+
+=== traffic-lights
+p = 30..70 / 10
+q = 30..70 / 10
+let c = (1 - p / 100) * (1 - q / 100)
+Q: The first light is green for me {p}% of the time, the next {q}%. Red at both?
+V: answer (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: Red at both has a chance of {c}.
+R: It is {c}.
+
+=== parcel-two
+p = 85..98
+let c = (p / 100) ** 2
+Q: Each parcel arrives on time with a chance of {p}%. I sent two to different people. Probability that both arrive on time?
+V: answer {p}%^2
+A: {c}
+R: Both on time has a chance of {c}.
+R: The chance is {c}.
+
+=== heads-weighted
+p = 55..75 / 5
+let c = p / 100 * (1 - p / 100) * 2
+Q: A bent coin lands heads {p}% of the time. Two flips, one head and one tail in any order, what chance?
+V: answer 2 * {p}% * (1 - {p}%)
+A: {c}
+R: One head and one tail has a chance of {c}.
+R: The chance is {c}.
+
+=== sports-win-series
+p = 50..70 / 10
+let c = (p / 100) ** 2 + 2 * (p / 100) ** 2 * (1 - p / 100)
+Q: Our team wins each match with chance {p} percent. In a best of three, what are the chances we win the series?
+V: answer {p}%^2 + 2 * {p}%^2 * (1 - {p}%)
+A: {c}
+R: Winning the series has a chance of {c}.
+R: It is {c}.
+
+=== both-likes
+p = 40..80 / 10
+q = 40..80 / 10
+let c = p / 100 * q / 100
+Q: Of the people in our street {p}% have a dog and {q}% own a bike, no link between the two. One person picked, dog and bike both?
+V: answer {p}% * {q}%
+A: {c}
+R: A dog and a bike has a chance of {c}.
+R: The chance is {c}.
+
+=== neither-likes
+p = 40..80 / 10
+q = 30..70 / 10
+let c = (1 - p / 100) * (1 - q / 100)
+Q: {p}% of the pupils take the bus and {q}% bring a bike, and the two habits are unrelated. What is the chance a pupil does neither?
+V: answer (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: Neither has a chance of {c}.
+R: The chance is {c}.
+
+=== guess-all
+n = 3..8
+k = 3..5
+let c = (1 / k) ** n
+Q: The test has {n} multiple-choice questions with {k:w} options each and I haven't studied at all. Chance of getting every single one right by guessing?
+V: answer (1 / {k})^{n}
+A: {c}
+R: Guessing every answer right has a chance of {c}.
+R: The chance is {c}.
+
+=== guess-first
+k = 3..6
+let c = 1 / k
+Q: one question, {k} choices, pure guess. odds I'm right?
+V: answer 1 / {k}
+A: {c}
+R: The chance of a correct guess is {c}.
+R: It is {c}.
+
+=== guess-none
+n = 3..6
+k = 3..5
+let c = ((k - 1) / k) ** n
+Q: If I guess all {n:w} questions of a quiz where each has {k} answers to pick from, how likely is it that I get none right?
+V: answer (1 - 1 / {k})^{n}
+A: {c}
+R: Getting none right has a chance of {c}.
+R: The chance is {c}.
+Q: Make that a percentage, one decimal.
+V: let chance = (1 - 1 / {k})^{n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== guess-at-least-one
+n = 2..6
+k = 4..5
+let c = 1 - ((k - 1) / k) ** n
+Q: We had a pop quiz, {n} questions, {k} possible answers on each. At least one right if I just guess? What are the chances?
+V: answer 1 - (1 - 1 / {k})^{n}
+A: {c}
+R: At least one right has a chance of {c}.
+R: It is {c}.
+
+=== guess-exactly-one
+n = 3..6
+k = 3..5
+let c = n * (1 / k) * (1 - 1 / k) ** (n - 1)
+Q: Guessing blind on a {n}-question test with {k} choices per question. What's the probability of exactly one correct answer?
+V: answer {n} * (1 / {k}) * (1 - 1 / {k})^({n} - 1)
+A: {c}
+R: Exactly one correct has a chance of {c}.
+R: The chance is {c}.
+
+=== guess-truefalse
+n = 4..8
+let c = 1 / 2 ** n
+also: 2
+Q: A true or false test with {n:w} statements, and I flip a coin for each one. Chance of full marks?
+V: answer (1 / 2)^{n}
+A: {c}
+R: Full marks has a chance of {c}.
+R: The chance is {c}.
+
+=== guess-truefalse-half
+n = 4..10 / 2
+let c = comb(n, n / 2) / 2 ** n
+also: 2
+Q: {n} true/false questions, all guessed. Exactly half right, what chance?
+V: answer binomial({n}, {n} div 2) / 2^{n}
+A: {c}
+R: Exactly half right has a chance of {c}.
+R: It is {c}.
+
+=== guess-two-papers
+k = 3..5
+n = 2..4
+let c = (1 / k) ** (2 * n)
+also: 2
+Q: Two students each guess {n:w} multiple-choice answers with {k} options, independently. What are the chances they all come out right?
+V: answer (1 / {k})^(2 * {n})
+A: {c}
+R: All of them right has a chance of {c}.
+R: The chance is {c}.
+
+=== birthday-same
+let c = 1 / 365
+also: 365
+Q: Chance that my friend and I were born on the same day of the year, ignoring leap years?
+V: answer 1 / 365
+A: {c}
+R: Sharing a birthday has a chance of {c}.
+R: It is {c}.
+
+=== birthday-three-different
+let c = 364 * 363 / 365 ** 2
+also: 365, 364, 363
+Q: Three people in a lift, no leap years. Chance that all three have different birthdays?
+V: answer 364 / 365 * 363 / 365
+A: {c}
+R: Three different birthdays has a chance of {c}.
+R: The chance is {c}.
+
+=== birthday-two-people-pct
+let c = 1 - 364 / 365
+also: 365, 364
+Q: How likely, in percent with one decimal, are two random people to share a birthday?
+V: let chance = 1 - 364 / 365
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== birthday-class-me
+n = 20..35
+let c = 1 - (364 / 365) ** n
+also: 365, 364
+Q: There are {n} others in my class. What chance is there that at least one has the same birthday as me? Give me a decimal to three places.
+V: answer round(1 - (364 / 365)^{n}, 3)
+A: {dec(c, 3)}
+R: At least one matching birthday has a chance of {dec(c, 3)}.
+R: The chance is {dec(c, 3)}.
+Q: Percent, one place.
+V: let chance = 1 - (364 / 365)^{n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== birthday-weekday
+d = Friday | Monday | Sunday | Wednesday
+let c = 1 / 7
+also: 7
+Q: What's the chance a stranger was born on a {d}? Just guess the likelihood for one person.
+V: answer 1 / 7
+A: {c}
+R: Being born on a {d} has a chance of {c}.
+R: It is {c}.
+
+=== birthday-weekend
+let c = 4 / 49
+also: 7, 2
+Q: Two cousins. Both born at a weekend, how likely if the days of the week are equally likely?
+V: answer (2 / 7)^2
+A: {c}
+R: Both on a weekend has a chance of {c}.
+R: The chance is {c}.
+
+=== birthday-month
+m = January | March | June | October
+let c = 1 / 12
+also: 12
+Q: Each month is equally likely. What are the odds of someone's birthday being in {m}?
+V: answer 1 / 12
+A: {c}
+R: A birthday in {m} has a chance of {c}.
+R: The odds are {c}.
+
+=== birthday-same-month
+let c = 1 / 12
+also: 12
+Q: Mum and Dad: how likely is it they have their birthdays in the same month, if all twelve months are equally likely?
+V: answer 1 / 12
+A: {c}
+R: The same month has a chance of {c}.
+R: It is {c}.
+
+=== birthday-summer
+n = 2..4
+let c = (1 / 4) ** n
+also: 12, 3
+Q: Summer is June, July and August. {n:c} people are asked, what is the chance all were born in summer? Every month equally likely.
+V: answer (3 / 12)^{n}
+A: {c}
+R: All born in summer has a chance of {c}.
+R: The chance is {c}.
+
+=== birthday-no-monday
+n = 3..5
+let c = (6 / 7) ** n
+also: 7, 6
+Q: Among {n:w} friends, none was born on a Monday. How likely is that, weekdays being equally likely?
+V: answer (6 / 7)^{n}
+A: {c}
+R: Nobody born on a Monday has a chance of {c}.
+R: It is {c}.
+
+=== birthday-day-of-month
+let c = 1 / 31
+also: 31
+Q: A baby is born in a month with 31 days. Chance that it is born on the 5th?
+V: answer 1 / 31
+A: {c}
+R: The chance is {c}.
+R: It is {c}.
+
+=== wheel-colour
+n = 6..12 / 2
+k = 1..3
+let c = k / n
+Q: A spinner has {n} equal parts and {k:w} of them {"is" if k == 1 else "are"} gold. What are the odds that it stops on gold?
+V: answer {k} / {n}
+A: {c}
+R: Gold has a chance of {c}.
+R: The odds are {c}.
+
+=== wheel-two-spins
+n = 5..10
+k = 2..4
+let c = (k / n) ** 2
+Q: Wheel of fortune with {n} equal parts, {k} of them are winners. I spin twice, what chance that both spins win?
+V: answer ({k} / {n})^2
+A: {c}
+R: Winning twice has a chance of {c}.
+R: The chance is {c}.
+
+=== wheel-one-of-two
+n = 6..10
+k = 2..4
+let c = 1 - (1 - k / n) ** 2
+Q: There's a wheel with {n} equal slices, {k} of which pay out. Two spins: how likely is a pay-out at least once?
+V: answer 1 - (1 - {k} / {n})^2
+A: {c}
+R: At least one pay-out has a chance of {c}.
+R: It is {c}.
+Q: Give me the percentage too, to one decimal.
+V: let chance = 1 - (1 - {k} / {n})^2
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== wheel-numbered
+n = 8..20 / 4
+let c = 1 / 2
+Q: Wheel numbered 1 to {n}. Chance of an odd number?
+V: answer (count x in 1..{n} where x mod 2 = 1) / {n}
+A: {c}
+R: An odd number has a chance of {c}.
+R: It is {c}.
+
+=== wheel-over
+n = 10..20 / 5
+k = 3..8
+let c = (n - k) / n
+Q: A prize wheel is numbered 1 to {n} and every number has the same chance. Landing on more than {k}, what is that chance?
+V: answer (count x in 1..{n} where x > {k}) / {n}
+A: {c}
+R: More than {k} has a chance of {c}.
+R: The chance is {c}.
+
+=== wheel-degrees
+d = 30..120 / 10
+let c = d / 360
+also: 360
+Q: On the carnival wheel the red slice covers {d} degrees of the circle. What chance does the pointer stop in red?
+V: answer {d} / 360
+A: {c}
+R: Red has a chance of {c}.
+R: It is {c}.
+Q: Percent with one decimal?
+V: let chance = {d} / 360
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== wheel-halves
+b = 4..8 / 2
+let c = 1 - 1 / 2 - 1 / b
+also: 2
+Q: Half of the wheel is red, a {b:o} of it is blue and the remaining part is green. What is the chance of green?
+V: answer 1 - 1 / 2 - 1 / {b}
+A: {c}
+R: Green has a chance of {c}.
+R: The chance is {c}.
+
+=== wheel-three-colours
+r = 2..5
+b = 2..5
+g = 1..4
+let n = r + b + g
+let c = (r + g) / n
+Q: Wheel parts: {r} red, {b} blue and {g} green, all the same size. A spin ends on red or green. What chance?
+V: answer ({r} + {g}) / ({r} + {b} + {g})
+A: {c}
+R: Red or green has a chance of {c}.
+R: The chance is {c}.
+
+=== wheel-not-blue
+r = 3..6
+b = 2..5
+let n = r + b
+let c = r / n
+Q: My little brother's game spinner is cut into {n} equal wedges, {b} of them blue. What is the chance of not landing on blue?
+V: answer 1 - {b} / {n}
+A: {c}
+R: Not blue has a chance of {c}.
+R: It is {c}.
+
+=== wheel-same-twice
+n = 4..8
+let c = 1 / n
+Q: A spinner with {n} equal parts, each a different colour. I spin it twice, what chance of the same colour both times?
+V: answer {n} * (1 / {n})^2
+A: {c}
+R: The same colour twice has a chance of {c}.
+R: The chance is {c}.
+
+=== wheel-different
+n = 4..8
+let c = 1 - 1 / n
+Q: Two spins of a wheel with {n} equal sections in different colours. Chance that the second colour is a different one than the first?
+V: answer 1 - 1 / {n}
+A: {c}
+R: A different colour has a chance of {c}.
+R: It is {c}.
+
+=== game-need-six
+who = Mateo | Little Ines | Grandad | Priya
+n = 2..4
+let c = 1 - (5 / 6) ** n
+also: 6, 5
+Q: {who} needs a six to start the board game and gets {n:w} tries. How good are the chances of starting?
+V: answer 1 - (5 / 6)^{n}
+A: {c}
+R: {who} starts with a chance of {c}.
+R: The chance of getting a six within {n:w} tries is {c}.
+
+=== game-sum-at-most
+k = 3..6
+let c = (k - 1) * k / 2 / 36
+also: 6, 36
+Q: Two dice, total of {k} or less?
+V: answer (count a in 1..6, b in 1..6 where a + b <= {k}) / 36
+A: {c}
+R: A total of {k} or less has a chance of {c}.
+R: The chance is {c}.
+
+=== game-sum-at-least
+k = 8..11
+let c = (13 - k) * (14 - k) / 2 / 36
+also: 6, 36
+Q: In Monopoly I need {k} or more with two dice to reach the station. Chance of that?
+V: answer (count a in 1..6, b in 1..6 where a + b >= {k}) / 36
+A: {c}
+R: Throwing {k} or more has a chance of {c}.
+R: The chance is {c}.
+Q: Express it as a percent, one place.
+V: let chance = (count a in 1..6, b in 1..6 where a + b >= {k}) / 36
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== game-odd-total
+let c = 1 / 2
+also: 6, 36
+Q: do two dice more often give an odd total or even? what's the chance of odd
+V: answer (count a in 1..6, b in 1..6 where (a + b) mod 2 = 1) / 36
+A: {c}
+R: An odd total has a chance of {c}, same as even.
+R: The chance of odd is {c}.
+
+=== game-both-even
+let c = 1 / 4
+also: 6, 36
+Q: Both of my two dice showing even numbers: how often is that?
+V: answer (count a in 1..6, b in 1..6 where a mod 2 = 0 and b mod 2 = 0) / 36
+A: {c}
+R: Both even has a chance of {c}.
+R: It happens with a chance of {c}.
+
+=== game-difference
+k = 1..3
+let c = 2 * (6 - k) / 36
+also: 6, 36
+Q: I roll two dice and look at how far apart the numbers are. Chance they differ by exactly {k}?
+V: answer (count a in 1..6, b in 1..6 where abs(a - b) = {k}) / 36
+A: {c}
+R: A difference of {k} has a chance of {c}.
+R: The chance is {c}.
+
+=== game-three-dice-sum
+let c = 1 / 216
+also: 6, 216
+Q: Odds that three dice all land on six?
+V: answer 1 / 6^3
+A: {c}
+R: Three sixes has a chance of {c}.
+R: The odds are {c}.
+
+=== game-three-dice-one-six
+let c = 1 - (5 / 6) ** 3
+also: 6, 5
+Q: Yahtzee-ish: three dice thrown at the same time, at least one of them a six, what chance?
+V: answer 1 - (5 / 6)^3
+A: {c}
+R: At least one six has a chance of {c}.
+R: It is {c}.
+
+=== game-ludo-exact
+n = 2..4
+let c = comb(n, 1) * (1 / 6) * (5 / 6) ** (n - 1)
+also: 6, 5
+Q: My nephew throws a die {n:w} times. Probability that exactly one of them is a six?
+V: answer {n} * (1 / 6) * (5 / 6)^({n} - 1)
+A: {c}
+R: Exactly one six has a chance of {c}.
+R: The chance is {c}.
+
+=== coin-streak-tails
+n = 2..5
+let c = 1 / 2 ** n
+also: 2
+Q: {n:c} tails in a row. How rare is that with a fair coin?
+V: answer (1 / 2)^{n}
+A: {c}
+R: {n:c} tails in a row has a chance of {c}.
+R: It happens with a chance of {c}.
+
+=== coin-two-heads-of-three
+let c = 3 / 8
+also: 2
+Q: three flips of a coin, I want exactly two heads
+V: answer binomial(3, 2) / 2^3
+A: {c}
+R: Exactly two heads has a chance of {c}.
+R: The chance is {c}.
+
+=== coin-ten-flips-pct
+n = 6..10
+let c = 1 / 2 ** n
+also: 2
+Q: How likely, as a percentage with one decimal, is it that all {n} flips of a coin come up heads?
+V: let chance = (1 / 2)^{n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== coin-more-heads
+let c = 5 / 16
+also: 2, 3
+Q: Four flips: I need more heads than tails. What chance?
+V: answer (binomial(4, 3) + binomial(4, 4)) / 2^4
+A: {c}
+R: More heads than tails has a chance of {c}.
+R: The chance is {c}.
+
+=== coin-toss-first
+who = Dad | Zoe | the referee | Kenji
+let c = 1 / 2
+also: 2
+Q: {who} tosses a coin to see who kicks off. What are my chances of calling it right?
+V: answer 1 / 2
+A: {c}
+R: Calling it right has a chance of {c}.
+R: It is {c}.
+
+=== coin-three-both
+n = 3..6
+let c = 1 - 2 / 2 ** n
+also: 2
+Q: I flip a coin {n} times. How likely am I to see both a head and a tail among them?
+V: answer 1 - 2 / 2^{n}
+A: {c}
+R: Seeing both has a chance of {c}.
+R: The chance is {c}.
+
+=== coin-pocket
+a = 2..4
+b = 2..4
+let c = 1 / 2 ** (a + b)
+also: 2
+Q: I toss {a:w} coins in the morning and {b:w} more in the evening. Everything heads, what's the chance?
+V: answer (1 / 2)^({a} + {b})
+A: {c}
+R: All heads has a chance of {c}.
+R: It is {c}.
+
+=== cards-heart-or-face
+let c = 22 / 52
+also: 52, 13, 12, 3
+Q: Randomly drawn card: heart or face card?
+V: answer (13 + 12 - 3) / 52
+A: {c}
+R: A heart or a face card has a chance of {c}.
+R: The chance is {c}.
+
+=== cards-not-face
+let c = 10 / 13
+also: 52, 12
+Q: Probability of drawing something other than a jack, queen or king?
+V: answer 1 - 12 / 52
+A: {c}
+R: Not a face card has a chance of {c}.
+R: It is {c}.
+
+=== cards-pair-of-kings
+let c = 1 / 221
+also: 52, 51, 4, 3
+Q: Two cards from the top, held in hand. Kings both. Chance?
+V: answer 4 / 52 * 3 / 51
+A: {c}
+R: Two kings has a chance of {c}.
+R: The chance is {c}.
+
+=== cards-same-suit
+let c = 12 / 51
+also: 52, 51, 13, 12
+Q: Take two cards out of a deck. What are the odds that they are from the same suit?
+V: answer 12 / 51
+A: {c}
+R: The same suit has a chance of {c}.
+R: The odds are {c}.
+
+=== cards-different-suits
+let c = 39 / 51
+also: 52, 51, 13, 12
+Q: Two cards, no putting back, and I need different suits. How likely?
+V: answer 1 - 12 / 51
+A: {c}
+R: Different suits has a chance of {c}.
+R: It is {c}.
+
+=== cards-ace-in-three
+let c = 1 - 48 * 47 * 46 / (52 * 51 * 50)
+also: 52, 51, 50, 48, 47, 46
+Q: Dealt three cards from a full pack: how likely are they to include an ace?
+V: answer 1 - 48 / 52 * 47 / 51 * 46 / 50
+A: {c}
+R: Holding an ace has a chance of {c}.
+R: It is {c}.
+Q: And that in percent, one decimal?
+V: let chance = 1 - 48 / 52 * 47 / 51 * 46 / 50
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== cards-queen-of-hearts
+let c = 1 / 52
+also: 52
+Q: What's the chance the card on top is the queen of hearts?
+V: answer 1 / 52
+A: {c}
+R: The queen of hearts has a chance of {c}.
+R: It is {c}.
+
+=== cards-ace-put-back-twice
+n = 2..3
+let c = 1 - (12 / 13) ** n
+also: 52, 4
+Q: {n:c} draws, putting the card back every time. How likely am I to meet at least one ace?
+V: answer 1 - (1 - 4 / 52)^{n}
+A: {c}
+R: At least one ace has a chance of {c}.
+R: The chance is {c}.
+
+=== cards-number-low
+let c = 4 / 13
+also: 52, 16
+Q: Deck of 52, aces count high. What's the chance of a card from two to five?
+V: answer 16 / 52
+A: {c}
+R: A card from two to five has a chance of {c}.
+R: The chance is {c}.
+
+=== cards-black-two
+let c = 25 / 102
+also: 52, 51, 26, 25
+Q: How likely are two black cards when I deal two from a shuffled deck without replacement?
+V: answer 26 / 52 * 25 / 51
+A: {c}
+R: Two black cards has a chance of {c}.
+R: It is {c}.
+
+=== cards-first-spade-then-heart
+let c = 13 / 204
+also: 52, 51, 13
+Q: Top card is a spade, the one below it a heart. Chance of that happening?
+V: answer 13 / 52 * 13 / 51
+A: {c}
+R: A spade then a heart has a chance of {c}.
+R: The chance is {c}.
+
+=== jar-marbles-yellow
+y = 6..15
+o = 4..12
+let c = y / (y + o)
+Q: {y} yellow, {o} orange in the jar. Grab one. Yellow?
+V: answer {y} / ({y} + {o})
+A: {c}
+R: Yellow has a chance of {c}.
+R: The chance is {c}.
+
+=== jar-marbles-percent
+y = 5..14
+o = 6..14
+p = 3..9
+let t = y + o + p
+let c = o / t
+Q: Hi, we have {y} yellow, {o} orange and {p} purple marbles in a jar and my kid picks one. What percent chance of orange, rounded to one decimal?
+V: let total = {y} + {o} + {p}
+let chance = {o} / total
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: Orange has about a {dec(c*100, 1)} percent chance.
+R: {dec(c*100, 1)}%.
+
+=== jar-two-with-back
+y = 3..9
+o = 3..9
+let t = y + o
+let c = 2 * y * o / t ** 2
+also: 2
+Q: you pick a marble, look at it, put it back, then pick again. {y} are yellow, {o} are orange. what's the chance you see one of each colour (either order)?
+V: let total = {y} + {o}
+answer 2 * ({y} / total) * ({o} / total)
+A: {c}
+R: One of each has a chance of {c}.
+R: The chance is {c}.
+
+=== jar-no-yellow-two
+y = 3..8
+o = 5..10
+let t = y + o
+let c = o * (o - 1) / (t * (t - 1))
+Q: Out of a jar of {y} yellow and {o} orange marbles, I take two and keep them. I don't want any yellow. How likely is that?
+V: let total = {y} + {o}
+answer {o} / total * ({o} - 1) / (total - 1)
+A: {c}
+R: No yellow has a chance of {c}.
+R: The chance is {c}.
+
+=== jar-at-least-one-yellow-two
+y = 3..8
+o = 4..9
+let t = y + o
+let c = 1 - o * (o - 1) / (t * (t - 1))
+Q: Two marbles taken from {y} yellow and {o} orange ones, not returned. Is there at least one yellow among them? Give the chance.
+V: let total = {y} + {o}
+answer 1 - {o} / total * ({o} - 1) / (total - 1)
+A: {c}
+R: At least one yellow has a chance of {c}.
+R: The chance is {c}.
+Q: Can I have that as a percentage with one decimal?
+V: let total = {y} + {o}
+let chance = 1 - {o} / total * ({o} - 1) / (total - 1)
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== bag-first-second-colour
+r = 4..9
+g = 4..9
+let t = r + g
+let c = g * r / (t * (t - 1))
+Q: A bag has {r} red and {g} green counters. Draw one, keep it, draw another. First green and second red, odds?
+V: let total = {r} + {g}
+answer {g} / total * {r} / (total - 1)
+A: {c}
+R: Green then red has a chance of {c}.
+R: The odds are {c}.
+
+=== bag-all-three-colours
+r = 2..5
+g = 2..5
+b = 2..5
+let t = r + g + b
+let c = 6 * r * g * b / (t * (t - 1) * (t - 2))
+also: 6
+Q: Counters in a bag: {r} red, {g} green, {b} blue. Three drawn without putting back. Getting one of each colour has what chance?
+V: let total = {r} + {g} + {b}
+answer 6 * {r} / total * {g} / (total - 1) * {b} / (total - 2)
+A: {c}
+R: One of each colour has a chance of {c}.
+R: It is {c}.
+
+=== bag-blue-three-with
+b = 2..6
+o = 4..10
+let t = b + o
+let c = (b / t) ** 3
+Q: {b} blue and {o} other counters. I put each draw back. Chance of three blue ones in three draws?
+V: answer ({b} / ({b} + {o}))^3
+A: {c}
+R: Three blue draws has a chance of {c}.
+R: The chance is {c}.
+
+=== bag-last-ball
+r = 3..8
+b = 3..8
+let t = r + b
+let c = r / t
+Q: Pretend I draw all {t} balls one at a time out of a bag with {r} red and {b} blue. How likely is that the very last one is red?
+V: answer {r} / ({r} + {b})
+A: {c}
+R: A red last ball has a chance of {c}.
+R: It is {c}.
+
+=== bag-second-red
+r = 3..8
+b = 3..8
+let t = r + b
+let c = r / t
+Q: {r} red and {b} blue balls get shuffled and I draw two without looking at the first. What is the chance that the second one is red?
+V: answer {r} / ({r} + {b})
+A: {c}
+R: The second ball is red with a chance of {c}.
+R: It is {c}.
+
+=== socks-three-pairs
+c1 = 4..8
+c2 = 4..8
+let t = c1 + c2
+let c = (c1 * (c1 - 1) * (c1 - 2) + c2 * (c2 - 1) * (c2 - 2)) / (t * (t - 1) * (t - 2))
+Q: I pull {c1} black socks and {c2} white socks out of the wash, throw them in one basket and pick three. All the same colour: what chance?
+V: let total = {c1} + {c2}
+answer ({c1} * ({c1} - 1) * ({c1} - 2) + {c2} * ({c2} - 1) * ({c2} - 2)) / (total * (total - 1) * (total - 2))
+A: {c}
+R: All three the same colour has a chance of {c}.
+R: The chance is {c}.
+
+=== socks-no-match-in-three
+c1 = 4..8
+c2 = 4..8
+let t = c1 + c2
+let c = 1 - (c1 * (c1 - 1) * (c1 - 2) + c2 * (c2 - 1) * (c2 - 2)) / (t * (t - 1) * (t - 2))
+Q: It is dark. {c1} red and {c2} green socks are mixed up and I take three. How likely is it that I have both colours?
+V: let total = {c1} + {c2}
+answer 1 - ({c1} * ({c1} - 1) * ({c1} - 2) + {c2} * ({c2} - 1) * ({c2} - 2)) / (total * (total - 1) * (total - 2))
+A: {c}
+R: Having both colours has a chance of {c}.
+R: It is {c}.
+
+=== socks-pairs-count
+n = 4..8
+let c = 1 / (2 * n - 1)
+also: 2
+Q: {n:c} pairs of socks, all different colours, tossed into a drawer. I take one sock, then another. Chance that the two belong together?
+V: answer 1 / (2 * {n} - 1)
+A: {c}
+R: A matching pair has a chance of {c}.
+R: The chance is {c}.
+
+=== sweets-three-flavours
+a = 4..8
+b = 4..8
+d = 4..8
+let t = a + b + d
+let c = (a * (a - 1) + b * (b - 1) + d * (d - 1)) / (t * (t - 1))
+Q: Sweet bag with {a} cherry, {b} orange and {d} lime. Two taken out and eaten. Both the same flavour?
+V: let total = {a} + {b} + {d}
+answer ({a} * ({a} - 1) + {b} * ({b} - 1) + {d} * ({d} - 1)) / (total * (total - 1))
+A: {c}
+R: The same flavour twice has a chance of {c}.
+R: The chance is {c}.
+
+=== sweets-first-pick
+m = 5..15
+t = 20..40 / 5
+let c = m / t
+Q: Our box of {t} chocolates has {m} with nuts. If I pick without looking, what are the odds of getting one with nuts?
+V: answer {m} / {t}
+A: {c}
+R: A chocolate with nuts has a chance of {c}.
+R: The odds are {c}.
+Q: And as a percentage, one place please.
+V: let chance = {m} / {t}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== sweets-birthday-party
+k = 8..15
+m = 3..6
+let c = m / k
+Q: At the party {k} kids line up for a goody bag and {m} of the bags hold a toy car. First child in line gets a bag at random, chance of a toy car?
+V: answer {m} / {k}
+A: {c}
+R: A toy car has a chance of {c}.
+R: It is {c}.
+
+=== sweets-second-child
+k = 8..14
+m = 3..6
+let c = m * (m - 1) / (k * (k - 1))
+Q: Of {k} goody bags, {m} contain a toy car. The first two children each take one bag. How likely is it that both get a car?
+V: answer {m} / {k} * ({m} - 1) / ({k} - 1)
+A: {c}
+R: Both getting a car has a chance of {c}.
+R: The chance is {c}.
+
+=== sweets-neither-child
+k = 8..14
+m = 3..6
+let c = (k - m) * (k - m - 1) / (k * (k - 1))
+Q: {k} bags, {m} with a car. Two kids pick one bag each. Neither gets a car, what chance?
+V: answer ({k} - {m}) / {k} * ({k} - {m} - 1) / ({k} - 1)
+A: {c}
+R: Neither getting a car has a chance of {c}.
+R: It is {c}.
+
+=== tickets-fair-prize
+n = 120..400 / 20
+let c = 1 / n
+Q: Fete tombola: {n} tickets, I have just one. Chance to win?
+V: answer 1 / {n}
+A: {c}
+R: Your chance is {c}.
+R: It is {c}.
+
+=== tickets-family
+n = 150..500 / 50
+a = 3..8
+b = 3..8
+let c = (a + b) / n
+Q: Dad bought {a:w} tickets and I got {b:w} for the school lottery, out of {n} sold. If one is drawn, how likely is it a Dad-or-me ticket?
+V: answer ({a} + {b}) / {n}
+A: {c}
+R: A winner from you two has a chance of {c}.
+R: The chance is {c}.
+
+=== two-kids-sick
+p = 10..30 / 5
+let c = 1 - (1 - p / 100) ** 2
+Q: Each of my two kids has a {p}% chance of catching the cold going round school. What's the chance at least one gets it?
+V: answer 1 - (1 - {p}%)^2
+A: {c}
+R: At least one catching it has a chance of {c}.
+R: The chance is {c}.
+
+=== two-kids-both-sick
+p = 10..50 / 10
+let c = (p / 100) ** 2
+Q: Same cold, {p} percent each, my two children. Both ill?
+V: answer {p}%^2
+A: {c}
+R: Both getting ill has a chance of {c}.
+R: It is {c}.
+
+=== three-friends-late
+p = 10..40 / 10
+let c = (1 - p / 100) ** 3
+Q: Each friend turns up late {p}% of the time. All three on time tonight, what is the probability?
+V: answer (1 - {p}%)^3
+A: {c}
+R: All three on time has a chance of {c}.
+R: The probability is {c}.
+
+=== three-friends-one-late
+p = 10..40 / 10
+let c = 1 - (1 - p / 100) ** 3
+Q: With {p}% odds that any one of my three friends is late, how likely is it that at least one will be?
+V: answer 1 - (1 - {p}%)^3
+A: {c}
+R: At least one late has a chance of {c}.
+R: The chance is {c}.
+Q: I'd like it in percent, one decimal.
+V: let chance = 1 - (1 - {p}%)^3
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== club-both
+p = 30..70 / 10
+q = 20..60 / 10
+let c = p / 100 * q / 100
+Q: {p}% of our members play chess and {q}% play tennis, unrelated. Pick someone at random: plays both?
+V: answer {p}% * {q}%
+A: {c}
+R: Both has a chance of {c}.
+R: The chance is {c}.
+
+=== club-neither
+p = 30..70 / 10
+q = 20..60 / 10
+let c = (1 - p / 100) * (1 - q / 100)
+Q: Say {p} out of 100 members swim and {q} out of 100 run, with no connection between them. Someone picked at random, neither swims nor runs?
+V: answer (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: Neither has a chance of {c}.
+R: It is {c}.
+
+=== club-either
+p = 30..60 / 10
+q = 20..50 / 10
+let c = 1 - (1 - p / 100) * (1 - q / 100)
+Q: chance that a random person plays chess ({p}%) or tennis ({q}%) or both, if the two are independent
+V: answer 1 - (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: Playing at least one has a chance of {c}.
+R: The chance is {c}.
+
+=== club-exactly-one
+p = 30..70 / 10
+q = 20..60 / 10
+let c = p / 100 * (1 - q / 100) + q / 100 * (1 - p / 100)
+Q: Of the pupils, {p}% do drama and {q}% do choir, independently of each other. How likely is a pupil to do exactly one of the two?
+V: answer {p}% * (1 - {q}%) + {q}% * (1 - {p}%)
+A: {c}
+R: Exactly one has a chance of {c}.
+R: It is {c}.
+
+=== dry-day-picnic
+p = 20..60 / 10
+n = 2..4
+let c = (1 - p / 100) ** n
+Q: Picnic for {n:w} days, rain chance {p}% on each day. Chance of no rain whatsoever?
+V: answer (1 - {p}%)^{n}
+A: {c}
+R: No rain at all has a chance of {c}.
+R: The chance is {c}.
+
+=== rain-first-or-second
+p = 20..50 / 10
+q = 20..50 / 10
+let c = p / 100 + q / 100 - p / 100 * q / 100
+Q: {p}% chance of drizzle Friday, {q}% Saturday. Will it drizzle at some point over the two days? Chance please.
+V: answer {p}% + {q}% - {p}% * {q}%
+A: {c}
+R: Drizzle at some point has a chance of {c}.
+R: The chance is {c}.
+
+=== rain-snow
+p = 10..40 / 10
+q = 10..40 / 10
+let c = p / 100 * q / 100
+Q: How likely is it to snow on Christmas Eve ({p}% chance) and again on Christmas Day ({q}% chance)?
+V: answer {p}% * {q}%
+A: {c}
+R: Snow on both days has a chance of {c}.
+R: It is {c}.
+Q: Give me the percent please, one decimal.
+V: let chance = {p}% * {q}%
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== rain-three-days-some
+p = 20..50 / 10
+let c = 1 - (1 - p / 100) ** 3
+Q: Holiday of three days, each with a {p} percent chance of rain. Wet at least one day?
+V: answer 1 - (1 - {p}%)^3
+A: {c}
+R: At least one wet day has a chance of {c}.
+R: It is {c}.
+
+=== rain-clear-weekend
+p = 20..60 / 10
+q = 20..60 / 10
+let c = (1 - p / 100) * (1 - q / 100)
+Q: Saturday {p}% rain, Sunday {q}% rain. What are the odds the weekend is fully dry?
+V: answer (1 - {p}%) * (1 - {q}%)
+A: {c}
+R: A fully dry weekend has a chance of {c}.
+R: The odds are {c}.
+
+=== test-ten-guess
+k = 3..5
+let c = (1 - 1 / k) ** 10
+also: 10
+Q: Ten-question multiple-choice, {k} options each. If I guess every one, how likely am I to get all of them wrong?
+V: answer (1 - 1 / {k})^10
+A: {c}
+R: Every one wrong has a chance of {c}.
+R: The chance is {c}.
+
+=== test-first-two
+k = 3..5
+let c = (1 / k) ** 2
+Q: The exam gives {k} choices per question. What's the probability that my guesses on the first two questions are both right?
+V: answer (1 / {k})^2
+A: {c}
+R: Both guesses right has a chance of {c}.
+R: It is {c}.
+
+=== test-one-of-two
+k = 3..5
+let c = 1 - (1 - 1 / k) ** 2
+Q: Two questions I can't answer, {k} possible answers each. I guess. At least one right, how likely?
+V: answer 1 - (1 - 1 / {k})^2
+A: {c}
+R: At least one right has a chance of {c}.
+R: The chance is {c}.
+Q: Percentage too, with one decimal.
+V: let chance = 1 - (1 - 1 / {k})^2
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== test-exactly-two
+n = 4..6
+let c = comb(n, 2) * (1 / 2) ** n
+also: 2
+Q: {n} true-or-false questions answered by coin toss: how likely are exactly two correct?
+V: answer binomial({n}, 2) / 2^{n}
+A: {c}
+R: Exactly two correct has a chance of {c}.
+R: It is {c}.
+
+=== test-all-wrong-tf
+n = 3..7
+let c = 1 / 2 ** n
+also: 2
+Q: {n:c} yes or no questions. If I guess them all, what are the chances that I get every one wrong?
+V: answer (1 / 2)^{n}
+A: {c}
+R: Every one wrong has a chance of {c}.
+R: The chance is {c}.
+
+=== test-four-choice-one
+let c = 1 / 4
+also: 4
+Q: Four answers lettered a to d, exactly one is right, and I guess blind. Chance to hit it?
+V: answer 1 / 4
+A: {c}
+R: Hitting the right letter has a chance of {c}.
+R: It is {c}.
+
+=== test-five-three
+let c = 10 * (1 / 4) ** 3 * (3 / 4) ** 2
+also: 4, 3, 5, 2
+Q: Five multiple-choice questions with four options. What is the chance that I guess exactly three correctly?
+V: answer binomial(5, 3) * (1 / 4)^3 * (3 / 4)^2
+A: {c}
+R: Exactly three right has a chance of {c}.
+R: The chance is {c}.
+
+=== test-skip-vs-guess
+k = 3..5
+let c = 1 / k
+Q: Is it worth guessing? Each question has {k:w} answers and one is correct. What chance does a guess have?
+V: answer 1 / {k}
+A: {c}
+R: A guess is right with a chance of {c}.
+R: The chance is {c}.
+
+=== bday-two-days
+let c = 2 / 365
+also: 365
+Q: What are the odds a random person was born on either 24 or 25 December, leap days aside?
+V: answer 2 / 365
+A: {c}
+R: The odds are {c}.
+R: Those two dates have a chance of {c}.
+
+=== bday-no-match-two
+let c = 364 / 365
+also: 365, 364
+Q: Two people in a room: chance their birthdays are on different days (a year has 365 days)?
+V: answer 364 / 365
+A: {c}
+R: Different birthdays has a chance of {c}.
+R: It is {c}.
+
+=== bday-four-in-room
+let c = 364 * 363 * 362 / 365 ** 3
+also: 365, 364, 363, 362
+Q: Four people in a room, 365 days in the year. Chance none of them share a birthday?
+V: answer 364 / 365 * 363 / 365 * 362 / 365
+A: {c}
+R: No shared birthday has a chance of {c}.
+R: The chance is {c}.
+
+=== bday-three-same-weekday
+let c = 1 / 49
+also: 7
+Q: Three siblings. Chance the second and third were both born on the same weekday as the eldest?
+V: answer (1 / 7)^2
+A: {c}
+R: The same weekday for all three has a chance of {c}.
+R: It is {c}.
+
+=== bday-spring
+n = 2..3
+let c = (3 / 12) ** n
+also: 12, 3
+Q: Spring months are March, April, May. How likely are {n:w} random people all to have been born in spring?
+V: answer (3 / 12)^{n}
+A: {c}
+R: All born in spring has a chance of {c}.
+R: The chance is {c}.
+
+=== bday-same-day-class
+n = 22..30
+let c = 1 - (364 / 365) ** n
+also: 365, 364
+Q: In my class there are {n} other children. How likely is it that at least one of them has my birthday? Give me a decimal to three places.
+V: answer round(1 - (364 / 365)^{n}, 3)
+A: {dec(c, 3)}
+R: At least one shared birthday has a chance of {dec(c, 3)}.
+R: The chance is {dec(c, 3)}.
+
+=== wheel-bingo
+n = 20..60 / 10
+k = 5..15
+let c = k / n
+Q: Bingo drum holds {n} numbered balls and I have {k} of the numbers on my card. What's the chance the first ball out is on my card?
+V: answer {k} / {n}
+A: {c}
+R: A number on your card has a chance of {c}.
+R: It is {c}.
+
+=== wheel-sectors-win
+n = 8..16 / 4
+k = 1..3
+let c = (k / n) ** 2
+Q: Fairground wheel, {n} equal sectors, {k} of them say JACKPOT. Two spins in a row both jackpot, how likely?
+V: answer ({k} / {n})^2
+A: {c}
+R: Two jackpots has a chance of {c}.
+R: The chance is {c}.
+
+=== wheel-avoid-three
+n = 6..10
+k = 1..3
+let c = (1 - k / n) ** 3
+Q: Wheel with {n} parts, {k} of them lose-a-turn. Three spins, and I want none of them to be a loser. Chance?
+V: answer (1 - {k} / {n})^3
+A: {c}
+R: Avoiding a loser every time has a chance of {c}.
+R: The chance is {c}.
+
+=== wheel-three-spins-one
+n = 6..10
+k = 1..2
+let c = 1 - (1 - k / n) ** 3
+Q: {n} equal wedges on a wheel, {k} red. Spin three times. At least one red?
+V: answer 1 - (1 - {k} / {n})^3
+A: {c}
+R: At least one red has a chance of {c}.
+R: It is {c}.
+Q: How much is that in percent? One decimal place.
+V: let chance = 1 - (1 - {k} / {n})^3
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== wheel-quarter
+let c = 1 / 4
+also: 4
+Q: Wheel split in four equal parts, one is blue. What's the chance of stopping on blue?
+V: answer 1 / 4
+A: {c}
+R: Blue has a chance of {c}.
+R: It is {c}.
+
+=== wheel-degrees-two
+a = 45..90 / 15
+b = 60..120 / 30
+let c = (a + b) / 360
+also: 360
+Q: The red part is {a} degrees and the blue part is {b} degrees of a full circle. Pointer lands in red or blue, chance?
+V: answer ({a} + {b}) / 360
+A: {c}
+R: Red or blue has a chance of {c}.
+R: The chance is {c}.
+
+=== wheel-degrees-not
+a = 40..100 / 20
+let c = 1 - a / 360
+also: 360
+Q: A {a} degree slice is marked as bankrupt on the prize wheel. How likely is it that you don't land on it?
+V: answer 1 - {a} / 360
+A: {c}
+R: Not landing on it has a chance of {c}.
+R: The chance is {c}.
+
+=== dice-board-escape
+k = 2..5
+n = 2..3
+let c = 1 - (1 - (7 - k) / 6) ** n
+also: 6
+Q: To get out of jail I need to throw {k} or more on one die, and I have {n:w} goes. Probability that I make it?
+V: answer 1 - (1 - (count a in 1..6 where a >= {k}) / 6)^{n}
+A: {c}
+R: Getting out has a chance of {c}.
+R: The chance is {c}.
+
+=== dice-prime
+let c = 1 / 2
+also: 6, 2, 3, 5
+Q: Rolling a die. Prime number, how likely?
+V: answer (count a in 1..6 where a = 2 or a = 3 or a = 5) / 6
+A: {c}
+R: A prime has a chance of {c}.
+R: It is {c}.
+
+=== dice-two-same-or-seven
+let c = 1 / 3
+also: 6, 36, 7
+Q: We win if two dice make a total of seven or show the same number. Win chance?
+V: answer (count a in 1..6, b in 1..6 where a + b = 7 or a = b) / 36
+A: {c}
+R: Winning has a chance of {c}.
+R: The chance is {c}.
+Q: Express in percent, one place after the point.
+V: let chance = (count a in 1..6, b in 1..6 where a + b = 7 or a = b) / 36
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== dice-bigger-than-both
+k = 2..5
+let c = ((6 - k) / 6) ** 2
+also: 6
+Q: Both of my two dice must show more than {k} for the game to pay out. Chance?
+V: answer ((count a in 1..6 where a > {k}) / 6)^2
+A: {c}
+R: Both above {k} has a chance of {c}.
+R: The chance is {c}.
+
+=== dice-rolled-lower
+let c = 5 / 12
+also: 6, 36
+Q: Me against my brother, one die each, higher number wins. What chance that I lose? Ties don't count as a loss.
+V: answer (count a in 1..6, b in 1..6 where a < b) / 36
+A: {c}
+R: Losing has a chance of {c}.
+R: The chance is {c}.
+
+=== dice-tie
+let c = 1 / 6
+also: 6, 36
+Q: me vs brother one die each. what are the odds of a tie
+V: answer (count a in 1..6, b in 1..6 where a = b) / 36
+A: {c}
+R: A tie has a chance of {c}.
+R: The odds are {c}.
+
+=== coin-three-same
+let c = 1 / 4
+also: 2, 3, 8
+Q: Three coins tossed. All the same, either all heads or all tails: how likely?
+V: answer 2 / 2^3
+A: {c}
+R: All the same has a chance of {c}.
+R: It is {c}.
+
+=== coin-no-tail
+n = 3..6
+let c = 1 / 2 ** n
+also: 2
+Q: My teacher says if I flip a coin {n:w} times and never see tails she will give me a sweet. What's the chance for the sweet?
+V: answer (1 / 2)^{n}
+A: {c}
+R: Never seeing tails has a chance of {c}.
+R: The chance is {c}.
+
+=== coin-biased-one
+p = 60..90 / 10
+n = 2..4
+let c = (p / 100) ** n
+Q: This coin favours heads, it lands that way {p}% of the time. If I flip it {n:w} times, all heads, what chance?
+V: answer {p}%^{n}
+A: {c}
+R: All heads has a chance of {c}.
+R: It is {c}.
+
+=== coin-biased-tail
+p = 60..90 / 10
+let c = 1 - p / 100
+Q: Heads {p}% on this loaded coin. How likely is tails?
+V: answer 1 - {p}%
+A: {c}
+R: Tails has a chance of {c}.
+R: The chance is {c}.
+
+=== cards-one-heart
+let c = 1 / 4
+also: 52, 13
+Q: One card from the shuffled deck. Is it a heart?
+V: answer 13 / 52
+A: {c}
+R: A heart has a chance of {c}.
+R: It is {c}.
+
+=== cards-three-hearts
+let c = 13 * 12 * 11 / (52 * 51 * 50)
+also: 52, 51, 50, 13, 12, 11
+Q: Dealt three cards, and all three are hearts. What chance of that?
+V: answer 13 / 52 * 12 / 51 * 11 / 50
+A: {c}
+R: Three hearts has a chance of {c}.
+R: The chance is {c}.
+
+=== cards-one-from-each-red
+let c = 26 / 51
+also: 52, 51, 26
+Q: I turn over two cards. Chance of one red and one black, whichever way round?
+V: answer 2 * 26 / 52 * 26 / 51
+A: {c}
+R: One red and one black has a chance of {c}.
+R: It is {c}.
+
+=== cards-after-ace
+let c = 3 / 51
+also: 52, 51, 3
+Q: The first card I turned over was an ace and I left it face up. What is the chance the next card is also an ace?
+V: answer 3 / 51
+A: {c}
+R: A second ace has a chance of {c}.
+R: The chance is {c}.
+
+=== cards-after-red
+let c = 25 / 51
+also: 52, 51, 25
+Q: The first card was red. Next one red as well? How likely?
+V: answer 25 / 51
+A: {c}
+R: Another red has a chance of {c}.
+R: It is {c}.
+
+=== cards-court-pct
+let c = 12 / 52
+also: 52, 12
+Q: Percent chance of a king, queen or jack, to one decimal, from a single card of a full pack?
+V: let chance = 12 / 52
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== cards-poker-flush-start
+let c = 12 / 51
+also: 52, 51, 12
+Q: Poker, I hold a heart and the next card I'm dealt: matching suit, what chance?
+V: answer 12 / 51
+A: {c}
+R: A matching suit has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-draw-three-without
+r = 5..9
+b = 5..9
+let t = r + b
+let c = 1 - b * (b - 1) * (b - 2) / (t * (t - 1) * (t - 2))
+Q: Three pulled out of a bag with {r} red and {b} blue, kept out. Any red among them? Odds please.
+V: let total = {r} + {b}
+answer 1 - {b} / total * ({b} - 1) / (total - 1) * ({b} - 2) / (total - 2)
+A: {c}
+R: At least one red has a chance of {c}.
+R: The odds are {c}.
+
+=== ball-lucky-dip
+n = 20..50 / 10
+k = 4..9
+let c = k / n
+Q: Lucky dip with {n} parcels, {k} contain a voucher. One dip. Chance of a voucher?
+V: answer {k} / {n}
+A: {c}
+R: A voucher has a chance of {c}.
+R: It is {c}.
+Q: Percent, one decimal.
+V: let chance = {k} / {n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: That is {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== ball-lucky-dip-two
+n = 20..40 / 10
+k = 4..8
+let c = k * (k - 1) / (n * (n - 1))
+Q: I get two dips at the lucky dip and parcels don't go back. There are {n} and {k} have vouchers. Two vouchers, chance?
+V: answer {k} / {n} * ({k} - 1) / ({n} - 1)
+A: {c}
+R: Two vouchers has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-pick-name
+n = 20..30
+b = 8..14
+let c = b / n
+Q: Our class has {n} children and {b} of them are boys. The teacher picks one name from a hat. Chance of a boy?
+V: answer {b} / {n}
+A: {c}
+R: A boy has a chance of {c}.
+R: It is {c}.
+
+=== ball-pick-two-names
+n = 20..30
+b = 8..14
+let c = b * (b - 1) / (n * (n - 1))
+Q: Teacher draws two names from the hat out of {n} children, {b} of them boys. Both boys?
+V: answer {b} / {n} * ({b} - 1) / ({n} - 1)
+A: {c}
+R: Two boys has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-pick-girl-boy
+n = 20..30
+b = 8..14
+let g = n - b
+let c = 2 * b * g / (n * (n - 1))
+also: 2
+Q: {b} boys and {g} girls in the class. Two names are drawn. A girl and a boy, in either order. How likely?
+V: answer 2 * {b} / ({b} + {g}) * {g} / ({b} + {g} - 1)
+A: {c}
+R: A boy and a girl has a chance of {c}.
+R: It is {c}.
+
+=== ball-select-team
+n = 10..16
+k = 3..4
+let c = comb(n - 2, k - 2) / comb(n, k)
+Q: There are {n} players and the coach picks {k:w} for the relay at random. What's the chance that both Ana and Ben are picked?
+V: answer binomial({n} - 2, {k} - 2) / binomial({n}, {k})
+A: {c}
+R: Both being picked has a chance of {c}.
+R: The chance is {c}.
+
+=== ball-select-one-of-me
+n = 8..16 / 2
+k = 2..4
+let c = k / n
+Q: {k:c} of {n} volunteers are chosen by lot to help out on Saturday. What's my chance of being chosen?
+V: answer {k} / {n}
+A: {c}
+R: Being chosen has a chance of {c}.
+R: It is {c}.
+
+=== raffle-win-both-draws
+n = 40..100 / 20
+k = 3..8
+let c = (k / n) ** 2
+Q: A raffle where the winning ticket goes back into the drum and is drawn again, so a ticket can win twice. I have {k} of {n}. Both draws mine?
+V: answer ({k} / {n})^2
+A: {c}
+R: Winning both draws has a chance of {c}.
+R: The chance is {c}.
+
+=== raffle-pct
+n = 200..500 / 50
+k = 10..25 / 5
+let c = k / n
+Q: Percent chance, one decimal, for me to win the raffle? {n} tickets sold and I have {k}.
+V: let chance = {k} / {n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: You win about {dec(c*100, 1)} percent of the time.
+R: {dec(c*100, 1)}%.
+
+=== raffle-yellow-tickets
+n = 60..100 / 10
+y = 10..20 / 5
+b = 10..25 / 5
+let c = (y + b) / n
+Q: Tickets: {y} yellow, {b} blue, and the other ones white, {n} in total. Draw one, yellow or blue?
+V: answer ({y} + {b}) / {n}
+A: {c}
+R: Yellow or blue has a chance of {c}.
+R: The chance is {c}.
+
+=== raffle-last-ticket
+n = 30..80 / 10
+let c = 1 / n
+Q: Is the last ticket in the drum more or less likely to win than the first? I want its chance, {n} tickets in all.
+V: answer 1 / {n}
+A: {c}
+R: The last ticket has a chance of {c}, the same as any other.
+R: Its chance is {c}.
+
+=== wheel-spin-then-coin
+n = 4..8
+k = 1..3
+let c = k / n / 2
+also: 2
+Q: Spin a wheel of {n} equal parts, {k} gold, then flip a coin. Gold and heads, chance?
+V: answer {k} / {n} * 1 / 2
+A: {c}
+R: Gold and heads has a chance of {c}.
+R: It is {c}.
+
+=== wheel-three-spins-pct
+n = 5..8
+k = 1..2
+let c = (k / n) ** 3
+Q: In percent with one decimal: what are the chances that all three spins land on the one lucky section, if the wheel has {n} equal sections and {k:w} of them {"is" if k == 1 else "are"} lucky?
+V: let chance = ({k} / {n})^3
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== wheel-even-odd-big
+n = 8..20 / 4
+k = 2..5
+let c = (n - k) / n
+Q: The wheel runs from 1 to {n}. I need a number higher than {k}. Chance, please.
+V: answer (count x in 1..{n} where x > {k}) / {n}
+A: {c}
+R: A number above {k} has a chance of {c}.
+R: The chance is {c}.
+
+=== wheel-numbers-pair
+n = 6..10
+let c = 1 / n
+Q: Spin a numbered wheel (1 to {n}) twice. How likely is the second spin to match the first?
+V: answer 1 / {n}
+A: {c}
+R: A match has a chance of {c}.
+R: It is {c}.
+
+=== wheel-sum-twice
+n = 4..6
+k = 3..4
+let c = (k - 1) / n ** 2
+Q: Wheel with the numbers 1 to {n}. Two spins add up to {k}. Chance of exactly that total?
+V: answer (count a in 1..{n}, b in 1..{n} where a + b = {k}) / {n}^2
+A: {c}
+R: A total of {k} has a chance of {c}.
+R: The chance is {c}.
+
+=== sweets-two-colours-neither
+a = 4..8
+b = 4..8
+d = 3..6
+let t = a + b + d
+let c = d * (d - 1) / (t * (t - 1))
+Q: {a} red sweets, {b} green sweets and {d} yellow ones in a bag. Two out, nothing put back. Both yellow?
+V: let total = {a} + {b} + {d}
+answer {d} / total * ({d} - 1) / (total - 1)
+A: {c}
+R: Both yellow has a chance of {c}.
+R: It is {c}.
+
+=== sweets-pick-not-green
+a = 4..8
+b = 4..8
+d = 3..6
+let t = a + b + d
+let c = (a + d) / t
+Q: Bag with red ({a}), green ({b}) and yellow ({d}) sweets. One taken at random. It's not a green one, how likely was that?
+V: answer 1 - {b} / ({a} + {b} + {d})
+A: {c}
+R: Not green has a chance of {c}.
+R: The chance is {c}.
+
+=== sweets-take-three
+m = 5..9
+f = 5..9
+let t = m + f
+let c = m * (m - 1) * (m - 2) / (t * (t - 1) * (t - 2))
+Q: I take three sweets one after another from a bag of {m} mints and {f} fruit ones. They're all mints. What are the chances of that?
+V: let total = {m} + {f}
+answer {m} / total * ({m} - 1) / (total - 1) * ({m} - 2) / (total - 2)
+A: {c}
+R: Three mints has a chance of {c}.
+R: The chance is {c}.
+
+=== socks-first-black
+w = 5..10
+k = 5..10
+let t = w + k
+let c = k / t
+Q: how likely is a black sock when there are {w} white and {k} black in the drawer
+V: answer {k} / ({w} + {k})
+A: {c}
+R: A black sock has a chance of {c}.
+R: It is {c}.
+
+=== socks-hurry
+w = 4..8
+k = 4..8
+let t = w + k
+let c = w * (w - 1) / (t * (t - 1))
+Q: In a rush, no light, two socks from a drawer with {w} white and {k} brown. Both white, chance?
+V: let total = {w} + {k}
+answer {w} / total * ({w} - 1) / (total - 1)
+A: {c}
+R: Both white has a chance of {c}.
+R: The chance is {c}.
+
+=== die-low-two-throws
+k = 2..4
+let c = ((k - 1) / 6) ** 2
+also: 6
+Q: Two throws of one die and both come up below {k}. Probability?
+V: answer ((count a in 1..6 where a < {k}) / 6)^2
+A: {c}
+R: Both below {k} has a chance of {c}.
+R: The probability is {c}.
+
+=== die-teacher-game
+n = 3..5
+let c = (1 / 6) ** n
+also: 6
+Q: Our teacher says the whole class gets a treat if one pupil throws a six {n:w} times in a row. How likely is that for one pupil?
+V: answer (1 / 6)^{n}
+A: {c}
+R: A six {n:w} times has a chance of {c}.
+R: The chance is {c}.
+
+=== coin-ten-pct
+n = 3..5
+let c = 1 - 1 / 2 ** n
+also: 2
+Q: Percent chance, to one decimal, that I see heads at least once if I toss {n:w} coins?
+V: let chance = 1 - (1 / 2)^{n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== rain-pct-both
+p = 25..75 / 5
+q = 25..75 / 5
+let c = p / 100 * q / 100
+Q: Rain {p}% on day one, {q}% on day two. Soaked both days? Say it as a percent to one decimal.
+V: let chance = {p}% * {q}%
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: Rain on both days comes to about {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== guess-pct
+n = 2..4
+k = 3..5
+let c = (1 / k) ** n
+Q: How many percent is the chance of guessing all {n:w} answers right when each question offers {k} choices? One decimal.
+V: let chance = (1 / {k})^{n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== bday-pct-three
+let c = 1 - 364 * 363 / 365 ** 2
+also: 365, 364, 363
+Q: Three strangers: percent chance that at least two of them share a birthday, one decimal, no leap years?
+V: let chance = 1 - 364 / 365 * 363 / 365
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== wheel-pct-red
+n = 5..12
+k = 2..4
+let c = k / n
+Q: Percent of spins that stop on red, if the wheel has {n} equal parts with {k:w} red ones? Round to one place.
+V: let chance = {k} / {n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: Red comes up about {dec(c*100, 1)} percent of the time.
+R: {dec(c*100, 1)}%.
+
+=== ball-pct-two
+r = 4..8
+b = 4..8
+let t = r + b
+let c = r * (r - 1) / (t * (t - 1))
+Q: Two balls from a box of {r} red and {b} blue, not put back. Both red, as a percentage with one decimal?
+V: let total = {r} + {b}
+let chance = {r} / total * ({r} - 1) / (total - 1)
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: Both red has about a {dec(c*100, 1)} percent chance.
+R: {dec(c*100, 1)}%.
+
+=== cards-pct-two-kings
+let c = 1 / 221
+also: 52, 51, 4, 3
+Q: Percent chance of two kings in a row from the top of the deck, one decimal?
+V: let chance = 4 / 52 * 3 / 51
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: About {dec(c*100, 1)} percent.
+R: {dec(c*100, 1)}%.
+
+=== raffle-pct-two
+n = 50..100 / 10
+k = 5..10
+let c = 1 - (n - k) * (n - k - 1) / (n * (n - 1))
+Q: Two prizes in the raffle, {n} tickets, I hold {k}. Chance that I win at least one prize, in percent to one decimal?
+V: let chance = 1 - ({n} - {k}) / {n} * ({n} - {k} - 1) / ({n} - 1)
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {c}, percent: {dec(c*100, 1)})
+R: You win something about {dec(c*100, 1)} percent of the time.
+R: {dec(c*100, 1)}%.

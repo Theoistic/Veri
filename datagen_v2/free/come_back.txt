@@ -1,0 +1,218 @@
+# A user who comes back to an answer: asks how it was reached, says they were misunderstood, gives a number again,
+# calls it wrong, or stops. The `check` step of gen.py makes these too; here they are as people type them. The items
+# kept out for testing are named so that `Item.held` picks them.
+
+=== apples-how
+n = 3..9
+k = 6..24
+Q: i bought {n} bags with {k} apples in each. how many apples is that
+V: answer {n} * {k}
+A: {n * k}
+R: {n * k} apples.
+R: That's {n * k} apples in all.
+Q: how did you get that?
+R: Each bag has {k} apples and there are {n} bags, so I worked out {n} * {k}, which gives {n * k}.
+R: {n} bags of {k}: that is {n} * {k} = {n * k}.
+
+=== apples-wrong-then-number
+n = 3..8
+k = 6..24
+Q: I bought {n} bags containing {k} apples each. How many apples?
+V: answer {n} * {k}
+A: {n * k}
+R: {n * k} apples.
+R: You have {n * k} apples.
+Q: No, that is wrong.
+V: answer {n} * {k}
+A: {n * k}
+R: I get {n * k} again: {n} bags of {k} apples each. Did I misunderstand how many bags you bought?
+R: It still comes to {n * k}, with {n} bags of {k}. Is one of the numbers different?
+Q: Sorry, I meant {n + 1} bags.
+V: answer {n + 1} * {k}
+A: {(n + 1) * k}
+R: With {n + 1} bags of {k}, that's {(n + 1) * k} apples.
+R: Then it's {(n + 1) * k} apples.
+
+=== tank-not-what-i-meant
+c = 200..900 / 20
+p = 10..90 / 5
+Q: the tank holds {c} litres and it's {p}% full, how much is in there?
+V: answer {c} * {p}%
+A: {c * p / 100}
+R: {c * p / 100} litres.
+R: There are {c * p / 100} litres in it.
+Q: that's not what i meant
+R: Sorry. What did you want to know?
+R: Sorry about that. Did I use a wrong number, or answer the wrong question?
+Q: how much more fits in
+V: answer {c} * (1 - {p}%)
+A: {c - c * p / 100}
+R: {c - c * p / 100} litres more.
+R: There is room for {c - c * p / 100} litres more.
+
+=== discount-other-way
+price = 40..400 / 20
+d = 10 | 15 | 20 | 25 | 30 | 40
+Q: A coat costs {price} and it's {d}% off. What do I pay?
+V: answer {price} * (1 - {d}%)
+A: {price - price * d / 100}
+R: You pay {price - price * d / 100}.
+R: {price - price * d / 100} after the discount.
+Q: hmm are you sure?
+V: answer {price} - {price} * {d}%
+A: {price - price * d / 100}
+R: Yes. I checked it another way and get {price - price * d / 100} again.
+R: I worked it out a second way, and it holds: {price - price * d / 100}.
+
+=== speed-explain
+d = 60..480 / 30
+t = 2..6
+if d % t == 0
+Q: we drove {d} km in {t} hours. what was our speed?
+V: answer {d} / {t}
+A: {d / t}
+R: {d / t} km an hour.
+R: You averaged {d / t} km an hour.
+Q: why?
+R: Speed is distance over time: {d} km in {t} hours is {d} / {t}, which gives {d / t}.
+R: I divided the distance by the time: {d} / {t} = {d / t}.
+
+=== tip-misunderstood-number
+bill = 40..200 / 10
+t = 10 | 15 | 20
+Q: The bill is {bill} and we want to tip {t}%. What's the tip?
+V: answer {bill} * {t}%
+A: {bill * t / 100}
+R: The tip is {bill * t / 100}.
+R: {bill * t / 100}.
+Q: you misunderstood me
+R: Sorry. Which part did I get wrong?
+R: Sorry about that. What should I change?
+Q: the bill was {bill + 10}, not {bill}
+V: answer {bill + 10} * {t}%
+A: {(bill + 10) * t / 100}
+R: With {bill + 10} the tip is {(bill + 10) * t / 100}.
+R: Then the tip comes to {(bill + 10) * t / 100}.
+
+=== wrong-then-stop
+a = 12..60
+b = 3..12
+Q: what is {a} * {b}?
+V: answer {a} * {b}
+A: {a * b}
+R: {a * b}.
+R: That's {a * b}.
+Q: that is wrong
+V: answer {a} * {b}
+A: {a * b}
+R: I get {a * b} again. Is one of the numbers different?
+R: It still comes to {a * b}. Which number should I change?
+Q: no stop
+R: Okay.
+R: Okay, I'll leave it.
+
+=== pages-left-meant
+total = 24..240 / 12
+Q: I've read 1/3 of a book with {total} pages. How many pages is that?
+V: answer {total} * 1/3
+A: {total / 3}
+R: {total / 3} pages.
+R: You have read {total / 3} pages.
+Q: no i meant how many are left
+V: answer {total} * (1 - 1/3)
+A: {total - total / 3}
+R: {total - total / 3} pages are left.
+R: Sorry. There are {total - total / 3} pages still to go.
+
+=== change-how
+n = 2..8
+p = 1.50..6.50 / 0.50
+paid = 20 | 50
+if n * p < paid
+Q: {n} coffees at {p:2} each and I paid with a {paid}. What's my change?
+V: answer {paid} - {n} * {p}
+A: {paid - n * p}
+R: Your change is {paid - n * p:2}.
+R: You get {paid - n * p:2} back.
+Q: can you show me how you got that
+R: The coffees cost {n} times {p:2}, and I took that from the {paid}: {paid} - {n} * {p} = {paid - n * p}.
+R: I worked out {paid} - {n} * {p}, the {paid} you paid less {n} coffees at {p:2}, which gives {paid - n * p}.
+
+=== how-held-77
+n = 3..9
+k = 4..15
+Q: {n} shelves with {k} books on each. How many books?
+V: answer {n} * {k}
+A: {n * k}
+R: {n * k} books.
+R: That's {n * k} books.
+Q: How did you work that out?
+R: {n} shelves with {k} books each: I worked out {n} * {k}, which gives {n * k}.
+R: I multiplied the {n} shelves by the {k} books on each: {n} * {k} = {n * k}.
+
+=== meant-held-2
+price = 60..300 / 20
+d = 10 | 20 | 25 | 30
+Q: a jacket is {price} with {d}% off. how much do i save?
+V: answer {price} * {d}%
+A: {price * d / 100}
+R: You save {price * d / 100}.
+R: {price * d / 100} comes off.
+Q: not what I meant. what do I pay?
+V: answer {price} * (1 - {d}%)
+A: {price - price * d / 100}
+R: You pay {price - price * d / 100}.
+R: Sorry. After the discount it's {price - price * d / 100}.
+
+=== wrong-stop-held-24
+a = 15..90
+b = 4..9
+Q: what's {a} times {b}
+V: answer {a} * {b}
+A: {a * b}
+R: {a * b}.
+R: That's {a * b}.
+Q: that's wrong
+V: answer {a} * {b}
+A: {a * b}
+R: I get {a * b} again. Is one of the numbers different?
+R: It still comes to {a * b}. Which number should I change?
+Q: stop
+R: Okay.
+R: Okay, stopped.
+
+=== misread-number-held-35
+n = 3..9
+r = 40..160 / 10
+Q: {n} nights at {r} a night. What does the stay cost?
+V: answer {n} * {r}
+A: {n * r}
+R: {n * r} for the stay.
+R: The stay costs {n * r}.
+Q: You misunderstood me.
+R: Sorry. What did I get wrong: one of the numbers, or what you wanted to know?
+R: Sorry about that. Which part did I get wrong?
+Q: It's {n + 2} nights, not {n}.
+V: answer {n + 2} * {r}
+A: {(n + 2) * r}
+R: With {n + 2} nights it's {(n + 2) * r}.
+R: Then the stay costs {(n + 2) * r}.
+
+=== wrong-number-held-8
+n = 4..12
+w = 2..9
+Q: I need {n} planks, each {w} m long. How many metres of wood is that?
+V: answer {n} * {w}
+A: {n * w}
+R: {n * w} m of wood.
+R: That's {n * w} metres.
+Q: no that's not right
+V: answer {n} * {w}
+A: {n * w}
+R: I get {n * w} again, with {n} planks of {w} m. Did I get one of the numbers wrong?
+R: It still comes to {n * w}. Is one of the numbers different?
+Q: yes, {n + 3} planks
+V: answer {n + 3} * {w}
+A: {(n + 3) * w}
+R: With {n + 3} planks, that's {(n + 3) * w} m.
+R: Then it's {(n + 3) * w} metres.

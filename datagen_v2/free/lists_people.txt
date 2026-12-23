@@ -1,0 +1,3580 @@
+=== quiz-top-scorer
+a = 12..30
+b = 12..30
+c = 12..30
+if len({a, b, c}) == 3
+let top = max(a, b, c)
+let who = ["Tom", "Ana", "Raj"][[a, b, c].index(top)]
+Q: quiz night: Tom {a}, Ana {b}, Raj {c}. who won?
+V: let score = {{"Tom": {a}, "Ana": {b}, "Raj": {c} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{who}", score: {top})
+R: {who} won with {top} points.
+R: It was {who}, on {top}.
+Q: how many points did the three of them score between them?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: {a + b + c} points between the three of them.
+
+=== steps-lowest
+a = 4000..12000 / 100
+b = 4000..12000 / 100
+c = 4000..12000 / 100
+d = 4000..12000 / 100
+if len({a, b, c, d}) == 4
+let low = min(a, b, c, d)
+let who = ["Mia", "Jonas", "Leila", "Bo"][[a, b, c, d].index(low)]
+Q: Steps yesterday were Mia {a}, Jonas {b}, Leila {c} and Bo {d}. Who walked the least, and how many steps was that?
+V: let steps = {{"Mia": {a}, "Jonas": {b}, "Leila": {c}, "Bo": {d} }}
+let worst = min(values(steps))
+answer (who: first([p for p in keys(steps) where get(steps, p) = worst]), steps: worst)
+A: (who: "{who}", steps: {low})
+R: {who} walked the least, {low} steps.
+R: That would be {who} with only {low} steps.
+Q: and the average of the four?
+V: answer round(({a} + {b} + {c} + {d}) / 4, 1)
+A: {dec((a + b + c + d) / 4, 1)}
+R: The four averaged {dec((a + b + c + d) / 4, 1)} steps.
+
+=== chores-owe
+a = 10..20
+b = 10..20
+c = 10..20
+d = 10..20
+let need = 15
+if sum(1 for x in (a, b, c, d) if x < 15) == 1
+let who = ["Ola", "Pim", "Sue", "Raf"][[x < 15 for x in (a, b, c, d)].index(True)]
+Q: everyone owes the kitty 15 for the trip. paid so far: Ola {a}, Pim {b}, Sue {c}, Raf {d}. who's still short?
+V: let paid = {{"Ola": {a}, "Pim": {b}, "Sue": {c}, "Raf": {d} }}
+answer first([p for p in keys(paid) where get(paid, p) < 15])
+A: "{who}"
+R: Only {who} is still short.
+R: {who} hasn't paid the full 15 yet.
+Q: how much does that person still owe?
+V: let paid = {{"Ola": {a}, "Pim": {b}, "Sue": {c}, "Raf": {d} }}
+let short = first([p for p in keys(paid) where get(paid, p) < 15])
+answer 15 - get(paid, short)
+A: {15 - min(a, b, c, d)}
+R: {who} still owes {15 - min(a, b, c, d)}.
+
+=== sorted-ages
+a = 4..16
+b = 4..16
+c = 4..16
+d = 4..16
+if len({a, b, c, d}) == 4
+Q: My kids are {a}, {b}, {c} and {d}. Put the ages in order, youngest first.
+V: answer sort([{a}, {b}, {c}, {d}])
+A: {sorted([a, b, c, d])}
+R: Youngest to oldest the ages go {", ".join(str(x) for x in sorted([a, b, c, d]))}.
+
+=== tallest-four
+a = 150..190
+b = 150..190
+c = 150..190
+d = 150..190
+if len({a, b, c, d}) == 4
+let top = max(a, b, c, d)
+let who = ["Ines", "Karl", "Yan", "Omar"][[a, b, c, d].index(top)]
+Q: Ines is {a} cm, Karl is {b} cm, Yan is {c} cm, Omar is {d} cm. Tallest?
+V: let h = {{"Ines": {a}, "Karl": {b}, "Yan": {c}, "Omar": {d} }}
+let best = max(values(h))
+answer (who: first([p for p in keys(h) where get(h, p) = best]), cm: best)
+A: (who: "{who}", cm: {top})
+R: {who} is the tallest at {top} cm.
+R: {who}, standing {top} cm tall.
+Q: By how many centimetres is the tallest ahead of the shortest?
+V: answer max([{a}, {b}, {c}, {d}]) - min([{a}, {b}, {c}, {d}])
+A: {top - min(a, b, c, d)}
+R: The tallest is {top - min(a, b, c, d)} cm taller than the shortest.
+
+=== second-best-sales
+a = 8..45
+b = 8..45
+c = 8..45
+d = 8..45
+e = 8..45
+if len({a, b, c, d, e}) == 5
+let srt = sorted([a, b, c, d, e])
+let sec = srt[-2]
+let who = ["Hugo", "Lin", "Dara", "Pavel", "Wanjiru"][[a, b, c, d, e].index(sec)]
+Q: Cars sold this quarter, by salesperson: Hugo {a}, Lin {b}, Dara {c}, Pavel {d}, Wanjiru {e}. Who came second, and with how many?
+V: let sold = {{"Hugo": {a}, "Lin": {b}, "Dara": {c}, "Pavel": {d}, "Wanjiru": {e} }}
+let best = max(values(sold))
+let next = max([v for v in values(sold) where v < best])
+answer (who: first([p for p in keys(sold) where get(sold, p) = next]), sold: next)
+A: (who: "{who}", sold: {sec})
+R: {who} was second with {sec} cars.
+R: Second place goes to {who}, who sold {sec}.
+
+=== bake-sale-total
+a = 6..30
+b = 6..30
+c = 6..30
+also: 3
+Q: At the bake sale Fatima sold {a:w} cakes, Joe sold {b:w} and little Sam sold {c:w}. How many cakes altogether?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: {a + b + c} cakes altogether.
+Q: and what's the average per seller?
+V: answer round(({a} + {b} + {c}) / 3, 1)
+A: {dec((a + b + c) / 3, 1)}
+R: That's {dec((a + b + c) / 3, 1)} cakes each on average.
+
+=== marathon-gap
+a = 31..75
+b = 31..75
+if a != b
+let hi = max(a, b)
+let lo = min(a, b)
+Q: Dad's 5k time was {a} minutes and mine was {b}. How far apart are we?
+V: answer abs({a} - {b})
+A: {hi - lo}
+R: {hi - lo} minutes apart.
+
+=== votes-over-mark
+a = 20..120
+b = 20..120
+c = 20..120
+d = 20..120
+e = 20..120
+let mark = 60
+if 1 <= sum(1 for x in (a, b, c, d, e) if x > 60) <= 4
+Q: Votes per candidate: {a}, {b}, {c}, {d}, {e}. How many got more than 60?
+V: let votes = [{a}, {b}, {c}, {d}, {e}]
+answer count v in votes where v > 60
+A: {sum(1 for x in (a, b, c, d, e) if x > 60)}
+R: {sum(1 for x in (a, b, c, d, e) if x > 60)} of them got over 60.
+Q: and how many votes were cast in all?
+V: answer {a} + {b} + {c} + {d} + {e}
+A: {a + b + c + d + e}
+R: {a + b + c + d + e} votes in all.
+
+=== savings-jars
+a = 40..300 / 5
+b = 40..300 / 5
+c = 40..300 / 5
+if len({a, b, c}) == 3
+let top = max(a, b, c)
+let who = ["Zeynep", "Mateo", "Bridget"][[a, b, c].index(top)]
+Q: Zeynep has saved £{a}, Mateo £{b} and Bridget £{c}. Whose jar is fullest?
+V: let jar = {{"Zeynep": {a}, "Mateo": {b}, "Bridget": {c} }}
+let best = max(values(jar))
+answer (who: first([p for p in keys(jar) where get(jar, p) = best]), saved: best)
+A: (who: "{who}", saved: {top})
+R: {who}'s jar, with £{top}.
+Q: they want £500 together. do they have it?
+V: let total = {a} + {b} + {c}
+answer (enough: total >= 500, total: total)
+A: (enough: {"true" if a + b + c >= 500 else "false"}, total: {a + b + c})
+R: {"Yes" if a + b + c >= 500 else "No"}, between them they have £{a + b + c}.
+
+=== weights-lightest
+a = 52..95
+b = 52..95
+c = 52..95
+d = 52..95
+if len({a, b, c, d}) == 4
+let low = min(a, b, c, d)
+let who = ["Gus", "Ravi", "Elena", "Tobi"][[a, b, c, d].index(low)]
+Q: weigh-in (kg): Gus {a}, Ravi {b}, Elena {c}, Tobi {d}. lightest one please
+V: let kg = {{"Gus": {a}, "Ravi": {b}, "Elena": {c}, "Tobi": {d} }}
+let least = min(values(kg))
+answer (who: first([p for p in keys(kg) where get(kg, p) = least]), kg: least)
+A: (who: "{who}", kg: {low})
+R: {who} is the lightest at {low} kg.
+R: That's {who}, {low} kg.
+
+=== ages-older
+a = 20..70
+b = 20..70
+c = 20..70
+d = 20..70
+let m = 40
+if 1 <= sum(1 for x in (a, b, c, d) if x > 40) <= 3
+Q: Staff ages are {a}, {b}, {c} and {d}. How many of them are older than forty?
+V: answer count x in [{a}, {b}, {c}, {d}] where x > 40
+A: {sum(1 for x in (a, b, c, d) if x > 40)}
+R: {sum(1 for x in (a, b, c, d) if x > 40)} of the four are over forty.
+
+=== screen-time-lines
+a = 1..6
+b = 1..6
+c = 1..6
+d = 1..6
+if len({a, b, c, d}) == 4
+let top = max(a, b, c, d)
+let who = ["Noa", "Eli", "Maya", "Sven"][[a, b, c, d].index(top)]
+Q: Screen time today, in hours
+Noa {a}
+Eli {b}
+Maya {c}
+Sven {d}
+Who's on the screen the most?
+V: let hrs = {{"Noa": {a}, "Eli": {b}, "Maya": {c}, "Sven": {d} }}
+let best = max(values(hrs))
+answer (who: first([p for p in keys(hrs) where get(hrs, p) = best]), hours: best)
+A: (who: "{who}", hours: {top})
+R: {who}, with {top} hours.
+R: {who} has been on screens longest: {top} hours.
+Q: total for the household?
+V: answer {a} + {b} + {c} + {d}
+A: {a + b + c + d}
+R: {a + b + c + d} hours in total.
+
+=== biggest-spender
+a = 12..90
+b = 12..90
+c = 12..90
+if len({a, b, c}) == 3
+let top = max(a, b, c)
+let lo = min(a, b, c)
+let who = ["Kasia", "Femi", "Lucas"][[a, b, c].index(top)]
+Q: Lunch cost Kasia {a}, Femi {b} and Lucas {c} euros. Who paid the most, and how much more than the cheapest lunch was it?
+V: let cost = {{"Kasia": {a}, "Femi": {b}, "Lucas": {c} }}
+let best = max(values(cost))
+answer (who: first([p for p in keys(cost) where get(cost, p) = best]), more: best - min(values(cost)))
+A: (who: "{who}", more: {top - lo})
+R: {who} paid the most, {top - lo} euros more than the cheapest lunch.
+
+=== ski-jump
+a = 80..130
+b = 80..130
+c = 80..130
+d = 80..130
+if len({a, b, c, d}) == 4 and d != max(a, b, c, d)
+let hi = max(a, b, c, d)
+let who = ["Aksel", "Petra", "Ruben", "Mina"][[a, b, c, d].index(hi)]
+Q: jumps in metres: Aksel {a} / Petra {b} / Ruben {c} / Mina {d}. longest jump and whose?
+V: let jump = {{"Aksel": {a}, "Petra": {b}, "Ruben": {c}, "Mina": {d} }}
+let best = max(values(jump))
+answer (who: first([p for p in keys(jump) where get(jump, p) = best]), metres: best)
+A: (who: "{who}", metres: {hi})
+R: {who} jumped furthest, {hi} metres.
+Q: how far ahead of Mina was that?
+V: answer max([{a}, {b}, {c}, {d}]) - {d}
+A: {hi - d}
+R: {hi - d} metres ahead of Mina.
+
+
+=== pay-the-rest
+a = 5..20
+b = 5..20
+c = 5..20
+if len({a, b, c}) == 3 and sum(1 for x in (a, b, c) if x < 12) == 2
+let owing = [n for n, x in zip(["Alma", "Ben", "Chidi"], (a, b, c)) if x < 12]
+Q: Everyone was meant to put in 12 for the gift. Alma gave {a}, Ben gave {b}, Chidi gave {c}. Who has to top up?
+V: let given = {{"Alma": {a}, "Ben": {b}, "Chidi": {c} }}
+answer [p for p in keys(given) where get(given, p) < 12]
+A: {owing}
+R: {" and ".join(owing)} still have to top up.
+R: Top-up needed from {" and ".join(owing)}.
+
+=== reading-pages
+a = 20..90
+b = 20..90
+c = 20..90
+if len({a, b, c}) == 3
+let top = max(a, b, c)
+let who = ["Dina", "Jack", "Kofi"][[a, b, c].index(top)]
+Q: In the reading challenge Dina read {a} pages, Jack read {b}, Kofi {c}. Who read the most?
+V: let pages = {{"Dina": {a}, "Jack": {b}, "Kofi": {c} }}
+let best = max(values(pages))
+answer (who: first([p for p in keys(pages) where get(pages, p) = best]), pages: best)
+A: (who: "{who}", pages: {top})
+R: {who} did, with {top} pages.
+Q: and the three together are how many pages?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: {a + b + c} pages between them.
+
+=== bowling-six
+a = 90..210
+b = 90..210
+c = 90..210
+d = 90..210
+e = 90..210
+f = 90..210
+if len({a, b, c, d, e, f}) == 6
+let avg = (a + b + c + d + e + f) / 6
+Q: six bowling scores: {a}, {b}, {c}, {d}, {e}, {f}. what's the mean, to one decimal?
+V: let scores = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(scores), 1)
+A: {dec(avg, 1)}
+R: The mean is {dec(avg, 1)}.
+R: About {dec(avg, 1)} a game.
+
+=== pushups
+a = 10..45
+b = 10..45
+c = 10..45
+d = 10..45
+if len({a, b, c, d}) == 4
+let srt = sorted([a, b, c, d])
+Q: Push-ups, one minute: Ahmed {a}, Bella {b}, Chen {c}, Dmitri {d}. Who was worst?
+V: let reps = {{"Ahmed": {a}, "Bella": {b}, "Chen": {c}, "Dmitri": {d} }}
+let least = min(values(reps))
+answer first([p for p in keys(reps) where get(reps, p) = least])
+A: "{["Ahmed", "Bella", "Chen", "Dmitri"][[a, b, c, d].index(srt[0])]}"
+R: {["Ahmed", "Bella", "Chen", "Dmitri"][[a, b, c, d].index(srt[0])]} managed the fewest.
+Q: what's the gap between the best and the worst?
+V: answer max([{a}, {b}, {c}, {d}]) - min([{a}, {b}, {c}, {d}])
+A: {srt[-1] - srt[0]}
+R: The gap is {srt[-1] - srt[0]} push-ups.
+
+=== trip-fund
+a = 15..80
+b = 15..80
+c = 15..80
+if len({a, b, c}) == 3
+Q: Sofia put in {a} dollars, Max {b} and Yuki {c}. What's the most anyone put in?
+V: answer max([{a}, {b}, {c}])
+A: {max(a, b, c)}
+R: The most was {max(a, b, c)} dollars.
+
+=== bean-bag-score
+a = 4..25
+b = 4..25
+c = 4..25
+d = 4..25
+if len({a, b, c, d}) == 4
+let srt = sorted([a, b, c, d])
+Q: Bean bag toss results are in: Odd {a}, Mara {b}, Yusef {c}, Lina {d}. I need the person in third place from the top.
+V: let toss = {{"Odd": {a}, "Mara": {b}, "Yusef": {c}, "Lina": {d} }}
+let best = max(values(toss))
+let next = max([v for v in values(toss) where v < best])
+let third = max([v for v in values(toss) where v < next])
+answer (who: first([p for p in keys(toss) where get(toss, p) = third]), score: third)
+A: (who: "{["Odd", "Mara", "Yusef", "Lina"][[a, b, c, d].index(srt[1])]}", score: {srt[1]})
+R: {["Odd", "Mara", "Yusef", "Lina"][[a, b, c, d].index(srt[1])]} is third with {srt[1]}.
+
+=== stickers-most
+a = 5..40
+b = 5..40
+c = 5..40
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Ben", "Lia", "Omar"][vs.index(top)]
+Q: Ben has {a} stickers, Lia has {b}, Omar has {c}. Who has most?
+V: let st = {{"Ben": {a}, "Lia": {b}, "Omar": {c} }}
+let best = max(values(st))
+answer (who: first([p for p in keys(st) where get(st, p) = best]), stickers: best)
+A: (who: "{who}", stickers: {top})
+R: {who} has the most, {top} stickers.
+
+=== taller-yesno
+a = 150..190
+b = 150..190
+if a != b
+Q: Is Wendell, at {a} cm, taller than his cousin Pilar, who is {b} cm?
+V: answer (taller: {a} > {b}, by: abs({a} - {b}))
+A: (taller: {"true" if a > b else "false"}, by: {abs(a - b)})
+R: {"Yes" if a > b else "No"}, Wendell is {abs(a - b)} cm {"taller" if a > b else "shorter"} than Pilar.
+
+=== lemonade-week
+a = 10..60
+b = 10..60
+c = 10..60
+d = 10..60
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+Q: Cups of lemonade sold Mon {a}, Tue {b}, Wed {c}, Thu {d}. Give me the total and the average per day, average to one decimal.
+V: let cups = [{a}, {b}, {c}, {d}]
+answer (total: sum(cups), average: round(mean(cups), 1))
+A: (total: {sum(vs)}, average: {dec(sum(vs) / 4, 1)})
+R: In all {sum(vs)} cups, about {dec(sum(vs) / 4, 1)} a day.
+Q: Which day was the best?
+V: let cups = {{"Mon": {a}, "Tue": {b}, "Wed": {c}, "Thu": {d} }}
+let best = max(values(cups))
+answer first([p for p in keys(cups) where get(cups, p) = best])
+A: "{["Mon", "Tue", "Wed", "Thu"][vs.index(max(vs))]}"
+R: {["Monday", "Tuesday", "Wednesday", "Thursday"][vs.index(max(vs))]} was the best day.
+
+=== catch-up
+a = 20..70
+b = 20..70
+if a < b
+Q: I'm on {a} points and Imani is on {b}. How many more do I need to draw level?
+V: answer {b} - {a}
+A: {b - a}
+R: You need {b - a} more points.
+
+=== tennis-ranks
+a = 100..900 / 10
+b = 100..900 / 10
+c = 100..900 / 10
+d = 100..900 / 10
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let srt = sorted(vs)
+Q: ranking points: Farid {a}, Gemma {b}, Hiro {c}, Ivana {d}. who is runner-up?
+V: let pts = {{"Farid": {a}, "Gemma": {b}, "Hiro": {c}, "Ivana": {d} }}
+let best = max(values(pts))
+let next = max([v for v in values(pts) where v < best])
+answer first([p for p in keys(pts) where get(pts, p) = next])
+A: "{["Farid", "Gemma", "Hiro", "Ivana"][vs.index(srt[-2])]}"
+R: {["Farid", "Gemma", "Hiro", "Ivana"][vs.index(srt[-2])]} is the runner-up.
+R: Second place is {["Farid", "Gemma", "Hiro", "Ivana"][vs.index(srt[-2])]}.
+
+=== garden-tomatoes
+a = 8..40
+b = 8..40
+c = 8..40
+let vs = [a, b, c]
+also: 3
+if len(set(vs)) == 3
+Q: Me, my brother and my sister each picked tomatoes: {a}, {b} and {c}. We want to know the average each of us picked, to one decimal.
+V: answer round(({a} + {b} + {c}) / 3, 1)
+A: {dec(sum(vs) / 3, 1)}
+R: Each of you picked {dec(sum(vs) / 3, 1)} on average.
+
+=== heavy-parcels
+a = 2..18 / 0.5
+b = 2..18 / 0.5
+c = 2..18 / 0.5
+d = 2..18 / 0.5
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let hi = max(vs)
+let who = ["Parcel A", "Parcel B", "Parcel C", "Parcel D"][vs.index(hi)]
+Q: Four parcels weigh {a}, {b}, {c} and {d} kg. Which is the heaviest: A, B, C or D?
+V: let w = {{"A": {a}, "B": {b}, "C": {c}, "D": {d} }}
+let best = max(values(w))
+answer (parcel: first([p for p in keys(w) where get(w, p) = best]), kg: best)
+A: (parcel: "{who[-1]}", kg: {hi})
+R: Parcel {who[-1]} is the heaviest at {hi} kg.
+
+=== ten-pin-fewer
+a = 60..200
+b = 60..200
+let hi = max(a, b)
+let lo = min(a, b)
+if a != b
+Q: Karim got {a} on the maths test and Tamsin got {b}. What is the difference between those two scores?
+V: answer abs({a} - {b})
+A: {hi - lo}
+R: The two scores are {hi - lo} apart.
+
+=== two-together
+a = 10..60
+b = 10..60
+c = 10..60
+d = 10..60
+Q: Tomás scored {a}, Ayesha {b}, Greta {c} and Lukas {d} in the relay. Ayesha and Lukas ran as a pair. What was their pair total?
+V: answer {b} + {d}
+A: {b + d}
+R: Their pair total was {b + d}.
+R: {b + d} for Ayesha and Lukas together.
+
+=== colon-style-scores
+a = 40..100
+b = 40..100
+c = 40..100
+d = 40..100
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let low = min(vs)
+let who = ["Noel", "Pia", "Quinn", "Rosa"][vs.index(low)]
+Q: Test results
+Noel: {a}
+Pia: {b}
+Quinn: {c}
+Rosa: {d}
+who scored lowest
+V: let marks = {{"Noel": {a}, "Pia": {b}, "Quinn": {c}, "Rosa": {d} }}
+let worst = min(values(marks))
+answer (who: first([p for p in keys(marks) where get(marks, p) = worst]), mark: worst)
+A: (who: "{who}", mark: {low})
+R: {who} scored lowest with {low}.
+Q: and how many are above 70?
+V: answer count m in [{a}, {b}, {c}, {d}] where m > 70
+A: {sum(1 for x in vs if x > 70)}
+R: {sum(1 for x in vs if x > 70)} of the four are above 70.
+
+=== equals-style
+a = 100..500 / 10
+b = 100..500 / 10
+c = 100..500 / 10
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Dori", "Eamon", "Fenna"][vs.index(top)]
+Q: Dori={a}, Eamon={b}, Fenna={c} (that's pounds raised for the fun run). Winner?
+V: let raised = {{"Dori": {a}, "Eamon": {b}, "Fenna": {c} }}
+let best = max(values(raised))
+answer (who: first([p for p in keys(raised) where get(raised, p) = best]), pounds: best)
+A: (who: "{who}", pounds: {top})
+R: {who} raised the most: £{top}.
+R: {who} wins, having raised £{top}.
+
+=== darts-three
+a = 40..180
+b = 40..180
+c = 40..180
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let hi = max(vs)
+let lo = min(vs)
+Q: Darts: Hamid threw {a}, Ines threw {b} and Jakub threw {c}. How big is the gap between the best throw and the worst?
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {hi - lo}
+R: There are {hi - lo} points between best and worst.
+
+=== long-jump-sentence
+a = 3.20..6.80 / 0.05
+b = 3.20..6.80 / 0.05
+c = 3.20..6.80 / 0.05
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Birgit", "Callum", "Darius"][vs.index(top)]
+Q: In the long jump Birgit went {a:2} m, Callum went {b:2} m and Darius went {c:2} m, so who won it?
+V: let jump = {{"Birgit": {a}, "Callum": {b}, "Darius": {c} }}
+let best = max(values(jump))
+answer (who: first([p for p in keys(jump) where get(jump, p) = best]), metres: best)
+A: (who: "{who}", metres: {top})
+R: {who} won with {top:2} m.
+
+=== wallet-short
+a = 5..40
+b = 5..40
+c = 5..40
+d = 5..40
+if sum(1 for x in (a, b, c, d) if x < 20) == 2
+let short = [n for n, x in zip(["Anika", "Brandon", "Cora", "Dev"], (a, b, c, d)) if x < 20]
+Q: Tickets are 20 each. In their wallets: Anika {a}, Brandon {b}, Cora {c}, Dev {d}. Who can't afford one?
+V: let cash = {{"Anika": {a}, "Brandon": {b}, "Cora": {c}, "Dev": {d} }}
+answer [p for p in keys(cash) where get(cash, p) < 20]
+A: {short}
+R: {" and ".join(short)} can't afford a ticket.
+Q: How much do those two lack, all in?
+V: let cash = {{"Anika": {a}, "Brandon": {b}, "Cora": {c}, "Dev": {d} }}
+answer sum([20 - get(cash, p) for p in keys(cash) where get(cash, p) < 20])
+A: {sum(20 - x for x in (a, b, c, d) if x < 20)}
+R: Together they lack {sum(20 - x for x in (a, b, c, d) if x < 20)}.
+
+=== long-line-sentence
+a = 18..60
+b = 18..60
+c = 18..60
+d = 18..60
+e = 18..60
+let vs = [a, b, c, d, e]
+if len(set(vs)) == 5
+let top = max(vs)
+let who = ["Nadia", "Olek", "Prisha", "Quentin", "Rina"][vs.index(top)]
+Q: Right, so for the office quiz Nadia got {a}, Olek got {b}, Prisha got {c}, Quentin ended up with {d} and Rina finished on {e}, and I'd like to know who actually came out on top.
+V: let quiz = {{"Nadia": {a}, "Olek": {b}, "Prisha": {c}, "Quentin": {d}, "Rina": {e} }}
+let best = max(values(quiz))
+answer (who: first([p for p in keys(quiz) where get(quiz, p) = best]), score: best)
+A: (who: "{who}", score: {top})
+R: {who} came out on top with {top}.
+
+=== newspaper-round
+a = 20..80
+b = 20..80
+c = 20..80
+let vs = [a, b, c]
+also: 3
+Q: papers delivered Sat {a}, Sun {b}, Mon {c}. avg?
+V: answer round(({a} + {b} + {c}) / 3, 1)
+A: {dec(sum(vs) / 3, 1)}
+R: An average of {dec(sum(vs) / 3, 1)} papers a day.
+
+=== swim-lengths
+a = 20..70
+b = 20..70
+c = 20..70
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let srt = sorted(vs)
+let nm = ["Elsa", "Fabio", "Gita"]
+Q: swim club lengths: Elsa {a}, Fabio {b}, Gita {c}. List them from the one who swam most to the one who swam least.
+V: let n = {{"Elsa": {a}, "Fabio": {b}, "Gita": {c} }}
+answer reverse(sort(values(n)))
+A: {sorted(vs, reverse=True)}
+R: The lengths run {", ".join(str(x) for x in sorted(vs, reverse=True))}, from most to least.
+
+=== votes-lead
+a = 40..200
+b = 40..200
+c = 40..200
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let srt = sorted(vs)
+if srt[-1] - srt[-2] > 1
+Q: Mayor race: Okafor {a} votes, Lindqvist {b}, Reyes {c}. By how many votes did the winner beat the runner-up?
+V: let v = [{a}, {b}, {c}]
+let best = max(v)
+answer best - max([x for x in v where x < best])
+A: {srt[-1] - srt[-2]}
+R: The winner's lead was {srt[-1] - srt[-2]} votes.
+R: {srt[-1] - srt[-2]} votes separated first and second.
+
+=== older-than-me
+a = 8..16
+b = 8..16
+c = 8..16
+d = 8..16
+e = 8..16
+let me = 12
+if a != 12 and b != 12 and c != 12 and d != 12 and e != 12 and 1 <= sum(1 for x in (a, b, c, d, e) if x > 12) <= 4
+Q: I'm twelve. The rest of my class are {a}, {b}, {c}, {d} and {e}. How many are older than me?
+V: answer count x in [{a}, {b}, {c}, {d}, {e}] where x > 12
+A: {sum(1 for x in (a, b, c, d, e) if x > 12)}
+R: {sum(1 for x in (a, b, c, d, e) if x > 12)} of them are older than you.
+
+=== weekly-chores
+a = 1..9
+b = 1..9
+c = 1..9
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Ewa", "Ravindra", "Ximena"][vs.index(top)]
+Q: Chores done this week: Ewa {a}, Ravindra {b}, Ximena {c}. Whose turn is it to put their feet up? The one who did the most, obviously.
+V: let done = {{"Ewa": {a}, "Ravindra": {b}, "Ximena": {c} }}
+let best = max(values(done))
+answer first([p for p in keys(done) where get(done, p) = best])
+A: "{who}"
+R: {who} did the most, so feet up for {who}.
+Q: and how many chores were done altogether?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: {a + b + c} chores altogether.
+
+=== nephews-ages
+a = 3..15
+b = 3..15
+c = 3..15
+let vs = [a, b, c]
+if len(set(vs)) == 3
+Q: three nephews, {a:w}, {b:w} and {c:w}. whats the age gap between oldest and youngest
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {max(vs) - min(vs)}
+R: {max(vs) - min(vs)} years between the oldest and the youngest.
+
+=== cyclists-km
+a = 25..120
+b = 25..120
+c = 25..120
+d = 25..120
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let srt = sorted(vs)
+Q: Distances cycled (km): Jorge {a}, Kirsten {b}, Leon {c}, Maryam {d}. Who rode the least and how far?
+V: let km = {{"Jorge": {a}, "Kirsten": {b}, "Leon": {c}, "Maryam": {d} }}
+let worst = min(values(km))
+answer (who: first([p for p in keys(km) where get(km, p) = worst]), km: worst)
+A: (who: "{["Jorge", "Kirsten", "Leon", "Maryam"][vs.index(srt[0])]}", km: {srt[0]})
+R: {["Jorge", "Kirsten", "Leon", "Maryam"][vs.index(srt[0])]} rode the least, {srt[0]} km.
+Q: What did the four of them ride in total?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: In total they rode {sum(vs)} km.
+
+=== bakery-sales-money
+a = 80..400 / 5
+b = 80..400 / 5
+c = 80..400 / 5
+let vs = [a, b, c]
+if len(set(vs)) == 3
+Q: Takings were {a:2} on Friday, {b:2} on Saturday and {c:2} on Sunday. What did the weekend bring in?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: The weekend brought in {a + b + c:2}.
+R: {a + b + c:2} over the three days.
+
+=== best-three-of-five
+a = 55..99
+b = 55..99
+c = 55..99
+d = 55..99
+e = 55..99
+let vs = [a, b, c, d, e]
+if len(set(vs)) == 5
+Q: My five exam marks are {a}, {b}, {c}, {d} and {e}. Which is my highest, and which my lowest?
+V: let marks = [{a}, {b}, {c}, {d}, {e}]
+answer (highest_mark: max(marks), lowest_mark: min(marks))
+A: (highest_mark: {max(vs)}, lowest_mark: {min(vs)})
+R: Your highest is {max(vs)} and your lowest is {min(vs)}.
+
+=== kitty-short
+a = 2..10
+b = 2..10
+c = 2..10
+d = 2..10
+let vs = [a, b, c, d]
+if sum(1 for x in vs if x < 8) >= 1
+Q: Everyone should have chipped in 8 euros. Ayo chipped in {a}, Bruno {b}, Carmen {c}, Dalia {d}. How many euros are missing in total?
+V: let chips = [{a}, {b}, {c}, {d}]
+answer sum([8 - x for x in chips where x < 8])
+A: {sum(8 - x for x in vs if x < 8)}
+R: {sum(8 - x for x in vs if x < 8)} euros are missing.
+R: You're short {sum(8 - x for x in vs if x < 8)} euros altogether.
+
+=== who-ran-furthest
+a = 2..14
+b = 2..14
+c = 2..14
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Sipho", "Takumi", "Ulla"][vs.index(top)]
+Q: Sipho ran {a} km, Takumi {b} km and Ulla {c} km this week. I think Ulla won. Did she?
+V: let km = {{"Sipho": {a}, "Takumi": {b}, "Ulla": {c} }}
+let best = max(values(km))
+answer (ulla_won: get(km, "Ulla") = best, winner: first([p for p in keys(km) where get(km, p) = best]))
+A: (ulla_won: {"true" if who == "Ulla" else "false"}, winner: "{who}")
+R: {"Yes" if who == "Ulla" else "No"}, {who} ran the furthest with {top} km.
+
+=== plank-times
+a = 30..180 / 5
+b = 30..180 / 5
+c = 30..180 / 5
+let vs = [a, b, c]
+also: 120
+if len(set(vs)) == 3
+Q: Plank holds in seconds: Rafa {a}, Siri {b}, Tuan {c}. Anyone beat two minutes?
+V: answer count s in [{a}, {b}, {c}] where s > 120
+A: {sum(1 for x in vs if x > 120)}
+R: {"Nobody did" if sum(1 for x in vs if x > 120) == 0 else "Yes, " + str(sum(1 for x in vs if x > 120)) + " of them did"}.
+
+=== lighter-than-bag
+a = 4..20
+b = 4..20
+c = 4..20
+d = 4..20
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let lo = min(vs)
+Q: I've got four suitcases that weigh {a} kg, {b} kg, {c} kg and {d} kg. What do they weigh all together, and what is the heaviest?
+V: let cases = [{a}, {b}, {c}, {d}]
+answer (total: sum(cases), heaviest: max(cases))
+A: (total: {sum(vs)}, heaviest: {top})
+R: In all they weigh {sum(vs)} kg, and the heaviest is {top} kg.
+
+=== avg-above-pass
+a = 45..95
+b = 45..95
+c = 45..95
+d = 45..95
+let vs = [a, b, c, d]
+let avg = sum(vs) / 4
+also: 4
+if avg != 70
+Q: My four module marks are {a}, {b}, {c} and {d}. Is my average above 70?
+V: let marks = [{a}, {b}, {c}, {d}]
+let avg = mean(marks)
+answer (above: avg > 70, average: round(avg, 1))
+A: (above: {"true" if avg > 70 else "false"}, average: {dec(avg, 1)})
+R: {"Yes" if avg > 70 else "No"}, your average is {dec(avg, 1)}.
+
+=== second-lowest
+a = 12..60
+b = 12..60
+c = 12..60
+d = 12..60
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let srt = sorted(vs)
+Q: Temperatures at four stations were {a}, {b}, {c} and {d} degrees. What was the second lowest?
+V: let t = [{a}, {b}, {c}, {d}]
+let low = min(t)
+answer min([x for x in t where x > low])
+A: {srt[1]}
+R: The second lowest was {srt[1]} degrees.
+
+=== sum-over-mark
+a = 5..60
+b = 5..60
+c = 5..60
+d = 5..60
+e = 5..60
+let vs = [a, b, c, d, e]
+if sum(1 for x in vs if x > 30) in (2, 3)
+Q: Orders came in worth {a}, {b}, {c}, {d} and {e}. Only the ones above 30 count towards the bonus. What do those add up to?
+V: let orders = [{a}, {b}, {c}, {d}, {e}]
+answer sum([x for x in orders where x > 30])
+A: {sum(x for x in vs if x > 30)}
+R: The orders above 30 add up to {sum(x for x in vs if x > 30)}.
+
+=== anyone-over
+a = 60..150
+b = 60..150
+c = 60..150
+d = 60..150
+let vs = [a, b, c, d]
+also: 100
+Q: Anyone on the team scoring over a hundred? Scores are {a}, {b}, {c}, {d}.
+V: answer count s in [{a}, {b}, {c}, {d}] where s > 100
+A: {sum(1 for x in vs if x > 100)}
+R: {"No, nobody did" if sum(1 for x in vs if x > 100) == 0 else "Yes, " + str(sum(1 for x in vs if x > 100)) + " of them"}.
+
+=== top-minus-me
+a = 30..90
+b = 30..90
+c = 30..90
+let vs = [a, b, c]
+if len(set(vs)) == 3 and a != max(vs)
+Q: I got {a} in the quiz, Vera got {b}, Wim got {c}. How many more would I have needed to match the best score?
+V: answer max([{a}, {b}, {c}]) - {a}
+A: {max(vs) - a}
+R: You'd have needed {max(vs) - a} more.
+
+=== distance-ranking-lines
+a = 3..30
+b = 3..30
+c = 3..30
+d = 3..30
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Hana", "Ibrahim", "Jules", "Keiko"][vs.index(top)]
+Q: Hana - {a}
+Ibrahim - {b}
+Jules - {c}
+Keiko - {d}
+(these are the km they commuted). who has the longest commute?
+V: let km = {{"Hana": {a}, "Ibrahim": {b}, "Jules": {c}, "Keiko": {d} }}
+let best = max(values(km))
+answer (who: first([p for p in keys(km) where get(km, p) = best]), km: best)
+A: (who: "{who}", km: {top})
+R: {who}, with {top} km.
+Q: how many km do they commute in all?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: They commute {sum(vs)} km in all.
+
+=== shortest-by-name
+a = 140..185
+b = 140..185
+c = 140..185
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let low = min(vs)
+let who = ["Cleo", "Dmitry", "Esra"][vs.index(low)]
+Q: Cleo is {a} cm, Dmitry {b} cm and Esra {c} cm. The shortest of the three goes in the front row. Who is it?
+V: let cm = {{"Cleo": {a}, "Dmitry": {b}, "Esra": {c} }}
+let least = min(values(cm))
+answer first([p for p in keys(cm) where get(cm, p) = least])
+A: "{who}"
+R: {who} is the shortest, so front row for {who}.
+
+=== kids-cookies-diff
+a = 4..20
+b = 4..20
+if a != b
+let hi = max(a, b)
+let lo = min(a, b)
+Q: Lola ate {a:w} cookies and Pablo ate {b:w}. How many more did the greedier one eat?
+V: answer abs({a} - {b})
+A: {hi - lo}
+R: The greedier one ate {hi - lo} more.
+
+=== three-way-split-sales
+a = 12..70
+b = 12..70
+c = 12..70
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Agnes", "Bashir", "Camille"][vs.index(top)]
+Q: Agnes sold {a} raffle tickets, Bashir sold {b} and Camille sold {c}. Which of them sold the most, and how many tickets did all three sell?
+V: let sold = {{"Agnes": {a}, "Bashir": {b}, "Camille": {c} }}
+let best = max(values(sold))
+answer (who: first([p for p in keys(sold) where get(sold, p) = best]), all_three: sum(values(sold)))
+A: (who: "{who}", all_three: {sum(vs)})
+R: {who} sold the most, and all three together sold {sum(vs)} tickets.
+
+=== pocket-money-list
+a = 2..15
+b = 2..15
+c = 2..15
+d = 2..15
+let vs = [a, b, c, d]
+Q: pocket money in dollars a week: {a}, {b}, {c}, {d}. what's the total over four weeks?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: {sum(vs)} dollars over the four weeks.
+
+=== who-has-more-pair
+a = 15..80
+b = 15..80
+if a != b
+let hi = max(a, b)
+let who = "Sven" if a > b else "Ruth"
+Q: Sven has {a} marbles and Ruth has {b}. Who has more, and by how many?
+V: answer (who: if {a} > {b} then "Sven" else "Ruth", by: abs({a} - {b}))
+A: (who: "{who}", by: {abs(a - b)})
+R: {who} has more, by {abs(a - b)}.
+
+=== puppy-weights
+a = 4.5..12.5 / 0.5
+b = 4.5..12.5 / 0.5
+c = 4.5..12.5 / 0.5
+d = 4.5..12.5 / 0.5
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Biscuit", "Pepper", "Waffles", "Moose"][vs.index(top)]
+Q: Weighed the litter today. Biscuit {a} kg, Pepper {b} kg, Waffles {c} kg, Moose {d} kg. Who's the chunkiest?
+V: let kg = {{"Biscuit": {a}, "Pepper": {b}, "Waffles": {c}, "Moose": {d} }}
+let best = max(values(kg))
+answer (who: first([p for p in keys(kg) where get(kg, p) = best]), kg: best)
+A: (who: "{who}", kg: {top})
+R: {who} is the chunkiest at {top} kg.
+Q: What do the four weigh in total?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: {sum(vs)} kg in total.
+
+=== without-one
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+let vs = [a, b, c, d]
+Q: The four of us scored {a}, {b}, {c} and {d}. If Dana, who got {c}, leaves the team, what do the other three add up to?
+V: answer {a} + {b} + {d}
+A: {a + b + d}
+R: The other three add up to {a + b + d}.
+
+=== distance-range-hike
+a = 6..28
+b = 6..28
+c = 6..28
+d = 6..28
+e = 6..28
+let vs = [a, b, c, d, e]
+if len(set(vs)) == 5
+Q: Hike lengths this summer were {a}, {b}, {c}, {d} and {e} km. What was the spread between the longest and the shortest?
+V: let hikes = [{a}, {b}, {c}, {d}, {e}]
+answer max(hikes) - min(hikes)
+A: {max(vs) - min(vs)}
+R: The spread was {max(vs) - min(vs)} km.
+
+=== group-pay-three
+a = 5..30
+b = 5..30
+c = 5..30
+let vs = [a, b, c]
+if len(set(vs)) == 3 and sum(1 for x in vs if x < 20) == 1
+let owing = [n for n, x in zip(["Ming", "Nils", "Olga"], vs) if x < 20]
+Q: Ming has paid {a} so far, Nils {b}, Olga {c}. The full price is 20 per person. Who still owes something?
+V: let paid = {{"Ming": {a}, "Nils": {b}, "Olga": {c} }}
+answer first([p for p in keys(paid) where get(paid, p) < 20])
+A: "{owing[0]}"
+R: {owing[0]} still owes something.
+R: Just {owing[0]}.
+Q: how much?
+V: answer 20 - min([{a}, {b}, {c}])
+A: {20 - min(vs)}
+R: {20 - min(vs)} more.
+
+=== six-rolls
+a = 1..6
+b = 1..6
+c = 1..6
+d = 1..6
+e = 1..6
+f = 1..6
+let vs = [a, b, c, d, e, f]
+also: 6
+Q: Rolled a die six times: {a}, {b}, {c}, {d}, {e}, {f}. How many sixes?
+V: answer count r in [{a}, {b}, {c}, {d}, {e}, {f}] where r = 6
+A: {sum(1 for x in vs if x == 6)}
+R: {"None" if sum(1 for x in vs if x == 6) == 0 else str(sum(1 for x in vs if x == 6))}.
+
+=== family-ages-total
+a = 30..60
+b = 30..60
+c = 5..28
+d = 5..28
+let vs = [a, b, c, d]
+also: 4
+if b - c >= 20 and b - d >= 20 and a - c >= 20 and a - d >= 20
+Q: Mum is {a}, Dad is {b}, and the kids are {c} and {d}. What's the whole family's combined age?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: Together you're {sum(vs)} years old.
+Q: and the average age?
+V: answer round(({a} + {b} + {c} + {d}) / 4, 1)
+A: {dec(sum(vs) / 4, 1)}
+R: The average age is {dec(sum(vs) / 4, 1)} years.
+
+=== highest-bid
+a = 100..900 / 25
+b = 100..900 / 25
+c = 100..900 / 25
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Ludo", "Mehmet", "Noor"][vs.index(top)]
+Q: Auction bids for the clock: Ludo {a} kr, Mehmet {b} kr, Noor {c} kr. Who gets it, and at what price?
+V: let bid = {{"Ludo": {a}, "Mehmet": {b}, "Noor": {c} }}
+let best = max(values(bid))
+answer (who: first([p for p in keys(bid) where get(bid, p) = best]), price: best)
+A: (who: "{who}", price: {top})
+R: {who} gets it, for {top} kr.
+R: It goes to {who} at {top} kr.
+
+=== scoreboard-minus
+a = 20..70
+b = 20..70
+if a != b
+Q: Team Red has {a}, team Blue has {b}. How big is the lead?
+V: answer abs({a} - {b})
+A: {abs(a - b)}
+R: A lead of {abs(a - b)} points.
+Q: so who's ahead?
+V: answer if {a} > {b} then "Red" else "Blue"
+A: "{"Red" if a > b else "Blue"}"
+R: {"Red" if a > b else "Blue"} is ahead.
+
+=== lowest-bill
+a = 30..160 / 0.5
+b = 30..160 / 0.5
+c = 30..160 / 0.5
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let low = min(vs)
+let who = ["January", "February", "March"][vs.index(low)]
+Q: Electricity bills: January {a:2}, February {b:2}, March {c:2}. Which month was cheapest?
+V: let bill = {{"January": {a}, "February": {b}, "March": {c} }}
+let least = min(values(bill))
+answer (month: first([p for p in keys(bill) where get(bill, p) = least]), bill: least)
+A: (month: "{who}", bill: {low})
+R: {who} was cheapest, at {low:2}.
+Q: what was the total for the quarter?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: The quarter came to {sum(vs):2}.
+
+=== kids-heights-order
+a = 100..150
+b = 100..150
+c = 100..150
+d = 100..150
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+Q: Line the children up by height, shortest first: Aiko {a} cm, Bo {b} cm, Chidi {c} cm, Dina {d} cm. Just give me the heights in that order.
+V: answer sort([{a}, {b}, {c}, {d}])
+A: {sorted(vs)}
+R: Shortest to tallest: {", ".join(str(x) for x in sorted(vs))} cm.
+
+=== count-under
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+e = 3..9
+f = 3..9
+let vs = [a, b, c, d, e, f]
+if 1 <= sum(1 for x in vs if x < 6) <= 5
+Q: Out of ten, the judges gave {a}, {b}, {c}, {d}, {e} and {f}. How many scores were under six?
+V: answer count s in [{a}, {b}, {c}, {d}, {e}, {f}] where s < 6
+A: {sum(1 for x in vs if x < 6)}
+R: {sum(1 for x in vs if x < 6)} of the scores were under six.
+R: Under six: {sum(1 for x in vs if x < 6)}.
+
+=== dozen-eggs
+a = 3..20
+b = 3..20
+let vs = [12, a, b]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Tom", "Ana", "Raj"][vs.index(top)]
+Q: Tom has a dozen eggs, Ana has {a} and Raj has {b}. Who has the most eggs?
+V: let eggs = {{"Tom": 12, "Ana": {a}, "Raj": {b} }}
+let best = max(values(eggs))
+answer (who: first([p for p in keys(eggs) where get(eggs, p) = best]), eggs: best)
+A: (who: "{who}", eggs: {top})
+R: {who} has the most eggs, {top}.
+
+=== half-the-score
+a = 40..100 / 2
+b = 40..100 / 2
+let vs = [a, b]
+also: 2
+if a != b and a != 2 * b and b != 2 * a
+Q: Isla scored {a} and Jarek scored {b}. Jarek says his score is not even half of the combined total. Is he right?
+V: answer (jarek_under_half: {b} < ({a} + {b}) / 2, total: {a} + {b})
+A: (jarek_under_half: {"true" if b < (a + b) / 2 else "false"}, total: {a + b})
+R: {"Yes" if b < (a + b) / 2 else "No"}, the combined total is {a + b}.
+
+=== quarter-final
+a = 8..40
+b = 8..40
+c = 8..40
+d = 8..40
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let srt = sorted(vs)
+let nm = ["Kai", "Lena", "Milo", "Nell"]
+Q: Goals this season, quick list: Kai {a}, Lena {b}, Milo {c}, Nell {d}. Who's second top scorer?
+V: let g = {{"Kai": {a}, "Lena": {b}, "Milo": {c}, "Nell": {d} }}
+let best = max(values(g))
+let next = max([v for v in values(g) where v < best])
+answer (who: first([p for p in keys(g) where get(g, p) = next]), goals: next)
+A: (who: "{nm[vs.index(srt[-2])]}", goals: {srt[-2]})
+R: {nm[vs.index(srt[-2])]} is second with {srt[-2]} goals.
+
+=== sack-race
+a = 8..30
+b = 8..30
+c = 8..30
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let low = min(vs)
+let who = ["Piet", "Qasim", "Rosalind"][vs.index(low)]
+Q: Times in the sack race in seconds: Piet {a}, Qasim {b}, Rosalind {c}. Lowest time wins, who was it?
+V: let secs = {{"Piet": {a}, "Qasim": {b}, "Rosalind": {c} }}
+let least = min(values(secs))
+answer (who: first([p for p in keys(secs) where get(secs, p) = least]), seconds: least)
+A: (who: "{who}", seconds: {low})
+R: {who} won in {low} seconds.
+Q: how much slower was the slowest?
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {max(vs) - low}
+R: The slowest was {max(vs) - low} seconds behind.
+
+=== shared-flat-rent
+a = 300..700 / 10
+b = 300..700 / 10
+c = 300..700 / 10
+let vs = [a, b, c]
+Q: Rent shares in our flat: I pay {a:2}, Sanjay pays {b:2}, Tove pays {c:2}. How much is the whole rent each month?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: The whole rent is {sum(vs):2} a month.
+R: {sum(vs):2} between the three of you.
+
+=== most-improved
+a = 40..80
+b = 40..80
+c = 40..80
+d = 40..80
+e = 40..80
+f = 40..80
+if a + 5 < d and b + 5 < e and c + 5 < f
+Q: Ali went from {a} to {d} on the spelling test. Bea went from {b} to {e}. Cato went from {c} to {f}. By how many points did Ali improve?
+V: answer {d} - {a}
+A: {d - a}
+R: Ali improved by {d - a} points.
+
+=== vote-total-share
+a = 40..120
+b = 40..120
+c = 40..120
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Cherry", "Mint", "Plain"][vs.index(top)]
+Q: Which ice cream flavour won the vote: cherry with {a}, mint with {b} or plain with {c}? And how many people voted in all?
+V: let votes = {{"Cherry": {a}, "Mint": {b}, "Plain": {c} }}
+let best = max(values(votes))
+answer (flavour: first([p for p in keys(votes) where get(votes, p) = best]), voters: sum(values(votes)))
+A: (flavour: "{who}", voters: {sum(vs)})
+R: {who} won, and {sum(vs)} people voted in all.
+
+=== fewest-sick-days
+a = 0..9
+b = 0..9
+c = 0..9
+d = 0..9
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let low = min(vs)
+let who = ["Amir", "Britta", "Cai", "Dora"][vs.index(low)]
+Q: Sick days taken: Amir {a}, Britta {b}, Cai {c}, Dora {d}. Whose record is best, meaning fewest days?
+V: let sick = {{"Amir": {a}, "Britta": {b}, "Cai": {c}, "Dora": {d} }}
+let least = min(values(sick))
+answer (who: first([p for p in keys(sick) where get(sick, p) = least]), days: least)
+A: (who: "{who}", days: {low})
+R: {who} has the best record with {low} sick day{"" if low == 1 else "s"}.
+R: That'd be {who}, on {low}.
+
+=== big-spender-rows
+a = 20..150 / 5
+b = 20..150 / 5
+c = 20..150 / 5
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Hilda", "Idris", "Jun"][vs.index(top)]
+Q: Hilda: {a:2}
+Idris: {b:2}
+Jun: {c:2}
+that's what each spent at the market. who spent most?
+V: let spent = {{"Hilda": {a}, "Idris": {b}, "Jun": {c} }}
+let best = max(values(spent))
+answer (who: first([p for p in keys(spent) where get(spent, p) = best]), spent: best)
+A: (who: "{who}", spent: {top})
+R: {who} spent the most, {top:2}.
+
+=== ages-sixth
+a = 18..65
+b = 18..65
+c = 18..65
+d = 18..65
+e = 18..65
+f = 18..65
+let vs = [a, b, c, d, e, f]
+Q: ages of the six people on my team: {a}, {b}, {c}, {d}, {e}, {f}. oldest minus youngest?
+V: let ages = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer max(ages) - min(ages)
+A: {max(vs) - min(vs)}
+R: The gap between oldest and youngest is {max(vs) - min(vs)} years.
+
+=== three-friends-gap
+a = 15..60
+b = 15..60
+c = 15..60
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let srt = sorted(vs)
+Q: How many points separate the middle scorer from the top one? Nia {a}, Olu {b}, Paz {c}.
+V: let s = sort([{a}, {b}, {c}])
+answer max(s) - min([x for x in s where x > min(s)])
+A: {srt[2] - srt[1]}
+R: {srt[2] - srt[1]} points.
+
+=== need-to-reach
+a = 20..95
+b = 20..95
+c = 20..95
+let vs = [a, b, c]
+if a < 100 and a != max(vs)
+Q: I have {a} points and the other two have {b} and {c}. I need to get to 100 to win. How many more do I need?
+V: answer 100 - {a}
+A: {100 - a}
+R: You need {100 - a} more points.
+R: {100 - a} to go.
+
+=== brackets-style
+a = 10..50
+b = 10..50
+c = 10..50
+d = 10..50
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Vik", "Wren", "Xavi", "Yara"][vs.index(top)]
+Q: Vik ({a}), Wren ({b}), Xavi ({c}), Yara ({d}) - points in the pub quiz. Top of the table?
+V: let pts = {{"Vik": {a}, "Wren": {b}, "Xavi": {c}, "Yara": {d} }}
+let best = max(values(pts))
+answer (who: first([p for p in keys(pts) where get(pts, p) = best]), points: best)
+A: (who: "{who}", points: {top})
+R: {who} tops the table with {top} points.
+
+=== number-first-style
+a = 3..25
+b = 3..25
+c = 3..25
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Hector", "Ingrid", "Josephine"][vs.index(top)]
+Q: {a} for Hector, {b} for Ingrid, {c} for Josephine: those are the biscuits each got. Whoever got fewest, I'll top up. Who?
+V: let bis = {{"Hector": {a}, "Ingrid": {b}, "Josephine": {c} }}
+let least = min(values(bis))
+answer first([p for p in keys(bis) where get(bis, p) = least])
+A: "{["Hector", "Ingrid", "Josephine"][vs.index(min(vs))]}"
+R: Top up {["Hector", "Ingrid", "Josephine"][vs.index(min(vs))]}, who got fewest.
+
+=== semicolon-style
+a = 40..95
+b = 40..95
+c = 40..95
+d = 40..95
+let vs = [a, b, c, d]
+also: 4
+if len(set(vs)) == 4
+Q: Anders: {a}; Birte: {b}; Cecilie: {c}; Dag: {d}. What is the mean of those, one decimal?
+V: answer round(({a} + {b} + {c} + {d}) / 4, 1)
+A: {dec(sum(vs) / 4, 1)}
+R: The mean is {dec(sum(vs) / 4, 1)}.
+
+=== tab-lines-heights
+a = 120..185
+b = 120..185
+c = 120..185
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let srt = sorted(vs)
+Q: Zadie {a}
+Aron {b}
+Min {c}
+Those are heights in cm. Who is in the middle height-wise?
+V: let h = {{"Zadie": {a}, "Aron": {b}, "Min": {c} }}
+let mid = sort(values(h))
+let low = min(values(h))
+let top = max(values(h))
+answer first([p for p in keys(h) where get(h, p) != low and get(h, p) != top])
+A: "{["Zadie", "Aron", "Min"][vs.index(srt[1])]}"
+R: {["Zadie", "Aron", "Min"][vs.index(srt[1])]} is in the middle.
+
+=== ages-in-prose
+a = 58..85
+b = 25..70
+c = 25..70
+d = 25..70
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Gran", "Uncle Bo", "Aunt Cleo", "Cousin Del"][vs.index(top)]
+Q: Gran is {a}, Uncle Bo is {b}, Aunt Cleo is {c} and Cousin Del is {d}. Which one is the oldest?
+V: let age = {{"Gran": {a}, "Uncle Bo": {b}, "Aunt Cleo": {c}, "Cousin Del": {d} }}
+let best = max(values(age))
+answer first([p for p in keys(age) where get(age, p) = best])
+A: "{who}"
+R: {who} is the oldest.
+
+=== paid-three-rows
+a = 0..25 / 5
+b = 0..25 / 5
+c = 0..25 / 5
+if sum(1 for x in (a, b, c) if x < 25) in (1, 2)
+let owing = [n for n, x in zip(["Alba", "Brian", "Chiara"], (a, b, c)) if x < 25]
+Q: Club fee is 25.
+Alba paid {a}
+Brian paid {b}
+Chiara paid {c}
+Who hasn't paid in full?
+V: let paid = {{"Alba": {a}, "Brian": {b}, "Chiara": {c} }}
+answer [p for p in keys(paid) where get(paid, p) < 25]
+A: {owing}
+R: {" and ".join(owing)} {"hasn't" if len(owing) == 1 else "haven't"} paid in full.
+Q: How much is still outstanding?
+V: let paid = {{"Alba": {a}, "Brian": {b}, "Chiara": {c} }}
+answer sum([25 - get(paid, p) for p in keys(paid)])
+A: {sum(25 - x for x in (a, b, c))}
+R: {sum(25 - x for x in (a, b, c))} is still outstanding.
+
+=== comma-bare-numbers
+a = 15..60
+b = 15..60
+c = 15..60
+d = 15..60
+e = 15..60
+let vs = [a, b, c, d, e]
+if len(set(vs)) == 5
+let srt = sorted(vs)
+Q: {a}, {b}, {c}, {d}, {e} - second biggest?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer max([x for x in xs where x < max(xs)])
+A: {srt[3]}
+R: The second biggest is {srt[3]}.
+
+=== short-ask
+a = 5..40
+b = 5..40
+if a != b
+Q: who's got more, Tim with {a} or Zoe with {b}?
+V: answer if {a} > {b} then "Tim" else "Zoe"
+A: "{"Tim" if a > b else "Zoe"}"
+R: {"Tim" if a > b else "Zoe"} has more.
+
+=== plural-sales-team
+a = 5..30
+b = 5..30
+c = 5..30
+d = 5..30
+e = 5..30
+f = 5..30
+let vs = [a, b, c, d, e, f]
+if len(set(vs)) == 6
+let top = max(vs)
+let who = ["Ada", "Bruno", "Cem", "Dolores", "Emeka", "Freya"][vs.index(top)]
+Q: this month's sales per rep: Ada {a}, Bruno {b}, Cem {c}, Dolores {d}, Emeka {e}, Freya {f}. biggest seller?
+V: let sales = {{"Ada": {a}, "Bruno": {b}, "Cem": {c}, "Dolores": {d}, "Emeka": {e}, "Freya": {f} }}
+let best = max(values(sales))
+answer (who: first([p for p in keys(sales) where get(sales, p) = best]), sales: best)
+A: (who: "{who}", sales: {top})
+R: {who}, with {top} sales.
+Q: and what's the team total?
+V: answer {a} + {b} + {c} + {d} + {e} + {f}
+A: {sum(vs)}
+R: The team made {sum(vs)} sales.
+
+=== brothers-weights
+a = 55..95
+b = 55..95
+c = 55..95
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let srt = sorted(vs)
+Q: Three brothers weigh {a}, {b} and {c} kilos. How many kilos lighter is the lightest than the heaviest?
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {srt[2] - srt[0]}
+R: The lightest is {srt[2] - srt[0]} kilos lighter than the heaviest.
+
+=== quarter-sales-words
+a = 10..99
+b = 10..99
+c = 10..99
+let vs = [a, b, c]
+also: 3
+Q: In the first month we sold {a:w}, then {b:w}, then {c:w}. What's the total?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: {sum(vs)} in total.
+Q: and the mean per month, one decimal?
+V: answer round(({a} + {b} + {c}) / 3, 1)
+A: {dec(sum(vs) / 3, 1)}
+R: {dec(sum(vs) / 3, 1)} per month.
+
+=== pairs-compare
+a = 12..60
+b = 12..60
+c = 12..60
+let vs = [a, b, c]
+if len(set(vs)) == 3
+Q: Did Ottilie ({a} points) beat both Pedro ({b}) and Quince ({c})?
+V: answer ({a} > {b} and {a} > {c})
+A: {"true" if a > b and a > c else "false"}
+R: {"Yes" if a > b and a > c else "No"}, Ottilie {"did" if a > b and a > c else "didn't"} beat both of them.
+
+=== plumber-hours
+a = 3..11
+b = 3..11
+c = 3..11
+d = 3..11
+e = 3..11
+let vs = [a, b, c, d, e]
+Q: Hours on the Henderson job this week, Mon to Fri: {a}, {b}, {c}, {d}, {e}. Give me the week's total, mate.
+V: answer {a} + {b} + {c} + {d} + {e}
+A: {sum(vs)}
+R: {sum(vs)} hours on the job this week.
+Q: And what's the longest day?
+V: answer max([{a}, {b}, {c}, {d}, {e}])
+A: {max(vs)}
+R: Your longest day was {max(vs)} hours.
+
+=== esl-children
+a = 4..14
+b = 4..14
+c = 4..14
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Lamine", "Sofia", "Chen"][vs.index(top)]
+Q: I have three children. Lamine is {a} year, Sofia is {b} year, Chen is {c} year. Who is more old?
+V: let age = {{"Lamine": {a}, "Sofia": {b}, "Chen": {c} }}
+let best = max(values(age))
+answer first([p for p in keys(age) where get(age, p) = best])
+A: "{who}"
+R: {who} is the oldest.
+
+=== thinking-aloud
+a = 20..60
+b = 20..60
+c = 20..60
+let vs = [a, b, c]
+if len(set(vs)) == 3 and b != max(vs)
+let srt = sorted(vs)
+Q: Hmm, so Rhea made {a} and Sol made {b}, and then there's Tilly with {c}... I need to know how many more Sol would need to catch whoever's top.
+V: answer max([{a}, {b}, {c}]) - {b}
+A: {max(vs) - b}
+R: Sol needs {max(vs) - b} more to catch the top.
+
+=== kr-savings
+a = 500..4000 / 50
+b = 500..4000 / 50
+c = 500..4000 / 50
+d = 500..4000 / 50
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Astrid", "Bjorn", "Cathrine", "Dag"][vs.index(top)]
+Q: Piggy banks: Astrid {a} kr, Bjorn {b} kr, Cathrine {c} kr, Dag {d} kr. whose is heaviest with money?
+V: let bank = {{"Astrid": {a}, "Bjorn": {b}, "Cathrine": {c}, "Dag": {d} }}
+let best = max(values(bank))
+answer (who: first([p for p in keys(bank) where get(bank, p) = best]), kr: best)
+A: (who: "{who}", kr: {top})
+R: {who}'s, with {top} kr.
+
+=== quid-whip-round
+a = 2..20
+b = 2..20
+c = 2..20
+d = 2..20
+e = 2..20
+let vs = [a, b, c, d, e]
+Q: Whip-round for Barry's leaving do. Five of us gave {a} quid, {b} quid, {c} quid, {d} quid and {e} quid. How much did we raise?
+V: answer {a} + {b} + {c} + {d} + {e}
+A: {sum(vs)}
+R: You raised {sum(vs)} quid.
+
+=== bucks-allowance
+a = 5..30
+b = 5..30
+c = 5..30
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Dex", "Eve", "Finn"][vs.index(top)]
+Q: Dex gets {a} bucks, Eve gets {b} bucks, Finn gets {c} bucks a week. Who gets the most, and how many bucks is it?
+V: let bucks = {{"Dex": {a}, "Eve": {b}, "Finn": {c} }}
+let best = max(values(bucks))
+answer (who: first([p for p in keys(bucks) where get(bucks, p) = best]), bucks: best)
+A: (who: "{who}", bucks: {top})
+R: {who} gets the most, {top} bucks a week.
+
+=== hundred-metre
+a = 11.5..16.5 / 0.1
+b = 11.5..16.5 / 0.1
+c = 11.5..16.5 / 0.1
+d = 11.5..16.5 / 0.1
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let low = min(vs)
+let who = ["Kofi", "Lars", "Mina", "Noah"][vs.index(low)]
+Q: 100 m times in seconds: Kofi {a}, Lars {b}, Mina {c}, Noah {d}. The fastest has the smallest time. Who was it?
+V: let t = {{"Kofi": {a}, "Lars": {b}, "Mina": {c}, "Noah": {d} }}
+let fastest = min(values(t))
+answer (who: first([p for p in keys(t) where get(t, p) = fastest]), seconds: fastest)
+A: (who: "{who}", seconds: {low})
+R: {who} was fastest in {low} seconds.
+Q: How far behind the winner was the slowest runner?
+V: answer max([{a}, {b}, {c}, {d}]) - min([{a}, {b}, {c}, {d}])
+A: {max(vs) - low}
+R: The slowest was {max(vs) - low} seconds behind.
+
+=== steps-goal-count
+a = 3000..14000 / 500
+b = 3000..14000 / 500
+c = 3000..14000 / 500
+d = 3000..14000 / 500
+e = 3000..14000 / 500
+also: 10000
+let vs = [a, b, c, d, e]
+if 1 <= sum(1 for x in vs if x >= 10000) <= 4
+Q: Step counts for the five days: {a}, {b}, {c}, {d}, {e}. On how many days did I hit ten thousand?
+V: answer count s in [{a}, {b}, {c}, {d}, {e}] where s >= 10000
+A: {sum(1 for x in vs if x >= 10000)}
+R: You hit ten thousand on {sum(1 for x in vs if x >= 10000)} of the five days.
+
+=== bridge-points
+a = 100..400 / 10
+b = 100..400 / 10
+let vs = [a, b]
+if a != b
+Q: Our side ended on {a} and theirs on {b}. By how much did the winners win?
+V: answer abs({a} - {b})
+A: {abs(a - b)}
+R: The winners won by {abs(a - b)}.
+
+=== recipes-rated
+a = 1..10
+b = 1..10
+c = 1..10
+d = 1..10
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Lasagne", "Curry", "Paella", "Risotto"][vs.index(top)]
+Q: I rated four dinners out of ten: the lasagne got {a}, the curry {b}, the paella {c}, the risotto {d}. What was my favourite?
+V: let rating = {{"lasagne": {a}, "curry": {b}, "paella": {c}, "risotto": {d} }}
+let best = max(values(rating))
+answer first([p for p in keys(rating) where get(rating, p) = best])
+A: "{who.lower()}"
+R: Your favourite was the {who.lower()}.
+
+=== class-goals-total
+a = 0..6
+b = 0..6
+c = 0..6
+d = 0..6
+let vs = [a, b, c, d]
+if sum(vs) >= 6 and len(set(vs)) >= 3
+Q: Goals by quarter: {a}, {b}, {c}, {d}. How many in the whole match?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: {sum(vs)} goals in the whole match.
+
+=== plain-average-money
+a = 20..90 / 0.5
+b = 20..90 / 0.5
+c = 20..90 / 0.5
+let vs = [a, b, c]
+also: 3
+Q: Three dinners cost {a:2}, {b:2} and {c:2}. Average cost per dinner?
+V: answer round(({a} + {b} + {c}) / 3, 2)
+A: {dec(sum(vs) / 3, 2)}
+R: A dinner cost {dec(sum(vs) / 3, 2):2} on average.
+
+=== bike-tyres-who
+a = 2..9
+b = 2..9
+c = 2..9
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let low = min(vs)
+let who = ["Rosie", "Sam", "Tariq"][vs.index(low)]
+Q: Rosie did {a} laps, Sam did {b} laps, Tariq did {c} laps. Who did the fewest laps?
+V: let laps = {{"Rosie": {a}, "Sam": {b}, "Tariq": {c} }}
+let least = min(values(laps))
+answer first([p for p in keys(laps) where get(laps, p) = least])
+A: "{who}"
+R: {who} did the fewest laps.
+Q: How many laps did they do all together?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: {sum(vs)} laps all together.
+
+=== lowest-and-last
+a = 30..99
+b = 30..99
+c = 30..99
+d = 30..99
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Greer", "Hamza", "Iris", "Jed"]
+let top = max(vs)
+let low = min(vs)
+Q: Final standings, in points: Greer {a}, Hamza {b}, Iris {c}, Jed {d}. Who finished first?
+V: let pts = {{"Greer": {a}, "Hamza": {b}, "Iris": {c}, "Jed": {d} }}
+let best = max(values(pts))
+answer first([p for p in keys(pts) where get(pts, p) = best])
+A: "{nm[vs.index(top)]}"
+R: {nm[vs.index(top)]} finished first.
+Q: and last?
+V: let pts = {{"Greer": {a}, "Hamza": {b}, "Iris": {c}, "Jed": {d} }}
+let least = min(values(pts))
+answer first([p for p in keys(pts) where get(pts, p) = least])
+A: "{nm[vs.index(low)]}"
+R: {nm[vs.index(low)]} was last.
+
+=== soccer-cards
+a = 0..6
+b = 0..6
+c = 0..6
+let vs = [a, b, c]
+if len(set(vs)) == 3 and min(vs) >= 1
+let top = max(vs)
+let who = ["Reds", "Blues", "Greens"][vs.index(top)]
+Q: Yellow cards so far: Reds {a}, Blues {b}, Greens {c}. Which team is the dirtiest?
+V: let cards = {{"Reds": {a}, "Blues": {b}, "Greens": {c} }}
+let worst = max(values(cards))
+answer first([p for p in keys(cards) where get(cards, p) = worst])
+A: "{who}"
+R: The {who} have the most cards.
+
+=== team-beats-par
+a = 62..95
+b = 62..95
+c = 62..95
+d = 62..95
+let vs = [a, b, c, d]
+if 1 <= sum(1 for x in vs if x < 72) <= 3
+Q: Golf scores: {a}, {b}, {c}, {d}. Par is 72, so lower is better. How many players beat par?
+V: answer count s in [{a}, {b}, {c}, {d}] where s < 72
+A: {sum(1 for x in vs if x < 72)}
+R: {sum(1 for x in vs if x < 72)} players beat par.
+
+=== library-books
+a = 2..25
+b = 2..25
+c = 2..25
+d = 2..25
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Mr Abara", "Ms Berg", "Mr Costa", "Ms Dube"][vs.index(top)]
+Q: Books borrowed by each class this term: Mr Abara's class {a}, Ms Berg's {b}, Mr Costa's {c}, Ms Dube's {d}. Which class read most?
+V: let books = {{"Abara": {a}, "Berg": {b}, "Costa": {c}, "Dube": {d} }}
+let best = max(values(books))
+answer first([p for p in keys(books) where get(books, p) = best])
+A: "{who.split()[1]}"
+R: {who}'s class read the most.
+
+=== two-numbers-gap-words
+a = 6..40
+b = 6..40
+if a != b
+let hi = max(a, b)
+let lo = min(a, b)
+Q: One jar has {a:w} sweets, the other has {b:w}. How many more in the fuller one?
+V: answer abs({a} - {b})
+A: {hi - lo}
+R: The fuller jar has {hi - lo} more.
+
+=== month-sales-lines
+a = 400..2400 / 50
+b = 400..2400 / 50
+c = 400..2400 / 50
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let low = min(vs)
+let who = ["April", "May", "June"][vs.index(low)]
+Q: April: {a:2}
+May: {b:2}
+June: {c:2}
+which month sold the least?
+V: let sales = {{"April": {a}, "May": {b}, "June": {c} }}
+let worst = min(values(sales))
+answer (month: first([p for p in keys(sales) where get(sales, p) = worst]), sales: worst)
+A: (month: "{who}", sales: {low})
+R: {who} was the weakest, with {low:2}.
+Q: what was the total across the three months?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: {sum(vs):2} across the three months.
+
+=== hungry-hippos
+a = 6..30
+b = 6..30
+c = 6..30
+d = 6..30
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let srt = sorted(vs)
+Q: marbles eaten: Pink {a}, Grey {b}, Green {c}, Orange {d}. Which hippo came third, counting from the most greedy?
+V: let eaten = {{"Pink": {a}, "Grey": {b}, "Green": {c}, "Orange": {d} }}
+let best = max(values(eaten))
+let next = max([v for v in values(eaten) where v < best])
+let third = max([v for v in values(eaten) where v < next])
+answer first([p for p in keys(eaten) where get(eaten, p) = third])
+A: "{["Pink", "Grey", "Green", "Orange"][vs.index(srt[1])]}"
+R: {["Pink", "Grey", "Green", "Orange"][vs.index(srt[1])]} came third.
+
+=== pizza-slices
+a = 1..6
+b = 1..6
+c = 1..6
+d = 1..6
+let vs = [a, b, c, d]
+also: 4
+Q: Maria ate {a:w} slices, Nico ate {b:w}, Olivia ate {c:w} and Pavle ate {d:w}. How many slices went in total?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: {sum(vs)} slices went in total.
+Q: how many would it be per person on average?
+V: answer round(({a} + {b} + {c} + {d}) / 4, 2)
+A: {dec(sum(vs) / 4, 2)}
+R: {dec(sum(vs) / 4, 2)} slices each, on average.
+
+=== runner-minutes-two
+a = 20..60
+b = 20..60
+c = 20..60
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Yasmin", "Zoltan", "Abel"][vs.index(top)]
+Q: Parkrun times in minutes. Yasmin {a}, Zoltan {b}, Abel {c}. Slowest, please, and how many minutes?
+V: let mins = {{"Yasmin": {a}, "Zoltan": {b}, "Abel": {c} }}
+let worst = max(values(mins))
+answer (who: first([p for p in keys(mins) where get(mins, p) = worst]), minutes: worst)
+A: (who: "{who}", minutes: {top})
+R: {who} was slowest, at {top} minutes.
+
+=== still-to-pay-count
+a = 0..30 / 10
+b = 0..30 / 10
+c = 0..30 / 10
+d = 0..30 / 10
+e = 0..30 / 10
+let vs = [a, b, c, d, e]
+if 1 <= sum(1 for x in vs if x < 30) <= 4
+Q: Trip costs 30 per person. So far Edda paid {a}, Fritz {b}, Gus {c}, Hilde {d}, Ivar {e}. How many people have yet to pay in full?
+V: answer count p in [{a}, {b}, {c}, {d}, {e}] where p < 30
+A: {sum(1 for x in vs if x < 30)}
+R: {sum(1 for x in vs if x < 30)} people still have to pay in full.
+
+=== combined-lowest-two
+a = 15..80
+b = 15..80
+c = 15..80
+d = 15..80
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let srt = sorted(vs)
+Q: What do my two lowest marks add up to? I got {a}, {b}, {c} and {d}.
+V: let m = [{a}, {b}, {c}, {d}]
+let low = min(m)
+answer low + min([x for x in m where x > low])
+A: {srt[0] + srt[1]}
+R: Your two lowest add up to {srt[0] + srt[1]}.
+
+=== exactly-one-missing
+a = 1..9
+b = 1..9
+c = 1..9
+let vs = [a, b, c]
+Q: Alice has {a}, Bob {b}, Cara {c}. Add up their cards.
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: {sum(vs)} cards in all.
+
+=== rope-lengths
+a = 2.5..9.5 / 0.5
+b = 2.5..9.5 / 0.5
+c = 2.5..9.5 / 0.5
+let vs = [a, b, c]
+if len(set(vs)) == 3
+Q: Three ropes: {a} m, {b} m and {c} m. Which is the longest?
+V: answer max([{a}, {b}, {c}])
+A: {max(vs)}
+R: The longest is {max(vs)} m.
+Q: Joined end to end, how long would they be?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: Joined up they'd be {sum(vs)} m long.
+
+=== rank-names
+a = 30..99
+b = 30..99
+c = 30..99
+d = 30..99
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Pru", "Quade", "Remy", "Saba"]
+let order = [nm[vs.index(x)] for x in sorted(vs, reverse=True)]
+Q: Rank them best to worst, please: Pru {a}, Quade {b}, Remy {c}, Saba {d}.
+V: let pts = {{"Pru": {a}, "Quade": {b}, "Remy": {c}, "Saba": {d} }}
+answer [first([p for p in keys(pts) where get(pts, p) = v]) for v in reverse(sort(values(pts)))]
+A: {order}
+R: Best to worst: {", ".join(order)}.
+R: The order is {", ".join(order)}.
+
+=== oldest-and-youngest
+a = 20..75
+b = 20..75
+c = 20..75
+d = 20..75
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Wilma", "Xerxes", "Yolanda", "Zack"]
+let old = nm[vs.index(max(vs))]
+let young = nm[vs.index(min(vs))]
+Q: Wilma is {a}, Xerxes {b}, Yolanda {c}, Zack {d}. Name me the oldest and the youngest.
+V: let age = {{"Wilma": {a}, "Xerxes": {b}, "Yolanda": {c}, "Zack": {d} }}
+let hi = max(values(age))
+let lo = min(values(age))
+answer (oldest: first([p for p in keys(age) where get(age, p) = hi]), youngest: first([p for p in keys(age) where get(age, p) = lo]))
+A: (oldest: "{old}", youngest: "{young}")
+R: {old} is the oldest and {young} is the youngest.
+
+=== anyone-underage
+a = 14..40
+b = 14..40
+c = 14..40
+d = 14..40
+let vs = [a, b, c, d]
+if sum(1 for x in vs if x < 18) in (0, 1, 2)
+Q: Guest ages: {a}, {b}, {c}, {d}. How many aren't eighteen yet?
+V: answer count g in [{a}, {b}, {c}, {d}] where g < 18
+A: {sum(1 for x in vs if x < 18)}
+R: {"Nobody is under eighteen" if sum(1 for x in vs if x < 18) == 0 else str(sum(1 for x in vs if x < 18)) + " of them are under eighteen"}.
+
+=== lunch-orders-largest
+a = 3..22
+b = 3..22
+c = 3..22
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["pasta", "soup", "salad"][vs.index(top)]
+Q: lunch orders today were pasta {a}, soup {b}, salad {c}. what sold best?
+V: let sold = {{"pasta": {a}, "soup": {b}, "salad": {c} }}
+let best = max(values(sold))
+answer (dish: first([p for p in keys(sold) where get(sold, p) = best]), orders: best)
+A: (dish: "{who}", orders: {top})
+R: {who.capitalize()} sold best, with {top} orders.
+
+=== fuel-cars
+a = 4.5..9.5 / 0.1
+b = 4.5..9.5 / 0.1
+c = 4.5..9.5 / 0.1
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let low = min(vs)
+let who = ["the Civic", "the Golf", "the Yaris"][vs.index(low)]
+Q: Litres per 100 km: the Civic {a}, the Golf {b}, the Yaris {c}. Which is the thriftiest?
+V: let use = {{"Civic": {a}, "Golf": {b}, "Yaris": {c} }}
+let least = min(values(use))
+answer first([p for p in keys(use) where get(use, p) = least])
+A: "{who[4:]}"
+R: The {who[4:]} is the thriftiest at {low} litres per 100 km.
+
+=== twins-triplet
+a = 5..12
+b = 5..12
+c = 5..12
+let vs = [a, b, c]
+if len(set(vs)) == 3
+Q: The twins' friends are {a}, {b} and {c} years old. Total of their ages?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: Their ages add up to {sum(vs)}.
+
+=== running-club-sum
+a = 3..14
+b = 3..14
+c = 3..14
+d = 3..14
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Odile", "Per", "Qin", "Rufus"][vs.index(top)]
+Q: Running club miles: Odile {a}, Per {b}, Qin {c}, Rufus {d}. The top runner gets a medal. Who gets it, and what's the total mileage of the club?
+V: let miles = {{"Odile": {a}, "Per": {b}, "Qin": {c}, "Rufus": {d} }}
+let best = max(values(miles))
+answer (medal: first([p for p in keys(miles) where get(miles, p) = best]), total: sum(values(miles)))
+A: (medal: "{who}", total: {sum(vs)})
+R: {who} gets the medal, and the club ran {sum(vs)} miles in total.
+
+=== seven-nights
+a = 5..10
+b = 5..10
+c = 5..10
+d = 5..10
+e = 5..10
+f = 5..10
+g = 5..10
+let vs = [a, b, c, d, e, f, g]
+Q: Hours I slept each night this week: {a}, {b}, {c}, {d}, {e}, {f}, {g}. What did I average, to one decimal?
+V: let sleep = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer round(mean(sleep), 1)
+A: {dec(sum(vs) / 7, 1)}
+R: You averaged {dec(sum(vs) / 7, 1)} hours a night.
+
+=== ludo-turns
+a = 12..40
+b = 12..40
+if a != b
+Q: In Ludo I needed {a} turns and my sister needed {b}. Who needed fewer?
+V: answer if {a} < {b} then "me" else "my sister"
+A: "{"me" if a < b else "my sister"}"
+R: {"You" if a < b else "Your sister"} needed fewer turns.
+
+=== board-game-three
+a = 40..120
+b = 40..120
+c = 40..120
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+Q: Score sheet for the board game. Dani {a}. Eero {b}. Fola {c}. How far behind the winner is the one in last?
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {top - min(vs)}
+R: The last one is {top - min(vs)} behind the winner.
+
+=== apples-picked-lines
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Orchard A", "Orchard B", "Orchard C", "Orchard D"][vs.index(top)]
+Q: kg of apples picked
+row one: {a}
+row two: {b}
+row three: {c}
+row four: {d}
+Which row gave the most?
+V: let rows = {{"one": {a}, "two": {b}, "three": {c}, "four": {d} }}
+let best = max(values(rows))
+answer (row: first([p for p in keys(rows) where get(rows, p) = best]), kg: best)
+A: (row: "{["one", "two", "three", "four"][vs.index(top)]}", kg: {top})
+R: Row {["one", "two", "three", "four"][vs.index(top)]} gave the most, {top} kg.
+
+=== grandkids-gifts
+a = 5..40
+b = 5..40
+c = 5..40
+d = 5..40
+let vs = [a, b, c, d]
+Q: I gave my four grandchildren {a} euros, {b} euros, {c} euros and {d} euros for their birthdays. What did I spend?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: You spent {sum(vs)} euros.
+
+=== tradesman-jobs
+a = 80..450 / 10
+b = 80..450 / 10
+c = 80..450 / 10
+d = 80..450 / 10
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["the boiler", "the roof", "the fence", "the sink"][vs.index(top)]
+Q: Quotes in pounds. Boiler {a}, roof {b}, fence {c}, sink {d}. Which job's the dearest?
+V: let quote = {{"boiler": {a}, "roof": {b}, "fence": {c}, "sink": {d} }}
+let best = max(values(quote))
+answer (job: first([p for p in keys(quote) where get(quote, p) = best]), pounds: best)
+A: (job: "{who[4:]}", pounds: {top})
+R: The {who[4:]} is the dearest at £{top}.
+Q: What would all four come to?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: All four come to £{sum(vs)}.
+
+=== child-counting
+a = 3..15
+b = 3..15
+let vs = [a, b]
+if a != b
+Q: I have {a} cars and Ella has {b} cars. Who has more cars and how many more?
+V: answer (who: if {a} > {b} then "me" else "Ella", more: abs({a} - {b}))
+A: (who: "{"me" if a > b else "Ella"}", more: {abs(a - b)})
+R: {"You have" if a > b else "Ella has"} {abs(a - b)} more cars.
+
+=== average-spend-per
+a = 12..90
+b = 12..90
+c = 12..90
+d = 12..90
+let vs = [a, b, c, d]
+also: 4
+Q: Four of us went to the cinema and spent {a}, {b}, {c} and {d} dollars on snacks. What was the average spend, to one decimal?
+V: answer round(({a} + {b} + {c} + {d}) / 4, 1)
+A: {dec(sum(vs) / 4, 1)}
+R: The average spend was {dec(sum(vs) / 4, 1)} dollars.
+
+=== names-with-scores-cs
+a = 10..50
+b = 10..50
+c = 10..50
+d = 10..50
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Taylor", "Ugo", "Vera", "Wolf"][vs.index(top)]
+Q: Taylor {a}, Ugo {b}, Vera {c}, Wolf {d}. highest?
+V: let s = {{"Taylor": {a}, "Ugo": {b}, "Vera": {c}, "Wolf": {d} }}
+let best = max(values(s))
+answer (who: first([p for p in keys(s) where get(s, p) = best]), score: best)
+A: (who: "{who}", score: {top})
+R: {who}, on {top}.
+
+=== boss-wants-average
+a = 140..260 / 5
+b = 140..260 / 5
+c = 140..260 / 5
+let vs = [a, b, c]
+also: 3
+Q: The boss wants average daily sales for Mon, Tue and Wed: they were {a:2}, {b:2} and {c:2}.
+V: answer round(({a} + {b} + {c}) / 3, 2)
+A: {dec(sum(vs) / 3, 2)}
+R: Average daily sales were {dec(sum(vs) / 3, 2):2}.
+
+=== two-rounds
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+let vs = [a, b, c, d]
+if a + b != c + d
+Q: Round one Hari scored {a} and then {b}. Jess scored {c} and then {d}. Who has the higher total?
+V: let hari = {a} + {b}
+let jess = {c} + {d}
+answer (who: if hari > jess then "Hari" else "Jess", total: max(hari, jess))
+A: (who: "{"Hari" if a + b > c + d else "Jess"}", total: {max(a + b, c + d)})
+R: {"Hari" if a + b > c + d else "Jess"} has the higher total, {max(a + b, c + d)}.
+
+=== counting-over-forty
+a = 20..70
+b = 20..70
+c = 20..70
+d = 20..70
+e = 20..70
+f = 20..70
+let vs = [a, b, c, d, e, f]
+if 2 <= sum(1 for x in vs if x >= 50) <= 4
+Q: How many of these ages are fifty or over? {a}, {b}, {c}, {d}, {e}, {f}
+V: answer count g in [{a}, {b}, {c}, {d}, {e}, {f}] where g >= 50
+A: {sum(1 for x in vs if x >= 50)}
+R: {sum(1 for x in vs if x >= 50)} of the six are fifty or over.
+
+=== tallest-in-sentence
+a = 150..192
+b = 150..192
+c = 150..192
+d = 150..192
+e = 150..192
+let vs = [a, b, c, d, e]
+if len(set(vs)) == 5
+let top = max(vs)
+let who = ["Ayla", "Boris", "Cyrus", "Doreen", "Emil"][vs.index(top)]
+Q: In my class Ayla is {a} cm tall, Boris is {b}, Cyrus is {c}, Doreen is {d} and Emil is {e}. Who's the tallest?
+V: let h = {{"Ayla": {a}, "Boris": {b}, "Cyrus": {c}, "Doreen": {d}, "Emil": {e} }}
+let best = max(values(h))
+answer first([p for p in keys(h) where get(h, p) = best])
+A: "{who}"
+R: {who} is the tallest.
+Q: and the shortest?
+V: let h = {{"Ayla": {a}, "Boris": {b}, "Cyrus": {c}, "Doreen": {d}, "Emil": {e} }}
+let least = min(values(h))
+answer first([p for p in keys(h) where get(h, p) = least])
+A: "{["Ayla", "Boris", "Cyrus", "Doreen", "Emil"][vs.index(min(vs))]}"
+R: {["Ayla", "Boris", "Cyrus", "Doreen", "Emil"][vs.index(min(vs))]} is the shortest.
+
+=== how-many-more-than-avg
+a = 20..80
+b = 20..80
+c = 20..80
+let vs = [a, b, c]
+if sum(vs) % 3 == 0 and a != sum(vs) // 3
+also: 3
+Q: Ida scored {a}, Jens scored {b}, Kari scored {c}. How far is Ida from the group average?
+V: answer abs({a} - ({a} + {b} + {c}) / 3)
+A: {abs(a - sum(vs) // 3)}
+R: Ida is {abs(a - sum(vs) // 3)} away from the average.
+
+=== litres-water
+a = 1..4 / 0.5
+b = 1..4 / 0.5
+c = 1..4 / 0.5
+d = 1..4 / 0.5
+let vs = [a, b, c, d]
+Q: Lotta drank {a} litres of water, Mo {b}, Nils {c} and Olive {d}. Total for the group?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: The group drank {sum(vs)} litres.
+
+=== last-place-cash
+a = 15..90
+b = 15..90
+c = 15..90
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let low = min(vs)
+let who = ["Pim", "Quirin", "Ruta"][vs.index(low)]
+Q: Pim: {a} points. Quirin: {b} points. Ruta: {c} points. The one in last place buys the drinks. Who's buying?
+V: let p = {{"Pim": {a}, "Quirin": {b}, "Ruta": {c} }}
+let least = min(values(p))
+answer first([x for x in keys(p) where get(p, x) = least])
+A: "{who}"
+R: {who} is buying the drinks.
+R: Last place is {who}, so the drinks are on {who}.
+
+=== marks-needed-pass
+a = 20..55
+b = 20..55
+c = 20..55
+let vs = [a, b, c]
+if sum(vs) < 150
+Q: To pass I need 150 over three papers. I got {a}, {b} and {c}. How many more marks would I have needed?
+V: answer 150 - ({a} + {b} + {c})
+A: {150 - sum(vs)}
+R: You'd have needed {150 - sum(vs)} more marks.
+
+=== trio-gap-from-leader
+a = 30..99
+b = 30..99
+c = 30..99
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let srt = sorted(vs)
+Q: Leaderboard: Ana {a}, Bao {b}, Cem {c}. How many points is the last one behind the first?
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {srt[2] - srt[0]}
+R: {srt[2] - srt[0]} points behind.
+
+=== who-has-exactly
+a = 5..30
+b = 5..30
+c = 5..30
+d = 5..30
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Gilda", "Hiroshi", "Ivo", "Jana"]
+let k = 2
+Q: Gilda has {a} coins, Hiroshi has {b}, Ivo has {c}, Jana has {d}. Who has exactly {c}?
+V: let coins = {{"Gilda": {a}, "Hiroshi": {b}, "Ivo": {c}, "Jana": {d} }}
+answer first([p for p in keys(coins) where get(coins, p) = {c}])
+A: "Ivo"
+R: Ivo has exactly {c}.
+
+=== shorter-than-me
+a = 150..190
+b = 150..190
+c = 150..190
+d = 150..190
+e = 150..190
+let vs = [a, b, c, d, e]
+let me = 170
+if all(x != 170 for x in vs) and 1 <= sum(1 for x in vs if x < 170) <= 4
+Q: I'm 170 cm. My teammates are {a}, {b}, {c}, {d} and {e} cm. How many of them are shorter than me?
+V: answer count h in [{a}, {b}, {c}, {d}, {e}] where h < 170
+A: {sum(1 for x in vs if x < 170)}
+R: {sum(1 for x in vs if x < 170)} of them are shorter than you.
+
+=== three-sisters-money
+a = 10..80
+b = 10..80
+c = 10..80
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let low = min(vs)
+Q: Sisters' savings in euros: Liv {a}, Mette {b}, Nora {c}. Just tell me how much more the richest has than the poorest.
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {top - low}
+R: The richest has {top - low} euros more than the poorest.
+
+=== oldest-and-me
+a = 30..80
+b = 30..80
+c = 30..80
+let vs = [a, b, c]
+let me = 28
+Q: I'm 28. My three uncles are {a}, {b} and {c}. How much older is the oldest uncle than I am?
+V: answer max([{a}, {b}, {c}]) - 28
+A: {max(vs) - 28}
+R: The oldest uncle is {max(vs) - 28} years older than you.
+
+=== darts-leg
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let srt = sorted(vs)
+Q: Four darts: {a}, {b}, {c}, {d}. What did the top two add up to?
+V: let darts = [{a}, {b}, {c}, {d}]
+let best = max(darts)
+answer best + max([x for x in darts where x < best])
+A: {srt[3] + srt[2]}
+R: The top two add up to {srt[3] + srt[2]}.
+
+=== team-split-points
+a = 30..120
+b = 30..120
+let vs = [a, b]
+if a != b and (a + b) % 2 == 0
+also: 2
+Q: Team North got {a} and team South got {b}. What's the mean of the two?
+V: answer ({a} + {b}) / 2
+A: {(a + b) // 2}
+R: The mean of the two is {(a + b) // 2}.
+
+=== raffle-tickets-who
+a = 10..60
+b = 10..60
+c = 10..60
+d = 10..60
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let top = max(vs)
+let who = ["Kemal", "Liesl", "Mateus", "Nuria"][vs.index(top)]
+Q: Kemal bought {a} raffle tickets, Liesl {b}, Mateus {c} and Nuria {d}. Who has the best chance? I mean who has the most tickets.
+V: let t = {{"Kemal": {a}, "Liesl": {b}, "Mateus": {c}, "Nuria": {d} }}
+let best = max(values(t))
+answer first([p for p in keys(t) where get(t, p) = best])
+A: "{who}"
+R: {who} holds the most tickets.
+Q: How many tickets were sold to these four?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: These four bought {sum(vs)} tickets.
+
+=== dog-walks
+a = 1..5
+b = 1..5
+c = 1..5
+d = 1..5
+e = 1..5
+f = 1..5
+g = 1..5
+let vs = [a, b, c, d, e, f, g]
+Q: miles walked with the dog Mon-Sun: {a}, {b}, {c}, {d}, {e}, {f}, {g}. which was the biggest day
+V: let miles = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer max(miles)
+A: {max(vs)}
+R: The biggest day was {max(vs)} miles.
+
+=== bill-split-lines
+a = 8..45
+b = 8..45
+c = 8..45
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let who = ["Tess", "Ugur", "Vlad"][vs.index(top)]
+Q: Tess had a meal of {a}, Ugur's came to {b}, Vlad's came to {c}. Whose meal cost the most, and what was the total bill?
+V: let meal = {{"Tess": {a}, "Ugur": {b}, "Vlad": {c} }}
+let best = max(values(meal))
+answer (who: first([p for p in keys(meal) where get(meal, p) = best]), bill: sum(values(meal)))
+A: (who: "{who}", bill: {sum(vs)})
+R: {who}'s meal cost the most, and the total bill was {sum(vs)}.
+
+=== min-wage-hours
+a = 6..40
+b = 6..40
+c = 6..40
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let srt = sorted(vs)
+Q: Hours worked this week: Wanda {a}, Xi {b}, Yuri {c}. Who worked the middle number of hours?
+V: let h = {{"Wanda": {a}, "Xi": {b}, "Yuri": {c} }}
+let lo = min(values(h))
+let hi = max(values(h))
+answer first([p for p in keys(h) where get(h, p) > lo and get(h, p) < hi])
+A: "{["Wanda", "Xi", "Yuri"][vs.index(srt[1])]}"
+R: {["Wanda", "Xi", "Yuri"][vs.index(srt[1])]} worked the middle number of hours.
+
+=== chess-ratings
+a = 1100..2200 / 10
+b = 1100..2200 / 10
+if a != b
+Q: My rating is {a} and my opponent's is {b}. How many points apart are we?
+V: answer abs({a} - {b})
+A: {abs(a - b)}
+R: You're {abs(a - b)} points apart.
+
+=== cake-slices-share
+a = 1..5
+b = 1..5
+c = 1..5
+d = 1..5
+let vs = [a, b, c, d]
+if sum(vs) < 15
+Q: There are 16 slices of cake. Mum took {a}, Dad took {b}, Greta took {c}, Hugo took {d}. How many are left?
+V: answer 16 - ({a} + {b} + {c} + {d})
+A: {16 - sum(vs)}
+R: {16 - sum(vs)} slices are left.
+
+=== gym-visits
+a = 2..20
+b = 2..20
+c = 2..20
+d = 2..20
+e = 2..20
+let vs = [a, b, c, d, e]
+if len(set(vs)) == 5
+let srt = sorted(vs)
+let nm = ["Aino", "Bram", "Chiamaka", "Dov", "Esme"]
+Q: Gym visits last month: Aino {a}, Bram {b}, Chiamaka {c}, Dov {d}, Esme {e}. Who's the second most keen?
+V: let visits = {{"Aino": {a}, "Bram": {b}, "Chiamaka": {c}, "Dov": {d}, "Esme": {e} }}
+let best = max(values(visits))
+let next = max([v for v in values(visits) where v < best])
+answer first([p for p in keys(visits) where get(visits, p) = next])
+A: "{nm[vs.index(srt[-2])]}"
+R: {nm[vs.index(srt[-2])]} is second, with {srt[-2]} visits.
+
+=== cousins-pocket
+a = 5..30
+b = 5..30
+c = 5..30
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Fenwick", "Gwen", "Haruto"]
+Q: Fenwick got {a} pounds, Gwen got {b} pounds, Haruto got {c} pounds. Rank the cousins from poorest to richest.
+V: let m = {{"Fenwick": {a}, "Gwen": {b}, "Haruto": {c} }}
+answer [first([p for p in keys(m) where get(m, p) = v]) for v in sort(values(m))]
+A: {[nm[vs.index(x)] for x in sorted(vs)]}
+R: From poorest to richest: {", ".join(nm[vs.index(x)] for x in sorted(vs))}.
+
+=== lost-socks
+a = 1..9
+b = 1..9
+c = 1..9
+let vs = [a, b, c]
+Q: Socks lost this year: me {a}, my husband {b}, our daughter {c}. Together that's how many?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: {sum(vs)} socks lost altogether.
+
+=== regatta-times
+a = 40..75
+b = 40..75
+c = 40..75
+d = 40..75
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Alderney", "Bluebell", "Cormorant", "Dolphin"]
+let low = min(vs)
+Q: Regatta, minutes taken: Alderney {a}, Bluebell {b}, Cormorant {c}, Dolphin {d}. Which boat won?
+V: let mins = {{"Alderney": {a}, "Bluebell": {b}, "Cormorant": {c}, "Dolphin": {d} }}
+let least = min(values(mins))
+answer first([p for p in keys(mins) where get(mins, p) = least])
+A: "{nm[vs.index(low)]}"
+R: {nm[vs.index(low)]} won, in {low} minutes.
+Q: and by how many minutes did it beat the slowest?
+V: answer max([{a}, {b}, {c}, {d}]) - min([{a}, {b}, {c}, {d}])
+A: {max(vs) - low}
+R: It beat the slowest by {max(vs) - low} minutes.
+
+=== budget-members
+a = 20..100 / 5
+b = 20..100 / 5
+c = 20..100 / 5
+d = 20..100 / 5
+let vs = [a, b, c, d]
+Q: Membership fees collected: {a:2}, {b:2}, {c:2}, {d:2}. What's in the till?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: There's {sum(vs):2} in the till.
+
+=== words-per-minute
+a = 30..90
+b = 30..90
+c = 30..90
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let nm = ["Inga", "Joss", "Kemi"]
+Q: Inga types {a} words a minute, Joss {b}, Kemi {c}. Quickest typist and by how many words per minute over the next best?
+V: let wpm = {{"Inga": {a}, "Joss": {b}, "Kemi": {c} }}
+let best = max(values(wpm))
+let next = max([v for v in values(wpm) where v < best])
+answer (who: first([p for p in keys(wpm) where get(wpm, p) = best]), ahead: best - next)
+A: (who: "{nm[vs.index(top)]}", ahead: {top - sorted(vs)[1]})
+R: {nm[vs.index(top)]} is quickest, {top - sorted(vs)[1]} words per minute ahead of the next best.
+
+=== lemon-trees
+a = 3..25
+b = 3..25
+Q: Our tree gave {a} lemons and the neighbour's gave {b}. Add them up for me.
+V: answer {a} + {b}
+A: {a + b}
+R: {a + b} lemons between the two trees.
+
+=== votes-three-way-lines
+a = 30..150
+b = 30..150
+c = 30..150
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let top = max(vs)
+let nm = ["Pizza", "Tacos", "Sushi"]
+Q: Pizza = {a}
+Tacos = {b}
+Sushi = {c}
+Votes for the class party food. Which won?
+V: let votes = {{"Pizza": {a}, "Tacos": {b}, "Sushi": {c} }}
+let best = max(values(votes))
+answer first([p for p in keys(votes) where get(votes, p) = best])
+A: "{nm[vs.index(top)]}"
+R: {nm[vs.index(top)]} won the vote.
+Q: How many kids voted?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: {sum(vs)} kids voted.
+
+=== three-days-mileage
+a = 80..400
+b = 80..400
+c = 80..400
+let vs = [a, b, c]
+also: 3
+Q: I drove {a} km on the first day, {b} on the second and {c} on the third. What's the daily average, nearest whole number?
+V: answer round(({a} + {b} + {c}) / 3, 0)
+A: {dec(sum(vs) / 3, 0)}
+R: You averaged about {dec(sum(vs) / 3, 0)} km a day.
+
+=== slowest-snail
+a = 4..30
+b = 4..30
+c = 4..30
+d = 4..30
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Speedy", "Gary", "Turbo", "Slimy"]
+Q: Centimetres crawled in an hour: Speedy {a}, Gary {b}, Turbo {c}, Slimy {d}. Which snail is slowest?
+V: let cm = {{"Speedy": {a}, "Gary": {b}, "Turbo": {c}, "Slimy": {d} }}
+let least = min(values(cm))
+answer first([p for p in keys(cm) where get(cm, p) = least])
+A: "{nm[vs.index(min(vs))]}"
+R: {nm[vs.index(min(vs))]} is the slowest.
+
+=== office-coffee-tab
+a = 4..30
+b = 4..30
+c = 4..30
+d = 4..30
+let vs = [a, b, c, d]
+if sum(1 for x in vs if x < 15) == 1
+let nm = ["Ruaridh", "Sadia", "Thabo", "Una"]
+let owing = nm[[x < 15 for x in vs].index(True)]
+Q: Coffee club dues are 15 each. Ruaridh has put in {a}, Sadia {b}, Thabo {c}, Una {d}. Who needs to chip in more?
+V: let in_ = {{"Ruaridh": {a}, "Sadia": {b}, "Thabo": {c}, "Una": {d} }}
+answer first([p for p in keys(in_) where get(in_, p) < 15])
+A: "{owing}"
+R: {owing} needs to chip in more.
+Q: by how much?
+V: answer 15 - min([{a}, {b}, {c}, {d}])
+A: {15 - min(vs)}
+R: By {15 - min(vs)}.
+
+=== heights-in-metres
+a = 1.50..1.95 / 0.01
+b = 1.50..1.95 / 0.01
+c = 1.50..1.95 / 0.01
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Uli", "Vanja", "Wes"]
+let top = max(vs)
+Q: Uli is {a:2} m, Vanja is {b:2} m, Wes is {c:2} m. Who would hit their head on a low door?
+V: let h = {{"Uli": {a}, "Vanja": {b}, "Wes": {c} }}
+let best = max(values(h))
+answer first([p for p in keys(h) where get(h, p) = best])
+A: "{nm[vs.index(top)]}"
+R: {nm[vs.index(top)]}, the tallest at {top:2} m.
+
+=== monthly-sales-six
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+e = 20..90
+f = 20..90
+let vs = [a, b, c, d, e, f]
+also: 6
+Q: Jan to Jun we sold {a}, {b}, {c}, {d}, {e}, {f} units. Per month on average?
+V: answer round(({a} + {b} + {c} + {d} + {e} + {f}) / 6, 1)
+A: {dec(sum(vs) / 6, 1)}
+R: About {dec(sum(vs) / 6, 1)} units a month.
+
+=== pairs-sum-teams
+a = 10..40
+b = 10..40
+c = 10..40
+d = 10..40
+let vs = [a, b, c, d]
+if a + b != c + d
+Q: Team one is Ali ({a}) and Bea ({b}). Team two is Cy ({c}) and Dot ({d}). Which team is ahead?
+V: answer if {a} + {b} > {c} + {d} then "team one" else "team two"
+A: "{"team one" if a + b > c + d else "team two"}"
+R: {"Team one" if a + b > c + d else "Team two"} is ahead.
+
+=== total-with-bonus-list
+a = 100..500 / 10
+b = 100..500 / 10
+c = 100..500 / 10
+let vs = [a, b, c]
+if sum(1 for x in vs if x > 300) in (1, 2)
+Q: Sales: Amaya {a:2}, Boyd {b:2}, Cheng {c:2}. How many of them are over the 300 bonus line?
+V: answer count s in [{a}, {b}, {c}] where s > 300
+A: {sum(1 for x in vs if x > 300)}
+R: {sum(1 for x in vs if x > 300)} of them cleared the bonus line.
+
+=== sprinters-three-lines
+a = 10.5..14.5 / 0.1
+b = 10.5..14.5 / 0.1
+c = 10.5..14.5 / 0.1
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Dina", "Ewan", "Faye"]
+let srt = sorted(vs)
+Q: Dina {a}
+Ewan {b}
+Faye {c}
+Those are 100 m times, seconds. Who got the silver, meaning second fastest?
+V: let t = {{"Dina": {a}, "Ewan": {b}, "Faye": {c} }}
+let lo = min(values(t))
+let hi = max(values(t))
+answer first([p for p in keys(t) where get(t, p) > lo and get(t, p) < hi])
+A: "{nm[vs.index(srt[1])]}"
+R: {nm[vs.index(srt[1])]} took silver.
+
+=== party-guests
+a = 2..12
+b = 2..12
+c = 2..12
+d = 2..12
+let vs = [a, b, c, d]
+Q: Guests each of us is bringing: me {a}, Pat {b}, Quinn {c}, Rae {d}. How many people is that in total?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: {sum(vs)} guests in total.
+Q: Who is bringing the most?
+V: let g = {{"me": {a}, "Pat": {b}, "Quinn": {c}, "Rae": {d} }}
+let best = max(values(g))
+answer first([p for p in keys(g) where get(g, p) = best])
+A: "{["me", "Pat", "Quinn", "Rae"][vs.index(max(vs))]}"
+R: {["You are", "Pat is", "Quinn is", "Rae is"][vs.index(max(vs))]} bringing the most.
+
+=== best-month-rain
+a = 20..180
+b = 20..180
+c = 20..180
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["October", "November", "December"]
+Q: October brought {a} mm of rain, November {b} mm and December {c} mm. Which month was the wettest?
+V: let rain = {{"October": {a}, "November": {b}, "December": {c} }}
+let best = max(values(rain))
+answer first([p for p in keys(rain) where get(rain, p) = best])
+A: "{nm[vs.index(max(vs))]}"
+R: {nm[vs.index(max(vs))]} was the wettest, with {max(vs)} mm.
+
+=== missing-from-total
+a = 10..40
+b = 10..40
+c = 10..40
+let vs = [a, b, c]
+let tot = 100
+if sum(vs) < 90
+Q: Three of us scored {a}, {b} and {c}. The team total was 100. How many did the fourth player score?
+V: answer 100 - ({a} + {b} + {c})
+A: {100 - sum(vs)}
+R: The fourth player scored {100 - sum(vs)}.
+
+=== neighbours-eggs
+a = 6..24
+b = 6..24
+c = 6..24
+let vs = [a, b, c]
+if len(set(vs)) == 3
+Q: three hens laid {a}, {b} and {c} eggs this month. which hen laid fewest, A, B or C?
+V: let eggs = {{"A": {a}, "B": {b}, "C": {c} }}
+let least = min(values(eggs))
+answer first([p for p in keys(eggs) where get(eggs, p) = least])
+A: "{["A", "B", "C"][vs.index(min(vs))]}"
+R: Hen {["A", "B", "C"][vs.index(min(vs))]} laid the fewest.
+
+=== marathon-fundraising
+a = 120..980 / 10
+b = 120..980 / 10
+c = 120..980 / 10
+d = 120..980 / 10
+let vs = [a, b, c, d]
+if len(set(vs)) == 4 and sum(vs) > 1000
+Q: Marathon sponsors gave {a:2}, {b:2}, {c:2} and {d:2}. Did we reach 1000?
+V: let total = {a} + {b} + {c} + {d}
+answer (reached: total >= 1000, total: total)
+A: (reached: {"true" if sum(vs) >= 1000 else "false"}, total: {sum(vs)})
+R: Yes, the total came to {sum(vs):2}.
+
+=== climbed-floors
+a = 3..25
+b = 3..25
+c = 3..25
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Oren", "Pilar", "Quill"]
+Q: Floors climbed by Oren {a}, by Pilar {b}, by Quill {c}. Which of them climbed the highest?
+V: let fl = {{"Oren": {a}, "Pilar": {b}, "Quill": {c} }}
+let best = max(values(fl))
+answer first([p for p in keys(fl) where get(fl, p) = best])
+A: "{nm[vs.index(max(vs))]}"
+R: {nm[vs.index(max(vs))]} climbed the highest.
+
+=== no-one-passed
+a = 20..70
+b = 20..70
+c = 20..70
+d = 20..70
+let vs = [a, b, c, d]
+if all(x != 50 for x in vs)
+Q: Pass mark is 50. Marks: {a}, {b}, {c}, {d}. How many passed? Passing means above the mark.
+V: answer count m in [{a}, {b}, {c}, {d}] where m > 50
+A: {sum(1 for x in vs if x > 50)}
+R: {"Nobody passed" if sum(1 for x in vs if x > 50) == 0 else str(sum(1 for x in vs if x > 50)) + " passed"}.
+
+=== chorus-attendance
+a = 12..40
+b = 12..40
+c = 12..40
+d = 12..40
+let vs = [a, b, c, d]
+also: 4
+Q: Singers at rehearsal over four weeks: {a}, {b}, {c}, {d}. Total heads counted, and the average turnout to one decimal?
+V: let sing = [{a}, {b}, {c}, {d}]
+answer (total: sum(sing), average: round(mean(sing), 1))
+A: (total: {sum(vs)}, average: {dec(sum(vs) / 4, 1)})
+R: {sum(vs)} heads counted, an average of {dec(sum(vs) / 4, 1)} a week.
+
+=== whose-turn
+a = 2..9
+b = 2..9
+c = 2..9
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Anouk", "Basil", "Cosima"]
+Q: The washing-up rota so far: Anouk {a} times, Basil {b} times, Cosima {c} times. Whose turn next? It's whoever has done it the fewest times.
+V: let done = {{"Anouk": {a}, "Basil": {b}, "Cosima": {c} }}
+let least = min(values(done))
+answer first([p for p in keys(done) where get(done, p) = least])
+A: "{nm[vs.index(min(vs))]}"
+R: It's {nm[vs.index(min(vs))]}'s turn.
+
+=== swimmers-ages-gap
+a = 8..18
+b = 8..18
+c = 8..18
+d = 8..18
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+Q: Our swim squad is {a}, {b}, {c} and {d} years old. How many years between the oldest and the youngest?
+V: let ages = [{a}, {b}, {c}, {d}]
+answer max(ages) - min(ages)
+A: {max(vs) - min(vs)}
+R: {max(vs) - min(vs)} years between them.
+
+=== quiz-bonus-rows
+a = 5..25
+b = 5..25
+c = 5..25
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Red", "Blue", "Green"]
+Q: Round totals, Red team {a}, Blue team {b}, Green team {c}. Who's top and how many points is the bottom team behind them?
+V: let t = {{"Red": {a}, "Blue": {b}, "Green": {c} }}
+let best = max(values(t))
+answer (top: first([p for p in keys(t) where get(t, p) = best]), behind: best - min(values(t)))
+A: (top: "{nm[vs.index(max(vs))]}", behind: {max(vs) - min(vs)})
+R: {nm[vs.index(max(vs))]} is top, and the bottom team is {max(vs) - min(vs)} points behind.
+
+=== kilometres-week-sum
+a = 3..20
+b = 3..20
+c = 3..20
+d = 3..20
+let vs = [a, b, c, d]
+Q: this week I ran {a}k, {b}k, {c}k and {d}k. total km?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: {sum(vs)} km this week.
+
+=== penguin-weights
+a = 20..40
+b = 20..40
+c = 20..40
+d = 20..40
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Pingu", "Pinga", "Podge", "Pip"]
+Q: The four penguins at the zoo weigh {a} kg (Pingu), {b} kg (Pinga), {c} kg (Podge) and {d} kg (Pip). Who needs to go on a diet, being the heaviest?
+V: let kg = {{"Pingu": {a}, "Pinga": {b}, "Podge": {c}, "Pip": {d} }}
+let best = max(values(kg))
+answer first([p for p in keys(kg) where get(kg, p) = best])
+A: "{nm[vs.index(max(vs))]}"
+R: {nm[vs.index(max(vs))]} is the heaviest, so {nm[vs.index(max(vs))]} gets the diet.
+
+=== class-averages-two
+a = 50..90
+b = 50..90
+if a != b
+Q: Class 7A averaged {a} and class 7B averaged {b} in the maths test. Which class did better, and by how many points?
+V: answer (better: if {a} > {b} then "7A" else "7B", by: abs({a} - {b}))
+A: (better: "{"7A" if a > b else "7B"}", by: {abs(a - b)})
+R: Class {"7A" if a > b else "7B"} did better, by {abs(a - b)} points.
+
+=== bike-wheel-sizes
+a = 20..29
+b = 20..29
+c = 20..29
+let vs = [a, b, c]
+if len(set(vs)) == 3
+Q: I have bikes with {a}, {b} and {c} inch wheels. Biggest minus smallest?
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {max(vs) - min(vs)}
+R: {max(vs) - min(vs)} inches.
+
+=== shop-takings-hours
+a = 100..900 / 10
+b = 100..900 / 10
+c = 100..900 / 10
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["morning", "afternoon", "evening"]
+Q: Takings: morning {a:2}, afternoon {b:2}, evening {c:2}. When do we sell the least?
+V: let take = {{"morning": {a}, "afternoon": {b}, "evening": {c} }}
+let least = min(values(take))
+answer first([p for p in keys(take) where get(take, p) = least])
+A: "{nm[vs.index(min(vs))]}"
+R: The {nm[vs.index(min(vs))]} brings in the least, {min(vs):2}.
+
+=== choir-ages-sentence-total
+a = 60..90
+b = 60..90
+c = 60..90
+let vs = [a, b, c]
+Q: Our three oldest members are {a}, {b} and {c}. How old are they all added together? I'm curious.
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: Added together they come to {sum(vs)} years.
+
+=== first-to-forty
+a = 20..60
+b = 20..60
+c = 20..60
+d = 20..60
+let vs = [a, b, c, d]
+if sum(1 for x in vs if x >= 40) in (1, 2, 3)
+let nm = ["Joon", "Kalinda", "Lucho", "Mireille"]
+let got = [n for n, x in zip(nm, vs) if x >= 40]
+Q: Joon is on {a}, Kalinda on {b}, Lucho on {c}, Mireille on {d}. Who has reached forty?
+V: let pts = {{"Joon": {a}, "Kalinda": {b}, "Lucho": {c}, "Mireille": {d} }}
+answer [p for p in keys(pts) where get(pts, p) >= 40]
+A: {got}
+R: {" and ".join(got)} {"has" if len(got) == 1 else "have"} reached forty.
+
+=== number-of-calls
+a = 8..40
+b = 8..40
+c = 8..40
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Mon", "Tue", "Wed"]
+Q: Calls taken on Monday: {a}. Tuesday: {b}. Wednesday: {c}. Which day was busiest, and how many calls was that?
+V: let calls = {{"Mon": {a}, "Tue": {b}, "Wed": {c} }}
+let best = max(values(calls))
+answer (day: first([p for p in keys(calls) where get(calls, p) = best]), calls: best)
+A: (day: "{nm[vs.index(max(vs))]}", calls: {max(vs)})
+R: {["Monday", "Tuesday", "Wednesday"][vs.index(max(vs))]} was busiest with {max(vs)} calls.
+
+=== arm-wrestle
+a = 3..12
+b = 3..12
+let vs = [a, b]
+also: 15
+if a != b and a + b < 14
+Q: Out of fifteen matches, Pavel won {a} and Quinn won {b}. How many matches did neither win? Some were draws.
+V: answer 15 - ({a} + {b})
+A: {15 - a - b}
+R: {15 - a - b} matches were draws.
+
+=== question-first-sales
+a = 6..40
+b = 6..40
+c = 6..40
+d = 6..40
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Ximena", "Yosef", "Zora", "Anders"]
+Q: Who sold the least? We had Ximena with {a}, Yosef with {b}, Zora with {c} and Anders with {d}.
+V: let sold = {{"Ximena": {a}, "Yosef": {b}, "Zora": {c}, "Anders": {d} }}
+let least = min(values(sold))
+answer first([p for p in keys(sold) where get(sold, p) = least])
+A: "{nm[vs.index(min(vs))]}"
+R: {nm[vs.index(min(vs))]} sold the least.
+
+=== cats-fed
+a = 2..12
+b = 2..12
+c = 2..12
+let vs = [a, b, c]
+Q: Sum of the cats each volunteer fed: {a}, {b}, {c}.
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: The volunteers fed {sum(vs)} cats in total.
+
+=== quiet-kid
+a = 3..15
+b = 3..15
+c = 3..15
+d = 3..15
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Bea", "Cal", "Dru", "Eve"]
+Q: How many pages did each child read? Bea read {a}, Cal read {b}, Dru read {c}, Eve read {d}. who was the top reader
+V: let w = {{"Bea": {a}, "Cal": {b}, "Dru": {c}, "Eve": {d} }}
+let best = max(values(w))
+answer first([p for p in keys(w) where get(w, p) = best])
+A: "{nm[vs.index(max(vs))]}"
+R: {nm[vs.index(max(vs))]} was the top reader.
+
+=== cheaper-by-name-list
+a = 3.50..9.50 / 0.25
+b = 3.50..9.50 / 0.25
+c = 3.50..9.50 / 0.25
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["the wrap", "the burger", "the salad"]
+Q: At the cafe a wrap is {a:2}, a burger {b:2} and a salad {c:2}. Which is cheapest?
+V: let price = {{"wrap": {a}, "burger": {b}, "salad": {c} }}
+let least = min(values(price))
+answer first([p for p in keys(price) where get(price, p) = least])
+A: "{["wrap", "burger", "salad"][vs.index(min(vs))]}"
+R: The {["wrap", "burger", "salad"][vs.index(min(vs))]} is cheapest at {min(vs):2}.
+Q: What's the price gap between the dearest and the cheapest?
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {max(vs) - min(vs)}
+R: The gap is {max(vs) - min(vs):2}.
+
+=== sponsor-money-kids
+a = 15..80
+b = 15..80
+c = 15..80
+let vs = [a, b, c]
+also: 100
+if len(set(vs)) == 3
+Q: Kids collected sponsor money: Una {a}, Vito {b}, Wanda {c} pounds. Together they must have passed a hundred, right?
+V: let total = {a} + {b} + {c}
+answer (passed: total > 100, total: total)
+A: (passed: {"true" if sum(vs) > 100 else "false"}, total: {sum(vs)})
+R: {"Yes" if sum(vs) > 100 else "No"}, together they collected £{sum(vs)}.
+
+=== hockey-assists
+a = 3..25
+b = 3..25
+c = 3..25
+d = 3..25
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let srt = sorted(vs)
+Q: Assists this season: {a} for Lund, {b} for Moss, {c} for Nilsen, {d} for Olsen. What's the difference between the best and the second best?
+V: let ass = [{a}, {b}, {c}, {d}]
+let best = max(ass)
+answer best - max([x for x in ass where x < best])
+A: {srt[3] - srt[2]}
+R: The best has {srt[3] - srt[2]} more than the second best.
+
+=== nine-to-five-hours
+a = 6..10
+b = 6..10
+c = 6..10
+d = 6..10
+e = 6..10
+let vs = [a, b, c, d, e]
+if sum(vs) > 40
+Q: Hours at work Mon to Fri: {a}, {b}, {c}, {d}, {e}. Over the 40 hours I'm contracted for, by how many?
+V: answer ({a} + {b} + {c} + {d} + {e}) - 40
+A: {sum(vs) - 40}
+R: You worked {sum(vs) - 40} hours over.
+
+=== three-chess-games
+a = 0..8
+b = 0..8
+c = 0..8
+let vs = [a, b, c]
+if len(set(vs)) == 3 and min(vs) >= 1
+let nm = ["Rani", "Sol", "Tuva"]
+Q: Wins at chess club this term: Rani won {a:w}, Sol won {b:w}, Tuva won {c:w}. Who won most?
+V: let wins = {{"Rani": {a}, "Sol": {b}, "Tuva": {c} }}
+let best = max(values(wins))
+answer first([p for p in keys(wins) where get(wins, p) = best])
+A: "{nm[vs.index(max(vs))]}"
+R: {nm[vs.index(max(vs))]} won most.
+
+=== paper-round-pay
+a = 30..90 / 5
+b = 30..90 / 5
+c = 30..90 / 5
+d = 30..90 / 5
+let vs = [a, b, c, d]
+also: 4
+Q: Four weekends of paper round pay: {a:2}, {b:2}, {c:2}, {d:2}. What's the average per weekend?
+V: answer round(({a} + {b} + {c} + {d}) / 4, 2)
+A: {dec(sum(vs) / 4, 2)}
+R: You made {dec(sum(vs) / 4, 2):2} a weekend on average.
+
+=== highest-lowest-temps
+a = 5..30
+b = 5..30
+c = 5..30
+d = 5..30
+e = 5..30
+let vs = [a, b, c, d, e]
+if len(set(vs)) == 5
+Q: Five days of temperatures (degrees): {a}, {b}, {c}, {d}, {e}. Hottest and coldest day?
+V: let t = [{a}, {b}, {c}, {d}, {e}]
+answer (hottest: max(t), coldest: min(t))
+A: (hottest: {max(vs)}, coldest: {min(vs)})
+R: The hottest day was {max(vs)} degrees and the coldest was {min(vs)}.
+
+=== lunch-money-short
+a = 3..12
+b = 3..12
+c = 3..12
+let vs = [a, b, c]
+if sum(1 for x in vs if x < 8) in (1, 2)
+let nm = ["Nate", "Orla", "Pavit"]
+let short = [n for n, x in zip(nm, vs) if x < 8]
+Q: School lunch is 8 dollars. Nate brought {a}, Orla brought {b}, Pavit brought {c}. Who can't pay?
+V: let cash = {{"Nate": {a}, "Orla": {b}, "Pavit": {c} }}
+answer [p for p in keys(cash) where get(cash, p) < 8]
+A: {short}
+R: {" and ".join(short)} can't pay for lunch.
+
+=== forest-trees
+a = 12..90
+b = 12..90
+c = 12..90
+d = 12..90
+let vs = [a, b, c, d]
+Q: Trees counted in four plots: {a}, {b}, {c}, {d}. What's the total, and which plot count is the biggest?
+V: let trees = [{a}, {b}, {c}, {d}]
+answer (total: sum(trees), biggest: max(trees))
+A: (total: {sum(vs)}, biggest: {max(vs)})
+R: {sum(vs)} trees in all, and the biggest plot has {max(vs)}.
+
+=== pilots-hours
+a = 120..900 / 10
+b = 120..900 / 10
+if a != b
+let nm = ["Capt. Reyes", "Capt. Silva"]
+Q: Captain Reyes has {a} flight hours and Captain Silva has {b}. Who has more?
+V: answer if {a} > {b} then "Reyes" else "Silva"
+A: "{"Reyes" if a > b else "Silva"}"
+R: Captain {"Reyes" if a > b else "Silva"} has more flight hours.
+
+=== relay-legs
+a = 48..70
+b = 48..70
+c = 48..70
+d = 48..70
+let vs = [a, b, c, d]
+Q: Relay legs ran in {a}, {b}, {c} and {d} seconds. What was the total team time in seconds?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: The team time was {sum(vs)} seconds.
+Q: and the fastest single leg?
+V: answer min([{a}, {b}, {c}, {d}])
+A: {min(vs)}
+R: The fastest leg took {min(vs)} seconds.
+
+=== bookclub-pages-left
+a = 40..250
+b = 40..250
+c = 40..250
+let vs = [a, b, c]
+if len(set(vs)) == 3 and max(vs) - min(vs) > 1
+Q: Pages left to read: Cormac {a}, Dalia {b}, Eitan {c}. How many fewer pages does the one furthest along have left than the one furthest behind?
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {max(vs) - min(vs)}
+R: {max(vs) - min(vs)} fewer pages.
+
+=== ten-players-top
+a = 5..40
+b = 5..40
+c = 5..40
+d = 5..40
+e = 5..40
+f = 5..40
+let vs = [a, b, c, d, e, f]
+if len(set(vs)) == 6
+let nm = ["Ashby", "Bosco", "Carys", "Delano", "Efua", "Finn"]
+let srt = sorted(vs)
+Q: points per player: Ashby {a}, Bosco {b}, Carys {c}, Delano {d}, Efua {e}, Finn {f}. Who came second from last?
+V: let pts = {{"Ashby": {a}, "Bosco": {b}, "Carys": {c}, "Delano": {d}, "Efua": {e}, "Finn": {f} }}
+let least = min(values(pts))
+let next = min([v for v in values(pts) where v > least])
+answer first([p for p in keys(pts) where get(pts, p) = next])
+A: "{nm[vs.index(srt[1])]}"
+R: {nm[vs.index(srt[1])]} came second from last.
+
+=== marbles-three-kids
+a = 8..60
+b = 8..60
+c = 8..60
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Oskar", "Pia", "Quincy"]
+Q: Oskar has {a} marbles, Pia has {b}, Quincy has {c}. Put the names in order, most marbles first.
+V: let m = {{"Oskar": {a}, "Pia": {b}, "Quincy": {c} }}
+answer [first([p for p in keys(m) where get(m, p) = v]) for v in reverse(sort(values(m)))]
+A: {[nm[vs.index(x)] for x in sorted(vs, reverse=True)]}
+R: Most to fewest: {", ".join(nm[vs.index(x)] for x in sorted(vs, reverse=True))}.
+
+=== tip-jar-days
+a = 12..60
+b = 12..60
+c = 12..60
+d = 12..60
+let vs = [a, b, c, d]
+Q: The tip jar had {a} dollars on Thursday, {b} on Friday, {c} on Saturday and {d} on Sunday. How much over the four days?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(vs)}
+R: {sum(vs)} dollars over the four days.
+
+=== older-sibling-diff
+a = 6..20
+b = 6..20
+c = 6..20
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let srt = sorted(vs)
+Q: Our kids are {a}, {b} and {c}. How big is the gap between the two oldest?
+V: let ages = [{a}, {b}, {c}]
+let old = max(ages)
+answer old - max([x for x in ages where x < old])
+A: {srt[2] - srt[1]}
+R: The two oldest are {srt[2] - srt[1]} years apart.
+
+=== taxi-fares-compare
+a = 8..45
+b = 8..45
+c = 8..45
+let vs = [a, b, c]
+Q: Three taxi rides cost {a} euros, {b} euros and {c} euros. All in?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: {sum(vs)} euros all in.
+
+=== which-is-heaviest-box
+a = 3..30
+b = 3..30
+c = 3..30
+d = 3..30
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+Q: boxes: {a} kg, {b} kg, {c} kg, {d} kg. lightest and heaviest?
+V: let kg = [{a}, {b}, {c}, {d}]
+answer (lightest: min(kg), heaviest: max(kg))
+A: (lightest: {min(vs)}, heaviest: {max(vs)})
+R: The lightest is {min(vs)} kg and the heaviest is {max(vs)} kg.
+
+=== sleepover-snacks
+a = 2..14
+b = 2..14
+c = 2..14
+let vs = [a, b, c]
+also: 10
+if len(set(vs)) == 3
+let nm = ["Rahel", "Soraya", "Tomas"]
+Q: Rahel ate {a} biscuits, Soraya ate {b}, Tomas ate {c}. How many of them ate more than ten?
+V: let ate = {{"Rahel": {a}, "Soraya": {b}, "Tomas": {c} }}
+answer count p in values(ate) where p > 10
+A: {sum(1 for x in vs if x > 10)}
+R: {"Nobody" if sum(1 for x in vs if x > 10) == 0 else str(sum(1 for x in vs if x > 10)) + " of them"} ate more than ten.
+
+=== sprint-final-lines
+a = 9.8..12.8 / 0.1
+b = 9.8..12.8 / 0.1
+c = 9.8..12.8 / 0.1
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Lane 1", "Lane 2", "Lane 3"]
+Q: Lane 1 - {a} s
+Lane 2 - {b} s
+Lane 3 - {c} s
+Which lane won?
+V: let t = {{"Lane 1": {a}, "Lane 2": {b}, "Lane 3": {c} }}
+let fast = min(values(t))
+answer first([p for p in keys(t) where get(t, p) = fast])
+A: "{nm[vs.index(min(vs))]}"
+R: {nm[vs.index(min(vs))]} won, in {min(vs)} s.
+
+=== crossing-the-pass
+a = 25..90
+b = 25..90
+let vs = [a, b]
+if a != b
+Q: My dad is {a} and my uncle is {b}. How many years older is the older one?
+V: answer abs({a} - {b})
+A: {abs(a - b)}
+R: {abs(a - b)} years older.
+
+=== festival-attendance
+a = 800..4800 / 100
+b = 800..4800 / 100
+c = 800..4800 / 100
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Friday", "Saturday", "Sunday"]
+Q: The festival drew {a} people on Friday, {b} on Saturday and {c} on Sunday. Busiest day, and the three-day total?
+V: let crowd = {{"Friday": {a}, "Saturday": {b}, "Sunday": {c} }}
+let best = max(values(crowd))
+answer (day: first([p for p in keys(crowd) where get(crowd, p) = best]), total: sum(values(crowd)))
+A: (day: "{nm[vs.index(max(vs))]}", total: {sum(vs)})
+R: {nm[vs.index(max(vs))]} was busiest, and the three days drew {sum(vs)} people.
+
+=== hand-me-downs
+a = 2..12
+b = 2..12
+c = 2..12
+d = 2..12
+let vs = [a, b, c, d]
+also: 6
+if sum(1 for x in vs if x > 6) in (1, 2, 3)
+Q: The four of us are aged {a:w}, {b:w}, {c:w} and {d:w}. How many of us are over six?
+V: answer count g in [{a}, {b}, {c}, {d}] where g > 6
+A: {sum(1 for x in vs if x > 6)}
+R: {sum(1 for x in vs if x > 6)} of you are over six.
+
+=== bedtime-gap
+a = 18..23
+b = 18..23
+if a != b
+Q: Our two children go to bed at {a}:00 and {b}:00 on a school night. How many hours apart is that?
+V: answer abs({a} - {b})
+A: {abs(a - b)}
+R: {abs(a - b)} {"hour" if abs(a - b) == 1 else "hours"} apart.
+
+=== sum-of-three-rounds
+a = 5..30
+b = 5..30
+c = 5..30
+let vs = [a, b, c]
+also: 2
+Q: Round 1: {a}, round 2: {b}, round 3: {c}. If I double the total, what do I get?
+V: answer 2 * ({a} + {b} + {c})
+A: {2 * sum(vs)}
+R: Double the total is {2 * sum(vs)}.
+
+=== soup-kitchen-bowls
+a = 40..160
+b = 40..160
+c = 40..160
+d = 40..160
+let vs = [a, b, c, d]
+also: 400
+Q: Bowls of soup served: Monday {a}, Tuesday {b}, Wednesday {c}, Thursday {d}. Did we pass 400 bowls?
+V: let total = {a} + {b} + {c} + {d}
+answer (passed: total > 400, total: total)
+A: (passed: {"true" if sum(vs) > 400 else "false"}, total: {sum(vs)})
+R: {"Yes" if sum(vs) > 400 else "No"}, you served {sum(vs)} bowls.
+
+=== slowest-and-fastest-rows
+a = 15..45
+b = 15..45
+c = 15..45
+d = 15..45
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Una", "Vasco", "Wen", "Xan"]
+Q: Una {a}
+Vasco {b}
+Wen {c}
+Xan {d}
+(minutes to do the crossword). Who was the fastest and who the slowest?
+V: let mins = {{"Una": {a}, "Vasco": {b}, "Wen": {c}, "Xan": {d} }}
+let fast = min(values(mins))
+let slow = max(values(mins))
+answer (fastest: first([p for p in keys(mins) where get(mins, p) = fast]), slowest: first([p for p in keys(mins) where get(mins, p) = slow]))
+A: (fastest: "{nm[vs.index(min(vs))]}", slowest: "{nm[vs.index(max(vs))]}")
+R: {nm[vs.index(min(vs))]} was fastest and {nm[vs.index(max(vs))]} was slowest.
+
+=== rounds-won-diff
+a = 2..14
+b = 2..14
+if a != b
+Q: Hedda won {a:w} rounds and Ivar won {b:w}. By how many rounds did the winner win?
+V: answer abs({a} - {b})
+A: {abs(a - b)}
+R: The winner won by {abs(a - b)} {"round" if abs(a - b) == 1 else "rounds"}.
+
+=== bill-share-prices
+a = 5..40
+b = 5..40
+c = 5..40
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Jo", "Kit", "Lou"]
+Q: Jo owes {a} bucks, Kit owes {b}, Lou owes {c}. Who owes the most, and what do they owe altogether?
+V: let owe = {{"Jo": {a}, "Kit": {b}, "Lou": {c} }}
+let best = max(values(owe))
+answer (who: first([p for p in keys(owe) where get(owe, p) = best]), all_owed: sum(values(owe)))
+A: (who: "{nm[vs.index(max(vs))]}", all_owed: {sum(vs)})
+R: {nm[vs.index(max(vs))]} owes the most, and between them it's {sum(vs)} bucks.
+
+=== sports-day-houses
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Oak", "Elm", "Ash", "Birch"]
+Q: Sports day totals for the houses: Oak {a}, Elm {b}, Ash {c}, Birch {d}. Which house came last, and how far behind the leaders?
+V: let h = {{"Oak": {a}, "Elm": {b}, "Ash": {c}, "Birch": {d} }}
+let least = min(values(h))
+answer (house: first([p for p in keys(h) where get(h, p) = least]), behind: max(values(h)) - least)
+A: (house: "{nm[vs.index(min(vs))]}", behind: {max(vs) - min(vs)})
+R: {nm[vs.index(min(vs))]} came last, {max(vs) - min(vs)} points behind the leaders.
+
+=== lottery-numbers-sum
+a = 1..49
+b = 1..49
+c = 1..49
+d = 1..49
+e = 1..49
+f = 1..49
+let vs = [a, b, c, d, e, f]
+if len(set(vs)) == 6
+Q: Lottery balls drawn: {a}, {b}, {c}, {d}, {e}, {f}. Biggest ball?
+V: answer max([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {max(vs)}
+R: The biggest ball was {max(vs)}.
+
+=== school-run-minutes
+a = 8..35
+b = 8..35
+c = 8..35
+let vs = [a, b, c]
+Q: Walking to school takes Lena {a} minutes, Mika {b} minutes and Nuno {c} minutes. Altogether how many minutes of walking is that each morning?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: That's {sum(vs)} minutes of walking each morning.
+
+=== most-and-total-words
+a = 4..30
+b = 4..30
+c = 4..30
+d = 4..30
+e = 4..30
+let vs = [a, b, c, d, e]
+if len(set(vs)) == 5
+let nm = ["Gus", "Hana", "Ivor", "Jules", "Kris"]
+Q: Gus {a}, Hana {b}, Ivor {c}, Jules {d}, Kris {e}: that's how many pushups each did. Who did most?
+V: let up = {{"Gus": {a}, "Hana": {b}, "Ivor": {c}, "Jules": {d}, "Kris": {e} }}
+let best = max(values(up))
+answer first([p for p in keys(up) where get(up, p) = best])
+A: "{nm[vs.index(max(vs))]}"
+R: {nm[vs.index(max(vs))]} did the most.
+Q: What do they all come to?
+V: answer {a} + {b} + {c} + {d} + {e}
+A: {sum(vs)}
+R: They all come to {sum(vs)} pushups.
+
+=== two-teams-three-each
+a = 5..30
+b = 5..30
+c = 5..30
+d = 5..30
+e = 5..30
+f = 5..30
+let vs = [a, b, c, d, e, f]
+if a + b + c != d + e + f
+Q: Team Fox: {a}, {b}, {c}. Team Owl: {d}, {e}, {f}. Which team has the bigger total, and by how much?
+V: let fox = {a} + {b} + {c}
+let owl = {d} + {e} + {f}
+answer (team: if fox > owl then "Fox" else "Owl", by: abs(fox - owl))
+A: (team: "{"Fox" if a + b + c > d + e + f else "Owl"}", by: {abs(a + b + c - d - e - f)})
+R: Team {"Fox" if a + b + c > d + e + f else "Owl"} has the bigger total, by {abs(a + b + c - d - e - f)}.
+
+=== long-chatty-three
+a = 15..60
+b = 15..60
+c = 15..60
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Perpetua", "Quentin", "Roberta"]
+Q: So we had this little contest at work last Friday, nothing serious, and Perpetua got {a} paperclips into the cup, Quentin got {b}, and Roberta, who cheated a bit I think, got {c}. Anyway, who actually got the most in?
+V: let clips = {{"Perpetua": {a}, "Quentin": {b}, "Roberta": {c} }}
+let best = max(values(clips))
+answer first([p for p in keys(clips) where get(clips, p) = best])
+A: "{nm[vs.index(max(vs))]}"
+R: {nm[vs.index(max(vs))]} got the most in, with {max(vs)}.
+
+=== plain-total-ages
+a = 60..95
+b = 60..95
+Q: grandma {a}, grandpa {b}. sum of ages?
+V: answer {a} + {b}
+A: {a + b}
+R: Together they're {a + b} years.
+
+=== bakers-dozen
+a = 3..9
+b = 3..9
+c = 3..9
+let vs = [a, b, c]
+also: 12
+if sum(vs) < 11
+Q: A dozen buns were baked. Sara took {a}, Tim took {b} and Uma took {c}. How many are left?
+V: answer 12 - ({a} + {b} + {c})
+A: {12 - sum(vs)}
+R: {12 - sum(vs)} {"bun is" if 12 - sum(vs) == 1 else "buns are"} left.
+
+=== median-free-spread
+a = 50..80
+b = 50..80
+c = 50..80
+d = 50..80
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+Q: Cyclist top speeds were {a}, {b}, {c}, {d} (in km per hour). Which are the two fastest? Give me the speeds, fastest first.
+V: let s = [{a}, {b}, {c}, {d}]
+let top = max(s)
+answer [top, max([x for x in s where x < top])]
+A: {sorted(vs, reverse=True)[:2]}
+R: The two fastest were {sorted(vs, reverse=True)[0]} and {sorted(vs, reverse=True)[1]} km per hour.
+
+=== dive-scores
+a = 5..10
+b = 5..10
+c = 5..10
+d = 5..10
+e = 5..10
+let vs = [a, b, c, d, e]
+if len(set(vs)) >= 3
+Q: Five judges scored the dive {a}, {b}, {c}, {d} and {e}. Drop the highest and the lowest, then add up the rest.
+V: let j = [{a}, {b}, {c}, {d}, {e}]
+answer sum(j) - max(j) - min(j)
+A: {sum(vs) - max(vs) - min(vs)}
+R: The middle three add up to {sum(vs) - max(vs) - min(vs)}.
+
+=== coins-in-pockets
+a = 3..20
+b = 3..20
+c = 3..20
+d = 3..20
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Brigid", "Cato", "Dilnoza", "Enzo"]
+Q: Does Cato have more coins than Enzo? Brigid has {a}, Cato has {b}, Dilnoza has {c}, Enzo has {d}.
+V: answer (more: {b} > {d}, cato: {b}, enzo: {d})
+A: (more: {"true" if b > d else "false"}, cato: {b}, enzo: {d})
+R: {"Yes" if b > d else "No"}, Cato has {b} and Enzo has {d}.
+
+=== reading-minutes-daily
+a = 10..60 / 5
+b = 10..60 / 5
+c = 10..60 / 5
+d = 10..60 / 5
+e = 10..60 / 5
+let vs = [a, b, c, d, e]
+also: 5
+Q: Minutes I read each school day: {a}, {b}, {c}, {d}, {e}. Average a day?
+V: answer round(({a} + {b} + {c} + {d} + {e}) / 5, 1)
+A: {dec(sum(vs) / 5, 1)}
+R: You read {dec(sum(vs) / 5, 1)} minutes a day on average.
+
+=== goalie-saves
+a = 4..18
+b = 4..18
+c = 4..18
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Rik", "Stina", "Taro"]
+Q: Saves made by Rik {a}, Stina {b} and Taro {c} in the cup final. Whose goalkeeping was the weakest?
+V: let sv = {{"Rik": {a}, "Stina": {b}, "Taro": {c} }}
+let least = min(values(sv))
+answer first([p for p in keys(sv) where get(sv, p) = least])
+A: "{nm[vs.index(min(vs))]}"
+R: {nm[vs.index(min(vs))]} made the fewest saves.
+
+=== wedding-guests
+a = 20..120
+b = 20..120
+c = 20..120
+let vs = [a, b, c]
+Q: the bride invited {a} people, the groom invited {b} and the parents added {c}. headcount?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: {sum(vs)} guests in all.
+
+=== runner-up-points
+a = 40..100
+b = 40..100
+c = 40..100
+d = 40..100
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let srt = sorted(vs)
+Q: Final points were {a}, {b}, {c} and {d}. How many points did second place get?
+V: let p = [{a}, {b}, {c}, {d}]
+let best = max(p)
+answer max([x for x in p where x < best])
+A: {srt[2]}
+R: Second place got {srt[2]} points.
+
+=== grocery-three-people
+a = 15..95 / 0.5
+b = 15..95 / 0.5
+c = 15..95 / 0.5
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Wei", "Xiomara", "Yannick"]
+Q: Groceries this week: Wei {a:2}, Xiomara {b:2}, Yannick {c:2}. Who spent the least, and what did the three spend in total?
+V: let spent = {{"Wei": {a}, "Xiomara": {b}, "Yannick": {c} }}
+let least = min(values(spent))
+answer (who: first([p for p in keys(spent) where get(spent, p) = least]), total: sum(values(spent)))
+A: (who: "{nm[vs.index(min(vs))]}", total: {sum(vs)})
+R: {nm[vs.index(min(vs))]} spent the least, and the three spent {sum(vs):2} in total.
+
+=== just-the-top
+a = 20..99
+b = 20..99
+c = 20..99
+d = 20..99
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Dolph", "Esther", "Fumi", "Gregor"]
+Q: just tell me the winner: Dolph {a}, Esther {b}, Fumi {c}, Gregor {d}
+V: let s = {{"Dolph": {a}, "Esther": {b}, "Fumi": {c}, "Gregor": {d} }}
+let best = max(values(s))
+answer first([p for p in keys(s) where get(s, p) = best])
+A: "{nm[vs.index(max(vs))]}"
+R: {nm[vs.index(max(vs))]}.
+
+=== stair-steps
+a = 12..40
+b = 12..40
+if a != b
+Q: My building has {a} steps up to the flat and my mother's has {b}. Whose has more, and by how many steps?
+V: answer (who: if {a} > {b} then "mine" else "mother's", more: abs({a} - {b}))
+A: (who: "{"mine" if a > b else "mother's"}", more: {abs(a - b)})
+R: {"Yours has" if a > b else "Your mother's has"} {abs(a - b)} more steps.
+
+=== trucks-loads
+a = 2..9
+b = 2..9
+c = 2..9
+d = 2..9
+let vs = [a, b, c, d]
+also: 4
+Q: Loads carried by the four trucks today: {a}, {b}, {c}, {d}. How many loads in all, and what's the average per truck?
+V: let loads = [{a}, {b}, {c}, {d}]
+answer (total: sum(loads), average: round(mean(loads), 1))
+A: (total: {sum(vs)}, average: {dec(sum(vs) / 4, 1)})
+R: {sum(vs)} loads in all, {dec(sum(vs) / 4, 1)} per truck on average.
+
+=== juggling-catches
+a = 10..90
+b = 10..90
+c = 10..90
+let vs = [a, b, c]
+if len(set(vs)) == 3
+let nm = ["Phoebe", "Quasim", "Ruth"]
+Q: Juggling catches without a drop: Phoebe {a}, Quasim {b}, Ruth {c}. How many more did the best have than the worst?
+V: answer max([{a}, {b}, {c}]) - min([{a}, {b}, {c}])
+A: {max(vs) - min(vs)}
+R: The best had {max(vs) - min(vs)} more catches than the worst.
+
+=== table-tennis-rank
+a = 5..21
+b = 5..21
+c = 5..21
+d = 5..21
+let vs = [a, b, c, d]
+if len(set(vs)) == 4
+let nm = ["Zita", "Abdul", "Bjork", "Carmen"]
+Q: Games won in the league: Zita {a}, Abdul {b}, Bjork {c}, Carmen {d}. Order them from fewest wins to most.
+V: let w = {{"Zita": {a}, "Abdul": {b}, "Bjork": {c}, "Carmen": {d} }}
+answer [first([p for p in keys(w) where get(w, p) = v]) for v in sort(values(w))]
+A: {[nm[vs.index(x)] for x in sorted(vs)]}
+R: From fewest to most wins: {", ".join(nm[vs.index(x)] for x in sorted(vs))}.
+
+=== paid-nothing
+a = 0..40 / 10
+b = 0..40 / 10
+c = 0..40 / 10
+d = 0..40 / 10
+let vs = [a, b, c, d]
+if sum(1 for x in vs if x == 0) == 1
+let nm = ["Maud", "Nicanor", "Ottavia", "Pedro"]
+let who = nm[vs.index(0)]
+Q: Entry money collected: Maud {a}, Nicanor {b}, Ottavia {c}, Pedro {d}. Somebody hasn't paid anything at all. Who?
+V: let paid = {{"Maud": {a}, "Nicanor": {b}, "Ottavia": {c}, "Pedro": {d} }}
+answer first([p for p in keys(paid) where get(paid, p) = 0])
+A: "{who}"
+R: {who} hasn't paid anything yet.
+
+=== lengths-of-rivers
+a = 120..900 / 10
+b = 120..900 / 10
+c = 120..900 / 10
+let vs = [a, b, c]
+if len(set(vs)) == 3
+Q: Three rivers run {a}, {b} and {c} kilometres. How long are they if you put them end to end?
+V: answer {a} + {b} + {c}
+A: {sum(vs)}
+R: End to end they'd be {sum(vs)} kilometres long.
+
+=== board-meeting-minutes
+a = 20..90 / 5
+b = 20..90 / 5
+c = 20..90 / 5
+d = 20..90 / 5
+let vs = [a, b, c, d]
+Q: Four meetings ran {a}, {b}, {c} and {d} minutes. What was the longest one?
+V: answer max([{a}, {b}, {c}, {d}])
+A: {max(vs)}
+R: The longest ran {max(vs)} minutes.

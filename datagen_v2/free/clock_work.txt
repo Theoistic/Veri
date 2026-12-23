@@ -1,0 +1,2537 @@
+=== three-in-a-row
+s = 480..600 / 15
+a = 30..90 / 15
+b = 20..60 / 10
+c = 15..45 / 15
+let e = s + a + b + c
+Q: I've got three meetings in a row starting at {s:t}, lasting {a}, {b} and {c} minutes with no gaps. When am I free?
+V: answer time({floor(s/60)}, {s%60}) + {a} min + {b} min + {c} min
+A: time({floor(e/60)}, {e%60})
+R: You're free from {e:T}.
+R: The last meeting ends at {e:T}.
+
+=== lunch-shift
+s = 6..9
+d = 7..11
+b = 30..60 / 15
+let e = s + d
+Q: Starts at {s}:00 in the morning, works {d} hours, 24-hour clock. What time does the shift end?
+V: answer time({s}, 0) + {d} h
+A: time({e}, 0)
+R: The shift ends at {e}:00.
+R: You finish at {e}:00.
+Q: The {b} minutes of lunch is unpaid, how many paid hours is that?
+V: answer {d} h - {b} min
+A: {d - b/60} h
+R: That is {d - b/60} hours paid.
+
+=== wait-queue
+n = 8..25
+m = 3..9
+Q: {n:w} people are waiting and the clerk takes {m} minutes per person. How long until the last one is done?
+V: answer {n} * {m} min
+A: {n*m} min
+R: About {n*m} minutes in all.
+R: {n*m} minutes, if she never takes a break.
+
+=== night-machine
+s = 17..22
+d = 6..11
+let e = (s + d) % 24
+if s + d > 24
+Q: Put the printer on a job at {s}:00 and it runs for {d} hours. When is it done, as a clock time next morning?
+V: answer time({s}, 0) + {d} h - 24 h
+A: time({e}, 0)
+R: It finishes at {e}:00 in the morning.
+R: Ready at {e}:00 the next day.
+
+=== every-20
+s = 8..10
+k = 4..9
+also: 1
+let t = s*60 + (k-1)*20
+Q: Bus leaves every 20 minutes, first one at {s}:00. If I count that first one, when does number {k:w} go?
+V: answer time({s}, 0) + ({k} - 1) * 20 min
+A: time({floor(t/60)}, {t%60})
+R: Bus number {k} leaves at {t:t}.
+R: That one goes at {t:t}.
+
+=== london-call
+s = 9..15
+z = 5..8
+city = New York | Chicago | Toronto | Boston
+Q: Our London team dials in at {s}:00 their time. {city} is {z} hours behind London. What time is it for me in {city}?
+V: answer time({s}, 0) - {z} h
+A: time({s - z}, 0)
+R: In {city} it is {s - z}:00.
+R: {s - z}:00 in {city}, so set an alarm.
+
+=== interview-slots
+s = 8..10
+e = 15..17
+m = 30..50 / 5
+let span = (e - s) * 60
+if span >= 4 * m
+Q: Interview room is free from {s}:00 to {e}:00 and each interview takes {m} minutes, back to back. How many interviews fit?
+V: let span = time({e}, 0) - time({s}, 0)
+answer floor(span / {m} min)
+A: {floor(span/m)}
+R: {floor(span/m)} interviews fit.
+R: You can fit {floor(span/m)}.
+
+=== deadline-hours
+n = 13..15
+m = 0..50 / 10
+w = 2..4
+dl = 17..19
+let done = n*60 + m + w*60
+Q: It's {n}:{m:2} now and the report is due at {dl}:00. I need {w} hours for it. Will I make it, and when would I finish?
+V: let done = time({n}, {m}) + {w} h
+answer (fits: done <= time({dl}, 0), done: done)
+A: (fits: {"true" if done <= dl*60 else "false"}, done: time({floor(done/60)}, {done%60}))
+R: {"Yes" if done <= dl*60 else "No"}, you would finish at {done:t}.
+R: {"Yes, you make it" if done <= dl*60 else "No, you miss it"}, done at {done:t}.
+
+=== class-bells
+s = 480..540 / 5
+a = 40..55 / 5
+g = 5..10 / 5
+let e = s + 3*a + 2*g
+also: 2
+Q: School starts {s:t}. Three lessons of {a} minutes, with a {g} minute break between each. When is the third one over?
+V: answer time({s//60}, {s%60}) + 3 * {a} min + 2 * {g} min
+A: time({e//60}, {e%60})
+R: The third lesson ends at {e:t}.
+R: Out at {e:t}, after two short breaks.
+
+=== pizza-timer
+n = 3..8
+m = 12..25
+Q: oven timer is {m} min, {n:w} trays go in one after the other, how long in total
+V: answer {n} * {m} min
+A: {n*m} min
+R: {n*m} minutes in all.
+R: That adds up to {n*m} minutes.
+
+=== tea-breaks
+a = 4..7
+b = 10..20 / 5
+c = 30..60 / 15
+let tot = a*b + c
+Q: My shift has {a:w} tea breaks of {b} minutes and one dinner break of {c} minutes. How much of the day is break time, in minutes?
+V: answer {a} * {b} min + {c} min
+A: {tot} min
+R: Break time comes to {tot} minutes.
+R: {tot} minutes of the shift are breaks.
+
+=== pill-every-8
+s = 6..9
+Q: Tablet every 8 hours, first dose {s}:00 in the morning. What time is the second dose?
+V: answer time({s}, 0) + 8 h
+A: time({s+8}, 0)
+R: The second dose is at {s+8}:00.
+R: Take it at {s+8}:00.
+
+=== lessons-per-day
+h = 5..7
+m = 45..55 / 5
+let span = h * 60
+also: 60
+Q: Pupils are in school {h} hours a day and a lesson is {m} minutes. Ignoring breaks, how many whole lessons is that, and how many minutes are left over?
+V: answer (lessons: ({h} * 60) div {m}, left: ({h} * 60) mod {m})
+A: (lessons: {span//m}, left: {span%m})
+R: {span//m} lessons with {span%m} minutes left over.
+R: You get {span//m} full lessons and {span%m} minutes spare.
+
+=== printer-night
+n = 400..900 / 50
+r = 20..45 / 5
+let mins = n / r
+if n % r == 0
+Q: The big printer does {r} pages a minute. Left it overnight with a job of {n} pages, how long will it take in minutes?
+V: answer {n} / {r}
+A: {n/r}
+R: It will take {n/r} minutes.
+R: About {n/r} minutes, so it is done long before morning.
+
+=== exam-finish
+s = 540..600 / 15
+d = 90..180 / 15
+x = 0..30 / 15
+let e = s + d + x
+if x > 0
+Q: Exam begins at {s:t}, it's {d} minutes and kids with extra time get {x} more. When must the extra-time room stop writing?
+V: answer time({s//60}, {s%60}) + {d} min + {x} min
+A: time({e//60}, {e%60})
+R: They stop at {e:t}.
+R: Pens down at {e:t} for the extra-time room.
+
+=== zoom-zones
+s = 9..14
+z = 1..9
+a = Sydney | Singapore | Dubai | Tokyo
+if s - z >= 1
+Q: {a} is {z} hours ahead of us. Your meeting there is at {s}:00 their time, what's the time on our clocks?
+V: answer time({s}, 0) - {z} h
+A: time({s-z}, 0)
+R: It's {s-z}:00 for us.
+R: {s-z}:00 on our side.
+
+=== laps-training
+n = 6..14
+m = 4..7
+Q: coach says run {n} laps and each takes about {m} minutes. we start at 16:00, are we done by 17:30?
+V: let end = time(16, 0) + {n} * {m} min
+answer (done: end <= time(17, 30), end: end)
+A: (done: {"true" if 960 + n*m <= 1050 else "false"}, end: time({(960+n*m)//60}, {(960+n*m)%60}))
+R: {"Yes" if 960 + n*m <= 1050 else "No"}, you finish at {960+n*m:T}.
+R: {"Yes" if 960 + n*m <= 1050 else "No"}. The last lap ends at {960+n*m:T}.
+
+=== slot-rotas
+d = 3..6
+h = 8
+w = 20..40 / 5
+Q: Reception is covered {d} days this week, {h} hours a day. Rota says nobody works over {w} hours a week. Is that rota ok?
+V: let total = {d} * {h} h
+answer (ok: total <= {w} h, total: total)
+A: (ok: {"true" if d*h <= w else "false"}, total: {d*h} h)
+R: {"Yes" if d*h <= w else "No"}, it is {d*h} hours against a limit of {w}.
+R: {"Yes" if d*h <= w else "No"}: {d*h} hours covered, the limit is {w}.
+
+=== meeting-list-sum
+a = 20..60 / 5
+b = 15..45 / 5
+c = 30..90 / 15
+d = 10..30 / 5
+let tot = a + b + c + d
+Q: Today's meetings are {a}, {b}, {c} and {d} minutes. How many minutes is that altogether?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {tot}
+R: {tot} minutes of meetings.
+R: That's {tot} minutes in all.
+
+=== longest-call
+a = 20..60 / 5
+b = 15..45 / 5
+c = 30..90 / 15
+d = 10..30 / 5
+e = 25..75 / 5
+Q: Calls this morning ran {a}, {b}, {c}, {d} and {e} min. Which was the longest, how long?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer max(xs)
+A: {max(a,b,c,d,e)}
+R: The longest call was {max(a,b,c,d,e)} minutes.
+R: {max(a,b,c,d,e)} minutes was the longest.
+
+=== average-lesson
+a = 40..60 / 5
+b = 35..55 / 5
+c = 45..65 / 5
+d = 30..50 / 5
+Q: Four lessons lasted {a}, {b}, {c} and {d} minutes. What was the average length, to one decimal?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: On average a lesson lasted {dec((a+b+c+d)/4, 1)} minutes.
+R: About {dec((a+b+c+d)/4, 1)} minutes each.
+
+=== long-meetings-count
+a = 20..80 / 5
+b = 15..95 / 5
+c = 30..90 / 15
+d = 10..70 / 5
+e = 25..75 / 5
+f = 10..100 / 10
+Q: Meetings this week lasted {a}, {b}, {c}, {d}, {e} and {f} minutes. How many of them went past an hour?
+V: let xs = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in xs where x > 60
+A: {sum(1 for x in [a,b,c,d,e,f] if x > 60)}
+R: {sum(1 for x in [a,b,c,d,e,f] if x > 60)} of them ran over an hour.
+R: Over an hour: {sum(1 for x in [a,b,c,d,e,f] if x > 60)}.
+
+=== due-date
+k = 7..28 / 7
+let d = date(2026, 9, 7) + days(k)
+let e = d + days(14)
+Q: Homework was handed out on {d}. It is due 14 days later. What is the due date?
+V: answer {d} + 14 days
+A: {e}
+R: It is due on {e}.
+R: Fourteen days on is {e}.
+
+=== days-left
+k = 20..90
+let d = date(2026, 3, 2) + days(k)
+Q: Term finishes on {d} and today is 2 March 2026. How many days is that?
+V: answer {d} - date(2026, 3, 2)
+A: {k} days
+R: {k} days to go.
+R: Only {k} days until term ends.
+
+=== due-weekday
+k = 5..40
+let d = date(2026, 5, 4) + days(k)
+let e = d
+Q: What day of the week is my project deadline, {d}?
+V: answer weekday({d})
+A: {weekday(d)}
+R: {d} is a {weekday(d)}.
+R: That deadline falls on a {weekday(d)}.
+
+=== train-every-15
+s = 7..9
+e = 10..12
+let n = (e - s) * 4 + 1
+also: 1
+Q: A shuttle runs every 15 minutes from {s}:00 to {e}:00, and it goes at both of those times too. How many departures is that?
+V: answer floor((time({e}, 0) - time({s}, 0)) / 15 min) + 1
+A: {n}
+R: {n} departures.
+R: The shuttle goes {n} times.
+
+=== every-8-hours
+s = 5..8
+Q: Machine is serviced every 8 hours, starting at {s}:00, and the first service counts. How many services are done between {s}:00 and the same time next day, the next-day one not counted?
+V: answer floor(24 h / 8 h)
+A: 3
+R: Three services.
+R: That is 3 services in a day.
+
+=== night-nurse
+s = 19..22
+d = 8..11
+let e = (s + d) % 24
+if s + d > 24
+Q: Night shift begins at {s}:00 and lasts {d} hours. What's the finish time in the morning?
+V: answer time({s}, 0) + {d} h - 24 h
+A: time({e}, 0)
+R: The shift ends at {e}:00.
+R: You're done at {e}:00 in the morning.
+
+=== queue-turn
+n = 6..20
+m = 3..8
+s = 540..660 / 5
+let e = s + n*m
+Q: Joined the helpdesk line at {s:t}, {n} people in front of me, each takes {m} minutes. What time do I get to the desk?
+V: answer time({s//60}, {s%60}) + {n} * {m} min
+A: time({e//60}, {e%60})
+R: Your turn comes at {e:t}.
+R: You'll be at the desk around {e:t}.
+
+=== washer-overnight
+s = 21..23
+k = 2..4
+c = 80..110 / 10
+let e = s*60 + k*c - 1440
+if e >= 0
+Q: Dishwasher is started at {s}:00 and does {k:w} cycles back to back, {c} minutes each. Done when, after midnight?
+V: answer time({s}, 0) + {k} * {c} min - 24 h
+A: time({e//60}, {e%60})
+R: It's finished at {e:t}.
+R: All cycles are done by {e:t} after midnight.
+
+=== slots-with-breaks
+s = 9
+n = 30..50 / 5
+b = 5..15 / 5
+let per = n + b
+let cnt = 480 // per
+Q: Clinic opens 9:00, closes 17:00. Each appointment is {n} min and then {b} min to clean up. How many appointments can we book in a day?
+V: let span = time(17, 0) - time(9, 0)
+answer floor(span / ({n} min + {b} min))
+A: {cnt}
+R: You can book {cnt} appointments.
+R: {cnt} a day.
+
+=== gap-hours-minutes
+a = 480..600 / 5
+b = 960..1100 / 5
+let g = b - a
+Q: I badged in at {a:t} and out at {b:t}. Gimme the time at work as hours and minutes.
+V: let gap = time({b//60}, {b%60}) - time({a//60}, {a%60})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {g//60}, minutes: {g%60} min)
+R: You were in for {g//60} hours and {g%60} minutes.
+R: {g//60} h {g%60} min on site.
+
+=== over-midnight-shift
+a = 1320..1410 / 15
+b = 360..450 / 15
+let g = b - a + 1440
+Q: Our baker clocks on at {a:t} and off at {b:t} the next morning. How many hours is the shift?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60}) + 24 h) in h
+A: {g/60} h
+R: The shift is {g/60} hours long.
+R: {g/60} hours, through the night.
+
+=== wage-and-bonus
+h = 6..10
+r = 11..19
+b = 5..25 / 5
+Q: Paid {r} dollars an hour, worked {h} hours today and got a {b} dollar tip on top. What did I take home?
+V: answer {h} * {r} + {b}
+A: {h*r + b}
+R: You took home ${h*r + b}.
+R: ${h*r + b} altogether.
+
+=== marking-hours
+n = 40..95 / 5
+r = 4..9
+let need = -(-n // r)
+Q: I have {n} essays to mark at {r} an hour. How many hours do I need to set aside? Part of an hour counts as a whole one.
+V: answer ceiling({n} / {r})
+A: {need}
+R: Set aside {need} hours.
+R: You need {need} hours at least.
+
+=== papers-per-hour
+n = 100..180 / 10
+r = 12..18 / 2
+Q: {n} exam papers, the marker gets through {r} per hour. How many full hours does she work, and how many papers are still unmarked after those?
+V: answer (hours: {n} div {r}, left: {n} mod {r})
+A: (hours: {n//r}, left: {n%r})
+R: {n//r} full hours, leaving {n%r} papers unmarked.
+R: After {n//r} hours there are {n%r} papers still to do.
+
+=== longer-than-planned
+m = 30..60 / 10
+p = 25..50 / 5
+let e = m * (100 + p) / 100
+Q: Stand-up was meant to take {m} minutes but it ran {p}% longer. How long was it really?
+V: answer {m} min * (1 + {p}%)
+A: {dec(e, 2)} min
+R: It took {dec(e,2)} minutes.
+R: {dec(e,2)} minutes in the end.
+
+=== emails-and-calls
+t = 60..180 / 30
+if t % 3 == 0
+Q: Emails took twice as long as calls and the two together took {t} minutes today. How long did I spend on emails and how long on calls?
+V: answer find emails, calls in 0..{t}
+  where emails = 2 * calls
+    and emails + calls = {t}
+A: 1 solution emails = {2*t//3}, calls = {t//3}
+R: {2*t//3} minutes on emails and {t//3} minutes on calls.
+R: Emails {2*t//3} min, calls {t//3} min.
+
+=== tokyo-handover
+s = 8..12
+z = 8..9
+let e = s + z
+if e <= 23
+Q: Handover with Tokyo is at {s}:00 our time, and Tokyo is {z} hours ahead of us. What does their wall clock say then?
+V: answer time({s}, 0) + {z} h
+A: time({e}, 0)
+R: It's {e}:00 in Tokyo.
+R: Over there the clock reads {e}:00.
+
+=== hour-glass
+a = 3..12
+m = 5..15
+Q: I flip a {m} minute sand timer {a:w} times in a row. Total time?
+V: answer {a} * {m} min
+A: {a*m} min
+R: {a*m} minutes.
+R: Flipped {a} times, that's {a*m} minutes.
+
+=== which-bus-faster
+a = 35..60 / 5
+b = 25..50 / 5
+d = 5..15 / 5
+let tb = b + d
+if a != tb
+Q: Going to the office, the bus takes {a} minutes. The tram takes {b} but I wait {d} for it. Which gets me there sooner, and by how many minutes?
+V: let bus = {a}
+let tram = {b} + {d}
+answer (faster: if bus < tram then "bus" else "tram", by: abs(bus - tram))
+A: (faster: "{"bus" if a < tb else "tram"}", by: {abs(a - tb)})
+R: The {"bus" if a < tb else "tram"} is quicker, by {abs(a - tb)} minutes.
+R: Take the {"bus" if a < tb else "tram"}: it saves {abs(a - tb)} minutes.
+
+=== presentation-time
+n = 5..12
+m = 6..9
+let e = 13*60 + 15 + n*m
+Q: {n} students each present for {m} minutes. Starting at 13:15, when's the last one finished?
+V: answer time(13, 15) + {n} * {m} min
+A: time({e//60}, {e%60})
+R: The last presentation ends at {e:t}.
+R: All done by {e:t}.
+
+=== class-size-groups
+n = 24..32
+g = 3..5
+Q: {n} kids, groups of {g}. How many groups and how many kids over?
+V: answer (groups: {n} div {g}, over: {n} mod {g})
+A: (groups: {n//g}, over: {n%g})
+R: {n//g} groups, with {n%g} kids over.
+R: You get {n//g} groups and {n%g} left without a group.
+
+=== timetable-period
+s = 510..540 / 15
+p = 45..60 / 5
+k = 3..6
+let e = s + k*p
+Q: First period at {s:t}, periods are {p} minutes with no gap between. At what time does period number {k} end?
+V: answer time({s//60}, {s%60}) + {k} * {p} min
+A: time({e//60}, {e%60})
+R: Period {k} ends at {e:t}.
+R: It finishes at {e:t}.
+
+=== late-by
+a = 545..600 / 5
+let d = a - 540
+if d > 0
+Q: Class began at 9:00 sharp and I came in at {a:t}. How many minutes late was I?
+V: answer (time({a//60}, {a%60}) - time(9, 0)) in min
+A: {d} min
+R: You were {d} minutes late.
+R: {d} min late.
+
+=== leaving-time
+a = 570..720 / 15
+t = 25..70 / 5
+let l = a - t
+Q: Appointment at {a:t} and the drive is {t} minutes. If I want to arrive exactly on time, when do I leave?
+V: answer time({a//60}, {a%60}) - {t} min
+A: time({l//60}, {l%60})
+R: Leave at {l:t}.
+R: You need to set off at {l:t}.
+
+=== part-time-week
+d = 3..4
+h = 4..6
+w = 12..20
+Q: Part-time: {d} days a week at {h} hours each. Hourly pay is {w} euros. Weekly pay?
+V: answer {d} * {h} * {w}
+A: {d*h*w}
+R: You earn {d*h*w} euros a week.
+R: {d*h*w} euros each week.
+
+=== sprint-days
+n = 14..30
+k = 3..5
+Q: A sprint has {n} working days and we split it in blocks of {k} days. How many whole blocks, and what's left?
+V: answer (blocks: {n} div {k}, left: {n} mod {k})
+A: (blocks: {n//k}, left: {n%k})
+R: {n//k} blocks and {n%k} days left.
+R: You get {n//k} whole blocks, with {n%k} days spare.
+
+=== deadline-enough-time
+h = 9..16
+m = 0..45 / 15
+n = 2..6
+p = 25..55 / 5
+let now = h*60 + m
+let needed = n*p
+let ok = now + needed <= 1020
+Q: It's {now:t}. Office shuts at 17:00 and I still have {n} clients to see for {p} minutes each. Is there enough time?
+V: let end = time({h}, {m}) + {n} * {p} min
+answer (enough: end <= time(17, 0), end: end)
+A: (enough: {"true" if ok else "false"}, end: time({(now+needed)//60}, {(now+needed)%60}))
+R: {"Yes" if ok else "No"}, you'd be done at {now+needed:t}.
+R: {"Yes" if ok else "No"}. The last client ends at {now+needed:t}.
+
+=== rota-twelve
+s = 6..8
+Q: 12 hour shift starting {s}:00 am. Finish?
+V: answer time({s}, 0) + 12 h
+A: time({s+12}, 0)
+R: It ends at {s+12}:00.
+R: You clock off at {s+12}:00.
+
+=== reminder-every-45
+n = 4..9
+s = 540..600 / 15
+let e = s + (n-1)*45
+also: 1
+Q: Reminder pings every 45 minutes starting at {s:t}, and that first ping counts as ping one. When is ping number {n}?
+V: answer time({s//60}, {s%60}) + ({n} - 1) * 45 min
+A: time({e//60}, {e%60})
+R: Ping {n} goes off at {e:t}.
+R: At {e:t}.
+
+=== stirring-pot
+n = 12..60 / 6
+Q: the lab centrifuge spins 5 minutes per tube and takes one tube at a time. {n} tubes. how many hours??
+V: answer ({n} * 5 min) in h
+A: {n*5/60} h
+R: That takes {n*5/60} hours.
+R: {n*5/60} h in total.
+
+=== sydney-lunch
+s = 12..15
+z = 9..11
+let e = s + z
+if e <= 23
+Q: It's {s}:00 in London. Sydney is {z} hours ahead. What's the time in Sydney right now, 24-hour clock?
+V: answer time({s}, 0) + {z} h
+A: time({e}, 0)
+R: In Sydney it is {e}:00.
+R: Sydney's clock says {e}:00.
+
+=== meeting-over-lunch
+a = 690..750 / 15
+d = 60..120 / 15
+let e = a + d
+Q: Stakeholder meeting kicks off at {a:t} and is booked for {d} minutes. Does it spill into the 13:00 lunch?
+V: let end = time({a//60}, {a%60}) + {d} min
+answer (spills: end > time(13, 0), end: end)
+A: (spills: {"true" if e > 780 else "false"}, end: time({e//60}, {e%60}))
+R: {"Yes" if e > 780 else "No"}, it ends at {e:t}.
+R: {"Yes, it spills over" if e > 780 else "No, it stays clear"}; the end is {e:t}.
+
+=== late-lunch-break
+a = 5..9
+b = 2..4
+Q: Our team has {a} people and the break room fits {b} at a time. How many rounds of lunch are needed, if each round must be full or less?
+V: answer ceiling({a} / {b})
+A: {-(-a//b)}
+R: You need {-(-a//b)} rounds.
+R: {-(-a//b)} lunch rounds.
+
+=== school-day-length
+a = 495..525 / 15
+b = 900..930 / 15
+let g = b - a
+Q: School begins {a:t}, ends {b:t}. Whole day in hours and minutes?
+V: let gap = time({b//60}, {b%60}) - time({a//60}, {a%60})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {g//60}, minutes: {g%60} min)
+R: A school day is {g//60} hours {g%60} minutes.
+R: {g//60} h {g%60} min.
+
+=== gym-class-slots
+d = 40..60 / 5
+Q: The studio runs {d} minute classes one after another from 6:00 to 9:00 in the morning. How many classes complete in that time?
+V: answer floor((time(9, 0) - time(6, 0)) / {d} min)
+A: {180//d}
+R: {180//d} classes.
+R: They can run {180//d} full classes.
+
+=== lab-cooldown
+s = 22..23
+m = 20..50 / 10
+h = 5..8
+let e = s*60 + m + h*60 - 1440
+Q: The kiln was switched off at {s}:{m:2} at night, and needs {h} hours to cool before anyone opens it. What time is it safe in the morning?
+V: answer time({s}, {m}) + {h} h - 24 h
+A: time({e//60}, {e%60})
+R: It's safe to open at {e:t}.
+R: Wait until {e:t} in the morning.
+
+=== weekly-hours
+a = 6..9
+b = 6..9
+c = 4..8
+d = 7..10
+e = 3..6
+Q: I did {a}, {b}, {c}, {d} and {e} hours Monday to Friday. What's my total for the week, and my daily average to one decimal?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer (total: sum(xs), average: round(mean(xs), 1))
+A: (total: {a+b+c+d+e}, average: {dec((a+b+c+d+e)/5, 1)})
+R: That's {a+b+c+d+e} hours, about {dec((a+b+c+d+e)/5, 1)} a day.
+R: {a+b+c+d+e} in total, {dec((a+b+c+d+e)/5, 1)} on average.
+
+=== drive-and-deadline
+t = 35..75 / 5
+a = 14..16
+d = 16..17
+let arrive = a*60 + t
+Q: I set off at {a}:00 and the drive to the parcel office is {t} minutes. They close at {d}:00 sharp. Will I get there before closing?
+V: let arr = time({a}, 0) + {t} min
+answer (makes: arr < time({d}, 0), arr: arr)
+A: (makes: {"true" if arrive < d*60 else "false"}, arr: time({arrive//60}, {arrive%60}))
+R: {"Yes" if arrive < d*60 else "No"}, you arrive at {arrive:t}.
+R: {"Yes" if arrive < d*60 else "No"}: arrival is {arrive:t}.
+
+=== twelve-boxes
+n = 8..20
+m = 6..12
+Q: {n} boxes, {m} minutes to pack each, total?
+V: answer {n} * {m} min
+A: {n*m} min
+R: {n*m} minutes.
+R: Packing takes {n*m} minutes in all.
+
+=== standup-chain
+a = 10..20 / 5
+b = 25..45 / 5
+c = 30..60 / 15
+s = 540..600 / 15
+let e = s + a + b + c
+Q: Stand-up, {a} minutes, then a planning session of {b} minutes, and then a workshop of {c} minutes. We kick off at {s:t}. When is everything over?
+V: answer time({s//60}, {s%60}) + {a} min + {b} min + {c} min
+A: time({e//60}, {e%60})
+R: Everything wraps up at {e:t}.
+R: The workshop ends at {e:t}.
+
+=== two-shifts-pay
+a = 6..9
+b = 4..7
+r = 12..22
+Q: Monday I did {a} hours, Tuesday {b}, all at {r} pounds per hour. What's my pay for the two days?
+V: answer ({a} + {b}) * {r}
+A: {(a+b)*r}
+R: You've earned £{(a+b)*r}.
+R: £{(a+b)*r} for the two days.
+
+=== overtime-split
+h = 41..52
+r = 14..20
+also: 2
+Q: Contract says up to 40 hours at {r} quid an hour and anything above is paid at double. I did {h} hours. What do I get?
+V: answer 40 * {r} + ({h} - 40) * 2 * {r}
+A: {40*r + (h-40)*2*r}
+R: You get £{40*r + (h-40)*2*r}.
+R: That comes to {40*r + (h-40)*2*r} quid.
+
+=== nap-timer
+n = 20..45 / 5
+s = 780..930 / 15
+let e = s + n
+Q: Set the alarm for a {n} minute nap at {s:t}, what time will it ring?
+V: answer time({s//60}, {s%60}) + {n} min
+A: time({e//60}, {e%60})
+R: It rings at {e:t}.
+R: Wake up at {e:t}.
+
+=== day-count-exam
+k = 12..60
+let d = date(2026, 4, 20) + days(k)
+Q: The mock exam is on {d} and today is the 20th of April 2026. How many days do I have to revise?
+V: answer {d} - date(2026, 4, 20)
+A: {k} days
+R: {k} days to revise.
+R: You have {k} days.
+
+=== when-project-ends
+k = 21..70 / 7
+let d = date(2026, 6, 1) + days(k)
+Q: The project begins 1 June 2026 and ends {k} days later. On what date does it end?
+V: answer date(2026, 6, 1) + {k} days
+A: {d}
+R: It ends on {d}.
+R: The last day is {d}.
+
+=== lesson-count-year
+w = 30..38
+p = 3..5
+Q: Maths has {p} lessons a week for {w} weeks. How many lessons in all?
+V: answer {p} * {w}
+A: {p*w}
+R: {p*w} lessons across the year.
+R: That's {p*w} lessons.
+
+=== buses-gaps
+s = 7..9
+g = 12..20 / 4
+n = 5..9
+let e = s*60 + n*g
+Q: First bus {s}:00, then one every {g} minutes. The {n:o} bus after the first, what time?
+V: answer time({s}, 0) + {n} * {g} min
+A: time({e//60}, {e%60})
+R: It leaves at {e:t}.
+R: The {n:o} one after the first goes at {e:t}.
+
+=== cheaper-hire
+a = 15..25
+b = 90..140 / 10
+h = 5..9
+let ta = a*h
+if a*h != b
+Q: Room hire is {a} per hour at place A, or a flat {b} for the whole day at place B. I need it for {h} hours. Which is cheaper and by how much?
+V: let ra = {a} * {h}
+let rb = {b}
+answer (cheaper: if ra < rb then "A" else "B", by: abs(ra - rb))
+A: (cheaper: "{"A" if a*h < b else "B"}", by: {abs(a*h - b)})
+R: Place {"A" if a*h < b else "B"} is cheaper, by {abs(a*h - b)}.
+R: Go for {"A" if a*h < b else "B"}; you save {abs(a*h - b)}.
+
+=== all-nighter
+s = 21..23
+h = 7..10
+let e = s + h - 24
+if e >= 1
+Q: I started cramming at {s}:00 and stopped after {h} hours. What time was that?
+V: answer time({s}, 0) + {h} h - 24 h
+A: time({e}, 0)
+R: You stopped at {e}:00 in the morning.
+R: {e}:00 am, poor you.
+
+=== order-of-presenters
+a = Maya | Jonas | Fatima
+b = Lukas | Aisha | Tomas
+Q: Three of us present today: {a}, {b} and Dev. {a} goes before Dev. {b} goes after Dev. Which place does each of us have, counting from the first slot?
+V: answer find a, b, dev in 1..3
+  where distinct(a, b, dev)
+    and a < dev
+    and dev < b
+A: 1 solution a = 1, b = 3, dev = 2
+R: {a} is first, Dev second and {b} third.
+R: The order is {a}, Dev, {b}.
+
+=== lunch-before
+p = 1..3
+let o = [x for x in (1, 2, 3) if x != p]
+Q: Ines, Kofi and Lena take turns in the canteen queue, places 1 to 3. Kofi goes before Ines and Lena has place {p}. Who stands where?
+V: answer find ines, kofi, lena in 1..3
+  where distinct(ines, kofi, lena)
+    and kofi < ines
+    and lena = {p}
+A: 1 solution ines = {o[1]}, kofi = {o[0]}, lena = {p}
+R: Kofi is in place {o[0]}, Ines in {o[1]} and Lena in {p}.
+R: Lena {p}, Kofi {o[0]}, Ines {o[1]}.
+
+=== reports-minutes
+a = 12..24 / 4
+b = 30..50 / 10
+Q: Report one is {a} pages and report two is {b} pages, and I read a page per 2 minutes. How long to read both?
+V: answer ({a} + {b}) * 2 min
+A: {(a+b)*2} min
+R: {(a+b)*2} minutes.
+R: Both take {(a+b)*2} minutes to read.
+
+=== bell-every-50
+n = 5..8
+also: 1
+let e = 480 + (n-1)*50
+Q: School bell goes at 8:00, then again every 50 minutes. When does it ring for the {n:o} time, counting the 8:00 one as the first?
+V: answer time(8, 0) + ({n} - 1) * 50 min
+A: time({e//60}, {e%60})
+R: The {n:o} ring is at {e:t}.
+R: At {e:t}.
+
+=== hour-to-minute
+h = 2..6
+Q: my boss says the audit is {h:w} hours. How many minutes is that?
+V: answer {h} h in min
+A: {h*60} min
+R: {h*60} minutes.
+R: That's {h*60} min.
+
+=== minutes-to-hours
+m = 90..330 / 30
+Q: {m} minutes of video training, in hours?
+V: answer {m} min in h
+A: {m/60} h
+R: {m/60} hours.
+R: It's {m/60} h of training.
+
+=== call-center-calls
+c = 35..70 / 5
+m = 4..9
+h = 6..8
+Q: A call handler does a call every {m} minutes without a pause. In a {h} hour shift, how many calls fit?
+V: answer floor({h} h / {m} min)
+A: {(h*60)//m}
+R: {(h*60)//m} calls fit in.
+R: About {(h*60)//m} calls, if no gaps.
+
+=== kiln-batches
+n = 5..9
+d = 3..5
+Q: One kiln load runs {d} hours. If I fire {n:w} loads back to back, how many hours is that in total?
+V: answer {n} * {d} h
+A: {n*d} h
+R: {n*d} hours in total.
+R: {n*d} h for all the loads.
+
+=== lunch-and-learn
+s = 690..750 / 15
+t = 20..40 / 5
+n = 3..5
+let e = s + n*t
+Q: Lunch-and-learn begins {s:t}. {n:w} speakers, {t} minutes each and no changeover time. When does the last one finish?
+V: answer time({s//60}, {s%60}) + {n} * {t} min
+A: time({e//60}, {e%60})
+R: The last talk is over at {e:t}.
+R: Done at {e:t}.
+
+=== travel-home-zone
+a = 17..20
+z = 6..8
+c = Mexico City | Denver | Dallas | Calgary
+let e = (a + z) % 24
+Q: I finish at {a}:00 and call my sister in {c}, which is {z} hours behind me. What time is it there when I've just clocked off?
+V: answer time({a}, 0) - {z} h
+A: time({a-z}, 0)
+R: In {c} it is {a-z}:00.
+R: It's {a-z}:00 there.
+
+=== group-of-six
+n = 28..52 / 2
+g = 6
+Q: {n} staff want a safety talk and each session holds only 6. How many sessions must I run?
+V: answer ceiling({n} / 6)
+A: {-(-n//6)}
+R: Run {-(-n//6)} sessions.
+R: You need {-(-n//6)} sessions.
+
+=== finishing-the-test
+a = 25..50
+b = 8..14
+Q: Test is {a} questions. I do one every {b} minutes. How long in hours and minutes if I don't stop?
+V: let gap = {a} * {b} min
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {a*b//60}, minutes: {a*b%60} min)
+R: {a*b//60} hours and {a*b%60} minutes.
+R: It takes {a*b//60} h {a*b%60} min.
+
+=== slow-printer
+n = 30..90 / 10
+Q: 3 minutes to print 1 copy, I need {n} copies. Hours?
+V: answer ({n} * 3 min) in h
+A: {n*3/60} h
+R: {n*3/60} hours.
+R: {n*3/60} h of printing.
+
+=== retake-days
+d = 5..30
+let t = date(2026, 11, 2) + days(d)
+if d % 7 != 5 and d % 7 != 6
+Q: Resit exam is {d} days after Monday 2 November 2026. What date and which weekday is that?
+V: answer (date: date(2026, 11, 2) + {d} days, day: weekday(date(2026, 11, 2) + {d} days))
+A: (date: {t}, day: {weekday(t)})
+R: It is {t}, a {weekday(t):c}.
+R: {weekday(t):c} {t}.
+
+=== staff-percent-late
+n = 20..50 / 5
+p = 10..40 / 10
+if n*p % 100 == 0
+Q: {n} staff in the building and {p}% were late this morning. How many people is that?
+V: answer {n} * {p}%
+A: {n*p/100}
+R: {n*p//100} people were late.
+R: That's {n*p//100} of them.
+
+=== stopwatch-split
+a = 12..20
+b = 14..22
+c = 11..19
+Q: Three runners took {a}, {b} and {c} minutes. Who was the fastest time and by how many minutes was that quicker than the slowest?
+V: let xs = [{a}, {b}, {c}]
+answer (fastest: min(xs), gap: max(xs) - min(xs))
+A: (fastest: {min(a,b,c)}, gap: {max(a,b,c)-min(a,b,c)})
+R: The fastest was {min(a,b,c)} minutes, {max(a,b,c)-min(a,b,c)} quicker than the slowest.
+R: Best time {min(a,b,c)} min; the gap to the slowest is {max(a,b,c)-min(a,b,c)}.
+
+=== pomodoro
+h = 2..5
+m = 25..30 / 5
+Q: How many {m}-minute focus blocks fit into {h:w} hours, ignoring any rests?
+V: answer floor({h} h / {m} min)
+A: {(h*60)//m}
+R: {(h*60)//m} blocks fit.
+R: You get {(h*60)//m} full blocks.
+
+=== time-share-meetings
+h = 7..9
+p = 20..40 / 10
+Q: My workday is {h} hours and {p}% of it goes on meetings. How many hours in meetings?
+V: answer {h} h * {p}%
+A: {h*p/100} h
+R: {dec(h*p/100, 2)} hours go to meetings.
+R: About {dec(h*p/100, 2)} h of meetings.
+
+=== time-until
+a = 800..900 / 5
+b = 960..1020 / 5
+let g = b - a
+Q: Now {a:t}. Board meeting at {b:t}. Time left, hours and minutes?
+V: let gap = time({b//60}, {b%60}) - time({a//60}, {a%60})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {g//60}, minutes: {g%60} min)
+R: {g//60} h {g%60} min to go.
+R: You have {g//60} hours and {g%60} minutes.
+
+=== parts-overnight
+r = 30..60 / 5
+a = 18..20
+b = 5..7
+let h = 24 - a + b
+Q: The press stamps out {r} parts an hour. It's loaded at {a}:00 and stopped at {b}:00 next morning. How many parts?
+V: answer {r} * ((time({b}, 0) - time({a}, 0) + 24 h) / 1 h)
+A: {r*h}
+R: It makes {r*h} parts overnight.
+R: {r*h} parts by morning.
+
+=== solve-extra-time
+x = 20..45 / 5
+e = 10..20 / 5
+let t = x + e
+Q: Task took some time plus {e} extra minutes of rework, {t} in total. How long was the task itself, in minutes?
+V: answer solve x + {e} = {t} for x
+A: x = {x}
+R: The task itself was {x} minutes.
+R: {x} minutes without the rework.
+
+=== quarter-past
+h = 9..14
+also: 15
+Q: Quarter past {h:w}, I start a one hour workshop. When's it over?
+V: answer time({h}, 15) + 1 h
+A: time({h+1}, 15)
+R: It's over at {h+1}:15.
+R: You're done at {h+1}:15.
+
+=== half-past
+h = 8..15
+d = 2..4
+also: 30
+Q: Training starts at half past {h:w} and runs {d} hours. When's it over, on the 24 hour clock?
+V: answer time({h}, 30) + {d} h
+A: time({h+d}, 30)
+R: It's over at {h+d}:30.
+R: {h+d}:30.
+
+=== print-speed-compare
+a = 20..30
+b = 15..25
+n = 120..300 / 60
+let ta = n / a
+if a != b
+Q: Printer A does {a} pages a minute and printer B does {b}. For a job of {n} pages, which finishes first and how many minutes sooner?
+V: let ta = {n} / {a}
+let tb = {n} / {b}
+answer (faster: if ta < tb then "A" else "B", by: round(abs(ta - tb), 2))
+A: (faster: "{"A" if a > b else "B"}", by: {dec(abs(n/a - n/b), 2)})
+R: Printer {"A" if a > b else "B"} is first, by {dec(abs(n/a - n/b), 2)} minutes.
+R: {"A" if a > b else "B"} wins by about {dec(abs(n/a - n/b), 2)} minutes.
+
+=== plumber-jobs
+n = 3..6
+h = 1..3
+t = 20..40 / 10
+let tot = n*(60*h + t)
+Q: Got {n:w} call-outs today, each one takes {h} hour and {t} minutes counting the drive. How many minutes is that for the day?
+V: answer {n} * ({h} h + {t} min) in min
+A: {tot} min
+R: That's {tot} minutes.
+R: Your day is {tot} minutes long.
+
+=== homework-kid
+a = 15..30 / 5
+b = 20..40 / 5
+c = 10..25 / 5
+Q: i did maths for {a} minutes and reading {b} minutes and spelling {c}. Mum said one hour in total. Did i do enough?
+V: let t = {a} min + {b} min + {c} min
+answer (enough: t >= 1 h, total: t)
+A: (enough: {"true" if a+b+c >= 60 else "false"}, total: {a+b+c} min)
+R: {"Yes" if a+b+c >= 60 else "No"}, you did {a+b+c} minutes.
+R: {"Yes" if a+b+c >= 60 else "No"}. Altogether it was {a+b+c} minutes.
+
+=== sparks-shift
+h = 8..10
+r = 24..38
+d = 4..5
+Q: electrician here, {d} days this week on {h} hr shifts at {r} euro an hour. what do i get paid for the week
+V: answer {d} * {h} * {r}
+A: {d*h*r}
+R: {d*h*r} euros for the week.
+R: You get {d*h*r} euros.
+
+=== learner-english
+m = 15..40 / 5
+n = 4..9
+Q: Please, every day I study {m} minutes. I study {n} days. How many minutes I study?
+V: answer {m} * {n}
+A: {m*n}
+R: You study {m*n} minutes.
+R: {m*n} minutes in all.
+
+=== deadline-hours-left
+n = 3..9
+m = 2..6
+let h = n*m
+Q: Thinking aloud... {n} chapters, about {m} hours for each, and the deadline is tomorrow noon. That's what, total hours of writing?
+V: answer {n} * {m} h
+A: {h} h
+R: {h} hours of writing.
+R: Roughly {h} hours in total.
+
+=== open-hours
+a = 7..9
+b = 17..21
+d = 5..6
+let h = b - a
+Q: The shop is open {a}:00 to {b}:00, {d} days a week. How many opening hours per week?
+V: answer {d} * (time({b}, 0) - time({a}, 0)) in h
+A: {d*h} h
+R: {d*h} opening hours a week.
+R: It is open {d*h} hours each week.
+
+=== overnight-download
+g = 10..40 / 5
+r = 2..5
+if g % r == 0 and 1 < g/r < 9
+Q: A {g} gigabyte backup runs at {r} gigabytes per hour. Start at 23:00, when's it done?
+V: answer time(23, 0) + ({g} / {r}) * 1 h - 24 h
+A: time({(23*60 + g*60//r - 1440)//60}, {(23*60 + g*60//r - 1440)%60})
+R: It finishes at {(23*60 + g*60//r - 1440):t} the next day.
+R: Done by {(23*60 + g*60//r - 1440):t} in the morning.
+
+=== split-the-bill-lunch
+n = 4..8
+p = 9..16
+t = 10..20 / 5
+let tot = n*p
+Q: Team lunch, {n:w} of us ate, about {p} each, and we add a {t}% tip. What does each person pay, rounded to cents?
+V: answer round({n} * {p} * (1 + {t}%) / {n}, 2)
+A: {dec(p*(100+t)/100, 2)}
+R: Each person pays {p*(100+t)/100:2}.
+R: {p*(100+t)/100:2} each.
+
+=== one-hour-class-time
+a = 8..11
+b = 13..16
+Q: Morning class from {a}:00 until noon, afternoon class from 13:00 until {b}:00. How many hours of lessons in total?
+V: answer ((time(12, 0) - time({a}, 0)) + (time({b}, 0) - time(13, 0))) in h
+A: {12 - a + b - 13} h
+R: {12 - a + b - 13} hours of lessons.
+R: In total that is {12 - a + b - 13} hours.
+
+=== two-timers
+a = 12..35
+b = 20..50
+if a != b
+Q: Two timers, one at {a} minutes, one at {b}. Which rings first, and how long between the rings?
+V: answer (first: if {a} < {b} then "the first" else "the second", between: abs({a} - {b}))
+A: (first: "{"the first" if a < b else "the second"}", between: {abs(a-b)})
+R: {"The first" if a < b else "The second"} rings first, {abs(a-b)} minutes before the other.
+R: {abs(a-b)} minutes apart, {"first" if a < b else "second"} one first.
+
+=== sick-leave-days
+k = 3..9
+let d = date(2026, 10, 12) + days(k)
+Q: I was sick for {k:w} days starting 12 October 2026, and the first day was the 12th itself. Did I return to work on a date before or after the 20th? No wait, just tell me the date of my first day back, the day after the last sick day.
+V: answer date(2026, 10, 12) + {k} days
+A: {d}
+R: Your first day back is {d}.
+R: You return on {d}.
+
+=== delivery-window
+s = 600..780 / 30
+w = 2..4
+let e = s + w*60
+Q: Courier says the window opens {s:t} and stays open {w} hours. When does it close?
+V: answer time({s//60}, {s%60}) + {w} h
+A: time({e//60}, {e%60})
+R: It closes at {e:t}.
+R: The window shuts at {e:t}.
+
+=== how-many-turns
+n = 18..40
+m = 3..6
+Q: Each person on the climbing wall gets {m} minutes. In a session of {n} minutes, how many people get a turn, and how many minutes go unused?
+V: answer (people: {n} div {m}, unused: {n} mod {m})
+A: (people: {n//m}, unused: {n%m})
+R: {n//m} people, with {n%m} minutes unused.
+R: {n//m} turns fit, leaving {n%m} minutes.
+
+=== twice-a-day
+d = 5..14
+also: 2
+Q: I water the plants in the lab twice a day for {d} days and every watering takes 4 minutes. Total minutes?
+V: answer {d} * 2 * 4
+A: {d*8}
+R: {d*8} minutes in all.
+R: That is {d*8} minutes of watering.
+
+=== exam-hall-seats
+n = 130..290 / 10
+r = 12..24 / 2
+Q: How many rows do I need in the exam hall for {n} students with {r} desks in a row?
+V: answer ceiling({n} / {r})
+A: {-(-n//r)}
+R: You need {-(-n//r)} rows.
+R: {-(-n//r)} rows will do it.
+
+=== friday-deadline
+k = 3..25
+let d = date(2026, 8, 3) + days(k)
+Q: Offer letter says respond within {k} days of 3 August 2026. What date is the cutoff and which day of the week is it?
+V: answer (cutoff: date(2026, 8, 3) + {k} days, day: weekday(date(2026, 8, 3) + {k} days))
+A: (cutoff: {d}, day: {weekday(d)})
+R: The cutoff is {d}, a {weekday(d):c}.
+R: You have until {weekday(d):c}, {d}.
+
+=== run-the-numbers
+a = 5..10
+b = 3..8
+if a != b
+Q: shift A is {a} hours, shift B is {b} hours. what's the gap in hours between them
+V: answer abs({a} - {b})
+A: {abs(a-b)}
+R: The gap is {abs(a-b)} hours.
+R: {abs(a-b)} hours apart.
+
+=== closing-rush
+s = 15..16
+n = 12..28
+m = 2..4
+let e = s*60 + n*m
+Q: {n} customers are queued at {s}:00 with the till closing at 17:00, each needs {m} minutes. Can everyone be served?
+V: let done = time({s}, 0) + {n} * {m} min
+answer (everyone: done <= time(17, 0), done: done)
+A: (everyone: {"true" if e <= 1020 else "false"}, done: time({e//60}, {e%60}))
+R: {"Yes" if e <= 1020 else "No"}, the queue is cleared at {e:t}.
+R: {"Yes" if e <= 1020 else "No"}. The last customer would be done at {e:t}.
+
+=== ferry-every
+s = 6..9
+g = 40..90 / 10
+n = 3..7
+let e = s*60 + n*g
+Q: The staff ferry goes at {s}:00 and every {g} minutes after. What time will the {n:o} sailing after the {s}:00 one leave?
+V: answer time({s}, 0) + {n} * {g} min
+A: time({e//60}, {e%60})
+R: It leaves at {e:t}.
+R: That sailing goes at {e:t}.
+
+=== tired-timer
+h = 6..9
+Q: lights out after {h:w} hours of work. started at 8 am, what time is that
+V: answer time(8, 0) + {h} h
+A: time({8+h}, 0)
+R: That is {8+h}:00.
+R: Lights out at {8+h}:00.
+
+=== breaks-per-week
+b = 2..4
+m = 10..15 / 5
+d = 5
+also: 5
+Q: {b} breaks of {m} minutes a day, five days a week. How long do I spend on breaks each week?
+V: answer {b} * {m} min * 5
+A: {b*m*5} min
+R: {b*m*5} minutes a week.
+R: You break for {b*m*5} minutes weekly.
+
+=== minutes-late-total
+a = 3..12
+b = 4..15
+c = 2..9
+Q: I was {a} minutes late on Monday, {b} on Tuesday and {c} on Wednesday. How late in total?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} minutes late in total.
+R: That makes {a+b+c} minutes.
+
+=== two-offices-pay
+a = 14..22
+b = 16..26
+ha = 20..30
+hb = 15..25
+let pa = a*ha
+let pb = b*hb
+if pa != pb
+Q: Job one pays {a} an hour for {ha} hours; job two pays {b} an hour for {hb} hours. Which pays more in total and by how much?
+V: let one = {a} * {ha}
+let two = {b} * {hb}
+answer (better: if one > two then "job one" else "job two", by: abs(one - two))
+A: (better: "{"job one" if pa > pb else "job two"}", by: {abs(pa - pb)})
+R: {"Job one" if pa > pb else "Job two"} pays more, by {abs(pa - pb)}.
+R: Take {"job one" if pa > pb else "job two"}; it beats the other by {abs(pa - pb)}.
+
+=== nine-to-five
+a = 7..9
+b = 16..18
+l = 30..60 / 30
+let w = (b - a)*60 - l
+Q: In at {a}:00, out at {b}:00, with an unpaid {l} minute lunch. Hours worked?
+V: answer (time({b}, 0) - time({a}, 0) - {l} min) in h
+A: {w/60} h
+R: You worked {w/60} hours.
+R: {w/60} hours on the clock.
+
+=== coffee-run-time
+n = 3..8
+m = 4..9
+Q: Every {m} minutes I walk to the machine for coffee. In the {n} hour afternoon, how many walks, not counting one at the very start?
+V: answer floor({n} h / {m} min)
+A: {(n*60)//m}
+R: About {(n*60)//m} walks.
+R: {(n*60)//m} trips to the machine.
+
+=== late-night-support
+s = 22..23
+d = 3..6
+let e = s + d - 24
+if e >= 1
+Q: Support desk takes over at {s}:00 and covers {d} hours. What time does the cover end?
+V: answer time({s}, 0) + {d} h - 24 h
+A: time({e}, 0)
+R: They hand back at {e}:00.
+R: The cover ends at {e}:00.
+
+=== term-weeks
+w = 8..14
+d = 5
+also: 5
+Q: Our term lasts {w} weeks, Monday to Friday. How many school days is that?
+V: answer {w} * 5
+A: {w*5}
+R: {w*5} school days.
+R: That's {w*5} days of school.
+
+=== three-zone-call
+s = 9..11
+a = 5..6
+Q: Call at {s}:00 in London. Our New York office is {a} hours behind. What time is the call for New York?
+V: answer time({s}, 0) - {a} h
+A: time({s-a}, 0)
+R: {s-a}:00 in New York.
+R: It's {s-a}:00 for New York.
+
+=== sandwich-queue
+n = 15..40
+m = 2..4
+let t = n*m
+Q: Lunch queue at the canteen has {n} people and I am last, and each is served in {m} minutes. My break is 45 minutes. Do I get served within my break, and how long will the queue take?
+V: let t = {n} * {m} min
+answer (time: t, short: t <= 45 min)
+A: (time: {t} min, short: {"true" if t <= 45 else "false"})
+R: The queue takes {t} minutes, so {"yes" if t <= 45 else "no"}, you {"do" if t <= 45 else "do not"} get served within your 45 minute break.
+R: {"Yes" if t <= 45 else "No"}: {t} minutes in the queue.
+
+=== deadline-friday-hours
+a = 12..20
+b = 3..6
+let h = a*b
+if a*b % 15 == 0
+Q: {a} pages to edit, around {b} minutes for each. How many hours of editing?
+V: answer ({a} * {b} min) in h
+A: {dec(a*b/60, 2)} h
+R: {dec(a*b/60, 2)} hours.
+R: About {dec(a*b/60, 2)} h.
+
+=== split-the-timeslot
+t = 60..120 / 20
+n = 3..5
+if t % n == 0
+Q: Our {t} minute slot has to be shared out evenly among {n:w} teams. How many minutes does each team get?
+V: answer {t} min / {n}
+A: {dec(t/n, 2)} min
+R: Each team gets {t//n} minutes.
+R: {t//n} minutes per team.
+
+=== train-fence
+s = 6..8
+e = 9..11
+g = 20..30 / 10
+let n = (e - s)*60 // g
+also: 1
+Q: Trains every {g} minutes between {s}:00 and {e}:00. The {s}:00 one runs and the {e}:00 one runs. How many trains is that?
+V: answer floor((time({e}, 0) - time({s}, 0)) / {g} min) + 1
+A: {n + 1}
+R: {n + 1} trains.
+R: There are {n + 1} departures counting both ends.
+
+=== slots-not-counted
+s = 8..10
+e = 12..14
+g = 30..60 / 30
+let n = (e - s)*60 // g
+Q: Appointments start every {g} minutes from {s}:00, the {s}:00 one counts, and the last one must begin before {e}:00. How many can I book?
+V: answer ceiling((time({e}, 0) - time({s}, 0)) / {g} min)
+A: {n}
+R: {n} appointments.
+R: You can book {n}.
+
+=== shift-after-night
+a = 20..22
+b = 6..8
+r = 13..19
+let h = 24 - a + b
+Q: On nights I clock in at {a}:00 and out at {b}:00. Pay is {r} per hour. How much for one night?
+V: answer round((time({b}, 0) - time({a}, 0) + 24 h) / 1 h * {r}, 2)
+A: {h*r}
+R: One night pays {h*r}.
+R: You get {h*r} for the night.
+
+=== morning-brief
+a = 5..9
+b = 10..20 / 5
+Q: {a} team leads, each gets {b} minutes in the morning brief. How long is the brief?
+V: answer {a} * {b} min
+A: {a*b} min
+R: The brief runs {a*b} minutes.
+R: {a*b} minutes altogether.
+
+=== bakery-oven
+r = 6..12
+m = 25..40 / 5
+n = 30..100 / 10
+Q: Oven holds {r} loaves and a bake is {m} minutes. For {n} loaves, how many bakes and how long all together?
+V: let bakes = ceiling({n} / {r})
+answer (bakes: bakes, time: bakes * {m} min)
+A: (bakes: {-(-n//r)}, time: {-(-n//r)*m} min)
+R: {-(-n//r)} bakes, {-(-n//r)*m} minutes in all.
+R: You need {-(-n//r)} bakes taking {-(-n//r)*m} minutes.
+
+=== wake-up
+b = 540..720 / 15
+h = 1..3
+let s = b - h*60
+Q: Workshop starts at {b:t} and I need {h:w} hours to get ready and travel. What's the latest time to get going?
+V: answer time({b//60}, {b%60}) - {h} h
+A: time({s//60}, {s%60})
+R: Start getting ready by {s:t}.
+R: You need to move at {s:t} at the latest.
+
+=== bed-late
+b = 360..450 / 15
+h = 7..9
+let s = b - h*60 + 1440
+if s >= 1260 and b - h*60 < 0
+Q: Alarm at {b:t}. I need {h} hours of sleep. What time do I need to be in bed the evening before?
+V: answer time({b//60}, {b%60}) - {h} h + 24 h
+A: time({s//60}, {s%60})
+R: In bed by {s:t}.
+R: Be in bed at {s:t} the night before.
+
+=== overtime-yes-no
+a = 38..46
+if a != 40
+Q: Overtime starts after 40 hours a week. I did {a}. Overtime?
+V: answer {a} > 40
+A: {"true" if a > 40 else "false"}
+R: {"Yes" if a > 40 else "No"}, you worked {a} hours.
+R: {"Yes" if a > 40 else "No"}; {a} hours against 40.
+
+=== sprint-meeting-hours
+w = 2..6
+d = 4..8
+m = 30..90 / 15
+Q: {w} sprints running, {d} planning meetings each, {m} minutes per meeting. How many hours of meetings in total?
+V: answer ({w} * {d} * {m} min) in h
+A: {w*d*m/60} h
+R: {w*d*m/60} hours of meetings.
+R: In all that's {w*d*m/60} hours.
+
+=== tutor-session-fees
+h = 3..10
+r = 180..320 / 20
+Q: Tutor charges {r} kr an hour and I booked {h} sessions of one hour. What's the bill?
+V: answer {h} * {r}
+A: {h*r}
+R: The bill is {h*r} kr.
+R: {h*r} kr in total.
+
+=== meeting-room-bookings
+n = 5..9
+m = 45..75 / 15
+if n*m % 15 == 0
+Q: {n} bookings of {m} minutes in the same room on the same day, no breaks. In hours, how long is the room in use?
+V: answer ({n} * {m} min) in h
+A: {n*m/60} h
+R: The room is in use for {n*m/60} hours.
+R: {n*m/60} hours.
+
+=== alarm-every-5
+s = 6..7
+n = 6..12
+let e = s*60 + (n-1)*5
+also: 1
+Q: Snooze alarm rings at {s}:00 and then every 5 minutes. When does ring number {n} sound, counting the {s}:00 as number one?
+V: answer time({s}, 0) + ({n} - 1) * 5 min
+A: time({e//60}, {e%60})
+R: Ring {n} goes at {e:t}.
+R: At {e:t}.
+
+=== jetlag-meeting
+s = 14..17
+z = 3..5
+c = Lisbon | Reykjavik | Dublin
+Q: Our meeting is at {s}:00 in Berlin. The {c} office is {z} hours behind us. What is the time there for the meeting?
+V: answer time({s}, 0) - {z} h
+A: time({s-z}, 0)
+R: For {c} it's {s-z}:00.
+R: {s-z}:00 at the {c} office.
+
+=== train-the-trainers
+n = 4..10
+m = 20..45 / 5
+s = 540..660 / 30
+let e = s + n*m
+Q: {n} trainees get a {m} minute practical each, one at a time, starting {s:t}. At what time is the last one finished?
+V: answer time({s//60}, {s%60}) + {n} * {m} min
+A: time({e//60}, {e%60})
+R: The last practical ends at {e:t}.
+R: All finished by {e:t}.
+
+=== bus-pass-days
+d = 20..30
+c = 3..5
+Q: {c:w} classes use the minibus and each trip is {d} minutes. How many minutes of driving, all classes?
+V: answer {c} * {d} min
+A: {c*d} min
+R: {c*d} minutes of driving.
+R: The bus drives {c*d} minutes.
+
+=== lecture-clock
+a = 8..11
+b = 1..2
+Q: Lecture starts {a} in the morning and runs {b} hour{b:s}. When does it end?
+V: answer time({a}, 0) + {b} h
+A: time({a+b}, 0)
+R: It ends at {a+b}:00.
+R: Done at {a+b}:00 in the morning.
+
+=== both-meetings
+a = 10..40 / 10
+b = 15..45 / 15
+also: 2
+Q: I have a {a} minute call and then a {b} minute call, and I need 10 minutes after each to write notes. How long does all that take?
+V: answer {a} min + {b} min + 2 * 10 min
+A: {a+b+20} min
+R: {a+b+20} minutes in all.
+R: It takes {a+b+20} minutes, notes included.
+
+=== hours-in-days
+d = 3..9
+Q: The tournament goes on for {d} days, nonstop, day and night. How many hours is that?
+V: answer {d} * 24 h
+A: {d*24} h
+R: {d*24} hours.
+R: That's {d*24} hours of tournament.
+
+=== check-in-time
+a = 600..840 / 30
+Q: Hotel desk needs ID checked 45 min before the conference at {a:t}. When must I be there?
+V: answer time({a//60}, {a%60}) - 45 min
+A: time({(a-45)//60}, {(a-45)%60})
+R: Be there by {a-45:t}.
+R: Arrive at {a-45:t}.
+
+=== seconds-timer
+n = 4..9
+Q: A race of {n} laps, 90 seconds per lap. Total in minutes?
+V: answer ({n} * 90 s) in min
+A: {n*1.5} min
+R: {n*1.5} minutes.
+R: That's {n*1.5} min.
+
+=== number-of-days-between
+a = 10..80
+b = 90..160
+let d1 = date(2026, 2, 1) + days(a)
+let d2 = date(2026, 2, 1) + days(b)
+Q: Project kickoff is {d1} and the launch is {d2}. How many days between them?
+V: answer {d2} - {d1}
+A: {b - a} days
+R: {b - a} days.
+R: It's {b - a} days from kickoff to launch.
+
+=== weekday-after
+d = 3..40
+let t = date(2026, 1, 12) + days(d)
+Q: Which weekday is {d} days after Monday 12 January 2026?
+V: answer weekday(date(2026, 1, 12) + {d} days)
+A: {weekday(t)}
+R: It's a {weekday(t):c}.
+R: {weekday(t):c}.
+
+=== sixty-five-percent
+t = 50..90 / 10
+p = 20..80 / 10
+Q: Tests are {t} minutes and I've done {p}% of one. How many minutes have I used?
+V: answer {t} min * {p}%
+A: {t*p/100} min
+R: You've used {dec(t*p/100, 2)} minutes.
+R: {dec(t*p/100, 2)} minutes so far.
+
+=== class-split
+n = 25..34
+also: 2
+Q: {n} pupils and I put them in pairs for the lab. How many pairs, and is anyone left alone?
+V: answer (pairs: {n} div 2, left: {n} mod 2)
+A: (pairs: {n//2}, left: {n%2})
+R: {n//2} pairs, with {n%2} pupil{n%2:s} left over.
+R: You get {n//2} pairs and {n%2} left.
+
+=== long-weekend-days
+a = 4..7
+b = 1..3
+if a > b
+Q: Conference lasts {a} days. If {b} of them are workshop days, how many are the regular talk days?
+V: answer {a} - {b}
+A: {a-b}
+R: {a-b} days of talks.
+R: {a-b} are talk days.
+
+=== bike-to-work
+a = 12..30
+also: 2
+Q: It takes me {a} minutes on the bike and there are two ways, there and back. How much biking per day?
+V: answer 2 * {a} min
+A: {2*a} min
+R: {2*a} minutes a day.
+R: You bike {2*a} minutes daily.
+
+=== late-fee
+m = 5..30
+r = 2..4
+Q: Fine for late to the library is {r} dollars per day. {m} days late. How much?
+V: answer {m} * {r}
+A: {m*r}
+R: You owe ${m*r}.
+R: ${m*r} in fines.
+
+=== five-day-shift
+a = 5..8
+b = 9..11
+also: 2, 3
+Q: Week shifts are {a} hours on Mon, Tue and {b} on Wed, Thu, Fri. Total week?
+V: answer 2 * {a} + 3 * {b}
+A: {2*a + 3*b}
+R: {2*a + 3*b} hours.
+R: The week comes to {2*a + 3*b} hours.
+
+=== training-budget
+n = 6..15
+h = 3..8
+r = 20..45 / 5
+b = 800..2400 / 200
+let c = n*h*r
+Q: Training for {n} staff, {h} hours each, costs {r} per person-hour. We have {b} budget. Is that enough and what's left?
+V: let total = {n} * {h} * {r}
+answer (fits: total <= {b}, total: total, left: {b} - total)
+A: (fits: {"true" if c <= b else "false"}, total: {c}, left: {b - c})
+R: {"Yes" if c <= b else "No"}, the cost is {c} and that leaves {b - c}.
+R: {"Yes" if c <= b else "No"}: it comes to {c}, so {b - c} is left over.
+
+=== wait-time-dentist
+n = 3..7
+m = 15..30 / 5
+a = 540..720 / 15
+let e = a + n*m
+Q: I arrive at the dentist at {a:t}. {n:w} patients are ahead, each about {m} minutes. Estimated time I go in?
+V: answer time({a//60}, {a%60}) + {n} * {m} min
+A: time({e//60}, {e%60})
+R: Around {e:t}.
+R: You'd go in at {e:t}.
+
+=== moving-van-hours
+a = 8..10
+b = 14..17
+r = 35..60 / 5
+Q: Van is hired from {a}:00 to {b}:00 at {r} dollars an hour. What's the hire?
+V: answer (time({b}, 0) - time({a}, 0)) / 1 h * {r}
+A: {(b-a)*r}
+R: The hire comes to ${(b-a)*r}.
+R: ${(b-a)*r} for the day.
+
+=== meeting-cost
+n = 4..10
+h = 1..3
+r = 30..80 / 10
+Q: A meeting with {n} people lasts {h} hour{h:s}. If an hour of someone's time is worth {r}, what did the meeting cost?
+V: answer {n} * {h} * {r}
+A: {n*h*r}
+R: The meeting cost {n*h*r}.
+R: {n*h*r} in staff time.
+
+=== countdown-days
+k = 4..30
+let d = date(2026, 12, 18) + days(k)
+Q: School holiday starts 18 December 2026. If I take {k} days off after that, what's the first date back?
+V: answer date(2026, 12, 18) + {k} days
+A: {d}
+R: You're back on {d}.
+R: First day back is {d}.
+
+=== class-times-table
+a = 3..6
+b = 40..50 / 5
+if a*b != 180
+Q: Timetable: {a} lessons a day at {b} minutes. Does that add up to more than 3 hours?
+V: let t = {a} * {b} min
+answer (more: t > 3 h, total: t)
+A: (more: {"true" if a*b > 180 else "false"}, total: {a*b} min)
+R: {"Yes" if a*b > 180 else "No"}, the total is {a*b} minutes.
+R: {"Yes" if a*b > 180 else "No"}; {a*b} minutes of lessons.
+
+=== dozen-eggs-timer
+d = 1..4
+m = 8..12
+also: 12, 6
+Q: Eggs for the canteen: {d:w} dozen, boiled in batches of 6 for {m} minutes each. How many minutes of boiling in total?
+V: answer ({d} * 12 div 6) * {m} min
+A: {d*2*m} min
+R: {d*2*m} minutes of boiling.
+R: {d*2*m} minutes in all.
+
+=== early-bird-gain
+a = 1..3
+w = 4..5
+Q: Starting {a} hour{a:s} early each day for {w} days, how many extra hours do I work?
+V: answer {a} * {w}
+A: {a*w}
+R: {a*w} extra hours.
+R: That's {a*w} hours more.
+
+=== rush-hour-delay
+a = 25..40 / 5
+p = 20..60 / 20
+if a*p % 100 == 0
+Q: My commute is {a} minutes but in rush hour it takes {p}% longer. How long is it then?
+V: answer {a} min * (1 + {p}%)
+A: {dec(a*(100+p)/100, 2)} min
+R: It takes {a*(100+p)//100} minutes.
+R: About {a*(100+p)//100} minutes in rush hour.
+
+=== plane-to-site
+d = 250..900 / 50
+v = 100..180 / 20
+let h = d / v
+if d*60 % v == 0
+Q: I have to be at a site {d} km away and the car does {v} km/h. How long will the drive be, in minutes?
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: About {d*60//v} minutes.
+R: {d*60//v} minutes.
+
+=== wall-clock-mix
+a = 20..55 / 5
+b = 25..50 / 5
+s = 840..900 / 5
+let e = s + a + b
+Q: Doors open at {s:t}; the opening speech is {a} min and then the panel is {b} min. When does the panel end?
+V: answer time({s//60}, {s%60}) + {a} min + {b} min
+A: time({e//60}, {e%60})
+R: The panel ends at {e:t}.
+R: {e:t} is when it wraps up.
+
+=== lunch-gap
+a = 700..760 / 10
+b = 800..860 / 10
+let g = b - a
+Q: Morning shift lunch from {a:t}, back at {b:t}. Minutes away from the desk?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60})) in min
+A: {g} min
+R: {g} minutes.
+R: You were away {g} minutes.
+
+=== nurse-doses
+h = 4..8
+if 24 % h == 0
+Q: Dose due every {h} hours around the clock, the first at midnight. How many doses in one day?
+V: answer floor(24 h / {h} h)
+A: {24//h}
+R: {24//h} doses in a day.
+R: {24//h} per day.
+
+=== count-both-ends
+a = 9..12
+b = 14..17
+also: 1
+Q: Cleaners come in every hour on the hour, from {a}:00 until {b}:00, and both the {a}:00 and {b}:00 visits happen. How many visits?
+V: answer ({b} - {a}) + 1
+A: {b - a + 1}
+R: {b - a + 1} visits.
+R: They come {b - a + 1} times.
+
+=== assignment-weeks
+d = 20..70 / 10
+w = 7
+also: 7
+Q: Thesis due in {d} days. How many full weeks is that and how many days spare?
+V: answer (weeks: {d} div 7, days: {d} mod 7)
+A: (weeks: {d//7}, days: {d%7})
+R: {d//7} full weeks and {d%7} days.
+R: That's {d//7} weeks plus {d%7} days.
+
+=== tea-urn
+c = 30..60 / 10
+m = 6..12
+if c*m % 30 == 0
+Q: An urn serves {c} cups and each cup takes {m} seconds to pour. How many minutes to pour them all?
+V: answer ({c} * {m} s) in min
+A: {c*m/60} min
+R: {c*m/60} minutes.
+R: Pouring takes {c*m/60} minutes.
+
+=== time-and-half
+h = 4..8
+r = 12..20
+if h*r % 2 == 0
+Q: Sunday work pays one and a half times the {r} an hour usual. {h} hours on Sunday, what do I earn?
+V: answer {h} * {r} * 1.5
+A: {dec(h*r*1.5, 2)}
+R: You earn {h*r*3//2}.
+R: {h*r*3//2} for the day.
+
+=== reading-pace
+p = 20..45
+m = 2..4
+Q: {p} pages to read, {m} minutes a page. Done by 4 pm if I start at 3 pm?
+V: let end = time(15, 0) + {p} * {m} min
+answer (done: end <= time(16, 0), end: end)
+A: (done: {"true" if 900 + p*m <= 960 else "false"}, end: time({(900+p*m)//60}, {(900+p*m)%60}))
+R: {"Yes" if 900 + p*m <= 960 else "No"}, you finish at {900+p*m:T}.
+R: {"Yes" if 900 + p*m <= 960 else "No"}. End time {900+p*m:T}.
+
+=== what-time-is-it-there
+a = 8..12
+let z = 6
+Q: Paris is {z} hours ahead of Montreal. I'm in Montreal and it's {a}:00. What time is it in Paris?
+V: answer time({a}, 0) + {z} h
+A: time({a+z}, 0)
+R: It's {a+z}:00 in Paris.
+R: Paris is at {a+z}:00.
+
+=== long-wait-train
+a = 70..160 / 10
+b = 25..55 / 5
+Q: My train is in {a} minutes and the walk to the platform is {b} minutes. How long can I wait here before I must go?
+V: answer {a} min - {b} min
+A: {a-b} min
+R: You can wait {a-b} minutes.
+R: {a-b} minutes before you need to leave.
+
+=== bell-count
+h = 5..7
+m = 45..55 / 5
+b = 5..10 / 5
+also: 1
+Q: School day has {h:w} lessons of {m} minutes and {b} minutes between lessons, with no break after the last lesson. How long is the whole day in minutes?
+V: answer {h} * {m} + ({h} - 1) * {b}
+A: {h*m + (h-1)*b}
+R: The school day is {h*m + (h-1)*b} minutes.
+R: {h*m + (h-1)*b} minutes, start to finish.
+
+=== part-hours
+a = 3..6
+b = 20..50 / 10
+Q: {a} hours {b} minutes of training on Monday. In minutes?
+V: answer ({a} h + {b} min) in min
+A: {a*60 + b} min
+R: {a*60 + b} minutes.
+R: That is {a*60 + b} min.
+
+=== hundred-emails
+n = 60..180 / 20
+m = 1..3
+if n*m % 12 == 0
+Q: Clearing {n} emails at {m} min per email takes how long in hours?
+V: answer ({n} * {m} min) in h
+A: {n*m/60} h
+R: {n*m/60} hours.
+R: About {n*m/60} h.
+
+=== meeting-over-time
+p = 30..60 / 15
+a = 5..25 / 5
+if p + a != 60
+Q: The meeting was booked for {p} minutes and ran {a} minutes over. Did it go past the hour mark of 60 minutes?
+V: let real = {p} min + {a} min
+answer (over: real > 60 min, real: real)
+A: (over: {"true" if p + a > 60 else "false"}, real: {p+a} min)
+R: {"Yes" if p + a > 60 else "No"}, it lasted {p+a} minutes.
+R: {"Yes" if p + a > 60 else "No"}: {p+a} minutes in the end.
+
+=== most-hours
+who = Tom | Ana | Raj
+a = 30..44
+b = 30..44
+c = 30..44
+let m = max(a, b, c)
+if a != b and b != c and a != c
+Q: Hours this week: Tom {a}, Ana {b}, Raj {c}. Who put in the most?
+V: let hrs = {{"Tom": {a}, "Ana": {b}, "Raj": {c} }}
+let best = max(values(hrs))
+answer (who: first([p for p in keys(hrs) where get(hrs, p) = best]), hours: best)
+A: (who: "{"Tom" if a == m else "Ana" if b == m else "Raj"}", hours: {m})
+R: {"Tom" if a == m else "Ana" if b == m else "Raj"} worked the most with {m} hours.
+R: It's {"Tom" if a == m else "Ana" if b == m else "Raj"}, {m} hours.
+
+=== earliest-finisher
+a = 20..45
+b = 20..45
+c = 20..45
+let m = min(a, b, c)
+if a != b and b != c and a != c
+Q: Minutes to finish the quiz, Lena {a}, Omar {b}, Jun {c}. Who was quickest?
+V: let t = {{"Lena": {a}, "Omar": {b}, "Jun": {c} }}
+let best = min(values(t))
+answer (who: first([p for p in keys(t) where get(t, p) = best]), minutes: best)
+A: (who: "{"Lena" if a == m else "Omar" if b == m else "Jun"}", minutes: {m})
+R: {"Lena" if a == m else "Omar" if b == m else "Jun"} was quickest at {m} minutes.
+R: {"Lena" if a == m else "Omar" if b == m else "Jun"}, in {m} minutes.
+
+=== shift-sort
+a = 4..12
+b = 4..12
+c = 4..12
+d = 4..12
+Q: Shift lengths in hours this week: {a}, {b}, {c}, {d}. List them shortest to longest.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sort(xs)
+A: {sorted([a,b,c,d])}
+R: Shortest to longest: {", ".join(str(x) for x in sorted([a,b,c,d]))}.
+R: Sorted, that is {", ".join(str(x) for x in sorted([a,b,c,d]))}.
+
+=== two-at-once
+a = 20..40 / 5
+b = 10..30 / 5
+if a != b
+Q: The first lecture is {a} minutes and the second lecture is {b}. If the second lecture is held at the same time as the first, how long do both together take?
+V: answer max({a} min, {b} min)
+A: {max(a,b)} min
+R: {max(a,b)} minutes.
+R: They are done after {max(a,b)} minutes.
+
+=== sixty-minute-hour
+x = 2..6
+Q: Solve it for me: 3 times my project time plus 5 hours is {3*x+5} hours total. What's the project time in hours?
+V: answer solve 3 * x + 5 = {3*x+5} for x
+A: x = {x}
+R: The project time is {x} hours.
+R: {x} hours.
+
+=== office-ac
+h = 8..14
+r = 2..6
+also: 5
+Q: Cooling runs {h} hours a day and costs {r} kr an hour. What does it cost for a 5 day week?
+V: answer {h} * {r} * 5
+A: {h*r*5}
+R: {h*r*5} kr for the week.
+R: It costs {h*r*5} kr.
+
+=== assembly-line-rate
+a = 8..14
+b = 6..11
+h = 6..8
+Q: Line A makes {a} units an hour and line B makes {b}. Together over a {h} hour shift?
+V: answer ({a} + {b}) * {h}
+A: {(a+b)*h}
+R: {(a+b)*h} units.
+R: Together they make {(a+b)*h} units.
+
+=== late-bus-percent
+n = 20..30
+p = 10..40 / 10
+if n*p % 100 == 0
+Q: {n} school bus trips this month and {p}% ran late. How many trips was that?
+V: answer {n} * {p}%
+A: {n*p/100}
+R: {n*p//100} trips were late.
+R: {n*p//100} of them.
+
+=== homework-queue
+n = 4..8
+m = 6..12
+Q: {n:w} kids are waiting for me to check their homework and I need about {m} minutes each. How long will that take me altogether, in hours and minutes?
+V: let gap = {n} * {m} min
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {n*m//60}, minutes: {n*m%60} min)
+R: {n*m//60} hours and {n*m%60} minutes.
+R: {n*m//60} h {n*m%60} min.
+
+=== early-finish-night
+a = 22..23
+b = 4..6
+c = 15..45 / 15
+let g = 24 - a + b
+Q: Security guard works {a}:00 to {b}:00 and gets a {c} minute break. How many hours does he actually watch?
+V: answer (time({b}, 0) - time({a}, 0) + 24 h - {c} min) in h
+A: {g - c/60} h
+R: He watches for {g - c/60} hours.
+R: {g - c/60} hours on duty, break excluded.
+
+=== call-back
+a = 8..11
+m = 5..30 / 5
+Q: Customer rang at {a}:00 and I promised a call-back within {m} minutes. What's the latest I can call?
+V: answer time({a}, 0) + {m} min
+A: time({a}, {m})
+R: Call back by {a}:{m:2}.
+R: By {a}:{m:2} at the latest.
+
+=== bus-passes
+d = 5..30
+r = 3..6
+also: 2
+Q: Bus fare is {r} euros a trip, two trips a day, {d} school days. Monthly total?
+V: answer {d} * 2 * {r}
+A: {d*2*r}
+R: {d*2*r} euros.
+R: You spend {d*2*r} euros on the bus.
+
+=== sports-day
+n = 6..14
+m = 4..9
+s = 570..690 / 15
+let e = s + n*m
+Q: Sports day: the races start at {s:t}. We run {n} heats of {m} minutes each. What time's the end?
+V: answer time({s//60}, {s%60}) + {n} * {m} min
+A: time({e//60}, {e%60})
+R: The last heat is done at {e:t}.
+R: It ends at {e:t}.
+
+=== late-meeting-guess
+a = 9..14
+also: 2
+Q: Could you tell me what hour is two hours after {a}:00?
+V: answer time({a}, 0) + 2 h
+A: time({a+2}, 0)
+R: Two hours after {a}:00 is {a+2}:00.
+R: {a+2}:00.
+
+=== two-step-day
+a = 480..540 / 15
+d = 4..5
+b = 30..60 / 30
+let e = a + d*60 + b
+Q: Clock in at {a:t}, work {d} hours, take a {b} minute lunch, then finish the day. If the lunch comes on top, what time do I clock out?
+V: answer time({a//60}, {a%60}) + {d} h + {b} min
+A: time({e//60}, {e%60})
+R: You clock out at {e:t}.
+R: Out the door at {e:t}.
+Q: What if I stay an extra 20 minutes?
+V: answer time({a//60}, {a%60}) + {d} h + {b} min + 20 min
+A: time({(e+20)//60}, {(e+20)%60})
+R: Then it's {e+20:t}.
+
+=== exam-time-left
+a = 90..150 / 15
+u = 30..80 / 10
+Q: The exam is {a} minutes long and {u} minutes have gone. How much time is left?
+V: answer {a} min - {u} min
+A: {a-u} min
+R: {a-u} minutes left.
+R: You have {a-u} minutes.
+
+=== inspector-visits
+n = 5..9
+g = 25..45 / 5
+s = 540..600 / 30
+let e = s + (n-1)*g
+also: 1
+Q: The inspector visits {n} rooms, one every {g} minutes, the first one at {s:t}. What time does he reach the last room?
+V: answer time({s//60}, {s%60}) + ({n} - 1) * {g} min
+A: time({e//60}, {e%60})
+R: He reaches the last room at {e:t}.
+R: {e:t}.
+
+=== kitchen-prep
+a = 3..6
+b = 20..45 / 5
+Q: Kitchen prep: {a} stations and each needs {b} minutes by one cook. If I have {a} cooks working at the same time, how long till it's all done?
+V: answer {b} min
+A: {b} min
+R: {b} minutes, since they work together.
+R: It's all done in {b} minutes.
+
+=== ship-the-parcel
+a = 4..10
+k = 2..5
+Q: A parcel leaves {a} days from today and the shipping takes {k} more. How many days from today does it arrive?
+V: answer {a} + {k}
+A: {a+k}
+R: It arrives in {a+k} days.
+R: {a+k} days from now.
+
+=== time-bank
+h = 5..40
+d = 8
+Q: I'm owed {h} hours of overtime back. With an {d} hour work day, how many whole days off is that and how many hours left?
+V: answer (days: {h} div {d}, hours: {h} mod {d})
+A: (days: {h//d}, hours: {h%d})
+R: {h//d} days off and {h%d} hours left.
+R: That's {h//d} full days plus {h%d} hours.
+
+=== mock-exam-start
+a = 840..900 / 15
+l = 45..90 / 15
+Q: The test ends at {a:t} and lasts {l} minutes, when did it start?
+V: answer time({a//60}, {a%60}) - {l} min
+A: time({(a-l)//60}, {(a-l)%60})
+R: It started at {a-l:t}.
+R: It began at {a-l:t}.
+
+=== sunrise-shift
+a = 4..6
+b = 12..14
+if b - a != 8
+Q: Bakers start at {a}:00 and stop at {b}:00. How many hours is that, and is it over 8?
+V: let w = (time({b}, 0) - time({a}, 0)) in h
+answer (hours: w, over: w > 8 h)
+A: (hours: {b-a} h, over: {"true" if b - a > 8 else "false"})
+R: {b-a} hours, so {"yes" if b - a > 8 else "no"}, it's {"over" if b - a > 8 else "not over"} 8.
+R: {"Yes" if b - a > 8 else "No"}. The shift is {b-a} hours.
+
+=== cd-burn
+n = 3..8
+m = 6..14
+Q: One disc takes {m} minutes to burn, I've got {n} to do after another. What time to start so I'm finished at 18:00?
+V: answer time(18, 0) - {n} * {m} min
+A: time({(1080 - n*m)//60}, {(1080 - n*m)%60})
+R: Start at {1080 - n*m:t}.
+R: Begin at {1080 - n*m:t} to be done by 18:00.
+
+=== both-ways-minutes
+a = 15..45 / 5
+n = 4..5
+if n*2*a % 15 == 0
+also: 2
+Q: {a} minutes to the depot and {a} back, {n} times a week. How many hours of driving a week?
+V: answer ({n} * 2 * {a} min) in h
+A: {n*2*a/60} h
+R: {n*2*a/60} hours.
+R: About {n*2*a/60} hours a week.
+
+=== library-closing
+a = 17..19
+b = 5..45 / 10
+Q: Library shuts at {a}:00 and I have only {b} minutes left. What time is it?
+V: answer time({a}, 0) - {b} min
+A: time({(a*60-b)//60}, {(a*60-b)%60})
+R: It's {a*60-b:t}.
+R: The time is {a*60-b:t}.
+
+=== daily-steps-minutes
+n = 3..6
+also: 4
+Q: walks for {n} hours total split in 4 even walks. minutes per walk?
+V: answer ({n} h / 4) in min
+A: {n*60/4} min
+R: {n*15} minutes per walk.
+R: Each walk is {n*15} min.
+
+=== arrival-by-zone
+a = 6..10
+f = 3..6
+z = 1..3
+let e = a + f + z
+Q: Flight from Chicago takes off at {a}:00 and flies {f} hours. The place it lands is {z} hours ahead of Chicago. What does the airport clock read on landing?
+V: answer time({a}, 0) + {f} h + {z} h
+A: time({e}, 0)
+R: The clock there reads {e}:00.
+R: You land at {e}:00 local time.
+
+=== choir-rehearsal
+n = 4..8
+m = 10..20 / 5
+s = 1080..1140 / 15
+let e = s + n*m
+Q: Choir rehearses {n} songs for {m} minutes each, no pauses, from {s:t}. When do we stop?
+V: answer time({s//60}, {s%60}) + {n} * {m} min
+A: time({e//60}, {e%60})
+R: Rehearsal ends at {e:t}.
+R: You stop at {e:t}.
+
+=== extra-lesson-weeks
+w = 6..12
+m = 25..40 / 5
+if w*m % 15 == 0
+Q: An extra {m} minute lesson each week for {w} weeks, how many hours does it add up to?
+V: answer ({w} * {m} min) in h
+A: {w*m/60} h
+R: {w*m/60} hours.
+R: That's {w*m/60} hours of extra teaching.
+
+=== waiting-room
+a = 3..8
+also: 1
+Q: Doctor sees one person every 12 minutes. I'm number {a} in line. How long until I go in, in minutes, if the number one is going in right now?
+V: answer ({a} - 1) * 12 min
+A: {(a-1)*12} min
+R: About {(a-1)*12} minutes.
+R: {(a-1)*12} minutes of waiting.
+
+=== roster-shifts
+p = 6..14
+s = 3..4
+Q: {p} staff to place on shifts and each shift needs {s}. How many full shifts can I staff, and how many are left over?
+V: answer (shifts: {p} div {s}, left: {p} mod {s})
+A: (shifts: {p//s}, left: {p%s})
+R: {p//s} shifts, with {p%s} staff left over.
+R: You can run {p//s} shifts and {p%s} people remain.
+
+=== three-hours-forty
+a = 8..12
+Q: The conference lunch is at 1 pm and I'm in sessions from {a} am. How many hours of sessions before lunch?
+V: answer (time(13, 0) - time({a}, 0)) in h
+A: {13 - a} h
+R: {13 - a} hours of sessions.
+R: You sit through {13 - a} hours first.
+
+=== monday-hand-in
+k = 7..35 / 7
+let d = date(2026, 9, 14) + days(k)
+Q: Monday the 14th of September 2026, and I give myself {k} days to finish the report. What day of the week and date does it land on?
+V: answer (date: date(2026, 9, 14) + {k} days, day: weekday(date(2026, 9, 14) + {k} days))
+A: (date: {d}, day: {weekday(d)})
+R: {d}, which is a {weekday(d):c}.
+R: It lands on {weekday(d):c} {d}.
+
+=== delivery-per-hour
+n = 6..14
+h = 4..9
+Q: A driver makes {n} deliveries an hour. Over a {h} hour run, how many?
+V: answer {n} * {h}
+A: {n*h}
+R: {n*h} deliveries.
+R: She makes {n*h} deliveries in all.
+
+=== midnight-oil
+s = 14..19
+h = 3..5
+if s + h < 24
+Q: I began writing at {s}:00 and kept going for {h} hours. When did I stop?
+V: answer time({s}, 0) + {h} h
+A: time({s+h}, 0)
+R: You stopped at {s+h}:00.
+R: At {s+h}:00.
+
+=== marking-pace-days
+n = 90..150 / 10
+r = 15..30 / 5
+Q: {n} scripts, {r} a day. How many days to mark them all, with a partly used day counting as a day?
+V: answer ceiling({n} / {r})
+A: {-(-n//r)}
+R: {-(-n//r)} days.
+R: It takes {-(-n//r)} days.
+
+=== two-sessions
+a = 18..24
+b = 12..20
+if a > b
+Q: Team A got {a} hours of training this month and team B got {b}. How many hours more did A get?
+V: answer {a} - {b}
+A: {a-b}
+R: Team A got {a-b} hours more.
+R: {a-b} more hours.
+
+=== pay-by-minute
+r = 12..24
+m = 20..50 / 5
+also: 60
+Q: At {r} an hour how much do I earn in {m} minutes?
+V: answer round({r} * {m} / 60, 2)
+A: {dec(Fraction(r*m,60), 2)}
+R: You earn {dec(Fraction(r*m,60), 2)}.
+R: {dec(Fraction(r*m,60), 2)} for {m} minutes.
+
+=== parking-time
+a = 480..600 / 30
+b = 840..1020 / 30
+r = 2..4
+let h = (b - a)/60
+if (b-a) % 60 == 0
+Q: Parked at {a:t}, left at {b:t}, {r} pounds each hour. What's the ticket?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60})) / 1 h * {r}
+A: {h*r}
+R: The ticket is £{h*r}.
+R: £{h*r}.
+
+=== ride-the-lift
+a = 12..30
+also: 2
+Q: A lift rises {a} floors at 2 seconds a floor, how many seconds?
+V: answer {a} * 2 s
+A: {a*2} s
+R: {a*2} seconds.
+R: It takes {a*2} s.
+
+=== video-call-limit
+a = 30..60 / 10
+b = 40
+if a != b
+Q: Free video calls are cut off at {b} minutes. My meeting is {a} minutes. Will it be cut off?
+V: let m = {a} min
+answer (cut: m > {b} min, m: m)
+A: (cut: {"true" if a > b else "false"}, m: {a} min)
+R: {"Yes" if a > b else "No"}, it is {a} minutes against the {b} minute limit.
+R: {"Yes" if a > b else "No"}: {a} versus {b} minutes.
+
+=== a-couple-of-hours
+s = 8..15
+also: 2
+Q: A couple of hours after {s}:00 is when the vendor said they'd call. What time?
+V: answer time({s}, 0) + 2 h
+A: time({s+2}, 0)
+R: {s+2}:00.
+R: They'll call around {s+2}:00.
+
+=== two-weeks-notice
+k = 2..6
+let d = date(2026, 7, 1) + days(7*k)
+also: 7
+Q: I hand in {k:w} weeks notice on 1 July 2026. What's my last day?
+V: answer date(2026, 7, 1) + {k} * 7 days
+A: {d}
+R: Your last day is {d}.
+R: You finish on {d}.
+
+
+=== clinic-queue-three
+a = 6..14
+m = 5..12
+Q: Number {a} on the ticket machine, the nurse does {m} minutes each. Numbers up to and including mine are all waiting. How many minutes in all?
+V: answer {a} * {m} min
+A: {a*m} min
+R: {a*m} minutes.
+R: You'd wait about {a*m} minutes.
+
+=== workshop-rooms
+n = 40..120 / 10
+c = 12..18 / 2
+Q: {n} guests, {c} fit in one workshop room. How many rooms do I book?
+V: answer ceiling({n} / {c})
+A: {-(-n//c)}
+R: Book {-(-n//c)} rooms.
+R: {-(-n//c)} rooms.
+
+=== start-before-dark
+a = 15..17
+b = 4..6
+Q: Sunset is at {a}:00 and I need {b} hours of daylight to finish the roof. What's the latest start time?
+V: answer time({a}, 0) - {b} h
+A: time({a-b}, 0)
+R: Start by {a-b}:00.
+R: {a-b}:00 at the latest.
+
+=== slot-gaps
+n = 3..7
+m = 20..40 / 10
+g = 5..10 / 5
+let t = n*m + (n-1)*g
+also: 1
+Q: {n:w} interviews of {m} minutes with {g} minutes between each pair. What's the span from the start of the first to the end of the last?
+V: answer {n} * {m} min + ({n} - 1) * {g} min
+A: {t} min
+R: {t} minutes from start to finish.
+R: The whole block is {t} minutes.
+
+=== sleepover-hours
+a = 19..21
+b = 7..9
+let h = 24 - a + b
+Q: Sleepover from {a}:00 to {b}:00 next morning, how long is that?
+V: answer (time({b}, 0) - time({a}, 0) + 24 h) in h
+A: {h} h
+R: {h} hours.
+R: The sleepover lasts {h} hours.
+
+=== chores-rota
+a = 5..12
+Q: Dishes take me 15 minutes a night. Over {a} nights, how long is that?
+V: answer {a} * 15 min
+A: {a*15} min
+R: {a*15} minutes.
+R: That is {a*15} minutes of dishes.
+
+=== gate-times
+a = 6..9
+also: 50
+Q: Gates open at {a}:00. People are let in at a rate of 50 per 10 minutes. How many in the first hour?
+V: answer 50 * (1 h / 10 min)
+A: 300
+R: 300 people.
+R: About 300 in the first hour.
+
+=== fast-lane
+n = 12..30
+a = 2..4
+b = 5..8
+Q: {n} people, fast lane takes {a} minutes a person and slow lane {b}. How many minutes saved overall by using the fast lane for everyone?
+V: answer {n} * ({b} min - {a} min)
+A: {n*(b-a)} min
+R: You save {n*(b-a)} minutes.
+R: {n*(b-a)} minutes less.
+
+=== three-meetings-gaps
+s = 540..600 / 30
+Q: Meeting one starts {s:t} and ends 45 minutes later. A 15 minute break. Meeting two is 30 minutes. When does it end?
+V: answer time({s//60}, {s%60}) + 45 min + 15 min + 30 min
+A: time({(s+90)//60}, {(s+90)%60})
+R: It ends at {s+90:t}.
+R: Meeting two finishes at {s+90:t}.
+
+=== lessons-before-lunch
+a = 480..525 / 15
+l = 45..50 / 5
+Q: School starts at {a:t}. Lunch is at 12:00. How many whole {l}-minute lessons fit before lunch?
+V: answer floor((time(12, 0) - time({a//60}, {a%60})) / {l} min)
+A: {(720 - a)//l}
+R: {(720 - a)//l} lessons.
+R: There's room for {(720 - a)//l} before lunch.
+
+=== exchange-rate-day
+h = 6..10
+r = 15..25
+also: 7.5
+Q: Paid in kroner, {h} hours at {r} kr an hour. In euros, with 7.5 kroner to the euro, that's how much?
+V: answer round({h} * {r} / 7.5, 2)
+A: {dec(Fraction(h*r)/Fraction(15,2), 2)}
+R: That's about {dec(Fraction(h*r)/Fraction(15,2), 2)} euros.
+R: {dec(Fraction(h*r)/Fraction(15,2), 2)} euros.
+
+=== time-in-days
+h = 48..240 / 24
+Q: Contract lasts {h} hours. How many days?
+V: answer {h} h / 1 day
+A: {h//24}
+R: {h//24} days.
+R: That's {h//24} days.
+
+=== exam-week-blocks
+a = 1..2
+b = 1..2
+also: 5
+Q: Exam week is 5 days, with {a:w} morning paper{a:s} and {b:w} afternoon paper{b:s} each day. How many papers does a student sit in all?
+V: answer 5 * ({a} + {b})
+A: {5*(a+b)}
+R: {5*(a+b)} papers.
+R: A student sits {5*(a+b)} papers.
+
+=== cafeteria-turnover
+n = 90..240 / 30
+s = 30..45 / 5
+Q: Cafeteria has {s} seats and every sitting takes 20 minutes. {n} people need lunch. How many sittings, and how many minutes is that, end to end?
+V: let sittings = ceiling({n} / {s})
+answer (sittings: sittings, time: sittings * 20 min)
+A: (sittings: {-(-n//s)}, time: {-(-n//s)*20} min)
+R: {-(-n//s)} sittings, {-(-n//s)*20} minutes in all.
+R: You need {-(-n//s)} sittings which take {-(-n//s)*20} minutes.
+
+=== long-haul-driver
+a = 6..9
+b = 4..5
+Q: Driver law: after {b} hours of driving a rest is needed. He starts at {a}:00 and drives straight until he must rest. When is the rest?
+V: answer time({a}, 0) + {b} h
+A: time({a+b}, 0)
+R: He must rest at {a+b}:00.
+R: Rest time is {a+b}:00.
+
+=== homework-hours-year
+d = 150..190 / 10
+m = 30..60 / 15
+Q: {m} minutes of homework on each of {d} school days in the year. How many hours is that?
+V: answer ({d} * {m} min) in h
+A: {d*m/60} h
+R: {d*m/60} hours.
+R: Over the year that's {d*m/60} hours of homework.
+
+=== radio-shows
+a = 1..3
+s = 6..9
+also: 2
+Q: Radio show begins at {s}:00 and each show runs {a} hour{a:s}. When does the third show start?
+V: answer time({s}, 0) + 2 * {a} h
+A: time({s + 2*a}, 0)
+R: The third show starts at {s + 2*a}:00.
+R: {s + 2*a}:00.
+
+=== end-of-term-count
+a = 3..9
+also: 7
+Q: In {a} weeks there are how many days, counting every day?
+V: answer {a} * 7
+A: {a*7}
+R: {a*7} days.
+R: That's {a*7} days.
+
+=== kids-per-minute
+n = 60..120 / 20
+m = 4..6
+if n % m == 0
+Q: A turnstile lets {m} kids through per minute. {n} kids at the gate, how many minutes?
+V: answer {n} / {m}
+A: {dec(Fraction(n,m), 2)}
+R: {n//m} minutes.
+R: About {n//m} minutes.
+
+=== wednesday-class
+d = 1..30
+let t = date(2026, 2, 4) + days(d)
+Q: Today is Wednesday 4 February 2026. What weekday will it be in {d} days?
+V: answer weekday(date(2026, 2, 4) + {d} days)
+A: {weekday(t)}
+R: It will be a {weekday(t):c}.
+R: {weekday(t):c}.
+
+=== meeting-length-avg
+a = 30..60 / 5
+b = 20..50 / 5
+c = 15..45 / 5
+Q: Meetings were {a}, {b} and {c} minutes. Average, to one decimal?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c,3), 1)}
+R: {dec(Fraction(a+b+c,3), 1)} minutes on average.
+R: Average {dec(Fraction(a+b+c,3), 1)} minutes.
+
+=== chair-setup
+n = 100..300 / 20
+r = 8..12
+Q: Setting up {n} chairs in rows of {r}. How many full rows and how many chairs in a short row?
+V: answer (rows: {n} div {r}, short: {n} mod {r})
+A: (rows: {n//r}, short: {n%r})
+R: {n//r} full rows and {n%r} chairs left for a short row.
+R: {n//r} rows, and {n%r} chairs over.
+
+=== deadline-hours-remaining
+a = 8..14
+b = 17..22
+Q: It's {a}:00 and the deadline is at {b}:00 the same day. How many hours do I have?
+V: answer (time({b}, 0) - time({a}, 0)) in h
+A: {b-a} h
+R: You have {b-a} hours.
+R: {b-a} hours to go.
+
+=== lab-rotation
+n = 4..6
+m = 35..55 / 5
+s = 780..840 / 15
+let e = s + n*m
+Q: Each of {n:w} groups gets the microscope for {m} minutes, one after the other, from {s:t}. When is the last group done?
+V: answer time({s//60}, {s%60}) + {n} * {m} min
+A: time({e//60}, {e%60})
+R: The last group finishes at {e:t}.
+R: Microscope free again at {e:t}.
+
+=== sleep-enough
+a = 21..23
+b = 5..7
+let g = 24 - a + b
+Q: Bed at {a}:00, up at {b}:00. Is that at least 8 hours of sleep?
+V: let sleep = (time({b}, 0) - time({a}, 0) + 24 h) in h
+answer (enough: sleep >= 8 h, sleep: sleep)
+A: (enough: {"true" if g >= 8 else "false"}, sleep: {g} h)
+R: {"Yes" if g >= 8 else "No"}, that is {g} hours.
+R: {"Yes" if g >= 8 else "No"}: you'd sleep {g} hours.
+
+=== tape-rewind
+n = 5..15
+also: 3
+Q: {n} reports to sign. One takes 3 minutes. How many minutes of signing?
+V: answer {n} * 3 min
+A: {n*3} min
+R: {n*3} minutes.
+R: Signing takes {n*3} minutes.
+
+=== budget-hours
+b = 400..900 / 100
+r = 20..40 / 5
+Q: Budget is {b} and a consultant costs {r} per hour. How many whole hours can we pay for?
+V: answer {b} div {r}
+A: {b//r}
+R: You can pay for {b//r} hours.
+R: {b//r} whole hours.
+
+=== plane-gate-closes
+a = 600..900 / 30
+Q: Gate closes 20 minutes before departure. Plane leaves at {a:t}. When does the gate close?
+V: answer time({a//60}, {a%60}) - 20 min
+A: time({(a-20)//60}, {(a-20)%60})
+R: The gate closes at {a-20:t}.
+R: At {a-20:t}.

@@ -1,0 +1,2836 @@
+=== think-add
+n = 4..60
+k = 3..30
+let r = n + k
+Q: I'm thinking of a number. Add {k:w} to it and you get {r}. What is it?
+V: answer solve x + {k} = {r} for x
+A: x = {n}
+R: It's {n}.
+R: The number is {n}, because {n} plus {k} makes {r}.
+
+=== think-minus
+n = 25..90
+k = 4..22
+let r = n - k
+Q: Take {k} off my number and I'm left with {r}. Number?
+V: answer solve x - {k} = {r} for x
+A: x = {n}
+R: Your number was {n}.
+R: {n}.
+
+=== think-double
+n = 6..70
+let r = 2 * n
+Q: I doubled a secret number and got {r}. What was it?
+V: answer solve 2 * x = {r} for x
+A: x = {n}
+R: The secret number was {n}.
+R: You started with {n}.
+
+=== think-double-add
+n = 3..40
+k = 2..15
+let r = 2 * n + k
+Q: Double a number, add {k}, and you reach {r}. Which number am I thinking of?
+V: answer solve 2 * x + {k} = {r} for x
+A: x = {n}
+R: You're thinking of {n}.
+R: It is {n}.
+
+=== think-times-minus
+n = 5..30
+a = 3..9
+k = 2..14
+let r = a * n - k
+Q: Think of a number. Multiply it by {a:w}, subtract {k}, and the result is {r}. What's the number?
+V: answer solve {a} * x - {k} = {r} for x
+A: x = {n}
+R: The number is {n}.
+R: Working backwards gives {n}.
+
+=== think-half
+m = 3..40
+let n = 2 * m
+Q: half of my number is {m}. so what's my number
+V: answer solve x / 2 = {m} for x
+A: x = {n}
+R: Your number is {n}.
+R: If half of it is {m}, the whole is {n}.
+
+=== think-times
+n = 3..15
+a = 3..12
+let r = a * n
+Q: A number multiplied by {a} gives {r}. What number is that?
+V: answer solve {a} * x = {r} for x
+A: x = {n}
+R: That number is {n}.
+R: {n}, since {a} times {n} is {r}.
+
+=== think-from
+n = 5..60
+r = 3..40
+let k = n + r
+Q: When I take my number away from {k} I have {r} left. Guess it.
+V: answer solve {k} - x = {r} for x
+A: x = {n}
+R: My guess is {n}.
+R: It was {n}.
+
+=== think-double-after
+n = 2..30
+k = 2..20
+let r = 2 * (n + k)
+Q: I add {k} to my number, then double the lot. Total comes to {r}. What did I start with?
+V: answer solve 2 * (x + {k}) = {r} for x
+A: x = {n}
+R: You started with {n}.
+R: {n} was the starting number.
+
+=== think-five-times
+n = 3..20
+let k = 4 * n
+Q: Five times my number is {k} more than the number itself. Find it.
+V: answer solve 5 * x = x + {k} for x
+A: x = {n}
+R: The number is {n}.
+R: It's {n}.
+
+=== think-plus-double
+n = 3..40
+let r = 3 * n
+Q: My number plus twice itself makes {r}. What's the number?
+V: answer solve x + 2 * x = {r} for x
+A: x = {n}
+R: The number is {n}.
+R: {n} plus {n} plus {n} is {r}, so it's {n}.
+
+=== think-third
+m = 3..25
+k = 2..15
+let n = 3 * m
+let r = m + k
+also: 3
+Q: One third of a number, plus {k}, is {r}. What is the number?
+V: answer solve x / 3 + {k} = {r} for x
+A: x = {n}
+R: The number is {n}.
+R: It comes out as {n}.
+
+=== think-half-more
+k = 3..20
+let n = 2 * k
+Q: A number is {k} more than half of itself. Which number?
+V: answer solve x = x / 2 + {k} for x
+A: x = {n}
+R: It's {n}.
+R: The number must be {n}.
+
+=== think-seven-times
+n = 3..14
+let r = 6 * n
+Q: Seven times a number minus the number itself comes to {r}. What is it?
+V: answer solve 7 * x - x = {r} for x
+A: x = {n}
+R: The number is {n}.
+R: That's {n}.
+
+=== think-from-double
+n = 3..30
+t = 2..12
+let k = n + t
+let r = 2 * t
+Q: Take my number away from {k}, double what is left, and you get {r}. What was my number?
+V: answer solve 2 * ({k} - x) = {r} for x
+A: x = {n}
+R: Your number was {n}.
+R: It was {n}.
+
+=== think-times-itself-plus
+n = 3..20
+a = 3..9
+let k = (a - 1) * n
+Q: if you add {k} to my number you get {a:w} times what I started with, what did I start with
+V: answer solve x + {k} = {a} * x for x
+A: x = {n}
+R: You started with {n}.
+R: Your number was {n}.
+
+=== think-three-parts
+n = 3..25
+let r = 6 * n
+Q: A number, twice that number and three times that number add up to {r}. Tell me the number.
+V: answer solve x + 2 * x + 3 * x = {r} for x
+A: x = {n}
+R: The number is {n}.
+R: It's {n}.
+
+=== think-both-sides
+n = 4..30
+k = 3..7
+let j = 2 * n - k
+Q: three times my number less {k} is the same as the number plus {j}. whats the number?
+V: answer solve 3 * x - {k} = x + {j} for x
+A: x = {n}
+R: The number is {n}.
+R: It's {n}.
+
+=== think-learner
+n = 4..45
+k = 5..25
+let r = n + k
+Q: I have one number. I add {k}. The result is {r}. What number I have?
+V: answer solve x + {k} = {r} for x
+A: x = {n}
+R: You have {n}.
+R: Your number is {n}.
+
+=== think-percent
+m = 4..40
+p = 10..60 / 10
+let n = 100 * m
+let r = m * p
+Q: {p}% of a number is {r}. What's the number?
+V: answer solve {p}% * x = {r} for x
+A: x = {n}
+R: The number is {n}.
+R: It's {n}.
+
+=== eq-plain-linear
+n = 2..15
+a = 2..9
+b = 1..20
+let r = a * n + b
+Q: Can you solve this one for me: {a}x + {b} = {r}
+V: answer solve {a} * x + {b} = {r} for x
+A: x = {n}
+R: x = {n}.
+R: That gives x = {n}.
+
+=== eq-minus
+n = 5..40
+b = 3..25
+let r = n - b
+Q: In this equation x - {b} = {r}, what number is x?
+V: answer solve x - {b} = {r} for x
+A: x = {n}
+R: x is {n}.
+R: Adding {b} to both sides gives x = {n}.
+
+=== eq-what-is-x
+n = 3..20
+a = 2..12
+let r = a * n
+Q: what is x if {a}x = {r}?
+V: answer solve {a} * x = {r} for x
+A: x = {n}
+R: x = {n}.
+R: x is {n}.
+
+=== eq-divide
+n = 2..14
+a = 2..9
+let m = a * n
+Q: my worksheet says x/{a} = {n} and I have no idea what x is
+V: answer solve x / {a} = {n} for x
+A: x = {m}
+R: x is {m}.
+R: x = {m}.
+
+=== eq-bracket
+n = 2..15
+a = 2..8
+b = 1..9
+let r = a * (n + b)
+Q: Please work out x: {a}(x + {b}) = {r}
+V: answer solve {a} * (x + {b}) = {r} for x
+A: x = {n}
+R: x = {n}.
+R: x comes to {n}.
+
+=== eq-flipped
+n = 2..15
+a = 2..9
+b = 2..18
+let r = a * n + b
+Q: could you solve {r} = {a}x + {b} for me
+V: answer solve {r} = {a} * x + {b} for x
+A: x = {n}
+R: Sure, x = {n}.
+R: x is {n}.
+
+=== eq-x-plus-x
+n = 3..25
+b = 2..12
+let r = 2 * n + b
+Q: x + x + {b} = {r}. what does x equal?
+V: answer solve x + x + {b} = {r} for x
+A: x = {n}
+R: x equals {n}.
+R: x = {n}.
+
+=== eq-minus-x
+n = 2..30
+r = 3..25
+let a = n + r
+Q: Quick one for the kids: {a} - x = {r}, so x is what?
+V: answer solve {a} - x = {r} for x
+A: x = {n}
+R: x = {n}.
+R: x is {n}.
+
+=== eq-over-bracket
+n = 3..30
+b = 1..12
+a = 2..6
+Q: (x + {b}) / {a} = {n} -- find x for my homework
+V: answer solve (x + {b}) / {a} = {n} for x
+A: x = {a * n - b}
+R: x = {a * n - b}.
+R: Homework answer: x = {a * n - b}.
+
+=== eq-half-plus
+m = 2..20
+b = 2..15
+let n = 2 * m
+let r = m + b
+Q: How much is x, if half of x plus {b} makes {r}? I wrote it as x/2 + {b} = {r}.
+V: answer solve x / 2 + {b} = {r} for x
+A: x = {n}
+R: x = {n}.
+R: x comes out as {n}.
+
+=== eq-x-and-other
+n = 6..15
+a = 3..8
+d = 2..10
+let r = (a - 1) * n - d
+Q: Please find the value of x, given that {a}x - {d} = x + {r}
+V: answer solve {a} * x - {d} = x + {r} for x
+A: x = {n}
+R: x = {n}.
+R: x is {n}.
+
+=== tickets-cinema
+a = 10..60
+c = 8..50
+pa = 9..16
+pc = 5..8
+let t = a + c
+let m = pa * a + pc * c
+Q: The cinema sold {t} tickets today: adults at ${pa} and children at ${pc}. Takings were ${m}. How many of each kind went?
+V: answer find adults, kids in 0..{t}
+  where adults + kids = {t}
+    and {pa} * adults + {pc} * kids = {m}
+A: 1 solution adults = {a}, kids = {c}
+R: There were {a} adult tickets and {c} children's tickets.
+R: {a} adults and {c} children.
+
+=== coins-two-kinds
+a = 6..30
+b = 6..30
+let t = a + b
+let m = a + 2 * b
+Q: In my jar there are only £1 and £2 coins, {t} of them, worth £{m} together. How many of each?
+V: answer find ones, twos in 0..{t}
+  where ones + twos = {t}
+    and ones + 2 * twos = {m}
+A: 1 solution ones = {a}, twos = {b}
+R: You have {a} one-pound coins and {b} two-pound coins.
+R: {a} of the £1 coins and {b} of the £2 coins.
+
+=== hens-sheep-legs
+h = 6..40
+s = 5..30
+let t = h + s
+let l = 2 * h + 4 * s
+also: 4
+Q: A farmer keeps hens and sheep, {t} animals in all, and between them {l} legs. How many hens and how many sheep?
+V: answer find hens, sheep in 0..{t}
+  where hens + sheep = {t}
+    and 2 * hens + 4 * sheep = {l}
+A: 1 solution hens = {h}, sheep = {s}
+R: He has {h} hens and {s} sheep.
+R: {h} hens, {s} sheep.
+
+=== fair-entry
+a = 20..80
+k = 15..70
+pa = 10..18
+pk = 5..9
+let t = a + k
+let m = pa * a + pk * k
+Q: {t} people got into the fair. Grown-ups paid {pa} euros, kids {pk} euros, and the gate took {m} euros. How many kids came?
+V: answer find adults, kids in 0..{t}
+  where adults + kids = {t}
+    and {pa} * adults + {pk} * kids = {m}
+A: 1 solution adults = {a}, kids = {k}
+R: {k} kids came.
+R: There were {k} kids at the fair.
+
+=== raffle-two-prices
+a = 20..90
+b = 20..90
+let t = a + b
+let m = 2 * a + 5 * b
+Q: Raffle tickets cost 2 kr or 5 kr. We sold {t} and took in {m} kr. How many were the 5 kr kind?
+V: answer find cheap, dear in 0..{t}
+  where cheap + dear = {t}
+    and 2 * cheap + 5 * dear = {m}
+A: 1 solution cheap = {a}, dear = {b}
+R: {b} of the 5 kr tickets were sold.
+R: You sold {b} tickets at 5 kr (and {a} at 2 kr).
+
+=== concert-seats
+f = 30..120
+b = 20..90
+pf = 32..45
+pb = 18..28
+let t = f + b
+let m = pf * f + pb * b
+Q: Floor seats at the gig were £{pf}, balcony £{pb}. {t} seats went and the box office banked £{m}. How many on the floor, how many in the balcony?
+V: answer find floor, balcony in 0..{t}
+  where floor + balcony = {t}
+    and {pf} * floor + {pb} * balcony = {m}
+A: 1 solution floor = {f}, balcony = {b}
+R: {f} on the floor and {b} in the balcony.
+R: The floor had {f} and the balcony {b}.
+
+=== bake-sale
+c = 20..60
+m2 = 15..50
+let t = c + m2
+let r = 2 * c + 3 * m2
+Q: Cupcakes were $2 and muffins were $3 at our bake sale. We sold {t} things and made ${r}. How many cupcakes did we sell?
+V: answer find cupcakes, muffins in 0..{t}
+  where cupcakes + muffins = {t}
+    and 2 * cupcakes + 3 * muffins = {r}
+A: 1 solution cupcakes = {c}, muffins = {m2}
+R: You sold {c} cupcakes.
+R: {c} cupcakes (and {m2} muffins).
+
+=== quarters-dimes
+q = 8..40
+d = 8..40
+let t = q + d
+let m = (25 * q + 10 * d) / 100
+also: 0.25, 0.1
+Q: My piggy bank has {t} coins, all quarters and dimes, worth ${m:2}. How many quarters are there?
+V: answer find quarters, dimes in 0..{t}
+  where quarters + dimes = {t}
+    and 0.25 * quarters + 0.1 * dimes = {m:2}
+A: 1 solution quarters = {q}, dimes = {d}
+R: There are {q} quarters.
+R: {q} quarters and {d} dimes.
+
+=== euro-cents
+a = 8..30
+b = 8..30
+let t = a + b
+let m = (50 * a + 20 * b) / 100
+also: 0.5, 0.2
+Q: I emptied my pockets: {t} coins, only 50 cent and 20 cent ones, {m:2} euros in total. How many of each?
+V: answer find fifty, twenty in 0..{t}
+  where fifty + twenty = {t}
+    and 0.5 * fifty + 0.2 * twenty = {m:2}
+A: 1 solution fifty = {a}, twenty = {b}
+R: {a} fifty-cent coins and {b} twenty-cent coins.
+R: You have {a} of the 50 cent coins and {b} of the 20 cent coins.
+
+=== kr-coins
+a = 6..40
+b = 6..40
+let t = a + b
+let m = 5 * a + 10 * b
+Q: kassen has {t} coins, 5 kr and 10 kr, and together they are worth {m} kr. How many 10 kr coins?
+V: answer find five, ten in 0..{t}
+  where five + ten = {t}
+    and 5 * five + 10 * ten = {m}
+A: 1 solution five = {a}, ten = {b}
+R: There are {b} ten-krone coins.
+R: {b} of the 10 kr coins (and {a} of the 5 kr).
+
+=== dollar-notes
+a = 5..30
+b = 4..30
+let t = a + b
+let m = 5 * a + 10 * b
+also: 5, 10
+Q: I counted {t} notes in the till, fives and tens, adding up to ${m}. Fives and tens, how many each?
+V: answer find fives, tens in 0..{t}
+  where fives + tens = {t}
+    and 5 * fives + 10 * tens = {m}
+A: 1 solution fives = {a}, tens = {b}
+R: {a} five-dollar notes and {b} ten-dollar notes.
+R: You have {a} fives and {b} tens.
+
+=== ducks-goats
+d = 6..40
+g = 4..30
+let t = d + g
+let l = 2 * d + 4 * g
+also: 4
+Q: ducks and goats on the farm: {t} animals, {l} legs. how many goats?
+V: answer find ducks, goats in 0..{t}
+  where ducks + goats = {t}
+    and 2 * ducks + 4 * goats = {l}
+A: 1 solution ducks = {d}, goats = {g}
+R: {g} goats.
+R: There are {g} goats and {d} ducks.
+
+=== bugs-jar
+s = 3..15
+b = 3..20
+let t = s + b
+let l = 8 * s + 6 * b
+Q: My son caught {t} spiders and beetles in a jar. Spiders have eight legs, beetles six, and there are {l} legs in the jar. How many spiders?
+V: answer find spiders, beetles in 0..{t}
+  where spiders + beetles = {t}
+    and 8 * spiders + 6 * beetles = {l}
+A: 1 solution spiders = {s}, beetles = {b}
+R: There are {s} spiders.
+R: {s} spiders and {b} beetles.
+
+=== car-park-wheels
+b = 5..40
+c = 10..60
+let t = b + c
+let w = 2 * b + 4 * c
+also: 4
+Q: The car park has bicycles and cars only, {t} vehicles, {w} wheels all together. Cars?
+V: answer find bikes, cars in 0..{t}
+  where bikes + cars = {t}
+    and 2 * bikes + 4 * cars = {w}
+A: 1 solution bikes = {b}, cars = {c}
+R: {c} cars.
+R: There are {c} cars and {b} bicycles.
+
+=== stools-chairs
+s = 4..25
+c = 4..25
+let t = s + c
+let l = 3 * s + 4 * c
+Q: The hall has stools with three legs and chairs with four. {t} seats and {l} legs between them. How many chairs?
+V: answer find stools, chairs in 0..{t}
+  where stools + chairs = {t}
+    and 3 * stools + 4 * chairs = {l}
+A: 1 solution stools = {s}, chairs = {c}
+R: There are {c} chairs.
+R: {c} chairs and {s} stools.
+
+=== trikes-and-bikes
+t3 = 3..20
+b2 = 4..25
+let n = t3 + b2
+let w = 3 * t3 + 2 * b2
+also: 3, 2
+Q: At the nursery there are {n} cycles in the shed, tricycles and bicycles, and I count {w} wheels. How many tricycles are there?
+V: answer find trikes, bikes in 0..{n}
+  where trikes + bikes = {n}
+    and 3 * trikes + 2 * bikes = {w}
+A: 1 solution trikes = {t3}, bikes = {b2}
+R: There are {t3} tricycles.
+R: {t3} tricycles and {b2} bicycles.
+
+=== sum-diff-plain
+x = 3..30
+y = 5..40
+let s = 2 * x + y
+Q: Two numbers have a sum of {s} and a difference of {y}. Find both.
+V: answer find big, small in 0..{s}
+  where big + small = {s}
+    and big - small = {y}
+A: 1 solution big = {x + y}, small = {x}
+R: The numbers are {x + y} and {x}.
+R: {x + y} and {x}.
+
+=== sum-diff-points
+m = 20..60
+d = 2..15
+let l = m - d
+let s = m + l
+Q: Mia and Leo scored {s} points together. Mia got {d} more than Leo. What did each of them score?
+V: answer find mia, leo in 0..{s}
+  where mia + leo = {s}
+    and mia - leo = {d}
+A: 1 solution mia = {m}, leo = {l}
+R: Mia scored {m} and Leo scored {l}.
+R: Mia {m}, Leo {l}.
+
+=== sisters-ages
+y = 6..20
+d = 1..6
+let o = y + d
+let s = o + y
+Q: my sisters are {d} years apart and their ages add up to {s}. how old is each
+V: answer find older, younger in 0..{s}
+  where older + younger = {s}
+    and older - younger = {d}
+A: 1 solution older = {o}, younger = {y}
+R: The older one is {o} and the younger is {y}.
+R: {o} and {y}.
+
+=== split-money
+x = 20..90
+d = 10..40
+let y = x + d
+let s = x + y
+Q: I'd like to split €{s} between my two cousins so that one gets €{d} more than the other. What does each cousin get?
+V: answer find more, less in 0..{s}
+  where more + less = {s}
+    and more - less = {d}
+A: 1 solution more = {y}, less = {x}
+R: One gets €{y} and the other €{x}.
+R: €{y} for the one and €{x} for the other.
+
+=== number-times-other
+b = 4..30
+a = 2..5
+let s = (a + 1) * b
+Q: One number is {a:w} times the other, and together they make {s}. What are they?
+V: answer find big, small in 0..{s}
+  where big = {a} * small
+    and big + small = {s}
+A: 1 solution big = {a * b}, small = {b}
+R: They are {a * b} and {b}.
+R: The two numbers are {b} and {a * b}.
+
+=== dad-and-son
+k = 7..14
+a = 3..4
+let dad = a * k
+let s = dad + k
+Q: Dad is {a:w} times as old as his son, and the two of them add up to {s} years. How old is the son, and how old is dad?
+V: answer find dad, son in 0..{s}
+  where dad = {a} * son
+    and dad + son = {s}
+A: 1 solution dad = {dad}, son = {k}
+R: The son is {k} and dad is {dad}.
+R: Dad is {dad}, his son {k}.
+
+=== garden-fence
+w = 4..20
+d = 2..9
+let p = 2 * (2 * w + d)
+also: 2
+Q: My garden is {d} m longer than it is wide. The fence round it measures {p} m. What are the length and the width?
+V: answer find length, width in 0..{p}
+  where length - width = {d}
+    and 2 * (length + width) = {p}
+A: 1 solution length = {w + d}, width = {w}
+R: It is {w + d} m long and {w} m wide.
+R: Length {w + d} m, width {w} m.
+
+=== stickers-twice
+b = 8..40
+let s = 3 * b
+Q: Anna has twice as many stickers as Ben, and together they have {s}. How many does Anna have?
+V: answer find anna, ben in 0..{s}
+  where anna = 2 * ben
+    and anna + ben = {s}
+A: 1 solution anna = {2 * b}, ben = {b}
+R: Anna has {2 * b}.
+R: Anna has {2 * b} stickers and Ben has {b}.
+
+=== pens-and-books
+p = 1..5
+q = 2..8
+a1 = 2..4
+b1 = 1..3
+a2 = 1..2
+b2 = 2..4
+if a1 * b2 != a2 * b1
+let c1 = a1 * p + b1 * q
+let c2 = a2 * p + b2 * q
+Q: At the stationers, {a1:w} pen{a1:s} and {b1:w} notebook{b1:s} cost £{c1}, while {a2:w} pen{a2:s} and {b2:w} notebooks cost £{c2}. What does one notebook cost?
+V: answer find pen, book in 0..{c1}
+  where {a1} * pen + {b1} * book = {c1}
+    and {a2} * pen + {b2} * book = {c2}
+A: 1 solution pen = {p}, book = {q}
+R: A notebook costs £{q}.
+R: £{q} each for a notebook, and £{p} for a pen.
+
+=== coffee-and-cake
+p = 2..4
+q = 3..6
+a1 = 2..3
+b1 = 1..2
+a2 = 1..3
+b2 = 3..4
+if a1 * b2 != a2 * b1
+let c1 = a1 * p + b1 * q
+let c2 = a2 * p + b2 * q
+Q: Yesterday {a1} coffee{a1:s} and {b1} cake{b1:s} came to {c1} euros; today {a2} coffee{a2:s} and {b2} cake{b2:s} came to {c2}. Same prices both days. What's a coffee?
+V: answer find coffee, cake in 0..{c2}
+  where {a1} * coffee + {b1} * cake = {c1}
+    and {a2} * coffee + {b2} * cake = {c2}
+A: 1 solution coffee = {p}, cake = {q}
+R: A coffee is {p} euros.
+R: {p} euros for a coffee, {q} for a cake.
+
+=== burgers-shakes
+p = 5..9
+q = 3..5
+a1 = 2..3
+b1 = 2..3
+a2 = 1..2
+b2 = 4..5
+if a1 * b2 != a2 * b1
+let c1 = a1 * p + b1 * q
+let c2 = a2 * p + b2 * q
+Q: {a1} burger{a1:s} with {b1} shake{b1:s} is ${c1} on the menu. {a2} burger{a2:s} with {b2} shake{b2:s} is ${c2}. I'd like to know the price of one burger.
+V: answer find burger, shake in 0..{c1}
+  where {a1} * burger + {b1} * shake = {c1}
+    and {a2} * burger + {b2} * shake = {c2}
+A: 1 solution burger = {p}, shake = {q}
+R: One burger is ${p}.
+R: A burger costs ${p}, and a shake ${q}.
+
+=== apples-pears
+p = 1..4
+q = 2..6
+a1 = 3..5
+b1 = 1..2
+a2 = 2..3
+b2 = 3..4
+if a1 * b2 != a2 * b1
+let c1 = a1 * p + b1 * q
+let c2 = a2 * p + b2 * q
+Q: Market stall. {a1} apple{a1:s} and {b1} pear{b1:s}: {c1} quid. {a2} apple{a2:s} and {b2} pear{b2:s}: {c2} quid. Price of a pear?
+V: answer find apple, pear in 0..{c1}
+  where {a1} * apple + {b1} * pear = {c1}
+    and {a2} * apple + {b2} * pear = {c2}
+A: 1 solution apple = {p}, pear = {q}
+R: A pear is {q} quid.
+R: Pears are {q} quid each, apples {p}.
+
+=== bus-fares
+p = 3..6
+q = 1..3
+a1 = 2..3
+b1 = 2..4
+a2 = 1..2
+b2 = 3..5
+if a1 * b2 != a2 * b1
+let c1 = a1 * p + b1 * q
+let c2 = a2 * p + b2 * q
+Q: Two families rode the bus. One paid ${c1} for {a1:w} adult{a1:s} and {b1:w} kid{b1:s}, the other ${c2} for {a2:w} adult{a2:s} and {b2:w} kid{b2:s}. What is a child fare?
+V: answer find adult, child in 0..{c1}
+  where {a1} * adult + {b1} * child = {c1}
+    and {a2} * adult + {b2} * child = {c2}
+A: 1 solution adult = {p}, child = {q}
+R: A child fare is ${q}.
+R: ${q} for a child, ${p} for an adult.
+
+=== nut-mix
+c = 2..8
+p = 2..8
+pc = 11..16
+pp = 4..7
+let t = c + p
+let m = pc * c + pp * p
+Q: I made {t} kilos of mixed nuts out of cashews at {pc} a kilo and peanuts at {pp} a kilo. It cost {m} in all. How many kilos of cashews went in?
+V: answer find cashews, peanuts in 0..{t}
+  where cashews + peanuts = {t}
+    and {pc} * cashews + {pp} * peanuts = {m}
+A: 1 solution cashews = {c}, peanuts = {p}
+R: {c} kilos of cashews went in.
+R: {c} kilos of cashews and {p} kilos of peanuts.
+
+=== crates-of-bottles
+a = 4..20
+b = 4..20
+let t = a + b
+let n = 6 * a + 10 * b
+Q: A lorry carries {t} crates, some holding 6 bottles and some holding 10, for {n} bottles all told. How many of the big crates?
+V: answer find small, big in 0..{t}
+  where small + big = {t}
+    and 6 * small + 10 * big = {n}
+A: 1 solution small = {a}, big = {b}
+R: There are {b} big crates.
+R: {b} big crates and {a} small ones.
+
+=== pizza-slices
+a = 3..10
+b = 3..10
+let t = a + b
+let sl = 6 * a + 8 * b
+Q: We ordered {t} pizzas for the party. The small ones are cut in 6 pieces and the large ones in 8, which makes {sl} pieces. How many were large?
+V: answer find small, large in 0..{t}
+  where small + large = {t}
+    and 6 * small + 8 * large = {sl}
+A: 1 solution small = {a}, large = {b}
+R: {b} of them were large.
+R: {b} large and {a} small.
+
+=== rows-of-seats
+a = 5..20
+b = 5..20
+let t = a + b
+let s = 8 * a + 12 * b
+Q: The hall has {t} rows. Some have 8 seats and some 12, and there are {s} seats in total. How many rows have 12 seats?
+V: answer find short, long in 0..{t}
+  where short + long = {t}
+    and 8 * short + 12 * long = {s}
+A: 1 solution short = {a}, long = {b}
+R: {b} rows have 12 seats.
+R: {b} of the rows have 12 seats, {a} have 8.
+
+=== football-points
+w = 8..20
+d = 3..12
+let g = w + d
+let pts = 3 * w + d
+Q: Our team has played {g} league games without losing one. A win gives three points and a draw one, and we have {pts} points. How many wins is that?
+V: answer find wins, draws in 0..{g}
+  where wins + draws = {g}
+    and 3 * wins + draws = {pts}
+A: 1 solution wins = {w}, draws = {d}
+R: That is {w} wins.
+R: {w} wins and {d} draws.
+
+=== paint-tins
+a = 3..12
+b = 2..10
+let t = a + b
+let l = 2 * a + 5 * b
+Q: A decorator used {t} tins of paint, small ones of 2 litres and big ones of 5 litres, {l} litres in all. How many small tins?
+V: answer find small, big in 0..{t}
+  where small + big = {t}
+    and 2 * small + 5 * big = {l}
+A: 1 solution small = {a}, big = {b}
+R: {a} small tins.
+R: He used {a} small tins and {b} big ones.
+
+=== three-more-than-twice
+y = 5..25
+let x = 2 * y + 3
+let s = x + y
+Q: One number is 3 more than twice another. Together they make {s}. What are the two numbers?
+V: answer find big, small in 0..{s}
+  where big = 2 * small + 3
+    and big + small = {s}
+A: 1 solution big = {x}, small = {y}
+R: The numbers are {x} and {y}.
+R: {x} and {y}.
+
+=== class-girls-boys
+b = 10..16
+d = 2..6
+let g = b + d
+let t = b + g
+Q: There are {t} kids in the class and {d} more girls than boys. How many girls?
+V: answer find girls, boys in 0..{t}
+  where girls + boys = {t}
+    and girls - boys = {d}
+A: 1 solution girls = {g}, boys = {b}
+R: There are {g} girls.
+R: {g} girls and {b} boys.
+
+=== stamps-two-kinds
+a = 5..30
+b = 5..30
+let t = a + b
+let m = (60 * a + 90 * b) / 100
+also: 0.6, 0.9
+Q: Bought {t} stamps, some at 60 cents and the rest at 90 cents, for ${m:2}. How many of the 90 cent ones?
+V: answer find cheap, dear in 0..{t}
+  where cheap + dear = {t}
+    and 0.6 * cheap + 0.9 * dear = {m:2}
+A: 1 solution cheap = {a}, dear = {b}
+R: {b} of them were 90 cents.
+R: {b} stamps at 90 cents and {a} at 60 cents.
+
+=== seq-plus-same
+a = 2..20
+d = 3..9
+let s = [a + d * i for i in range(5)]
+Q: The numbers go {s[0]}, {s[1]}, {s[2]}, {s[3]} and each one is {d} more than the last. What's the next one?
+V: answer {s[3]} + {d}
+A: {s[4]}
+R: The next number is {s[4]}.
+R: {s[4]}.
+
+=== seq-double
+a = 2..9
+let s = [a * 2 ** i for i in range(5)]
+Q: Each number is double the one before it: {s[0]}, {s[1]}, {s[2]}, {s[3]}, and then?
+V: answer {s[3]} * 2
+A: {s[4]}
+R: Then comes {s[4]}.
+R: The number after {s[3]} is {s[4]}.
+
+=== seq-times-three
+a = 1..4
+let s = [a * 3 ** i for i in range(5)]
+Q: Next number? {s[0]}, {s[1]}, {s[2]}, {s[3]}. You times by three each step.
+V: answer {s[3]} * 3
+A: {s[4]}
+R: {s[4]} is next.
+R: The next number is {s[4]}.
+
+=== seq-countdown
+a = 60..120 / 10
+d = 4..9
+let s = [a - d * i for i in range(5)]
+Q: My little brother is counting backwards in {d}s from {s[0]}: {s[0]}, {s[1]}, {s[2]}, {s[3]}. What number does he say next?
+V: answer {s[3]} - {d}
+A: {s[4]}
+R: He says {s[4]} next.
+R: Next is {s[4]}.
+
+=== seq-fibonacci
+a = 1..6
+b = 2..8
+let c = a + b
+let d = b + c
+let e = c + d
+Q: In this list every number is the sum of the two before it: {a}, {b}, {c}, {d}. What number should follow?
+V: answer {c} + {d}
+A: {e}
+R: The next number is {e}.
+R: Add {c} and {d} and you get {e}.
+
+=== seq-tenth-term
+a = 2..12
+d = 2..7
+n = 8..15
+let t = a + (n - 1) * d
+Q: A pattern starts at {a} and goes up by {d} every step. What is the number in position {n}, counting {a} as position one?
+V: answer {a} + ({n} - 1) * {d}
+A: {t}
+R: Position {n} holds {t}.
+R: The number in position {n} is {t}.
+
+=== seq-geometric-term
+a = 2..5
+r = 2..3
+n = 5..7
+let t = a * r ** (n - 1)
+Q: Starting from {a}, every number is {r:w} times the previous one. Where do you land at number {n} in the list? The first one is {a}.
+V: answer {a} * {r}^({n} - 1)
+A: {t}
+R: Number {n} in the list is {t}.
+R: You land on {t}.
+
+=== seq-squares
+n = 6..15
+let t = n * n
+Q: the {n:o} square number is?
+V: answer {n}^2
+A: {t}
+R: The {n:o} square number is {t}.
+R: {t}.
+
+=== seq-differences-grow
+a = 1..4
+also: 5
+let s = [a, a + 1, a + 3, a + 6, a + 10]
+Q: Look at {s[0]}, {s[1]}, {s[2]}, {s[3]}, {s[4]}. The gaps between them are 1, 2, 3, 4 so the gap keeps growing by one. What comes after {s[4]}?
+V: answer {s[4]} + 5
+A: {a + 15}
+R: Next up is {a + 15}.
+R: The gap after the last number grows again and gets you to {a + 15}.
+
+=== seq-missing-middle
+a = 3..15
+d = 3..8
+let s = [a + d * i for i in range(5)]
+Q: One number got rubbed out: {s[0]}, {s[1]}, ?, {s[3]}, {s[4]}. The same amount is added each time. What was the missing one?
+V: answer ({s[1]} + {s[3]}) / 2
+A: {s[2]}
+R: The missing number is {s[2]}.
+R: It was {s[2]}.
+
+=== seq-term-formula
+a = 2..6
+b = 1..9
+n = 12..40
+let t = a * n + b
+Q: The rule for a list is: term number times {a}, plus {b}. What is term number {n}?
+V: answer {a} * {n} + {b}
+A: {t}
+R: Term number {n} is {t}.
+R: It comes to {t}.
+
+=== seq-halving
+a = 3..9
+let s = [a * 2 ** (5 - i) for i in range(5)]
+Q: {s[0]}, {s[1]}, {s[2]}, {s[3]}... each is half the one before. Then what?
+V: answer {s[3]} / 2
+A: {s[4]}
+R: Then {s[4]}.
+R: Half of {s[3]} is {s[4]}.
+
+=== seq-matchsticks
+a = 4..7
+d = 3..5
+n = 8..15
+let t = a + (n - 1) * d
+Q: I'm building shapes out of matchsticks. Shape 1 uses {a} sticks and each new shape needs {d} more than the one before. How many sticks for shape {n}?
+V: answer {a} + ({n} - 1) * {d}
+A: {t}
+R: Shape {n} takes {t} sticks.
+R: You need {t} sticks.
+
+=== seq-theatre-rows
+a = 10..20
+d = 2..3
+n = 8..14
+let t = a + (n - 1) * d
+Q: The first row of the theatre has {a} seats and every row behind it has {d} more seats than the row in front. How many seats are in row {n}?
+V: answer {a} + ({n} - 1) * {d}
+A: {t}
+R: Row {n} has {t} seats.
+R: {t} seats.
+
+=== seq-which-term
+a = 3..9
+d = 2..6
+n = 10..30
+let v = a + (n - 1) * d
+Q: The list begins {a}, {a + d}, {a + 2*d} and keeps adding {d}. Which position in the list holds {v}?
+V: answer ({v} - {a}) / {d} + 1
+A: {n}
+R: {v} is in position {n}.
+R: It sits at position {n}.
+
+=== seq-saving-total
+a = 2..5
+d = 1..3
+n = 6..10
+let t = sum([a + d * i for i in range(n)])
+Q: I put {a} euros in a tin in week one and then {d} euros more each week than the week before. How much have I saved in total after {n} weeks?
+V: answer sum([{a} + {d} * i for i in 0..{n} - 1])
+A: {t}
+R: After {n} weeks you've saved {t} euros.
+R: In total that is {t} euros.
+
+=== seq-sum-to-n
+n = 10..60
+let t = n * (n + 1) // 2
+Q: Add up all the whole numbers from 1 to {n}.
+V: answer sum([i for i in 1..{n}])
+A: {t}
+R: They add up to {t}.
+R: The total is {t}.
+
+=== seq-how-many-numbers
+a = 12..40
+b = 50..99
+let t = b - a + 1
+Q: How many whole numbers are there from {a} up to {b}, counting both ends?
+V: answer {b} - {a} + 1
+A: {t}
+R: There are {t} of them.
+R: {t} numbers.
+
+=== seq-fib-ahead
+a = 1..3
+b = 2..5
+let c = a + b
+let d = b + c
+let e = c + d
+let f = d + e
+Q: Rule: add the last two numbers to get the next. List so far: {a}, {b}, {c}, {d}. What's the number two places after {d}?
+V: answer {d} + ({c} + {d})
+A: {f}
+R: That number is {f}.
+R: Two places on you reach {f}.
+
+=== seq-bounce
+h = 80..200 / 20
+let s = [h / 2 ** i for i in range(4)]
+Q: A ball is dropped from {h} cm and each bounce reaches half the height of the one before. How high is the third bounce?
+V: answer {h} / 2 / 2 / 2
+A: {h / 8}
+R: The third bounce reaches {h / 8} cm.
+R: About {h / 8} cm.
+
+=== seq-odd-numbers
+n = 8..25
+let t = 2 * n - 1
+Q: The odd numbers go 1, 3, 5, 7 and so on. What is the {n:o} odd number?
+V: answer 2 * {n} - 1
+A: {t}
+R: The {n:o} odd number is {t}.
+R: {t}.
+
+=== seq-even-next
+a = 2..30 / 2
+let s = [a + 2 * i for i in range(4)]
+Q: What is the next even number after {s[3]}? The list was {s[0]}, {s[1]}, {s[2]}, {s[3]}.
+V: answer {s[3]} + 2
+A: {s[3] + 2}
+R: The next even number is {s[3] + 2}.
+R: {s[3] + 2}.
+
+=== seq-in-the-list
+a = 4..9
+k = 8..20
+let n = a * k
+Q: Counting by {a}s, will I land on exactly {n}? Tell me yes or no.
+V: answer (lands: {n} mod {a} = 0)
+A: (lands: true)
+R: Yes, {a} goes into {n} exactly.
+R: Yes.
+
+=== consec-two-sum
+a = 15..80
+let s = 2 * a + 1
+Q: two consecutive numbers make {s} when added. what's the bigger one?
+V: answer find small, big in 0..{s}
+  where big = small + 1
+    and small + big = {s}
+A: 1 solution small = {a}, big = {a + 1}
+R: The bigger one is {a + 1}.
+R: {a + 1}, with {a} before it.
+
+=== consec-even-three
+a = 4..40 / 2
+let s = 3 * a + 6
+also: 2
+Q: Three even numbers that follow one another (like 2, 4, 6) have a total of {s}. What are they?
+V: answer find low, mid, high in 0..{s}
+  where mid = low + 2
+    and high = mid + 2
+    and low + mid + high = {s}
+A: 1 solution low = {a}, mid = {a + 2}, high = {a + 4}
+R: The numbers are {a}, {a + 2} and {a + 4}.
+R: {a}, {a + 2}, {a + 4}.
+
+=== consec-odd-two
+a = 11..61 / 2
+let s = 2 * a + 2
+also: 2
+Q: The sum of two odd numbers that come one after the other is {s}. Find them.
+V: answer find first_odd, next_odd in 0..{s}
+  where next_odd = first_odd + 2
+    and first_odd + next_odd = {s}
+A: 1 solution first_odd = {a}, next_odd = {a + 2}
+R: They are {a} and {a + 2}.
+R: The odd numbers are {a} and {a + 2}.
+
+=== consec-four
+a = 5..40
+let s = 4 * a + 6
+Q: Four consecutive whole numbers sum to {s}. What is the largest of them?
+V: answer find one, two, three, four in 0..{s}
+  where two = one + 1
+    and three = two + 1
+    and four = three + 1
+    and one + two + three + four = {s}
+A: 1 solution one = {a}, two = {a + 1}, three = {a + 2}, four = {a + 3}
+R: The largest is {a + 3}.
+R: The numbers are {a}, {a + 1}, {a + 2} and {a + 3}, so the largest is {a + 3}.
+
+=== consec-pages
+a = 40..200
+let s = 3 * a + 3
+Q: I've read three pages in a row of my book and the page numbers add up to {s}. Which pages did I read?
+V: answer find p1, p2, p3 in 0..{s}
+  where p2 = p1 + 1
+    and p3 = p2 + 1
+    and p1 + p2 + p3 = {s}
+A: 1 solution p1 = {a}, p2 = {a + 1}, p3 = {a + 2}
+R: You read pages {a}, {a + 1} and {a + 2}.
+R: Pages {a} to {a + 2}.
+
+=== consec-product
+a = 5..30
+let p = a * (a + 1)
+Q: The product of two numbers in a row is {p}. What are they?
+V: answer find small, big in 1..{p}
+  where big = small + 1
+    and small * big = {p}
+A: 1 solution small = {a}, big = {a + 1}
+R: They are {a} and {a + 1}.
+R: {a} and {a + 1}.
+
+=== consec-middle
+m = 20..300
+Q: I need the numbers just before and just after {m}.
+V: answer (before: {m} - 1, after: {m} + 1)
+A: (before: {m - 1}, after: {m + 1})
+R: Just before is {m - 1} and just after is {m + 1}.
+R: {m - 1} comes before it and {m + 1} comes after.
+
+=== consec-houses
+a = 11..71 / 2
+let s = 3 * a + 6
+also: 2
+Q: Three neighbours live on the odd side of the street at numbers one after another, like 7, 9 and 11. Their numbers add up to {s}. What are they?
+V: answer find low, mid, high in 0..{s}
+  where mid = low + 2
+    and high = mid + 2
+    and low + mid + high = {s}
+A: 1 solution low = {a}, mid = {a + 2}, high = {a + 4}
+R: The houses are {a}, {a + 2} and {a + 4}.
+R: Numbers {a}, {a + 2} and {a + 4}.
+
+=== consec-dates
+a = 3..26
+let s = 3 * a + 3
+Q: Three days in a row in March have dates that add up to {s}. What are the dates?
+V: answer find d1, d2, d3 in 1..{s}
+  where d2 = d1 + 1
+    and d3 = d2 + 1
+    and d1 + d2 + d3 = {s}
+A: 1 solution d1 = {a}, d2 = {a + 1}, d3 = {a + 2}
+R: The dates are the {a:o}, the {a + 1:o} and the {a + 2:o}.
+R: The {a:o}, {a + 1:o} and {a + 2:o} of March.
+
+=== consec-five-from
+a = 12..60
+let t = 5 * a + 10
+also: 4
+Q: Add the five whole numbers starting at {a}: {a}, then the next four. What's the sum?
+V: answer sum([{a} + i for i in 0..4])
+A: {t}
+R: They add up to {t}.
+R: The sum is {t}.
+
+=== consec-smallest-of-three
+a = 8..95
+let s = 3 * a + 3
+Q: three numbers in a row total {s}, which is the smallest
+V: answer find low, mid, high in 0..{s}
+  where mid = low + 1
+    and high = mid + 1
+    and low + mid + high = {s}
+A: 1 solution low = {a}, mid = {a + 1}, high = {a + 2}
+R: The smallest is {a}.
+R: {a} is the smallest of the three.
+
+=== consec-teams
+a = 4..12
+let s = 3 * a + 3
+Q: My three cousins are born in consecutive years and their ages add up to {s}. How old is the youngest?
+V: answer find young, middle, old in 0..{s}
+  where middle = young + 1
+    and old = middle + 1
+    and young + middle + old = {s}
+A: 1 solution young = {a}, middle = {a + 1}, old = {a + 2}
+R: The youngest is {a}.
+R: The cousins are {a}, {a + 1} and {a + 2}, so the youngest is {a}.
+
+=== consec-lockers
+a = 100..400
+let s = 2 * a + 1
+Q: Two lockers side by side have numbers that total {s}. Which numbers?
+V: answer find left, right in 0..{s}
+  where right = left + 1
+    and left + right = {s}
+A: 1 solution left = {a}, right = {a + 1}
+R: Lockers {a} and {a + 1}.
+R: They are {a} and {a + 1}.
+
+=== prime-is-it
+n = 20..120
+let fs = [d for d in range(1, n + 1) if n % d == 0]
+let isp = len(fs) == 2
+also: 2
+Q: Is {n} a prime number?
+V: let fs = [d for d in 1..{n} where {n} mod d = 0]
+  answer (prime: length(fs) = 2)
+A: (prime: {"true" if isp else "false"})
+R: {"Yes" if isp else "No"}, {n} {"is" if isp else "is not"} prime.
+R: {"Yes, it is prime" if isp else "No, it is not prime"}.
+
+=== prime-between
+a = 10..60
+let b = a + 14
+let ps = [p for p in range(a, b + 1) if len([d for d in range(1, p + 1) if p % d == 0]) == 2]
+also: 2
+Q: Which primes lie between {a} and {b}, counting {a} and {b} themselves if they qualify?
+V: answer [p for p in {a}..{b} where length([d for d in 1..p where p mod d = 0]) = 2]
+A: {ps}
+R: The primes there are {", ".join(str(x) for x in ps)}.
+R: {", ".join(str(x) for x in ps)} are prime.
+
+=== prime-count-upto
+n = 20..60
+let c = len([p for p in range(2, n + 1) if len([d for d in range(1, p + 1) if p % d == 0]) == 2])
+also: 2
+Q: how many prime numbers are there up to {n}, {n} included?
+V: answer count p in 2..{n} where length([d for d in 1..p where p mod d = 0]) = 2
+A: {c}
+R: There are {c} primes up to {n}.
+R: {c} of them.
+
+=== prime-next-after
+n = 20..110
+let nx = min([p for p in range(n + 1, 2 * n) if len([d for d in range(1, p + 1) if p % d == 0]) == 2])
+also: 2
+Q: What's the first prime number after {n}?
+V: answer first([p for p in ({n} + 1)..(2 * {n}) where length([d for d in 1..p where p mod d = 0]) = 2])
+A: {nx}
+R: The next prime after {n} is {nx}.
+R: {nx}.
+
+=== prime-smallest-factor
+n = 25..200
+let f = min([d for d in range(2, n + 1) if n % d == 0])
+also: 2
+Q: Besides 1, what's the smallest whole number that goes into {n} without a remainder?
+V: answer first([d for d in 2..{n} where {n} mod d = 0])
+A: {f}
+R: {f} is the smallest one.
+R: The smallest is {f}.
+
+=== prime-sum-of
+a = 10..30
+let b = a + 10
+let ps = [p for p in range(a, b + 1) if len([d for d in range(1, p + 1) if p % d == 0]) == 2]
+also: 2
+Q: Add up all the primes from {a} to {b}. What do you get?
+V: answer sum([p for p in {a}..{b} where length([d for d in 1..p where p mod d = 0]) = 2])
+A: {sum(ps)}
+R: The primes from {a} to {b} add up to {sum(ps)}.
+R: The total is {sum(ps)}.
+
+=== prime-which-of
+a = 20..40
+b = 41..60
+c = 61..80
+e = 81..100
+let xs = [a, b, c, e]
+let ps = [x for x in xs if len([d for d in range(1, x + 1) if x % d == 0]) == 2]
+if len(ps) >= 1
+also: 2
+Q: My teacher gave us {a}, {b}, {c} and {e} and asked which of those are prime. Help?
+V: let xs = [{a}, {b}, {c}, {e}]
+  answer [x for x in xs where length([d for d in 1..x where x mod d = 0]) = 2]
+A: {ps}
+R: The prime ones are {", ".join(str(x) for x in ps)}.
+R: Only {", ".join(str(x) for x in ps)} are prime.
+
+=== prime-count-range
+a = 10..30
+b = 50..90
+let c = len([p for p in range(a, b + 1) if len([d for d in range(1, p + 1) if p % d == 0]) == 2])
+also: 2
+Q: How many primes are there from {a} to {b}?
+V: answer count p in {a}..{b} where length([d for d in 1..p where p mod d = 0]) = 2
+A: {c}
+R: There are {c} primes between them.
+R: {c} primes in that stretch.
+
+=== prime-factorise
+n = 30..300
+let pf = [p for p in range(2, n + 1) if n % p == 0 and len([d for d in range(1, p + 1) if p % d == 0]) == 2]
+if len(pf) >= 2
+also: 2
+Q: Which primes divide {n} exactly?
+V: answer [p for p in 2..{n} where {n} mod p = 0 and length([d for d in 1..p where p mod d = 0]) = 2]
+A: {pf}
+R: The prime factors of {n} are {", ".join(str(x) for x in pf)}.
+R: {", ".join(str(x) for x in pf)}.
+
+=== factors-list
+n = 12..72
+let fs = [d for d in range(1, n + 1) if n % d == 0]
+Q: List all the factors of {n}.
+V: answer [d for d in 1..{n} where {n} mod d = 0]
+A: {fs}
+R: The factors of {n} are {", ".join(str(x) for x in fs)}.
+R: {", ".join(str(x) for x in fs)}.
+
+=== factors-how-many
+n = 24..100
+let c = len([d for d in range(1, n + 1) if n % d == 0])
+Q: how many different numbers divide exactly into {n}?
+V: answer count d in 1..{n} where {n} mod d = 0
+A: {c}
+R: {c} numbers divide into {n} exactly.
+R: There are {c} of them.
+
+=== factors-common
+a = 12..48
+b = 12..48
+let cf = [d for d in range(1, a + 1) if a % d == 0 and b % d == 0]
+if a != b
+Q: Which numbers are factors of both {a} and {b}?
+V: answer [d for d in 1..{a} where {a} mod d = 0 and {b} mod d = 0]
+A: {cf}
+R: The common factors are {", ".join(str(x) for x in cf)}.
+R: {", ".join(str(x) for x in cf)} go into both.
+
+=== factors-hcf
+a = 12..60
+b = 12..60
+let g = max([d for d in range(1, a + 1) if a % d == 0 and b % d == 0])
+if a != b
+Q: What is the biggest number that divides into {a} and {b} with nothing left over?
+V: answer max([d for d in 1..{a} where {a} mod d = 0 and {b} mod d = 0])
+A: {g}
+R: The biggest is {g}.
+R: {g} is the largest number that goes into both.
+
+=== factors-is-a-factor
+k = 3..9
+m = 12..60
+let n = k * m + (m % 2)
+let yes = n % k == 0
+Q: Is {k} a factor of {n}?
+V: answer (divides: {n} mod {k} = 0)
+A: (divides: {"true" if yes else "false"})
+R: {"Yes" if yes else "No"}, {k} {"is" if yes else "is not"} a factor of {n}.
+R: {"Yes" if yes else "No"}.
+
+=== factors-sum
+n = 12..60
+let t = sum([d for d in range(1, n + 1) if n % d == 0])
+Q: Add together every factor of {n}, 1 and {n} included.
+V: answer sum([d for d in 1..{n} where {n} mod d = 0])
+A: {t}
+R: The factors of {n} add up to {t}.
+R: Together they come to {t}.
+
+=== factors-rows-of-chairs
+n = 24..96
+let rows = [d for d in range(2, 13) if n % d == 0]
+if len(rows) >= 2
+Q: We've got {n} chairs to set out in equal rows, and I'd like between 2 and 12 chairs in each row. Which row lengths work with none left over?
+V: answer [d for d in 2..12 where {n} mod d = 0]
+A: {rows}
+R: Rows of {", ".join(str(x) for x in rows)} chairs work.
+R: You could put {", ".join(str(x) for x in rows)} chairs in each row.
+
+=== factors-share-sweets
+n = 36..120
+let gs = [d for d in range(2, 11) if n % d == 0]
+if len(gs) >= 2
+Q: I have {n} sweets. For which group sizes from 2 to 10 kids can I share them out equally?
+V: answer [d for d in 2..10 where {n} mod d = 0]
+A: {gs}
+R: It works for groups of {", ".join(str(x) for x in gs)}.
+R: Groups of {", ".join(str(x) for x in gs)} kids get an equal share.
+
+=== factors-largest-proper
+n = 20..99
+let f = max([d for d in range(1, n) if n % d == 0])
+Q: What is the largest factor of {n} that is smaller than {n}?
+V: answer max([d for d in 1..{n} where {n} mod d = 0 and d < {n}])
+A: {f}
+R: It's {f}.
+R: The largest one below {n} is {f}.
+
+=== factors-pairs
+a = 3..12
+b = 4..15
+let n = a * b
+let fs = [d for d in range(1, n + 1) if n % d == 0]
+Q: A rectangle made of {n} unit squares can have whole-number sides in several ways. What side lengths are possible for one side?
+V: answer [d for d in 1..{n} where {n} mod d = 0]
+A: {fs}
+R: One side can be {", ".join(str(x) for x in fs)}.
+R: Any of {", ".join(str(x) for x in fs)} works as a side.
+
+=== factors-even-ones
+n = 24..120
+if n % 2 == 0
+let fs = [d for d in range(1, n + 1) if n % d == 0 and d % 2 == 0]
+also: 2
+Q: only the even factors of {n}, please
+V: answer [d for d in 1..{n} where {n} mod d = 0 and d mod 2 = 0]
+A: {fs}
+R: The even factors of {n} are {", ".join(str(x) for x in fs)}.
+R: {", ".join(str(x) for x in fs)}.
+
+=== factors-divisor-count-teams
+n = 20..90
+let gs = [d for d in range(1, n + 1) if n % d == 0]
+Q: A coach has {n} players and wants teams of equal size with nobody left out. What team sizes are possible?
+V: answer [d for d in 1..{n} where {n} mod d = 0]
+A: {gs}
+R: Team sizes of {", ".join(str(x) for x in gs)} work.
+R: Possible sizes are {", ".join(str(x) for x in gs)}.
+
+=== mult-first-five
+k = 3..15
+let ms = [k * i for i in range(1, 6)]
+Q: first five multiples of {k}?
+V: answer [{k} * i for i in 1..5]
+A: {ms}
+R: They are {", ".join(str(x) for x in ms)}.
+R: {", ".join(str(x) for x in ms)}.
+
+=== mult-between
+k = 3..9
+a = 20..60
+let b = a + 30
+let ms = [m for m in range(a, b + 1) if m % k == 0]
+Q: Which multiples of {k} are there between {a} and {b}? Both ends count if they fit.
+V: answer [m for m in {a}..{b} where m mod {k} = 0]
+A: {ms}
+R: The multiples of {k} there are {", ".join(str(x) for x in ms)}.
+R: {", ".join(str(x) for x in ms)}.
+
+=== mult-next-above
+k = 4..12
+n = 30..200
+let m = (n // k + 1) * k
+Q: What's the first multiple of {k} that is bigger than {n}?
+V: answer first([m for m in ({n} + 1)..({n} + {k}) where m mod {k} = 0])
+A: {m}
+R: It's {m}.
+R: The first multiple of {k} past {n} is {m}.
+
+=== mult-largest-below
+k = 6..14
+n = 80..400
+let m = (n // k) * k
+Q: Biggest multiple of {k} that doesn't go over {n}?
+V: answer max([m for m in 1..{n} where m mod {k} = 0])
+A: {m}
+R: That's {m}.
+R: The biggest multiple of {k} up to {n} is {m}.
+
+=== mult-how-many-upto
+k = 3..15
+n = 100..500
+let c = n // k
+Q: How many multiples of {k} are there from 1 up to {n}?
+V: answer {n} div {k}
+A: {c}
+R: There are {c} of them.
+R: {c} multiples.
+
+=== mult-is-it
+k = 3..12
+j = 6..40
+let n = k * j + (j % 3 != 0) * (j % k)
+let yes = n % k == 0
+Q: is {n} a multiple of {k}?
+V: answer (multiple: {n} mod {k} = 0)
+A: (multiple: {"true" if yes else "false"})
+R: {"Yes" if yes else "No"}, {n} {"is" if yes else "is not"} a multiple of {k}.
+R: {"Yes" if yes else "No"}.
+
+=== mult-nth
+k = 6..19
+n = 12..30
+let t = k * n
+Q: What is the {n:o} multiple of {k}?
+V: answer {k} * {n}
+A: {t}
+R: The {n:o} multiple of {k} is {t}.
+R: {t}.
+
+=== mult-both
+a = 3..6
+b = 4..9
+if a != b
+let ms = [m for m in range(1, 151) if m % a == 0 and m % b == 0]
+Q: Which numbers up to 150 are multiples of both {a} and {b}?
+V: answer [m for m in 1..150 where m mod {a} = 0 and m mod {b} = 0]
+A: {ms}
+R: {", ".join(str(x) for x in ms)} are multiples of both.
+R: The numbers are {", ".join(str(x) for x in ms)}.
+
+=== lcm-smallest-both
+a = 4..12
+b = 6..15
+if a != b
+let m = a * b // gcd(a, b)
+Q: What's the smallest number that both {a} and {b} divide into?
+V: answer first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+A: {m}
+R: The smallest is {m}.
+R: {m} is the first number {a} and {b} both go into.
+
+=== lcm-lowest-common
+a = 6..18
+b = 8..20
+if a != b
+let m = a * b // gcd(a, b)
+Q: find the lowest common multiple of {a} and {b}
+V: answer first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+A: {m}
+R: The lowest common multiple of {a} and {b} is {m}.
+R: {m}.
+
+=== lcm-buses
+a = 6..24
+b = 8..30
+h = 6..16
+if a != b
+let m = a * b // gcd(a, b)
+let t = h * 60 + m
+if t < 1440
+Q: Two bus routes leave the station together at {h}:00. One runs every {a} minutes and the other every {b} minutes. When do they next leave together?
+V: let m = first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+  answer time({h}, 0) + m * 1 min
+A: time({t // 60}, {t % 60})
+R: They leave together again at {t:t}.
+R: At {t:t}.
+
+=== lcm-lights
+a = 4..12
+b = 5..15
+if a != b
+let m = a * b // gcd(a, b)
+Q: A red light flashes every {a} seconds and a green one every {b} seconds. They've just flashed together. How many seconds until they flash together again?
+V: answer first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+A: {m}
+R: They flash together again after {m} seconds.
+R: {m} seconds.
+
+=== lcm-packs
+a = 6..12
+b = 4..10
+if a != b
+let m = a * b // gcd(a, b)
+Q: Sausages come in packs of {a} and rolls in packs of {b}. What's the fewest of each pack I need so I have as many rolls as sausages?
+V: let m = first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+  answer (sausage_packs: m div {a}, roll_packs: m div {b})
+A: (sausage_packs: {m // a}, roll_packs: {m // b})
+R: You need {m // a} packs of sausages and {m // b} packs of rolls.
+R: {m // a} sausage packs and {m // b} roll packs.
+
+=== lcm-tiles
+a = 12..30
+b = 16..40
+if a != b
+let m = a * b // gcd(a, b)
+Q: Tiles of width {a} cm and {b} cm are laid in two separate rows. What's the shortest length, in cm, at which both rows end exactly at the same point?
+V: answer first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+A: {m}
+R: Both rows end together at {m} cm.
+R: {m} cm.
+
+=== lcm-joggers
+a = 6..14
+b = 9..20
+if a != b
+let m = a * b // gcd(a, b)
+Q: Dan runs a lap in {a} minutes, Eli in {b} minutes. They start side by side. After how many minutes are they next side by side at the start line?
+V: answer first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+A: {m}
+R: After {m} minutes.
+R: They meet again at the start after {m} minutes.
+
+=== lcm-boxes-equal
+a = 6..12
+b = 8..15
+if a != b
+let m = a * b // gcd(a, b)
+Q: Pencils come in boxes of {a} and erasers in boxes of {b}. How many pencils and erasers do I end up with, each, if I buy the smallest amount that gives me equal numbers?
+V: answer first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+A: {m}
+R: You'd have {m} of each.
+R: {m} pencils and {m} erasers.
+
+=== lcm-garden-dates
+a = 3..8
+b = 5..12
+k = 0..40
+if a != b
+let m = a * b // gcd(a, b)
+let d0 = date(2026, 4, 1) + days(k)
+let d1 = d0 + days(m)
+Q: I watered the plants every {a} days and fed them every {b} days, and I did both on {d0}. When will I next do both on the same day?
+V: let m = first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+  answer {d0} + m * 1 days
+A: {d1}
+R: You'll do both again on {d1}.
+R: Next time is {d1}.
+
+=== lcm-three
+a = 2..6
+b = 3..8
+c = 4..10
+if len({a, b, c}) == 3
+let m = a * b * c
+let l = min([x for x in range(1, m + 1) if x % a == 0 and x % b == 0 and x % c == 0])
+Q: What is the smallest number that {a}, {b} and {c} all go into?
+V: answer first([m for m in 1..({a} * {b} * {c}) where m mod {a} = 0 and m mod {b} = 0 and m mod {c} = 0])
+A: {l}
+R: The smallest is {l}.
+R: {l}.
+
+=== lcm-denominator
+a = 4..12
+b = 6..15
+if a != b
+let m = a * b // gcd(a, b)
+Q: I'm adding 1/{a} and 1/{b}. Smallest common denominator?
+V: answer first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+A: {m}
+R: The smallest common denominator is {m}.
+R: Use {m}.
+
+=== lcm-trains
+a = 12..30
+b = 15..40
+h = 5..12
+if a != b
+let m = a * b // gcd(a, b)
+let t = h * 60 + m
+if t < 1440
+Q: A tram goes past every {a} minutes and a bus every {b} minutes. Both went by at {h}:00 sharp. When will they both pass together again?
+V: let m = first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+  answer time({h}, 0) + m * 1 min
+A: time({t // 60}, {t % 60})
+R: Together again at {t:t}.
+R: At {t:t}.
+
+=== hcf-ribbon
+a = 24..90
+b = 30..120
+if a != b
+let g = max([d for d in range(1, a + 1) if a % d == 0 and b % d == 0])
+Q: I have ribbons of {a} cm and {b} cm and want to cut both into equal pieces with none wasted. What is the longest piece I can cut, in cm?
+V: answer max([d for d in 1..{a} where {a} mod d = 0 and {b} mod d = 0])
+A: {g}
+R: The longest piece is {g} cm.
+R: {g} cm pieces.
+
+=== div-by-nine
+n = 100..2000
+k = 3..9
+let yes = n % k == 0
+Q: does {k} go into {n} evenly or not?
+V: answer (even: {n} mod {k} = 0)
+A: (even: {"true" if yes else "false"})
+R: {"Yes" if yes else "No"}, {k} {"does" if yes else "does not"} go into {n} evenly.
+R: {"It does" if yes else "It doesn't"}.
+
+=== div-share-all
+n = 30..200
+k = 4..12
+let yes = n % k == 0
+Q: Can I split {n} marbles between {k} children so everybody has the same and none are left?
+V: answer (fits: {n} mod {k} = 0, left: {n} mod {k})
+A: (fits: {"true" if yes else "false"}, left: {n % k})
+R: {"Yes" if yes else "No"}, there would be {n % k} left over.
+R: {"Yes, nothing is left over" if yes else "No, there would be some left over"}.
+
+=== div-both
+a = 3..6
+b = 7..9
+n = 40..400
+let yes = n % a == 0 and n % b == 0
+Q: Is {n} divisible by {a} and by {b}?
+V: answer (both: {n} mod {a} = 0 and {n} mod {b} = 0)
+A: (both: {"true" if yes else "false"})
+R: {"Yes" if yes else "No"}, {n} {"is" if yes else "is not"} divisible by both.
+R: {"Yes" if yes else "No"}.
+
+=== div-which-of-list
+k = 3..9
+a = 20..40
+b = 41..70
+c = 71..99
+e = 100..140
+let xs = [a, b, c, e]
+let ds = [x for x in xs if x % k == 0]
+Q: Out of {a}, {b}, {c} and {e}, which ones does {k} divide exactly?
+V: let xs = [{a}, {b}, {c}, {e}]
+  answer [x for x in xs where x mod {k} = 0]
+A: {ds}
+R: {k} divides {", ".join(str(x) for x in ds)}.
+R: {", ".join(str(x) for x in ds)}.
+
+=== div-remainder
+n = 50..500
+k = 6..13
+let r = n % k
+Q: whats the remainder when {n} is divided by {k}
+V: answer {n} mod {k}
+A: {r}
+R: The remainder is {r}.
+R: {r} is left over.
+
+=== div-add-to-reach
+n = 30..300
+k = 5..12
+if n % k != 0
+let a = k - n % k
+Q: What's the smallest number I can add to {n} to get something {k} divides into evenly?
+V: answer {k} - {n} mod {k}
+A: {a}
+R: Add {a}.
+R: You'd need to add {a}.
+
+=== div-leap
+y = 1952..2096
+if y % 100 != 0
+let yes = y % 4 == 0
+also: 4
+Q: Is {y} a leap year? A leap year is one that 4 divides into.
+V: answer (leap: {y} mod 4 = 0)
+A: (leap: {"true" if yes else "false"})
+R: {"Yes" if yes else "No"}, {y} {"is" if yes else "is not"} a leap year.
+R: {"Yes" if yes else "No"}.
+
+=== div-boxes-left
+n = 70..400
+k = 6..15
+if n % k != 0
+let f = n // k
+let r = n % k
+Q: We baked {n} cookies and pack {k} to a box. Full boxes and cookies left over?
+V: answer (boxes: {n} div {k}, left: {n} mod {k})
+A: (boxes: {f}, left: {r})
+R: That makes {f} full boxes with {r} cookie{r:s} left over.
+R: {f} boxes, {r} left over.
+
+=== div-which-small
+n = 24..120
+let ds = [d for d in range(2, 7) if n % d == 0]
+if len(ds) >= 1
+Q: Which of 2, 3, 4, 5 and 6 divide into {n} with nothing left?
+V: answer [d for d in 2..6 where {n} mod d = 0]
+A: {ds}
+R: {", ".join(str(x) for x in ds)} divide into {n} exactly.
+R: {", ".join(str(x) for x in ds)}.
+
+=== div-count-between
+k = 4..9
+a = 20..60
+b = 150..300
+let c = len([x for x in range(a, b + 1) if x % k == 0])
+Q: How many numbers between {a} and {b}, both included, can {k} divide exactly?
+V: answer count x in {a}..{b} where x mod {k} = 0
+A: {c}
+R: {c} of them.
+R: There are {c} such numbers.
+
+=== digits-reverse
+n = 12..98
+if n % 10 != 0
+let r = (n % 10) * 10 + n // 10
+also: 10
+Q: Swap the two digits of {n} around. What number do you get?
+V: answer ({n} mod 10) * 10 + {n} div 10
+A: {r}
+R: You get {r}.
+R: Swapped, it reads {r}.
+
+=== digits-find-tens-ones
+t = 4..9
+o = 1..8
+if t > o
+let s = t + o
+let d = t - o
+let n = 10 * t + o
+also: 10, 99
+Q: A two-digit number has digits adding to {s}, and its tens digit is {d} more than its ones digit. What number is it?
+V: answer find num in 10..99
+  where num div 10 + num mod 10 = {s}
+    and num div 10 - num mod 10 = {d}
+A: 1 solution num = {n}
+R: The number is {n}.
+R: It's {n}.
+
+=== digits-units
+n = 1000..99999
+let u = n % 10
+also: 10
+Q: What's the last digit of {n}?
+V: answer {n} mod 10
+A: {u}
+R: The last digit is {u}.
+R: {u}.
+
+=== digits-tens
+n = 100..9999
+let t = (n // 10) % 10
+also: 10
+Q: In the number {n}, which digit is in the tens place?
+V: answer ({n} div 10) mod 10
+A: {t}
+R: The tens digit is {t}.
+R: It's {t}.
+
+=== digits-double-tens
+t = 1..4
+let o = 2 * t
+let n = 10 * t + o
+let s = t + o
+also: 10, 99
+Q: a two-digit number: the ones digit is double the tens digit and together the digits make {s}. which number?
+V: answer find num in 10..99
+  where num mod 10 = 2 * (num div 10)
+    and num div 10 + num mod 10 = {s}
+A: 1 solution num = {n}
+R: It's {n}.
+R: The number is {n}.
+
+=== digits-times-sum
+k = 4..7
+let xs = [x for x in range(10, 100) if x == k * (x // 10 + x % 10)]
+if len(xs) >= 1
+also: 10, 99
+Q: Which two-digit numbers are exactly {k:w} times the sum of their own digits?
+V: answer [x for x in 10..99 where x = {k} * (x div 10 + x mod 10)]
+A: {xs}
+R: It comes to {", ".join(str(x) for x in xs)}.
+R: The numbers are {", ".join(str(x) for x in xs)}.
+
+=== digits-product
+a = 2..9
+b = 2..9
+c = 2..9
+let n = 100 * a + 10 * b + c
+let p = a * b * c
+also: 10, 100
+Q: Multiply the three digits of {n} together. What do you get?
+V: answer ({n} div 100) * (({n} div 10) mod 10) * ({n} mod 10)
+A: {p}
+R: The digits multiply to {p}.
+R: {p}.
+
+=== digits-biggest-three-digit
+k = 7..19
+let m = max([x for x in range(100, 1000) if x % k == 0])
+also: 100, 999
+Q: What is the largest three-digit number that {k} divides into exactly?
+V: answer max([x for x in 100..999 where x mod {k} = 0])
+A: {m}
+R: It's {m}.
+R: The largest is {m}.
+
+=== digits-count-two-digit
+k = 5..13
+let c = len([x for x in range(10, 100) if x % k == 0])
+also: 10, 99
+Q: How many two-digit numbers are multiples of {k}?
+V: answer count x in 10..99 where x mod {k} = 0
+A: {c}
+R: There are {c} of them.
+R: {c} numbers.
+
+=== digits-sum-nine
+t = 2..9
+let s = 9 + t
+let n = 10 * t + (9 - t) + 9
+let xs = [x for x in range(10, 100) if x // 10 + x % 10 == s]
+also: 10, 99
+Q: List every two-digit number whose digits add up to {s}.
+V: answer [x for x in 10..99 where x div 10 + x mod 10 = {s}]
+A: {xs}
+R: They are {", ".join(str(x) for x in xs)}.
+R: {", ".join(str(x) for x in xs)}.
+
+=== digits-smallest-with-sum
+s = 10..17
+let n = min([x for x in range(10, 100) if x // 10 + x % 10 == s])
+also: 10, 99
+Q: Which is the smallest two-digit number whose digits make {s}?
+V: answer first([x for x in 10..99 where x div 10 + x mod 10 = {s}])
+A: {n}
+R: The smallest is {n}.
+R: {n}.
+
+=== avg-last-exam
+a = 60..95
+b = 60..95
+c = 60..95
+d = 60..95
+m = 70..88
+let f = 5 * m - (a + b + c + d)
+if 30 <= f <= 100
+Q: Five exams in the term and I've sat four: {a}, {b}, {c} and {d}. What do I need in the fifth exam to end up with an average of {m}?
+V: let xs = [{a}, {b}, {c}, {d}]
+  answer {m} * 5 - sum(xs)
+A: {f}
+R: You need {f} in the fifth exam.
+R: A score of {f}.
+
+=== avg-plain-list
+a = 8..30
+b = 8..30
+c = 8..30
+d = 8..30
+let t = a + b + c + d
+if t % 4 == 0
+Q: what's the average of {a}, {b}, {c} and {d}?
+V: let xs = [{a}, {b}, {c}, {d}]
+  answer round(mean(xs), 1)
+A: {t // 4}
+R: The average is {t // 4}.
+R: {t // 4}.
+
+=== avg-new-member
+n = 4..8
+m = 20..40
+x = 18..42
+let m2 = (n * m + x) / (n + 1)
+if m2 == int(m2) and m2 != m
+Q: Our team of {n} has an average age of {m}. When a new player joined, the average became {m2}. How old is the new player?
+V: answer {m2} * ({n} + 1) - {m} * {n}
+A: {x}
+R: The new player is {x}.
+R: {x} years old.
+
+=== avg-remove-one
+n = 5..8
+m = 70..90
+x = 40..100
+let rest = (n * m - x) / (n - 1)
+if rest == int(rest)
+Q: {n:c} students averaged {m} on a quiz. One of them scored {x}. What was the average of the other students?
+V: answer ({m} * {n} - {x}) / ({n} - 1)
+A: {rest}
+R: The others averaged {rest}.
+R: {rest} for the rest of the class.
+
+=== avg-goals-next
+g = 2..4
+n = 6..10
+x = 1..7
+let m2 = (n * g + x) / (n + 1)
+if m2 == int(m2)
+Q: After {n} matches we were scoring {g} goals a game on average. In match number {n + 1} we got {x}. What's our average now?
+V: answer ({g} * {n} + {x}) / ({n} + 1)
+A: {m2}
+R: The average is now {m2} goals a game.
+R: {m2} goals per game.
+
+=== avg-sixth
+a = 12..30
+b = 12..30
+c = 12..30
+d = 12..30
+e = 12..30
+m = 18..26
+let f = 6 * m - (a + b + c + d + e)
+if 5 <= f <= 40
+Q: Six numbers have an average of {m}. Five of them are {a}, {b}, {c}, {d} and {e}. Which number is missing?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+  answer {m} * 6 - sum(xs)
+A: {f}
+R: The sixth number is {f}.
+R: {f} is the missing one.
+
+=== avg-week-temps
+a = 12..24
+b = 12..24
+c = 12..24
+d = 12..24
+e = 12..24
+f2 = 12..24
+m = 16..21
+let g = 7 * m - (a + b + c + d + e + f2)
+if 8 <= g <= 28
+Q: Temperatures for Monday to Saturday were {a}, {b}, {c}, {d}, {e} and {f2} degrees. How warm must Sunday be for the week to average {m} degrees?
+V: let xs = [{a}, {b}, {c}, {d}, {e}, {f2}]
+  answer {m} * 7 - sum(xs)
+A: {g}
+R: Sunday would have to be {g} degrees.
+R: {g} degrees.
+
+=== avg-total-from-mean
+n = 6..15
+m = 12..40
+let t = n * m + 0.5 * n
+if n % 2 == 0
+Q: The mean of {n} numbers is {m + 0.5}. What do the numbers add up to?
+V: answer {m + 0.5} * {n}
+A: {t}
+R: They add up to {t}.
+R: The total is {t}.
+
+=== avg-two-classes
+na = 20..30
+nb = 10..30
+a = 60..75
+b = 76..90
+let x = (a * na + b * nb) / (na + nb)
+if x == int(x)
+Q: One class of {na} pupils has an average mark of {a}, and another of {nb} has {b}. What is the average mark for all the pupils put together?
+V: answer ({a} * {na} + {b} * {nb}) / ({na} + {nb})
+A: {x}
+R: Altogether the average is {x}.
+R: {x} across both classes.
+
+=== avg-need-more
+m1 = 68..78
+m2 = 79..86
+let x = 5 * m2 - 4 * m1
+if 40 <= x <= 100
+also: 5
+Q: My average over four tests is {m1}. What must I get in the fifth test to bring the average up to {m2}?
+V: answer {m2} * 5 - {m1} * 4
+A: {x}
+R: You need {x} in the fifth test.
+R: A {x}.
+
+=== avg-golf-bowling
+a = 110..170
+b = 110..170
+c = 110..170
+m = 130..155
+let d = 4 * m - (a + b + c)
+if 90 <= d <= 200
+Q: I bowled {a}, {b} and {c} in my first three games tonight. What do I need in game four to average {m} for the night?
+V: let xs = [{a}, {b}, {c}]
+  answer {m} * 4 - sum(xs)
+A: {d}
+R: You need {d} in game four.
+R: {d} will do it.
+
+=== avg-family-age
+mum = 36..46
+dad = 36..48
+k1 = 6..14
+k2 = 3..12
+let t = mum + dad + k1 + k2
+if t % 4 == 0
+Q: Mum is {mum}, dad is {dad} and the two kids are {k1} and {k2}. What's the average age in the family of four?
+V: let xs = [{mum}, {dad}, {k1}, {k2}]
+  answer mean(xs)
+A: {t // 4}
+R: The average age is {t // 4}.
+R: {t // 4} years.
+
+=== avg-rain
+a = 20..80
+b = 20..80
+c = 20..80
+d = 20..80
+let t = a + b + c + d
+if t % 4 == 0
+also: 4
+Q: It rained {a} mm in April, {b} mm in May, {c} in June and {d} in July. On average, how much per month?
+V: answer ({a} + {b} + {c} + {d}) / 4
+A: {t // 4}
+R: That's {t // 4} mm a month on average.
+R: {t // 4} mm.
+
+=== avg-steps-last-days
+a = 7000..9000 / 500
+b = 9500..12000 / 500
+let m = (7 * a + 3 * b) / 10
+Q: Over ten days my step count averaged {m}. For the first seven days it averaged {a}. What was the average for the last three?
+V: answer ({m} * 10 - {a} * 7) / 3
+A: {b}
+R: The last three days averaged {b} steps.
+R: That's {b} steps a day over those three.
+
+=== avg-shopping-price
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+e = 3..9
+let t = a + b + c + d + e
+if t % 5 == 0
+Q: I paid {a}, {b}, {c}, {d} and {e} euros for five different lunches this week. What's the average price per lunch?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+  answer mean(xs)
+A: {t // 5}
+R: The average lunch cost {t // 5} euros.
+R: {t // 5} euros each.
+
+=== think-divide-then-add
+m = 2..12
+k = 2..9
+r = 3..12
+let x = k * m
+let q = m + r
+Q: I'm thinking of a number. I divide it by {k} and add {r}. The result is {q}. What was it?
+V: answer solve x / {k} + {r} = {q} for x
+A: x = {x}
+R: You were thinking of {x}.
+R: The number was {x}.
+
+=== think-square
+n = 4..20
+let r = n * n
+Q: The square of a positive number is {r}. Which number is it?
+V: answer find x in 1..{r}
+  where x * x = {r}
+A: 1 solution x = {n}
+R: It's {n}.
+R: The number is {n}.
+
+=== think-triple-less
+n = 3..20
+let k = 2 * n
+Q: My number is {k} less than three times itself. What is my number?
+V: answer solve x = 3 * x - {k} for x
+A: x = {n}
+R: Your number is {n}.
+R: It's {n}.
+
+=== think-half-and-quarter
+m = 2..10
+let n = 4 * m
+let r = 3 * m
+also: 4
+Q: Half of a number added to a quarter of the same number gives {r}. What's the number?
+V: answer solve x / 2 + x / 4 = {r} for x
+A: x = {n}
+R: The number is {n}.
+R: It's {n}.
+
+=== think-percent-off
+m = 4..30
+let n = 5 * m
+let r = 4 * m
+Q: I take 20% off my number and what's left is {r}. What did I start with?
+V: answer solve x - 20% * x = {r} for x
+A: x = {n}
+R: You started with {n}.
+R: Your number was {n}.
+
+=== think-chain
+n = 2..15
+a = 2..9
+b = 2..5
+c = 1..9
+let r = (n + a) * b - c
+Q: Pick a number, add {a}, multiply the result by {b}, then take away {c}. I end up on {r}. What did I pick?
+V: answer solve ({a} + x) * {b} - {c} = {r} for x
+A: x = {n}
+R: You picked {n}.
+R: Your number was {n}.
+
+=== think-two-and-three
+n = 3..15
+let r = 5 * n
+Q: Twice my number plus three times my number is {r}. Number?
+V: answer solve 2 * x + 3 * x = {r} for x
+A: x = {n}
+R: Your number is {n}.
+R: {n}.
+
+=== think-two-thirds
+m = 3..14
+let n = 3 * m
+let r = 2 * m
+also: 2, 3
+Q: Two thirds of my number is {r}. What is the whole number?
+V: answer solve x * 2 / 3 = {r} for x
+A: x = {n}
+R: The whole number is {n}.
+R: It's {n}.
+
+=== think-minus-then-divide
+n = 11..60
+a = 3..7
+k = 3..9
+let r = (n - k) / a
+if r == int(r)
+Q: Subtract {k} from a number, then split the answer into {a} equal parts. Each part is {r}. What was the number?
+V: answer solve (x - {k}) / {a} = {r} for x
+A: x = {n}
+R: The number was {n}.
+R: It was {n}.
+
+=== think-in-a-hurry
+n = 2..40
+a = 3..9
+k = 2..15
+let r = a * n + k
+Q: {a}x + {k} = {r} what's x quick
+V: answer solve {a} * x + {k} = {r} for x
+A: x = {n}
+R: x = {n}.
+R: x is {n}.
+
+=== eq-for-y
+n = 2..20
+a = 2..9
+b = 2..9
+let r = a * n - b
+Q: Solve for y: {a}y - {b} = {r}
+V: answer solve {a} * y - {b} = {r} for y
+A: y = {n}
+R: y = {n}.
+R: y comes to {n}.
+
+=== eq-with-n
+n = 3..25
+b = 4..30
+let r = n + b
+Q: {b} + n = {r}. What does n stand for?
+V: answer solve {b} + n = {r} for n
+A: n = {n}
+R: n stands for {n}.
+R: n = {n}.
+
+=== eq-unknown-a
+n = 2..12
+k = 3..9
+let r = k * n
+Q: my son asks: {k}a = {r}, what is a?
+V: answer solve {k} * a = {r} for a
+A: a = {n}
+R: a is {n}.
+R: a = {n}.
+
+=== eq-brackets-plus
+n = 3..15
+a = 2..6
+b = 2..8
+c = 3..20
+let r = a * (n - b) + c
+Q: Could you check my homework? I got x = {n} for {a}(x - {b}) + {c} = {r}. What's the right value?
+V: answer solve {a} * (x - {b}) + {c} = {r} for x
+A: x = {n}
+R: Your value is right: x = {n}.
+R: x = {n}, so your answer is correct.
+
+=== eq-collect-x
+n = 2..12
+a = 2..7
+b = 2..5
+let r = (a + b) * n
+Q: {a}x + {b}x = {r}, find x please
+V: answer solve {a} * x + {b} * x = {r} for x
+A: x = {n}
+R: x = {n}.
+R: x is {n}.
+
+=== eq-x-over-two-thirds
+m = 2..10
+let n = 3 * m
+let r = 2 * m
+also: 3
+Q: What does x equal when 2x/3 = {r}?
+V: answer solve 2 * x / 3 = {r} for x
+A: x = {n}
+R: x = {n}.
+R: x equals {n}.
+
+=== eq-subtract-from
+n = 2..15
+a = 3..9
+c = 2..20
+let r = a * n + c
+Q: tell me x if {a}x = {r} - {c}
+V: answer solve {a} * x = {r} - {c} for x
+A: x = {n}
+R: x = {n}.
+R: x is {n}.
+
+=== gym-plans
+b = 40..120
+p = 20..80
+pb = 20..30
+pp = 40..60
+let t = b + p
+let m = pb * b + pp * p
+Q: The gym has {t} members on two plans, basic at {pb} a month and premium at {pp}. Monthly income is {m}. How many members are on premium?
+V: answer find basic, premium in 0..{t}
+  where basic + premium = {t}
+    and {pb} * basic + {pp} * premium = {m}
+A: 1 solution basic = {b}, premium = {p}
+R: {p} members are on premium.
+R: There are {p} premium members and {b} on basic.
+
+=== ferry-vehicles
+c = 10..40
+mb = 5..30
+let t = c + mb
+let m = 25 * c + 12 * mb
+Q: The little ferry took {t} vehicles across, cars paying 25 kr and motorbikes 12 kr, and collected {m} kr. How many motorbikes was that?
+V: answer find cars, bikes in 0..{t}
+  where cars + bikes = {t}
+    and 25 * cars + 12 * bikes = {m}
+A: 1 solution cars = {c}, bikes = {mb}
+R: {mb} motorbikes.
+R: There were {mb} motorbikes and {c} cars.
+
+=== angles-straight
+d = 10..50 / 2
+Q: Two angles together make a straight line, 180 degrees. One is {d} degrees bigger than the other. What are the two angles?
+V: answer find big, small in 0..180
+  where big + small = 180
+    and big - small = {d}
+A: 1 solution big = {(180 + d) // 2}, small = {(180 - d) // 2}
+R: The angles are {(180 + d) // 2} and {(180 - d) // 2} degrees.
+R: {(180 + d) // 2} degrees and {(180 - d) // 2} degrees.
+
+=== sum-and-product
+a = 3..12
+b = 4..15
+if a < b
+let s = a + b
+let p = a * b
+Q: Two numbers add up to {s} and multiply to {p}. What are they, smaller one first?
+V: answer find low, high in 1..{s}
+  where low + high = {s}
+    and low * high = {p}
+    and low < high
+A: 1 solution low = {a}, high = {b}
+R: They are {a} and {b}.
+R: {a} and {b}.
+
+=== pen-twice-pencil
+q = 1..4
+let pen = 2 * q
+a = 2..4
+b = 2..5
+let c = a * pen + b * q
+Q: A pen costs twice as much as a pencil. {a:c} pens and {b:w} pencils cost {c} euros together. What does a pencil cost?
+V: answer find pen, pencil in 0..{c}
+  where pen = 2 * pencil
+    and {a} * pen + {b} * pencil = {c}
+A: 1 solution pen = {pen}, pencil = {q}
+R: A pencil costs {q} euros.
+R: {q} euros for a pencil and {pen} for a pen.
+
+=== marbles-five-more
+a = 6..30
+let j = 2 * a + 5
+let s = a + j
+Q: Jo has 5 more marbles than twice what Ana has. Between them they have {s}. How many does each have?
+V: answer find jo, ana in 0..{s}
+  where jo = 2 * ana + 5
+    and jo + ana = {s}
+A: 1 solution jo = {j}, ana = {a}
+R: Jo has {j} and Ana has {a}.
+R: Ana {a}, Jo {j}.
+
+=== rope-cut
+b = 6..25
+a = 2..4
+let s = (a + 1) * b
+Q: I cut a {s} m rope into two pieces and one piece came out {a:w} times as long as the other. How long is each?
+V: answer find long, short in 0..{s}
+  where long = {a} * short
+    and long + short = {s}
+A: 1 solution long = {a * b}, short = {b}
+R: The pieces are {a * b} m and {b} m.
+R: {a * b} m and {b} m.
+
+=== sandwich-drink
+d = 2..4
+x = 3..6
+let sw = d + x
+let t = sw + d
+Q: A sandwich and a drink together cost {t} euros. The sandwich is {x} euros dearer than the drink. What does each cost?
+V: answer find sandwich, drink in 0..{t}
+  where sandwich + drink = {t}
+    and sandwich - drink = {x}
+A: 1 solution sandwich = {sw}, drink = {d}
+R: The sandwich is {sw} euros and the drink {d} euros.
+R: {sw} euros for the sandwich, {d} for the drink.
+
+=== trip-adults-kids
+a = 8..25
+let k = 2 * a
+let s = a + k
+Q: There were {s} people on the school trip and twice as many children as adults. How many adults came?
+V: answer find adults, kids in 0..{s}
+  where kids = 2 * adults
+    and adults + kids = {s}
+A: 1 solution adults = {a}, kids = {k}
+R: {a} adults came.
+R: {a} adults went along with {k} children.
+
+=== saved-ten-less
+o = 15..40
+let l = 2 * o - 10
+let s = o + l
+Q: Lena put away ten euros less than twice what Omar did, and together they saved {s} euros. How much did Omar save, and how much Lena?
+V: answer find lena, omar in 0..{s}
+  where lena = 2 * omar - 10
+    and lena + omar = {s}
+A: 1 solution lena = {l}, omar = {o}
+R: Omar saved {o} euros and Lena saved {l} euros.
+R: Omar {o}, Lena {l}.
+
+=== coaches-seats
+a = 2..6
+b = 2..8
+let t = a + b
+let p = 50 * a + 20 * b
+Q: A school hired {t} vehicles, big coaches seating 50 and minibuses seating 20, for {p} pupils in all with no empty seats. How many coaches?
+V: answer find coaches, minibuses in 0..{t}
+  where coaches + minibuses = {t}
+    and 50 * coaches + 20 * minibuses = {p}
+A: 1 solution coaches = {a}, minibuses = {b}
+R: They hired {a} coaches.
+R: {a} coaches and {b} minibuses.
+
+=== seq-hundredth
+a = 3..9
+d = 2..5
+n = 50..120
+let t = a + (n - 1) * d
+Q: A pattern starts at {a} and each number is {d} more than the one before. What's the {n:o} number in it?
+V: answer {a} + ({n} - 1) * {d}
+A: {t}
+R: The {n:o} number is {t}.
+R: {t}.
+
+=== seq-doubling-pennies
+n = 8..16
+let t = 2 ** (n - 1)
+Q: On day one I get 1 penny, on day two 2 pennies, and the amount doubles every day. How many pennies do I get on day {n}?
+V: answer 1 * 2^({n} - 1)
+A: {t}
+R: On day {n} you get {t} pennies.
+R: {t} pennies.
+
+=== seq-bacteria
+a = 2..6
+h = 3..6
+let t = a * 3 ** h
+also: 3
+Q: A dish starts with {a} bacteria and the number triples every hour. How many are there after {h} hours?
+V: answer {a} * 3^{h}
+A: {t}
+R: After {h} hours there are {t}.
+R: {t} bacteria.
+
+=== seq-missing-times
+a = 2..5
+let s = [a * 3 ** i for i in range(5)]
+Q: Fill the gap: {s[0]}, {s[1]}, ?, {s[3]}, {s[4]}. Every step multiplies by three.
+V: answer {s[1]} * 3
+A: {s[2]}
+R: The gap is {s[2]}.
+R: {s[2]} fills it.
+
+=== seq-dots-formula
+n = 8..20
+let t = n * n + 1
+Q: Pattern number n has n squared plus 1 dots. How many dots does pattern {n} have?
+V: answer {n} * {n} + 1
+A: {t}
+R: Pattern {n} has {t} dots.
+R: {t} dots.
+
+=== seq-spend-to-zero
+d = 5..20
+w = 6..20
+let a = d * w
+Q: I have {a} euros and spend {d} every week. After how many weeks will I have nothing?
+V: answer {a} / {d}
+A: {w}
+R: After {w} weeks.
+R: In {w} weeks it's gone.
+
+=== avg-whole-numbers
+n = 5..21 / 2
+let m = (n + 1) / 2
+Q: What's the average of all the whole numbers from 1 to {n}?
+V: answer sum([i for i in 1..{n}]) / {n}
+A: {m}
+R: The average is {m}.
+R: {m}.
+
+=== avg-two-numbers
+m = 12..40
+a = 5..30
+let b = 2 * m - a
+if b > 0 and b != a
+Q: The mean of two numbers is {m}. One is {a}. What is the other?
+V: answer {m} * 2 - {a}
+A: {b}
+R: The other one is {b}.
+R: {b}.
+
+=== avg-players-height
+a = 175..195
+b = 175..195
+c = 175..195
+d = 175..195
+m = 182..190
+let e = 5 * m - (a + b + c + d)
+if 170 <= e <= 205
+Q: Five basketball players average {m} cm. Four of them are {a}, {b}, {c} and {d} cm tall. How tall is the fifth?
+V: let xs = [{a}, {b}, {c}, {d}]
+  answer {m} * 5 - sum(xs)
+A: {e}
+R: The fifth player is {e} cm tall.
+R: {e} cm.
+
+=== avg-fifth-test
+m4 = 70..85
+m5 = 74..90
+let x = 5 * m5 - 4 * m4
+if 40 <= x <= 100
+also: 5, 4
+Q: Over all five tests my average is {m5}, but the first four alone averaged {m4}. What did I get on the last one?
+V: answer {m5} * 5 - {m4} * 4
+A: {x}
+R: You got {x} on the last test.
+R: {x}.
+
+=== avg-extra-worker
+m = 2000..3000 / 100
+x = 2400..3600 / 100
+let m2 = (3 * m + x) / 4
+if m2 == int(m2)
+also: 4
+Q: Three workers earn {m} a week on average. A fourth who earns {x} joins them. What is the new average?
+V: answer ({m} * 3 + {x}) / 4
+A: {m2}
+R: The new average is {m2} a week.
+R: {m2} each.
+
+=== prime-semi
+p = 3..13
+q = 5..19
+if p < q
+let n = p * q
+let ok = len([d for d in range(1, p + 1) if p % d == 0]) == 2 and len([d for d in range(1, q + 1) if q % d == 0]) == 2
+if ok
+also: 2
+Q: {n} is the product of two different prime numbers. Which two?
+V: answer find low, high in 2..{n}
+  where low * high = {n}
+    and low < high
+    and length([d for d in 1..low where low mod d = 0]) = 2
+    and length([d for d in 1..high where high mod d = 0]) = 2
+A: 1 solution low = {p}, high = {q}
+R: They are {p} and {q}.
+R: {p} times {q} gives {n}.
+
+=== prime-biggest-factor
+n = 30..300
+let pf = max([p for p in range(2, n + 1) if n % p == 0 and len([d for d in range(1, p + 1) if p % d == 0]) == 2])
+also: 2
+Q: What's the largest prime number that goes into {n}?
+V: answer max([p for p in 2..{n} where {n} mod p = 0 and length([d for d in 1..p where p mod d = 0]) = 2])
+A: {pf}
+R: The largest prime factor of {n} is {pf}.
+R: {pf}.
+
+=== prime-largest-below
+n = 30..150
+let p0 = max([p for p in range(2, n) if len([d for d in range(1, p + 1) if p % d == 0]) == 2])
+also: 2
+Q: Largest prime less than {n}?
+V: answer max([p for p in 2..({n} - 1) where length([d for d in 1..p where p mod d = 0]) = 2])
+A: {p0}
+R: {p0} is the largest prime below {n}.
+R: It's {p0}.
+
+=== prime-is-she-right
+n = 31..99
+let isp = len([d for d in range(1, n + 1) if n % d == 0]) == 2
+also: 2
+Q: My daughter says {n} is a prime. Is she right?
+V: answer (prime: length([d for d in 1..{n} where {n} mod d = 0]) = 2)
+A: (prime: {"true" if isp else "false"})
+R: {"Yes, she is right" if isp else "No, she is not right"}: {n} {"is" if isp else "is not"} a prime.
+R: {"Yes" if isp else "No"}, {n} {"is" if isp else "isn't"} prime.
+
+=== think-with-followup
+n = 5..60
+k = 4..20
+let r = n + k
+also: 10
+Q: I thought of a number, added {k}, and ended up on {r}. What was my number?
+V: answer solve x + {k} = {r} for x
+A: x = {n}
+R: Your number was {n}.
+R: It was {n}.
+Q: And what's that number plus ten?
+V: answer {r} - {k} + 10
+A: {n + 10}
+R: That makes {n + 10}.
+R: {n + 10}.
+
+=== consec-biggest-known
+b = 12..80
+let s = 3 * b - 3
+also: 2
+Q: Three numbers in a row, the biggest being {b}. What do the three add up to?
+V: answer ({b} - 2) + ({b} - 1) + {b}
+A: {s}
+R: They add up to {s}.
+R: The sum is {s}.
+
+=== consec-even-four
+a = 2..30 / 2
+let s = 4 * a + 12
+also: 2
+Q: Four even numbers one after the other total {s}. What are they?
+V: answer find one, two, three, four in 0..{s}
+  where two = one + 2
+    and three = two + 2
+    and four = three + 2
+    and one + two + three + four = {s}
+A: 1 solution one = {a}, two = {a + 2}, three = {a + 4}, four = {a + 6}
+R: They are {a}, {a + 2}, {a + 4} and {a + 6}.
+R: {a}, {a + 2}, {a + 4}, {a + 6}.
+
+=== mult-under
+k = 7..12
+n = 50..90
+let ms = [m for m in range(1, n) if m % k == 0]
+Q: Write out every multiple of {k} below {n}.
+V: answer [m for m in 1..({n} - 1) where m mod {k} = 0]
+A: {ms}
+R: The multiples of {k} below {n} are {", ".join(str(x) for x in ms)}.
+R: {", ".join(str(x) for x in ms)}.
+
+=== lcm-shifts
+a = 3..7
+b = 4..9
+if a != b
+let m = a * b // gcd(a, b)
+Q: I work every {a:o} day and my sister works every {b:o} day, and today we both are in. How many days until we're both in again?
+V: answer first([m for m in 1..({a} * {b}) where m mod {a} = 0 and m mod {b} = 0])
+A: {m}
+R: In {m} days.
+R: You'll both be working again in {m} days.
+
+=== hcf-square-tiles
+a = 60..180 / 10
+b = 80..240 / 10
+if a != b
+let g = max([d for d in range(1, int(a) + 1) if a % d == 0 and b % d == 0])
+Q: A floor is {a} cm by {b} cm. What is the biggest square tile, side in whole cm, that covers it exactly with no cutting?
+V: answer max([d for d in 1..{a} where {a} mod d = 0 and {b} mod d = 0])
+A: {g}
+R: The tiles can be {g} cm on a side.
+R: {g} cm.
+
+=== digits-four-sum
+n = 1000..9999
+let t = n // 1000 + (n // 100) % 10 + (n // 10) % 10 + n % 10
+also: 10, 100, 1000
+Q: My door code is {n}. Add its four digits together, what is it?
+V: answer {n} div 1000 + ({n} div 100) mod 10 + ({n} div 10) mod 10 + {n} mod 10
+A: {t}
+R: The digits add up to {t}.
+R: {t}.
+
+=== avg-sleep
+a = 6..8
+b = 6..8
+c = 6..9
+d = 5..8
+let e = 5 * 7.5 - (a + b + c + d)
+if 5 <= e <= 10
+Q: I slept {a}, {b}, {c} and {d} hours the last four nights. How long must I sleep tonight so that the five nights average 7.5 hours?
+V: let xs = [{a}, {b}, {c}, {d}]
+  answer 7.5 * 5 - sum(xs)
+A: {e}
+R: You'd need {e} hours tonight.
+R: {e} hours.
+
+=== sum-diff-money
+a = 18..60
+d = 4..20 / 2
+let b = a + d
+let s = a + b
+Q: Two friends paid {s} euros between them for the tickets, and one of them paid {d} euros more than the other. What did each pay?
+V: answer find more, less in 0..{s}
+  where more + less = {s}
+    and more - less = {d}
+A: 1 solution more = {b}, less = {a}
+R: One paid {b} euros and the other {a} euros.
+R: {b} euros and {a} euros.
+
+=== boat-trip
+a = 10..40
+k = 8..30
+let t = a + k
+let m = 12 * a + 7 * k
+Q: For the boat trip, grown-ups pay 12 and children pay 7. {t} people came aboard and the skipper took {m} in total. How many children were aboard?
+V: answer find grownups, children in 0..{t}
+  where grownups + children = {t}
+    and 12 * grownups + 7 * children = {m}
+A: 1 solution grownups = {a}, children = {k}
+R: There were {k} children aboard.
+R: {k} children and {a} grown-ups.
+
+=== pet-shop-legs
+c = 4..15
+p = 4..15
+let t = c + p
+let l = 4 * c + 2 * p
+also: 4
+Q: In the pet shop window there are cats and parrots, {t} animals in total with {l} legs between them. How many parrots?
+V: answer find cats, parrots in 0..{t}
+  where cats + parrots = {t}
+    and 4 * cats + 2 * parrots = {l}
+A: 1 solution cats = {c}, parrots = {p}
+R: There are {p} parrots.
+R: {p} parrots and {c} cats.
+
+=== pence-coins
+a = 6..25
+b = 6..25
+let t = a + b
+let m = (10 * a + 20 * b) / 100
+also: 0.1, 0.2
+Q: I tipped out my purse: {t} coins, all 10p or 20p, worth £{m:2}. How many 20p coins is that?
+V: answer find tens, twenties in 0..{t}
+  where tens + twenties = {t}
+    and 0.1 * tens + 0.2 * twenties = {m:2}
+A: 1 solution tens = {a}, twenties = {b}
+R: You have {b} twenty-pence coins.
+R: {b} of the 20p coins and {a} of the 10p coins.
+
+=== think-money-wording
+n = 4..40
+k = 3..15
+let r = 2 * (n + k)
+Q: Someone told me: take my number, add {k} to it, and double it to get {r}. What is the number?
+V: answer solve 2 * (x + {k}) = {r} for x
+A: x = {n}
+R: The number is {n}.
+R: It's {n}.
+
+=== eq-minus-from-both
+n = 4..20
+a = 3..8
+b = 1..15
+let r = a * n + b
+Q: Is there an x with {a}x + {b} = {r}? Tell me which.
+V: answer solve {a} * x + {b} = {r} for x
+A: x = {n}
+R: Yes, x = {n}.
+R: Yes, x is {n}.
+
+=== sequence-ask-rule
+a = 3..9
+d = 4..9
+let s = [a + d * i for i in range(5)]
+Q: {s[0]}, {s[1]}, {s[2]}, {s[3]}, ... each number goes up by {d} from the one before. Give me the fifth number.
+V: answer {s[3]} + {d}
+A: {s[4]}
+R: The fifth number is {s[4]}.
+R: {s[4]}.
+
+=== eq-bracket-both-sides
+n = 8..20
+a = 4..6
+c = 2..3
+b = 2..5
+let d = a * (n - b) - c * n
+Q: Help me with this one, please: {a}(x - {b}) = {c}x + {d}. What is x?
+V: answer solve {a} * (x - {b}) = {c} * x + {d} for x
+A: x = {n}
+R: x = {n}.
+R: x works out to {n}.
+
+=== park-day-passes
+k = 12..60
+a = 10..50
+let t = k + a
+let m = 18 * k + 30 * a
+Q: Theme park day passes are 18 for a child and 30 for an adult. They sold {t} passes on Saturday for {m} altogether. How many adult passes?
+V: answer find children, adults in 0..{t}
+  where children + adults = {t}
+    and 18 * children + 30 * adults = {m}
+A: 1 solution children = {k}, adults = {a}
+R: {a} adult passes were sold.
+R: {a} adult passes and {k} child passes.
+
+=== avg-three-friends
+a = 10..30
+b = 10..30
+m = 14..22
+let c = 3 * m - a - b
+if 5 <= c <= 40
+also: 3
+Q: Max, Ida and Kai scored a mean of {m} points. Max got {a} and Ida got {b}. How many did Kai get?
+V: answer {m} * 3 - ({a} + {b})
+A: {c}
+R: Kai got {c} points.
+R: {c}.

@@ -1,0 +1,2299 @@
+=== plumber-quote
+h = 2..7
+r = 45..90 / 5
+m = 30..180 / 10
+c = 40..80 / 10
+Q: Plumber says {h:w} hours at £{r} an hour, £{m} of parts and a £{c} call-out. What's the quote?
+V: answer {h} * {r} + {m} + {c}
+A: {h*r + m + c}
+R: The quote comes to £{h*r + m + c}.
+R: £{h*r + m + c} all in, labour, parts and call-out.
+Q: Does it go up much if the quote has 20% VAT on top?
+V: answer round(({h} * {r} + {m} + {c}) * (1 + 20%), 2)
+A: {dec((h*r + m + c) * 6/5, 2)}
+R: With 20% VAT added it's £{dec((h*r + m + c) * 6/5, 2)}.
+
+=== vat-add-invoice
+net = 120..900 / 10
+v = 15|20|23|25
+Q: Invoice is {net} before tax. Add {v}% VAT, what do I put on the bill?
+V: answer round({net} * (1 + {v}%), 2)
+A: {dec(net * (100 + v) / 100, 2)}
+R: Put {dec(net * (100 + v) / 100, 2)} on the bill.
+R: With the {v}% VAT it totals {dec(net * (100 + v) / 100, 2)}.
+
+=== vat-out-of-gross
+g = 60..480 / 12
+v = 5|20|21|25
+Q: Till says {g} euros and that has {v}% VAT in it already. How much is it without the tax?
+V: answer round({g} / (1 + {v}%), 2)
+A: {dec(g * 100 / (100 + v), 2)}
+R: Without the tax it's {dec(g * 100 / (100 + v), 2)} euros.
+R: Take the {v}% VAT out and you're left with {dec(g * 100 / (100 + v), 2)} euros.
+
+=== vat-amount-only
+net = 200..1500 / 25
+v = 20|23|25
+Q: how much of the tax am I charging on a {net} kr job at {v} percent, just the VAT part
+V: answer round({v}% * {net}, 2)
+A: {dec(net * v / 100, 2)}
+R: The VAT part is {dec(net * v / 100, 2)} kr.
+
+=== cake-order-delivery
+n = 2..6
+p = 18..42 / 2
+d = 5..15
+Q: I need {n:w} cakes from you, they're {p} each, and delivery's {d} flat. What do I owe?
+V: answer {n} * {p} + {d}
+A: {n*p + d}
+R: You owe {n*p + d} in total.
+R: {n*p + d}, cakes and delivery together.
+
+=== cupcakes-by-dozen
+dz = 2..8
+p = 14..30 / 2
+Q: Wedding order: {dz:w} dozen cupcakes at {p} a dozen. Total price?
+V: answer {dz} * {p}
+A: {dz*p}
+R: {dz*p} for the lot.
+
+=== stall-day-profit
+a = 4..9
+pa = 3..8
+b = 6..14
+pb = 2..5
+pitch = 20..45
+if a * pa + b * pb != pitch
+Q: Market day: sold {a} jars of jam at ${pa} and {b} loaves at ${pb}. The pitch cost ${pitch}. Did I make anything?
+V: let takings = {a} * {pa} + {b} * {pb}
+answer (profit: takings > {pitch}, takings: takings, left: takings - {pitch})
+A: (profit: {"true" if a*pa + b*pb > pitch else "false"}, takings: {a*pa + b*pb}, left: {a*pa + b*pb - pitch})
+R: {"Yes" if a*pa + b*pb > pitch else "No"}, takings were ${a*pa + b*pb} against a ${pitch} pitch.
+R: {"Yes, you came out ahead" if a*pa + b*pb > pitch else "No, you lost out"}: ${a*pa + b*pb} taken, ${pitch} for the pitch.
+Q: So what's the difference?
+V: answer abs({a} * {pa} + {b} * {pb} - {pitch})
+A: {abs(a*pa + b*pb - pitch)}
+R: ${abs(a*pa + b*pb - pitch)} {"up" if a*pa + b*pb > pitch else "down"}.
+
+=== markup-price
+c = 12..90 / 3
+m = 30|40|50|60|80
+Q: Buy them in at {c}, put {m}% on top. Selling price?
+V: answer {c} * (1 + {m}%)
+A: {c * (100 + m) / 100}
+R: Sell at {c * (100 + m) / 100:2}.
+R: {c * (100 + m) / 100:2} is the shelf price with the {m}% markup.
+
+=== margin-percent
+c = 20..70 / 5
+p = 80..140 / 5
+if p > c * 1.5
+Q: Costs me {c} to make, I sell it for {p}. What margin is that, as a percent of the selling price, to one decimal?
+V: answer round(({p} - {c}) / {p} * 100, 1)
+A: {dec((p - c) * 100 / p, 1)}
+R: That's a margin of {dec((p - c) * 100 / p, 1)}%.
+R: About {dec((p - c) * 100 / p, 1)} percent of the selling price is margin.
+
+=== markup-on-cost-percent
+c = 8..40 / 2
+p = 12..60 / 3
+if p > c * 1.2
+Q: Paid {c} quid for the lamp and flogging it at {p}. How much is that as a markup on what I paid? one decimal
+V: answer round(({p} - {c}) / {c} * 100, 1)
+A: {dec((p - c) * 100 / c, 1)}
+R: A markup of {dec((p - c) * 100 / c, 1)}% on cost.
+
+=== break-even-bakery
+f = 600..1800 / 100
+p = 3..6
+v = 1..2
+Q: Rent and ovens are {f} a month fixed. A loaf sells at {p} and costs {v} in flour and so on. How many loaves till I break even?
+V: answer ceiling({f} / ({p} - {v}))
+A: {ceil(f / (p - v))}
+R: You need {ceil(f / (p - v))} loaves to break even.
+R: {ceil(f / (p - v))} loaves covers the {f}.
+
+=== commission-sale
+s = 8000..60000 / 500
+r = 2..8
+Q: Estate agent gets {r}% of a {s} sale. What does she take home from it?
+V: answer {r}% * {s}
+A: {s * r / 100}
+R: She earns {s * r / 100}.
+
+=== commission-plus-base
+base = 1200..2400 / 100
+s = 5000..30000 / 1000
+r = 3..9
+Q: Base pay {base}, plus {r}% of the {s} I sold this month. How much is the pay cheque?
+V: answer {base} + {r}% * {s}
+A: {base + s * r / 100}
+R: Your pay cheque is {base + s * r / 100}.
+R: {base + s * r / 100} for the month, base and commission together.
+
+=== invoice-part-payment
+t = 900..4800 / 100
+d = 20|25|30|40|50
+Q: Customer paid {d}% up front on a {t} invoice. What's still owed?
+V: answer {t} * (1 - {d}%)
+A: {t * (100 - d) / 100}
+R: {t * (100 - d) / 100} is still owed.
+R: They still owe {t * (100 - d) / 100}.
+
+=== invoice-two-payments
+t = 1200..5000 / 100
+a = 200..500 / 50
+b = 150..400 / 50
+Q: Total on the invoice is {t} bucks. They've paid {a} then {b}. Balance?
+V: answer {t} - {a} - {b}
+A: {t - a - b}
+R: {t - a - b} bucks left to pay.
+
+=== pallet-count
+n = 300..1500 / 50
+per = 24..60 / 6
+if n % per != 0
+Q: {n} boxes to ship, each pallet takes {per}. Pallets needed?
+V: answer ceiling({n} / {per})
+A: {ceil(n / per)}
+R: {ceil(n / per):c} pallet{ceil(n / per):s} needed.
+R: You'll need {ceil(n / per)} pallets.
+Q: and how many boxes are left over after the full pallets?
+V: answer {n} mod {per}
+A: {n % per}
+R: {n % per} boxes are left over after the full pallets.
+
+=== boxes-left-over
+n = 200..800 / 10
+per = 12|16|18|24
+if n % per != 0
+Q: Packing {n} soaps into boxes of {per}. How many full boxes and how many soaps over?
+V: answer (boxes: {n} div {per}, left: {n} mod {per})
+A: (boxes: {n // per}, left: {n % per})
+R: {n // per} full boxes with {n % per} soaps over.
+R: You get {n // per} boxes and {n % per} left loose.
+
+=== output-per-day
+h = 6..10
+u = 8..20
+d = 4..6
+Q: She does {u} chairs an hour, {h} hours a day, {d} days a week. How many chairs a week?
+V: answer {u} * {h} * {d}
+A: {u*h*d}
+R: {u*h*d} chairs a week.
+Q: How many in a day then?
+V: answer {u} * {h}
+A: {u*h}
+R: {u*h} a day.
+
+=== stock-days-left
+s = 120..600 / 10
+d = 7..24
+if s // d >= 3
+Q: {s} tins in the back room, selling {d} a day. How many full days will they last?
+V: answer {s} div {d}
+A: {s // d}
+R: They'll last {s // d} full days.
+R: About {s // d} days before you run out.
+
+=== reorder-point
+s = 30..150 / 10
+d = 5..12
+lead = 3..9
+Q: Supplier takes {lead:w} days to deliver. I sell {d} a day and I've {s} in stock. Will I run out before the new batch lands?
+V: let need = {d} * {lead}
+answer (runs_out: need > {s}, need: need, stock: {s})
+A: (runs_out: {"true" if d*lead > s else "false"}, need: {d*lead}, stock: {s})
+R: {"Yes" if d*lead > s else "No"}, you'd sell {d*lead} in that time with {s} in stock.
+R: {"Yes, you'd run out" if d*lead > s else "No, you're fine"}: {d*lead} needed, {s} on the shelf.
+
+=== painter-room
+rooms = 2..5
+hrs = 5..9
+rate = 22..40 / 2
+paint = 35..70 / 5
+Q: Painter, {rooms} rooms, he reckons {hrs} hours a room at {rate} an hour, and {paint} for paint per room. Ballpark total?
+V: answer {rooms} * ({hrs} * {rate} + {paint})
+A: {rooms * (hrs*rate + paint)}
+R: Roughly {rooms * (hrs*rate + paint)} all in.
+R: It works out at {rooms * (hrs*rate + paint)} for the {rooms} rooms.
+
+=== electrician-minutes
+mins = 90..270 / 15
+rate = 60..110 / 10
+Q: sparky was here {mins} minutes, charges {rate} an hour, how much do I owe him
+V: answer round({mins} min / 1 h * {rate}, 2)
+A: {dec(mins * rate / 60, 2)}
+R: You owe him {dec(mins * rate / 60, 2)}.
+
+=== tiler-area-cost
+w = 3..6
+l = 2..5
+per = 28..55 / 3
+if w != l
+Q: Floor is {w} metres by {l} metres and tiles run {per} a square metre. Cost of the tiles?
+V: answer {w} * {l} * {per}
+A: {w*l*per}
+R: The tiles will cost {w*l*per}.
+R: You're paying {w*l*per} for the tile.
+
+=== freelancer-weekly
+hrs = 22..38
+rate = 30..75 / 5
+Q: I bill {rate} an hour and did {hrs} hours for the client this week; what goes on the invoice?
+V: answer {hrs} * {rate}
+A: {hrs*rate}
+R: Invoice them for {hrs*rate}.
+R: {hrs*rate}, that's {hrs} hours at {rate}.
+
+=== freelancer-day-rate
+rate = 250..600 / 50
+d = 3..12
+v = 20
+Q: day rate {rate}, worked {d:w} days, then VAT at {v}% on top, what's the final bill
+V: answer {rate} * {d} * (1 + {v}%)
+A: {rate * d * (100 + v) / 100}
+R: The final bill is {rate * d * (100 + v) / 100}.
+
+=== joiner-job-cost
+h = 8..30
+r = 28..60 / 4
+t = 90..400 / 10
+Q: Joiner reckons {h} hours at {r} an hour, and the timber's £{t}. What am I looking at overall?
+V: answer {h} * {r} + {t}
+A: {h*r + t}
+R: You're looking at £{h*r + t} overall.
+R: £{h*r + t}, labour and timber together.
+
+=== gardener-fixed-vs-hourly
+h = 4..9
+r = 18..30 / 2
+f = 80..200 / 10
+if h * r != f
+Q: Gardener offers a flat {f} for the lot, or {r} an hour and he thinks {h} hours. Which is cheaper and by how much?
+V: let hourly = {h} * {r}
+answer (cheaper: if hourly < {f} then "hourly" else "flat price", by: abs(hourly - {f}))
+A: (cheaper: {'"hourly"' if h*r < f else '"flat price"'}, by: {abs(h*r - f)})
+R: The {"hourly" if h*r < f else "flat price"} is cheaper, by {abs(h*r - f)}.
+R: Go with the {"hourly" if h*r < f else "flat price"}, it saves {abs(h*r - f)}.
+
+=== chicken-eggs-stall
+doz = 5..14
+p = 3..6
+cost = 14..40
+Q: Eggs, {doz} dozen sold at ${p} a dozen. Feed for the hens was ${cost}. What's left in my pocket?
+V: answer {doz} * {p} - {cost}
+A: {doz*p - cost}
+R: ${doz*p - cost} left in your pocket.
+R: You clear ${doz*p - cost}.
+
+=== profit-after-costs
+rev = 4500..9000 / 100
+mat = 600..1800 / 100
+wages = 800..2400 / 100
+Q: Month's takings {rev}. I spent {mat} on materials and paid {wages} in wages. Profit?
+V: answer {rev} - {mat} - {wages}
+A: {rev - mat - wages}
+R: Profit is {rev - mat - wages}.
+R: {rev - mat - wages} after materials and wages.
+
+=== profit-margin-month
+rev = 4000..9000 / 500
+cost = 2500..3900 / 100
+Q: Sales {rev} this month with {cost} of costs, what percent of sales did I keep as profit? round to a whole number
+V: answer round(({rev} - {cost}) / {rev} * 100, 0)
+A: {dec((rev - cost) * 100 / rev, 0)}
+R: You kept about {dec((rev - cost) * 100 / rev, 0)}% of sales as profit.
+
+=== discount-for-trade-customer
+p = 40..300 / 10
+d = 10|15|20|25
+Q: Trade price is {d}% off a {p} item. How much do they pay?
+V: answer {p} * (1 - {d}%)
+A: {p * (100 - d) / 100}
+R: They pay {p * (100 - d) / 100}.
+R: After the {d}% trade discount it's {p * (100 - d) / 100}.
+
+=== sale-price-before-discount
+o = 40..200 / 20
+d = 20|25|30|40
+let p = o * (100 - d) / 100
+Q: Seller took {d}% off and now it's {p:2}. What was the original price?
+V: answer {p} / (1 - {d}%)
+A: {o}
+R: It was {o} before the discount.
+
+=== vat-inclusive-shop
+price = 20..90 / 5
+n = 3..12
+v = 20
+Q: Each candle is {price} excluding VAT. I'm buying {n:w} for the shop. With {v}% VAT, what's the total?
+V: answer round({n} * {price} * (1 + {v}%), 2)
+A: {dec(n * price * (100 + v) / 100, 2)}
+R: The total with VAT is {dec(n * price * (100 + v) / 100, 2)}.
+
+=== vat-saving-by-line
+gross = 120..600 / 10
+v = 20
+Q: How much VAT is inside a {gross} euro receipt if the rate is {v} percent and the {gross} already includes it?
+V: answer round({gross} - {gross} / (1 + {v}%), 2)
+A: {dec(gross - gross * 100 / (100 + v), 2)}
+R: {dec(gross - gross * 100 / (100 + v), 2)} euros of it is VAT.
+
+=== bread-batch-time
+b = 3..8
+per = 40..120 / 10
+Q: Each batch of loaves takes {per} minutes in the oven and I've {b:w} batches to bake, one after another. How long in hours?
+V: answer round({b} * {per} min / 1 h, 2)
+A: {dec(b * per / 60, 2)}
+R: That's {dec(b * per / 60, 2)} hours of oven time.
+R: About {dec(b * per / 60, 2)} hours, start to finish.
+
+=== bake-finish-time
+h = 6..9
+m = 0..45 / 15
+b = 90..210 / 15
+Q: Starting the cakes at {h*60+m:t} and they need {b} minutes. When do they come out?
+V: answer time({h}, {m}) + {b} min
+A: time({(h*60 + m + b)//60}, {(h*60 + m + b)%60})
+R: They come out at {h*60 + m + b:t}.
+R: Ready at {h*60 + m + b:t}.
+
+=== units-per-shift
+u = 14..40
+h = 7..9
+w = 3..7
+Q: {w:w} workers, each one makes {u} units an hour over an {h}-hour shift. What's the shift's output?
+V: answer {w} * {u} * {h}
+A: {w*u*h}
+R: The shift makes {w*u*h} units.
+
+=== order-fulfil-days
+o = 240..900 / 30
+d = 30..80 / 10
+if o % d != 0
+Q: {o} orders waiting. We can ship {d} a day. How many days to clear them, counting a part day as a day?
+V: answer ceiling({o} / {d})
+A: {ceil(o / d)}
+R: {ceil(o / d)} days to clear them.
+R: You need {ceil(o / d)} shipping days.
+
+=== t-shirts-print-run
+n = 80..300 / 10
+c = 3..7
+setup = 40..90 / 10
+Q: Print shop wants {setup} for setup and {c} per shirt. I want {n} shirts. Total, and what does each shirt really cost me to one decimal?
+V: let total = {setup} + {n} * {c}
+answer (total: total, each: round(total / {n}, 1))
+A: (total: {setup + n*c}, each: {dec((setup + n*c) / n, 1)})
+R: The total is {setup + n*c}, so each shirt really costs {dec((setup + n*c) / n, 1)}.
+R: {setup + n*c} altogether, {dec((setup + n*c) / n, 1)} a shirt.
+
+=== candle-cost-per-unit
+wax = 4..9
+tubs = 3..8
+jars = 24..60 / 6
+Q: Wax runs me {wax} a tub, I use {tubs} tubs to make {jars} candles. Cost of wax per candle, two decimals?
+V: answer round({wax} * {tubs} / {jars}, 2)
+A: {dec(wax * tubs / jars, 2)}
+R: The wax is {dec(wax * tubs / jars, 2)} per candle.
+
+=== mug-sales-half
+n = 40..120 / 10
+p = 8..16
+Q: I sold half of my {n} mugs at {p} each. Takings?
+V: answer {n} / 2 * {p}
+A: {n * p / 2}
+R: You took {n * p / 2}.
+R: {n * p / 2} from the half you sold.
+
+=== mug-sales-thirds
+n = 36..120 / 12
+p = 8..16
+also: 3
+Q: a third of my {n} mugs went today, {p} apiece. how much did I make
+V: answer {n} / 3 * {p}
+A: {n * p / 3}
+R: You made {n * p / 3} today.
+
+=== quarter-stock-reorder
+s = 120..480 / 40
+also: 4
+Q: We're down to a quarter of stock, we started the week with {s} tins. How many are left?
+V: answer {s} / 4
+A: {s / 4}
+R: {s / 4} tins are left.
+
+=== sell-by-cases
+cases = 3..9
+per = 12|24
+price = 2..5
+Q: Wholesale: {cases:w} cases of {per} bottles, {price} a bottle. What's that come to?
+V: answer {cases} * {per} * {price}
+A: {cases*per*price}
+R: It comes to {cases*per*price}.
+
+=== quarter-hour-callout
+q = 3..9
+r = 20..44 / 4
+Q: Locksmith bills every quarter hour, {r} each one, and was with me {q} quarters. Total?
+V: answer {q} * {r}
+A: {q*r}
+R: He bills {q*r} in total.
+R: {q*r} for {q} quarter hours.
+
+=== half-day-rate
+rate = 200..420 / 20
+n = 3|5|7
+also: 2
+Q: He's {rate} for a full day, and I'd have him for {n:w} half days. What do I pay?
+V: answer {rate} / 2 * {n}
+A: {rate * n / 2}
+R: You pay {rate * n / 2}.
+
+=== invoice-due-date
+d = 3..25
+k = 14|30|45|60
+let s = date(2026, 3, 1) + days(d)
+let due = s + days(k)
+Q: Sent the invoice on {s} and it's payable within {k} days. What's the due date?
+V: answer {s} + {k} days
+A: {due}
+R: It's due on {due}.
+R: Payment is due {due}.
+
+=== invoice-late-weekday
+k = 14|21|28|30
+Q: I issue an invoice on {date(2026, 5, 4)} with {k} days to pay. What day of the week is the deadline?
+V: answer weekday(date(2026, 5, 4) + {k} days)
+A: {weekday(date(2026, 5, 4) + days(k))}
+R: The deadline falls on a {weekday(date(2026, 5, 4) + days(k))}.
+
+=== daily-takings-average
+a = 80..140 / 5
+b = 90..180 / 5
+c = 60..160 / 5
+d = 100..200 / 5
+Q: Stall took {a}, {b}, {c} and {d} over four days. Average a day, to the nearest whole?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 0)
+A: {dec((a + b + c + d) / 4, 0)}
+R: About {dec((a + b + c + d) / 4, 0)} a day on average.
+R: Your daily average is around {dec((a + b + c + d) / 4, 0)}.
+
+=== best-day-takings
+a = 80..140 / 5
+b = 90..180 / 5
+c = 60..160 / 5
+if a != b and b != c and a != c
+Q: Monday I took {a}, Tuesday {b}, Wednesday {c}. Which day was the best, and what was it?
+V: let sales = {{"Monday": {a}, "Tuesday": {b}, "Wednesday": {c} }}
+let best = max(values(sales))
+answer (day: first([d for d in keys(sales) where get(sales, d) = best]), takings: best)
+A: (day: {'"' + ["Monday", "Tuesday", "Wednesday"][[a, b, c].index(max(a, b, c))] + '"'}, takings: {max(a, b, c)})
+R: {["Monday", "Tuesday", "Wednesday"][[a, b, c].index(max(a, b, c))]} was best with {max(a, b, c)}.
+
+=== who-sold-most
+tom = 12..40
+ana = 12..40
+raj = 12..40
+if tom != ana and ana != raj and tom != raj
+Q: Cars sold this month: Tom {tom}, Ana {ana}, Raj {raj}. Who tops the board?
+V: let score = {{"Tom": {tom}, "Ana": {ana}, "Raj": {raj} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: {'"' + ["Tom", "Ana", "Raj"][[tom, ana, raj].index(max(tom, ana, raj))] + '"'}, score: {max(tom, ana, raj)})
+R: {["Tom", "Ana", "Raj"][[tom, ana, raj].index(max(tom, ana, raj))]} is top with {max(tom, ana, raj)} cars.
+
+=== total-of-sales-list
+a = 12..60
+b = 12..60
+c = 12..60
+d = 12..60
+e = 12..60
+Q: Five sales this week, {a}, {b}, {c}, {d} and {e} pounds. Add them up?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer sum(xs)
+A: {a + b + c + d + e}
+R: £{a + b + c + d + e} altogether.
+
+=== sales-over-target
+a = 12..60
+b = 12..60
+c = 12..60
+t = 25..45
+Q: Three orders of {a}, {b} and {c}. How many of them are over {t}?
+V: let xs = [{a}, {b}, {c}]
+answer count x in xs where x > {t}
+A: {sum(1 for x in (a, b, c) if x > t)}
+R: {sum(1 for x in (a, b, c) if x > t)} of the three are over {t}.
+
+=== smallest-largest-order
+a = 20..90
+b = 20..90
+c = 20..90
+d = 20..90
+Q: Orders came in at {a}, {b}, {c}, {d}. What was the biggest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs)
+A: {max(a, b, c, d)}
+R: The biggest was {max(a, b, c, d)}.
+
+=== vat-on-three-lines
+a = 40..120 / 10
+b = 30..90 / 10
+c = 20..60 / 10
+v = 20|21|23
+Q: Bill has {a} for labour, {b} for parts and {c} for disposal, all before the {v}% VAT. What's the grand total?
+V: answer round(({a} + {b} + {c}) * (1 + {v}%), 2)
+A: {dec((a + b + c) * (100 + v) / 100, 2)}
+R: The grand total is {dec((a + b + c) * (100 + v) / 100, 2):2}.
+R: Add the {v}% VAT and you get {dec((a + b + c) * (100 + v) / 100, 2):2}.
+
+=== markup-then-vat
+c = 10..50 / 5
+m = 50|60|100
+v = 20
+Q: Item costs me {c} bucks. I add {m}% markup and then {v}% sales tax on the selling price. What does the customer pay?
+V: answer round({c} * (1 + {m}%) * (1 + {v}%), 2)
+A: {dec(c * (100 + m) * (100 + v) / 10000, 2)}
+R: The customer pays {dec(c * (100 + m) * (100 + v) / 10000, 2):2} bucks.
+
+=== which-supplier-cheaper
+n = 40..120 / 10
+a = 3..6
+b = 3..6
+fee = 10..30 / 5
+if n * a != n * b + fee
+Q: Supplier A sells at {a} each. Supplier B is {b} each but charges {fee} delivery. I need {n}. Who's cheaper?
+V: let sa = {n} * {a}
+let sb = {n} * {b} + {fee}
+answer (cheaper: if sa < sb then "A" else "B", by: abs(sa - sb))
+A: (cheaper: {'"A"' if n*a < n*b + fee else '"B"'}, by: {abs(n*a - n*b - fee)})
+R: Supplier {"A" if n*a < n*b + fee else "B"} is cheaper, by {abs(n*a - n*b - fee)}.
+R: Go with {"A" if n*a < n*b + fee else "B"}; it saves {abs(n*a - n*b - fee)}.
+
+=== cartons-needed
+items = 200..900 / 25
+per = 12|20|24|30
+Q: How many cartons do I need for {items} bars of soap if one carton fits {per}?
+V: answer ceiling({items} / {per})
+A: {ceil(items / per)}
+R: You need {ceil(items / per)} cartons.
+
+=== cartons-fit-van
+cartons = 30..80 / 5
+per = 6..12
+Q: Van carries {cartons} cartons and each has {per} bottles. How many bottles can I deliver?
+V: answer {cartons} * {per}
+A: {cartons * per}
+R: {cartons * per} bottles.
+R: The van holds {cartons * per} bottles in all.
+
+=== pallet-weight-limit
+b = 20..48 / 2
+kg = 12..30 / 2
+lim = 500..900 / 100
+Q: Pallet limit is {lim} kg. I've stacked {b} boxes of {kg} kilos each on it. Within the limit?
+V: let load = {b} * {kg}
+answer (fits: load <= {lim}, total: load, left: {lim} - load)
+A: (fits: {"true" if b*kg <= lim else "false"}, total: {b*kg}, left: {lim - b*kg})
+R: {"Yes" if b*kg <= lim else "No"}, the stack weighs {b*kg} kg against a limit of {lim}.
+R: {"Yes, it's fine" if b*kg <= lim else "No, it's too heavy"}: {b*kg} kg.
+
+=== bags-per-pallet-in-boxes
+rows = 4..8
+layers = 3..6
+per = 4..10
+Q: One pallet has {layers:w} layers, each with {rows} boxes, and each box holds {per} bags of compost. How many bags on a pallet?
+V: answer {layers} * {rows} * {per}
+A: {layers * rows * per}
+R: {layers * rows * per} bags on a pallet.
+
+=== break-even-revenue-stall
+f = 80..300 / 20
+p = 4..9
+v = 1..3
+Q: Stall fee is {f} a day. Each scarf sells {p} and cost me {v}. How many do I have to sell to cover the fee?
+V: answer ceiling({f} / ({p} - {v}))
+A: {ceil(f / (p - v))}
+R: Sell at least {ceil(f / (p - v))} scarves to cover the fee.
+
+=== break-even-with-profit
+f = 400..1200 / 100
+p = 15..30
+v = 5..10
+goal = 200..600 / 100
+Q: Fixed costs {f}, I sell at {p} and each costs {v} to make. How many must go for me to clear {goal} profit?
+V: answer ceiling(({f} + {goal}) / ({p} - {v}))
+A: {ceil((f + goal) / (p - v))}
+R: You'd need to sell {ceil((f + goal) / (p - v))}.
+R: {ceil((f + goal) / (p - v))} units gets you the {goal} profit.
+
+=== commission-split-two
+s = 12000..48000 / 1000
+r = 4..9
+Q: There's a {r}% fee on the {s} sale and the two of us share it equally. What's my share, 2 decimals?
+V: answer round({r}% * {s} / 2, 2)
+A: {dec(r * s / 200, 2)}
+R: Your share is {dec(r * s / 200, 2):2}.
+
+=== commission-which-better
+s = 8000..20000 / 1000
+a = 3..6
+b = 200..500 / 50
+if s * a / 100 != b
+Q: Offered {a}% of a {s} deal or a flat {b} for it. Which pays more?
+V: let pct = {a}% * {s}
+answer (better: if pct > {b} then "percent" else "flat", pay: max(pct, {b}))
+A: (better: {'"percent"' if s*a/100 > b else '"flat"'}, pay: {max(s*a/100, b)})
+R: The {"percentage" if s*a/100 > b else "flat fee"} pays more, {max(s*a/100, b)}.
+R: Take the {"percentage" if s*a/100 > b else "flat fee"}: {max(s*a/100, b)}.
+
+=== deposit-then-balance
+t = 800..3600 / 100
+d = 10|20|25|30|50
+Q: Quote's {t}. They put down {d}% deposit. How much on the balance when the job's done?
+V: answer {t} - {d}% * {t}
+A: {t - t * d / 100}
+R: {t - t * d / 100} on completion.
+R: The balance is {t - t * d / 100}.
+
+=== deposit-amount
+t = 400..2400 / 100
+d = 15|20|30|40
+Q: Wedding cake is {t}; she wants a {d} percent deposit upfront. How much is that?
+V: answer {d}% * {t}
+A: {t * d / 100}
+R: The deposit is {t * d / 100}.
+
+=== instalments-invoice
+t = 600..3000 / 100
+n = 3|4|5|6
+Q: Customer wants to pay a {t} invoice in {n:w} equal monthly payments. What's each one?
+V: answer round({t} / {n}, 2)
+A: {dec(t / n, 2)}
+R: Each payment is {dec(t / n, 2):2}.
+R: {n:c} payments of {dec(t / n, 2):2}.
+
+=== still-owed-after-part
+t = 1500..6000 / 100
+a = 300..700 / 100
+b = 200..500 / 100
+Q: Nothing fancy: owed {t}, got {a} on the 1st and {b} on the 8th. How much more is due?
+V: answer {t} - {a} - {b}
+A: {t - a - b}
+R: {t - a - b} more is due.
+
+=== fraction-paid-invoice
+t = 240..960 / 120
+also: 3
+Q: She's settled a third of my {t} invoice. What's the rest?
+V: answer {t} * (1 - 1 / 3)
+A: {t * 2 / 3}
+R: {t * 2 / 3} remains.
+
+=== profit-per-unit-times
+p = 9..24
+c = 3..8
+n = 15..60 / 5
+Q: Sold {n} candles for {p} each, they cost {c} each to make. Total profit?
+V: answer {n} * ({p} - {c})
+A: {n * (p - c)}
+R: Total profit is {n * (p - c)}.
+R: You made {n * (p - c)} on the {n}.
+
+=== loss-or-gain
+cost = 120..400 / 10
+rev = 100..420 / 10
+if cost != rev
+Q: Made a batch for {cost} and sold it all for {rev} quid. Gain or loss, and how much?
+V: answer (result: if {rev} > {cost} then "gain" else "loss", amount: abs({rev} - {cost}))
+A: (result: {'"gain"' if rev > cost else '"loss"'}, amount: {abs(rev - cost)})
+R: It's a {"gain" if rev > cost else "loss"} of {abs(rev - cost)} quid.
+R: You made a {"gain" if rev > cost else "loss"}, {abs(rev - cost)} quid.
+
+=== rent-share-stall
+rent = 90..240 / 10
+n = 2..4
+Q: {n:c} of us are sharing a {rent} pound stall rent, split equally. What do I put in, 2 decimals?
+V: answer round({rent} / {n}, 2)
+A: {dec(rent / n, 2)}
+R: Each of you puts in £{dec(rent / n, 2):2}.
+
+=== hourly-from-quote
+q = 360..960 / 40
+h = 6..16
+Q: Man quoted {q} for {h} hours of work, what's his hourly rate if I divide it out, 2 decimals?
+V: answer round({q} / {h}, 2)
+A: {dec(q / h, 2)}
+R: That's {dec(q / h, 2):2} an hour.
+
+=== hours-from-bill
+bill = 240..800 / 40
+r = 40|50|60|80
+if bill % r == 0
+Q: Bill was {bill} and the chippy charges {r} an hour. How long was he here?
+V: answer {bill} / {r}
+A: {bill / r}
+R: He was here {bill / r} hours.
+R: {bill / r} hours' worth of work.
+
+=== price-per-metre
+cost = 40..180 / 5
+m = 6..20
+q = 3..12
+Q: A {m} metre roll of cable cost {cost}. What would {q} metres of it cost me?
+V: answer round({cost} / {m} * {q}, 2)
+A: {dec(cost * q / m, 2)}
+R: {q} metres would cost {dec(cost * q / m, 2):2}.
+
+=== kitchen-fitter-days
+d = 3..9
+r = 150..260 / 10
+m = 800..2400 / 100
+Q: Kitchen fitter wants {r} a day, {d:w} days, with {m} in materials. Quote?
+V: answer {d} * {r} + {m}
+A: {d*r + m}
+R: The quote's {d*r + m}.
+R: {d*r + m}, which includes the materials.
+
+=== night-shift-pay
+start = 18..22
+hrs = 8..11
+rate = 14..22
+Q: Casual baker, in at {start*60:T}, stays {hrs} hours, paid {rate} an hour. What's the night's pay?
+V: answer {hrs} * {rate}
+A: {hrs * rate}
+R: The night's pay is {hrs * rate}.
+
+=== finish-time-job
+h = 8..10
+m = 0..45 / 15
+dur = 3..7
+Q: Roofer climbs up at {h*60+m:T} and the job's a {dur} hour one. What time will he be done?
+V: answer time({h}, {m}) + {dur} h
+A: time({h + dur}, {m})
+R: He'll be done at {(h*60+m+dur*60):T}.
+
+=== time-spent-job
+a = 8..9
+b = 15..17
+Q: Delivery lady left the depot at {a*60:t} and got back at {b*60:t}. How many hours was she out?
+V: answer (time({b}, 0) - time({a}, 0)) in h
+A: {b - a} h
+R: She was out {b - a} hours.
+R: {b - a} hours in all.
+
+=== hours-minutes-job
+sh = 8..10
+sm = 5..55 / 10
+eh = 14..17
+em = 5..55 / 10
+Q: He started at {sh*60+sm:t} and packed up at {eh*60+em:t}. Hours and minutes of work?
+V: let gap = time({eh}, {em}) - time({sh}, {sm})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {((eh*60+em) - (sh*60+sm)) // 60}, minutes: {((eh*60+em) - (sh*60+sm)) % 60} min)
+R: {((eh*60+em) - (sh*60+sm)) // 60} hours and {((eh*60+em) - (sh*60+sm)) % 60} minutes.
+R: He worked {((eh*60+em) - (sh*60+sm)) // 60} h {((eh*60+em) - (sh*60+sm)) % 60} min.
+
+=== days-until-delivery
+d = 5..20
+Q: Ordered on {date(2026, 9, 3)}, supplier says {d:w} days to ship. Which date does it land?
+V: answer date(2026, 9, 3) + {d} days
+A: {date(2026, 9, 3) + days(d)}
+R: It lands on {date(2026, 9, 3) + days(d)}.
+
+=== days-between-invoices
+a = 5..40
+b = 60..120
+let x = date(2026, 1, 10) + days(a)
+let y = date(2026, 1, 10) + days(b)
+Q: First invoice went out {x}, second one {y}. How many days apart?
+V: answer {y} - {x}
+A: {b - a} days
+R: They went out {b - a} days apart.
+
+=== flour-kilos
+bags = 3..12
+g = 500|750|1000
+Q: Need {bags:w} bags of flour for the shop, {g} grams each. Total kilos?
+V: answer {bags} * {g} g in kg
+A: {bags * g / 1000} kg
+R: That's {bags * g / 1000} kg of flour.
+
+=== price-per-kilo-stall
+kg = 3..12
+p = 2..8
+Q: Apples are ${p} a kilo on my stall; a lady takes {kg} kilos. Her total?
+V: answer {kg} * {p}
+A: {kg * p}
+R: Her total is ${kg * p}.
+
+=== price-per-100g
+g = 200..900 / 50
+p = 2..9
+Q: Cheese goes for {p} euros per 100 grams, and I cut {g} g for a customer. Price?
+V: answer {g} / 100 * {p}
+A: {g * p / 100}
+R: {g * p / 100:2} euros.
+
+=== fence-length-quote
+a = 8..20
+b = 6..15
+per = 12..30
+if a != b
+Q: Fence round a yard {a} m by {b} m, and the fencer charges {per} a metre. How much for the whole way round?
+V: answer 2 * ({a} + {b}) * {per}
+A: {2 * (a + b) * per}
+R: The whole fence costs {2 * (a + b) * per}.
+R: {2 * (a + b) * per} for the fencing.
+
+=== paint-litres
+w = 4..9
+h = 2..3
+cover = 8|10|12
+Q: Painting a wall {w} m long and {h} m high needs how many litres if a litre covers {cover} square metres? Round up to a whole litre.
+V: answer ceiling({w} m * {h} m / {cover} m^2)
+A: {ceil(w * h / cover)}
+R: You need {ceil(w * h / cover)} litres.
+
+=== carpet-area-cost
+a = 3..7
+b = 3..6
+p = 12..28
+if a != b
+Q: Carpet fitter: {a} by {b} metres room, {p} per square metre fitted. Price?
+V: answer {a} * {b} * {p}
+A: {a * b * p}
+R: He'd charge {a * b * p}.
+
+=== solve-hours-for-quote
+r = 30..60 / 5
+m = 40..120 / 10
+t = 300..700 / 20
+if (t - m) % r == 0
+Q: Roofer's price is {t} in total, with {m} for materials and {r} for each hour. How many hours did he work?
+V: answer solve {r} * x + {m} = {t} for x
+A: x = {(t - m) / r}
+R: He worked {(t - m) / r} hours.
+R: {(t - m) / r} hours.
+
+=== solve-how-many-sold
+p = 6..14
+c = 20..60 / 5
+profit = 100..400 / 20
+if (profit + c) % p == 0
+Q: I make {p} on each hat I sell, and the stall fee is {c}. After the fee I cleared {profit}. How many hats went?
+V: answer solve {p} * x - {c} = {profit} for x
+A: x = {(profit + c) / p}
+R: You sold {(profit + c) / p} hats.
+
+=== two-unknown-stock
+t = 30..90 / 6
+Q: Shop has {t} jars on the shelf, red and green. There are twice as many green as red. How many of each?
+V: answer find red, green in 0..{t}
+  where green = 2 * red
+    and red + green = {t}
+A: 1 solution red = {t // 3}, green = {2 * t // 3}
+R: There are {t // 3} red jars and {2 * t // 3} green.
+R: Red {t // 3}, green {2 * t // 3}.
+
+=== price-difference-two
+t = 40..100 / 10
+k = 6..14 / 2
+Q: A plank and a tin of varnish cost {t} together and the plank is {k} more than the varnish. What's each?
+V: answer find plank, varnish in 0..{t}
+  where plank = varnish + {k}
+    and plank + varnish = {t}
+A: 1 solution plank = {(t + k) // 2}, varnish = {(t - k) // 2}
+R: The plank is {(t + k) // 2} and the varnish {(t - k) // 2}.
+R: Plank {(t + k) // 2}, varnish {(t - k) // 2}.
+
+=== chance-defective
+bad = 1..4
+n = 20..40 / 5
+Q: {n} bulbs in the box, {bad:w} of them duff. If I grab one at random, what's the chance it's a dud, as a percent to one decimal?
+V: let chance = {bad} / {n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {bad / n}, percent: {dec(bad * 100 / n, 1)})
+R: The chance is {bad / n}, about {dec(bad * 100 / n, 1)}%.
+R: About {dec(bad * 100 / n, 1)}%.
+
+=== discount-two-steps
+p = 60..200 / 10
+a = 10|20
+b = 5|10
+Q: Chair priced {p}, I knock {a}% off and then give a further {b}% to a regular. What's it end up at?
+V: answer {p} * (1 - {a}%) * (1 - {b}%)
+A: {p * (100 - a) * (100 - b) / 10000}
+R: It ends up at {p * (100 - a) * (100 - b) / 10000:2}.
+
+=== tip-jar-share
+t = 120..360 / 12
+n = 3..6
+Q: {n:c} of us on the stand and the tip jar has {t}. If we split evenly, what's each person's cut?
+V: answer round({t} / {n}, 2)
+A: {dec(t / n, 2)}
+R: Each of you gets {dec(t / n, 2):2}.
+
+=== bulk-discount-over
+n = 10..60 / 5
+p = 8..20
+lim = 20|30|40
+Q: Lampshades are {p} each, but ten percent off if you buy more than {lim}. I'm taking {n}. What do I pay?
+V: let full = {n} * {p}
+answer if {n} > {lim} then full * (1 - 10%) else full
+A: {n * p * 9 / 10 if n > lim else n * p}
+R: You pay {n * p * 9 / 10 if n > lim else n * p:2}.
+R: {n * p * 9 / 10 if n > lim else n * p:2} for the {n}.
+
+=== monthly-sales-growth
+a = 800..1500 / 100
+g = 10|15|20|25
+Q: This month's sales were {a}, and next month I'm hoping for {g}% more. What figure is that?
+V: answer {a} * (1 + {g}%)
+A: {a * (100 + g) / 100}
+R: That would be {a * (100 + g) / 100}.
+
+=== sales-drop-percent
+a = 400..900 / 50
+b = 200..390 / 10
+Q: Down from {a} last week to {b} this week. By what percent did I drop, one decimal?
+V: answer round(({a} - {b}) / {a} * 100, 1)
+A: {dec((a - b) * 100 / a, 1)}
+R: Sales dropped by {dec((a - b) * 100 / a, 1)}%.
+
+=== daily-sales-needed
+goal = 1200..3000 / 100
+days = 5..8
+Q: Aim for {goal} this week, shop is open {days:w} days. How much a day do I need on average? Two decimals please.
+V: answer round({goal} / {days}, 2)
+A: {dec(goal / days, 2)}
+R: You need {dec(goal / days, 2):2} a day.
+
+=== staff-wages-weekly
+n = 2..5
+h = 25..40
+r = 11..16
+Q: {n:w} staff on {h} hours a week each, {r} an hour. Weekly wage bill?
+V: answer {n} * {h} * {r}
+A: {n * h * r}
+R: The weekly wage bill is {n * h * r}.
+
+=== crates-of-oranges
+crates = 8..20
+per = 12..24
+Q: {crates} crates, {per} in each, how many oranges?
+V: answer {crates} * {per}
+A: {crates * per}
+R: {crates * per} oranges.
+R: That makes {crates * per} oranges.
+
+=== lemonade-stand-kid
+cups = 12..40
+p = 1..3
+cost = 5..15
+Q: I sold {cups} cups of lemonade for ${p} each and the lemons cost ${cost}. How much did I get to keep???
+V: answer {cups} * {p} - {cost}
+A: {cups * p - cost}
+R: You keep ${cups * p - cost}.
+R: ${cups * p - cost} is yours to keep.
+
+=== cookies-bake-sale
+n = 24..96 / 12
+p = 1..3
+if n * p > 30
+Q: Bake sale! We have {n} cookies and each is {p} dollars if every single one sells, how much do we get?
+V: answer {n} * {p}
+A: {n * p}
+R: You'd get {n * p} dollars.
+
+=== esl-price-total
+n = 3..9
+p = 7..19
+Q: I buy {n} pieces, each piece {p} euro. Please how much I pay all together?
+V: answer {n} * {p}
+A: {n * p}
+R: You pay {n * p} euro all together.
+
+=== esl-vat-question
+net = 100..500 / 20
+v = 19|20|21|23
+Q: Price without tax is {net} euro, the tax is {v} percent. What is the price with tax?
+V: answer round({net} * (1 + {v}%), 2)
+A: {dec(net * (100 + v) / 100, 2)}
+R: The price with tax is {dec(net * (100 + v) / 100, 2):2} euro.
+
+=== thinking-aloud-margin
+cost = 24..60 / 4
+m = 25|30|40|50
+Q: ok so if I want {m}% on top of what I paid, {cost}, hmm, what do I charge
+V: answer {cost} * (1 + {m}%)
+A: {cost * (100 + m) / 100}
+R: Charge {cost * (100 + m) / 100:2}.
+
+=== quick-total-invoice
+a = 120..300 / 10
+b = 80..200 / 10
+Q: invoice lines: {a} and {b}. total?
+V: answer {a} + {b}
+A: {a + b}
+R: {a + b} in total.
+
+=== plumber-callout-only
+h = 1..3
+r = 60..95 / 5
+c = 45..70 / 5
+Q: Emergency callout: {c} just to turn up, then {r} per hour, and he stayed for {h:w}. Bill?
+V: answer {c} + {h} * {r}
+A: {c + h * r}
+R: The bill is {c + h * r}.
+R: {c + h * r} all told.
+
+=== quote-vs-hourly
+h = 10..24
+r = 20..35
+q = 300..700 / 20
+if h * r != q
+Q: Decorator quoted {q} for everything, or I could pay {r} an hour and she says {h} hours. Is the quote the better deal?
+V: let hourly = {h} * {r}
+answer (better: {q} < hourly, hourly: hourly, quote: {q})
+A: (better: {"true" if q < h*r else "false"}, hourly: {h*r}, quote: {q})
+R: {"Yes" if q < h*r else "No"}, hourly would come to {h*r} against a quote of {q}.
+R: {"Yes, take the quote" if q < h*r else "No, go hourly"}: {h*r} hourly versus {q}.
+
+=== material-waste-allowance
+m = 20..80 / 5
+Q: Need {m} square metres of laminate, plus ten percent extra for cuts. How much do I order?
+V: answer {m} * (1 + 10%)
+A: {m * 11 / 10}
+R: Order {m * 11 / 10} square metres.
+
+=== screws-boxes
+n = 450..1900 / 50
+per = 100|200|250
+Q: Bag count of screws needed is {n} and they come in boxes of {per}. How many boxes do I buy?
+V: answer ceiling({n} / {per})
+A: {ceil(n / per)}
+R: Buy {ceil(n / per)} boxes.
+
+=== screws-leftover
+n = 450..1900 / 50
+per = 100|200|250|300
+if n % per != 0
+Q: Used {n} screws on the job, boxes hold {per}. How many boxes did I empty, and how many came out of the one still open?
+V: answer (full: {n} div {per}, extra: {n} mod {per})
+A: (full: {n // per}, extra: {n % per})
+R: {n // per} full boxes and {n % per} from the next one.
+
+=== hours-per-week-freelance
+h = 3..7
+d = 4..6
+r = 25..65 / 5
+Q: Do about {h} hours of design a day, {d} days a week, {r} an hour. What's my weekly invoice?
+V: answer {h} * {d} * {r}
+A: {h * d * r}
+R: Your weekly invoice is {h * d * r}.
+
+=== monthly-income-freelance
+w = 3..4
+wk = 400..900 / 50
+exp = 200..500 / 50
+Q: I invoice about {wk} a week for {w:w} weeks a month, minus {exp} of costs. What's left in the month?
+V: answer {w} * {wk} - {exp}
+A: {w * wk - exp}
+R: {w * wk - exp} is left.
+
+=== sell-out-time
+stock = 60..240 / 20
+rate = 12..30 / 2
+Q: If I move {rate} a day, how many whole days till the {stock} are gone? don't count a part day
+V: answer {stock} div {rate}
+A: {stock // rate}
+R: {stock // rate} whole days.
+
+=== restock-how-many
+target = 200..500 / 50
+have = 40..180 / 10
+Q: Shelf should hold {target} and there are {have}. How many to order?
+V: answer {target} - {have}
+A: {target - have}
+R: Order {target - have}.
+R: You're {target - have} short.
+
+=== restock-in-cases
+target = 200..500 / 50
+have = 40..180 / 10
+per = 12|24|36
+Q: I want {target} on the shelf and have {have}, cases come in {per}. How many cases to order so I have at least the target?
+V: answer ceiling(({target} - {have}) / {per})
+A: {ceil((target - have) / per)}
+R: Order {ceil((target - have) / per)} cases.
+
+=== margin-from-price-vat
+p = 60..240 / 12
+v = 20
+c = 20..50 / 5
+Q: Shelf price {p} includes {v}% VAT, which I owe the taxman. I paid {c} for it. What do I actually earn per piece, 2 decimals?
+V: answer round({p} / (1 + {v}%) - {c}, 2)
+A: {dec(p * 100 / (100 + v) - c, 2)}
+R: You earn {dec(p * 100 / (100 + v) - c, 2):2} per piece.
+
+=== staff-discount-stall
+p = 15..60 / 5
+also: 5
+Q: Staff get a fifth off. What does the {p} dollar apron cost them?
+V: answer {p} * (1 - 1 / 5)
+A: {p * 4 / 5}
+R: It costs them {p * 4 / 5:2} dollars.
+
+=== cake-tier-servings
+tiers = 2..4
+per = 16..30 / 2
+Q: Birthday cake with {tiers:w} tiers, about {per} slices a tier. Slices overall?
+V: answer {tiers} * {per}
+A: {tiers * per}
+R: About {tiers * per} slices overall.
+
+=== cake-price-per-slice
+price = 60..180 / 10
+slices = 12|16|20|24
+Q: She charges {price} for a cake that cuts into {slices} slices. What's one slice worth, two decimals?
+V: answer round({price} / {slices}, 2)
+A: {dec(price / slices, 2)}
+R: A slice works out at {dec(price / slices, 2):2}.
+
+=== cake-order-guests
+g = 20..80 / 5
+per = 8|10|12
+Q: Wedding for {g} guests, one cake feeds {per}. How many cakes should I order?
+V: answer ceiling({g} / {per})
+A: {ceil(g / per)}
+R: Order {ceil(g / per)} cakes.
+
+=== cake-eggs-dozens
+eggs = 3..6
+cakes = 4..12
+also: 12
+if eggs * cakes > 12
+Q: Baking {cakes} cakes this weekend, {eggs} eggs in each. Eggs come by the dozen, so how many dozen boxes?
+V: answer ceiling({cakes} * {eggs} / 12)
+A: {ceil(cakes * eggs / 12)}
+R: You need {ceil(cakes * eggs / 12)} dozen.
+
+=== cake-profit-order
+n = 2..5
+price = 40..90 / 5
+cost = 12..30 / 2
+Q: Made {n:w} cakes to order at {price} each and ingredients came to {cost} per cake. What did I clear in total?
+V: answer {n} * ({price} - {cost})
+A: {n * (price - cost)}
+R: You cleared {n * (price - cost)}.
+
+=== cake-sale-leftover
+total = 24..60 / 6
+sold = 10..22
+if sold < total
+Q: Baked {total} muffins and {sold} are gone. Left?
+V: answer {total} - {sold}
+A: {total - sold}
+R: {total - sold} left.
+
+=== cake-oven-trays
+total = 60..200 / 10
+tray = 12|15|20
+Q: Oven takes one tray of {tray} at a time; how many trays to bake {total} cookies?
+V: answer ceiling({total} / {tray})
+A: {ceil(total / tray)}
+R: {ceil(total / tray)} trays.
+
+=== bake-time-trays
+trays = 3..7
+m = 12..25
+Q: How long do {trays:w} trays take back to back if one takes {m} minutes?
+V: answer {trays} * {m} min
+A: {trays * m} min
+R: {trays * m} minutes.
+
+=== ice-cream-van-day
+cones = 60..160 / 10
+p = 2..4
+fuel = 12..30
+Q: Van sold {cones} cones at £{p} and the petrol was £{fuel}. How much was left?
+V: answer {cones} * {p} - {fuel}
+A: {cones * p - fuel}
+R: £{cones * p - fuel} was left.
+
+=== taxi-driver-income
+h = 8..12
+r = 18..30
+exp = 40..80 / 5
+Q: Fares come to about {r} an hour over {h} hours, and fuel plus car hire eats {exp}. What do I take home?
+V: answer {h} * {r} - {exp}
+A: {h * r - exp}
+R: You take home {h * r - exp}.
+
+=== haulage-trip-cost
+km = 80..400 / 20
+per = 1..2
+t = 30..90 / 10
+Q: Lorry run is {km} km at {per} a km, plus a {t} tunnel toll. Price the trip.
+V: answer {km} * {per} + {t}
+A: {km * per + t}
+R: The trip costs {km * per + t}.
+R: {km * per + t} for the run, toll included.
+
+=== delivery-time-distance
+km = 60..240 / 20
+v = 40|50|60|80
+Q: Van does {v} km/h and the drop-off is {km} km away. How many minutes?
+V: answer {km} km / {v} km/h in min
+A: {km * 60 / v} min
+R: About {km * 60 / v} minutes.
+
+=== distance-in-time
+v = 40|50|60|70
+h = 2..5
+Q: Delivery driver averages {v} km/h for {h} hours. How far did he get?
+V: answer {v} km/h * {h} h
+A: {v * h} km
+R: He covered {v * h} km.
+
+=== fuel-per-delivery
+km = 120..400 / 20
+l = 8..14
+p = 1..2
+Q: My van drinks {l} litres per 100 km. {km} km round trip. Litres used?
+V: answer {km} / 100 * {l}
+A: {km * l / 100}
+R: About {km * l / 100} litres.
+
+=== which-pack-cheaper
+a = 3..6
+pa = 6..12
+b = 8..12
+pb = 14..24
+let ua = pa / a
+let ub = pb / b
+if ua != ub
+Q: Pack of {a} for {pa}, or pack of {b} for {pb}. Which is cheaper per piece?
+V: let ua = {pa} / {a}
+let ub = {pb} / {b}
+answer (cheaper: if ua < ub then "small pack" else "big pack", each: round(min(ua, ub), 2))
+A: (cheaper: {'"small pack"' if ua < ub else '"big pack"'}, each: {dec(min(ua, ub), 2)})
+R: The {"small" if ua < ub else "big"} pack is cheaper, at {dec(min(ua, ub), 2):2} each.
+
+=== bricks-per-wall
+rows = 20..60 / 5
+per = 12..30
+Q: Mason needs {rows} courses of {per} bricks. Total bricks, and add one in ten for breakages?
+V: answer {rows} * {per} * (1 + 10%)
+A: {rows * per * 11 / 10}
+R: You'd order {rows * per * 11 / 10} bricks.
+
+=== tradesman-lunch-dock
+r = 25..45
+dock = 30|45|60
+h = 8
+Q: Fitter's on {r} an hour and I don't pay for his {dock} minute lunch. For an {h} hour day on site, what's the pay?
+V: answer ({h} h - {dock} min) / 1 h * {r}
+A: {(h * 60 - dock) * r / 60}
+R: His pay for the day is {(h * 60 - dock) * r / 60:2}.
+
+=== late-fee-invoice
+t = 200..1200 / 50
+f = 2|3|5
+Q: They paid late, so {f}% goes on the {t} invoice. New amount due?
+V: answer {t} * (1 + {f}%)
+A: {t * (100 + f) / 100}
+R: They now owe {t * (100 + f) / 100:2}.
+
+=== early-pay-discount
+t = 400..2000 / 100
+d = 2|3|5
+Q: {d}% off if they settle this {t} invoice within ten days. What would they pay?
+V: answer {t} * (1 - {d}%)
+A: {t * (100 - d) / 100}
+R: They'd pay {t * (100 - d) / 100:2}.
+
+=== invoice-vat-registered-gross
+net = 250..1200 / 50
+v = 20
+Q: Can you work out the total for a {net} pound job with {v}% VAT, and then half of that for the deposit?
+V: answer ({net} * (1 + {v}%)) / 2
+A: {net * (100 + v) / 200}
+R: The deposit is £{net * (100 + v) / 200:2}.
+
+=== vat-both-numbers
+net = 300..900 / 50
+v = 20|25
+Q: What's the VAT and what's the total on {net} plus {v}% tax?
+V: answer (vat: {v}% * {net}, total: {net} * (1 + {v}%))
+A: (vat: {net * v / 100}, total: {net * (100 + v) / 100})
+R: The VAT is {net * v / 100} and the total is {net * (100 + v) / 100}.
+R: {net * v / 100} VAT, {net * (100 + v) / 100} in all.
+
+=== vat-reverse-total-and-tax
+gross = 240..960 / 120
+v = 20
+Q: Receipt total {gross} with {v}% VAT included. What did the VAT come to?
+V: answer round({gross} - {gross} / (1 + {v}%), 2)
+A: {dec(gross - gross * 100 / (100 + v), 2)}
+R: The VAT came to {dec(gross - gross * 100 / (100 + v), 2):2}.
+
+=== zero-rated-mix
+a = 80..200 / 10
+b = 40..120 / 10
+v = 20
+Q: Part of the order is {a} that carries {v}% VAT and part is {b} that carries none. Total payable?
+V: answer {a} * (1 + {v}%) + {b}
+A: {a * (100 + v) / 100 + b}
+R: Total payable is {a * (100 + v) / 100 + b:2}.
+
+=== price-incl-vat-per-unit
+n = 4..12
+unit = 12..36 / 2
+v = 25
+Q: {n:c} units at {unit} kr plus {v}% moms each. Total in kr, please?
+V: answer {n} * {unit} * (1 + {v}%)
+A: {n * unit * (100 + v) / 100}
+R: That's {n * unit * (100 + v) / 100:2} kr in total.
+
+=== margin-needed-price
+c = 15..60 / 5
+m = 20|25|40
+Q: To earn a {m}% margin on the selling price, where I paid {c}, what do I charge?
+V: answer round({c} / (1 - {m}%), 2)
+A: {dec(c * 100 / (100 - m), 2)}
+R: Charge {dec(c * 100 / (100 - m), 2):2}.
+
+=== margin-profit-amount
+p = 40..200 / 10
+m = 20|30|35|40
+Q: A {p} item with a {m} percent margin: how much profit is that per sale?
+V: answer {m}% * {p}
+A: {p * m / 100}
+R: The profit is {p * m / 100:2} per sale.
+
+=== markup-which-is-it
+c = 20..80 / 10
+p = 30..120 / 10
+if p > c
+Q: I bought for {c} and sell for {p}, did I mark up by more than half?
+V: let mk = ({p} - {c}) / {c}
+answer (more: mk > 1 / 2, markup: round(mk * 100, 1))
+A: (more: {"true" if (p - c) * 2 > c else "false"}, markup: {dec((p - c) * 100 / c, 1)})
+R: {"Yes" if (p - c) * 2 > c else "No"}, the markup is {dec((p - c) * 100 / c, 1)}%.
+R: {"Yes" if (p - c) * 2 > c else "No"}: {dec((p - c) * 100 / c, 1)}% on cost.
+
+=== cost-price-from-margin
+p = 60..240 / 20
+m = 20|25|40
+Q: I sell for {p} and make a {m}% margin on that. What did the item cost me?
+V: answer {p} * (1 - {m}%)
+A: {p * (100 - m) / 100}
+R: It cost you {p * (100 - m) / 100:2}.
+
+=== cost-price-from-markup
+p = 60..240 / 20
+m = 20|25|50
+Q: Selling at {p}, which is {m}% above what I paid. What did I pay?
+V: answer round({p} / (1 + {m}%), 2)
+A: {dec(p * 100 / (100 + m), 2)}
+R: You paid {dec(p * 100 / (100 + m), 2):2}.
+
+=== commission-per-item
+n = 8..30
+c = 5..15
+Q: I get {c} bucks commission for each phone I sell and sold {n} on Saturday. What do I get?
+V: answer {n} * {c}
+A: {n * c}
+R: You get {n * c} bucks.
+
+=== commission-target-bonus
+s = 14000..30000 / 1000
+t = 15000..25000 / 1000
+r = 5|8|10
+if s != t
+Q: Bonus of {r}% on everything sold but only if you hit {t}. I sold {s}. What's my bonus?
+V: answer if {s} >= {t} then {r}% * {s} else 0
+A: {s * r / 100 if s >= t else 0}
+R: {"Your bonus is " + str(s * r / 100) if s >= t else "No bonus this time, you missed the target"}.
+
+=== commission-tiers
+s = 4000..16000 / 1000
+Q: Rep gets 5% on the first 10000 sold and 8% on what's above that. Sold {s}. Commission?
+V: answer 5% * min({s}, 10000) + 8% * max({s} - 10000, 0)
+A: {5 * min(s, 10000) / 100 + 8 * max(s - 10000, 0) / 100}
+R: The commission is {5 * min(s, 10000) / 100 + 8 * max(s - 10000, 0) / 100:2}.
+
+=== agency-fee-split
+fee = 800..4000 / 200
+a = 60|70
+Q: The agency takes {a}% of the {fee} fee and I get the rest. What's mine?
+V: answer {fee} * (1 - {a}%)
+A: {fee * (100 - a) / 100}
+R: You get {fee * (100 - a) / 100}.
+
+=== potter-kiln-load
+mugs = 20..60 / 5
+per = 12..18
+Q: Kiln holds {per} mugs per firing. I have {mugs} to fire. How many firings, and how many mugs in the last one if it's not full?
+V: answer (firings: ceiling({mugs} / {per}), last: if {mugs} mod {per} = 0 then {per} else {mugs} mod {per})
+A: (firings: {ceil(mugs / per)}, last: {per if mugs % per == 0 else mugs % per})
+R: {ceil(mugs / per)} firings, with {per if mugs % per == 0 else mugs % per} mugs in the last.
+R: It takes {ceil(mugs / per)} firings and the last one carries {per if mugs % per == 0 else mugs % per}.
+
+=== knitter-hats-wool
+hats = 6..20
+g = 80..120 / 10
+Q: Each hat uses {g} g of wool and I'm making {hats:w}. Kilos of wool, please?
+V: answer {hats} * {g} g in kg
+A: {hats * g / 1000} kg
+R: You'll need {hats * g / 1000} kg of wool.
+
+=== knitter-time-per-hat
+hats = 4..10
+h = 3..6
+Q: A hat takes me {h} hours. If I knit {hats} hats, working 4 hours each evening, how many evenings?
+V: answer ceiling({hats} * {h} / 4)
+A: {ceil(hats * h / 4)}
+R: It takes {ceil(hats * h / 4)} evenings.
+
+=== woodworker-board-feet
+n = 4..12
+len = 2..4
+price = 6..12
+Q: Cutting {n:w} shelves, each needs a {len} metre board, boards are {price} a metre. Cost of wood?
+V: answer {n} * {len} * {price}
+A: {n * len * price}
+R: The wood costs {n * len * price}.
+
+=== chair-sell-vs-make
+cost = 40..90 / 10
+h = 5..10
+r = 12..20
+price = 150..300 / 10
+if cost + h * r < price
+Q: Chair needs {cost} of wood, I put in {h} hours and value my time at {r} an hour, and sell it for {price}. Real profit?
+V: answer {price} - {cost} - {h} * {r}
+A: {price - cost - h*r}
+R: Real profit is {price - cost - h*r}.
+R: You're {price - cost - h*r} up once your time's counted.
+
+=== soap-batch-yield
+bars = 12..20
+batches = 3..8
+Q: One batch makes {bars} bars of soap and I'm doing {batches:w} batches. How many bars is that?
+V: answer {bars} * {batches}
+A: {bars * batches}
+R: {bars * batches} bars.
+
+=== jam-jars-from-kilos
+kg = 4..12
+per = 2..4
+Q: A kilo of fruit fills {per} jars. I've {kg} kilos of plums. How many jars of jam will that be?
+V: answer {kg} * {per}
+A: {kg * per}
+R: {kg * per} jars.
+
+=== hair-appointments-day
+mins = 30|40|60|80|120
+Q: Barber's open from 9 am to 5 pm and a cut takes {mins} minutes. How many customers can he fit in, no breaks?
+V: answer (time(17, 0) - time(9, 0)) / {mins} min
+A: {8 * 60 // mins}
+R: He can fit in {8 * 60 // mins} customers.
+
+=== mechanic-labour-parts
+h = 2..6
+r = 55..95 / 5
+p = 80..400 / 20
+Q: Garage: parts {p}, labour {h} hours @ {r}. Total on the invoice?
+V: answer {p} + {h} * {r}
+A: {p + h * r}
+R: The invoice total is {p + h * r}.
+
+=== mechanic-vat-on-labour-only
+h = 2..6
+r = 55..95 / 5
+p = 80..400 / 20
+Q: VAT at twenty percent is charged on labour only, not parts. {h} hours at {r}, parts {p}. What do I pay in total?
+V: answer {p} + {h} * {r} * (1 + 20%)
+A: {p + h * r * 6 / 5}
+R: In total you pay {p + h * r * 6 / 5:2}.
+
+=== tutor-lessons-month
+n = 6..14
+r = 25..45
+Q: I tutor {n} lessons this month at £{r} each. Earnings?
+V: answer {n} * {r}
+A: {n * r}
+R: You earn £{n * r}.
+
+=== tutor-minutes-bill
+m = 45|75|90|105
+r = 30..60 / 5
+Q: lesson was {m} minutes and I charge {r} an hour, so?
+V: answer round({m} min / 1 h * {r}, 2)
+A: {dec(m * r / 60, 2)}
+R: That's {dec(m * r / 60, 2):2}.
+
+=== web-designer-pages
+pages = 5..15
+per = 90..160 / 10
+Q: Website of {pages} pages, {per} per page. What do I quote the client?
+V: answer {pages} * {per}
+A: {pages * per}
+R: Quote them {pages * per}.
+
+=== web-designer-retainer
+r = 400..900 / 100
+m = 6|9|12
+Q: Client's on a retainer of {r} a month, signed for {m:w} months. Total contract value?
+V: answer {r} * {m}
+A: {r * m}
+R: The contract is worth {r * m}.
+
+=== photographer-session-extras
+base = 150..300 / 50
+extra = 8..20
+prints = 5..15
+Q: Photographer's package is {base} and every extra print is {extra}. I'd like {prints:w} extra prints. Final price?
+V: answer {base} + {prints} * {extra}
+A: {base + prints * extra}
+R: The final price is {base + prints * extra}.
+
+=== translator-words
+words = 1500..6000 / 500
+rate = 8..14
+Q: Translation job is {words} words and the rate is {rate} cents a word. How many dollars is that?
+V: answer {words} * {rate} / 100
+A: {words * rate / 100}
+R: That's ${words * rate / 100:2}.
+
+=== writer-per-article
+n = 3..9
+f = 80..220 / 10
+exp = 20..60 / 10
+Q: I wrote {n} articles at {f} each, minus {exp} for the editor's fee on the lot. What lands in my account?
+V: answer {n} * {f} - {exp}
+A: {n * f - exp}
+R: {n * f - exp} lands in your account.
+
+=== invoice-weeks-overdue
+w = 2..9
+f = 5..12
+Q: Overdue invoice gets {f} quid added per week late and it's {w:w} weeks late. What's the total fee?
+V: answer {w} * {f}
+A: {w * f}
+R: The late fees come to {w * f} quid.
+
+=== cheapest-of-three-quotes
+a = 600..900 / 10
+b = 580..920 / 10
+c = 620..880 / 10
+if a != b and b != c and a != c
+Q: Three quotes: {a}, {b}, {c}. What's the lowest?
+V: let xs = [{a}, {b}, {c}]
+answer min(xs)
+A: {min(a, b, c)}
+R: The lowest quote is {min(a, b, c)}.
+
+=== quotes-gap
+a = 600..900 / 10
+b = 600..900 / 10
+if a != b
+Q: Two builders: {a} and {b}. How much do I save with the cheaper one?
+V: answer abs({a} - {b})
+A: {abs(a - b)}
+R: You save {abs(a - b)}.
+
+=== quote-within-budget
+q = 800..1600 / 50
+b = 900..1500 / 50
+if q != b
+Q: Budget {b}, builder says {q}. Can I afford it?
+V: answer (fits: {q} <= {b}, quote: {q}, left: {b} - {q})
+A: (fits: {"true" if q <= b else "false"}, quote: {q}, left: {b - q})
+R: {"Yes" if q <= b else "No"}, the quote is {q} against {b}.
+R: {"Yes, it fits" if q <= b else "No, it doesn't fit"}: {q} for a budget of {b}.
+
+=== baker-overnight-shift
+sh = 21..23
+eh = 5..7
+Q: Night baker clocks in at {sh*60:T} and out at {eh*60:T} next morning. Hours worked?
+V: answer (time({eh}, 0) - time({sh}, 0) + 24 h) in h
+A: {24 - sh + eh} h
+R: He worked {24 - sh + eh} hours.
+
+=== oven-temp-convert
+c = 160|180|200|220
+Q: Recipe from a UK book says {c} degrees C. My oven only shows Fahrenheit, what do I set?
+V: answer {c} degC in degF
+A: {c * 9 / 5 + 32} degF
+R: Set it to {c * 9 / 5 + 32} degrees Fahrenheit.
+
+=== is-stock-enough-order
+s = 40..200 / 10
+o1 = 20..80 / 10
+o2 = 20..80 / 10
+if o1 + o2 != s
+Q: {s} in stock. Two orders just came in, {o1} and {o2}. Can I fill both?
+V: let need = {o1} + {o2}
+answer (fits: need <= {s}, need: need, left: {s} - need)
+A: (fits: {"true" if o1 + o2 <= s else "false"}, need: {o1 + o2}, left: {s - o1 - o2})
+R: {"Yes" if o1 + o2 <= s else "No"}, the orders need {o1 + o2} and you've {s}.
+R: {"Yes, both can go out" if o1 + o2 <= s else "No, you're short"}: {o1 + o2} wanted, {s} on hand.
+Q: What's the gap?
+V: answer abs({s} - {o1} - {o2})
+A: {abs(s - o1 - o2)}
+R: {abs(s - o1 - o2)} {"spare" if o1 + o2 <= s else "short"}.
+
+=== van-load-boxes
+cap = 400..900 / 50
+b = 10..30
+kg = 20..40 / 5
+if b * kg != cap
+Q: Van's payload is {cap} kg. I'm loading {b} boxes of {kg} kg. Overloaded?
+V: let load = {b} * {kg}
+answer (over: load > {cap}, load: load)
+A: (over: {"true" if b * kg > cap else "false"}, load: {b * kg})
+R: {"Yes" if b * kg > cap else "No"}, the load is {b * kg} kg and the limit is {cap}.
+
+=== how-many-van-trips
+items = 300..1200 / 50
+cap = 80..150 / 10
+Q: Van takes {cap} parcels at once and there are {items} to deliver. How many trips?
+V: answer ceiling({items} / {cap})
+A: {ceil(items / cap)}
+R: {ceil(items / cap)} trips.
+
+=== order-of-stalls
+n = 4..7
+Q: In how many different orders can I set up {n:w} stalls in a row?
+V: answer factorial({n})
+A: {factorial(n)}
+R: {factorial(n)} different orders.
+
+=== choose-samples
+n = 6..10
+k = 2..3
+Q: I've {n} flavours of fudge and want to put {k:w} in a sample box, in any order. How many different boxes?
+V: answer binomial({n}, {k})
+A: {comb(n, k)}
+R: There are {comb(n, k)} different boxes.
+
+=== dice-game-stall
+t = 7|8|9
+also: 36, 6
+Q: Fairground stall: win a prize on a total of {t} with two dice. What's the chance?
+V: answer (count a in 1..6, b in 1..6 where a + b = {t}) / 36
+A: {sum(1 for a in range(1, 7) for b in range(1, 7) if a + b == t) / 36}
+R: The chance is {sum(1 for a in range(1, 7) for b in range(1, 7) if a + b == t) / 36}.
+
+=== square-metre-price
+w = 4..8
+l = 3..7
+p = 40..95 / 5
+if w != l
+Q: Charge {p} per m2 for laying turf. Lawn is {w} m by {l} m. What's the bill?
+V: answer {w} * {l} * {p}
+A: {w * l * p}
+R: The bill is {w * l * p}.
+
+=== area-printed
+w = 2..5
+l = 3..8
+Q: What's the area of a banner {w} m by {l} m?
+V: answer {w} m * {l} m
+A: {w * l} m^2
+R: {w * l} square metres.
+
+=== sign-border-length
+w = 2..5
+l = 3..8
+r = 6..12
+if w != l
+Q: Trim around a {w} by {l} metre sign at {r} a metre, how much?
+V: answer 2 * ({w} m + {l} m) / 1 m * {r}
+A: {2 * (w + l) * r}
+R: The trim comes to {2 * (w + l) * r}.
+
+=== kg-to-bags
+kg = 20..100 / 10
+bag = 2|4|5
+if kg % bag == 0
+Q: Got {kg} kg of rice to pack, {bag} kg a bag, how many bags
+V: answer {kg} div {bag}
+A: {kg // bag}
+R: {kg // bag} bags.
+
+=== sold-by-weight-grams
+g = 250|350|450|650
+p = 12..30 / 2
+Q: Ham is {p} per kilo, someone wants {g} g. What do I ring up?
+V: answer round({g} g / 1 kg * {p}, 2)
+A: {dec(g * p / 1000, 2)}
+R: Ring up {dec(g * p / 1000, 2):2}.
+
+=== tenth-extra
+n = 20..90 / 10
+also: 12
+Q: A baker's dozen: for every dozen you order I add one free. How many loaves do I give for {n:w} dozen?
+V: answer {n} * 12 + {n}
+A: {n * 13}
+R: You hand over {n * 13} loaves.
+
+=== part-payment-three-way
+t = 900..3000 / 300
+also: 3
+Q: Job is {t} and they pay a third on signing, a third at halfway, rest at the end. What's the last payment?
+V: answer {t} - 2 * ({t} / 3)
+A: {t / 3}
+R: The final payment is {t / 3}.
+
+=== boxes-per-hour-total
+b = 20..60 / 5
+h = 6..9
+d = 3..5
+Q: We pack {b} boxes an hour, {h} hours a day for {d:w} days. How many boxes by the end of the {d} days?
+V: answer {b} * {h} * {d}
+A: {b * h * d}
+R: {b * h * d} boxes.
+
+=== time-to-finish-order
+o = 300..900 / 50
+rate = 20..60 / 10
+Q: Order of {o} bracelets, I make {rate} an hour, how long, in hours?
+V: answer round({o} / {rate}, 2)
+A: {dec(o / rate, 2)}
+R: {dec(o / rate, 2):2} hours.
+
+=== output-needed-per-hour
+o = 200..600 / 40
+h = 6|8|10
+Q: To get {o} parts done in a {h}-hour shift, how many an hour?
+V: answer round({o} / {h}, 2)
+A: {dec(o / h, 2)}
+R: {dec(o / h, 2):2} an hour.
+
+=== sales-by-week
+w1 = 300..700 / 25
+w2 = 300..700 / 25
+w3 = 300..700 / 25
+w4 = 300..700 / 25
+Q: Sales by week: {w1}, {w2}, {w3}, {w4}. Month total and best week?
+V: let xs = [{w1}, {w2}, {w3}, {w4}]
+answer (total: sum(xs), best: max(xs))
+A: (total: {w1 + w2 + w3 + w4}, best: {max(w1, w2, w3, w4)})
+R: The month totals {w1 + w2 + w3 + w4} and the best week brought in {max(w1, w2, w3, w4)}.
+R: {w1 + w2 + w3 + w4} for the month, {max(w1, w2, w3, w4)} in the best week.
+
+=== couple-of-hours-job
+r = 35..70 / 5
+Q: He'll be a couple of hours, {r} an hour. Cost?
+V: answer 2 * {r}
+A: {2 * r}
+R: About {2 * r}.
+
+=== dozen-eggs-price
+p = 3..6
+n = 2..6
+Q: Eggs are {p} a dozen, I want {n:w} dozen for the cake stall. What do I pay?
+V: answer {n} * {p}
+A: {n * p}
+R: That'll be {n * p} for {n:w} dozen.
+
+=== half-dozen-pastries
+p = 12..24
+also: 6
+Q: A half dozen pastries is {p} euros, so how much is one?
+V: answer round({p} / 6, 2)
+A: {dec(p / 6, 2)}
+R: One pastry is {dec(p / 6, 2):2} euros.
+
+=== quarter-past-start
+h = 7..10
+rate = 14..25
+hrs = 5..8
+Q: Helper starts at quarter past {h} and works {hrs:w} hours at {rate} per hour. What is she owed?
+V: answer {hrs} * {rate}
+A: {hrs * rate}
+R: She's owed {hrs * rate}.
+
+=== half-past-finish
+h = 8..11
+dur = 2..5
+also: 30
+Q: Booked the fitter for half past {h} in the morning, he reckons {dur:w} hours. What time will he be finished?
+V: answer time({h}, 30) + {dur} h
+A: time({h + dur}, 30)
+R: He should be finished at {(h * 60 + 30 + dur * 60):t}.
+
+=== three-quarters-done
+t = 400..2000 / 100
+also: 4
+Q: Customer's paid three quarters of the {t} invoice. What's left?
+V: answer {t} - {t} * 3 / 4
+A: {t - t * 3 / 4}
+R: {t - t * 3 / 4} is left.
+
+=== double-the-recipe
+a = 3..8
+p = 2..5
+Q: Doubling the recipe: I make {a} loaves per batch and each sells at {p}. Two batches, how much?
+V: answer 2 * {a} * {p}
+A: {2 * a * p}
+R: Two batches of {a} loaves at {p} each bring in {2 * a * p}.
+
+=== number-not-needed
+n = 10..40
+p = 5..12
+age = 3..9
+Q: My shop's been going {age} years. I sell {n} scarves at {p} pounds a piece, what's the takings?
+V: answer {n} * {p}
+A: {n * p}
+R: The takings are {n * p} pounds.
+
+=== extra-detail-quote
+h = 5..12
+r = 25..50 / 5
+m = 50..200 / 10
+Q: Mr Okafor, who lives on the third floor, asked for a quote. {h} hours at {r}, materials {m}. What do I tell him?
+V: answer {h} * {r} + {m}
+A: {h * r + m}
+R: Tell him {h * r + m}.
+
+=== rounding-fair-trade
+p = 3.50..9.50 / 1
+n = 7..15
+v = 20
+Q: {n} badges at {p:2} each before VAT, VAT at {v}%. Total, round to the cent.
+V: answer round({n} * {p} * (1 + {v}%), 2)
+A: {dec(n * p * (100 + v) / 100, 2)}
+R: The total is {dec(n * p * (100 + v) / 100, 2):2}.
+
+=== cash-count-till
+a = 5..15
+b = 5..15
+c = 10..30
+also: 20, 10, 5
+Q: Till check: {a} twenties, {b} tens and {c} fives. How much cash is that?
+V: answer {a} * 20 + {b} * 10 + {c} * 5
+A: {a * 20 + b * 10 + c * 5}
+R: That's {a * 20 + b * 10 + c * 5} in cash.
+
+=== float-and-takings
+f = 50..150 / 10
+t = 300..900 / 25
+Q: Started with a float of {f} and the till shows {t} at close. How much did I take in sales?
+V: answer {t} - {f}
+A: {t - f}
+R: Sales came to {t - f}.
+
+=== change-owed
+p = 7..38
+paid = 40|50|100
+Q: Customer owes {p} and hands me a {paid}. Change?
+V: answer {paid} - {p}
+A: {paid - p}
+R: Give back {paid - p}.
+R: The change is {paid - p}.
+
+=== discount-clearance-per-item
+n = 10..40
+was = 12..30
+now = 5..11
+Q: Clearing {n} items, down from {was} to {now} each. How much less will I take if they all go?
+V: answer {n} * ({was} - {now})
+A: {n * (was - now)}
+R: You'd take {n * (was - now)} less.
+
+=== buy-2-get-1
+n = 3|6|9|12
+p = 5..14
+also: 3
+Q: Buy two get the third free on my pots at {p} each. If someone takes {n:w}, what do they pay?
+V: answer {n} / 3 * 2 * {p}
+A: {n * 2 * p / 3}
+R: They pay {n * 2 * p // 3}.
+
+=== costs-add-up
+rent = 400..900 / 50
+power = 60..140 / 10
+wages = 900..1800 / 100
+Q: Rent {rent}, power {power}, wages {wages}. What does it cost to keep the workshop open a month?
+V: answer {rent} + {power} + {wages}
+A: {rent + power + wages}
+R: It costs {rent + power + wages} a month.
+
+=== covering-costs-days
+costs = 900..2000 / 100
+d = 20..28
+Q: Monthly costs are {costs} and we trade {d} days a month. How much must we take each day just to cover costs, to the nearest whole?
+V: answer round({costs} / {d}, 0)
+A: {dec(costs / d, 0)}
+R: About {dec(costs / d, 0)} a day.
+
+=== stock-value
+n1 = 10..40
+p1 = 5..15
+n2 = 10..40
+p2 = 3..9
+Q: In the stockroom: {n1} lamps worth {p1} each and {n2} vases worth {p2} each. Total stock value?
+V: answer {n1} * {p1} + {n2} * {p2}
+A: {n1 * p1 + n2 * p2}
+R: The stock is worth {n1 * p1 + n2 * p2}.
+
+=== units-sold-percent
+t = 40..200 / 20
+s = 10..39
+Q: I made {t} bags and {s} have gone. What percent has sold, whole number?
+V: answer round({s} / {t} * 100, 0)
+A: {dec(s * 100 / t, 0)}
+R: About {dec(s * 100 / t, 0)}% has sold.
+
+=== shrinkage-percent
+t = 200..800 / 100
+l = 4..20
+Q: Count says {l} of {t} units went missing. Shrinkage in percent, 1 decimal?
+V: answer round({l} / {t} * 100, 1)
+A: {dec(l * 100 / t, 1)}
+R: Shrinkage is {dec(l * 100 / t, 1)}%.
+
+=== batch-defect-refund
+n = 30..120 / 10
+p = 8..22
+bad = 2..6
+Q: Refunded {bad} faulty ones from a batch of {n} sold at {p} each. Revenue after refunds?
+V: answer ({n} - {bad}) * {p}
+A: {(n - bad) * p}
+R: Revenue after refunds is {(n - bad) * p}.
+
+=== market-weekday
+k = 7|14|21|28
+Q: Farmers market is on {date(2026, 6, 6)}, a Saturday, and I booked the pitch again {k} days later. What date is that?
+V: answer date(2026, 6, 6) + {k} days
+A: {date(2026, 6, 6) + days(k)}
+R: That's {date(2026, 6, 6) + days(k)}.
+
+=== weekday-of-delivery
+d = 10..40
+let dt = date(2026, 4, 1) + days(d)
+Q: Which day of the week is {dt}, when the pallets are due?
+V: answer weekday({dt})
+A: {weekday(dt)}
+R: {dt} is a {weekday(dt)}.
+
+=== days-till-fair
+d = 20..90
+let a = date(2026, 8, 1)
+let b = date(2026, 8, 1) + days(d)
+Q: Craft fair starts {b}, today is {a}. How many days do I have to build stock?
+V: answer {b} - {a}
+A: {d} days
+R: You have {d} days.
+
+=== opening-hours-week
+o = 8..10
+c = 16..19
+d = 5..7
+Q: Shop is open from {o*60:t} to {c*60:t}, {d:w} days a week. Hours open in a week?
+V: answer {d} * (time({c}, 0) - time({o}, 0)) in h
+A: {d * (c - o)} h
+R: It's open {d * (c - o)} hours a week.
+
+=== worker-hours-week
+a = 6..9
+b = 6..9
+c = 6..9
+d = 6..9
+e = 4..7
+r = 12..20
+Q: Hours I worked: {a}, {b}, {c}, {d} and {e}. At {r} an hour what did I earn that week?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer sum(xs) * {r}
+A: {(a + b + c + d + e) * r}
+R: You earned {(a + b + c + d + e) * r}.
+
+=== overtime-pay
+h = 41..50
+r = 14..22
+base = 40
+Q: Worked {h} hours this week; the first {base} are at {r} and anything after is time and a half. What's the pay?
+V: answer {base} * {r} + ({h} - {base}) * {r} * 1.5
+A: {base * r + (h - base) * r * 3 / 2}
+R: The pay is {base * r + (h - base) * r * 3 / 2:2}.
+
+=== sunday-rate
+h = 4..8
+r = 12..20
+Q: Sundays are double, I did {h} hours at a normal {r} an hour. What's that on a Sunday?
+V: answer 2 * {h} * {r}
+A: {2 * h * r}
+R: {2 * h * r} for the {h} hours on a Sunday.
+
+=== apprentice-share
+w = 600..1200 / 100
+Q: I hand my apprentice ten percent of what we billed, {w} this week. What's his share, and what do I keep?
+V: answer (his: 10% * {w}, mine: {w} - 10% * {w})
+A: (his: {w / 10}, mine: {w - w / 10})
+R: He gets {w / 10} and you keep {w - w / 10}.
+R: {w / 10} for him, {w - w / 10} for you.
+
+=== material-vs-labour-share
+mat = 200..800 / 50
+lab = 300..900 / 50
+Q: What fraction of a {mat} materials, {lab} labour job is the materials, as a percent to the nearest whole?
+V: answer round({mat} / ({mat} + {lab}) * 100, 0)
+A: {dec(mat * 100 / (mat + lab), 0)}
+R: Materials are about {dec(mat * 100 / (mat + lab), 0)}% of it.
+
+=== price-per-hour-effective
+p = 120..480 / 40
+h = 4..10
+c = 20..60 / 10
+Q: Sold a table for {p}, spent {c} on materials and {h} hours making it. What did I earn per hour?
+V: answer round(({p} - {c}) / {h}, 2)
+A: {dec((p - c) / h, 2)}
+R: You earned {dec((p - c) / h, 2):2} an hour.
+
+=== craft-fair-fee-rule
+fee = 60..160 / 20
+p = 5..15
+Q: Fair fee is {fee}. Mugs go for {p} and I'd like to just cover it. How many mugs?
+V: answer ceiling({fee} / {p})
+A: {ceil(fee / p)}
+R: {ceil(fee / p)} mugs to cover the fee.
+
+=== free-delivery-threshold
+a = 20..45 / 5
+t = 50
+Q: Free shipping on my shop starts at {t}. A customer's basket is {a}, so how much more do they need to spend for free shipping?
+V: answer if {a} >= {t} then 0 else {t} - {a}
+A: {max(t - a, 0)}
+R: They need to spend {max(t - a, 0)} more to reach free shipping.
+
+=== order-total-shipping
+n = 2..8
+p = 12..28
+ship = 4..9
+Q: {n:c} prints at {p} each, shipping's {ship} for the whole order. Customer pays?
+V: answer {n} * {p} + {ship}
+A: {n * p + ship}
+R: The customer pays {n * p + ship}.
+
+=== split-the-shared-bill-trade
+t = 90..360 / 30
+n = 2..4
+Q: {n:c} tradesmen are splitting a skip hire of {t} equally. How much does each one pay?
+V: answer round({t} / {n}, 2)
+A: {dec(t / n, 2)}
+R: Each pays {dec(t / n, 2):2}.
+
+=== boxes-packed-per-person
+n = 3..6
+b = 18..40
+Q: {n:w} packers, {b} boxes each in the morning. How many boxes by lunch?
+V: answer {n} * {b}
+A: {n * b}
+R: {n * b} boxes.
+
+=== orders-by-type
+a = 12..40
+b = 12..40
+c = 12..40
+Q: Orders this week: {a} small, {b} medium, {c} large. Average per size?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec((a + b + c) / 3, 1)}
+R: That averages {dec((a + b + c) / 3, 1)} per size.
+
+=== sort-prices-list
+a = 5..40
+b = 5..40
+c = 5..40
+d = 5..40
+if len({a, b, c, d}) == 4
+Q: Put these prices in order from lowest to highest: {a}, {b}, {c}, {d}
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sort(xs)
+A: {sorted([a, b, c, d])}
+R: Lowest to highest that's {sorted([a, b, c, d])}.
+
+=== scaffolding-weeks
+w = 3..10
+r = 80..140 / 10
+Q: Scaffold hire's {r} a week and the job runs {w} weeks. What's the hire cost?
+V: answer {w} * {r}
+A: {w * r}
+R: The hire costs {w * r}.
+
+=== weekly-stall-profit
+sales = 280..620 / 20
+cost = 120..260 / 20
+fee = 25..60 / 5
+if sales > cost + fee
+Q: Weekend at the market: {sales} in sales, {cost} for the stock, {fee} for the pitch. What's the profit?
+V: answer {sales} - {cost} - {fee}
+A: {sales - cost - fee}
+R: Profit is {sales - cost - fee}.
+R: You cleared {sales - cost - fee} for the weekend.
+
+=== pays-for-itself
+mach = 400..1500 / 100
+gain = 20..60 / 10
+Q: New machine's {mach}. It saves me {gain} a week. In how many weeks has it paid for itself?
+V: answer ceiling({mach} / {gain})
+A: {ceil(mach / gain)}
+R: It pays for itself in {ceil(mach / gain)} weeks.
+
+=== price-rise-percent
+old = 8..30
+new = 9..40
+if new > old
+Q: Flour went from {old} to {new} a sack, how many percent is that up? One decimal.
+V: answer round(({new} - {old}) / {old} * 100, 1)
+A: {dec((new - old) * 100 / old, 1)}
+R: It's up {dec((new - old) * 100 / old, 1)}%.
+
+=== bulk-buy-saving
+n = 12..48 / 12
+single = 4..9
+pack = 30..90 / 5
+if n * single > pack
+Q: A pack of {n} costs {pack}, singles are {single} apiece. What do I save buying the pack?
+V: answer {n} * {single} - {pack}
+A: {n * single - pack}
+R: You save {n * single - pack} with the pack.
+
+=== quote-revision-extra
+q = 1200..3000 / 100
+x = 100..400 / 50
+Q: Original quote {q}; customer adds a few extras worth {x}. New quote?
+V: answer {q} + {x}
+A: {q + x}
+R: The new quote is {q + x}.
+Q: Include 20% VAT.
+V: answer ({q} + {x}) * (1 + 20%)
+A: {(q + x) * 6 / 5}
+R: With VAT it's {(q + x) * 6 / 5:2}.
+
+=== restaurant-supplier-case
+cases = 3..9
+bottles = 6|12
+price = 5..14
+disc = 10|15
+Q: I take {cases:w} cases of {bottles} bottles at {price} a bottle, and there's {disc}% off the whole order. Final price?
+V: answer {cases} * {bottles} * {price} * (1 - {disc}%)
+A: {cases * bottles * price * (100 - disc) / 100}
+R: The final price is {cases * bottles * price * (100 - disc) / 100:2}.
+
+=== stock-take-differences
+exp = 120..200 / 10
+act = 100..190 / 10
+if exp != act
+Q: Books say {exp} in stock, the count says {act}. Out by how many?
+V: answer abs({exp} - {act})
+A: {abs(exp - act)}
+R: You're out by {abs(exp - act)}.
+
+=== trade-hours-rounded-up
+m = 70..200 / 10
+Q: Plumber rounds up to the next full hour; he was here {m} minutes. How many hours does he bill?
+V: answer ceiling({m} min / 1 h)
+A: {ceil(m / 60)}
+R: He bills {ceil(m / 60)} hours.
+
+=== tools-hire-day
+d = 2..9
+p = 25..60 / 5
+Q: Hire the breaker for {d:w} days at {p} a day, plus a 40 cleaning charge. All in?
+V: answer {d} * {p} + 40
+A: {d * p + 40}
+R: All in it's {d * p + 40}.
+
+=== apron-batch-profit
+n = 20..60 / 5
+c = 6..12
+p = 14..24
+if p > c + 3
+Q: Sewed {n} aprons, {c} in fabric each, sell at {p}. Profit on selling them all, and the profit margin in percent to a whole number?
+V: let profit = {n} * ({p} - {c})
+answer (profit: profit, margin: round(({p} - {c}) / {p} * 100, 0))
+A: (profit: {n * (p - c)}, margin: {dec((p - c) * 100 / p, 0)})
+R: Profit is {n * (p - c)}, a margin of {dec((p - c) * 100 / p, 0)}%.
+
+=== jam-stall-price-mix
+a = 3..8
+b = 3..8
+pa = 4..6
+pb = 5..8
+Q: Sold {a} strawberry at {pa} and {b} plum at {pb}, which one earned more?
+V: let sa = {a} * {pa}
+let sb = {b} * {pb}
+answer (more: if sa > sb then "strawberry" else "plum", by: abs(sa - sb))
+A: (more: {'"strawberry"' if a*pa > b*pb else '"plum"'}, by: {abs(a*pa - b*pb)})
+R: {"Strawberry" if a*pa > b*pb else "Plum"} earned more, by {abs(a*pa - b*pb)}.
+
+=== labour-hours-from-total
+t = 480..960 / 60
+r = 30..60 / 10
+mat = 90..180 / 30
+if (t - mat) % r == 0
+Q: Final invoice {t}; {mat} of it is materials and the labour was {r} an hour. How many hours did the labour take?
+V: answer ({t} - {mat}) / {r}
+A: {(t - mat) / r}
+R: The labour took {(t - mat) / r} hours.
+
+=== vat-rate-from-totals
+net = 100|200|250|400
+v = 5|10|20|25
+let gross = net * (100 + v) / 100
+also: 100
+Q: I charged {net} before tax and the customer paid {gross:2} in the end. What's the VAT rate in percent?
+V: answer ({gross} - {net}) / {net} * 100
+A: {v}
+R: The VAT rate is {v}%.
+
+=== split-profit-partners
+p = 1200..3600 / 300
+also: 3
+Q: Business made {p} profit; I own half, my sister a third, and our dad takes the rest. How much does he get?
+V: answer {p} - {p} / 2 - {p} / 3
+A: {p - p / 2 - p / 3}
+R: Dad gets {p - p / 2 - p / 3}.
+
+=== profit-share-thirds
+p = 900..3000 / 300
+n = 3|4|5
+Q: We're {n:w} partners and splitting the {p} profit evenly. What does each of us get?
+V: answer {p} / {n}
+A: {p / n}
+R: Each partner gets {p / n:2}.
+
+=== part-payments-count
+t = 1500..4500 / 500
+a = 250|500
+Q: He pays {a} every Friday on a {t} debt. How many Fridays to clear it?
+V: answer ceiling({t} / {a})
+A: {ceil(t / a)}
+R: {ceil(t / a)} Fridays.
+
+=== wholesale-markup-chain
+c = 10..40 / 5
+Q: I buy at {c}, the wholesaler adds 30% and I add a further 50% on that. What does the shopper see on the tag?
+V: answer {c} * (1 + 30%) * (1 + 50%)
+A: {c * 13 * 15 / 100}
+R: The tag says {c * 13 * 15 / 100:2}.
+
+=== lunch-van-sandwiches
+n = 60..120 / 10
+p = 3..5
+bread = 25..60 / 5
+filling = 30..80 / 10
+Q: Lunch van: {n} sandwiches at {p} each, spent {bread} on bread and {filling} on filling. Profit for the day?
+V: answer {n} * {p} - {bread} - {filling}
+A: {n * p - bread - filling}
+R: You made {n * p - bread - filling} profit.

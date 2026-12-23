@@ -7,5 +7,6 @@
 /site/manual.json
 /site/programs.js
 /datagen/
-/datagen_v2/
+/datagen_v2/data/
+/datagen_v2/*.exe
 __pycache__/

@@ -1,0 +1,2945 @@
+=== night-shift-length
+a = 1260..1380 / 15
+b = 360..480 / 15
+Q: My shift starts at {a:t} and I clock off at {b:t} the next morning. How many hours is that?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60}) + 24 h) in h
+A: {(b - a + 1440)/60} h
+R: That's {(b - a + 1440)/60} hours on shift.
+R: {(b - a + 1440)/60} hours, start to finish.
+Q: and if I get a 30 minute unpaid break?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60}) + 24 h - 30 min) in h
+A: {(b - a + 1440 - 30)/60} h
+R: Then you're paid for {(b - a + 1440 - 30)/60} hours.
+
+=== film-runtime
+s = 1110..1290 / 5
+d = 95..175 / 5
+Q: the film starts {s:T} and runs {d} minutes, what time do we get out
+V: answer time({s//60}, {s%60}) + {d} min
+A: time({(s+d)%1440//60}, {(s+d)%1440%60})
+R: You'll be out at about {(s+d)%1440:T}.
+R: It ends at {(s+d)%1440:t}, so plan for then.
+Q: and if there's 20 minutes of trailers first?
+V: answer time({s//60}, {s%60}) + 20 min + {d} min
+A: time({(s+d+20)%1440//60}, {(s+d+20)%1440%60})
+R: Then you're out at {(s+d+20)%1440:t}.
+
+=== bus-catch
+t = 420..540 / 5
+w = 10..35 / 5
+c = 5..15
+Q: The bus goes at {t:t}. It takes me {w} minutes to walk to the stop and I want {c:w} minutes spare. When should I leave the house?
+V: answer time({t//60}, {t%60}) - {w} min - {c} min
+A: time({(t-w-c)//60}, {(t-w-c)%60})
+R: Leave by {t-w-c:t} and you'll have your {c:w} minutes in hand.
+R: Head out at {t-w-c:t}.
+Q: and if I skip the spare minutes?
+V: answer time({t//60}, {t%60}) - {w} min
+A: time({(t-w)//60}, {(t-w)%60})
+R: Then {t-w:t}, but it's tight.
+
+=== roast-chicken
+k = 1.2..2.6 / 0.1
+p = 20 | 25
+e = 15 | 20 | 30
+m = 1050..1170 / 15
+let cook = k * p + e
+if (k * p).denominator == 1
+Q: Recipe says {p} minutes per kilo plus {e} extra. My chicken is {k} kg and we want to eat at {m:T}. What time does it need to go in the oven?
+V: answer time({m//60}, {m%60}) - ({k} * {p} min + {e} min)
+A: time({(m - cook)//60}, {(m - cook)%60})
+R: Pop it in at {m - cook:t}.
+R: It needs to go in by {m - cook:t} to be ready for {m:T}.
+Q: and if I want it to rest 15 minutes before carving?
+V: answer time({m//60}, {m%60}) - ({k} * {p} min + {e} min) - 15 min
+A: time({(m - cook - 15)//60}, {(m - cook - 15)%60})
+R: Then in by {m - cook - 15:t}.
+
+=== meeting-block
+a = 540..660 / 15
+b = 780..1020 / 15
+Q: how long is a meeting from {a:T} to {b:T}? asking for a friend who is dreading it
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60})) in h
+A: {(b-a)/60} h
+R: {(b-a)/60} hours, poor thing.
+R: That's {(b-a)/60} hours of meeting.
+Q: in minutes?
+V: answer time({b//60}, {b%60}) - time({a//60}, {a%60})
+A: {b-a} min
+R: {b-a} minutes.
+
+=== flight-landing
+dep = 360..1380 / 5
+h = 1..11
+mm = 0..55 / 5
+let arr = (dep + 60*h + mm) % 1440
+Q: Flight leaves at {dep:t} and the flight time is {h} h {mm} min. What does my watch say when we land, if I don't change it?
+V: answer time({dep//60}, {dep%60}) + {h} h + {mm} min
+A: time({arr//60}, {arr%60})
+R: Your watch will say {arr:t}.
+R: {arr:t} on your watch when you touch down.
+
+=== nap-alarm
+s = 780..960 / 5
+n = 20..90 / 5
+Q: If I nap now at {s:T} and set a timer for {n} minutes, what time will it go off?
+V: answer time({s//60}, {s%60}) + {n} min
+A: time({(s+n)//60}, {(s+n)%60})
+R: It'll ring at {s+n:T}.
+R: {s+n:t}, sweet dreams.
+
+=== shift-hours-week
+a = 420..600 / 30
+b = 900..1080 / 30
+n = 3..6
+Q: I work {a:t} to {b:t}, {n:w} days a week, no breaks. Hours a week?
+V: answer {n} * (time({b//60}, {b%60}) - time({a//60}, {a%60})) in h
+A: {n*(b-a)/60} h
+R: {n*(b-a)/60} hours a week.
+R: That comes to {n*(b-a)/60} hours each week.
+Q: what if I take an hour for lunch each day
+V: answer {n} * (time({b//60}, {b%60}) - time({a//60}, {a%60}) - 1 h) in h
+A: {n*(b-a-60)/60} h
+R: Then it's {n*(b-a-60)/60} hours a week.
+
+=== sleep-hours-and-minutes
+a = 1320..1435 / 5
+b = 330..470 / 5
+if (b - a + 1440) % 60 != 0
+let d = b - a + 1440
+Q: Went to bed {a:t}, woke {b:t}. How long did I sleep, in hours and minutes please
+V: let slept = time({b//60}, {b%60}) - time({a//60}, {a%60}) + 24 h
+   answer (hours: floor(slept / 1 h), minutes: slept mod 1 h)
+A: (hours: {d//60}, minutes: {d%60} min)
+R: {d//60} hours and {d%60} minutes.
+R: You slept {d//60} h {d%60} min.
+
+=== train-delay
+t = 480..1200 / 5
+l = 7..55
+Q: my train was due at {t:t} but it's running {l} minutes late, when does it actually get in?
+V: answer time({t//60}, {t%60}) + {l} min
+A: time({(t+l)//60}, {(t+l)%60})
+R: It should now arrive at {t+l:t}.
+R: Around {t+l:t}, if it doesn't slip further.
+Q: now they say another 10 on top
+V: answer time({t//60}, {t%60}) + {l} min + 10 min
+A: time({(t+l+10)//60}, {(t+l+10)%60})
+R: Ugh, so {t+l+10:t} now.
+
+=== exam-finish
+s = 540..600 / 15
+h = 2 | 3
+x = 15 | 25 | 30
+Q: The exam starts at {s:T}, it's {h:w} hours long and I get {x} minutes extra time. When do I finish?
+V: answer time({s//60}, {s%60}) + {h} h + {x} min
+A: time({(s+60*h+x)//60}, {(s+60*h+x)%60})
+R: You finish at {s+60*h+x:T}.
+R: {s+60*h+x:t}, good luck!
+
+=== bake-timers
+a = 25..45 / 5
+b = 10..20
+c = 15..30 / 5
+Q: Bread needs {a} minutes proving, then {b} minutes shaping, then {c} minutes in the oven. Total time?
+V: answer {a} min + {b} min + {c} min
+A: {a+b+c} min
+R: {a+b+c} minutes all told.
+R: That's {a+b+c} minutes from start to loaf.
+Q: and if the oven needs 10 minutes longer?
+V: answer {a} min + {b} min + {c} min + 10 min
+A: {a+b+c+10} min
+R: Then {a+b+c+10} minutes.
+
+=== commute-week
+m = 25..70 / 5
+d = 4 | 5
+if (2 * m * d) % 15 == 0
+Q: {m} minutes each way to work, {d:w} days a week. How many hours a week am I sitting in traffic?
+V: answer 2 * {m} min * {d} in h
+A: {2*m*d/60} h
+R: About {2*m*d/60} hours a week.
+R: {2*m*d/60} hours of commuting each week, oof.
+
+=== laundry-done
+s = 600..1200 / 5
+w = 45..95 / 5
+dr = 50..120 / 10
+Q: Put the washing on at {s:t}. Wash is {w} min, dryer is {dr} min. If I move it across straight away, when is it all dry?
+V: answer time({s//60}, {s%60}) + {w} min + {dr} min
+A: time({(s+w+dr)%1440//60}, {(s+w+dr)%1440%60})
+R: All dry at {(s+w+dr)%1440:t}.
+R: It'll be done at {(s+w+dr)%1440:t}.
+
+=== swim-lengths-time
+a = 960..1080 / 5
+b = 1085..1200 / 5
+if b - a >= 25
+Q: I was in the pool from {a:T} until {b:T}, how many minutes is that
+V: answer time({b//60}, {b%60}) - time({a//60}, {a%60})
+A: {b-a} min
+R: {b-a} minutes in the water.
+R: That's {b-a} minutes.
+
+=== weekday-of-party
+y = 2025..2029
+k = 0..364
+let d = date(y, 1, 1) + days(k)
+who = my sister's | Grandad's | the office | our street
+Q: What day of the week is {d}? It's {who} party.
+V: answer weekday({d})
+A: {weekday(d)}
+R: {d} is a {weekday(d):c}.
+R: That falls on a {weekday(d):c}.
+Q: and the day after?
+V: answer weekday({d} + 1 day)
+A: {weekday(d + days(1))}
+R: A {weekday(d + days(1)):c}.
+
+=== days-until-holiday
+k = 0..300
+n = 20..200
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+Q: Today is {a} and we fly out on {b}. How many days to go?
+V: answer {b} - {a}
+A: {(b - a).days} days
+R: {(b - a).days} days to go!
+R: Only {(b - a).days} days now.
+Q: how many weeks is that roughly
+V: answer round(({b} - {a}) / 7 days, 1)
+A: {dec(Fraction((b - a).days, 7), 1)}
+R: About {dec(Fraction((b - a).days, 7), 1)} weeks.
+
+=== ninety-day-later
+k = 0..364
+n = 30 | 45 | 60 | 90 | 120
+y = 2026 | 2027
+let a = date(y, 1, 1) + days(k)
+Q: invoice dated {a}, payment terms {n} days. when is it due
+V: answer {a} + {n} days
+A: {a + days(n)}
+R: It's due on {a + days(n)}.
+R: Payment falls due {a + days(n)}.
+Q: what day of the week is that?
+V: answer weekday({a} + {n} days)
+A: {weekday(a + days(n))}
+R: A {weekday(a + days(n)):c}.
+
+=== weeks-from-date
+k = 0..364
+w = 2..16
+let a = date(2026, 1, 1) + days(k)
+Q: The doctor said come back in {w:w} weeks. My appointment was on {a}. Which date should I book?
+V: answer {a} + {w} * 7 days
+A: {a + days(7*w)}
+R: Book for {a + days(7*w)}.
+R: Come back on {a + days(7*w)}.
+
+=== days-between-two-dates
+k = 0..200
+n = 3..160
+let a = date(2027, 1, 1) + days(k)
+let b = a + days(n)
+Q: how many days between {a} and {b}
+V: answer {b} - {a}
+A: {n} days
+R: {n} days.
+R: There are {n} days between them.
+
+=== christmas-countdown
+y = 2025..2028
+k = 0..340
+let a = date(y, 1, 1) + days(k)
+if a < date(y, 12, 25)
+also: 25
+Q: My little boy keeps asking how many sleeps until Christmas. It's {a} today. How many?
+V: answer date({y}, 12, 25) - {a}
+A: {(date(y, 12, 25) - a).days} days
+R: {(date(y, 12, 25) - a).days} sleeps to go!
+R: Tell him {(date(y, 12, 25) - a).days} more sleeps.
+Q: and to New Year's Day?
+V: answer date({y} + 1, 1, 1) - {a}
+A: {(date(y + 1, 1, 1) - a).days} days
+R: {(date(y + 1, 1, 1) - a).days} days to New Year.
+
+=== born-on-a
+y = 1950..2015
+k = 0..364
+let d = date(y, 1, 1) + days(k)
+Q: I was born on {d}, what day of the week was that?
+V: answer weekday({d})
+A: {weekday(d)}
+R: You were born on a {weekday(d):c}.
+R: A {weekday(d):c}!
+
+=== notice-period
+k = 0..364
+w = 1 | 2 | 4 | 6 | 8 | 12
+let a = date(2026, 1, 1) + days(k)
+Q: If I hand my notice in on {a} and my contract says {w:w} week{w:s} notice, what's my last day?
+V: answer {a} + {w} * 7 days
+A: {a + days(7*w)}
+R: Your last day would be {a + days(7*w)}.
+R: That takes you to {a + days(7*w)}.
+Q: what weekday is that
+V: answer weekday({a} + {w} * 7 days)
+A: {weekday(a + days(7*w))}
+R: A {weekday(a + days(7*w)):c}, same as the day you hand it in.
+
+=== month-notice
+mo = 1..12
+dd = 1..28
+m = 1 | 2 | 3
+let a = date(2026, mo, dd)
+let e = date(2026 + (mo - 1 + m) // 12, (mo - 1 + m) % 12 + 1, dd)
+Q: Landlord needs {m:w} month{m:s} notice. If I give it on {a}, when can I move out?
+V: answer {a} + {m} months
+A: {e}
+R: You can be out on {e}.
+R: That's {e}, so plan the move for then.
+
+=== age-from-birth-year
+b = 1935..2010
+y = 2026 | 2027
+Q: If someone was born in {b}, how old do they turn in {y}?
+V: answer {y} - {b}
+A: {y-b}
+R: They turn {y-b} in {y}.
+R: {y-b} that year.
+
+=== birth-year-back
+a = 18..95
+y = 2025..2028
+who = My nan | Our neighbour | The lady at the counter | My boss
+Q: {who} told me she turns {a} this year. It's {y}. What year was she born?
+V: answer {y} - {a}
+A: {y-a}
+R: She was born in {y-a}.
+R: {y-a}, then.
+Q: and how old will she be in {y + 10}?
+V: answer {a} + ({y + 10} - {y})
+A: {a + 10}
+R: She'll turn {a + 10}.
+
+=== exact-age-on-date
+by = 1960..2012
+bk = 0..364
+k = 0..364
+let born = date(by, 1, 1) + days(bk)
+let on = date(2026, 1, 1) + days(k)
+let ann = date(2026, born.month, min(born.day, 28) if born.month == 2 else born.day)
+let age = 2026 - by - (1 if on < ann else 0)
+Q: Born {born}. How old will I be on {on}?
+V: answer years_between({born}, {on})
+A: {age}
+R: You'll be {age}.
+R: {age} years old on that day.
+
+=== wedding-anniversary
+wy = 1960..2020
+y = 2026 | 2027
+Q: We got married in {wy}. Which anniversary do we celebrate in {y}?
+V: answer {y} - {wy}
+A: {y-wy}
+R: Your {y-wy:o} anniversary, congratulations!
+R: It's the {y-wy:o} one.
+Q: and the year after that?
+V: answer {y} + 1 - {wy}
+A: {y + 1 - wy}
+R: Then it's your {y + 1 - wy:o}.
+
+=== which-year-anniversary
+wy = 1975..2020
+n = 10 | 20 | 25 | 30 | 40 | 50
+if wy + n >= 2026
+Q: in what year is our {n:o} anniversary if we married in {wy}
+V: answer {wy} + {n}
+A: {wy+n}
+R: Your {n:o} falls in {wy+n}.
+R: That's {wy+n}.
+
+=== twice-as-old
+s = 4..20
+f = 2 | 3 | 4
+k = 2..15
+let me = f * s
+if (me + k) % (s + k) == 0 and (me + k) // (s + k) >= 2
+let r = (me + k) // (s + k)
+Q: I'm {f:w} times as old as my daughter. She's {s}. In {k} years, how many times her age will I be?
+V: answer ({f} * {s} + {k}) / ({s} + {k})
+A: {r}
+R: You'll be {'twice' if r == 2 else words(r) + ' times'} her age.
+R: {'Twice' if r == 2 else words(r).capitalize() + ' times'} as old, exactly.
+
+=== age-puzzle-solve
+s = 5..18
+f = 3 | 4 | 5
+k = 2..30
+let me = f * s
+if (me + k) == 2 * (s + k)
+Q: A mum is {f:w} times as old as her son. In {k} years she will be twice as old as him. How old is the son now?
+V: answer find son in 0..100 where {f} * son + {k} = 2 * (son + {k})
+A: son = {s}
+R: The son is {s}.
+R: He's {s:w} right now.
+Q: and the mum?
+V: answer find son, mum in 0..100 where mum = {f} * son and mum + {k} = 2 * (son + {k})
+A: son = {s}, mum = {me}
+R: She's {me}.
+
+=== ages-together
+a = 2..30
+d = 2..9
+Q: my two kids add up to {a+a+d} years, and the older one is {d} years older. how old is each
+V: answer find younger, older in 0..100 where younger + older = {2*a+d} and older = younger + {d}
+A: younger = {a}, older = {a+d}
+R: The younger is {a} and the older is {a+d}.
+R: {a} and {a+d}.
+
+=== age-gap
+a = 1950..1995
+b = 1985..2015
+if b - a >= 15
+Q: Dad was born in {a} and I was born in {b}. How old was he when I came along?
+V: answer {b} - {a}
+A: {b-a}
+R: He was {b-a}, near enough.
+R: About {b-a}, depending on birthdays.
+Q: and how old was he in {b + 10}?
+V: answer {b + 10} - {a}
+A: {b + 10 - a}
+R: About {b + 10 - a}.
+
+=== age-next-birthday
+a = 3..90
+y = 2026 | 2027 | 2028
+Q: She turned {a:w} last year, in {y-1}. In {y+10} how old will she turn?
+V: answer {a} + ({y+10} - {y-1})
+A: {a + 11}
+R: She'll turn {a+11} in {y+10}.
+R: {a+11}.
+
+=== retirement-year
+b = 1960..2000
+r = 66 | 67 | 68
+Q: State pension age is {r} for me and I'm born {b}. What year do I get to retire?
+V: answer {b} + {r}
+A: {b+r}
+R: You can retire in {b+r}.
+R: {b+r}, something to look forward to.
+
+=== sum-of-ages-later
+a = 3..15
+b = 3..15
+k = 2..20
+who = Tom | Priya | Lukas | Mia
+Q: {who}'s {a} and a cousin is {b}. What will their ages add up to in {k:w} years?
+V: answer ({a} + {k}) + ({b} + {k})
+A: {a+b+2*k}
+R: Together they'll be {a+b+2*k}.
+R: {a+b+2*k} between them.
+
+=== years-ago-age
+a = 20..80
+k = 5..30
+if a - k >= 1
+Q: I'm {a}. How old was I {k:w} years ago? Brain's not working today.
+V: answer {a} - {k}
+A: {a-k}
+R: You were {a-k}.
+R: {a-k}, no worries.
+
+=== call-across-zones
+t = 480..1260 / 30
+h = 1..9
+city = Toronto | New York | Boston | Montreal
+Q: It's {t:t} here in London. {city} is {h:w} hours behind us. What time is it there?
+V: answer time({t//60}, {t%60}) - {h} h
+A: time({(t-60*h)%1440//60}, {(t-60*h)%1440%60})
+R: It's {(t-60*h)%1440:t} in {city}.
+R: {(t-60*h)%1440:T} over there.
+Q: and if it's 2 hours later here?
+V: answer time({t//60}, {t%60}) + 2 h - {h} h
+A: time({(t+120-60*h)%1440//60}, {(t+120-60*h)%1440%60})
+R: Then it's {(t+120-60*h)%1440:t} in {city}.
+
+=== zone-ahead-meeting
+t = 840..1080 / 30
+h = 5 | 6 | 7 | 8 | 9
+Q: client in Singapore is {h} hours ahead of me. if I book the call for {t:T} my time, what time is it for them
+V: answer time({t//60}, {t%60}) + {h} h
+A: time({(t+60*h)%1440//60}, {(t+60*h)%1440%60})
+R: It'd be {(t+60*h)%1440:T} for them.
+R: {(t+60*h)%1440:t} their time, maybe check they're still awake.
+
+=== india-half-hour
+t = 360..1200 / 15
+Q: India is five and a half hours ahead of UK time. When it's {t:t} in Manchester, what is it in Delhi?
+V: answer time({t//60}, {t%60}) + 5.5 h
+A: time({(t+330)%1440//60}, {(t+330)%1440%60})
+R: It's {(t+330)%1440:t} in Delhi.
+R: {(t+330)%1440:T} there.
+
+=== pills-every-8
+s = 360..600 / 30
+e = 6 | 8 | 12
+Q: Doctor says one tablet every {e} hours. I took the first at {s:T}. When are the next two due?
+V: answer [time({s//60}, {s%60}) + {e} h, time({s//60}, {s%60}) + 2 * {e} h]
+A: [time({(s+60*e)%1440//60}, {(s+60*e)%1440%60}), time({(s+120*e)%1440//60}, {(s+120*e)%1440%60})]
+R: Next at {(s+60*e)%1440:T}, then {(s+120*e)%1440:T}.
+R: {(s+60*e)%1440:t} and {(s+120*e)%1440:t}.
+Q: how many is that in a day?
+V: answer 24 h / {e} h
+A: {24 // e}
+R: {24 // e} tablets a day.
+
+=== doses-in-a-week
+e = 4 | 6 | 8 | 12
+d = 3..14
+Q: how many doses if it's every {e} hours for {d} days
+V: answer {d} * 24 h / {e} h
+A: {d*24//e}
+R: {d*24//e} doses.
+R: That's {d*24//e} doses over the {d:w} days.
+Q: sure? I thought it was more
+V: answer {d} * 24 / {e}
+A: {d*24//e}
+R: Quite sure: every {e} hours for {d} days makes {d*24//e}.
+
+=== feed-every-three
+s = 0..1435 / 5
+e = 2 | 3 | 4
+Q: Baby feeds every {e:w} hours. Last feed was {s:t}. Next one?
+V: answer time({s//60}, {s%60}) + {e} h
+A: time({(s+60*e)%1440//60}, {(s+60*e)%1440%60})
+R: Next feed around {(s+60*e)%1440:t}.
+R: {(s+60*e)%1440:T}, hang in there.
+Q: and the one after
+V: answer time({s//60}, {s%60}) + 2 * {e} h
+A: time({(s+120*e)%1440//60}, {(s+120*e)%1440%60})
+R: Then {(s+120*e)%1440:t}.
+
+=== twelve-to-24
+h = 1..11
+mm = 0..55 / 5
+Q: what is {h*60+mm+720:T} in 24 hour time
+V: answer time({h} + 12, {mm})
+A: time({h+12}, {mm})
+R: It's {h*60+720+mm:t}.
+R: {h*60+720+mm:t} on the 24-hour clock.
+
+=== twenty-four-to-am-pm
+t = 780..1435 / 5
+Q: The ticket says departure {t:t}. Is that afternoon or evening, what's that in am/pm?
+V: answer time({t//60}, {t%60})
+A: time({t//60}, {t%60})
+R: That's {t:T}.
+R: {t:T} in am and pm.
+
+=== sprinkler-repeats
+s = 300..420 / 15
+e = 2 | 3 | 4
+n = 3..5
+Q: The sprinkler comes on at {s:t} and then again every {e} hours, {n:w} times in total with the first one. When's the last run?
+V: answer time({s//60}, {s%60}) + ({n} - 1) * {e} h
+A: time({(s+(n-1)*60*e)%1440//60}, {(s+(n-1)*60*e)%1440%60})
+R: The last run is at {(s+(n-1)*60*e)%1440:t}.
+R: {(s+(n-1)*60*e)%1440:T}.
+Q: make it every {e+1} hours
+V: answer time({s//60}, {s%60}) + ({n} - 1) * {e+1} h
+A: time({(s+(n-1)*60*(e+1))%1440//60}, {(s+(n-1)*60*(e+1))%1440%60})
+R: Then the last run is at {(s+(n-1)*60*(e+1))%1440:t}.
+
+=== timer-chain
+a = 3..12
+b = 3..12
+c = 5..20
+Q: set a timer for {a} min, then another {b} min, then {c} min. how long altogether
+V: answer {a} min + {b} min + {c} min
+A: {a+b+c} min
+R: {a+b+c} minutes altogether.
+R: That's {a+b+c} minutes.
+
+=== zone-flight-arrive
+dep = 480..1200 / 15
+fh = 6..12
+fm = 0 | 15 | 30 | 45
+z = 3..9
+Q: I fly out at {dep:t} local time. Flight is {fh} hours {fm} minutes and the place I'm going is {z} hours behind. What time is it there when I land?
+V: answer time({dep//60}, {dep%60}) + {fh} h + {fm} min - {z} h
+A: time({(dep+60*fh+fm-60*z)%1440//60}, {(dep+60*fh+fm-60*z)%1440%60})
+R: You land at {(dep+60*fh+fm-60*z)%1440:t} local time.
+R: It'll be {(dep+60*fh+fm-60*z)%1440:T} there.
+Q: and what time would it be back home then
+V: answer time({dep//60}, {dep%60}) + {fh} h + {fm} min
+A: time({(dep+60*fh+fm)%1440//60}, {(dep+60*fh+fm)%1440%60})
+R: Back home it'd be {(dep+60*fh+fm)%1440:t}.
+
+=== bells-in-a-day
+e = 15 | 20 | 30 | 45
+Q: A bell rings every {e} minutes, day and night. How many times does it ring in one day?
+V: answer 24 h / {e} min
+A: {1440//e}
+R: {1440//e} times a day.
+R: It rings {1440//e} times.
+Q: and in a week?
+V: answer 7 * 24 h / {e} min
+A: {7*1440//e}
+R: {7*1440//e:,} times a week.
+
+=== plant-watering
+d = 2 | 3 | 4 | 5
+w = 4..12
+Q: Plant needs water every {d:w} days. If the first watering is {d:w} days from now, how many waterings in the next {w:w} weeks?
+V: answer floor({w} * 7 / {d})
+A: {w*7//d}
+R: {w*7//d} waterings.
+R: {w*7//d} times.
+
+=== bus-every-12
+s = 360..420 / 5
+e = 8 | 10 | 12 | 15 | 20
+t = 450..540 / 5
+let n = (t - s) // e + 1
+Q: First bus is {s:t}, then one every {e} minutes. How many buses have gone by {t:t}, counting the first one?
+V: answer floor((time({t//60}, {t%60}) - time({s//60}, {s%60})) / {e} min) + 1
+A: {n}
+R: {n} buses, counting the first.
+R: {n} by then.
+
+=== essay-deadline-days
+k = 0..300
+n = 4..40
+w = 1500..5000 / 500
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+Q: Essay due {b}. Today's {a}. I've got {w:,} words to write, how many days do I have?
+V: answer {b} - {a}
+A: {n} days
+R: You've got {n} days.
+R: {n} days, which is plenty if you start now.
+Q: so how many words a day is that
+V: answer round({w} / (({b} - {a}) / 1 day), 0)
+A: {dec(Fraction(w, n), 0)}
+R: About {dec(Fraction(w, n), 0)} words a day.
+
+=== rota-four-on
+k = 0..364
+c = 4 | 5 | 6
+o = 2 | 3 | 4
+let a = date(2026, 1, 1) + days(k)
+Q: I work {c:w} on, {o:w} off. My first day on was {a}. When does my next block start?
+V: answer {a} + {c} days + {o} days
+A: {a + days(c + o)}
+R: Your next block starts {a + days(c + o)}.
+R: Back on {a + days(c + o)}.
+Q: and the block after that?
+V: answer {a} + 2 * ({c} days + {o} days)
+A: {a + days(2*(c + o))}
+R: That one starts {a + days(2*(c + o))}.
+
+=== rota-which-day
+k = 0..300
+c = 2 | 3 | 4
+o = 2 | 3 | 4
+n = 10..60
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+let on = (n % (c + o)) < c
+Q: Shift pattern is {c} days on then {o} off, repeating. Started on {a} with a day on. Am I working on {b}?
+V: answer ({b} - {a}) / 1 day mod ({c} + {o}) < {c}
+A: {"true" if on else "false"}
+R: {"Yes, you're on that day." if on else "No, that's a day off."}
+R: {"You're working, sorry." if on else "You're off, enjoy it."}
+
+=== weekends-in-month
+y = 2025..2028
+m = 1..12
+let dim = [31, 29 if y % 4 == 0 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
+let n = sum(1 for i in range(dim) if (date(y, m, 1) + days(i)).weekday() == 5)
+also: 30
+Q: How many Saturdays are there in {month(m)} {y}?
+V: let first = date({y}, {m}, 1)
+   answer count d in [first + n * 1 day for n in 0..30] where month(d) = month(first) and weekday(d) = saturday
+A: {n}
+R: {n} Saturdays.
+R: There are {n} of them.
+
+=== fridays-13
+y = 2025..2030
+let n = sum(1 for m in range(1, 13) if date(y, m, 13).weekday() == 4)
+Q: how many Friday the 13ths in {y}
+V: answer count m in 1..12 where weekday(date({y}, m, 13)) = friday
+A: {n}
+R: {y} has {n} of them.
+R: {n}.
+Q: and the year after?
+V: answer count m in 1..12 where weekday(date({y} + 1, m, 13)) = friday
+A: {sum(1 for m in range(1, 13) if date(y + 1, m, 13).weekday() == 4)}
+R: The next year has {sum(1 for m in range(1, 13) if date(y + 1, m, 13).weekday() == 4)}.
+
+=== leap-year-q
+y = 1896..2104
+let leap = y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+Q: is {y} a leap year?
+V: answer is_leap_year({y})
+A: {"true" if leap else "false"}
+R: {"Yes, it is." if leap else "No, it isn't."}
+R: {"Yes, it's a leap year." if leap else "No, it's an ordinary year."}
+
+=== days-in-feb
+y = 2020..2040
+Q: How many days does February have in {y}?
+V: answer days_in_month({y}, 2)
+A: {29 if y % 4 == 0 else 28}
+R: {29 if y % 4 == 0 else 28} days.
+R: February {y} has {29 if y % 4 == 0 else 28} days.
+
+=== warranty-end
+yrs = 1 | 2 | 3 | 5
+mo = 1..12
+dd = 1..28
+let a = date(2025, mo, dd)
+Q: Bought the fridge on {a} with a {yrs:w}-year warranty. Until when is it covered?
+V: answer {a} + {yrs} years
+A: {date(2025 + yrs, mo, dd)}
+R: It's covered until {date(2025 + yrs, mo, dd)}.
+R: Up to {date(2025 + yrs, mo, dd)}.
+
+=== library-loan
+k = 0..364
+w = 2 | 3 | 4
+r = 1 | 2
+let a = date(2026, 1, 1) + days(k)
+Q: Borrowed a book on {a}. Loan is {w:w} weeks and I renewed it {r:w} time{r:s}, each renewal adds another {w:w} weeks. When does it have to go back?
+V: answer {a} + (1 + {r}) * {w} * 7 days
+A: {a + days((1 + r) * w * 7)}
+R: It's due back {a + days((1 + r) * w * 7)}.
+R: Return it by {a + days((1 + r) * w * 7)}.
+Q: what if I hadn't renewed at all
+V: answer {a} + {w} * 7 days
+A: {a + days(7*w)}
+R: Then it would have been due {a + days(7*w)}.
+
+=== baby-due
+k = 0..364
+let a = date(2026, 1, 1) + days(k)
+Q: First day of my last period was {a}. Midwife says add 280 days for the due date. What date is that?
+V: answer {a} + 280 days
+A: {a + days(280)}
+R: Your due date is {a + days(280)}.
+R: {a + days(280)}, how exciting.
+
+=== streak-start
+k = 0..364
+n = 10..400
+let b = date(2027, 1, 1) + days(k)
+Q: Duolingo says I'm on a {n} day streak as of {b}, counting today. What day did I start?
+V: answer {b} - ({n} - 1) * 1 day
+A: {b - days(n - 1)}
+R: You started on {b - days(n - 1)}.
+R: Day one was {b - days(n - 1)}.
+Q: what day of the week was that
+V: answer weekday({b} - ({n} - 1) * 1 day)
+A: {weekday(b - days(n - 1))}
+R: A {weekday(b - days(n - 1)):c}.
+
+=== working-days-week
+k = 0..364
+let a = date(2026, 1, 1) + days(k)
+if a.weekday() == 0
+n = 2..8
+also: 4, 5
+Q: if I start on Monday {a} and need {n} full weeks of weekdays, how many working days is that and what's the last Friday?
+V: answer (days: {n} * 5, last: {a} + ({n} - 1) * 7 days + 4 days)
+A: (days: {5*n}, last: {a + days(7*(n-1) + 4)})
+R: {5*n} working days, finishing on Friday {a + days(7*(n-1) + 4)}.
+R: That's {5*n} days, last one {a + days(7*(n-1) + 4)}.
+
+=== hours-till-midnight
+t = 1300..1430 / 5
+Q: how long till midnight from {t:T}
+V: answer time(0, 0) - time({t//60}, {t%60}) + 24 h
+A: {1440 - t} min
+R: {1440 - t} minutes to midnight.
+R: {1440 - t} minutes.
+
+=== parking-ticket
+a = 540..1020 / 5
+b = 60..240 / 30
+Q: Paid for {b/60} hours parking at {a:t}. When do I need to be back to the car?
+V: answer time({a//60}, {a%60}) + {b/60} h
+A: time({(a+b)//60}, {(a+b)%60})
+R: Be back by {a+b:t}.
+R: Your ticket runs out at {a+b:t}.
+Q: and if I add another half hour?
+V: answer time({a//60}, {a%60}) + {b/60} h + 0.5 h
+A: time({(a+b+30)//60}, {(a+b+30)%60})
+R: Then {a+b+30:t}.
+
+=== shifts-total-month
+n = 8..22
+h = 6..12
+Q: I did {n} shifts of {h} hours this month, how many hours is that
+V: answer {n} * {h} h
+A: {n*h} h
+R: {n*h} hours.
+R: You did {n*h} hours.
+
+=== school-run
+s = 525..540 / 5
+d = 15..40 / 5
+g = 5 | 10
+Q: School gates shut at {s:t}. The drive is {d} minutes, and getting two kids into shoes takes at least {g:w} more. Latest we can start getting ready?
+V: answer time({s//60}, {s%60}) - {d} min - {g} min
+A: time({(s-d-g)//60}, {(s-d-g)%60})
+R: Start shoes-on by {s-d-g:t}.
+R: {s-d-g:t} at the latest.
+
+=== marathon-finish
+s = 540..600 / 15
+h = 3..5
+m = 5..55
+Q: I went over the start line at {s:t} and my chip time was {h} hours {m} minutes. what time did I cross the finish
+V: answer time({s//60}, {s%60}) + {h} h + {m} min
+A: time({(s+60*h+m)//60}, {(s+60*h+m)%60})
+R: You crossed at {s+60*h+m:t}.
+R: {s+60*h+m:t}, well run.
+
+=== tv-recording
+a = 1140..1320 / 15
+d = 30..150 / 15
+Q: Can you work out when my recording ends? Starts {a:T}, it's {d} minutes long.
+V: answer time({a//60}, {a%60}) + {d} min
+A: time({(a+d)%1440//60}, {(a+d)%1440%60})
+R: It ends at {(a+d)%1440:T}.
+R: {(a+d)%1440:t}.
+
+=== shop-open-hours
+a = 420..600 / 30
+b = 1020..1320 / 30
+Q: The shop is open {a:T} till {b:T} every day. That's how many hours open in a week?
+V: answer 7 * (time({b//60}, {b%60}) - time({a//60}, {a%60})) in h
+A: {7*(b-a)/60} h
+R: {7*(b-a)/60} hours a week.
+R: Open {7*(b-a)/60} hours each week.
+
+=== overtime-calc
+a = 420..540 / 15
+b = 1050..1200 / 15
+c = 7 | 8
+if (b - a) / 60 > c
+Q: Contract is {c} hours a day. Yesterday I started {a:t} and left {b:t}, no lunch. How much overtime did I do?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60}) - {c} h) in h
+A: {(b-a)/60 - c} h
+R: {(b-a)/60 - c} hours of overtime.
+R: You did {(b-a)/60 - c} hours extra.
+Q: at time and a half on {16} an hour, what's the overtime worth?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60}) - {c} h) / 1 h * 16 * 1.5
+A: {((b-a)/60 - c)*24}
+R: That's {((b-a)/60 - c)*24:2} extra.
+
+=== podcast-speed
+h = 1 | 2
+m = 0..45 / 15
+sp = 1.5 | 2
+Q: podcast is {h} h {m} min, if I listen at {sp}x speed how long does it actually take
+V: answer ({h} h + {m} min) / {sp} in min
+A: {(60*h+m)/sp} min
+R: About {(60*h+m)/sp} minutes.
+R: {(60*h+m)/sp} minutes at {sp}x.
+
+=== steak-rest
+s = 1110..1200 / 5
+c = 6..14
+r = 5 | 8 | 10
+Q: Steak goes on at {s:t}, {c} minutes in the pan, rests {r}. Plates down at...?
+V: answer time({s//60}, {s%60}) + {c} min + {r} min
+A: time({(s+c+r)//60}, {(s+c+r)%60})
+R: Plates down at {s+c+r:t}.
+R: {s+c+r:t}, enjoy.
+
+=== gym-session
+a = 20..45 / 5
+b = 15..30 / 5
+c = 5..15 / 5
+s = 360..420 / 5
+Q: Warm up {c} min, weights {a}, cardio {b}. If I start at {s:T}, can I be out by 7:30?
+V: answer time({s//60}, {s%60}) + {c} min + {a} min + {b} min <= time(7, 30)
+A: {"true" if s + a + b + c <= 450 else "false"}
+R: {"Yes, you'll be done in time." if s + a + b + c <= 450 else "No, you'll run past 7:30."}
+R: {"You'll make it." if s + a + b + c <= 450 else "Not quite, you'd be late."}
+Q: what time would I actually finish
+V: answer time({s//60}, {s%60}) + {c} min + {a} min + {b} min
+A: time({(s+a+b+c)//60}, {(s+a+b+c)%60})
+R: You'd finish at {s+a+b+c:t}.
+
+=== clock-back-ten
+t = 0..1435 / 5
+b = 5..50 / 5
+Q: My kitchen clock is {b} minutes fast. It says {t:t}. Real time?
+V: answer time({t//60}, {t%60}) - {b} min
+A: time({(t-b)%1440//60}, {(t-b)%1440%60})
+R: It's really {(t-b)%1440:t}.
+R: The real time is {(t-b)%1440:t}.
+Q: and if it were that many minutes slow instead?
+V: answer time({t//60}, {t%60}) + {b} min
+A: time({(t+b)%1440//60}, {(t+b)%1440%60})
+R: Then it'd really be {(t+b)%1440:t}.
+
+=== clock-slow
+t = 0..1435 / 5
+b = 3..20
+Q: our car clock runs {b} minutes slow and shows {t:t}, what time is it really
+V: answer time({t//60}, {t%60}) + {b} min
+A: time({(t+b)%1440//60}, {(t+b)%1440%60})
+R: It's actually {(t+b)%1440:t}.
+R: {(t+b)%1440:t}.
+
+=== volunteer-hours
+a = 2..6
+b = 1..4
+c = 15 | 30 | 45
+w = 4..12
+Q: I volunteer {a} hours on Saturdays and {b} h {c} min on Wednesdays. How many hours over {w} weeks?
+V: answer {w} * ({a} h + {b} h + {c} min) in h
+A: {w*(60*a + 60*b + c)/60} h
+R: {w*(60*a + 60*b + c)/60} hours in {w} weeks.
+R: That's {w*(60*a + 60*b + c)/60} hours, lovely.
+
+=== lesson-blocks
+s = 540..600 / 5
+l = 40..60 / 5
+n = 3..6
+b = 5 | 10
+Q: {n:w} lessons of {l} minutes each, with {b}-minute changeovers between them, starting at {s:t}. When does the last one end?
+V: answer time({s//60}, {s%60}) + {n} * {l} min + ({n} - 1) * {b} min
+A: time({(s+n*l+(n-1)*b)//60}, {(s+n*l+(n-1)*b)%60})
+R: The last lesson ends at {s+n*l+(n-1)*b:t}.
+R: {s+n*l+(n-1)*b:t}.
+
+=== uber-eta
+t = 600..1380
+e = 4..25
+Q: app says driver is {e} min away and it's {t:t} now, so he gets here at
+V: answer time({t//60}, {t%60}) + {e} min
+A: time({(t+e)%1440//60}, {(t+e)%1440%60})
+R: Around {(t+e)%1440:t}.
+R: He should pull up at {(t+e)%1440:t}.
+
+=== interview-arrive
+i = 570..900 / 15
+t = 25..90 / 5
+e = 10 | 15 | 20
+Q: Interview's at {i:T}. Journey is {t} minutes. I want to arrive {e} minutes early. What time do I set off?
+V: answer time({i//60}, {i%60}) - {t} min - {e} min
+A: time({(i-t-e)//60}, {(i-t-e)%60})
+R: Set off at {i-t-e:t}.
+R: Leave at {i-t-e:T} and you'll be {e} minutes early.
+Q: what if the journey is 15 minutes longer because of roadworks
+V: answer time({i//60}, {i%60}) - {t} min - 15 min - {e} min
+A: time({(i-t-15-e)//60}, {(i-t-15-e)%60})
+R: Then set off at {i-t-15-e:t}.
+
+=== work-hours-fortnight
+h = 6..9
+d = 3 | 4 | 5
+Q: {h} and a half hour days, {d:w} days a week, over a fortnight. Total?
+V: answer {h + 1/2} h * {d} * 2
+A: {(2*h+1)*d} h
+R: {(2*h+1)*d} hours over the fortnight.
+R: That's {(2*h+1)*d} hours.
+
+=== hotel-nights
+k = 0..330
+n = 2..14
+let a = date(2026, 1, 1) + days(k)
+p = 60..180 / 5
+let b = a + days(n)
+Q: Checking in {a}, checking out {b}. How many nights am I paying for?
+V: answer ({b} - {a}) / 1 day
+A: {n}
+R: {n} nights.
+R: You're paying for {n} nights.
+Q: at £{p} a night?
+V: answer ({b} - {a}) / 1 day * {p}
+A: {p*n}
+R: That's £{p*n} for the stay.
+
+=== playlist-length
+n = 8..30
+m = 3 | 4
+s = 0..45 / 15
+Q: I've got {n} songs and each one is about {m} minutes {s} seconds. How long is the playlist?
+V: answer {n} * ({m} min + {s} s) in min
+A: {n*(60*m+s)/60} min
+R: About {n*(60*m+s)/60} minutes.
+R: Roughly {n*(60*m+s)/60} minutes of music.
+Q: and if I add {5} more songs
+V: answer ({n} + 5) * ({m} min + {s} s) in min
+A: {(n+5)*(60*m+s)/60} min
+R: About {(n+5)*(60*m+s)/60} minutes then.
+
+=== minutes-to-hours-mins
+m = 70..500
+if m % 60 != 0
+Q: what's {m} minutes in hours and minutes
+V: answer (hours: floor({m} min / 1 h), minutes: {m} min mod 1 h)
+A: (hours: {m//60}, minutes: {m%60} min)
+R: {m//60} hours {m%60} minutes.
+R: That's {m//60} h and {m%60} min.
+
+=== decimal-hours-timesheet
+h = 1..9
+q = 0.1..0.9 / 0.1
+Q: My timesheet shows {h + q} hours. How many minutes is that exactly?
+V: answer {h + q} h in min
+A: {(h+q)*60} min
+R: {(h+q)*60} minutes.
+R: Exactly {(h+q)*60} minutes.
+
+=== seconds-to-minutes
+s = 135..900 / 15
+Q: Microwave says {s} seconds, how many minutes is that
+V: answer {s} s in min
+A: {s/60} min
+R: {s/60} minutes.
+R: That's {s/60} minutes of humming.
+
+=== weekday-from-known
+k = 0..330
+n = 3..60
+y = 2026 | 2027
+let a = date(y, 1, 1) + days(k)
+let b = a + days(n)
+Q: {a} is a {weekday(a):c}, right? So what day is {b}?
+V: answer weekday({b})
+A: {weekday(b)}
+R: {b} is a {weekday(b):c}.
+R: That one's a {weekday(b):c}.
+
+=== next-friday-after
+k = 0..360
+let a = date(2026, 1, 1) + days(k)
+let f = a + days((4 - a.weekday()) % 7 or 7)
+Q: Payday is the first Friday after {a}. Which date is that?
+V: let start = {a}
+   answer first([d for d in [start + n * 1 day for n in 1..7] where weekday(d) = friday])
+A: {f}
+R: Payday is {f}.
+R: The first Friday after is {f}.
+Q: and the Friday after that?
+V: answer {f} + 7 days
+A: {f + days(7)}
+R: {f + days(7)}.
+
+=== bin-collection-fortnightly
+k = 0..360
+n = 2..10
+let a = date(2026, 1, 1) + days(k)
+also: 14
+Q: Recycling is collected every other week. Last pickup was {a}. Counting the next one as the first, when's the {n:o} pickup?
+V: answer {a} + {n} * 14 days
+A: {a + days(14*n)}
+R: The {n:o} one is {a + days(14*n)}.
+R: {a + days(14*n)}.
+
+=== gym-membership-renew
+mo = 1..12
+dd = 1..28
+m = 3 | 6 | 12
+let a = date(2026, mo, dd)
+let e = date(2026 + (mo - 1 + m) // 12, (mo - 1 + m) % 12 + 1, dd)
+Q: signed up for a {m} month gym membership on {a}, when does it renew
+V: answer {a} + {m} months
+A: {e}
+R: It renews on {e}.
+R: {e}, so cancel before then if you want out.
+Q: and what weekday?
+V: answer weekday({a} + {m} months)
+A: {weekday(e)}
+R: It's a {weekday(e):c}.
+
+=== fortnight-holiday-return
+k = 0..360
+let a = date(2026, 1, 1) + days(k)
+Q: We leave on {a} for a fortnight. What date do we come home?
+V: answer {a} + 14 days
+A: {a + days(14)}
+R: You're home on {a + days(14)}.
+R: Back {a + days(14)}.
+
+=== days-left-in-year
+y = 2025..2029
+k = 0..363
+let a = date(y, 1, 1) + days(k)
+let n = (date(y, 12, 31) - a).days
+also: 31
+Q: How many days are left in the year after {a}? Not counting that day.
+V: answer date({y}, 12, 31) - {a}
+A: {n} days
+R: {n} days left.
+R: There are {n} days to go after it.
+Q: and in weeks, roughly?
+V: answer round((date({y}, 12, 31) - {a}) / 7 days, 1)
+A: {dec(Fraction(n, 7), 1)}
+R: About {dec(Fraction(n, 7), 1)} weeks.
+
+=== day-of-year
+y = 2025..2029
+k = 0..364
+let a = date(y, 1, 1) + days(k)
+Q: Which day of the year is {a}? Like day 1 is 1 January.
+V: answer ({a} - date({y}, 1, 1)) / 1 day + 1
+A: {k + 1}
+R: It's day {k + 1} of {y}.
+R: Day number {k + 1}.
+
+=== time-zone-tokyo
+t = 0..1410 / 30
+h = 8 | 9
+Q: when it's {t:T} in Paris and Tokyo is {h:w} hours ahead, what time is it in Tokyo?
+V: answer time({t//60}, {t%60}) + {h} h
+A: time({(t+60*h)%1440//60}, {(t+60*h)%1440%60})
+R: It's {(t+60*h)%1440:T} in Tokyo.
+R: {(t+60*h)%1440:t} over there.
+Q: and what about 3 hours after that in Paris?
+V: answer time({t//60}, {t%60}) + 3 h + {h} h
+A: time({(t+180+60*h)%1440//60}, {(t+180+60*h)%1440%60})
+R: Then it's {(t+180+60*h)%1440:t} in Tokyo.
+
+=== match-from-abroad
+t = 900..1260 / 15
+h = 2..8
+Q: The match kicks off {t:t} UK time. My brother lives {h} hours ahead. What time should he tune in?
+V: answer time({t//60}, {t%60}) + {h} h
+A: time({(t+60*h)%1440//60}, {(t+60*h)%1440%60})
+R: He should tune in at {(t+60*h)%1440:t}.
+R: {(t+60*h)%1440:T} his time.
+
+=== zone-behind-question-first
+t = 600..1320 / 30
+h = 3..8
+Q: What time is it in Chicago? It's {t:t} in Lisbon and Chicago is {h} hours behind.
+V: answer time({t//60}, {t%60}) - {h} h
+A: time({(t-60*h)%1440//60}, {(t-60*h)%1440%60})
+R: It's {(t-60*h)%1440:t} in Chicago.
+R: {(t-60*h)%1440:T} there.
+
+=== zone-latest-call
+e = 1260..1320 / 30
+h = 2..7
+Q: My mum goes to bed at {e:T} her time and she's {h} hours ahead of me. What's the latest I can ring her, my time?
+V: answer time({e//60}, {e%60}) - {h} h
+A: time({(e-60*h)//60}, {(e-60*h)%60})
+R: Ring her by {e-60*h:T} your time.
+R: {e-60*h:t} at the latest.
+
+=== antibiotics-course
+d = 5..14
+x = 2 | 3 | 4
+t = 0..10
+if t < d * x
+Q: {x:w} capsules a day for {d} days. I've taken {t} so far. How many are still to go?
+V: answer {x} * {d} - {t}
+A: {x*d - t}
+R: {x*d - t} to go.
+R: You've got {x*d - t} left to take.
+Q: and how many days is that?
+V: answer ({x} * {d} - {t}) / {x}
+A: {Fraction(x*d - t, x)}
+R: That's {Fraction(x*d - t, x)} days' worth.
+
+=== reminder-every-n-min
+s = 540..600 / 15
+e = 20 | 25 | 30 | 40 | 45
+t = 1020..1080 / 15
+Q: I want a stretch reminder every {e} minutes from {s:t} until {t:t}. How many reminders is that, if the first one goes off at {(s+e):t}?
+V: answer floor((time({t//60}, {t%60}) - time({s//60}, {s%60})) / {e} min)
+A: {(t-s)//e}
+R: {(t-s)//e} reminders.
+R: You'll get {(t-s)//e} nudges.
+
+=== heartbeat-hour
+b = 55..95
+h = 1 | 2 | 8 | 24
+Q: resting heart rate {b} beats a minute, how many beats in {h} hour{h:s}?
+V: answer {b} * {h} h / 1 min
+A: {b*60*h}
+R: About {b*60*h:,} beats.
+R: {b*60*h:,} beats in {h} hour{h:s}.
+Q: and in a week?
+V: answer {b} * 7 * 24 h / 1 min
+A: {b*10080}
+R: About {b*10080:,} beats a week.
+
+=== blinks-in-a-day
+b = 12..20
+w = 14..18
+Q: If I blink {b} times a minute and I'm awake {w} hours a day, how many blinks a day is that?
+V: answer {b} * {w} h / 1 min
+A: {b*w*60}
+R: About {b*w*60:,} blinks a day.
+R: {b*w*60:,} blinks.
+
+=== tide-times
+t = 0..720 / 5
+Q: High tide was at {t:t}. If the next is twelve hours twenty-five minutes later, when is it?
+V: answer time({t//60}, {t%60}) + 12 h + 25 min
+A: time({(t+745)%1440//60}, {(t+745)%1440%60})
+R: Next high tide at {(t+745)%1440:t}.
+R: Around {(t+745)%1440:t}.
+
+
+=== brothers-ages-difference
+a = 3..20
+d = 2..9
+k = 3..25
+Q: Sam is {d} years older than his brother. When the brother is {a+k}, how old will Sam be?
+V: answer {a+k} + {d}
+A: {a+k+d}
+R: Sam will be {a+k+d}.
+R: {a+k+d}, the gap never changes.
+Q: and how old is Sam now if his brother is {a}?
+V: answer {a} + {d}
+A: {a+d}
+R: Sam's {a+d}.
+
+=== age-ratio-years-ago
+s = 4..15
+f = 2 | 3 | 4
+k = 1..10
+let g = f * s + k
+let c = s + k
+Q: My grandson is {c} and I'm {g}. {k:c} years ago I was exactly how many times his age?
+V: answer ({g} - {k}) / ({c} - {k})
+A: {f}
+R: Exactly {f} times his age.
+R: {f} times, back then.
+
+=== when-twice-as-old
+p = 30..50
+c = 5..15
+if p > 2 * c
+Q: I'm {p}, my son is {c}. In how many years will I be exactly twice his age?
+V: symbol x
+   answer solve {p} + x = 2 * ({c} + x) for x
+A: x = {p - 2*c}
+R: In {p - 2*c} years.
+R: {p - 2*c} years from now.
+Q: how old will he be then
+V: answer {c} + ({p} - 2 * {c})
+A: {p - c}
+R: He'll be {p - c}.
+
+=== three-siblings-total
+a = 2..12
+b = 2..6
+c = 2..6
+Q: Three sisters: the middle one is {b} years older than the youngest, the eldest is {c} older than the middle. The youngest is {a}. Total of their ages?
+V: let youngest = {a}
+   let middle = youngest + {b}
+   let eldest = middle + {c}
+   answer youngest + middle + eldest
+A: {3*a + 2*b + c}
+R: Their ages add up to {3*a + 2*b + c}.
+R: {3*a + 2*b + c} altogether.
+
+=== age-in-months
+y = 1..4
+m = 0..11
+Q: My toddler is {y} and {m} months. How many months old is that?
+V: answer {y} * 12 + {m}
+A: {12*y + m}
+R: {12*y + m} months old.
+R: That's {12*y + m} months.
+
+=== dog-years
+a = 2..16
+Q: People say one dog year is seven human years. Our dog is {a:w}. How old is he in "human years"?
+V: answer {a} * 7
+A: {7*a}
+R: He's {7*a} in human years.
+R: {7*a}, the old boy.
+Q: and in five years?
+V: answer ({a} + 5) * 7
+A: {7*(a+5)}
+R: Then he'd be {7*(a+5)} in human years.
+
+=== centenary-year
+y = 1900..1999
+Q: The village hall opened in {y}. Which year is its hundredth birthday?
+V: answer {y} + 100
+A: {y+100}
+R: It turns a hundred in {y+100}.
+R: {y+100}.
+
+=== ages-sum-solve
+t = 30..90
+d = 2..20
+if (t - d) % 2 == 0
+let y = (t - d) // 2
+Q: Me and my wife are {t} together. She's {d} years younger than me. How old am I?
+V: answer find me, wife in 0..100 where me + wife = {t} and wife = me - {d}
+A: me = {y+d}, wife = {y}
+R: You're {y+d}.
+R: {y+d}, and she's {y}.
+
+=== grandma-born-before
+g = 1925..1960
+c = 1990..2018
+Q: How many years before my daughter was Grandma born? Grandma was born in {g}, my daughter in {c}.
+V: answer {c} - {g}
+A: {c-g}
+R: {c-g} years before.
+R: Grandma was born {c-g} years earlier.
+
+=== shift-rota-team
+p = 3..7
+also: 52
+Q: {p:w} of us share the weekend on-call, taking turns one weekend each. How many on-call weekends do I get in a year?
+V: answer floor(52 / {p})
+A: {52//p}
+R: About {52//p} weekends a year.
+R: Roughly {52//p} each.
+
+=== nights-per-month
+n = 2 | 3 | 4
+also: 52
+Q: I'm on nights every {n:o} week. Over a year that's how many weeks of nights?
+V: answer floor(52 / {n})
+A: {52//n}
+R: About {52//n} weeks of nights.
+R: {52//n} weeks a year.
+
+=== shift-overlap
+a = 360..480 / 30
+b = 840..960 / 30
+c = 720..840 / 30
+d = 1200..1320 / 30
+if c < b
+Q: Morning shift is {a:t} to {b:t}, late shift is {c:t} to {d:t}. How long do they overlap?
+V: answer (time({b//60}, {b%60}) - time({c//60}, {c%60})) in h
+A: {(b-c)/60} h
+R: They overlap by {(b-c)/60} hours.
+R: {(b-c)/60} hours of handover time.
+Q: in minutes?
+V: answer time({b//60}, {b%60}) - time({c//60}, {c%60})
+A: {b-c} min
+R: {b-c} minutes.
+
+=== night-pay-hours
+a = 1260..1380 / 30
+b = 360..480 / 30
+Q: Night rate runs from midnight till I clock off. I'm working {a:t} until {b:t}. How many of those hours get the night rate?
+V: answer (time({b//60}, {b%60}) - time(0, 0)) in h
+A: {b/60} h
+R: {b/60} hours at the night rate.
+R: You get {b/60} hours of night rate.
+Q: and how many at the normal rate
+V: answer (time(0, 0) - time({a//60}, {a%60}) + 24 h) in h
+A: {(1440-a)/60} h
+R: {(1440-a)/60} hours at normal rate.
+
+=== pay-hourly-shift
+a = 480..600 / 30
+b = 960..1080 / 30
+r = 11..18
+Q: Working {a:T} to {b:T} at £{r} an hour. What do I make today?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60})) / 1 h * {r}
+A: {(b-a)*r/60}
+R: £{(b-a)*r/60:2} for the day.
+R: You'll make £{(b-a)*r/60:2}.
+Q: and for five days like that?
+V: answer 5 * (time({b//60}, {b%60}) - time({a//60}, {a%60})) / 1 h * {r}
+A: {5*(b-a)*r/60}
+R: £{5*(b-a)*r/60:2} for the week.
+
+=== babysit-pay
+a = 1110..1200 / 30
+b = 1320..1410 / 30
+r = 8..15
+Q: Babysat from {a:T} till {b:T}, they pay {r} dollars an hour. How much should I ask for?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60})) / 1 h * {r}
+A: {(b-a)*r/60}
+R: Ask for ${(b-a)*r/60:2}.
+R: ${(b-a)*r/60:2} is fair.
+
+=== hours-until-flight
+k = 0..330
+n = 1..4
+t1 = 420..1320 / 30
+t2 = 300..1380 / 30
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+let hrs = (n*1440 + t2 - t1) / 60
+Q: It's {a}, {t1:t}. My flight is {b} at {t2:t}. How many hours from now?
+V: let start = moment({a}, time({t1//60}, {t1%60}), offset(0))
+   let flight = moment({b}, time({t2//60}, {t2%60}), offset(0))
+   answer flight - start in h
+A: {hrs} h
+R: {hrs} hours to go.
+R: Your flight is {hrs} hours away.
+Q: and in minutes?
+V: answer moment({b}, time({t2//60}, {t2%60}), offset(0)) - moment({a}, time({t1//60}, {t1%60}), offset(0)) in min
+A: {hrs*60} min
+R: {hrs*60:,} minutes.
+
+=== deadline-friday-noon
+k = 0..330
+t = 540..1020 / 30
+n = 1..5
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+let hrs = (n*1440 + 720 - t) / 60
+Q: report is due {b} at noon and it's {t:t} on {a}. how many hours have I got
+V: answer moment({b}, time(12, 0), offset(0)) - moment({a}, time({t//60}, {t%60}), offset(0)) in h
+A: {hrs} h
+R: You've got {hrs} hours.
+R: {hrs} hours, get typing.
+
+=== overnight-bus-arrival
+k = 0..360
+d = 1140..1380 / 15
+j = 7..14
+m = 0 | 15 | 30 | 45
+let a = date(2026, 1, 1) + days(k)
+let tot = d + 60*j + m
+Q: The coach leaves at {d:t} on {a} and the trip takes {j} h {m} min. What day and time do we get there?
+V: answer moment({a}, time({d//60}, {d%60}), offset(0)) + {j} h + {m} min
+A: moment({a + days(tot // 1440)}, time({tot % 1440 // 60}, {tot % 1440 % 60}), offset(0))
+R: You arrive on {a + days(tot // 1440)} at {tot % 1440:t}.
+R: {tot % 1440:t} on {a + days(tot // 1440)}.
+
+=== minutes-in-days
+d = 2..10
+Q: How many minutes in {d:w} days?
+V: answer {d} * 24 * 60
+A: {d*1440}
+R: {d*1440:,} minutes.
+R: There are {d*1440:,} minutes in {d:w} days.
+
+=== hours-in-weeks
+w = 2..12
+Q: hours in {w} weeks?
+V: answer {w} * 7 * 24
+A: {w*168}
+R: {w*168:,} hours.
+R: {w*168:,} of them.
+
+=== seconds-in-hours
+h = 2..12
+Q: Quick one for a quiz: how many seconds are in {h:w} hours?
+V: answer {h} * 3600
+A: {h*3600}
+R: {h*3600:,} seconds.
+R: That's {h*3600:,}.
+
+=== weeks-and-days
+n = 15..200
+if n % 7 != 0
+Q: {n} days is how many weeks and days?
+V: answer (weeks: floor({n} / 7), days: {n} mod 7)
+A: (weeks: {n//7}, days: {n%7})
+R: {n//7} weeks and {n%7} days.
+R: That's {n//7} weeks plus {n%7} days.
+Q: and in hours?
+V: answer {n} * 24
+A: {n*24}
+R: {n*24:,} hours.
+
+=== baby-weeks-old
+k = 0..300
+n = 10..120
+let born = date(2026, 1, 1) + days(k)
+let on = born + days(n)
+Q: Baby was born on {born}. On {on}, how many full weeks old is she?
+V: answer floor(({on} - {born}) / 7 days)
+A: {n // 7}
+R: {n // 7} full weeks.
+R: She's {n // 7} weeks old.
+
+=== countdown-hours-mins
+a = 600..1000 / 5
+b = 1020..1430 / 5
+if (b - a) % 60 != 0
+Q: Party's at {b:T}, it's {a:T}, how long have I got to get ready, hours and minutes
+V: let gap = time({b//60}, {b%60}) - time({a//60}, {a%60})
+   answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(b-a)//60}, minutes: {(b-a)%60} min)
+R: {(b-a)//60} hours and {(b-a)%60} minutes.
+R: You've got {(b-a)//60} h {(b-a)%60} min.
+
+=== double-shift-break
+a = 360..480 / 30
+b = 720..840 / 30
+c = 900..1020 / 30
+d = 1200..1380 / 30
+if c > b
+Q: I did {a:t} to {b:t}, had a break, then {c:t} to {d:t}. How many hours did I actually work?
+V: answer ((time({b//60}, {b%60}) - time({a//60}, {a%60})) + (time({d//60}, {d%60}) - time({c//60}, {c%60}))) in h
+A: {(b-a+d-c)/60} h
+R: {(b-a+d-c)/60} hours worked.
+R: You put in {(b-a+d-c)/60} hours.
+Q: and how long was the break
+V: answer (time({c//60}, {c%60}) - time({b//60}, {b%60})) in h
+A: {(c-b)/60} h
+R: The break was {(c-b)/60} hours.
+
+=== train-journey-two-legs
+a = 420..600 / 5
+l1 = 40..120 / 5
+w = 10..45 / 5
+l2 = 30..90 / 5
+Q: First train leaves {a:t}, takes {l1} minutes, then I wait {w} minutes for the connection, which takes {l2} minutes. Arrival time?
+V: answer time({a//60}, {a%60}) + {l1} min + {w} min + {l2} min
+A: time({(a+l1+w+l2)//60}, {(a+l1+w+l2)%60})
+R: You'll arrive at {a+l1+w+l2:t}.
+R: {a+l1+w+l2:t} at the other end.
+
+=== cake-cooling
+s = 600..1080 / 5
+b = 25..50 / 5
+c = 30..90 / 15
+Q: I put the cake in at {s:t}. Bakes {b} minutes then needs to cool {c} before icing. When can I start icing?
+V: answer time({s//60}, {s%60}) + {b} min + {c} min
+A: time({(s+b+c)//60}, {(s+b+c)%60})
+R: You can ice it from {s+b+c:t}.
+R: Start icing at {s+b+c:t}.
+Q: icing takes 20 minutes, when's it finished
+V: answer time({s//60}, {s%60}) + {b} min + {c} min + 20 min
+A: time({(s+b+c+20)//60}, {(s+b+c+20)%60})
+R: All done by {s+b+c+20:t}.
+
+=== presentation-slots
+n = 4..12
+m = 5..15
+q = 5 | 10
+s = 540..660 / 15
+Q: {n} speakers, {m} minutes each, and {q} minutes of questions at the end. If we start at {s:T}, when do we finish?
+V: answer time({s//60}, {s%60}) + {n} * {m} min + {q} min
+A: time({(s+n*m+q)//60}, {(s+n*m+q)%60})
+R: You'll finish at {s+n*m+q:T}.
+R: Wrap up around {s+n*m+q:t}.
+Q: what if two speakers drop out
+V: answer time({s//60}, {s%60}) + ({n} - 2) * {m} min + {q} min
+A: time({(s+(n-2)*m+q)//60}, {(s+(n-2)*m+q)%60})
+R: Then you finish at {s+(n-2)*m+q:t}.
+
+=== cinema-trailers
+s = 1080..1260 / 15
+tr = 15..25 / 5
+f = 90..170 / 5
+Q: Showing is listed at {s:t} but there's always {tr} minutes of ads first. Film is {f} minutes. When will it actually finish?
+V: answer time({s//60}, {s%60}) + {tr} min + {f} min
+A: time({(s+tr+f)%1440//60}, {(s+tr+f)%1440%60})
+R: It'll finish at {(s+tr+f)%1440:t}.
+R: Around {(s+tr+f)%1440:T}.
+
+=== parking-cost-duration
+a = 480..720 / 15
+b = 780..1080 / 15
+r = 1.20..3.50 / 0.10
+Q: Parked at {a:t}, left at {b:t}, it's {r:2} per hour charged by the minute. What do I owe?
+V: answer round((time({b//60}, {b%60}) - time({a//60}, {a%60})) / 1 h * {r}, 2)
+A: {dec((b-a)*r/60, 2)}
+R: You owe {dec((b-a)*r/60, 2):2}.
+R: {dec((b-a)*r/60, 2):2} for the parking.
+
+=== reading-finish-date
+k = 0..330
+p = 200..600 / 10
+d = 10..40 / 5
+let a = date(2026, 1, 1) + days(k)
+if p % d == 0
+Q: Started a {p}-page book on {a}, reading {d} pages every day. Which day do I read the last page?
+V: answer {a} + ({p} / {d} - 1) * 1 day
+A: {a + days(p // d - 1)}
+R: You'll finish on {a + days(p // d - 1)}.
+R: Last page on {a + days(p // d - 1)}.
+
+=== savings-weeks
+g = 200..1200 / 50
+s = 20..80 / 10
+k = 0..330
+let a = date(2026, 1, 1) + days(k)
+if g % s == 0
+Q: Saving {s} quid every week from {a} to get to {g}. On which date do I put in the last payment, if the first is on {a}?
+V: answer {a} + ({g} / {s} - 1) * 7 days
+A: {a + days(7*(g // s - 1))}
+R: The last payment goes in on {a + days(7*(g // s - 1))}.
+R: {a + days(7*(g // s - 1))}, and you're there.
+
+=== trial-ends
+k = 0..360
+n = 7 | 14 | 30
+let a = date(2026, 1, 1) + days(k)
+Q: free trial started {a}, it's {n} days long. what's the first day they'll charge me?
+V: answer {a} + {n} days
+A: {a + days(n)}
+R: They'll charge you from {a + days(n)}.
+R: Billing starts {a + days(n)}, set a reminder.
+Q: so the last free day is?
+V: answer {a} + {n} days - 1 day
+A: {a + days(n - 1)}
+R: {a + days(n - 1)} is your last free day.
+
+=== passport-expiry
+y = 2016..2026
+mo = 1..12
+dd = 1..28
+v = 5 | 10
+let e = date(y + v, mo, dd)
+Q: My passport was issued on {date(y, mo, dd)} and is valid {v:w} years. When does it run out?
+V: answer {date(y, mo, dd)} + {v} years
+A: {e}
+R: It expires on {e}.
+R: {e}, worth checking before you book.
+
+=== six-months-validity
+mo = 1..12
+dd = 1..28
+tm = 1..12
+td = 1..28
+let exp = date(2027, mo, dd)
+let trip = date(2026, tm, td)
+let ok = date(2026 + (tm - 1 + 6) // 12, (tm - 1 + 6) % 12 + 1, td) <= exp
+Q: Some countries need six months left on your passport when you arrive. Mine expires {exp} and I land on {trip}. Am I okay?
+V: answer {trip} + 6 months <= {exp}
+A: {"true" if ok else "false"}
+R: {"Yes, you've got more than six months left." if ok else "No, you'd have less than six months left."}
+R: {"You're fine." if ok else "Not quite, renew it first."}
+
+=== mot-due
+k = 0..360
+let a = date(2025, 1, 1) + days(k)
+Q: Car passed its MOT on {a}, next one due a year later. Date?
+V: answer {a} + 1 year
+A: {date(a.year + 1, a.month, min(a.day, 28) if a.month == 2 else a.day)}
+R: Next MOT by {date(a.year + 1, a.month, min(a.day, 28) if a.month == 2 else a.day)}.
+R: Due {date(a.year + 1, a.month, min(a.day, 28) if a.month == 2 else a.day)}.
+
+=== weekdays-between
+k = 0..330
+n = 7..60
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+let wd = sum(1 for i in range(1, n + 1) if (a + days(i)).weekday() < 5)
+Q: How many weekdays are there after {a} up to and including {b}?
+V: let a = {a}
+   let b = {b}
+   answer count i in 1..(b - a) / 1 day where weekday(a + i * 1 day) != saturday and weekday(a + i * 1 day) != sunday
+A: {wd}
+R: {wd} weekdays.
+R: There are {wd} working days in there.
+
+=== half-past-start
+h = 7..11
+d = 40..150 / 5
+Q: Class starts at half past {h} in the morning and goes on for {d} minutes. When does it end?
+V: answer time({h}, 0) + 0.5 h + {d} min
+A: time({(60*h+30+d)//60}, {(60*h+30+d)%60})
+R: It ends at {60*h+30+d:T}.
+R: {60*h+30+d:t}.
+Q: and if it starts half an hour later
+V: answer time({h}, 0) + 0.5 h + 0.5 h + {d} min
+A: time({(60*h+60+d)//60}, {(60*h+60+d)%60})
+R: Then it ends at {60*h+60+d:t}.
+
+=== quarter-to-leave
+h = 7..10
+w = 10..40 / 5
+Q: need to be at the station for quarter to {h}, it's a {w} minute walk. when do I leave
+V: answer time({h}, 0) - 0.25 h - {w} min
+A: time({(60*h-15-w)//60}, {(60*h-15-w)%60})
+R: Leave at {60*h-15-w:t}.
+R: Head off by {60*h-15-w:t}.
+
+=== quarter-past-pm
+h = 1..9
+d = 20..120 / 5
+Q: Kids' party runs from quarter past {h} pm for {d} minutes. Pick-up time?
+V: answer time({h} + 12, 0) + 0.25 h + {d} min
+A: time({(60*h+720+15+d)//60}, {(60*h+720+15+d)%60})
+R: Pick-up at {60*h+720+15+d:T}.
+R: Collect them at {60*h+720+15+d:t}.
+
+=== two-and-a-half-hours
+s = 540..900 / 15
+h = 1..4
+Q: The coach trip is {h:w} and a half hours. We leave at {s:t}. Arrival?
+V: answer time({s//60}, {s%60}) + {h + 1/2} h
+A: time({(s+60*h+30)//60}, {(s+60*h+30)%60})
+R: You'll arrive around {s+60*h+30:t}.
+R: {s+60*h+30:t}.
+
+=== three-quarters-hour
+s = 600..1200 / 5
+Q: if something takes three quarters of an hour and I start at {s:t}, when is it done
+V: answer time({s//60}, {s%60}) + 0.75 h
+A: time({(s+45)//60}, {(s+45)%60})
+R: Done at {s+45:t}.
+R: It'll be ready at {s+45:t}.
+
+=== couple-of-hours-later
+s = 540..1200 / 15
+Q: Mechanic said the car will be ready in a couple of hours. Dropped it at {s:T}. When can I pick it up?
+V: answer time({s//60}, {s%60}) + 2 h
+A: time({(s+120)//60}, {(s+120)%60})
+R: From around {s+120:T}.
+R: Try {s+120:t}.
+
+=== dozen-episodes
+e = 22..60 / 2
+if (12 * e) % 15 == 0
+Q: there are a dozen episodes, {e} minutes each. how many hours is the whole series?
+V: answer 12 * {e} min in h
+A: {12*e/60} h
+R: {12*e/60} hours of telly.
+R: The whole thing is {12*e/60} hours.
+
+=== binge-finish
+n = 3..8
+e = 40..60 / 5
+s = 1140..1260 / 15
+Q: Watching {n:w} episodes back to back starting {s:t}, each {e} min. What time will I be done?
+V: answer time({s//60}, {s%60}) + {n} * {e} min
+A: time({(s+n*e)%1440//60}, {(s+n*e)%1440%60})
+R: You'll be done at {(s+n*e)%1440:t}.
+R: {(s+n*e)%1440:T}, if you don't stop for snacks.
+Q: what about one episode fewer
+V: answer time({s//60}, {s%60}) + ({n} - 1) * {e} min
+A: time({(s+(n-1)*e)%1440//60}, {(s+(n-1)*e)%1440%60})
+R: Then you're done at {(s+(n-1)*e)%1440:t}.
+
+=== bedtime-for-sleep
+w = 360..450 / 15
+h = 7..9
+Q: I want {h} hours sleep and have to get up at {w:t}. When do I need to be asleep?
+V: answer time({w//60}, {w%60}) - {h} h
+A: time({(w-60*h)%1440//60}, {(w-60*h)%1440%60})
+R: Be asleep by {(w-60*h)%1440:t}.
+R: Lights out at {(w-60*h)%1440:T}.
+Q: what if I want {h+1}
+V: answer time({w//60}, {w%60}) - {h+1} h
+A: time({(w-60*(h+1))%1440//60}, {(w-60*(h+1))%1440%60})
+R: Then asleep by {(w-60*(h+1))%1440:t}.
+
+=== sleep-cycles
+w = 360..480 / 15
+c = 5 | 6
+f = 10 | 15
+also: 90
+Q: Sleep app says five or six ninety-minute cycles. I want {c:w} cycles, I need {f} minutes to fall asleep, alarm at {w:t}. Bedtime?
+V: answer time({w//60}, {w%60}) - {c} * 90 min - {f} min
+A: time({(w-90*c-f)%1440//60}, {(w-90*c-f)%1440%60})
+R: Get into bed at {(w-90*c-f)%1440:t}.
+R: Bedtime is {(w-90*c-f)%1440:T}.
+
+=== slow-cooker
+s = 420..540 / 15
+h = 6..10
+Q: Put the slow cooker on at {s:T} before work, recipe says {h} hours on low. When's it ready?
+V: answer time({s//60}, {s%60}) + {h} h
+A: time({(s+60*h)//60}, {(s+60*h)%60})
+R: Ready at {s+60*h:T}.
+R: Dinner's done at {s+60*h:t}.
+
+=== stopwatch-laps
+a = 70..110
+b = 70..110
+c = 70..110
+let t = a + b + c
+Q: Three laps: {a} s, {b} s, {c} s. What's my total, in minutes and seconds?
+V: let total = {a} s + {b} s + {c} s
+   answer (minutes: floor(total / 1 min), seconds: total mod 1 min in s)
+A: (minutes: {t//60}, seconds: {t%60} s)
+R: {t//60} minutes {t%60} seconds.
+R: {t//60} min {t%60} s in total.
+
+=== tuesdays-between
+k = 0..300
+n = 14..90
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+let c = sum(1 for i in range(n + 1) if (a + days(i)).weekday() == 1)
+Q: Choir is every Tuesday. From {a} to {b}, both days included, how many rehearsals?
+V: let a = {a}
+   let b = {b}
+   answer count i in 0..(b - a) / 1 day where weekday(a + i * 1 day) = tuesday
+A: {c}
+R: {c} rehearsals.
+R: That's {c} Tuesdays.
+Q: and if I miss two
+V: answer {c} - 2
+A: {c - 2}
+R: Then you'd make {c - 2}.
+
+=== every-third-day
+k = 0..300
+e = 2 | 3 | 4 | 5
+n = 20..60
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+Q: I water the garden every {e:w} days, first time {a}. How many times will I have watered by {b}, counting both ends if they land on a watering day?
+V: answer floor(({b} - {a}) / {e} days) + 1
+A: {n // e + 1}
+R: {n // e + 1} times.
+R: You'll have watered {n // e + 1} times.
+
+=== last-watering-before
+k = 0..300
+e = 3 | 4 | 5 | 6
+n = 20..60
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+Q: The fish get fed every {e} days starting {a}. When's the last feed on or before {b}?
+V: answer {a} + floor(({b} - {a}) / {e} days) * {e} days
+A: {a + days(n // e * e)}
+R: The last feed is {a + days(n // e * e)}.
+R: {a + days(n // e * e)}.
+
+=== monthly-payments-count
+m = 6 | 12 | 18 | 24 | 36
+p = 15..90 / 5
+Q: Phone contract is {m} months at {p} a month. What's the total over the contract?
+V: answer {m} * {p}
+A: {m*p}
+R: {m*p:,} over the whole contract.
+R: You'll pay {m*p:,} in total.
+
+=== contract-end-date
+mo = 1..12
+dd = 1..28
+m = 12 | 18 | 24
+let a = date(2026, mo, dd)
+let e = date(2026 + (mo - 1 + m) // 12, (mo - 1 + m) % 12 + 1, dd)
+Q: Contract started {a}, {m} months minimum. When can I leave without paying a penalty?
+V: answer {a} + {m} months
+A: {e}
+R: From {e}.
+R: You're free on {e}.
+
+=== paydays-in-year
+d = 7 | 14
+k = 0..6
+let a = date(2026, 1, 1) + days(k)
+let c = sum(1 for i in range(0, 365, d) if (a + days(i)).year == 2026)
+also: 60, 14
+Q: I'm paid every {"week" if d == 7 else "two weeks"} and the first payday in 2026 is {a}. How many paydays in 2026?
+V: let first = {a}
+   answer count n in 0..60 where year(first + n * {d} days) = 2026
+A: {c}
+R: {c} paydays in 2026.
+R: You'll get paid {c} times.
+
+=== same-weekday-next-year
+y = 2025..2030
+mo = 1..12
+dd = 1..28
+let a = date(y, mo, dd)
+let b = date(y + 1, mo, dd)
+Q: My birthday was on a {weekday(a):c} this year ({a}). What day will it be on in {y+1}?
+V: answer weekday({b})
+A: {weekday(b)}
+R: A {weekday(b):c}.
+R: It falls on a {weekday(b):c} in {y+1}.
+
+=== which-weekday-christmas
+y = 2025..2035
+also: 25
+Q: what day is christmas in {y}
+V: answer weekday(date({y}, 12, 25))
+A: {weekday(date(y, 12, 25))}
+R: Christmas {y} is on a {weekday(date(y, 12, 25)):c}.
+R: A {weekday(date(y, 12, 25)):c}.
+
+=== new-year-weekday
+y = 2026..2040
+Q: New Year's Day {y}, which weekday is that?
+V: answer weekday(date({y}, 1, 1))
+A: {weekday(date(y, 1, 1))}
+R: It's a {weekday(date(y, 1, 1)):c}.
+R: {weekday(date(y, 1, 1)):c}.
+
+=== days-since-moved
+k = 0..360
+n = 30..900
+let a = date(2024, 1, 1) + days(k)
+let b = a + days(n)
+Q: We moved in on {a}. It's {b} now. How many days have we lived here?
+V: answer {b} - {a}
+A: {n} days
+R: {n} days.
+R: You've been there {n} days.
+Q: in weeks?
+V: answer floor(({b} - {a}) / 7 days)
+A: {n // 7}
+R: {n // 7} full weeks.
+
+=== days-old
+y = 2000..2020
+k = 0..364
+let born = date(y, 1, 1) + days(k)
+n = 0..364
+let on = date(2026, 1, 1) + days(n)
+Q: How many days old am I on {on}? I was born {born}.
+V: answer {on} - {born}
+A: {(on - born).days} days
+R: {(on - born).days:,} days old.
+R: You're {(on - born).days:,} days old.
+
+=== ten-thousand-days
+y = 1990..2010
+k = 0..364
+let born = date(y, 1, 1) + days(k)
+Q: When do I turn 10,000 days old if I was born on {born}?
+V: answer {born} + 10000 days
+A: {born + days(10000)}
+R: On {born + days(10000)}.
+R: Day ten thousand is {born + days(10000)}, party time.
+
+=== plasterer-job
+a = 420..480 / 30
+d = 3..9
+b = 1.5..3 / 0.5
+Q: job's {d} hours plastering plus {b} hours setting time before I can skim, start {a:t}, what time do I finish skimming if skim takes an hour
+V: answer time({a//60}, {a%60}) + {d} h + {b} h + 1 h
+A: time({(a+60*d+60*b+60)//60}, {(a+60*d+60*b+60)%60})
+R: You'll be done skimming by {a+60*d+60*b+60:t}.
+R: {a+60*d+60*b+60:t}.
+
+=== concrete-cure
+k = 0..360
+d = 7 | 14 | 28
+let a = date(2026, 1, 1) + days(k)
+Q: Poured the slab {a}. Supplier says leave it {d} days before putting weight on. From what date is it safe?
+V: answer {a} + {d} days
+A: {a + days(d)}
+R: Safe from {a + days(d)}.
+R: You can load it from {a + days(d)}.
+Q: what day of the week is that
+V: answer weekday({a} + {d} days)
+A: {weekday(a + days(d))}
+R: A {weekday(a + days(d)):c}.
+
+=== esl-train-time
+s = 600..1200 / 5
+d = 35..180 / 5
+Q: Please, the train is leaving at {s:t} and the travel is {d} minutes. At what hour I arrive?
+V: answer time({s//60}, {s%60}) + {d} min
+A: time({(s+d)//60}, {(s+d)%60})
+R: You arrive at {s+d:t}.
+R: At {s+d:t}.
+
+=== esl-how-many-days
+k = 0..300
+n = 5..120
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+Q: My visa is from {a} until {b}. How much days I can stay, the first day and last day both counted?
+V: answer ({b} - {a}) / 1 day + 1
+A: {n + 1}
+R: You can stay {n + 1} days.
+R: {n + 1} days, counting both ends.
+
+=== kid-sleeps-birthday
+k = 0..300
+n = 8..60
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+Q: how many days till my birthday its on {b} and today is {a}
+V: answer {b} - {a}
+A: {n} days
+R: {n} days to go!
+R: Only {n} more days!
+Q: how many whole weeks fit in that
+V: answer floor(({b} - {a}) / 7 days)
+A: {n // 7}
+R: {n // 7} whole weeks.
+
+=== kid-bedtime
+b = 1140..1230 / 15
+m = 15..45 / 15
+Q: My bedtime is {b:T} but mum said I can stay up {m} minutes later because it's Friday. What time do I go to bed?
+V: answer time({b//60}, {b%60}) + {m} min
+A: time({(b+m)//60}, {(b+m)%60})
+R: You go to bed at {b+m:T}. Enjoy the extra time!
+R: {b+m:t} tonight.
+
+=== terse-minutes
+a = 420..1300 / 5
+b = 425..1435 / 5
+if b > a
+Q: {a:t} to {b:t} = ? min
+V: answer time({b//60}, {b%60}) - time({a//60}, {a%60})
+A: {b-a} min
+R: {b-a} min.
+R: {b-a} minutes.
+
+=== terse-add
+a = 1..5
+b = 5..55 / 5
+c = 1..5
+d = 5..55 / 5
+let t = 60*(a+c) + b + d
+if t % 60 != 0
+Q: {a}h {b}m + {c}h {d}m?
+V: let total = {a} h + {b} min + {c} h + {d} min
+   answer (hours: floor(total / 1 h), minutes: total mod 1 h in min)
+A: (hours: {t//60}, minutes: {t%60} min)
+R: {t//60} h {t%60} m.
+R: {t//60} hours {t%60} minutes.
+
+=== thinking-aloud-drive
+d = 120..300 / 15
+st = 10..30 / 5
+a = 1020..1140 / 15
+Q: OK so the drive to my parents' is about {d} minutes, plus we always stop once for {st} minutes, and dinner's at {a:t}... so we need to be on the road by when?
+V: answer time({a//60}, {a%60}) - {d} min - {st} min
+A: time({(a-d-st)//60}, {(a-d-st)%60})
+R: On the road by {a-d-st:t}.
+R: Leave at {a-d-st:t} and you'll walk in for dinner.
+
+=== run-on-holiday
+k = 0..300
+n = 3..14
+let a = date(2026, 1, 1) + days(k)
+Q: so we're getting the ferry on {a} and then staying {n:w} nights at the campsite and then driving straight home the next morning which day is that again
+V: answer {a} + {n} days
+A: {a + days(n)}
+R: You drive home on {a + days(n)}.
+R: That's {a + days(n)}.
+
+=== wedding-countdown-weeks
+k = 0..200
+w = 5..50
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(7*w)
+Q: Wedding's on {b}. It's {a}, same day of the week. How many weeks to go?
+V: answer ({b} - {a}) / 7 days
+A: {w}
+R: {w} weeks to go!
+R: Exactly {w} weeks.
+
+=== overdue-library-fine
+k = 0..300
+n = 1..30
+f = 0.10..0.50 / 0.05
+let due = date(2026, 1, 1) + days(k)
+let back = due + days(n)
+Q: The book was due back {due} but I returned it on {back}. Fine is {f:2} a day. What do I owe?
+V: answer ({back} - {due}) / 1 day * {f}
+A: {n*f}
+R: You owe {n*f:2}.
+R: {n*f:2} in fines, ouch.
+Q: what if the fine is capped at 5
+V: answer min(({back} - {due}) / 1 day * {f}, 5)
+A: {min(n*f, 5)}
+R: Then you pay {min(n*f, 5):2}.
+
+=== late-tax-days
+k = 0..300
+n = 1..90
+let due = date(2026, 1, 1) + days(k)
+let paid = due + days(n)
+Q: tax bill deadline {due}, paid {paid}. how many days late
+V: answer {paid} - {due}
+A: {n} days
+R: {n} days late.
+R: You were {n} days over.
+
+=== probation-end
+mo = 1..12
+dd = 1..28
+m = 3 | 6
+let a = date(2026, mo, dd)
+let e = date(2026 + (mo - 1 + m) // 12, (mo - 1 + m) % 12 + 1, dd)
+Q: Started the new job on {a} with a {m}-month probation. When does probation end?
+V: answer {a} + {m} months
+A: {e}
+R: It ends {e}.
+R: Probation's over on {e}.
+
+=== quarter-hours-billing
+a = 540..720 / 5
+d = 20..200 / 5
+r = 40..120 / 10
+let q = -(-d // 15)
+Q: I bill in 15-minute blocks, rounded up, at {r} an hour. Call lasted {d} minutes. What do I charge?
+V: answer ceiling({d} / 15) * 15 / 60 * {r}
+A: {q*15*r/60}
+R: Charge {q*15*r/60:2}.
+R: That's {q*15*r/60:2} for the call.
+
+=== meeting-every-other-thursday
+k = 0..300
+n = 2..12
+let a = date(2026, 1, 1) + days(k)
+if a.weekday() == 3
+also: 14
+Q: Book club meets every other Thursday. First meeting {a}. Date of meeting number {n}?
+V: answer {a} + ({n} - 1) * 14 days
+A: {a + days(14*(n-1))}
+R: Meeting {n} is on {a + days(14*(n-1))}.
+R: {a + days(14*(n-1))}.
+
+=== age-puzzle-in-years-sum
+a = 5..30
+b = 5..30
+k = 2..12
+Q: Right now Leila and her brother are {a+b} years old together. How old will they be together in {k} years?
+V: answer {a+b} + 2 * {k}
+A: {a+b+2*k}
+R: {a+b+2*k} together.
+R: They'll add up to {a+b+2*k}.
+
+=== age-puzzle-years-until-ratio
+c = 3..12
+f = 3 | 4 | 5
+let p = f * c
+if 20 <= p - c <= 45
+let x = p - 2 * c
+Q: Dad is {p}, Lily is {c}. Dad is {f:w} times her age now. After how many years is he only twice her age?
+V: answer find years in 0..100 where {p} + years = 2 * ({c} + years)
+A: years = {x}
+R: In {x} years.
+R: After {x} years he'll be just twice her age.
+
+=== age-puzzle-past
+s = 8..20
+k = 2..7
+f = 2 | 3
+let d = f * (s - k) + k
+if s - k >= 1
+Q: {k:c} years ago my mum was {f:w} times my age. I'm {s} now. How old is she?
+V: answer {f} * ({s} - {k}) + {k}
+A: {d}
+R: She's {d}.
+R: Your mum is {d} now.
+
+=== twins-and-older
+t = 3..15
+o = 2..8
+also: 3
+Q: Twins plus their older sister add up to {3*t + o} years. Sister is {o} years older than the twins. How old are the twins?
+V: answer find twin in 0..100 where 3 * twin + {o} = {3*t + o}
+A: twin = {t}
+R: The twins are {t}.
+R: {t} each.
+
+=== age-product-small
+a = 2..9
+b = 2..9
+if a < b
+also: 20
+Q: My two kids' ages multiply to {a*b} and add to {a+b}. How old is each?
+V: answer find small, big in 1..20 where small < big and small * big = {a*b} and small + big = {a+b}
+A: small = {a}, big = {b}
+R: {a} and {b}.
+R: One is {a}, the other {b}.
+Q: and in 3 years, what will their ages add up to?
+V: answer {a} + {b} + 2 * 3
+A: {a + b + 6}
+R: {a + b + 6}.
+
+=== zone-offset-moment
+t = 480..1200 / 30
+o1 = 1 | 2
+o2 = -8 | -7 | -6 | -5
+Q: Webinar is at {t:t} in Berlin (UTC+{o1}). I'm on UTC{o2}. What time is that for me?
+V: answer time({t//60}, {t%60}) - ({o1} - ({o2})) * 1 h
+A: time({(t - 60*(o1 - o2))%1440//60}, {(t - 60*(o1 - o2))%1440%60})
+R: For you it's {(t - 60*(o1 - o2))%1440:T}.
+R: {(t - 60*(o1 - o2))%1440:T} your time.
+
+=== alarm-snooze
+a = 360..450 / 5
+s = 5 | 7 | 9 | 10
+n = 2..5
+Q: Alarm at {a:t}, I hit snooze {n:w} times and each snooze is {s} minutes. When do I finally get up?
+V: answer time({a//60}, {a%60}) + {n} * {s} min
+A: time({(a+n*s)//60}, {(a+n*s)%60})
+R: You're up at {a+n*s:t}.
+R: {a+n*s:t}, eventually.
+Q: and if I'd got up at the first alarm how much earlier is that
+V: answer {n} * {s} min
+A: {n*s} min
+R: {n*s} minutes earlier.
+
+=== eye-drops
+s = 420..540 / 30
+e = 4 | 6
+x = 1260..1380 / 30
+let c = (x - s) // (60*e) + 1
+if (x - s) % (60*e) != 0
+Q: Eye drops every {e} hours while awake. First at {s:t}, I go to bed at {x:t}. How many doses do I get in?
+V: answer floor((time({x//60}, {x%60}) - time({s//60}, {s%60})) / {e} h) + 1
+A: {c}
+R: {c} doses.
+R: You'll fit in {c} doses.
+Q: what time is the last one
+V: answer time({s//60}, {s%60}) + (floor((time({x//60}, {x%60}) - time({s//60}, {s%60})) / {e} h)) * {e} h
+A: time({(s + (c-1)*60*e)//60}, {(s + (c-1)*60*e)%60})
+R: The last drop is at {s + (c-1)*60*e:t}.
+
+=== nurse-12h-shifts-month
+n = 10..16
+Q: twelve hour shifts, did {n} this month. hours?
+V: answer {n} * 12 h
+A: {12*n} h
+R: {12*n} hours.
+R: You worked {12*n} hours this month.
+Q: and if next month is {n+2} shifts
+V: answer {n+2} * 12 h
+A: {12*(n+2)} h
+R: Then {12*(n+2)} hours.
+
+=== exam-countdown-weekdays
+k = 0..300
+n = 10..60
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+let wk = sum(1 for i in range(1, n) if (a + days(i)).weekday() >= 5)
+Q: My exam is on {b}. It's {a}. How many weekend days are there in between, not counting today or exam day?
+V: let a = {a}
+   let b = {b}
+   answer count i in 1..(b - a) / 1 day - 1 where weekday(a + i * 1 day) = saturday or weekday(a + i * 1 day) = sunday
+A: {wk}
+R: {wk} weekend days in between.
+R: You've got {wk} weekend days to revise.
+
+=== flight-duration-zones
+d = 480..1320 / 15
+a = 0..1425 / 15
+z = 1..8
+let dur = (a - d + 60*z) % 1440
+if 120 <= dur <= 780
+Q: Took off at {d:t} London time and landed at {a:t} local time. Local is {z} hours behind London. How long was the flight?
+V: let landed_london = time({a//60}, {a%60}) + {z} h
+   answer (landed_london - time({d//60}, {d%60}) + 24 h) mod 24 h in h
+A: {Fraction(dur, 60)} h
+R: The flight took {Fraction(dur, 60)} hours.
+R: {Fraction(dur, 60)} hours in the air.
+
+=== jam-sterilise
+s = 600..900 / 5
+a = 10..20 / 5
+b = 30..50 / 5
+c = 5..15 / 5
+Q: Sterilise jars {a} min, boil the jam {b} min, then {c} minutes to fill them. Starting {s:t}, when am I finished?
+V: answer time({s//60}, {s%60}) + {a} min + {b} min + {c} min
+A: time({(s+a+b+c)//60}, {(s+a+b+c)%60})
+R: Finished by {s+a+b+c:t}.
+R: You'll be done at {s+a+b+c:t}.
+Q: what if I sterilise while the jam boils
+V: answer time({s//60}, {s%60}) + {b} min + {c} min
+A: time({(s+b+c)//60}, {(s+b+c)%60})
+R: Then you're done by {s+b+c:t}.
+
+=== taxi-booking-airport
+f = 360..720 / 15
+c = 90 | 120 | 150
+d = 30..75 / 5
+Q: My flight's at {f:t} and they want you at the airport {c} minutes before. The taxi takes {d} minutes. What time do I book the taxi for?
+V: answer time({f//60}, {f%60}) - {c} min - {d} min
+A: time({(f-c-d)%1440//60}, {(f-c-d)%1440%60})
+R: Book it for {(f-c-d)%1440:t}.
+R: Get the taxi at {(f-c-d)%1440:t}.
+Q: and add 10 minutes in case it's late
+V: answer time({f//60}, {f%60}) - {c} min - {d} min - 10 min
+A: time({(f-c-d-10)%1440//60}, {(f-c-d-10)%1440%60})
+R: Then {(f-c-d-10)%1440:t}.
+
+=== marinade-overnight
+s = 1080..1320 / 15
+h = 8..14
+Q: Marinade needs {h} hours. Meat goes in at {s:t} tonight. When can I cook it tomorrow?
+V: answer time({s//60}, {s%60}) + {h} h
+A: time({(s+60*h)%1440//60}, {(s+60*h)%1440%60})
+R: From {(s+60*h)%1440:t} tomorrow.
+R: It's ready at {(s+60*h)%1440:T}.
+
+=== fasting-window
+s = 1140..1260 / 30
+f = 14 | 16 | 18
+Q: Doing a {f}-hour fast. Last meal at {s:t}. When can I eat again?
+V: answer time({s//60}, {s%60}) + {f} h
+A: time({(s+60*f)%1440//60}, {(s+60*f)%1440%60})
+R: You can eat again at {(s+60*f)%1440:t}.
+R: {(s+60*f)%1440:T}.
+Q: and if I try {f+2} hours
+V: answer time({s//60}, {s%60}) + {f+2} h
+A: time({(s+60*(f+2))%1440//60}, {(s+60*(f+2))%1440%60})
+R: Then {(s+60*(f+2))%1440:t}.
+
+=== charging-phone
+p = 10..60 / 5
+r = 1 | 2
+s = 1200..1380 / 10
+if (100 - p) % r == 0
+Q: Phone's at {p}% and charges {r}% a minute. I plug it in at {s:t}. When is it full?
+V: answer time({s//60}, {s%60}) + (100 - {p}) / {r} * 1 min
+A: time({(s + (100-p)//r)%1440//60}, {(s + (100-p)//r)%1440%60})
+R: Full at about {(s + (100-p)//r)%1440:t}.
+R: It'll be full by {(s + (100-p)//r)%1440:t}.
+
+=== garden-centre-hours
+a = 480..570 / 30
+b = 960..1080 / 30
+s = 600..660 / 30
+e = 900..990 / 30
+also: 5
+Q: Weekdays we're open {a:t} to {b:t}, Sundays {s:t} to {e:t}, closed Saturdays. Weekly opening hours?
+V: answer (5 * (time({b//60}, {b%60}) - time({a//60}, {a%60})) + (time({e//60}, {e%60}) - time({s//60}, {s%60}))) in h
+A: {(5*(b-a) + e - s)/60} h
+R: {(5*(b-a) + e - s)/60} hours a week.
+R: You're open {(5*(b-a) + e - s)/60} hours each week.
+
+=== match-extra-time
+k = 1080..1230 / 15
+h = 15 | 20
+x = 0 | 30
+Q: Kick-off {k:t}. Two 45-minute halves, {h}-minute half-time{", plus 30 minutes of extra time" if x else ""}. When does it end, ignoring stoppage time?
+V: answer time({k//60}, {k%60}) + 2 * 45 min + {h} min + {x} min
+A: time({(k+90+h+x)//60}, {(k+90+h+x)%60})
+R: It should end around {k+90+h+x:t}.
+R: Final whistle about {k+90+h+x:t}.
+Q: and what time is half-time over
+V: answer time({k//60}, {k%60}) + 45 min + {h} min
+A: time({(k+45+h)//60}, {(k+45+h)%60})
+R: Second half starts at {k+45+h:t}.
+
+=== recipe-reverse
+e = 1080..1170 / 15
+p = 15..30 / 5
+c = 25..60 / 5
+Q: I want dinner on the table at {e:T}. Prep takes {p} minutes and cooking {c}. When do I start chopping?
+V: answer time({e//60}, {e%60}) - {p} min - {c} min
+A: time({(e-p-c)//60}, {(e-p-c)%60})
+R: Start chopping at {e-p-c:t}.
+R: {e-p-c:T}.
+
+=== seconds-plank
+a = 30..90 / 15
+n = 3..6
+Q: {n:w} planks of {a} seconds each. That's how long in total?
+V: answer {n} * {a} s in min
+A: {Fraction(n*a, 60)} min
+R: {Fraction(n*a, 60)} minutes of planking.
+R: {Fraction(n*a, 60)} minutes, well done.
+
+=== anniversary-weekday
+wy = 1990..2020
+mo = 1..12
+dd = 1..28
+y = 2026 | 2027 | 2028
+let a = date(wy, mo, dd)
+let b = date(y, mo, dd)
+Q: Married {a}. What day of the week is our anniversary in {y}? Want to book a table.
+V: answer weekday({b})
+A: {weekday(b)}
+R: It's a {weekday(b):c} in {y}.
+R: {weekday(b):c}, book away.
+Q: and which anniversary is it
+V: answer {y} - {wy}
+A: {y - wy}
+R: Your {y - wy:o}.
+
+=== birthday-age-which
+by = 1950..2015
+mo = 1..12
+dd = 1..28
+y = 2026..2030
+Q: My birthday is {dd} {month(mo)} and I was born in {by}. How old am I turning in {y}, and what day is the birthday?
+V: answer (age: {y} - {by}, day: weekday(date({y}, {mo}, {dd})))
+A: (age: {y - by}, day: {weekday(date(y, mo, dd))})
+R: You turn {y - by}, on a {weekday(date(y, mo, dd)):c}.
+R: {y - by}, and it falls on a {weekday(date(y, mo, dd)):c}.
+
+=== week-later-weekday
+k = 0..360
+n = 1..6
+let a = date(2026, 1, 1) + days(k)
+Q: If {a} is a {weekday(a):c}, what day of the week is it {n:w} week{n:s} later?
+V: answer weekday({a} + {n} * 7 days)
+A: {weekday(a)}
+R: Still a {weekday(a):c}, whole weeks don't change it.
+R: A {weekday(a):c}.
+
+=== hundred-days-later
+k = 0..360
+n = 100 | 200 | 500 | 1000
+let a = date(2026, 1, 1) + days(k)
+Q: what's the date {n} days after {a}
+V: answer {a} + {n} days
+A: {a + days(n)}
+R: {a + days(n)}.
+R: {n} days on is {a + days(n)}.
+Q: what day of the week
+V: answer weekday({a} + {n} days)
+A: {weekday(a + days(n))}
+R: A {weekday(a + days(n)):c}.
+
+=== days-before-event
+k = 0..360
+n = 3..60
+let a = date(2026, 3, 1) + days(k)
+Q: Invitations need to go out {n} days before the party on {a}. Send them by?
+V: answer {a} - {n} days
+A: {a - days(n)}
+R: Send them by {a - days(n)}.
+R: Post them on {a - days(n)}.
+
+=== cancel-before-renewal
+mo = 1..12
+dd = 1..28
+n = 7 | 14 | 30
+let r = date(2027, mo, dd)
+Q: Insurance renews on {r}. I have to cancel at least {n} days before. Last day to cancel?
+V: answer {r} - {n} days
+A: {r - days(n)}
+R: Cancel by {r - days(n)}.
+R: {r - days(n)} at the latest.
+
+=== term-weeks
+k = 0..200
+w = 6..14
+let a = date(2026, 1, 1) + days(k)
+if a.weekday() == 0
+also: 4
+Q: Term starts Monday {a} and runs {w} weeks. What date is the last Friday of term?
+V: answer {a} + ({w} - 1) * 7 days + 4 days
+A: {a + days(7*(w-1) + 4)}
+R: The last Friday is {a + days(7*(w-1) + 4)}.
+R: Term ends {a + days(7*(w-1) + 4)}.
+
+=== nights-in-month-hotel
+y = 2026 | 2027 | 2028
+m = 1..12
+let n = [31, 29 if y % 4 == 0 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
+Q: If I book a room for every night of {month(m)} {y}, how many nights is that?
+V: let first = date({y}, {m}, 1)
+   answer (first + 1 month) - first
+A: {n} days
+R: {n} nights.
+R: That's {n} nights in {month(m)}.
+
+=== stream-delay
+t = 720..1020 / 15
+z = 4 | 5 | 7
+Q: The stream goes live at {t:t} in New York. I'm in Madrid, {z:w} hours later than NY... wait, no, six. Six hours ahead. What time for me?
+V: answer time({t//60}, {t%60}) + 6 h
+A: time({(t+360)%1440//60}, {(t+360)%1440%60})
+R: It goes live at {(t+360)%1440:t} for you.
+R: {(t+360)%1440:T} in Madrid.
+
+=== sydney-call
+t = 420..600 / 30
+h = 9 | 10 | 11
+Q: If I call my aunt in Sydney at {t:T} her time, and Sydney is {h} hours ahead of me, what time is it here?
+V: answer time({t//60}, {t%60}) - {h} h
+A: time({(t-60*h)%1440//60}, {(t-60*h)%1440%60})
+R: It'd be {(t-60*h)%1440:T} here{', the evening before' if t < 60*h else ''}.
+R: {(t-60*h)%1440:T} your time{', the evening before' if t < 60*h else ''}.
+
+=== pm-meeting-length
+a = 1..4
+b = 5..7
+am = 0 | 15 | 30 | 45
+bm = 0 | 15 | 30 | 45
+Q: workshop is {a*60+720+am:T} to {b*60+720+bm:T}. length?
+V: answer (time({b} + 12, {bm}) - time({a} + 12, {am})) in h
+A: {(60*(b-a) + bm - am)/60} h
+R: {(60*(b-a) + bm - am)/60} hours.
+R: It's {(60*(b-a) + bm - am)/60} hours long.
+
+=== am-to-pm-hours
+a = 6..11
+b = 1..9
+Q: I opened the café at {a} am and closed at {b} pm. How many hours was I open?
+V: answer (time({b} + 12, 0) - time({a}, 0)) in h
+A: {b + 12 - a} h
+R: {b + 12 - a} hours.
+R: You were open {b + 12 - a} hours.
+Q: and if I stay open an hour later tomorrow
+V: answer (time({b} + 12, 0) + 1 h - time({a}, 0)) in h
+A: {b + 13 - a} h
+R: Then {b + 13 - a} hours.
+
+
+=== car-hire-days
+k = 0..330
+n = 2..21
+p = 25..70
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+Q: Picking up the hire car {a}, dropping it {b}, same time of day. At {p} euros a day what's it cost?
+V: answer ({b} - {a}) / 1 day * {p}
+A: {n*p}
+R: {n*p} euros.
+R: That's €{n*p} all in.
+Q: and with 15 euros a day insurance
+V: answer ({b} - {a}) / 1 day * ({p} + 15)
+A: {n*(p+15)}
+R: €{n*(p+15)} with insurance.
+
+=== pet-sitter-days
+k = 0..330
+n = 2..14
+r = 10..30
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+Q: The cat sitter comes once a day from {a} to {b} inclusive, {r} dollars a visit. Total?
+V: answer (({b} - {a}) / 1 day + 1) * {r}
+A: {(n+1)*r}
+R: ${(n+1)*r} for the visits.
+R: {(n+1)*r} dollars.
+Q: how many visits is that
+V: answer ({b} - {a}) / 1 day + 1
+A: {n+1}
+R: {n+1} visits.
+
+=== leave-days-used
+k = 0..300
+n = 1..20
+t = 25 | 28 | 30
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+Q: Off from {a} to {b}, every day counted as leave. I get {t} days a year. How many do I have left after this?
+V: answer {t} - (({b} - {a}) / 1 day + 1)
+A: {t - n - 1}
+R: {t - n - 1} days left.
+R: You'll have {t - n - 1} days of leave remaining.
+
+
+=== relay-legs
+n = 3..6
+m = 8..20
+s = 0..55 / 5
+let t = n * (60*m + s)
+if t % 60 != 0
+Q: Relay team of {n:w}, each runs about {m} min {s} s. Team total time?
+V: let total = {n} * ({m} min + {s} s)
+   answer (minutes: floor(total / 1 min), seconds: total mod 1 min in s)
+A: (minutes: {t//60}, seconds: {t%60} s)
+R: About {t//60} minutes {t%60} seconds.
+R: {t//60} min {t%60} s for the team.
+
+=== train-frequency-day
+a = 300..420 / 30
+b = 1320..1410 / 30
+e = 15 | 20 | 30
+let c = (b - a) // e + 1
+if (b - a) % e == 0
+Q: Trains run every {e} minutes from {a:t} to {b:t}, first and last included. How many trains a day?
+V: answer floor((time({b//60}, {b%60}) - time({a//60}, {a%60})) / {e} min) + 1
+A: {c}
+R: {c} trains a day.
+R: That's {c} departures.
+
+=== pills-box-lasts
+n = 28..120 / 4
+x = 1 | 2 | 3 | 4
+k = 0..330
+let a = date(2026, 1, 1) + days(k)
+if n % x == 0
+Q: New box of {n} tablets started on {a}, I take {x:w} a day. On what date do I take the last ones?
+V: answer {a} + ({n} / {x} - 1) * 1 day
+A: {a + days(n // x - 1)}
+R: You'll take the last ones on {a + days(n // x - 1)}.
+R: The box runs out on {a + days(n // x - 1)}.
+Q: so when do I need the new prescription by, the day after?
+V: answer {a} + {n} / {x} * 1 day
+A: {a + days(n // x)}
+R: Have it by {a + days(n // x)}.
+
+=== lunar-cycle-repeat
+k = 0..300
+let a = date(2026, 1, 1) + days(k)
+Q: The full moon was on {a}. If the next one is 29 or 30 days later, call it 30, which date is that?
+V: answer {a} + 30 days
+A: {a + days(30)}
+R: Around {a + days(30)}.
+R: {a + days(30)}, give or take a day.
+
+=== sabbatical-weeks
+k = 0..300
+w = 4..26
+let a = date(2026, 1, 1) + days(k)
+Q: Taking {w} weeks off starting {a}. First day back?
+V: answer {a} + {w} * 7 days
+A: {a + days(7*w)}
+R: First day back is {a + days(7*w)}.
+R: You're back on {a + days(7*w)}.
+Q: what weekday is that
+V: answer weekday({a} + {w} * 7 days)
+A: {weekday(a)}
+R: A {weekday(a):c}, same as you left.
+
+=== hours-per-day-project
+h = 20..120
+d = 5..20
+Q: I've got {h} hours of work left on the project and {d} working days. How many hours a day? Round to one decimal.
+V: answer round({h} / {d}, 1)
+A: {dec(Fraction(h, d), 1)}
+R: About {dec(Fraction(h, d), 1)} hours a day.
+R: {dec(Fraction(h, d), 1)} hours each day.
+Q: and with {d+3} days
+V: answer round({h} / {d+3}, 1)
+A: {dec(Fraction(h, d+3), 1)}
+R: About {dec(Fraction(h, d+3), 1)} hours a day.
+
+=== total-screen-time
+a = 1..4
+am = 0..55 / 5
+Q: My phone says I averaged {a} h {am} min screen time a day last week. Total for the week?
+V: answer 7 * ({a} h + {am} min) in min
+A: {7*(60*a+am)} min
+R: {7*(60*a+am)} minutes over the week.
+R: That's {7*(60*a+am)} minutes, yikes.
+Q: in hours?
+V: answer round(7 * ({a} h + {am} min) / 1 h, 1)
+A: {dec(Fraction(7*(60*a+am), 60), 1)}
+R: About {dec(Fraction(7*(60*a+am), 60), 1)} hours.
+
+=== hourglass-flips
+m = 3 | 5 | 10
+t = 30..120 / 30
+Q: With a {m}-minute sand timer, how many times do I flip it to time {t} minutes, counting the first turn?
+V: answer {t} / {m}
+A: {Fraction(t, m)}
+R: {Fraction(t, m)} times.
+R: You'd turn it {Fraction(t, m)} times.
+
+=== guard-rotation
+p = 3..6
+h = 2 | 4
+Q: {p:w} guards share a night watch from 10 pm to 6 am in {h}-hour turns. How many turns is the night split into?
+V: answer (time(6, 0) - time(22, 0) + 24 h) / {h} h
+A: {8 // h}
+R: {8 // h} turns.
+R: The night splits into {8 // h} turns.
+
+=== coffee-break-left
+a = 600..630 / 5
+l = 15 | 20 | 30
+t = 1..14
+Q: Break started {a:t}, I get {l} minutes and I've used {t}. When do I have to be back?
+V: answer time({a//60}, {a%60}) + {l} min
+A: time({(a+l)//60}, {(a+l)%60})
+R: Back by {a+l:t}.
+R: You're due back at {a+l:t}.
+Q: and how many minutes have I got left
+V: answer {l} min - {t} min
+A: {l-t} min
+R: {l-t} minutes left.
+
+
+=== time-since-woke
+w = 360..540 / 5
+n = 720..1380 / 5
+let d = n - w
+if d % 60 != 0
+Q: I've been up since {w:t} and it's now {n:t}. How long have I been awake?
+V: let up = time({n//60}, {n%60}) - time({w//60}, {w%60})
+   answer (hours: floor(up / 1 h), minutes: up mod 1 h)
+A: (hours: {d//60}, minutes: {d%60} min)
+R: {d//60} hours and {d%60} minutes.
+R: You've been awake {d//60} h {d%60} min.
+
+=== spring-forward
+s = 1320..1410 / 15
+w = 420..480 / 15
+Q: Clocks go forward an hour tonight. If I go to bed at {s:t} and get up at {w:t} on the new time, how much sleep do I actually get?
+V: answer (time({w//60}, {w%60}) - time({s//60}, {s%60}) + 24 h - 1 h) in h
+A: {Fraction(w - s + 1440 - 60, 60)} h
+R: Only {Fraction(w - s + 1440 - 60, 60)} hours, thanks to the clock change.
+R: {Fraction(w - s + 1440 - 60, 60)} hours.
+
+=== fall-back
+s = 1320..1410 / 15
+w = 420..480 / 15
+Q: clocks go back tonight so we get an extra hour. bed {s:t}, up {w:t} by the clock. hours of sleep?
+V: answer (time({w//60}, {w%60}) - time({s//60}, {s%60}) + 24 h + 1 h) in h
+A: {Fraction(w - s + 1440 + 60, 60)} h
+R: {Fraction(w - s + 1440 + 60, 60)} hours, lovely bonus.
+R: You'll get {Fraction(w - s + 1440 + 60, 60)} hours.
+
+=== weekly-hours-mixed
+m = 6..9
+t = 6..9
+f = 3..6
+Q: Monday and Tuesday I do {m} hours, Wednesday off, Thursday {t}, Friday a short {f}. Weekly total?
+V: answer 2 * {m} h + {t} h + {f} h
+A: {2*m + t + f} h
+R: {2*m + t + f} hours this week.
+R: That's {2*m + t + f} hours.
+Q: and if I pick up a Saturday too, {m} hours
+V: answer 2 * {m} h + {t} h + {f} h + {m} h
+A: {3*m + t + f} h
+R: Then {3*m + t + f} hours.
+
+=== dates-from-weeks-pregnant
+k = 0..300
+w = 8..30
+let a = date(2026, 1, 1) + days(k)
+also: 40
+Q: At my scan on {a} they said I'm {w} weeks along. On what date will I be 40 weeks?
+V: answer {a} + (40 - {w}) * 7 days
+A: {a + days(7*(40-w))}
+R: You'll hit 40 weeks on {a + days(7*(40-w))}.
+R: {a + days(7*(40-w))}.
+
+=== bread-maker-delay
+r = 360..480 / 15
+p = 180 | 200 | 240
+Q: The bread maker programme takes {p} minutes and I want fresh bread at {r:t} in the morning. What time should the programme start?
+V: answer time({r//60}, {r%60}) - {p} min
+A: time({(r-p)%1440//60}, {(r-p)%1440%60})
+R: Set it to start at {(r-p)%1440:t}.
+R: {(r-p)%1440:t}, and wake up to warm bread.
+
+=== bike-hire-hours
+a = 540..660 / 30
+b = 840..1080 / 30
+r = 4..12
+Q: Hired a bike {a:T}, back {b:T}, {r} pounds per hour or part of an hour. Bill?
+V: answer ceiling((time({b//60}, {b%60}) - time({a//60}, {a%60})) / 1 h) * {r}
+A: {-(-(b-a)//60) * r}
+R: £{-(-(b-a)//60) * r}.
+R: That's {-(-(b-a)//60) * r} pounds.
+Q: what if I'd brought it back half an hour earlier
+V: answer ceiling((time({b//60}, {b%60}) - 0.5 h - time({a//60}, {a%60})) / 1 h) * {r}
+A: {-(-(b-30-a)//60) * r}
+R: Then it's {-(-(b-30-a)//60) * r} pounds.
+
+=== grandpa-age-when
+gb = 1930..1955
+e = 1960..2000
+if e - gb >= 10
+ev = they built the bridge | the old photo on the mantelpiece was taken | the village fair started
+Q: Grandpa was born in {gb}. How old was he in {e}, the year {ev}?
+V: answer {e} - {gb}
+A: {e - gb}
+R: He was about {e - gb}.
+R: {e - gb}, give or take a birthday.
+
+=== years-married-silver
+wy = 1990..2010
+Q: If we married in {wy}, which year is our silver anniversary, the 25th?
+V: answer {wy} + 25
+A: {wy + 25}
+R: {wy + 25}.
+R: Your silver falls in {wy + 25}.
+
+=== age-half-parent
+p = 30..60
+c = 5..20
+if p > 2 * c
+Q: When will my kid be exactly half my age? I'm {p}, she's {c}.
+V: symbol x
+   answer solve {c} + x = ({p} + x) / 2 for x
+A: x = {p - 2*c}
+R: In {p - 2*c} years.
+R: {p - 2*c} years from now.
+Q: how old will I be
+V: answer {p} + ({p} - 2 * {c})
+A: {2*p - 2*c}
+R: You'll be {2*p - 2*c}.
+
+=== age-older-by-how
+a = 1960..2010
+mo1 = 1..12
+dd1 = 1..28
+b = 1960..2010
+mo2 = 1..12
+dd2 = 1..28
+let x = date(a, mo1, dd1)
+let y = date(b, mo2, dd2)
+if x < y
+Q: I was born {x}, my partner {y}. How many days older am I?
+V: answer {y} - {x}
+A: {(y - x).days} days
+R: You're {(y - x).days:,} days older.
+R: {(y - x).days:,} days.
+
+=== cousin-ages-diff-years
+a = 3..30
+b = 3..30
+if a != b
+Q: My cousin is {a} and I'm {b}. In {a+b} years what's the age difference?
+V: answer abs({a} - {b})
+A: {abs(a - b)}
+R: Still {abs(a - b)} years, it never changes.
+R: {abs(a - b)} years.
+
+=== twice-ten-years
+c = 5..20
+k = 5..25
+if 20 <= c + k <= 42
+Q: My son is {c}. I'll be twice his age in {k} years. How old am I now?
+V: answer 2 * ({c} + {k}) - {k}
+A: {2*(c+k) - k}
+R: You're {2*(c+k) - k}.
+R: {2*(c+k) - k} right now.
+Q: how old will he be then
+V: answer {c} + {k}
+A: {c + k}
+R: He'll be {c + k}.
+
+=== shift-every-fourth-day
+k = 0..300
+c = 3 | 4 | 5
+n = 2..10
+let a = date(2026, 1, 1) + days(k)
+Q: I'm on call every {c:o} day. Last one was {a}. When do I do my {n:o} on-call, if the next one is my first?
+V: answer {a} + {n} * {c} days
+A: {a + days(n*c)}
+R: Your {n:o} is {a + days(n*c)}.
+R: {a + days(n*c)}.
+
+=== weekend-shifts-count
+k = 0..300
+w = 4..12
+let a = date(2026, 1, 1) + days(k)
+if a.weekday() == 5
+Q: Saturday and Sunday shifts each weekend from Saturday {a}, for {w} weekends. How many shifts?
+V: answer 2 * {w}
+A: {2*w}
+R: {2*w} shifts.
+R: That's {2*w} shifts in all.
+Q: and the date of the last one
+V: answer {a} + ({w} - 1) * 7 days + 1 day
+A: {a + days(7*(w-1) + 1)}
+R: The last is Sunday {a + days(7*(w-1) + 1)}.
+
+=== zone-arrive-same-day
+dep = 600..900 / 15
+fh = 6..9
+z = 4..7
+Q: Leaving Paris {dep:t}, {fh} hour flight west to somewhere {z} hours behind Paris. Local arrival?
+V: answer time({dep//60}, {dep%60}) + {fh} h - {z} h
+A: time({(dep+60*fh-60*z)//60}, {(dep+60*fh-60*z)%60})
+R: You arrive at {dep+60*fh-60*z:t} local time.
+R: {dep+60*fh-60*z:T} there.
+Q: so how much later than I left, on the clock?
+V: answer {fh} h - {z} h
+A: {fh - z} h
+R: Only {fh - z} hours later on the clock.
+
+=== timer-cooking-pasta
+s = 1110..1230 / 1
+b = 8..12
+w = 8..14
+Q: Water should boil in {w} minutes, then the pasta takes {b}. It's {s:t}. When do I eat?
+V: answer time({s//60}, {s%60}) + {w} min + {b} min
+A: time({(s+w+b)//60}, {(s+w+b)%60})
+R: Pasta's ready at {s+w+b:t}.
+R: Dinner at {s+w+b:t}.
+Q: if the water takes 5 minutes longer
+V: answer time({s//60}, {s%60}) + {w} min + 5 min + {b} min
+A: time({(s+w+5+b)//60}, {(s+w+5+b)%60})
+R: Then {s+w+5+b:t}.
+
+=== swim-training-weekly
+s = 4..7
+m = 45..90 / 15
+Q: I train {s:w} mornings a week, {m} minutes in the pool each time. Hours a month, if a month is four weeks?
+V: answer 4 * {s} * {m} min in h
+A: {Fraction(4*s*m, 60)} h
+R: {Fraction(4*s*m, 60)} hours a month.
+R: That's {Fraction(4*s*m, 60)} hours in the pool.
+
+=== countdown-new-year-minutes
+t = 1380..1435 / 1
+Q: it's {t:t} on New Year's Eve, how many minutes left till midnight
+V: answer time(0, 0) - time({t//60}, {t%60}) + 24 h
+A: {1440 - t} min
+R: {1440 - t} minutes to go!
+R: Just {1440 - t} minutes.
+
+=== gap-between-dates-months
+m1 = 1..6
+m2 = 7..12
+d = 1..28
+Q: From {date(2026, m1, d)} to {date(2026, m2, d)}, how many days exactly?
+V: answer {date(2026, m2, d)} - {date(2026, m1, d)}
+A: {(date(2026, m2, d) - date(2026, m1, d)).days} days
+R: {(date(2026, m2, d) - date(2026, m1, d)).days} days.
+R: Exactly {(date(2026, m2, d) - date(2026, m1, d)).days} days.
+
+=== chores-rota-whose-turn
+k = 0..300
+n = 5..60
+who = Ella | Sam | Noor
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+let names = ["Ella", "Sam", "Noor"]
+let rot = names[names.index(who):] + names[:names.index(who)]
+let turn = rot[n % 3]
+Q: Three of us take turns washing up, one day each: Ella, then Sam, then Noor, then back to Ella. {who} did it on {a}. Whose turn is it on {b}?
+V: let order = {rot}
+   answer get(order, ({b} - {a}) / 1 day mod 3 + 1)
+A: "{turn}"
+R: It's {turn}'s turn.
+R: {turn} is on washing-up duty.
+
+=== visa-ninety-in-180
+k = 0..300
+n = 10..80
+let a = date(2026, 1, 1) + days(k)
+also: 90
+Q: Schengen lets me stay 90 days. I arrive {a} and I've already used {n} days this period. The day I arrive counts too. What's the last day I can stay if I stay straight through?
+V: answer {a} + (90 - {n} - 1) * 1 day
+A: {a + days(90 - n - 1)}
+R: Your last day would be {a + days(90 - n - 1)}.
+R: Stay until {a + days(90 - n - 1)} at the most.
+
+=== cycle-tracker
+k = 0..300
+c = 24..35
+let a = date(2026, 1, 1) + days(k)
+Q: My cycle is usually {c} days and my last one started {a}. When should the next start?
+V: answer {a} + {c} days
+A: {a + days(c)}
+R: Around {a + days(c)}.
+R: Expect it about {a + days(c)}.
+Q: and the one after that?
+V: answer {a} + 2 * {c} days
+A: {a + days(2*c)}
+R: Roughly {a + days(2*c)}.
+
+=== boiled-egg-batch
+n = 2..4
+m = 6..10
+Q: Only six eggs fit in the pan and I need {6*n}. Each batch boils {m} minutes. How long for all of them?
+V: answer {6*n} / 6 * {m} min
+A: {n*m} min
+R: {n*m} minutes in all.
+R: That's {n*m} minutes of boiling.
+
+=== work-anniversary-years
+sy = 1995..2022
+mo = 1..12
+dd = 1..28
+y = 2026 | 2027
+Q: Started at the company on {date(sy, mo, dd)}. On that date in {y}, how many years will it be?
+V: answer {y} - {sy}
+A: {y - sy}
+R: {y - sy} years.
+R: Your {y - sy:o} work anniversary.
+
+=== countdown-gig-weeks-days
+k = 0..300
+n = 15..120
+let a = date(2026, 1, 1) + days(k)
+let b = a + days(n)
+if n % 7 != 0
+Q: The gig is on {b}! It's {a}. Weeks and days to go?
+V: let left = ({b} - {a}) / 1 day
+   answer (weeks: floor(left / 7), days: left mod 7)
+A: (weeks: {n // 7}, days: {n % 7})
+R: {n // 7} weeks and {n % 7} days!
+R: {n // 7} weeks, {n % 7} days to go.

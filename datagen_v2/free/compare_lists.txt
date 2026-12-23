@@ -1,0 +1,4447 @@
+=== phone-deals
+a = 12..25
+b = 8..20
+d = 15..60 / 5
+if a != b and 12 * a != 12 * b + d
+let fa = 12 * a
+let fb = 12 * b + d
+Q: Two phone deals. One is {a:2} a month flat, the other is {b:2} a month but there's a {d:2} connection fee up front. Over a year, which works out cheaper and by how much?
+V: let flat = 12 * {a}
+let other = 12 * {b} + {d}
+answer (cheaper: if flat < other then "flat" else "with fee", saving: abs(flat - other))
+A: (cheaper: "{"flat" if fa < fb else "with fee"}", saving: {abs(fa - fb)})
+R: Over a year the {"flat deal" if fa < fb else "one with the fee"} wins, by {abs(fa - fb):2}.
+R: Go with the {"flat one" if fa < fb else "deal with the fee"}: it saves you {abs(fa - fb):2} over twelve months.
+Q: what about over two years?
+V: let flat = 24 * {a}
+let other = 24 * {b} + {d}
+answer (cheaper: if flat < other then "flat" else "with fee", saving: abs(flat - other))
+A: (cheaper: "{"flat" if 24*a < 24*b + d else "with fee"}", saving: {abs(24*a - 24*b - d)})
+R: Over two years the {"flat deal" if 24*a < 24*b + d else "deal with the fee"} is cheaper, by {abs(24*a - 24*b - d):2}.
+
+=== cereal-boxes
+p1 = 2.00..3.50 / 0.05
+p2 = 2.80..5.40 / 0.05
+if p1 * 3 != p2 * 2
+let s1 = p1 / 5
+let s2 = p2 / 7.5
+Q: cereal: 500 g box at {p1:2} or the 750 g one at {p2:2}. which is the better buy?
+V: let small = {p1} / 500 * 100
+let big = {p2} / 750 * 100
+answer if small < big then "500 g box" else "750 g box"
+A: "{"500 g box" if s1 < s2 else "750 g box"}"
+R: The {"500 g box" if s1 < s2 else "750 g box"} is better value.
+R: Go for the {"500 g" if s1 < s2 else "750 g"} one, it's cheaper per gram.
+Q: by how much per 100 g?
+V: let small = {p1} / 500 * 100
+let big = {p2} / 750 * 100
+answer round(abs(small - big), 2)
+A: {dec(abs(s1 - s2), 2)}
+R: About {dec(abs(s1 - s2), 2)} less for every 100 g.
+
+=== bus-or-bike
+w = 5..15
+b = 20..45
+c = 25..50
+n = 5..15
+if b + w != c
+Q: I can take the bus, which is {b} minutes plus a {w} minute walk to the stop, or cycle, which takes me about {c} minutes. Which gets me there sooner?
+V: let bus = {b} min + {w} min
+let bike = {c} min
+answer (quicker: if bus < bike then "bus" else "bike", by: abs(bus - bike))
+A: (quicker: "{"bus" if b + w < c else "bike"}", by: {abs(b + w - c)} min)
+R: The {"bus" if b + w < c else "bike"} is quicker, by {abs(b + w - c)} minutes.
+R: {"Take the bus" if b + w < c else "Cycle"}: it saves you {abs(b + w - c)} minutes.
+Q: and if the bus is running {n:w} minutes late?
+V: let bus = {b} min + {w} min + {n} min
+let bike = {c} min
+answer (quicker: if bus < bike then "bus" else "bike", by: abs(bus - bike))
+A: (quicker: "{"bus" if b + w + n < c else "bike"}", by: {abs(b + w + n - c)} min)
+R: Then the {"bus still wins" if b + w + n < c else "bike wins"}, by {abs(b + w + n - c)} minutes.
+
+=== three-quotes
+a = 380..900 / 10
+b = 380..900 / 10
+c = 380..900 / 10
+if len(set([a, b, c])) == 3 and b - 50 != a and b - 50 != c
+let lo = min(a, b, c)
+let hi = max(a, b, c)
+let who = "Dave" if a == lo else ("Kasia" if b == lo else "the app guy")
+Q: Got three quotes for the bathroom tap and pipes: Dave said {a:2}, Kasia {b:2}, and the guy from the app wants {c:2}. Who's cheapest, and how far under the dearest is that?
+V: let q = {{"Dave": {a}, "Kasia": {b}, "the app guy": {c} }}
+let low = min(values(q))
+answer (cheapest: first([k for k in keys(q) where get(q, k) = low]), under: max(values(q)) - low)
+A: (cheapest: "{who}", under: {hi - lo})
+R: {who:c} is cheapest at {lo:2}, which is {hi - lo:2} under the dearest.
+R: Cheapest is {who}, {hi - lo:2} less than the top quote.
+Q: kasia says she'll knock 50 off. does that change it?
+V: let q = {{"Dave": {a}, "Kasia": {b} - 50, "the app guy": {c} }}
+let low = min(values(q))
+answer first([k for k in keys(q) where get(q, k) = low])
+A: "{"Dave" if a == min(a, b - 50, c) else ("Kasia" if b - 50 == min(a, b - 50, c) else "the app guy")}"
+R: {("Yes, now Kasia is the cheapest." if who != "Kasia" else "No, Kasia was already cheapest and still is.") if b - 50 == min(a, b - 50, c) else ("No, " + ("Dave" if a == min(a, b - 50, c) else "the app guy") + " is still cheapest.")}
+
+=== taxi-or-train
+n = 2..6
+t = 30..80
+f = 6.50..18.00 / 0.50
+if n * f != t
+Q: there's {n:w} of us going to the airport. Taxi is {t:2} for the car, the train is {f:2} each. Which do we do?
+V: let taxi = {t}
+let train = {n} * {f}
+answer (cheaper: if taxi < train then "taxi" else "train", saving: abs(taxi - train))
+A: (cheaper: "{"taxi" if t < n*f else "train"}", saving: {abs(t - n*f)})
+R: {"Take the taxi" if t < n*f else "Take the train"}, it's {abs(t - n*f):2} cheaper for the group.
+R: The {"taxi" if t < n*f else "train"}; that saves {abs(t - n*f):2} between you.
+Q: and per person, how much is the taxi?
+V: answer round({t} / {n}, 2)
+A: {dec(t / n, 2)}
+R: The taxi comes to {dec(t / n, 2):2} each.
+
+=== gym-or-pay
+m = 25..55
+p = 4.00..9.00 / 0.50
+v = 4..14
+if m != p * v
+Q: Is the monthly gym pass worth it for me? It's {m:2} a month, or {p:2} a visit if I just pay at the door, and I go about {v:w} times a month.
+V: let pass = {m}
+let door = {v} * {p}
+answer (worth_it: pass < door, difference: abs(pass - door))
+A: (worth_it: {m < v * p}, difference: {abs(m - v*p)})
+R: {"Yes, the pass saves you " if m < v*p else "No, paying at the door is cheaper by "}{abs(m - v*p):2} a month.
+R: {"Yes" if m < v*p else "No"}: the gap is {abs(m - v*p):2} a month {"in favour of the pass" if m < v*p else "in favour of paying each time"}.
+
+=== battery-packs
+a = 2.50..4.50 / 0.10
+b = 6.00..12.00 / 0.10
+if 3 * a != b
+Q: AA batteries, a 4-pack is {a:2} and the 12-pack is {b:2}. Per battery, which is cheaper and by how much?
+V: let small = {a} / 4
+let big = {b} / 12
+answer (cheaper: if small < big then "4-pack" else "12-pack", per_battery: round(abs(small - big), 2))
+A: (cheaper: "{"4-pack" if a/4 < b/12 else "12-pack"}", per_battery: {dec(abs(a/4 - b/12), 2)})
+R: The {"4-pack" if a/4 < b/12 else "12-pack"} is cheaper, by about {dec(abs(a/4 - b/12), 2):2} a battery.
+R: {"4-pack" if a/4 < b/12 else "12-pack"}, around {dec(abs(a/4 - b/12), 2):2} less each.
+
+=== budget-groceries
+b = 40..90 / 5
+x = 8.50..22.00 / 0.10
+y = 5.00..18.00 / 0.10
+z = 3.00..15.00 / 0.10
+w = 6..14
+if abs(b - x - y - z) >= 1 and abs(b - x - y - z - w) >= 1
+let t = x + y + z
+Q: I've got {b} quid for the shop. In the basket so far: meat {x:2}, veg and fruit {y:2}, bread and milk {z:2}. Am I still under?
+V: let spent = {x} + {y} + {z}
+answer (under: spent <= {b}, left: {b} - spent)
+A: (under: {t <= b}, left: {b - t})
+R: {"Yes, you've still got " if t <= b else "No, you're over by "}{abs(b - t):2}.
+R: {"Yes" if t <= b else "No"}, {abs(b - t):2} {"to spare" if t <= b else "too much"}.
+Q: add a bottle of wine for {w:2}
+V: let spent = {x} + {y} + {z} + {w}
+answer (under: spent <= {b}, left: {b} - spent)
+A: (under: {t + w <= b}, left: {b - t - w})
+R: {"Still under, with " if t + w <= b else "Now you're over, by "}{abs(b - t - w):2}{" left" if t + w <= b else ""}.
+
+=== suitcase-limit
+lim = 20 | 23 | 25
+a = 2.5..5.0 / 0.5
+c = 8.0..16.0 / 0.5
+s = 1.0..4.0 / 0.5
+if a + c + s != lim
+let t = a + c + s
+Q: the airline allows {lim} kg. bag on its own is {a} kg, then I'm adding {c} kg of clothes and {s} kg of shoes. over or not?
+V: let total = {a} kg + {c} kg + {s} kg
+answer (over: total > {lim} kg, total: total)
+A: (over: {t > lim}, total: {t} kg)
+R: {"Yes, you're over" if t > lim else "No, you're fine"}: the bag comes to {t} kg.
+R: {"Yes" if t > lim else "No"}. {t} kg against the {lim} kg limit.
+Q: how much room is left, or how much do I need to take out?
+V: answer {lim} kg - ({a} kg + {c} kg + {s} kg)
+A: {lim - t} kg
+R: {"You've got " + vnum(lim - t) + " kg spare." if t < lim else "Take out " + vnum(t - lim) + " kg."}
+
+=== catch-the-train
+d = 435..495 / 5
+w = 8..20
+c = 10..25
+k = 2..8
+if d + w + c != 540
+Q: Train goes at 9. If I leave the house at {d:t}, walk {w} minutes to the tram, ride it {c} minutes, will I make it?
+V: let arrive = time({d // 60}, {d % 60}) + {w} min + {c} min
+answer (made_it: arrive <= time(9, 0), arrive: arrive)
+A: (made_it: {d + w + c <= 540}, arrive: time({(d+w+c)//60}, {(d+w+c)%60}))
+R: {"Yes, you'll be there at " if d + w + c <= 540 else "No, you'd only get there at "}{d + w + c:t}.
+R: {"Yes" if d + w + c <= 540 else "No"}, you'd arrive at {d + w + c:t}.
+Q: what if I wait {k} minutes for the tram?
+V: let arrive = time({d // 60}, {d % 60}) + {w} min + {k} min + {c} min
+answer (made_it: arrive <= time(9, 0), arrive: arrive)
+A: (made_it: {d + w + c + k <= 540}, arrive: time({(d+w+c+k)//60}, {(d+w+c+k)%60}))
+R: {"Still yes, you'd get there at " if d + w + c + k <= 540 else "Then no, you'd arrive at "}{d + w + c + k:t}.
+
+=== test-average
+a = 55..98
+b = 55..98
+c = 55..98
+d = 55..98
+e = 55..98
+let xs = [a, b, c, d, e]
+let need = 80 * 6 - sum(xs)
+if 0 < need <= 100
+Q: My test scores this term: {a}, {b}, {c}, {d}, {e}. What's my average?
+V: let scores = {xs}
+answer round(mean(scores), 1)
+A: {dec(sum(xs) / 5, 1)}
+R: Your average is {dec(sum(xs) / 5, 1)}.
+R: That averages out to {dec(sum(xs) / 5, 1)}.
+Q: I need an 80 average to get into the advanced class. What do I need on the next test?
+V: let scores = {xs}
+answer 80 * (length(scores) + 1) - sum(scores)
+A: {need}
+R: You'd need {need} on the next one.
+R: A {need} next time gets you to an 80 average.
+
+=== step-week
+a = 4000..14000 / 100
+b = 4000..14000 / 100
+c = 4000..14000 / 100
+d = 4000..14000 / 100
+e = 4000..14000 / 100
+f = 4000..14000 / 100
+g = 4000..14000 / 100
+let xs = [a, b, c, d, e, f, g]
+if len(set(xs)) == 7 and 0 < sum(1 for x in xs if x >= 10000) < 7
+let top = max(xs)
+let day = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][xs.index(top)]
+Q: steps this week from my watch
+Mon {a:,}
+Tue {b:,}
+Wed {c:,}
+Thu {d:,}
+Fri {e:,}
+Sat {f:,}
+Sun {g:,}
+which was my best day?
+V: let steps = {{"Monday": {a}, "Tuesday": {b}, "Wednesday": {c}, "Thursday": {d}, "Friday": {e}, "Saturday": {f}, "Sunday": {g} }}
+let best = max(values(steps))
+answer (day: first([k for k in keys(steps) where get(steps, k) = best]), steps: best)
+A: (day: "{day}", steps: {top})
+R: {day} was your best day, with {top:,} steps.
+R: Your best was {day}: {top:,} steps.
+Q: how many days did I hit 10,000?
+V: let steps = {xs}
+answer count s in steps where s >= 10000
+A: {sum(1 for x in xs if x >= 10000)}
+R: You hit 10,000 on {sum(1 for x in xs if x >= 10000)} day{sum(1 for x in xs if x >= 10000):s}.
+
+=== receipt-total
+m = 0.95..1.80 / 0.05
+e = 2.20..3.90 / 0.05
+b = 1.10..2.60 / 0.05
+c = 2.80..6.50 / 0.05
+err = 0 | 0 | 1 | -1 | 0.50 | 2
+let t = m + e + b + c
+let g = t + err
+Q: milk {m:2}, eggs {e:2}, bread {b:2}, cheese {c:2}, total {g:2}. Is that right? Feels off.
+V: let items = [{m}, {e}, {b}, {c}]
+answer (right: sum(items) = {g}, actual: sum(items))
+A: (right: {t == g}, actual: {t})
+R: {"Yes, it adds up to " if t == g else "No, it should be "}{t:2}.
+R: {"Yes" if t == g else "No"}, the four come to {t:2}.
+
+=== bowling-night
+a = 95..210
+b = 95..210
+c = 95..210
+d = 95..210
+if len(set([a, b, c, d])) == 4
+let xs = sorted([a, b, c, d])
+let win = ["Tom", "Priya", "Ade", "Lou"][[a, b, c, d].index(xs[3])]
+Q: Bowling last night, Tom {a}, Priya {b}, Ade {c}, Lou {d}. who won and by how many over second place?
+V: let s = {{"Tom": {a}, "Priya": {b}, "Ade": {c}, "Lou": {d} }}
+let top = max(values(s))
+let second = max([x for x in values(s) where x != top])
+answer (winner: first([k for k in keys(s) where get(s, k) = top]), margin: top - second)
+A: (winner: "{win}", margin: {xs[3] - xs[2]})
+R: {win} won, {xs[3] - xs[2]} pins ahead of second.
+R: {win} took it by {xs[3] - xs[2]}.
+Q: and the gap between first and last?
+V: let s = [{a}, {b}, {c}, {d}]
+answer max(s) - min(s)
+A: {xs[3] - xs[0]}
+R: {xs[3] - xs[0]} pins between first and last.
+
+=== parcel-weights
+a = 0.8..5.5 / 0.1
+b = 0.8..5.5 / 0.1
+c = 0.8..5.5 / 0.1
+d = 0.8..5.5 / 0.1
+e = 0.8..5.5 / 0.1
+lim = 2 | 3 | 4
+let xs = [a, b, c, d, e]
+let over = sum(1 for x in xs if x > lim)
+if lim not in xs
+Q: Sending five parcels: {a}, {b}, {c}, {d} and {e} kg. The courier charges extra on anything over {lim} kg. How many of them get the surcharge?
+V: let parcels = [{a} kg, {b} kg, {c} kg, {d} kg, {e} kg]
+answer count p in parcels where p > {lim} kg
+A: {over}
+R: {over} of them {"is" if over == 1 else "are"} over {lim} kg.
+R: {over:c} will cost extra.
+Q: what do they weigh altogether?
+V: answer {a} kg + {b} kg + {c} kg + {d} kg + {e} kg
+A: {sum(xs)} kg
+R: {sum(xs)} kg in total.
+
+=== best-months
+j = 1200..4800 / 50
+f = 1200..4800 / 50
+m = 1200..4800 / 50
+a = 1200..4800 / 50
+y = 1200..4800 / 50
+u = 1200..4800 / 50
+let xs = [j, f, m, a, y, u]
+if len(set(xs)) == 6
+let top = sorted(xs, reverse=True)[:3]
+Q: Sales for the stall, first half of the year: Jan {j}, Feb {f}, Mar {m}, Apr {a}, May {y}, Jun {u}. Sort them high to low and give me the top three figures.
+V: let sales = reverse(sort({xs}))
+answer [get(sales, i) for i in 1..3]
+A: {top}
+R: The top three are {top[0]}, {top[1]} and {top[2]}.
+R: Highest first: {top[0]}, then {top[1]}, then {top[2]}.
+Q: and those three together?
+V: let sales = reverse(sort({xs}))
+answer sum([get(sales, i) for i in 1..3])
+A: {sum(top)}
+R: Together they make {sum(top)}.
+
+=== parkrun-times
+a = 26..34
+b = 25..33
+c = 24..32
+d = 23..31
+e = 22..30
+if a > e
+Q: parkrun times since I started, in minutes: {a}, {b}, {c}, {d}, {e}. how much faster is my latest than my first?
+V: let times = [{a} min, {b} min, {c} min, {d} min, {e} min]
+answer first(times) - last(times)
+A: {a - e} min
+R: Your latest is {a - e} minutes faster than your first.
+R: {a - e} minutes quicker. Nice work.
+Q: and what's my best time?
+V: answer min([{a} min, {b} min, {c} min, {d} min, {e} min])
+A: {min(a, b, c, d, e)} min
+R: Your best is {min(a, b, c, d, e)} minutes.
+
+=== shopping-forgot
+a = 2..9
+b = 2..9
+c = 2..9
+d = 2..9
+x = 3..15
+Q: ok so the party stuff: plates {a}, cups {b}, napkins {c}, balloons {d}. what's that come to
+V: answer {a} + {b} + {c} + {d}
+A: {a + b + c + d}
+R: That comes to {a + b + c + d}.
+R: {a + b + c + d} for the lot.
+Q: forgot the candles, add {x}
+V: answer {a} + {b} + {c} + {d} + {x}
+A: {a + b + c + d + x}
+R: With the candles it's {a + b + c + d + x}.
+
+=== owes-me
+t = 12..40
+s = 12..40
+k = 12..40
+j = 12..40
+Q: Who owes me what from the trip: Tom {t}, Sara {s}, Kofi {k}, Jules {j}. How much am I waiting on in total?
+V: let owed = [{t}, {s}, {k}, {j}]
+answer sum(owed)
+A: {t + s + k + j}
+R: You're owed {t + s + k + j} altogether.
+R: {t + s + k + j} in total.
+Q: leave out Tom, he paid me back
+V: let owed = [{s}, {k}, {j}]
+answer sum(owed)
+A: {s + k + j}
+R: Without Tom it's {s + k + j}.
+R: Then you're still waiting on {s + k + j}.
+
+=== teams-of-five
+n = 17..38
+k = 4 | 5 | 6
+if n % k != 0
+Q: {n} kids at football practice, coach wants teams of {k:w}. How many full teams, and how many left over?
+V: answer (teams: {n} div {k}, left_over: {n} mod {k})
+A: (teams: {n // k}, left_over: {n % k})
+R: {n // k} full teams, with {n % k} kid{n % k:s} left over.
+R: That makes {n // k} teams and {n % k} spare.
+Q: what about teams of {k + 1}?
+V: answer (teams: {n} div {k + 1}, left_over: {n} mod {k + 1})
+A: (teams: {n // (k + 1)}, left_over: {n % (k + 1)})
+R: Then {n // (k + 1)} teams and {n % (k + 1)} left over.
+
+=== diet-before-after
+a1 = 68..105
+b1 = 72..115
+c1 = 58..90
+la = 2..11
+lb = 2..11
+lc = 2..11
+let a2 = a1 - la
+let b2 = b1 - lb
+let c2 = c1 - lc
+if len(set([la, lb, lc])) == 3
+let lost = [a1 - a2, b1 - b2, c1 - c2]
+let who = ["Mum", "Dad", "Gran"][lost.index(max(lost))]
+Q: We did a family challenge. Before and after, in kg: Mum {a1} to {a2}, Dad {b1} to {b2}, Gran {c1} to {c2}. Who lost the most?
+V: let lost = {{"Mum": {a1} - {a2}, "Dad": {b1} - {b2}, "Gran": {c1} - {c2} }}
+let most = max(values(lost))
+answer (who: first([k for k in keys(lost) where get(lost, k) = most]), kg: most)
+A: (who: "{who}", kg: {max(lost)})
+R: {who} lost the most, {max(lost)} kg.
+R: {who} wins it with {max(lost)} kg off.
+Q: and all three together?
+V: answer ({a1} - {a2}) + ({b1} - {b2}) + ({c1} - {c2})
+A: {sum(lost)}
+R: {sum(lost)} kg between the three of you.
+
+=== above-five
+a = 1..12
+b = 1..12
+c = 1..12
+d = 1..12
+e = 1..12
+f = 1..12
+k = 4..8
+if any(x > k for x in [a, b, c, d, e, f])
+Q: {a}, {b}, {c}, {d}, {e}, {f}: how many are above {k}?
+V: answer count x in [{a}, {b}, {c}, {d}, {e}, {f}] where x > {k}
+A: {sum(1 for x in [a, b, c, d, e, f] if x > k)}
+R: {sum(1 for x in [a, b, c, d, e, f] if x > k)} of them.
+R: {sum(1 for x in [a, b, c, d, e, f] if x > k):c} are above {k}.
+
+=== boxes-each
+n = 6..40
+k = 6..48
+r = 2..5
+Q: {n} boxes {k} each total?
+V: answer {n} * {k}
+A: {n * k}
+R: {n * k} in total.
+R: That's {n * k}.
+Q: {r} of the boxes are damaged, what's left in the good ones
+V: answer ({n} - {r}) * {k}
+A: {(n - r) * k}
+R: Then {(n - r) * k} in the good boxes.
+
+=== bike-savings
+a = 5..30
+b = 5..30
+c = 5..30
+d = 5..30
+p = 120..260 / 10
+if p > a + b + c + d
+Q: I want a bike that costs {p} dollars. I saved {a} in week one, {b} in week two, {c} in week three and {d} this week. How much more do I need?
+V: let saved = [{a}, {b}, {c}, {d}]
+answer {p} - sum(saved)
+A: {p - a - b - c - d}
+R: You need {p - a - b - c - d} more dollars.
+R: {p - a - b - c - d} dollars to go, keep it up!
+Q: if I keep saving {d} a week, how many more weeks?
+V: let saved = [{a}, {b}, {c}, {d}]
+answer ceiling(({p} - sum(saved)) / {d})
+A: {ceil((p - a - b - c - d) / d)}
+R: About {ceil((p - a - b - c - d) / d)} more week{ceil((p - a - b - c - d) / d):s}.
+
+=== paint-tins
+w = 3.0..5.5 / 0.5
+h = 2.3 | 2.4 | 2.5
+n = 2..4
+cov = 10 | 12 | 13
+if n * cov != 2 * w * h
+let need = 2 * w * h
+Q: Painting two walls, each one {w} m wide and {h} m high. I've got {n:w} tins and the tin says it covers {cov} square metres. Enough for one coat?
+V: let walls = 2 * {w} m * {h} m
+let paint = {n} * {cov} m^2
+answer (enough: paint >= walls, walls: walls, tins: paint)
+A: (enough: {n * cov >= need}, walls: {need} m^2, tins: {n * cov} m^2)
+R: {"Yes" if n * cov >= need else "No"}: the walls are {need} square metres and the tins cover {n * cov}.
+R: {"Yes, that's enough" if n * cov >= need else "No, not quite"}, you've got {need} square metres to cover.
+Q: and for two coats?
+V: let walls = 2 * {w} m * {h} m
+let paint = {n} * {cov} m^2
+answer (enough: paint >= 2 * walls, short: max(2 * walls - paint, 0 m^2))
+A: (enough: {n * cov >= 2 * need}, short: {max(2 * need - n * cov, 0)} m^2)
+R: {"Yes, even two coats fit." if n * cov >= 2 * need else "No, you'd be " + vnum(2 * need - n * cov) + " square metres short."}
+
+=== overdraft-check
+bal = 300..1200 / 10
+r = 450..900 / 10
+e = 40..120
+p = 25..60
+c = 50..180
+lim = 100 | 200 | 250
+if bal - r - e - p - c != -lim
+let end = bal - r - e - p - c
+Q: Balance is {bal:2}. Before payday I've got rent {r:2}, electric {e:2}, phone {p:2} and the credit card {c:2} going out. My overdraft limit is {lim}. Do I go past it?
+V: let after = {bal} - ({r} + {e} + {p} + {c})
+answer (past_limit: after < -{lim}, balance_after: after)
+A: (past_limit: {end < -lim}, balance_after: {end})
+R: {"Yes, you'd end at " if end < -lim else "No, you'd end at "}{end:2}{", past the " + cash(lim) + " limit." if end < -lim else "."}
+R: {"Yes" if end < -lim else "No"}, after those four you're at {end:2}.
+
+=== data-weeks
+a = 2.5..7.5 / 0.5
+b = 2.5..7.5 / 0.5
+c = 2.5..7.5 / 0.5
+plan = 15 | 20 | 25
+if a + b + c != plan
+Q: three weeks into the month I've used {a} GB, {b} GB and {c} GB of my {plan} GB plan. am I already over?
+V: let used = {a} + {b} + {c}
+answer (over: used > {plan}, used: used)
+A: (over: {a + b + c > plan}, used: {a + b + c})
+R: {"Yes, you've used " if a + b + c > plan else "No, you've used "}{a + b + c} GB of {plan}.
+R: {"Yes" if a + b + c > plan else "No"}, {a + b + c} GB so far.
+Q: how much is left for the last week then?
+V: answer {plan} - ({a} + {b} + {c})
+A: {plan - a - b - c}
+R: {"You've got " + vnum(plan - a - b - c) + " GB left." if a + b + c < plan else "Nothing, you're already " + vnum(a + b + c - plan) + " GB over."}
+
+=== book-shelf
+s = 60 | 75 | 80 | 90
+a = 12..28
+b = 12..28
+c = 12..28
+d = 12..28
+if a + b + c + d != s
+Q: Can I fit four box sets on an {s} cm shelf? They're {a}, {b}, {c} and {d} cm thick.
+V: let thick = {a} cm + {b} cm + {c} cm + {d} cm
+answer (fits: thick <= {s} cm, total: thick)
+A: (fits: {a + b + c + d <= s}, total: {a + b + c + d} cm)
+R: {"Yes" if a + b + c + d <= s else "No"}: together they're {a + b + c + d} cm.
+R: {"Yes, they fit" if a + b + c + d <= s else "No, they're too wide"}, {a + b + c + d} cm against {s}.
+
+=== road-trip-arrive
+km = 180..420 / 30
+v = 60 | 80 | 90 | 100 | 120
+d = 480..720 / 15
+x = 720..1020 / 30
+if (km * 60) % v == 0 and (km * 60) % (v - 10) == 0 and d + km * 60 // v != x and d + km * 60 // (v - 10) != x
+let arr = d + km * 60 // v
+Q: Driving {km} km to my sister's at about {v} km/h. If I set off at {d:t}, am I there before {x:t}? She's doing lunch.
+V: let arrive = time({d // 60}, {d % 60}) + {km} km / ({v} km/h)
+answer (in_time: arrive < time({x // 60}, {x % 60}), arrive: arrive)
+A: (in_time: {arr < x}, arrive: time({arr // 60}, {arr % 60}))
+R: {"Yes, you'd get there at " if arr < x else "No, you'd only arrive at "}{arr:t}.
+R: {"Yes" if arr < x else "No"}, arriving around {arr:t}.
+Q: what if I average {v - 10} instead?
+V: let arrive = time({d // 60}, {d % 60}) + {km} km / ({v - 10} km/h)
+answer (in_time: arrive < time({x // 60}, {x % 60}), arrive: arrive)
+A: (in_time: {d + km * 60 // (v - 10) < x}, arrive: time({(d + km * 60 // (v - 10)) // 60}, {(d + km * 60 // (v - 10)) % 60}))
+R: {"Still yes" if d + km * 60 // (v - 10) < x else "Then no"}, you'd arrive at {d + km * 60 // (v - 10):t}.
+
+=== calorie-day
+b = 250..550 / 10
+l = 450..850 / 10
+s = 120..320 / 10
+d = 500..900 / 10
+lim = 1800 | 2000 | 2200
+if b + l + s + d != lim and b + l + d != lim
+let t = b + l + s + d
+Q: trying to stay under {lim:,} calories. today was breakfast {b}, lunch {l}, a snack of {s} and dinner {d}. did I manage it
+V: let eaten = [{b}, {l}, {s}, {d}]
+answer (under: sum(eaten) < {lim}, total: sum(eaten))
+A: (under: {t < lim}, total: {t})
+R: {"Yes, you made it" if t < lim else "No, not today"}: {t:,} calories in all.
+R: {"Yes" if t < lim else "No"}, the day comes to {t:,}.
+Q: and without the snack?
+V: let eaten = [{b}, {l}, {d}]
+answer (under: sum(eaten) < {lim}, total: sum(eaten))
+A: (under: {t - s < lim}, total: {t - s})
+R: {"Then yes" if t - s < lim else "Still no"}, that's {t - s:,}.
+
+=== rain-gauge
+a = 0..24
+b = 0..24
+c = 0..24
+d = 0..24
+e = 0..24
+f = 0..24
+g = 0..24
+let xs = [a, b, c, d, e, f, g]
+if xs.count(max(xs)) == 1
+let day = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][xs.index(max(xs))]
+Q: My rain gauge, millimetres a day from Monday to Sunday: {a}, {b}, {c}, {d}, {e}, {f}, {g}. How much fell over the week, and which day was the wettest?
+V: let rain = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+let days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+answer (total: sum(rain), wettest: first([get(days, i) for i in 1..7 where get(rain, i) = max(rain)]))
+A: (total: {sum(xs)}, wettest: "{day}")
+R: {sum(xs)} mm over the week, and {day} was the wettest.
+R: {sum(xs)} mm in total; {day} got the most.
+Q: average per day?
+V: answer round(sum([{a}, {b}, {c}, {d}, {e}, {f}, {g}]) / 7, 1)
+A: {dec(sum(xs) / 7, 1)}
+R: About {dec(sum(xs) / 7, 1)} mm a day.
+
+=== class-pass
+a = 22..95
+b = 22..95
+c = 22..95
+d = 22..95
+e = 22..95
+f = 22..95
+g = 22..95
+h = 22..95
+pm = 40 | 50
+let xs = [a, b, c, d, e, f, g, h]
+let n = sum(1 for x in xs if x >= pm)
+if 0 < n < 8
+Q: Marking done. Results out of 100: {a} {b} {c} {d} {e} {f} {g} {h}. Pass mark is {pm}. How many passed?
+V: let marks = {xs}
+answer count m in marks where m >= {pm}
+A: {n}
+R: {n} of the eight passed.
+R: {n:c} students passed.
+Q: and the class average?
+V: let marks = {xs}
+answer round(mean(marks), 1)
+A: {dec(sum(xs) / 8, 1)}
+R: The average is {dec(sum(xs) / 8, 1)}.
+
+=== week-highs
+a = 14..31
+b = 14..31
+c = 14..31
+d = 14..31
+e = 14..31
+Q: Weather app says highs of {a}, {b}, {c}, {d} and {e} degrees for the next five days. What's the gap between the hottest and the coolest?
+V: let highs = [{a}, {b}, {c}, {d}, {e}]
+answer max(highs) - min(highs)
+A: {max(a, b, c, d, e) - min(a, b, c, d, e)}
+R: A {max(a, b, c, d, e) - min(a, b, c, d, e)} degree spread.
+R: {max(a, b, c, d, e) - min(a, b, c, d, e)} degrees between the hottest and the coolest day.
+Q: and the average high?
+V: answer sum([{a}, {b}, {c}, {d}, {e}]) / 5
+A: {(a + b + c + d + e) / 5}
+R: {(a + b + c + d + e) / 5} degrees on average.
+
+=== overtime-week
+a = 7.0..10.5 / 0.5
+b = 7.0..10.5 / 0.5
+c = 7.0..10.5 / 0.5
+d = 7.0..10.5 / 0.5
+e = 7.0..10.5 / 0.5
+r = 12.00..22.00 / 0.50
+let t = a + b + c + d + e
+if t > 40
+Q: contract is 40 hours. this week I did {a}, {b}, {c}, {d}, {e}. overtime is paid at time and a half on {r:2} an hour. what's my overtime worth?
+V: let hours = [{a}, {b}, {c}, {d}, {e}]
+let extra = sum(hours) - 40
+answer (overtime_hours: extra, pay: round(extra * 1.5 * {r}, 2))
+A: (overtime_hours: {t - 40}, pay: {dec((t - 40) * 3 / 2 * r, 2)})
+R: {t - 40} hours over, worth {dec((t - 40) * 3 / 2 * r, 2):2}.
+R: That's {dec((t - 40) * 3 / 2 * r, 2):2} for {t - 40} hours of overtime.
+Q: and my pay for the 40 normal hours?
+V: answer 40 * {r}
+A: {40 * r}
+R: {40 * r:2} for the normal hours.
+
+=== kids-heights
+a = 98..142
+b = 98..142
+c = 98..142
+d = 98..142
+if len(set([a, b, c, d])) == 4
+let xs = sorted([a, b, c, d])
+Q: we measured the kids on the door frame: {a}, {b}, {c}, {d} cm. put them shortest to tallest for me?
+V: answer sort([{a}, {b}, {c}, {d}])
+A: {xs}
+R: Shortest to tallest: {xs[0]}, {xs[1]}, {xs[2]}, {xs[3]} cm.
+R: In order: {xs[0]}, {xs[1]}, {xs[2]} and {xs[3]} cm.
+Q: how much taller is the tallest than the shortest?
+V: let h = [{a}, {b}, {c}, {d}]
+answer max(h) - min(h)
+A: {xs[3] - xs[0]}
+R: {xs[3] - xs[0]} cm taller.
+
+=== mini-golf
+a = 32..58
+b = 32..58
+c = 32..58
+if len(set([a, b, c])) == 3
+let lo = min(a, b, c)
+let w = "Grandad" if a == lo else ("Ellie" if b == lo else "me")
+Q: crazy golf! Grandad went round in {a}, Ellie {b}, me {c}. lowest wins, so who won?
+V: let s = {{"Grandad": {a}, "Ellie": {b}, "me": {c} }}
+answer first([k for k in keys(s) where get(s, k) = min(values(s))])
+A: "{w}"
+R: {"You won!" if w == "me" else w + " won."}
+R: {"It's you, with " + vnum(lo) + "." if w == "me" else w + ", with " + vnum(lo) + "."}
+Q: by how many shots over second place?
+V: let s = sort([{a}, {b}, {c}])
+answer get(s, 2) - get(s, 1)
+A: {sorted([a, b, c])[1] - sorted([a, b, c])[0]}
+R: By {sorted([a, b, c])[1] - sorted([a, b, c])[0]} shot{sorted([a, b, c])[1] - sorted([a, b, c])[0]:s}.
+
+=== quiz-teams
+a1 = 4..10
+a2 = 4..10
+a3 = 4..10
+b1 = 4..10
+b2 = 4..10
+b3 = 4..10
+if a1 + a2 + a3 != b1 + b2 + b3
+let A = a1 + a2 + a3
+let B = b1 + b2 + b3
+Q: Pub quiz, three rounds. The Quizzly Bears got {a1}, {a2}, {a3}. Les Quizerables got {b1}, {b2}, {b3}. Who won it and by how much?
+V: let bears = {a1} + {a2} + {a3}
+let les = {b1} + {b2} + {b3}
+answer (winner: if bears > les then "Quizzly Bears" else "Les Quizerables", by: abs(bears - les))
+A: (winner: "{"Quizzly Bears" if A > B else "Les Quizerables"}", by: {abs(A - B)})
+R: {"The Quizzly Bears" if A > B else "Les Quizerables"} won by {abs(A - B)}.
+R: {"Quizzly Bears" if A > B else "Les Quizerables"}, {abs(A - B)} point{abs(A - B):s} ahead.
+Q: the Bears say round two was marked wrong and they should have {a2 + 2}. who wins then?
+V: let bears = {a1} + {a2 + 2} + {a3}
+let les = {b1} + {b2} + {b3}
+answer if bears > les then "Quizzly Bears" else if les > bears then "Les Quizerables" else "a tie"
+A: "{"Quizzly Bears" if A + 2 > B else ("Les Quizerables" if B > A + 2 else "a tie")}"
+R: {"Then the Bears win." if A + 2 > B else ("Les Quizerables still win." if B > A + 2 else "Then it's a tie!")}
+
+=== bills-went-up
+r1 = 700..1100 / 25
+r2 = 25..90 / 5
+e1 = 60..110
+e2 = 10..45
+w1 = 25..45
+w2 = 2..9
+Q: Everything went up this year. Rent was {r1} and is now {r1 + r2}, energy was {e1} now {e1 + e2}, water {w1} now {w1 + w2}. How much more a month am I paying in total?
+V: let before = {r1} + {e1} + {w1}
+let after = {r1 + r2} + {e1 + e2} + {w1 + w2}
+answer after - before
+A: {r2 + e2 + w2}
+R: You're paying {r2 + e2 + w2} more a month.
+R: {r2 + e2 + w2} extra every month, across the three.
+Q: and over a year?
+V: answer 12 * (({r1 + r2} + {e1 + e2} + {w1 + w2}) - ({r1} + {e1} + {w1}))
+A: {12 * (r2 + e2 + w2)}
+R: {12 * (r2 + e2 + w2):,} more over a year.
+
+=== vote-toppings
+p = 3..14
+m = 3..14
+h = 3..14
+v = 3..14
+let xs = [p, m, h, v]
+if xs.count(max(xs)) == 1
+let names = ["pepperoni", "margherita", "Hawaiian", "veggie"]
+let top = names[xs.index(max(xs))]
+let second = sorted(xs)[2]
+Q: office pizza vote:
+pepperoni: {p}
+margherita: {m}
+Hawaiian: {h}
+veggie: {v}
+what won, and by how many votes?
+V: let votes = {{"pepperoni": {p}, "margherita": {m}, "Hawaiian": {h}, "veggie": {v} }}
+let most = max(values(votes))
+let next = max([n for n in values(votes) where n != most])
+answer (winner: first([k for k in keys(votes) where get(votes, k) = most]), by: most - next)
+A: (winner: "{top}", by: {max(xs) - second})
+R: {top:c} won, {max(xs) - second} vote{max(xs) - second:s} clear.
+R: It's {top}, by {max(xs) - second}.
+Q: how many people voted?
+V: answer {p} + {m} + {h} + {v}
+A: {sum(xs)}
+R: {sum(xs)} votes in all.
+
+=== reading-plan
+n = 280..520 / 10
+r = 60..220 / 10
+d = 3..6
+if r < n
+Q: My book is {n} pages, I'm on page {r} and book club is in {d:w} days. How many pages a day do I need to read?
+V: answer ceiling(({n} - {r}) / {d})
+A: {ceil((n - r) / d)}
+R: About {ceil((n - r) / d)} pages a day.
+R: Read {ceil((n - r) / d)} a day and you'll make it.
+
+=== expense-claim
+l = 8.50..18.00 / 0.10
+t = 12..35
+h = 69..140
+p = 4.00..12.00 / 0.50
+err = 0 | 0 | 1 | 10 | -2
+let s = l + t + h + p
+let g = s + err
+Q: Doing my expenses: lunch {l:2}, taxi {t:2}, hotel {h:2}, parking {p:2}, total claimed {g:2}. Did I add it up right?
+V: let costs = [{l}, {t}, {h}, {p}]
+answer (correct: sum(costs) = {g}, real_total: sum(costs))
+A: (correct: {s == g}, real_total: {s})
+R: {"Yes, it's " if s == g else "No, it should be "}{s:2}.
+R: {"Yes" if s == g else "No"}, the four add up to {s:2}.
+
+=== donation-target
+a = 25..150 / 5
+b = 25..150 / 5
+c = 25..150 / 5
+d = 25..150 / 5
+e = 25..150 / 5
+goal = 500 | 750 | 1000
+x = 20..80 / 5
+if a + b + c + d + e < goal
+Q: Fundraiser for the school roof. Pledges so far: {a}, {b}, {c}, {d}, {e}. We're aiming for {goal}. What's still missing?
+V: let pledges = [{a}, {b}, {c}, {d}, {e}]
+answer {goal} - sum(pledges)
+A: {goal - a - b - c - d - e}
+R: You still need {goal - a - b - c - d - e}.
+R: {goal - a - b - c - d - e} to go to reach {goal}.
+Q: another family just gave {x}
+V: let pledges = [{a}, {b}, {c}, {d}, {e}, {x}]
+answer {goal} - sum(pledges)
+A: {goal - a - b - c - d - e - x}
+R: {"Now " + vnum(goal - a - b - c - d - e - x) + " to go." if goal - a - b - c - d - e - x > 0 else "That does it, you're there!"}
+
+=== rice-bags
+s = 1.40..2.80 / 0.05
+b = 5.50..12.50 / 0.05
+if b < 5 * s
+Q: rice is {s:2} for a 1 kg bag or {b:2} for the 5 kg sack. how much do I save per kilo with the sack?
+V: let small = {s} / 1
+let sack = {b} / 5
+answer round(small - sack, 2)
+A: {dec(s - b / 5, 2)}
+R: About {dec(s - b / 5, 2):2} a kilo.
+R: You save roughly {dec(s - b / 5, 2):2} on every kilo.
+Q: and compared with buying five of the small bags?
+V: answer 5 * {s} - {b}
+A: {5 * s - b}
+R: The sack saves you {5 * s - b:2} over five small bags.
+
+=== three-for-two
+p = 2.00..9.00 / 0.50
+k = 20 | 25 | 30 | 40
+let a = 2 * p
+let b = 3 * p * (100 - k) / 100
+if a != b
+Q: Shop A does 3 for 2 on shampoo, shop B has {k}% off everything. Bottle's {p:2} in both. If I want three, where do I go?
+V: let shop_a = 2 * {p}
+let shop_b = 3 * {p} * (100% - {k}%)
+answer (go_to: if shop_a < shop_b then "shop A" else "shop B", saving: abs(shop_a - shop_b))
+A: (go_to: "{"shop A" if a < b else "shop B"}", saving: {abs(a - b)})
+R: {"Shop A" if a < b else "Shop B"}, it's {abs(a - b):2} cheaper for three.
+R: Go to {"shop A" if a < b else "shop B"} and save {abs(a - b):2}.
+
+=== coffee-machine
+m = 60..240 / 10
+c = 0.30..0.70 / 0.05
+k = 2.60..4.20 / 0.10
+n = 1..3
+Q: thinking of getting a coffee machine for {m:2}. pods are {c:2} each and I normally pay {k:2} at the café. how many coffees before it pays for itself?
+V: answer ceiling({m} / ({k} - {c}))
+A: {ceil(m / (k - c))}
+R: After about {ceil(m / (k - c))} coffees it's paid for itself.
+R: Roughly {ceil(m / (k - c))} cups and you're in the green.
+Q: I drink {n:w} a day, so how many days is that?
+V: answer ceiling(ceiling({m} / ({k} - {c})) / {n})
+A: {ceil(ceil(m / (k - c)) / n)}
+R: About {ceil(ceil(m / (k - c)) / n)} days.
+
+=== energy-tariffs
+sa = 0.30..0.60 / 0.01
+ua = 0.22..0.32 / 0.01
+sb = 0.40..0.75 / 0.01
+ub = 0.18..0.28 / 0.01
+use = 200..450 / 10
+if 30 * sa + use * ua != 30 * sb + use * ub
+let A = 30 * sa + use * ua
+let B = 30 * sb + use * ub
+Q: Comparing two electricity tariffs for a 30-day month where I use about {use} kWh. Tariff one: {sa:2} a day standing charge, {ua:2} per kWh. Tariff two: {sb:2} a day and {ub:2} per kWh. Which is cheaper for me?
+V: let one = 30 * {sa} + {use} * {ua}
+let two = 30 * {sb} + {use} * {ub}
+answer (cheaper: if one < two then "tariff one" else "tariff two", by: round(abs(one - two), 2))
+A: (cheaper: "{"tariff one" if A < B else "tariff two"}", by: {dec(abs(A - B), 2)})
+R: {"Tariff one" if A < B else "Tariff two"}, by {dec(abs(A - B), 2):2} a month.
+R: You'd save {dec(abs(A - B), 2):2} a month on {"tariff one" if A < B else "tariff two"}.
+
+=== hourly-or-salary
+h = 12.50..19.00 / 0.25
+w = 35 | 37.5 | 40
+sal = 24000..36000 / 500
+if h * w * 52 != sal
+let H = h * w * 52
+also: 52
+Q: Job one pays {h:2} an hour for {w} hours a week. Job two is a flat salary of {sal:,} a year. Which pays more over a year, and by how much?
+V: let hourly = {h} * {w} * 52
+answer (more: if hourly > {sal} then "hourly job" else "salary job", by: abs(hourly - {sal}))
+A: (more: "{"hourly job" if H > sal else "salary job"}", by: {abs(H - sal)})
+R: The {"hourly job" if H > sal else "salaried job"} pays {abs(H - sal):,} more a year.
+R: {"Job one" if H > sal else "Job two"}, by {abs(H - sal):,} a year.
+
+=== direct-or-connect
+d = 150..240 / 5
+f1 = 60..120 / 5
+lay = 45..180 / 15
+f2 = 50..110 / 5
+pd = 180..320 / 10
+pc = 110..240 / 10
+if d != f1 + lay + f2 and pc < pd
+let C = f1 + lay + f2
+Q: Flights home: the direct one is {d} minutes and costs {pd}. The cheap one is {f1} minutes, then a {lay} minute wait, then {f2} minutes, for {pc}. Which one is quicker and by how long?
+V: let direct = {d} min
+let connect = {f1} min + {lay} min + {f2} min
+answer (quicker: if direct < connect then "direct" else "connecting", by: abs(direct - connect))
+A: (quicker: "{"direct" if d < C else "connecting"}", by: {abs(d - C)} min)
+R: The {"direct" if d < C else "connecting"} flight is quicker, by {abs(d - C)} minutes.
+R: {"Direct" if d < C else "Connecting"}, {abs(d - C)} minutes faster.
+Q: and how much more do I pay for the direct one?
+V: answer {pd} - {pc}
+A: {pd - pc}
+R: You pay {pd - pc} more for it.
+
+=== laptop-three
+a = 450..1100 / 10
+b = 450..1100 / 10
+c = 450..1100 / 10
+if len(set([a, b, c])) == 3
+let xs = sorted([a, b, c])
+Q: Narrowed it down to three laptops, {a}, {b} and {c} euros. If I go for the cheapest, how much less is it than the next one up?
+V: let prices = sort([{a}, {b}, {c}])
+answer get(prices, 2) - get(prices, 1)
+A: {xs[1] - xs[0]}
+R: The cheapest is {xs[1] - xs[0]} euros less than the next one.
+R: {xs[1] - xs[0]} euros less.
+
+=== tomato-tins
+p4 = 1.80..3.20 / 0.05
+p1 = 0.45..0.90 / 0.05
+if p4 != 4 * p1
+Q: Tinned tomatoes: four-pack {p4:2} or singles at {p1:2}. Is the four-pack actually cheaper?
+V: let four = {p4}
+let singles = 4 * {p1}
+answer (cheaper: four < singles, difference: abs(four - singles))
+A: (cheaper: {p4 < 4 * p1}, difference: {abs(p4 - 4 * p1)})
+R: {"Yes, by " if p4 < 4 * p1 else "No, four singles are cheaper by "}{abs(p4 - 4 * p1):2}.
+R: {"Yes" if p4 < 4 * p1 else "No"}, the gap is {abs(p4 - 4 * p1):2}.
+
+=== rent-or-buy-cleaner
+r = 18..35
+b = 120..260 / 10
+Q: carpet cleaner, rent {r} a day or buy one for {b}. after how many uses is buying better?
+V: answer floor({b} / {r}) + 1
+A: {b // r + 1}
+R: From the {b // r + 1:o} use, buying wins.
+R: Once you'd use it {b // r + 1:w} times, buy it.
+
+=== fuel-two-cars
+a = 4.5..6.5 / 0.1
+b = 6.6..9.5 / 0.1
+km = 150..600 / 10
+f = 1.55..2.05 / 0.01
+let sav = (b - a) * km / 100 * f
+Q: Which car do we take for the {km} km trip? The small one does {a} litres per 100 km, the van {b}. Fuel is {f:2} a litre. How much do we save with the small one?
+V: let small = {a} L / (100 km) * {km} km
+let van = {b} L / (100 km) * {km} km
+answer round((van - small) / (1 L) * {f}, 2)
+A: {dec(sav, 2)}
+R: The small car saves you about {dec(sav, 2):2}.
+R: Roughly {dec(sav, 2):2} less on fuel with the small one.
+
+=== shoes-sale
+p = 70..140
+k = 20 | 25 | 30 | 40
+dd = -15..15
+let s = p * (100 - k) / 100
+let o = p * (100 - k) // 100 + dd
+if s != o
+Q: The trainers are {p} with {k}% off at one shop. Another shop has them at {o} flat. Where are they cheaper?
+V: let sale = {p} * (100% - {k}%)
+answer (cheaper: if sale < {o} then "sale shop" else "other shop", sale_price: sale)
+A: (cheaper: "{"sale shop" if s < o else "other shop"}", sale_price: {s})
+R: {"The sale shop, at " if s < o else "The other shop, at " + cash(o) + ". The sale only gets them to "}{s:2}.
+R: {"Go with the discount" if s < o else "Go with the " + cash(o) + " one"}; with {k}% off they're {s:2}.
+
+=== streaming-cut
+a = 69..149
+b = 69..149
+c = 69..149
+d = 69..149
+if len(set([a, b, c, d])) == 4
+let hi = max(a, b, c, d)
+Q: I pay for four streaming services, {a} kr, {b} kr, {c} kr and {d} kr a month. If I cancel the most expensive, how much do I save in a year?
+V: let subs = [{a}, {b}, {c}, {d}]
+answer 12 * max(subs)
+A: {12 * hi}
+R: You'd save {12 * hi:,} kr a year.
+R: {12 * hi:,} kr a year back in your pocket.
+Q: and what would I still be paying each month?
+V: let subs = [{a}, {b}, {c}, {d}]
+answer sum(subs) - max(subs)
+A: {a + b + c + d - hi}
+R: {a + b + c + d - hi} kr a month for the other three.
+
+=== wedding-venues
+g = 60..140 / 5
+ph = 38..55
+hire = 400..1200 / 100
+pb = 50..75
+if g * ph + hire != g * pb and (g - 20) * ph + hire != (g - 20) * pb
+let A = g * ph + hire
+let B = g * pb
+Q: Two venues. The barn is {ph} a head plus {hire} to hire the place. The hotel is {pb} a head, nothing else. We have {g} guests. Which comes out cheaper?
+V: let barn = {g} * {ph} + {hire}
+let hotel = {g} * {pb}
+answer (cheaper: if barn < hotel then "barn" else "hotel", by: abs(barn - hotel))
+A: (cheaper: "{"barn" if A < B else "hotel"}", by: {abs(A - B)})
+R: The {"barn" if A < B else "hotel"}, by {abs(A - B):,}.
+R: {"The barn" if A < B else "The hotel"} works out {abs(A - B):,} cheaper.
+Q: what if we cut it to {g - 20} guests?
+V: let barn = {g - 20} * {ph} + {hire}
+let hotel = {g - 20} * {pb}
+answer (cheaper: if barn < hotel then "barn" else "hotel", by: abs(barn - hotel))
+A: (cheaper: "{"barn" if (g-20)*ph + hire < (g-20)*pb else "hotel"}", by: {abs((g-20)*ph + hire - (g-20)*pb)})
+R: Then the {"barn" if (g-20)*ph + hire < (g-20)*pb else "hotel"} is cheaper, by {abs((g-20)*ph + hire - (g-20)*pb):,}.
+
+=== data-packs
+p1 = 8..18
+g2 = 20 | 25 | 30 | 50
+p2 = 20..45
+if p1 * g2 != p2 * 10
+Q: 10 GB for {p1} or {g2} GB for {p2}, which one gives more for the money?
+V: let small = {p1} / 10
+let big = {p2} / {g2}
+answer if small < big then "10 GB pack" else "{g2} GB pack"
+A: "{"10 GB pack" if p1 * g2 < p2 * 10 else str(g2) + " GB pack"}"
+R: The {"10 GB" if p1 * g2 < p2 * 10 else str(g2) + " GB"} pack is better value.
+R: Go for the {"10 GB" if p1 * g2 < p2 * 10 else str(g2) + " GB"} one.
+
+=== holiday-options
+f = 120..260 / 10
+n = 5..10
+h = 75..160 / 5
+pk = 1800..3600 / 100
+if 4 * f + n * h != pk
+let D = 4 * f + n * h
+Q: Family of four, {n:w} nights. Doing it ourselves: flights {f} each and the hotel is {h} a night. Or the package deal at {pk:,} all in. Which is less?
+V: let diy = 4 * {f} + {n} * {h}
+answer (cheaper: if diy < {pk} then "do it yourselves" else "package", difference: abs(diy - {pk}))
+A: (cheaper: "{"do it yourselves" if D < pk else "package"}", difference: {abs(D - pk)})
+R: {"Doing it yourselves" if D < pk else "The package"} is cheaper by {abs(D - pk):,}.
+R: {"DIY wins" if D < pk else "The package wins"}, {abs(D - pk):,} less.
+
+=== lunch-orders
+a = 6.50..12.00 / 0.10
+b = 6.50..12.00 / 0.10
+c = 6.50..12.00 / 0.10
+d = 6.50..12.00 / 0.10
+m = 5.00..9.00 / 0.50
+Q: I'm doing the sandwich run. Ana {a:2}, Ben {b:2}, Cleo {c:2}, Dev {d:2}. How much cash do I need?
+V: answer {a} + {b} + {c} + {d}
+A: {a + b + c + d}
+R: Take {a + b + c + d:2}.
+R: You'll need {a + b + c + d:2} for the four.
+Q: Ben's not coming in today
+V: answer {a} + {c} + {d}
+A: {a + c + d}
+R: Then it's {a + c + d:2}.
+Q: and I'm getting one for myself too, {m:2}
+V: answer {a} + {c} + {d} + {m}
+A: {a + c + d + m}
+R: With yours, {a + c + d + m:2}.
+
+=== sprint-times
+a = 11.2..14.8 / 0.1
+b = 11.2..14.8 / 0.1
+c = 11.2..14.8 / 0.1
+d = 11.2..14.8 / 0.1
+if len(set([a, b, c, d])) == 4
+Q: My four 100 m tries today: {a}, {b}, {c}, {d} seconds. Best one, and the average?
+V: let runs = [{a} s, {b} s, {c} s, {d} s]
+answer (best: min(runs), average: sum(runs) / 4)
+A: (best: {min(a, b, c, d)} s, average: {(a + b + c + d) / 4} s)
+R: Best was {min(a, b, c, d)} seconds, average {(a + b + c + d) / 4}.
+R: Your quickest was {min(a, b, c, d)} s and you averaged {(a + b + c + d) / 4} s.
+
+=== tables-even
+n = 22..70
+t = 3..8
+if n % t != 0
+Q: {n} guests and {t:w} tables. If I spread people out as evenly as I can, how many sit at the busiest table?
+V: answer ceiling({n} / {t})
+A: {ceil(n / t)}
+R: The busiest tables get {ceil(n / t)}.
+R: {ceil(n / t)} at the fullest ones.
+Q: and how many tables get that many?
+V: answer {n} mod {t}
+A: {n % t}
+R: {n % t} of the {t:w} tables.
+
+=== price-rise-basket
+a = 0.80..2.50 / 0.05
+b = 1.20..4.00 / 0.05
+c = 2.00..6.00 / 0.05
+da = 0.05..0.40 / 0.05
+db = 0.05..0.60 / 0.05
+dc = 0.10..0.90 / 0.05
+Q: Last year my usual basket was milk {a:2}, coffee {b:2}, cheese {c:2}. Now it's milk {a + da:2}, coffee {b + db:2}, cheese {c + dc:2}. What's the total then and now?
+V: let before = {a} + {b} + {c}
+let after = {a + da} + {b + db} + {c + dc}
+answer (before: before, after: after)
+A: (before: {a + b + c}, after: {a + b + c + da + db + dc})
+R: It was {a + b + c:2}, now it's {a + b + c + da + db + dc:2}.
+R: {a + b + c:2} then, {a + b + c + da + db + dc:2} now.
+Q: so how much more is that?
+V: answer ({a + da} + {b + db} + {c + dc}) - ({a} + {b} + {c})
+A: {da + db + dc}
+R: {da + db + dc:2} more for the same three things.
+
+=== fishing-trip
+a = 0.6..4.2 / 0.1
+b = 0.6..4.2 / 0.1
+c = 0.6..4.2 / 0.1
+d = 0.6..4.2 / 0.1
+e = 0.6..4.2 / 0.1
+if 2 not in [a, b, c, d, e] and any(x > 2 for x in [a, b, c, d, e])
+let n = sum(1 for x in [a, b, c, d, e] if x > 2)
+Q: Good day on the lake, five fish: {a}, {b}, {c}, {d}, {e} kg. How many over 2 kg?
+V: answer count f in [{a}, {b}, {c}, {d}, {e}] where f > 2
+A: {n}
+R: {n} of them were over 2 kg.
+R: {n:c} over the 2 kg mark.
+Q: what's the whole catch weigh?
+V: answer {a} kg + {b} kg + {c} kg + {d} kg + {e} kg
+A: {a + b + c + d + e} kg
+R: {a + b + c + d + e} kg altogether.
+
+=== cricket-overs
+a = 2..16
+b = 2..16
+c = 2..16
+d = 2..16
+e = 2..16
+f = 2..16
+x = 4..18
+if x != f
+Q: runs per over off my bowling: {a}, {b}, {c}, {d}, {e}, {f}. how many runs did I give away?
+V: answer sum([{a}, {b}, {c}, {d}, {e}, {f}])
+A: {a + b + c + d + e + f}
+R: You gave away {a + b + c + d + e + f}.
+R: {a + b + c + d + e + f} runs off your six overs.
+Q: hang on, the last one was {x} not {f}
+V: answer sum([{a}, {b}, {c}, {d}, {e}, {x}])
+A: {a + b + c + d + e + x}
+R: Then it's {a + b + c + d + e + x}.
+
+=== cousins-ages
+a = 3..17
+b = 3..17
+c = 3..17
+d = 3..17
+e = 3..17
+Q: Ages of my cousins: {a}, {b}, {c}, {d}, {e}. What's the average age?
+V: let ages = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(ages), 1)
+A: {dec((a + b + c + d + e) / 5, 1)}
+R: The average age is {dec((a + b + c + d + e) / 5, 1)}.
+R: About {dec((a + b + c + d + e) / 5, 1)} years old on average.
+Q: oh and the new baby, she's 1
+V: let ages = [{a}, {b}, {c}, {d}, {e}, 1]
+answer round(mean(ages), 1)
+A: {dec((a + b + c + d + e + 1) / 6, 1)}
+R: With the baby it drops to {dec((a + b + c + d + e + 1) / 6, 1)}.
+
+=== savings-months
+a = 80..420 / 10
+b = 80..420 / 10
+c = 80..420 / 10
+d = 80..420 / 10
+e = 80..420 / 10
+f = 80..420 / 10
+k = 150 | 200 | 250
+let xs = [a, b, c, d, e, f]
+let n = sum(1 for x in xs if x > k)
+if k not in xs
+Q: What I put away each month this year so far: {a}, {b}, {c}, {d}, {e}, {f}. In how many months did I save more than {k}?
+V: let saved = {xs}
+answer count s in saved where s > {k}
+A: {n}
+R: {n} month{n:s}.
+R: You beat {k} in {n} of the six months.
+Q: total?
+V: answer sum({xs})
+A: {sum(xs)}
+R: {sum(xs):,} saved so far.
+
+=== weekly-mileage
+a = 4..14
+b = 4..14
+c = 4..14
+d = 4..14
+goal = 40 | 45 | 50
+if a + b + c + d < goal
+Q: Four runs in so far this week, {a}, {b}, {c} and {d} km, and I'm going for {goal} km. How far is the last run?
+V: answer {goal} km - ({a} km + {b} km + {c} km + {d} km)
+A: {goal - a - b - c - d} km
+R: Your last run needs to be {goal - a - b - c - d} km.
+R: {goal - a - b - c - d} km to finish the week.
+
+=== bake-sale
+a = 40..160
+b = 40..160
+c = 40..160
+d = 40..160
+let xs = [a, b, c, d]
+if len(set(xs)) == 4
+let who = ["Year 3", "Year 4", "Year 5", "Year 6"][xs.index(max(xs))]
+Q: bake sale results by class: Year 3 took {a}, Year 4 {b}, Year 5 {c}, Year 6 {d}. who raised the most and what's the grand total
+V: let t = {{"Year 3": {a}, "Year 4": {b}, "Year 5": {c}, "Year 6": {d} }}
+let most = max(values(t))
+answer (top: first([k for k in keys(t) where get(t, k) = most]), total: sum(values(t)))
+A: (top: "{who}", total: {sum(xs)})
+R: {who} raised the most, and the total is {sum(xs)}.
+R: Top class was {who}; {sum(xs)} altogether.
+Q: and the average per class?
+V: answer ({a} + {b} + {c} + {d}) / 4
+A: {sum(xs) / 4}
+R: {sum(xs) / 4:2} per class.
+
+=== fruit-count
+a = 2..9
+b = 2..9
+c = 2..9
+e = 2..9
+err = 0 | 0 | 1 | -1 | 2
+let t = a + b + c + e
+let g = t + err
+Q: apples {a}, bananas {b},pears {c} , oranges {e} = {g} pieces of fruit? my son wrote this, is it right
+V: let fruit = [{a}, {b}, {c}, {e}]
+answer (right: sum(fruit) = {g}, total: sum(fruit))
+A: (right: {t == g}, total: {t})
+R: {"Yes, he's right: " if t == g else "No, it's "}{t}.
+R: {"Yes" if t == g else "Not quite"}, it comes to {t}.
+
+=== spent-four-days
+a = 3.20..9.80 / 0.10
+b = 3.20..9.80 / 0.10
+d = 6..18
+Q: Spent {a:2} on Monday, {b:2} Tuesday, nothing at all Wednesday and {d:2} on Thursday. What's that per day on average?
+V: let days = [{a}, {b}, 0, {d}]
+answer round(mean(days), 2)
+A: {dec((a + b + d) / 4, 2)}
+R: About {dec((a + b + d) / 4, 2):2} a day.
+R: Averaged over the four days, {dec((a + b + d) / 4, 2):2}.
+
+=== water-intake
+a = 250..600 / 50
+b = 250..600 / 50
+c = 250..600 / 50
+d = 150..500 / 50
+target = 2 | 2.5
+if a + b + c + d != target * 1000
+let t = a + b + c + d
+Q: water today: {a} ml, {b} ml, {c} ml and {d} ml. did I get my {target} litres?
+V: let drunk = {a} mL + {b} mL + {c} mL + {d} mL
+answer (reached: drunk >= {target} L, drunk: drunk in L)
+A: (reached: {t >= target * 1000}, drunk: {t / 1000} L)
+R: {"Yes, " if t >= target * 1000 else "No, only "}{t / 1000} litres.
+R: {"Yes" if t >= target * 1000 else "Not yet"}: {t / 1000} L so far.
+Q: how much more then?
+V: answer max({target} L - ({a} mL + {b} mL + {c} mL + {d} mL), 0 mL) in mL
+A: {max(target * 1000 - t, 0)} mL
+R: {"Another " + vnum(target * 1000 - t) + " ml." if t < target * 1000 else "Nothing, you're there."}
+
+=== screen-time
+a = 1.5..5.5 / 0.5
+b = 1.5..5.5 / 0.5
+c = 1.5..5.5 / 0.5
+d = 1.5..5.5 / 0.5
+e = 1.5..5.5 / 0.5
+f = 1.5..5.5 / 0.5
+g = 1.5..5.5 / 0.5
+let xs = [a, b, c, d, e, f, g]
+let n = sum(1 for x in xs if x > 3)
+Q: The phone keeps nagging me about screen time. Last week: {a}, {b}, {c}, {d}, {e}, {f}, {g} hours. On how many days was I over 3 hours?
+V: answer count h in {xs} where h > 3
+A: {n}
+R: {n} day{n:s} over 3 hours.
+R: You went past 3 hours on {n} of the seven days.
+Q: and my daily average?
+V: answer round(sum({xs}) / 7, 1)
+A: {dec(sum(xs) / 7, 1)}
+R: About {dec(sum(xs) / 7, 1)} hours a day.
+
+=== subject-gap
+m = 45..98
+e = 45..98
+s = 45..98
+h = 45..98
+let xs = [m, e, s, h]
+if len(set(xs)) == 4
+let low = ["maths", "English", "science", "history"][xs.index(min(xs))]
+Q: report card: maths {m}, English {e}, science {s}, history {h}. which is my weakest, and how far behind my best is it
+V: let r = {{"maths": {m}, "English": {e}, "science": {s}, "history": {h} }}
+let low = min(values(r))
+answer (weakest: first([k for k in keys(r) where get(r, k) = low]), behind: max(values(r)) - low)
+A: (weakest: "{low}", behind: {max(xs) - min(xs)})
+R: {low:c} is your weakest, {max(xs) - min(xs)} points behind your best.
+R: Weakest is {low}, {max(xs) - min(xs)} below the top one.
+
+=== shelf-restock
+a = 4..22
+b = 4..22
+c = 4..22
+d = 4..22
+e = 4..22
+k = 20
+let short = sum(max(k - x, 0) for x in [a, b, c, d, e])
+if short > 0
+Q: Every shelf should have 20 tins. Counted: {a}, {b}, {c}, {d}, {e}. How many tins do I need from the back to top them all up?
+V: let shelves = [{a}, {b}, {c}, {d}, {e}]
+answer sum([20 - s for s in shelves where s < 20])
+A: {short}
+R: Bring out {short} tins.
+R: You need {short} from the back.
+
+=== chess-ratings
+a = 1100..1800
+b = 1100..1800
+c = 1100..1800
+da = -40..60
+db = -40..60
+dc = -40..60
+if len(set([da, db, dc])) == 3
+let best = ["Ivan", "Mei", "Oscar"][[da, db, dc].index(max(da, db, dc))]
+Q: Club ratings before the tournament and after: Ivan {a} then {a + da}, Mei {b} then {b + db}, Oscar {c} then {c + dc}. Who gained the most?
+V: let gain = {{"Ivan": {a + da} - {a}, "Mei": {b + db} - {b}, "Oscar": {c + dc} - {c} }}
+let top = max(values(gain))
+answer (who: first([k for k in keys(gain) where get(gain, k) = top]), change: top)
+A: (who: "{best}", change: {max(da, db, dc)})
+R: {best}, with a change of {max(da, db, dc)}.
+R: {best} came out best ({max(da, db, dc)}).
+
+=== retakes
+a1 = 30..80
+a2 = 30..90
+b1 = 30..80
+b2 = 30..90
+c1 = 30..80
+c2 = 30..90
+d1 = 30..80
+d2 = 30..90
+let n = sum(1 for x, y in [(a1, a2), (b1, b2), (c1, c2), (d1, d2)] if y > x)
+if 0 < n < 4
+Q: Four students resat the exam. First go and second go: Lena {a1} and {a2}, Amir {b1} and {b2}, Joe {c1} and {c2}, Sofia {d1} and {d2}. How many did better the second time?
+V: let first_go = [{a1}, {b1}, {c1}, {d1}]
+let second_go = [{a2}, {b2}, {c2}, {d2}]
+answer count i in 1..4 where get(second_go, i) > get(first_go, i)
+A: {n}
+R: {n} of them improved.
+R: {n:c} did better on the resit.
+
+=== under-ten-split
+a = 1..20
+b = 1..20
+c = 1..20
+d = 1..20
+e = 1..20
+f = 1..20
+g = 1..20
+let xs = [a, b, c, d, e, f, g]
+let lo = sum(1 for x in xs if x < 10)
+Q: sort these into two piles, under 10 and 10 or more: {a}, {b}, {c}, {d}, {e}, {f}, {g}. how many in each pile?
+V: let xs = {xs}
+answer (under_10: count x in xs where x < 10, ten_or_more: count x in xs where x >= 10)
+A: (under_10: {lo}, ten_or_more: {7 - lo})
+R: {lo} under 10 and {7 - lo} at 10 or more.
+R: Under 10: {lo}. 10 or more: {7 - lo}.
+
+=== boot-boxes
+a = 30..60
+b = 30..60
+c = 30..60
+L = 95 | 105 | 110 | 120
+x = 15..35
+if a + b + c != L and a + b + c + x != L
+let t = a + b + c
+Q: Boot is {L} cm long. If I lay three boxes end to end, {a} cm, {b} cm and {c} cm, will they go in?
+V: let row = {a} cm + {b} cm + {c} cm
+answer (fits: row <= {L} cm, length: row)
+A: (fits: {t <= L}, length: {t} cm)
+R: {"Yes" if t <= L else "No"}, end to end they're {t} cm.
+R: {"Yes, they'll go in" if t <= L else "No, too long"}: {t} cm against {L}.
+Q: and if a little one of {x} cm has to go in the same row?
+V: let row = {a} cm + {b} cm + {c} cm + {x} cm
+answer (fits: row <= {L} cm, length: row)
+A: (fits: {t + x <= L}, length: {t + x} cm)
+R: {"Yes, still fits" if t + x <= L else "No, that makes it too long"}: {t + x} cm.
+
+=== wardrobe-ceiling
+h = 1.95..2.30 / 0.01
+f = 3..12
+c = 2.20 | 2.30 | 2.40 | 2.50
+if h * 100 + f != c * 100
+let t = h * 100 + f
+Q: The wardrobe is {h} m tall and it stands on {f} cm legs. Our ceiling is {c} m. Will it stand up in the room?
+V: let tall = {h} m + {f} cm
+answer (fits: tall < {c} m, height: tall in cm)
+A: (fits: {t < c * 100}, height: {t} cm)
+R: {"Yes" if t < c * 100 else "No"}, with the legs it's {t} cm.
+R: {"Yes, it fits" if t < c * 100 else "No, it won't stand up"}: {t} cm tall all in.
+Q: how much gap is left, or how much too tall is it?
+V: answer {c} m - ({h} m + {f} cm) in cm
+A: {c * 100 - t} cm
+R: {vnum(c * 100 - t) + " cm to spare." if t < c * 100 else vnum(t - c * 100) + " cm too tall."}
+
+=== deadline-tasks
+a = 1.5..6.0 / 0.5
+b = 1.5..6.0 / 0.5
+c = 1.5..6.0 / 0.5
+d = 1.0..4.0 / 0.5
+av = 10 | 12 | 14 | 16
+if a + b + c + d != av and a + b + c != av
+let t = a + b + c + d
+Q: before Friday I've got to do the report ({a} h), the slides ({b} h), the budget ({c} h) and emails ({d} h). I've only got {av} hours free. Doable?
+V: let work = [{a}, {b}, {c}, {d}]
+answer (doable: sum(work) <= {av}, hours: sum(work))
+A: (doable: {t <= av}, hours: {t})
+R: {"Yes" if t <= av else "No"}, it's {t} hours of work.
+R: {"Yes, just about" if t <= av else "Not quite"}: {t} hours against your {av}.
+Q: if I drop the emails?
+V: let work = [{a}, {b}, {c}]
+answer (doable: sum(work) <= {av}, hours: sum(work))
+A: (doable: {t - d <= av}, hours: {t - d})
+R: {"Then yes" if t - d <= av else "Still no"}, {t - d} hours.
+
+=== parking-meter
+s = 780..840 / 5
+a = 15..40 / 5
+b = 15..45 / 5
+c = 10..30 / 5
+p = 840..900 / 15
+if s + a + b + c != p
+let back = s + a + b + c
+Q: paid parking until {p:t}. it's {s:t} now, I need the bank ({a} min), the chemist ({b} min) and the post office ({c} min). am I back before the ticket runs out
+V: let back = time({s // 60}, {s % 60}) + {a} min + {b} min + {c} min
+answer (in_time: back <= time({p // 60}, {p % 60}), back: back)
+A: (in_time: {back <= p}, back: time({back // 60}, {back % 60}))
+R: {"Yes, you'd be back at " if back <= p else "No, you'd be back at "}{back:t}.
+R: {"Yes" if back <= p else "No"}: you'll be done around {back:t}.
+Q: skip the post office then
+V: let back = time({s // 60}, {s % 60}) + {a} min + {b} min
+answer (in_time: back <= time({p // 60}, {p % 60}), back: back)
+A: (in_time: {back - c <= p}, back: time({(back - c) // 60}, {(back - c) % 60}))
+R: {"Then yes" if back - c <= p else "Still no"}, back at {back - c:t}.
+
+=== lift-limit
+a = 55..105
+b = 55..105
+c = 55..105
+d = 55..105
+tr = 20..60 / 5
+lim = 320 | 350 | 400
+if a + b + c + d + tr != lim
+let t = a + b + c + d + tr
+Q: lift says max {lim} kg. four of us ({a}, {b}, {c} and {d} kg) plus the trolley at about {tr}. are we ok
+V: let load = {a} kg + {b} kg + {c} kg + {d} kg + {tr} kg
+answer (ok: load <= {lim} kg, load: load)
+A: (ok: {t <= lim}, load: {t} kg)
+R: {"Yes, you're fine" if t <= lim else "No, you're over"}, {t} kg all together.
+R: {"Yes" if t <= lim else "No"}: {t} kg against the {lim} kg limit.
+Q: what if we send the trolley up on its own, can the four of us go together?
+V: let load = {a} kg + {b} kg + {c} kg + {d} kg
+answer (ok: load <= {lim} kg, load: load)
+A: (ok: {t - tr <= lim}, load: {t - tr} kg)
+R: {"Then yes" if t - tr <= lim else "Still no"}, the four of you weigh {t - tr} kg.
+
+=== round-of-drinks
+n = 3..7
+p = 4.20..6.80 / 0.10
+k = 1.20..2.50 / 0.10
+w = 20 | 30 | 40 | 50
+if n * p + 2 * k != w
+let t = n * p + 2 * k
+Q: My round. {n:w} pints at {p:2}, and two bags of crisps at {k:2}. I've got {w} quid on me. Enough?
+V: let round_ = {n} * {p} + 2 * {k}
+answer (enough: round_ <= {w}, cost: round_, left: {w} - round_)
+A: (enough: {t <= w}, cost: {t}, left: {w - t})
+R: {"Yes" if t <= w else "No"}, the round comes to {t:2}.
+R: {"Yes, with " if t <= w else "No, you're short by "}{abs(w - t):2}{" left over" if t <= w else ""}.
+Q: forget the crisps
+V: let round_ = {n} * {p}
+answer (enough: round_ <= {w}, cost: round_)
+A: (enough: {n * p <= w}, cost: {n * p})
+R: {"Then yes" if n * p <= w else "Still not enough"}, {n * p:2} for the pints.
+
+=== flour-bags
+need = 500..900 / 50
+a = 150..450 / 10
+b = 150..450 / 10
+if a + b != need
+Q: recipe wants {need} g of flour. I've got two open bags, one with about {a} g and one with {b} g. do I have enough or do I need to go out
+V: let have = {a} g + {b} g
+answer (enough: have >= {need} g, difference: abs(have - {need} g))
+A: (enough: {a + b >= need}, difference: {abs(a + b - need)} g)
+R: {"Yes, " + vnum(a + b - need) + " g to spare." if a + b >= need else "You need to go out: you're " + vnum(need - a - b) + " g short."}
+R: {"Yes" if a + b >= need else "No"}, the difference is {abs(a + b - need)} g.
+
+=== low-bridge
+v = 2.50..3.10 / 0.05
+r = 0.30..0.55 / 0.05
+b = 2.9 | 3.0 | 3.1 | 3.2 | 3.3
+if v + r != b
+Q: van is {v} m high and the roof box adds {r} m. the bridge on the back road says {b} m. can I go under it?
+V: let height = {v} m + {r} m
+answer (clears: height < {b} m, height: height)
+A: (clears: {v + r < b}, height: {v + r} m)
+R: {"Yes" if v + r < b else "No, don't risk it"}: you're {v + r} m with the box.
+R: {"Yes, you clear it" if v + r < b else "No"}, {v + r} m against {b} m.
+Q: and with the box off?
+V: answer (clears: {v} m < {b} m, height: {v} m)
+A: (clears: {v < b}, height: {v} m)
+R: {"Then yes" if v < b else "Still no"}, the van alone is {v} m.
+
+=== card-limit
+lim = 1000..3000 / 500
+bal = 600..2600 / 10
+s = 150..700 / 10
+if bal < lim and bal + s != lim
+Q: credit card limit is {lim:,}, current balance {bal:,}. if I buy the {s} chair today, does that put me over?
+V: let after = {bal} + {s}
+answer (over: after > {lim}, room_left: {lim} - after)
+A: (over: {bal + s > lim}, room_left: {lim - bal - s})
+R: {"Yes, by " if bal + s > lim else "No, you'd still have "}{abs(lim - bal - s):,}{"" if bal + s > lim else " of room"}.
+R: {"Yes" if bal + s > lim else "No"}, {abs(lim - bal - s):,} {"over the limit" if bal + s > lim else "still free"}.
+
+=== speed-check
+km = 12..24
+m = 8..20
+lim = 80 | 90 | 100 | 110
+if km * 60 != lim * m and km * 60 % m == 0
+Q: My dad says we did {km} km in {m} minutes on the motorway. Limit's {lim}. Was he speeding?
+V: let speed = {km} km / ({m} min) in km/h
+answer (speeding: speed > {lim} km/h, speed: speed)
+A: (speeding: {km * 60 / m > lim}, speed: {km * 60 / m} km/h)
+R: {"Yes" if km * 60 / m > lim else "No"}, that's {km * 60 / m} km/h on average.
+R: {"Yes, a bit" if km * 60 / m > lim else "No, he was fine"}: average {km * 60 / m} km/h.
+
+=== hand-luggage
+b = 48..56
+w = 2..6
+lim = 55
+if b + w != lim
+Q: Cabin bags have to be 55 cm or less. Mine's {b} cm but the wheels stick out another {w}. Will they let it on?
+V: let bag = {b} cm + {w} cm
+answer (ok: bag <= 55 cm, size: bag)
+A: (ok: {b + w <= 55}, size: {b + w} cm)
+R: {"Yes" if b + w <= 55 else "Probably not"}: with the wheels it's {b + w} cm.
+R: {"Yes, it's within the limit" if b + w <= 55 else "No, it's over"}, {b + w} cm.
+
+=== film-marathon
+a = 95..165
+b = 95..165
+c = 95..165
+s = 1080..1200 / 15
+if s + a + b + c != 1440 and s + a + b + c - max(a, b, c) != 1440
+let e = s + a + b + c
+Q: we're watching all three tonight, {a}, {b} and {c} minutes long, starting at {s:t}. will we be done by midnight?
+V: let total = {a} min + {b} min + {c} min
+let start = time({s // 60}, {s % 60})
+let to_midnight = 24 h - (start - time(0, 0))
+answer (by_midnight: total < to_midnight, finish: start + total)
+A: (by_midnight: {e < 1440}, finish: time({e % 1440 // 60}, {e % 60}))
+R: {"Yes, you'd finish at " if e < 1440 else "No, you'd finish at "}{e:t}.
+R: {"Yes" if e < 1440 else "No"}, the last one ends at {e:t}.
+Q: what if we skip the longest?
+V: let total = {a} min + {b} min + {c} min - max([{a} min, {b} min, {c} min])
+let start = time({s // 60}, {s % 60})
+let to_midnight = 24 h - (start - time(0, 0))
+answer (by_midnight: total < to_midnight, finish: start + total)
+A: (by_midnight: {e - max(a, b, c) < 1440}, finish: time({(e - max(a, b, c)) % 1440 // 60}, {(e - max(a, b, c)) % 60}))
+R: {"Then yes" if e - max(a, b, c) < 1440 else "Still no"}, done at {e - max(a, b, c):t}.
+
+=== toy-coins
+p = 2..4
+f = 1..6
+t = 3.50..6.50 / 0.50
+if p + f * 0.5 != t
+let have = p + f / 2
+also: 0.5
+Q: I have {p:w} one-pound coins and {f:w} 50p coins. Is that enough for the {t:2} pound toy?
+V: let money = {p} * 1 + {f} * 0.5
+answer (enough: money >= {t}, money: money)
+A: (enough: {have >= t}, money: {have})
+R: {"Yes! You've got " if have >= t else "Not yet, you've got "}{have:2} pounds.
+R: {"Yes" if have >= t else "No"}, that's {have:2} pounds.
+
+=== eggs-for-batches
+e = 2..4
+k = 2..3
+h = 4..11
+if e * k != h
+Q: one batch of pancakes takes {e:w} eggs. I want to make {k:w} batches and I've got {h} eggs. Enough?
+V: answer (enough: {e} * {k} <= {h}, need: {e} * {k})
+A: (enough: {e * k <= h}, need: {e * k})
+R: {"Yes" if e * k <= h else "No"}, you need {e * k}.
+R: {"Yes, plenty" if e * k <= h else "No, not enough"}: {e * k} for the lot.
+Q: and how many full batches could I do with what I've got?
+V: answer {h} div {e}
+A: {h // e}
+R: {h // e} full batch{"" if h // e == 1 else "es"}.
+
+=== carnet-month
+d = 15..23
+c = 20 | 30 | 40
+if 2 * d != c
+Q: I bought a {c}-trip card for the bus. I'm in the office {d} days this month, there and back each day. Will it last the month?
+V: let trips = 2 * {d}
+answer (lasts: trips <= {c}, trips: trips)
+A: (lasts: {2 * d <= c}, trips: {2 * d})
+R: {"Yes" if 2 * d <= c else "No"}, you need {2 * d} trips.
+R: {"Yes, it'll last" if 2 * d <= c else "No, it'll run out"}: {2 * d} trips this month.
+
+=== pool-fill
+v = 8000..20000 / 1000
+r = 1000..2500 / 250
+s = 7..10
+f = 15..18
+if v * 60 % r == 0 and s * 60 + v * 60 // r != f * 60 and s * 60 + v * 60 // r < 1380
+let e = s * 60 + v * 60 // r
+Q: Filling the pool: {v:,} litres, the hose gives {r:,} litres an hour. If I start at {s} am, is it full by {f - 12} pm for the party?
+V: let full = time({s}, 0) + {v} L / ({r} L/h)
+answer (in_time: full <= time({f}, 0), full_at: full)
+A: (in_time: {e <= f * 60}, full_at: time({e // 60}, {e % 60}))
+R: {"Yes, it's full at " if e <= f * 60 else "No, it won't be full until "}{e:T}.
+R: {"Yes" if e <= f * 60 else "No"}: full at {e:T}.
+
+=== timber-cuts
+a = 0.60..2.40 / 0.05
+b = 0.60..2.40 / 0.05
+c = 0.60..2.40 / 0.05
+d = 0.60..2.40 / 0.05
+L = 4.8 | 5.4 | 6
+x = 0.50..1.20 / 0.05
+if a + b + c + d != L and a + b + c + d + x != L
+let t = a + b + c + d
+Q: Cuts I need off one length: {a}, {b}, {c}, {d} m. Board is {L} m. Ignoring the saw blade, does it go?
+V: let cuts = [{a} m, {b} m, {c} m, {d} m]
+answer (goes: sum(cuts) <= {L} m, total: sum(cuts))
+A: (goes: {t <= L}, total: {t} m)
+R: {"Yes" if t <= L else "No"}, the cuts add up to {t} m.
+R: {"Yes, it goes" if t <= L else "No, you'll need another board"}: {t} m of cuts.
+Q: plus one more at {x}
+V: let cuts = [{a} m, {b} m, {c} m, {d} m, {x} m]
+answer (goes: sum(cuts) <= {L} m, total: sum(cuts))
+A: (goes: {t + x <= L}, total: {t + x} m)
+R: {"Yes, that goes" if t + x <= L else "No, that doesn't go"}, {t + x} m altogether.
+Q: how much over or short is that?
+V: answer {L} m - ({a} m + {b} m + {c} m + {d} m + {x} m)
+A: {L - t - x} m
+R: {vnum(L - t - x) + " m left over." if t + x <= L else "You'd be " + vnum(t + x - L) + " m short."}
+
+=== invoices-month
+a = 120..900 / 10
+b = 120..900 / 10
+c = 120..900 / 10
+d = 120..900 / 10
+e = 120..900 / 10
+Q: Invoices out this month: {a}, {b}, {c}, {d}, {e}. Total and average per invoice?
+V: let inv = [{a}, {b}, {c}, {d}, {e}]
+answer (total: sum(inv), average: mean(inv))
+A: (total: {a + b + c + d + e}, average: {(a + b + c + d + e) / 5})
+R: {a + b + c + d + e:,} in total, {(a + b + c + d + e) / 5:2} on average.
+R: Total {a + b + c + d + e:,}, averaging {(a + b + c + d + e) / 5:2} an invoice.
+Q: the {c} one got cancelled
+V: let inv = [{a}, {b}, {d}, {e}]
+answer (total: sum(inv), average: mean(inv))
+A: (total: {a + b + d + e}, average: {(a + b + d + e) / 4})
+R: Then {a + b + d + e:,} in total, {(a + b + d + e) / 4:2} on average.
+
+=== morning-weight
+a = 70.0..95.0 / 0.1
+d1 = -3..6
+d2 = -3..6
+d3 = -3..6
+d4 = -3..6
+let b = a - d1 / 10
+let c = b - d2 / 10
+let d = c - d3 / 10
+let e = d - d4 / 10
+if a > e
+Q: I have a list of my weight in the morning this week: {a}, {b}, {c}, {d}, {e} kg. How much it is going down from the first day to the last day?
+V: let w = [{a}, {b}, {c}, {d}, {e}]
+answer first(w) - last(w)
+A: {a - e}
+R: It went down {a - e} kg.
+R: {a - e} kg less than on the first day.
+Q: and what was the lowest?
+V: let w = [{a}, {b}, {c}, {d}, {e}]
+answer min(w)
+A: {min(a, b, c, d, e)}
+R: The lowest was {min(a, b, c, d, e)} kg.
+
+=== sweets-sister
+m = 3..12
+s = 8..20
+b = 3..15
+if s > m
+Q: i got {m:w} sweets and my sister got {s:w} and my brother got {b:w}. how many more did she get than me
+V: answer {s} - {m}
+A: {s - m}
+R: She got {s - m} more than you.
+R: {s - m} more. Maybe she'll share?
+Q: if the three of us put them all together and split them fair, how many each
+V: let sweets = {m} + {s} + {b}
+answer (each: sweets div 3, left: sweets mod 3)
+A: (each: {(m + s + b) // 3}, left: {(m + s + b) % 3})
+R: {(m + s + b) // 3} each{"" if (m + s + b) % 3 == 0 else ", with " + vnum((m + s + b) % 3) + " left over"}.
+
+=== pizza-thinking
+p = 9.50..13.50 / 0.50
+q = 7.50..10.00 / 0.50
+g = 3.50..5.50 / 0.50
+n = 4..7
+Q: so if I add up what everyone wanted... three large at {p:2}, two medium at {q:2}, garlic bread {g:2}, and there's {n:w} of us splitting it, what's that each?
+V: let total = 3 * {p} + 2 * {q} + {g}
+answer round(total / {n}, 2)
+A: {dec((3 * p + 2 * q + g) / n, 2)}
+R: {dec((3 * p + 2 * q + g) / n, 2):2} each.
+R: That works out at {dec((3 * p + 2 * q + g) / n, 2):2} a head.
+Q: and the whole bill?
+V: answer 3 * {p} + 2 * {q} + {g}
+A: {3 * p + 2 * q + g}
+R: {3 * p + 2 * q + g:2} for everything.
+
+=== odometer-trips
+s = 40000..90000
+a = 20..180
+b = 20..180
+c = 20..180
+Q: Writing up mileage. The van only moved for work. Monday the counter read {s:,} km in the morning and {s + a:,} at night. Tuesday ended at {s + a + b:,}, Wednesday at {s + a + b + c:,}. How far over the three days, and which day was the longest drive?
+V: let days = [{s + a} - {s}, {s + a + b} - {s + a}, {s + a + b + c} - {s + a + b}]
+answer (total: sum(days), longest: max(days))
+A: (total: {a + b + c}, longest: {max(a, b, c)})
+R: {a + b + c} km in all, and the longest day was {max(a, b, c)} km.
+R: Three days, {a + b + c} km; the biggest single day was {max(a, b, c)}.
+
+=== minibus-seats
+n = 10..22
+s = 8 | 9 | 12
+b = 2
+if n != b * s
+Q: {n} kids for the trip and we've got two minibuses with {s} seats each. Do they all fit?
+V: answer (fit: {n} <= 2 * {s}, seats: 2 * {s})
+A: (fit: {n <= 2 * s}, seats: {2 * s})
+R: {"Yes" if n <= 2 * s else "No"}, there are {2 * s} seats.
+R: {"Yes, they fit" if n <= 2 * s else "No, not all of them"}: {2 * s} seats for {n} kids.
+Q: if the first bus is full, how many go in the second?
+V: answer {n} - {s}
+A: {n - s}
+R: {n - s} in the second bus{"" if n <= 2 * s else ", which is more than it holds"}.
+
+=== race-last
+a = 18..35
+b = 18..35
+c = 18..35
+d = 18..35
+e = 18..35
+let xs = [a, b, c, d, e]
+if len(set(xs)) == 5
+let last = ["Hana", "Ruben", "Zoe", "Kwame", "Ilse"][xs.index(max(xs))]
+Q: 5k times in minutes: Hana {a}, Ruben {b}, Zoe {c}, Kwame {d}, Ilse {e}. Who came in last?
+V: let t = {{"Hana": {a}, "Ruben": {b}, "Zoe": {c}, "Kwame": {d}, "Ilse": {e} }}
+answer first([k for k in keys(t) where get(t, k) = max(values(t))])
+A: "{last}"
+R: {last} came in last.
+R: That's {last}, at the back.
+Q: how far behind the winner?
+V: let t = [{a}, {b}, {c}, {d}, {e}]
+answer max(t) - min(t)
+A: {max(xs) - min(xs)}
+R: {max(xs) - min(xs)} minutes behind.
+
+=== middle-value
+a = 10..99
+b = 10..99
+c = 10..99
+d = 10..99
+e = 10..99
+let xs = sorted([a, b, c, d, e])
+Q: What's the middle number of {a}, {b}, {c}, {d}, {e}? Like when they're in order.
+V: let s = sort([{a}, {b}, {c}, {d}, {e}])
+answer get(s, (length(s) + 1) / 2)
+A: {xs[2]}
+R: The middle one is {xs[2]}.
+R: In order, {xs[2]} sits in the middle.
+
+=== sales-reps
+a = 8..40
+b = 8..40
+c = 8..40
+d = 8..40
+let xs = [a, b, c, d]
+if len(set(xs)) == 4
+let names = ["Gemma", "Tariq", "Bill", "Noor"]
+let top = names[xs.index(max(xs))]
+let bot = names[xs.index(min(xs))]
+Q: units sold this quarter
+Gemma: {a}
+Tariq: {b}
+Bill: {c}
+Noor: {d}
+who's top?
+V: let u = {{"Gemma": {a}, "Tariq": {b}, "Bill": {c}, "Noor": {d} }}
+answer (top: first([k for k in keys(u) where get(u, k) = max(values(u))]), units: max(values(u)))
+A: (top: "{top}", units: {max(xs)})
+R: {top} is top with {max(xs)}.
+R: {top}, {max(xs)} units.
+Q: and who's bottom?
+V: let u = {{"Gemma": {a}, "Tariq": {b}, "Bill": {c}, "Noor": {d} }}
+answer (bottom: first([k for k in keys(u) where get(u, k) = min(values(u))]), units: min(values(u)))
+A: (bottom: "{bot}", units: {min(xs)})
+R: {bot}, with {min(xs)}.
+Q: what's the gap between them?
+V: answer {max(xs)} - {min(xs)}
+A: {max(xs) - min(xs)}
+R: {max(xs) - min(xs)} units between top and bottom.
+
+=== fridge-log
+a = 1.5..7.5 / 0.5
+b = 1.5..7.5 / 0.5
+c = 1.5..7.5 / 0.5
+d = 1.5..7.5 / 0.5
+e = 1.5..7.5 / 0.5
+f = 1.5..7.5 / 0.5
+let xs = [a, b, c, d, e, f]
+let n = sum(1 for x in xs if x > 5)
+if 5 not in xs
+Q: Kitchen fridge log for the week, degrees: {a}, {b}, {c}, {d}, {e}, {f}. Inspector wants it at 5 or below. How many readings were too warm?
+V: answer count t in {xs} where t > 5
+A: {n}
+R: {n} reading{n:s} over 5.
+R: {"None, all good." if n == 0 else vnum(n) + " too warm."}
+Q: highest one?
+V: answer max({xs})
+A: {max(xs)}
+R: The highest was {max(xs)} degrees.
+
+=== judges-drop
+a = 6.0..9.9 / 0.1
+b = 6.0..9.9 / 0.1
+c = 6.0..9.9 / 0.1
+d = 6.0..9.9 / 0.1
+e = 6.0..9.9 / 0.1
+let xs = sorted([a, b, c, d, e])
+Q: Five judges gave {a}, {b}, {c}, {d}, {e}. The rule is you throw out the top and bottom score and average the other three. What's her score?
+V: let s = sort([{a}, {b}, {c}, {d}, {e}])
+answer round((sum(s) - first(s) - last(s)) / 3, 2)
+A: {dec((xs[1] + xs[2] + xs[3]) / 3, 2)}
+R: Her score is {dec((xs[1] + xs[2] + xs[3]) / 3, 2)}.
+R: {dec((xs[1] + xs[2] + xs[3]) / 3, 2)} once the top and bottom are gone.
+Q: and if you just averaged all five?
+V: answer round(sum([{a}, {b}, {c}, {d}, {e}]) / 5, 2)
+A: {dec(sum(xs) / 5, 2)}
+R: All five averaged give {dec(sum(xs) / 5, 2)}.
+
+=== league-points
+w = 3..14
+d = 1..8
+l = 1..10
+k = 1..9
+Q: we won {w}, drew {d} and lost {l} this season. 3 for a win, 1 for a draw. points?
+V: answer 3 * {w} + 1 * {d} + 0 * {l}
+A: {3 * w + d}
+R: {3 * w + d} points.
+R: That gives you {3 * w + d} points.
+Q: the team above us has {3 * w + d + k}, how many extra games would we have to win to pass them?
+V: answer floor(({3 * w + d + k} - (3 * {w} + {d})) / 3) + 1
+A: {k // 3 + 1}
+R: {k // 3 + 1} more win{k // 3 + 1:s} would do it.
+
+=== staff-wages
+a = 10..30
+b = 10..30
+c = 10..30
+r = 11.50..16.50 / 0.25
+Q: weekend staff hours: Priya {a}, Tom {b}, Kev {c}. all on {r:2} an hour. what's the wage bill?
+V: answer ({a} + {b} + {c}) * {r}
+A: {(a + b + c) * r}
+R: The wage bill is {(a + b + c) * r:2}.
+R: {(a + b + c) * r:2} for the three.
+Q: Kev's on {r + 1:2} actually
+V: answer ({a} + {b}) * {r} + {c} * {r + 1}
+A: {(a + b) * r + c * (r + 1)}
+R: Then it's {(a + b) * r + c * (r + 1):2}.
+
+=== messy-prices
+a = 1.50..2.80 / 0.05
+b = 0.90..1.60 / 0.05
+c = 1.20..2.40 / 0.05
+d = 1.80..3.20 / 0.05
+Q: eggs {a:2}   milk{b:2}  bread {c:2} jam  {d:2}
+average price?
+V: let p = [{a}, {b}, {c}, {d}]
+answer round(mean(p), 2)
+A: {dec((a + b + c + d) / 4, 2)}
+R: About {dec((a + b + c + d) / 4, 2):2} each.
+R: Average price is {dec((a + b + c + d) / 4, 2):2}.
+Q: dearest and cheapest?
+V: let p = [{a}, {b}, {c}, {d}]
+answer (dearest: max(p), cheapest: min(p))
+A: (dearest: {max(a, b, c, d)}, cheapest: {min(a, b, c, d)})
+R: Dearest {max(a, b, c, d):2}, cheapest {min(a, b, c, d):2}.
+
+=== housemate-bills
+e = 60..140
+g = 30..90
+w = 25..60
+i = 25..45
+n = 3 | 4 | 5
+Q: Shared bills this month: electric {e:2}, gas {g:2}, water {w:2}, internet {i:2}. There's {n:w} of us in the house. What does each person owe?
+V: let bills = [{e}, {g}, {w}, {i}]
+answer round(sum(bills) / {n}, 2)
+A: {dec((e + g + w + i) / n, 2)}
+R: {dec((e + g + w + i) / n, 2):2} each.
+R: Everyone owes {dec((e + g + w + i) / n, 2):2}.
+Q: one of us moved out, so split between {n - 1}
+V: let bills = [{e}, {g}, {w}, {i}]
+answer round(sum(bills) / {n - 1}, 2)
+A: {dec((e + g + w + i) / (n - 1), 2)}
+R: Then it's {dec((e + g + w + i) / (n - 1), 2):2} each.
+
+=== paint-brands
+area = 30..70 / 5
+ca = 10 | 12 | 14
+pa = 18..34
+cb = 8 | 10 | 16
+pb = 14..40
+let na = ceil(area / ca)
+let nb = ceil(area / cb)
+if na * pa != nb * pb
+Q: I need to cover {area} square metres. Brand A: a tin covers {ca} m² and costs {pa:2}. Brand B: a tin does {cb} m² for {pb:2}. Whole tins only. Which brand is cheaper for the job?
+V: let a = ceiling({area} / {ca}) * {pa}
+let b = ceiling({area} / {cb}) * {pb}
+answer (cheaper: if a < b then "Brand A" else "Brand B", a: a, b: b)
+A: (cheaper: "{"Brand A" if na * pa < nb * pb else "Brand B"}", a: {na * pa}, b: {nb * pb})
+R: {"Brand A" if na * pa < nb * pb else "Brand B"}: A comes to {na * pa:2} and B to {nb * pb:2}.
+R: Go with {"Brand A" if na * pa < nb * pb else "Brand B"}. A would cost {na * pa:2}, B {nb * pb:2}.
+Q: how many tins of the cheaper one?
+V: let a = ceiling({area} / {ca}) * {pa}
+let b = ceiling({area} / {cb}) * {pb}
+answer if a < b then ceiling({area} / {ca}) else ceiling({area} / {cb})
+A: {na if na * pa < nb * pb else nb}
+R: {na if na * pa < nb * pb else nb} tins.
+
+=== phone-outright
+o = 549..999 / 10
+m = 22..45
+u = 19 | 29 | 49 | 99
+p = 150..400 / 10
+if o != 24 * m + u and o != 12 * m + u + p
+let c = 24 * m + u
+Q: The phone is {o} to buy outright, or {m} a month on a two-year contract with {u} upfront. Which one costs less in the end?
+V: let contract = 24 * {m} + {u}
+answer (cheaper: if {o} < contract then "outright" else "contract", difference: abs({o} - contract))
+A: (cheaper: "{"outright" if o < c else "contract"}", difference: {abs(o - c)})
+R: {"Buying outright" if o < c else "The contract"} costs less, by {abs(o - c)}.
+R: {"Outright" if o < c else "The contract"}, {abs(o - c)} cheaper over the two years.
+Q: and if I'd only keep the contract one year and then pay it off at {p}?
+V: let contract = 12 * {m} + {u} + {p}
+answer (cheaper: if {o} < contract then "outright" else "contract", difference: abs({o} - contract))
+A: (cheaper: "{"outright" if o < 12 * m + u + p else "contract"}", difference: {abs(o - 12 * m - u - p)})
+R: Then {"outright" if o < 12 * m + u + p else "the contract"} wins by {abs(o - 12 * m - u - p)}.
+
+=== car-hire
+days = 2..7
+km = 150..900 / 10
+pd = 30..45
+pk = 0.10..0.25 / 0.01
+ul = 45..65
+if days * pd + km * pk != days * ul
+let A = days * pd + km * pk
+let B = days * ul
+Q: Car hire for {days:w} days, I reckon about {km} km of driving. Option one: {pd} a day plus {pk:2} per km. Option two: {ul} a day, unlimited km. Which one?
+V: let one = {days} * {pd} + {km} * {pk}
+let two = {days} * {ul}
+answer (pick: if one < two then "option one" else "option two", saves: abs(one - two))
+A: (pick: "{"option one" if A < B else "option two"}", saves: {abs(A - B)})
+R: {"Option one" if A < B else "Option two"}, it saves {abs(A - B):2}.
+R: Go for {"option one" if A < B else "option two"}: {abs(A - B):2} less.
+Q: what if we end up doing double the km?
+V: let one = {days} * {pd} + 2 * {km} * {pk}
+let two = {days} * {ul}
+answer (pick: if one < two then "option one" else if two < one then "option two" else "either", saves: abs(one - two))
+A: (pick: "{"option one" if days * pd + 2 * km * pk < B else ("option two" if B < days * pd + 2 * km * pk else "either")}", saves: {abs(days * pd + 2 * km * pk - B)})
+R: {"Then option one, saving " if days * pd + 2 * km * pk < B else ("Then option two, saving " if B < days * pd + 2 * km * pk else "They'd cost the same, a difference of ")}{abs(days * pd + 2 * km * pk - B):2}.
+
+=== sweet-bags-kid
+a = 2..5
+x = 8..16
+b = 3..6
+y = 6..12
+if a * x != b * y
+Q: which is more sweets, {a:w} bags with {x} in each or {b:w} bags with {y} in each?
+V: let first_ = {a} * {x}
+let second = {b} * {y}
+answer (more: if first_ > second then "first" else "second", first: first_, second: second)
+A: (more: "{"first" if a * x > b * y else "second"}", first: {a * x}, second: {b * y})
+R: The {"first" if a * x > b * y else "second"} one: the first is {a * x} sweets, the second {b * y}.
+R: {words(a):c} bags of {x} make {a * x}, {b:w} bags of {y} make {b * y}, so the {"first" if a * x > b * y else "second"} is more.
+Q: how many more?
+V: answer abs({a} * {x} - {b} * {y})
+A: {abs(a * x - b * y)}
+R: {abs(a * x - b * y)} more sweets.
+
+=== two-rooms
+a = 3.0..5.0 / 0.1
+b = 2.8..4.5 / 0.1
+c = 3.0..5.0 / 0.1
+d = 2.8..4.5 / 0.1
+if a * b != c * d
+let A = a * b
+let C = c * d
+Q: Which bedroom should the twins get, the front one is {a} by {b} m and the back one {c} by {d} m. I want the bigger one for them. And how much bigger is it?
+V: let front = {a} m * {b} m
+let back = {c} m * {d} m
+answer (bigger: if front > back then "front" else "back", by: abs(front - back))
+A: (bigger: "{"front" if A > C else "back"}", by: {abs(A - C)} m^2)
+R: The {"front" if A > C else "back"} room, by {abs(A - C)} square metres.
+R: Give them the {"front" if A > C else "back"} one; it's {abs(A - C)} m² bigger.
+
+=== train-or-plane
+fl = 55..95 / 5
+ap = 90..150 / 15
+tr = 30..75 / 5
+ra = 200..320 / 10
+if fl + ap + tr != ra
+let P = fl + ap + tr
+Q: Door to door: flying is {fl} minutes in the air, but I'd count {ap} minutes for the airport stuff and {tr} minutes into town. The train is {ra} minutes straight through. Which is actually faster?
+V: let plane = {fl} min + {ap} min + {tr} min
+let train = {ra} min
+answer (faster: if plane < train then "plane" else "train", by: abs(plane - train))
+A: (faster: "{"plane" if P < ra else "train"}", by: {abs(P - ra)} min)
+R: The {"plane" if P < ra else "train"}, by {abs(P - ra)} minutes.
+R: {"Flying" if P < ra else "The train"} wins by {abs(P - ra)} minutes door to door.
+
+=== launderette
+w = 3.50..6.00 / 0.50
+m = 250..450 / 10
+n = 1..3
+let weeks = ceil(m / (w * n))
+Q: launderette is {w:2} a wash, a washing machine is {m}. I do {n:w} wash{"" if n == 1 else "es"} a week. how many weeks till the machine has paid for itself
+V: answer ceiling({m} / ({w} * {n}))
+A: {weeks}
+R: About {weeks} weeks.
+R: After roughly {weeks} weeks the machine is paid off.
+Q: so roughly how many months is that, at 4 weeks a month?
+V: answer round(ceiling({m} / ({w} * {n})) / 4, 1)
+A: {dec(weeks / 4, 1)}
+R: About {dec(weeks / 4, 1)} months.
+
+=== honey-jars
+p1 = 3.20..5.50 / 0.05
+p2 = 4.20..7.00 / 0.05
+if p1 * 454 != p2 * 340
+let u1 = p1 / 340 * 100
+let u2 = p2 / 454 * 100
+Q: Honey: the 340 g jar is {p1:2}, the 454 g jar is {p2:2}. Price per 100 g of each?
+V: let small = round({p1} / 340 * 100, 2)
+let big = round({p2} / 454 * 100, 2)
+answer (small_jar: small, big_jar: big)
+A: (small_jar: {dec(u1, 2)}, big_jar: {dec(u2, 2)})
+R: The 340 g jar is {dec(u1, 2):2} per 100 g and the 454 g jar {dec(u2, 2):2}.
+R: Small: {dec(u1, 2):2}, big: {dec(u2, 2):2} per 100 g.
+Q: so which do I buy
+V: answer if {p1} / 340 < {p2} / 454 then "340 g jar" else "454 g jar"
+A: "{"340 g jar" if u1 < u2 else "454 g jar"}"
+R: The {"340 g" if u1 < u2 else "454 g"} jar is better value.
+
+=== meal-deal
+m = 7.49..10.99 / 0.50
+b = 4.49..6.99 / 0.50
+f = 1.99..3.49 / 0.50
+d = 1.49..2.49 / 0.50
+if m != b + f + d
+let S = b + f + d
+Q: Is the meal deal at {m:2} really cheaper than getting the burger {b:2}, fries {f:2} and a drink {d:2} on their own?
+V: let alone = {b} + {f} + {d}
+answer (cheaper: {m} < alone, difference: abs(alone - {m}))
+A: (cheaper: {m < S}, difference: {abs(S - m)})
+R: {"Yes, it saves you " if m < S else "No, buying them separately is "}{abs(S - m):2}{"" if m < S else " cheaper"}.
+R: {"Yes" if m < S else "No"}, the difference is {abs(S - m):2}.
+
+=== dog-food
+s = 6.50..9.50 / 0.10
+b = 26.00..38.00 / 0.50
+e = 200 | 250 | 300 | 400
+if s * 6 != b
+Q: The dog eats about {e} g a day. A 2 kg bag is {s:2} and a 12 kg sack is {b:2}. How much cheaper per kilo is the sack?
+V: answer round({s} / 2 - {b} / 12, 2)
+A: {dec(s / 2 - b / 12, 2)}
+R: {"The sack is " + cash(dec(s / 2 - b / 12, 2)) + " cheaper per kilo." if s / 2 > b / 12 else "It isn't cheaper: the sack costs " + cash(dec(b / 12 - s / 2, 2)) + " more per kilo."}
+Q: and how many days does the sack last her?
+V: answer 12 kg / ({e} g)
+A: {12000 // e}
+R: About {12000 // e} days.
+
+=== removal-firms
+ra = 70..120 / 5
+ha = 4..8
+rb = 70..120 / 5
+hb = 4..8
+rc = 70..120 / 5
+hc = 4..8
+let xs = [ra * ha, rb * hb, rc * hc]
+if len(set(xs)) == 3
+let who = ["Swift Movers", "Big Van Bob", "BoxCo"][xs.index(min(xs))]
+Q: Three removal firms. Swift Movers: {ra} an hour, they think {ha} hours. Big Van Bob: {rb} an hour, {hb} hours. BoxCo: {rc} an hour, {hc} hours. Cheapest overall?
+V: let q = {{"Swift Movers": {ra} * {ha}, "Big Van Bob": {rb} * {hb}, "BoxCo": {rc} * {hc} }}
+let low = min(values(q))
+answer (cheapest: first([k for k in keys(q) where get(q, k) = low]), cost: low)
+A: (cheapest: "{who}", cost: {min(xs)})
+R: {who}, at {min(xs)}.
+R: Cheapest is {who}: {min(xs)} for the job.
+Q: and the dearest?
+V: let q = {{"Swift Movers": {ra} * {ha}, "Big Van Bob": {rb} * {hb}, "BoxCo": {rc} * {hc} }}
+let high = max(values(q))
+answer (dearest: first([k for k in keys(q) where get(q, k) = high]), cost: high)
+A: (dearest: "{["Swift Movers", "Big Van Bob", "BoxCo"][xs.index(max(xs))]}", cost: {max(xs)})
+R: {["Swift Movers", "Big Van Bob", "BoxCo"][xs.index(max(xs))]} is dearest at {max(xs)}.
+
+=== student-pass
+m = 45..90
+k = 20 | 25 | 30
+f = 1.80..3.20 / 0.10
+t = 20..50
+let pz = m * (100 - k) / 100
+let pay = t * f
+if pz != pay
+Q: Student discount is {k}% off the {m} monthly bus pass. Or I pay {f:2} a trip. I take about {t} trips a month. Pass or no pass?
+V: let pass = {m} * (100% - {k}%)
+let trips = {t} * {f}
+answer (get_pass: pass < trips, pass: pass, trips: trips)
+A: (get_pass: {pz < pay}, pass: {pz}, trips: {pay})
+R: {"Yes, get the pass" if pz < pay else "No, pay per trip"}: the pass is {pz:2}, the trips {pay:2}.
+R: {"Pass" if pz < pay else "No pass"}. With the discount it's {pz:2}, trips would be {pay:2}.
+
+=== tyres-fitted
+lo = 60..95
+on = 200..330 / 10
+fit = 30..60 / 5
+if 4 * lo != on + fit
+Q: four tyres from the garage, {lo} each fitted. online they're {on} for the set but fitting is {fit} on top. which is less
+V: let garage = 4 * {lo}
+let online = {on} + {fit}
+answer (less: if garage < online then "garage" else "online", by: abs(garage - online))
+A: (less: "{"garage" if 4 * lo < on + fit else "online"}", by: {abs(4 * lo - on - fit)})
+R: {"The garage" if 4 * lo < on + fit else "Online"}, by {abs(4 * lo - on - fit)}.
+R: {"Garage" if 4 * lo < on + fit else "Online plus fitting"} is {abs(4 * lo - on - fit)} cheaper.
+
+=== walk-or-bike
+d = 3..9
+w = 4 | 5 | 6
+b = 12 | 15 | 18 | 20
+if (d * 60) % w == 0 and (d * 60) % b == 0
+Q: School is {d} km away. Walking I do about {w} km/h, on the bike about {b}. How many minutes does the bike save?
+V: let walk = {d} km / ({w} km/h)
+let bike = {d} km / ({b} km/h)
+answer walk - bike in min
+A: {d * 60 // w - d * 60 // b} min
+R: The bike saves {d * 60 // w - d * 60 // b} minutes.
+R: {d * 60 // w - d * 60 // b} minutes quicker on the bike.
+Q: and there and back every day for a five-day week?
+V: let walk = {d} km / ({w} km/h)
+let bike = {d} km / ({b} km/h)
+answer 2 * 5 * (walk - bike) in min
+A: {10 * (d * 60 // w - d * 60 // b)} min
+R: That's {10 * (d * 60 // w - d * 60 // b)} minutes a week.
+
+=== plant-growth
+a1 = 8..30
+ga = 2..14
+b1 = 8..30
+gb = 2..14
+if ga != gb
+Q: Science project. The plant on the windowsill went from {a1} cm to {a1 + ga} cm, the one in the cupboard from {b1} cm to {b1 + gb} cm. Which grew more, and by how much?
+V: let window = {a1 + ga} - {a1}
+let cupboard = {b1 + gb} - {b1}
+answer (more: if window > cupboard then "windowsill" else "cupboard", by: abs(window - cupboard))
+A: (more: "{"windowsill" if ga > gb else "cupboard"}", by: {abs(ga - gb)})
+R: The {"windowsill" if ga > gb else "cupboard"} plant grew {abs(ga - gb)} cm more.
+R: {"Windowsill" if ga > gb else "Cupboard"}, by {abs(ga - gb)} cm.
+
+=== nine-holes
+h1 = 3..7
+h2 = 3..7
+h3 = 3..7
+h4 = 3..7
+h5 = 3..7
+h6 = 3..7
+h7 = 3..7
+h8 = 3..7
+h9 = 3..7
+let xs = [h1, h2, h3, h4, h5, h6, h7, h8, h9]
+if sum(xs) != 36
+Q: Front nine today: {h1} {h2} {h3} {h4} {h5} {h6} {h7} {h8} {h9}. Par is 36. How did I do against par?
+V: let strokes = {xs}
+answer sum(strokes) - 36
+A: {sum(xs) - 36}
+R: {vnum(sum(xs) - 36) + " over par." if sum(xs) > 36 else vnum(36 - sum(xs)) + " under par, lovely."}
+R: {"Over" if sum(xs) > 36 else "Under"} par by {abs(sum(xs) - 36)}.
+Q: how many holes did I take more than 5 on?
+V: answer count s in {xs} where s > 5
+A: {sum(1 for x in xs if x > 5)}
+R: {sum(1 for x in xs if x > 5)} hole{sum(1 for x in xs if x > 5):s}.
+
+=== tips-week
+a = 15..60
+b = 15..60
+c = 15..60
+d = 15..60
+e = 20..80
+f = 25..95
+x = 30..110
+if x != f
+Q: Tips this week Monday to Saturday: {a}, {b}, {c}, {d}, {e}, {f}. What did I average a shift?
+V: let tips = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer round(mean(tips), 2)
+A: {dec((a + b + c + d + e + f) / 6, 2)}
+R: You averaged {dec((a + b + c + d + e + f) / 6, 2):2} a shift.
+R: About {dec((a + b + c + d + e + f) / 6, 2):2} per shift.
+Q: wait, saturday was {x} not {f}
+V: let tips = [{a}, {b}, {c}, {d}, {e}, {x}]
+answer round(mean(tips), 2)
+A: {dec((a + b + c + d + e + x) / 6, 2)}
+R: Then it's {dec((a + b + c + d + e + x) / 6, 2):2} a shift.
+Q: and the week's total with that?
+V: answer {a} + {b} + {c} + {d} + {e} + {x}
+A: {a + b + c + d + e + x}
+R: {a + b + c + d + e + x} for the week.
+
+=== reading-minutes
+a = 40..240 / 5
+b = 40..240 / 5
+c = 40..240 / 5
+let xs = [a, b, c]
+if len(set(xs)) == 3 and sum(xs) % 30 == 0
+let who = ["Maisie", "Leo", "Arjun"][xs.index(max(xs))]
+Q: Reading log for the week. Maisie {a} minutes, Leo {b}, Arjun {c}. Who read the most and how many minutes did they read between them?
+V: let r = {{"Maisie": {a}, "Leo": {b}, "Arjun": {c} }}
+answer (most: first([k for k in keys(r) where get(r, k) = max(values(r))]), together: sum(values(r)))
+A: (most: "{who}", together: {sum(xs)})
+R: {who} read the most, and together they did {sum(xs)} minutes.
+R: {who} wins the week; {sum(xs)} minutes between them.
+Q: in hours?
+V: answer ({a} min + {b} min + {c} min) in h
+A: {sum(xs) / 60} h
+R: That's {sum(xs) / 60} hours.
+
+=== quantities-basket
+m = 0.95..1.45 / 0.05
+y = 0.55..1.10 / 0.05
+b = 1.20..2.20 / 0.05
+nm = 2..4
+ny = 2..6
+Q: {nm} x milk @ {m:2}
+{ny} x yoghurt @ {y:2}
+1 x bread @ {b:2}
+what's the damage
+V: answer {nm} * {m} + {ny} * {y} + 1 * {b}
+A: {nm * m + ny * y + b}
+R: {nm * m + ny * y + b:2} all in.
+R: That comes to {nm * m + ny * y + b:2}.
+Q: take the yoghurts off
+V: answer {nm} * {m} + 1 * {b}
+A: {nm * m + b}
+R: Without them, {nm * m + b:2}.
+
+=== out-of-twenty
+a = 8..20
+b = 8..20
+c = 8..20
+d = 8..20
+Q: My quiz marks out of 20: {a}, {b}, {c}, {d}. What's that as an average percentage?
+V: let marks = [{a}, {b}, {c}, {d}]
+answer sum(marks) / (20 * length(marks)) * 100
+A: {(a + b + c + d) / 80 * 100}
+R: You're averaging {(a + b + c + d) / 80 * 100}%.
+R: {(a + b + c + d) / 80 * 100}% on average.
+Q: and my best one as a percentage?
+V: answer max([{a}, {b}, {c}, {d}]) / 20 * 100
+A: {max(a, b, c, d) * 5}
+R: Your best was {max(a, b, c, d) * 5}%.
+
+=== darts-visits
+a = 26..140
+b = 26..140
+c = 26..140
+d = 26..140
+e = 26..140
+f = 26..140
+let xs = [a, b, c, d, e, f]
+let n = sum(1 for x in xs if x >= 100)
+Q: my three-dart scores tonight were {a}, {b}, {c}, {d}, {e}, {f}. how many tons (100 or more) did I hit, and what was the best visit
+V: let v = {xs}
+answer (tons: count x in v where x >= 100, best: max(v))
+A: (tons: {n}, best: {max(xs)})
+R: {"No tons tonight" if n == 0 else vnum(n) + " ton" + ("" if n == 1 else "s")}, and your best visit was {max(xs)}.
+R: Tons: {n}. Best: {max(xs)}.
+Q: what's my three-dart average over those?
+V: answer round(mean({xs}), 1)
+A: {dec(sum(xs) / 6, 1)}
+R: Your average is {dec(sum(xs) / 6, 1)}.
+
+=== rsvp-families
+s = 2..6
+p = 2..6
+o = 2..6
+k = 2..6
+g = 2..6
+cap = 25..40
+Q: RSVPs so far: Smiths {s}, Patels {p}, O'Briens {o}, Kowalskis {k}, Garcias {g}. How many people is that?
+V: let rsvp = [{s}, {p}, {o}, {k}, {g}]
+answer sum(rsvp)
+A: {s + p + o + k + g}
+R: {s + p + o + k + g} people so far.
+R: That's {s + p + o + k + g} guests.
+Q: the Patels just said they can't make it after all
+V: let rsvp = [{s}, {o}, {k}, {g}]
+answer sum(rsvp)
+A: {s + o + k + g}
+R: Down to {s + o + k + g} then.
+Q: and the room holds {cap}, how many spare places?
+V: answer {cap} - ({s} + {o} + {k} + {g})
+A: {cap - s - o - k - g}
+R: {cap - s - o - k - g} spare places.
+
+=== bus-gaps
+t1 = 380..400 / 5
+g1 = 10..35 / 5
+g2 = 10..50 / 5
+g3 = 10..35 / 5
+g4 = 10..50 / 5
+let xs = [t1, t1 + g1, t1 + g1 + g2, t1 + g1 + g2 + g3, t1 + g1 + g2 + g3 + g4]
+Q: Morning buses from my stop: {xs[0]:t}, {xs[1]:t}, {xs[2]:t}, {xs[3]:t}, {xs[4]:t}. What's the longest I could end up waiting between two of them?
+V: let t = [time({xs[0] // 60}, {xs[0] % 60}), time({xs[1] // 60}, {xs[1] % 60}), time({xs[2] // 60}, {xs[2] % 60}), time({xs[3] // 60}, {xs[3] % 60}), time({xs[4] // 60}, {xs[4] % 60})]
+answer max([get(t, i + 1) - get(t, i) for i in 1..length(t) - 1])
+A: {max(g1, g2, g3, g4)} min
+R: Up to {max(g1, g2, g3, g4)} minutes.
+R: The biggest gap is {max(g1, g2, g3, g4)} minutes.
+
+=== timesheet-days
+s1 = 480..570 / 15
+e1 = 960..1110 / 15
+s2 = 480..570 / 15
+e2 = 960..1110 / 15
+s3 = 480..570 / 15
+e3 = 960..1110 / 15
+let t = (e1 - s1) + (e2 - s2) + (e3 - s3)
+r = 11.50..18.00 / 0.25
+Q: Timesheet. Mon {s1:t} to {e1:t}, Tue {s2:t} to {e2:t}, Wed {s3:t} to {e3:t}. Total hours?
+V: let mon = time({e1 // 60}, {e1 % 60}) - time({s1 // 60}, {s1 % 60})
+let tue = time({e2 // 60}, {e2 % 60}) - time({s2 // 60}, {s2 % 60})
+let wed = time({e3 // 60}, {e3 % 60}) - time({s3 // 60}, {s3 % 60})
+answer mon + tue + wed in h
+A: {t / 60} h
+R: {t / 60} hours over the three days.
+R: That's {t / 60} hours.
+Q: at {r:2} an hour?
+V: let mon = time({e1 // 60}, {e1 % 60}) - time({s1 // 60}, {s1 % 60})
+let tue = time({e2 // 60}, {e2 % 60}) - time({s2 // 60}, {s2 % 60})
+let wed = time({e3 // 60}, {e3 % 60}) - time({s3 // 60}, {s3 % 60})
+answer round((mon + tue + wed) / (1 h) * {r}, 2)
+A: {dec(t / 60 * r, 2)}
+R: {dec(t / 60 * r, 2):2} for the three days.
+
+=== under-ten-items
+a = 3..25
+b = 3..25
+c = 3..25
+d = 3..25
+e = 3..25
+f = 3..25
+let xs = [a, b, c, d, e, f]
+let lo = [x for x in xs if x < 10]
+if 0 < len(lo) < 6 and 10 not in xs
+Q: Gift ideas with prices {a}, {b}, {c}, {d}, {e} and {f} dollars. How many are under 10, and what would those cost together?
+V: let p = {xs}
+answer (under_10: count x in p where x < 10, together: sum([x for x in p where x < 10]))
+A: (under_10: {len(lo)}, together: {sum(lo)})
+R: {len(lo)} under 10, costing {sum(lo)} dollars together.
+R: {len(lo):c} of them; {sum(lo)} dollars for all of those.
+
+=== coin-jar
+t = 2..12
+o = 3..15
+f = 4..20
+w = 3..25
+also: 0.5, 0.2
+g = 20..60 / 5
+Q: Emptied the coin jar: {t} two-pound coins, {o} pound coins, {f} fifty pences and {w} twenty pences. How much is it?
+V: answer {t} * 2 + {o} * 1 + {f} * 0.5 + {w} * 0.2
+A: {2 * t + o + f / 2 + w / 5}
+R: {2 * t + o + f / 2 + w / 5:2} pounds.
+R: There's {2 * t + o + f / 2 + w / 5:2} in the jar.
+Q: enough for the {g} pound concert ticket?
+V: let jar = {t} * 2 + {o} * 1 + {f} * 0.5 + {w} * 0.2
+answer (enough: jar >= {g}, jar: jar)
+A: (enough: {2 * t + o + f / 2 + w / 5 >= g}, jar: {2 * t + o + f / 2 + w / 5})
+R: {"Yes" if 2 * t + o + f / 2 + w / 5 >= g else "Not quite"}, you've got {2 * t + o + f / 2 + w / 5:2}.
+
+=== bills-by-month
+a = 90..260
+b = 90..260
+c = 90..260
+d = 90..260
+e = 90..260
+x = 150..320
+let xs = [a, b, c, d, e]
+if len(set(xs + [x])) == 6
+let mn = ["July", "August", "September", "October", "November"]
+Q: gas bills Jul to Nov: {a}, {b}, {c}, {d}, {e}. which month was highest?
+V: let bills = {{"July": {a}, "August": {b}, "September": {c}, "October": {d}, "November": {e} }}
+answer first([k for k in keys(bills) where get(bills, k) = max(values(bills))])
+A: "{mn[xs.index(max(xs))]}"
+R: {mn[xs.index(max(xs))]} was the highest.
+R: The biggest bill was {mn[xs.index(max(xs))]}.
+Q: December's just come in at {x}. average for the six months?
+V: let bills = [{a}, {b}, {c}, {d}, {e}, {x}]
+answer round(mean(bills), 2)
+A: {dec((sum(xs) + x) / 6, 2)}
+R: The six-month average is {dec((sum(xs) + x) / 6, 2):2}.
+
+=== sale-basket
+a = 12..60
+b = 12..60
+c = 12..60
+d = 12..60
+k = 10 | 15 | 20 | 25 | 30
+let t = a + b + c + d
+Q: In my basket: {a}, {b}, {c} and {d} euros. Everything is {k}% off at the till. What do I pay?
+V: let full = {a} + {b} + {c} + {d}
+answer full * (100% - {k}%)
+A: {t * (100 - k) / 100}
+R: You pay {t * (100 - k) / 100:2} euros.
+R: {t * (100 - k) / 100:2} euros after the discount.
+Q: and how much did I save?
+V: answer ({a} + {b} + {c} + {d}) * {k}%
+A: {t * k / 100}
+R: You saved {t * k / 100:2} euros.
+
+=== pages-printed
+a = 80..260
+b = 80..260
+c = 80..260
+d = 80..260
+g = 1000 | 1200 | 1500
+if a + b + c + d < g
+r = 60..200 / 10
+Q: The printer has done {a}, {b}, {c} and {d} pages this week and the toner is meant for {g:,}. How many pages are left on it?
+V: answer {g} - ({a} + {b} + {c} + {d})
+A: {g - a - b - c - d}
+R: About {g - a - b - c - d} pages left.
+R: {g - a - b - c - d} more before the toner's done.
+Q: at {r} a day how many days is that?
+V: answer floor(({g} - ({a} + {b} + {c} + {d})) / {r})
+A: {(g - a - b - c - d) // r}
+R: About {(g - a - b - c - d) // r} full days.
+
+=== tomato-plants
+a = 25..80
+b = 25..80
+c = 25..80
+d = 25..80
+e = 25..80
+k = 50
+let xs = [a, b, c, d, e]
+let n = sum(1 for x in xs if x > 50)
+if 50 not in xs
+Q: Measured the tomato plants: {a}, {b}, {c}, {d}, {e} cm. They need staking once they pass 50 cm. How many need a stake?
+V: answer count h in {xs} where h > 50
+A: {n}
+R: {"None yet." if n == 0 else vnum(n) + " need" + ("s" if n == 1 else "") + " a stake."}
+R: {n} of the five.
+Q: and the tallest?
+V: answer max({xs})
+A: {max(xs)}
+R: The tallest is {max(xs)} cm.
+
+=== flat-rents-after
+a = 650..1000 / 25
+b = 650..1000 / 25
+c = 650..1000 / 25
+ia = 25..150 / 25
+ib = 25..150 / 25
+ic = 25..150 / 25
+let inc = [ia, ib, ic]
+if len(set(inc)) == 3
+let who = ["Flat 1", "Flat 2", "Flat 3"][inc.index(max(inc))]
+Q: The landlord redid the flats. Rents before and after: Flat 1 {a} to {a + ia}, Flat 2 {b} to {b + ib}, Flat 3 {c} to {c + ic}. Which went up most?
+V: let up = {{"Flat 1": {a + ia} - {a}, "Flat 2": {b + ib} - {b}, "Flat 3": {c + ic} - {c} }}
+answer (most: first([k for k in keys(up) where get(up, k) = max(values(up))]), by: max(values(up)))
+A: (most: "{who}", by: {max(inc)})
+R: {who} went up the most, by {max(inc)}.
+R: {who}: up {max(inc)} a month.
+Q: and how much more does he get a month across all three?
+V: answer ({a + ia} + {b + ib} + {c + ic}) - ({a} + {b} + {c})
+A: {sum(inc)}
+R: {sum(inc)} more a month.
+
+=== concrete-bags
+v = 0.15..0.45 / 0.01
+y = 0.010 | 0.011 | 0.012
+n = 15..50
+if n * y != v
+Q: Need about {v} cubic metres of concrete for the base. Each bag makes {y} m³ and I've got {n} bags in the van. Is that enough?
+V: let makes = {n} * {y}
+answer (enough: makes >= {v}, makes: makes)
+A: (enough: {n * y >= v}, makes: {n * y})
+R: {"Yes" if n * y >= v else "No"}, {n} bags make {n * y} m³.
+R: {"Yes, you're covered" if n * y >= v else "No, not quite"}: that's {n * y} cubic metres.
+Q: how many bags do I need in total?
+V: answer ceiling({v} / {y})
+A: {ceil(v / y)}
+R: {ceil(v / y)} bags.
+
+=== fence-panels
+g = 9.0..18.0 / 0.5
+w = 1.83 | 1.8 | 2
+n = 5..10
+let k = ceil(g / w)
+if n != k
+Q: Garden side is {g} m. Panels are {w} m wide. I picked up {n} panels. Enough to do the whole run?
+V: answer (enough: {n} * {w} >= {g}, panels_needed: ceiling({g} / {w}))
+A: (enough: {n * w >= g}, panels_needed: {k})
+R: {"Yes" if n >= k else "No"}, you need {k} panels.
+R: {"Yes, you've got enough" if n >= k else "No, not enough"}; {k} panels does it.
+
+=== trailer-trip
+cap = 500 | 650 | 750
+g = 6..16
+gw = 20 | 25
+sl = 6..18
+sw = 18..25
+if g * gw + sl * sw != cap
+let t = g * gw + sl * sw
+Q: My neighbour, the one with the very loud dog, lent me his trailer, it takes {cap} kg. I've got {g} bags of gravel at {gw} kg and {sl} slabs at {sw} kg each. One trip or two?
+V: let load = {g} * {gw} kg + {sl} * {sw} kg
+answer (one_trip: load <= {cap} kg, load: load)
+A: (one_trip: {t <= cap}, load: {t} kg)
+R: {"One trip" if t <= cap else "Two trips"}: the load is {t} kg.
+R: {"One will do" if t <= cap else "You'll need two"}, it all weighs {t} kg.
+
+=== bread-abroad
+h = 1.50..2.50 / 0.05
+a = 2.30..3.40 / 0.05
+n = 2..5
+if a > h
+Q: In my country we pay {h:2} for bread, here it is {a:2}. I buy {n:w} bread every week. How much more I pay here in one month, four weeks?
+V: answer ({a} - {h}) * {n} * 4
+A: {(a - h) * n * 4}
+R: You pay {(a - h) * n * 4:2} more in four weeks.
+R: {(a - h) * n * 4:2} more a month here.
+
+=== budget-left-terse
+b = 300..800 / 50
+a = 40..200
+c = 40..200
+d = 40..200
+e = 20..120
+Q: budget {b}. spent {a} {c} {d} {e}. left?
+V: answer {b} - ({a} + {c} + {d} + {e})
+A: {b - a - c - d - e}
+R: {cash(b - a - c - d - e) + " left." if b >= a + c + d + e else "Nothing, you're " + cash(a + c + d + e - b) + " over."}
+R: {b - a - c - d - e} {"to go" if b >= a + c + d + e else "(that's over budget)"}.
+Q: and if I hadn't spent the {d}
+V: answer {b} - ({a} + {c} + {e})
+A: {b - a - c - e}
+R: {cash(b - a - c - e) + " left." if b >= a + c + e else "Still " + cash(a + c + e - b) + " over."}
+
+=== takeaway-ramble
+f = 2..5
+p = 14..32
+s = 2..4
+q = 8..15
+w = 70..140 / 5
+if f * p + s * q != w
+Q: I've been ordering way too much takeaway lately, like this week it's been about {f:w} big orders at roughly {p} each plus {s:w} small ones at {q}, and my partner says it's more than our weekly shop which is {w}, is she right?
+V: let takeaway = {f} * {p} + {s} * {q}
+answer (more: takeaway > {w}, takeaway: takeaway)
+A: (more: {f * p + s * q > w}, takeaway: {f * p + s * q})
+R: {"Yes, she's right" if f * p + s * q > w else "No, it's less"}: {f * p + s * q} on takeaway this week.
+R: {"Yes" if f * p + s * q > w else "No"}, the takeaway comes to {f * p + s * q}.
+
+=== kid-books-pen
+m = 15 | 20 | 25
+b = 5.99..9.99 / 1
+p = 1.50..3.50 / 0.50
+if 2 * b + p != m
+Q: i have {m} dollars. a book is {b:2} and a pen is {p:2}. can i buy two books and a pen
+V: let cost = 2 * {b} + {p}
+answer (can: cost <= {m}, cost: cost)
+A: (can: {2 * b + p <= m}, cost: {2 * b + p})
+R: {"Yes! It costs " if 2 * b + p <= m else "Not quite, it costs "}{2 * b + p:2}.
+R: {"Yes" if 2 * b + p <= m else "No"}: two books and a pen are {2 * b + p:2} dollars.
+Q: what about one book and the pen
+V: let cost = {b} + {p}
+answer (can: cost <= {m}, left: {m} - cost)
+A: (can: {b + p <= m}, left: {m - b - p})
+R: Yes, and you'd have {m - b - p:2} left.
+
+=== tv-cabinet
+t = 95..125
+c = 100..120
+if t != c
+Q: The new telly is {t} cm wide and the cabinet gap is {c} cm. Does it fit or do I need a new cabinet too?
+V: answer (fits: {t} cm <= {c} cm, difference: abs({c} cm - {t} cm))
+A: (fits: {t <= c}, difference: {abs(c - t)} cm)
+R: {"It fits, with " + vnum(c - t) + " cm to spare." if t <= c else "It doesn't fit, it's " + vnum(t - c) + " cm too wide."}
+R: {"Yes" if t <= c else "No"}, {abs(c - t)} cm {"spare" if t <= c else "too wide"}.
+
+=== compost-bags
+l = 2.0..4.0 / 0.5
+w = 0.8..1.5 / 0.1
+d = 0.1 | 0.15 | 0.2
+b = 40 | 50 | 60 | 70
+p = 3.50..7.50 / 0.50
+Q: raised bed is {l} m long, {w} m wide and I want {d} m of compost in it. bags are {b} litres. how many bags
+V: let bed = {l} m * {w} m * {d} m
+answer ceiling(bed / ({b} L))
+A: {ceil(l * w * d * 1000 / b)}
+R: {ceil(l * w * d * 1000 / b)} bags.
+R: You'll want {ceil(l * w * d * 1000 / b)} of the {b} litre bags.
+Q: at {p:2} a bag?
+V: answer ceiling({l} m * {w} m * {d} m / ({b} L)) * {p}
+A: {ceil(l * w * d * 1000 / b) * p}
+R: {ceil(l * w * d * 1000 / b) * p:2} for the compost.
+
+=== party-wine
+g = 20..60 / 2
+k = 6
+Q: {g} guests, I'm counting half a bottle each, and wine comes in cases of 6. How many cases?
+V: answer ceiling({g} * 0.5 / 6)
+A: {ceil(g / 2 / 6)}
+R: {ceil(g / 2 / 6)} case{ceil(g / 2 / 6):s}.
+R: Get {ceil(g / 2 / 6)} case{ceil(g / 2 / 6):s} of 6.
+Q: and how many bottles spare would that leave?
+V: answer ceiling({g} * 0.5 / 6) * 6 - {g} * 0.5
+A: {ceil(g / 2 / 6) * 6 - g / 2}
+R: {ceil(g / 2 / 6) * 6 - g / 2} bottle{"" if ceil(g / 2 / 6) * 6 - g / 2 == 1 else "s"} spare.
+
+=== flooring-quotes
+a = 18..32
+b = 12..26
+f = 80..250 / 10
+m = 12..35
+if m * a != m * b + f
+Q: Room is {m} square metres. Floor company A: {a} per m² fitted. Company B: {b} per m² but {f} on top for fitting. Who's cheaper?
+V: let a = {m} * {a}
+let b = {m} * {b} + {f}
+answer (cheaper: if a < b then "A" else "B", by: abs(a - b))
+A: (cheaper: "{"A" if m * a < m * b + f else "B"}", by: {abs(m * a - m * b - f)})
+R: Company {"A" if m * a < m * b + f else "B"}, by {abs(m * a - m * b - f)}.
+R: {"A" if m * a < m * b + f else "B"} is {abs(m * a - m * b - f)} cheaper for your room.
+
+=== airport-leave
+fl = 780..1020 / 5
+dr = 60..150 / 5
+lv = 540..780 / 5
+if lv + dr != fl - 120
+let arr = lv + dr
+Q: Flight's at {fl:t} and they say be there two hours before. The drive is {dr} minutes. If I leave at {lv:t}, am I OK?
+V: let arrive = time({lv // 60}, {lv % 60}) + {dr} min
+let latest = time({fl // 60}, {fl % 60}) - 2 h
+answer (ok: arrive <= latest, arrive: arrive, latest: latest)
+A: (ok: {arr <= fl - 120}, arrive: time({arr // 60}, {arr % 60}), latest: time({(fl - 120) // 60}, {(fl - 120) % 60}))
+R: {"Yes" if arr <= fl - 120 else "No"}: you'd arrive at {arr:t} and need to be there by {fl - 120:t}.
+R: {"Yes, you'll be fine" if arr <= fl - 120 else "No, you'd be late"}, arriving {arr:t}.
+Q: what's the latest I can leave then?
+V: answer time({fl // 60}, {fl % 60}) - 2 h - {dr} min
+A: time({(fl - 120 - dr) // 60}, {(fl - 120 - dr) % 60})
+R: Leave by {fl - 120 - dr:t}.
+
+=== two-checked-bags
+lim = 23
+a = 18.0..26.0 / 0.1
+b = 18.0..26.0 / 0.1
+if a != 23 and b != 23 and a != b
+let n = (a > 23) + (b > 23)
+Q: Each bag max 23 kg. Mine are {a} and {b}. Is either one over?
+V: let bags = [{a}, {b}]
+answer (over: count x in bags where x > 23, heavier: max(bags))
+A: (over: {n}, heavier: {max(a, b)})
+R: {"No, both are fine" if n == 0 else ("Yes, one is over" if n == 1 else "Yes, both are over")}; the heavier one is {max(a, b)} kg.
+R: {"No, neither is." if n == 0 else "Yes: " + vnum(n) + " over the limit."}
+Q: could I move stuff from one to the other so both are under?
+V: answer (possible: {a} + {b} <= 2 * 23, together: {a} + {b})
+A: (possible: {a + b <= 46}, together: {a + b})
+R: {"Yes, together they're " + vnum(a + b) + " kg, so you can even them out." if a + b <= 46 else "No, together they're " + vnum(a + b) + " kg, too much for two bags."}
+
+=== savings-by-date
+now = 600..1800 / 50
+m = 100..300 / 25
+k = 4..12
+g = 2000..4000 / 250
+if now + m * k != g
+Q: I have {now:,} saved. I add {m} every month. I need {g:,} in {k:w} months for the deposit. Will I have it?
+V: let later = {now} + {m} * {k}
+answer (enough: later >= {g}, later: later)
+A: (enough: {now + m * k >= g}, later: {now + m * k})
+R: {"Yes" if now + m * k >= g else "No"}, you'd have {now + m * k:,}.
+R: {"Yes, you'll have " if now + m * k >= g else "Not quite, you'd have "}{now + m * k:,}.
+Q: what would I need to put away a month to make it exactly?
+V: answer round(({g} - {now}) / {k}, 2)
+A: {dec((g - now) / k, 2)}
+R: {dec((g - now) / k, 2):2} a month.
+
+=== fuel-to-go
+l = 3..12
+e = 12..20
+d = 60..200 / 10
+if l * e != d
+Q: fuel light's on, roughly {l} litres left. car does about {e} km a litre. {d} km to home. will I make it?
+V: let range_ = {l} * {e}
+answer (make_it: range_ >= {d}, range: range_)
+A: (make_it: {l * e >= d}, range: {l * e})
+R: {"Yes" if l * e >= d else "No, stop for fuel"}: you can do about {l * e} km.
+R: {"Should be fine" if l * e >= d else "No"}, about {l * e} km in the tank.
+
+=== phone-battery
+b = 20..80 / 5
+u = 8..20
+h = 2..6
+if b != u * h
+Q: phone's on {b}% and it uses about {u}% an hour. the flight's {h:w} hours. will it last?
+V: answer (lasts: {b} >= {u} * {h}, needs: {u} * {h})
+A: (lasts: {b >= u * h}, needs: {u * h})
+R: {"Yes" if b >= u * h else "No"}, you need {u * h}% for the flight.
+R: {"Yes, just" if b >= u * h else "No, it'll die"}: {u * h}% needed, {b}% left.
+Q: how many hours will it run?
+V: answer round({b} / {u}, 1)
+A: {dec(b / u, 1)}
+R: About {dec(b / u, 1)} hours.
+
+=== relay-split
+a = 58..75
+b = 58..75
+c = 58..75
+d = 58..75
+e = 58..75
+f = 58..75
+g = 58..75
+h = 58..75
+let A = a + b + c + d
+let B = e + f + g + h
+if A != B
+Q: Eight runners, 400 m times in seconds: {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}. First four are the red team, last four the blue team. Which relay team is faster on paper, and by how much?
+V: let red = [{a} s, {b} s, {c} s, {d} s]
+let blue = [{e} s, {f} s, {g} s, {h} s]
+answer (faster: if sum(red) < sum(blue) then "red" else "blue", by: abs(sum(red) - sum(blue)))
+A: (faster: "{"red" if A < B else "blue"}", by: {abs(A - B)} s)
+R: The {"red" if A < B else "blue"} team, by {abs(A - B)} seconds.
+R: {"Red" if A < B else "Blue"} is faster on paper, {abs(A - B)} s ahead.
+Q: swap the {a} and the {h} and check again
+V: let red = [{h} s, {b} s, {c} s, {d} s]
+let blue = [{e} s, {f} s, {g} s, {a} s]
+answer (faster: if sum(red) < sum(blue) then "red" else if sum(blue) < sum(red) then "blue" else "neither", by: abs(sum(red) - sum(blue)))
+A: (faster: "{"red" if A - a + h < B - h + a else ("blue" if B - h + a < A - a + h else "neither")}", by: {abs(A - a + h - B + h - a)} s)
+R: {"Now " + ("red" if A - a + h < B - h + a else "blue") + " is faster, by " + vnum(abs(A - a + h - B + h - a)) + " seconds." if A - a + h != B - h + a else "Now they're dead level."}
+
+=== bill-change
+a = 9.50..24.00 / 0.50
+b = 9.50..24.00 / 0.50
+c = 9.50..24.00 / 0.50
+let n = (int(a + b + c) // 10 + 1) * 10
+Q: I had the {a:2} pasta, she had {b:2}, he had {c:2}. We put {n} on the table. How much change should come back?
+V: answer {n} - ({a} + {b} + {c})
+A: {n - a - b - c}
+R: {n - a - b - c:2} in change.
+R: You should get {n - a - b - c:2} back.
+Q: if we leave the change as the tip, what percent of the bill is that?
+V: answer round(({n} - ({a} + {b} + {c})) / ({a} + {b} + {c}) * 100, 1)
+A: {dec((n - a - b - c) / (a + b + c) * 100, 1)}
+R: About {dec((n - a - b - c) / (a + b + c) * 100, 1)}%.
+
+=== netball-halves
+a1 = 3..12
+a2 = 3..12
+a3 = 3..12
+a4 = 3..12
+b1 = 3..12
+b2 = 3..12
+b3 = 3..12
+b4 = 3..12
+if a1 + a2 != b1 + b2 and a1 + a2 + a3 + a4 != b1 + b2 + b3 + b4
+let H = a1 + a2
+let K = b1 + b2
+Q: netball scores by quarter, us: {a1} {a2} {a3} {a4}, them: {b1} {b2} {b3} {b4}. who was ahead at half time?
+V: let us = {a1} + {a2}
+let them = {b1} + {b2}
+answer (ahead: if us > them then "us" else "them", by: abs(us - them))
+A: (ahead: "{"us" if H > K else "them"}", by: {abs(H - K)})
+R: {"You were" if H > K else "They were"} ahead at half time, by {abs(H - K)}.
+R: {"You" if H > K else "They"}, {abs(H - K)} goal{abs(H - K):s} up at the break.
+Q: and the final score?
+V: answer (us: {a1} + {a2} + {a3} + {a4}, them: {b1} + {b2} + {b3} + {b4})
+A: (us: {a1 + a2 + a3 + a4}, them: {b1 + b2 + b3 + b4})
+R: {a1 + a2 + a3 + a4} to {b1 + b2 + b3 + b4}, {"you won" if a1 + a2 + a3 + a4 > b1 + b2 + b3 + b4 else "they won"}.
+
+=== meter-readings
+s = 10000..40000
+u = 180..520
+p = 0.22..0.34 / 0.01
+Q: Meter said {s:,} on the 1st and {s + u:,} today, end of the month. Units are {p:2} each. What did the month cost me?
+V: let used = {s + u} - {s}
+answer round(used * {p}, 2)
+A: {dec(u * p, 2)}
+R: About {dec(u * p, 2):2} for the month.
+R: The month cost you {dec(u * p, 2):2}.
+Q: how many units was that?
+V: answer {s + u} - {s}
+A: {u}
+R: {u} units.
+
+=== two-weeks-sales
+a = 100..400 / 10
+b = 100..400 / 10
+c = 100..400 / 10
+d = 100..400 / 10
+e = 100..400 / 10
+f = 100..400 / 10
+let L = a + b + c
+let T = d + e + f
+if L != T
+Q: Market stall: last weekend Fri {a}, Sat {b}, Sun {c}. This weekend Fri {d}, Sat {e}, Sun {f}. Up or down on last time?
+V: let last_ = [{a}, {b}, {c}]
+let this = [{d}, {e}, {f}]
+answer (up: sum(this) > sum(last_), change: sum(this) - sum(last_))
+A: (up: {T > L}, change: {T - L})
+R: {"Up" if T > L else "Down"}, by {abs(T - L)}.
+R: {"Up, " if T > L else "Down, "}{abs(T - L)} {"more" if T > L else "less"} than last weekend.
+
+=== split-by-age
+m = 20..60 / 5
+a = 4..9
+b = 10..15
+if (m * a) % (a + b) == 0
+Q: Grandma gives {m} pounds to split between the kids by age. One is {a:w}, the other is {b:w}. How much does the younger one get?
+V: answer {m} * {a} / ({a} + {b})
+A: {m * a / (a + b)}
+R: The younger one gets {m * a / (a + b):2} pounds.
+R: {m * a / (a + b):2} for the {words(a)}-year-old.
+Q: and the older one?
+V: answer {m} * {b} / ({a} + {b})
+A: {m * b / (a + b)}
+R: {m * b / (a + b):2} pounds.
+
+=== top-three-names
+a = 20..99
+b = 20..99
+c = 20..99
+d = 20..99
+e = 20..99
+let xs = [a, b, c, d, e]
+if len(set(xs)) == 5
+let nm = ["Ola", "Ben", "Chidi", "Dana", "Ewa"]
+let top = [nm[xs.index(v)] for v in sorted(xs, reverse=True)[:3]]
+Q: Ola: {a}
+Ben: {b}
+Chidi: {c}
+Dana: {d}
+Ewa: {e}
+Give me the top three in order.
+V: let s = {{"Ola": {a}, "Ben": {b}, "Chidi": {c}, "Dana": {d}, "Ewa": {e} }}
+let v = reverse(sort(values(s)))
+answer [first([k for k in keys(s) where get(s, k) = get(v, i)]) for i in 1..3]
+A: ["{top[0]}", "{top[1]}", "{top[2]}"]
+R: {top[0]}, then {top[1]}, then {top[2]}.
+R: First {top[0]}, second {top[1]}, third {top[2]}.
+Q: who's last?
+V: let s = {{"Ola": {a}, "Ben": {b}, "Chidi": {c}, "Dana": {d}, "Ewa": {e} }}
+answer first([k for k in keys(s) where get(s, k) = min(values(s))])
+A: "{nm[xs.index(min(xs))]}"
+R: {nm[xs.index(min(xs))]} is last.
+
+=== monthly-sum-check
+r = 550..1100 / 10
+b = 120..260
+f = 200..450 / 10
+t = 50..160
+err = 0 | 0 | 10 | -20 | 100
+let s = r + b + f + t
+Q: rent {r} + bills {b} + food {f} + travel {t} = {s + err}, that's my monthly outgoings right?
+V: let out = [{r}, {b}, {f}, {t}]
+answer (right: sum(out) = {s + err}, total: sum(out))
+A: (right: {err == 0}, total: {s})
+R: {"Yes, " if err == 0 else "Not quite, it's "}{s:,}{" exactly." if err == 0 else "."}
+R: {"Yes" if err == 0 else "No"}: those four add up to {s:,}.
+Q: and over a year?
+V: answer 12 * ({r} + {b} + {f} + {t})
+A: {12 * s}
+R: {12 * s:,} a year.
+
+=== above-average
+a = 2..30
+b = 2..30
+c = 2..30
+d = 2..30
+e = 2..30
+f = 2..30
+let xs = [a, b, c, d, e, f]
+let m = sum(xs) / 6
+let n = sum(1 for x in xs if x > m)
+Q: of these, how many are above the average? {a}, {b}, {c}, {d}, {e}, {f}
+V: let xs = {xs}
+let average = mean(xs)
+answer count x in xs where x > average
+A: {n}
+R: {n} of them are above the average.
+R: {n:c}.
+Q: what is the average?
+V: answer round(mean({xs}), 2)
+A: {dec(m, 2)}
+R: The average is {dec(m, 2)}.
+
+=== baby-feeds
+a = 90..180 / 10
+b = 90..180 / 10
+c = 90..180 / 10
+d = 90..180 / 10
+e = 90..180 / 10
+g = 700 | 750 | 800
+if a + b + c + d + e != g
+let t = a + b + c + d + e
+Q: Feeds today in ml: {a}, {b}, {c}, {d}, {e}. The health visitor said around {g} a day. Is she getting enough?
+V: let feeds = [{a}, {b}, {c}, {d}, {e}]
+answer (enough: sum(feeds) >= {g}, total: sum(feeds))
+A: (enough: {t >= g}, total: {t})
+R: {"Yes" if t >= g else "Not quite yet"}, {t} ml so far today.
+R: {"Yes, she's had " if t >= g else "Not yet, she's had "}{t} ml.
+Q: one more feed tonight, how much would it need to be?
+V: answer max({g} - ({a} + {b} + {c} + {d} + {e}), 0)
+A: {max(g - t, 0)}
+R: {"About " + vnum(g - t) + " ml." if t < g else "She's already there, any amount is a bonus."}
+
+=== rent-share
+r = 700..1500 / 50
+b = 120..300 / 10
+f = 200..500 / 10
+o = 50..200 / 10
+Q: My spending this month: rent {r}, bills {b}, food {f}, other {o}. What percent of it goes on rent?
+V: let spending = {r} + {b} + {f} + {o}
+answer round({r} / spending * 100, 1)
+A: {dec(r / (r + b + f + o) * 100, 1)}
+R: About {dec(r / (r + b + f + o) * 100, 1)}% goes on rent.
+R: Rent is {dec(r / (r + b + f + o) * 100, 1)}% of it.
+
+=== drop-heaviest
+a = 1.5..6.0 / 0.5
+b = 1.5..6.0 / 0.5
+c = 1.5..6.0 / 0.5
+d = 1.5..6.0 / 0.5
+e = 0.5..3.0 / 0.5
+lim = 10 | 12 | 15
+let t = a + b + c + d + e
+if t > lim and t != lim + max(a, b, c, d, e)
+Q: Rucksack limit {lim} kg. Packed: tent {a}, sleeping bag {b}, food {c}, water {d}, clothes {e}. Over, right? If I leave the heaviest thing in the car, am I under?
+V: let gear = [{a}, {b}, {c}, {d}, {e}]
+answer (under: sum(gear) - max(gear) <= {lim}, weight: sum(gear) - max(gear))
+A: (under: {t - max(a, b, c, d, e) <= lim}, weight: {t - max(a, b, c, d, e)})
+R: {"Yes" if t - max(a, b, c, d, e) <= lim else "No"}, without it you're at {t - max(a, b, c, d, e)} kg.
+R: {"Yes, that gets you under" if t - max(a, b, c, d, e) <= lim else "Still over"}: {t - max(a, b, c, d, e)} kg.
+
+=== harvest-weeks
+a = 0.5..4.5 / 0.5
+b = 0.5..4.5 / 0.5
+c = 0.5..4.5 / 0.5
+d = 0.5..4.5 / 0.5
+e = 0.5..4.5 / 0.5
+let xs = [a, b, c, d, e]
+if xs.count(max(xs)) == 1
+Q: Courgettes from the allotment, kg per week: {a}, {b}, {c}, {d}, {e}. Total, and which week was best?
+V: let crop = {xs}
+answer (total: sum(crop), best_week: first([i for i in 1..length(crop) where get(crop, i) = max(crop)]))
+A: (total: {sum(xs)}, best_week: {xs.index(max(xs)) + 1})
+R: {sum(xs)} kg in total; week {xs.index(max(xs)) + 1} was best.
+R: Best was week {xs.index(max(xs)) + 1}, and you picked {sum(xs)} kg altogether.
+Q: average per week?
+V: answer mean({xs})
+A: {sum(xs) / 5}
+R: {sum(xs) / 5} kg a week.
+
+=== lifts-before-after
+s1 = 60..140 / 5
+s2 = 5..25 / 5
+b1 = 40..100 / 5
+b2 = 5..25 / 5
+d1 = 80..180 / 5
+d2 = 5..25 / 5
+let inc = [s2, b2, d2]
+if len(set(inc)) == 3
+let lift = ["squat", "bench", "deadlift"][inc.index(max(inc))]
+Q: twelve weeks on the programme. squat {s1} to {s1 + s2} kg, bench {b1} to {b1 + b2}, deadlift {d1} to {d1 + d2}. which went up most?
+V: let up = {{"squat": {s1 + s2} - {s1}, "bench": {b1 + b2} - {b1}, "deadlift": {d1 + d2} - {d1} }}
+answer (most: first([k for k in keys(up) where get(up, k) = max(values(up))]), kg: max(values(up)))
+A: (most: "{lift}", kg: {max(inc)})
+R: Your {lift}, up {max(inc)} kg.
+R: The {lift} went up most: {max(inc)} kg.
+Q: and my total across the three now?
+V: answer {s1 + s2} + {b1 + b2} + {d1 + d2}
+A: {s1 + s2 + b1 + b2 + d1 + d2}
+R: {s1 + s2 + b1 + b2 + d1 + d2} kg total.
+
+=== level-points
+a = 800..2500 / 50
+b = 800..2500 / 50
+c = 800..2500 / 50
+d = 800..2500 / 50
+g = 10000
+if a + b + c + d < g
+x = 2000..3000 / 50
+Q: Game needs 10,000 points to unlock the next world. My four levels: {a:,}, {b:,}, {c:,}, {d:,}. How many more points do I need?
+V: answer 10000 - ({a} + {b} + {c} + {d})
+A: {g - a - b - c - d}
+R: {g - a - b - c - d:,} more points.
+R: You need {g - a - b - c - d:,} to unlock it.
+Q: if I replay my worst level and get {x:,} on it instead?
+V: let levels = [{a}, {b}, {c}, {d}]
+answer 10000 - (sum(levels) - min(levels) + {x})
+A: {g - (a + b + c + d - min(a, b, c, d) + x)}
+R: {vnum(g - (a + b + c + d - min(a, b, c, d) + x)) + " more to go." if g > a + b + c + d - min(a, b, c, d) + x else "You'd be there! " + vnum(a + b + c + d - min(a, b, c, d) + x - g) + " to spare."}
+
+=== three-gyms
+ma = 20..45
+ja = 0 | 25 | 50 | 75
+mb = 20..45
+jb = 0 | 25 | 50 | 75
+mc = 20..45
+jc = 0 | 25 | 50 | 75
+let xs = [12 * ma + ja, 12 * mb + jb, 12 * mc + jc]
+let ys = [6 * ma + ja, 6 * mb + jb, 6 * mc + jc]
+if len(set(xs)) == 3 and len(set(ys)) == 3
+let nm = ["FitHub", "Iron Works", "the leisure centre"]
+Q: Gyms near me. FitHub is {ma} a month with a {ja} joining fee, Iron Works {mb} a month and {jb} to join, the leisure centre {mc} a month and {jc} to join. Over a year, which is cheapest?
+V: let year = {{"FitHub": 12 * {ma} + {ja}, "Iron Works": 12 * {mb} + {jb}, "the leisure centre": 12 * {mc} + {jc} }}
+let low = min(values(year))
+answer (cheapest: first([k for k in keys(year) where get(year, k) = low]), cost: low)
+A: (cheapest: "{nm[xs.index(min(xs))]}", cost: {min(xs)})
+R: {nm[xs.index(min(xs))]:c}, at {min(xs)} for the year.
+R: Over twelve months {nm[xs.index(min(xs))]} is cheapest: {min(xs)}.
+Q: and if I only stay six months?
+V: let half = {{"FitHub": 6 * {ma} + {ja}, "Iron Works": 6 * {mb} + {jb}, "the leisure centre": 6 * {mc} + {jc} }}
+let low = min(values(half))
+answer (cheapest: first([k for k in keys(half) where get(half, k) = low]), cost: low)
+A: (cheapest: "{nm[ys.index(min(ys))]}", cost: {min(ys)})
+R: For six months, {nm[ys.index(min(ys))]}, at {min(ys)}.
+
+=== ways-to-work
+cd = 15..35
+cp = 5..15
+td = 12..30
+tw = 5..20
+bk = 25..50
+let xs = [cd + cp, td + tw, bk]
+if len(set(xs)) == 3
+let nm = ["car", "train", "bike"]
+Q: car is {cd} min plus about {cp} to park. train is {td} min plus a {tw} min walk. bike is {bk} min. fastest?
+V: let w = {{"car": {cd} + {cp}, "train": {td} + {tw}, "bike": {bk} }}
+answer (fastest: first([k for k in keys(w) where get(w, k) = min(values(w))]), minutes: min(values(w)))
+A: (fastest: "{nm[xs.index(min(xs))]}", minutes: {min(xs)})
+R: The {nm[xs.index(min(xs))]}, {min(xs)} minutes.
+R: {nm[xs.index(min(xs))]:c} wins at {min(xs)} minutes door to door.
+Q: how much slower is the slowest one?
+V: let w = [{cd} + {cp}, {td} + {tw}, {bk}]
+answer max(w) - min(w)
+A: {max(xs) - min(xs)}
+R: The slowest takes {max(xs) - min(xs)} minutes longer.
+
+=== buffet-or-menu
+ad = 2 | 3 | 4
+ki = 1..3
+ba = 16..26
+bk = 8..14
+ma = 14..24
+mk = 6..11
+let B = ad * ba + ki * bk
+let M = ad * ma + ki * mk + 15
+if B != M
+Q: We're {ad:w} adults and {ki:w} kid{ki:s}. The buffet is {ba} per adult, {bk} per child. Off the menu, mains are about {ma} for adults and {mk} for kids, and we'd get a starter to share for 15. Which is cheaper?
+V: let buffet = {ad} * {ba} + {ki} * {bk}
+let menu = {ad} * {ma} + {ki} * {mk} + 15
+answer (cheaper: if buffet < menu then "buffet" else "menu", by: abs(buffet - menu))
+A: (cheaper: "{"buffet" if B < M else "menu"}", by: {abs(B - M)})
+R: The {"buffet" if B < M else "menu"}, by {abs(B - M)}.
+R: {"Buffet" if B < M else "Order off the menu"}: {abs(B - M)} cheaper.
+
+=== ferry-or-tunnel
+fc = 60..140 / 5
+fp = 10..25
+tc = 120..220 / 5
+n = 1..5
+if fc + n * fp != tc
+let F = fc + n * fp
+Q: Crossing with the car. Ferry is {fc} for the car plus {fp} per person, the tunnel is {tc} per car no matter how many. There'll be {n:w} of us. Which is cheaper?
+V: let ferry = {fc} + {n} * {fp}
+let tunnel = {tc}
+answer (cheaper: if ferry < tunnel then "ferry" else "tunnel", by: abs(ferry - tunnel))
+A: (cheaper: "{"ferry" if F < tc else "tunnel"}", by: {abs(F - tc)})
+R: The {"ferry" if F < tc else "tunnel"}, by {abs(F - tc)}.
+R: {"Take the ferry" if F < tc else "Take the tunnel"}, {abs(F - tc)} less.
+Q: and if we pick up a friend on the way?
+V: let ferry = {fc} + ({n} + 1) * {fp}
+let tunnel = {tc}
+answer (cheaper: if ferry < tunnel then "ferry" else if tunnel < ferry then "tunnel" else "same", by: abs(ferry - tunnel))
+A: (cheaper: "{"ferry" if F + fp < tc else ("tunnel" if tc < F + fp else "same")}", by: {abs(F + fp - tc)})
+R: {("Then the " + ("ferry" if F + fp < tc else "tunnel") + ", by ") if F + fp != tc else "They'd cost the same, a difference of "}{abs(F + fp - tc)}.
+
+=== two-cars-years
+pa = 9000..16000 / 500
+fa = 900..1600 / 50
+pb = 12000..22000 / 500
+fb = 400..1000 / 50
+y = 3..8
+let A = pa + y * fa
+let B = pb + y * fb
+if A != B
+if fa > fb and pb > pa
+Q: Car A costs {pa:,} and about {fa:,} a year in fuel. Car B costs {pb:,} and {fb:,} a year in fuel. Keeping it {y:w} years, which works out cheaper?
+V: let a = {pa} + {y} * {fa}
+let b = {pb} + {y} * {fb}
+answer (cheaper: if a < b then "car A" else "car B", by: abs(a - b))
+A: (cheaper: "{"car A" if A < B else "car B"}", by: {abs(A - B)})
+R: {"Car A" if A < B else "Car B"}, by {abs(A - B):,}.
+R: Over {y:w} years {"car A" if A < B else "car B"} is {abs(A - B):,} cheaper.
+Q: after how many years does the dearer one to buy catch up?
+V: let gap = abs({pb} - {pa})
+let saving = abs({fa} - {fb})
+answer ceiling(gap / saving)
+A: {ceil(abs(pb - pa) / abs(fa - fb))}
+R: After about {ceil(abs(pb - pa) / abs(fa - fb))} years.
+
+=== loo-rolls
+p9 = 3.50..5.50 / 0.10
+p24 = 8.50..14.00 / 0.10
+if p9 * 24 != p24 * 9
+Q: 9 rolls for {p9:2} or 24 rolls for {p24:2}. Per roll?
+V: answer (nine_pack: round({p9} / 9, 2), big_pack: round({p24} / 24, 2))
+A: (nine_pack: {dec(p9 / 9, 2)}, big_pack: {dec(p24 / 24, 2)})
+R: About {dec(p9 / 9, 2):2} a roll in the 9-pack and {dec(p24 / 24, 2):2} in the 24.
+R: 9-pack: {dec(p9 / 9, 2):2} each. 24-pack: {dec(p24 / 24, 2):2} each.
+Q: so the big one is the better deal?
+V: answer {p24} / 24 < {p9} / 9
+A: {p24 / 24 < p9 / 9}
+R: {"Yes, the 24-pack is cheaper per roll." if p24 / 24 < p9 / 9 else "No, the 9-pack actually works out cheaper per roll."}
+
+=== lawn-feed
+L = 90..220 / 10
+bc = 80
+bp = 9.99..14.99 / 1
+oc = 150
+op = 17.50..24.50 / 1
+let nb = ceil(L / 80)
+let no = ceil(L / 150)
+if nb * bp != no * op
+Q: My lawn's about {L} m². The box of feed covers 80 m² for {bp:2}, the bottle covers 150 m² for {op:2}. Which is cheaper to do the whole lawn once?
+V: let box = ceiling({L} / 80) * {bp}
+let bottle = ceiling({L} / 150) * {op}
+answer (cheaper: if box < bottle then "box" else "bottle", box: box, bottle: bottle)
+A: (cheaper: "{"box" if nb * bp < no * op else "bottle"}", box: {nb * bp}, bottle: {no * op})
+R: The {"box" if nb * bp < no * op else "bottle"}: boxes would cost {nb * bp:2}, bottles {no * op:2}.
+R: {"Boxes" if nb * bp < no * op else "Bottles"}: {nb * bp:2} in boxes, {no * op:2} in bottles.
+
+=== cake-by-four
+s = 860..900 / 5
+p = 15..35 / 5
+b = 30..50 / 5
+c = 20..40 / 10
+if s + p + b + c != 960
+let e = s + p + b + c
+also: 16
+Q: It's {s:t}. Cake needs {p} minutes to make, {b} in the oven and {c} to cool before icing. Will it be ready for the 4 o'clock party?
+V: let ready = time({s // 60}, {s % 60}) + {p} min + {b} min + {c} min
+answer (in_time: ready <= time(16, 0), ready: ready)
+A: (in_time: {e <= 960}, ready: time({e // 60}, {e % 60}))
+R: {"Yes, it's ready at " if e <= 960 else "No, it won't be ready till "}{e:T}.
+R: {"Yes" if e <= 960 else "No"}, ready at {e:T}.
+Q: what if I skip the cooling and ice it warm?
+V: let ready = time({s // 60}, {s % 60}) + {p} min + {b} min
+answer (in_time: ready <= time(16, 0), ready: ready)
+A: (in_time: {e - c <= 960}, ready: time({(e - c) // 60}, {(e - c) % 60}))
+R: {"Then yes, at " if e - c <= 960 else "Still no, it'd be "}{e - c:T}.
+
+=== shelves-wall
+w = 120..160 / 5
+a = 50..80
+b = 50..80
+if a + b != w
+Q: There's {w} cm of wall between the window and the corner. Two shelving units, {a} cm and {b} cm wide. Do they go side by side?
+V: answer (fit: {a} cm + {b} cm <= {w} cm, width: {a} cm + {b} cm, spare: {w} cm - ({a} cm + {b} cm))
+A: (fit: {a + b <= w}, width: {a + b} cm, spare: {w - a - b} cm)
+R: {"Yes" if a + b <= w else "No"}, side by side they're {a + b} cm.
+R: {"Yes, with " + vnum(w - a - b) + " cm to spare" if a + b <= w else "No, " + vnum(a + b - w) + " cm too wide"}.
+
+=== small-plane
+lim = 15 | 20
+a = 6.0..12.0 / 0.5
+h = 3.0..7.0 / 0.5
+c = 0.5..2.0 / 0.5
+if a + h + c != lim
+let t = a + h + c
+Q: The island flight only allows {lim} kg per person all in. My bag is {a} kg, the hand luggage {h} kg, and the camera bag {c}. Can I bring the lot?
+V: let all_bags = {a} kg + {h} kg + {c} kg
+answer (ok: all_bags <= {lim} kg, total: all_bags)
+A: (ok: {t <= lim}, total: {t} kg)
+R: {"Yes" if t <= lim else "No"}, it's {t} kg together.
+R: {"Yes, you're under" if t <= lim else "No, that's over"} at {t} kg.
+Q: and without the camera bag?
+V: let all_bags = {a} kg + {h} kg
+answer (ok: all_bags <= {lim} kg, total: all_bags)
+A: (ok: {a + h <= lim}, total: {a + h} kg)
+R: {"Then yes" if a + h <= lim else "Still no"}, {a + h} kg.
+
+=== camp-soup
+p = 4..8
+m = 2
+d = 2..4
+k = 2
+h = 8..30
+let need = ceil(p * 2 * d / 2)
+if need != h
+Q: Camping trip: {p:w} people, soup twice a day for {d:w} days, and one tin feeds two. I've got {h} tins in the cupboard. Enough?
+V: let tins = ceiling({p} * 2 * {d} / 2)
+answer (enough: {h} >= tins, needed: tins)
+A: (enough: {h >= need}, needed: {need})
+R: {"Yes" if h >= need else "No"}, you need {need} tins.
+R: {"Yes, enough" if h >= need else "Not enough"}: {need} needed.
+Q: how many to buy then, or how many spare?
+V: answer {h} - ceiling({p} * 2 * {d} / 2)
+A: {h - need}
+R: {vnum(h - need) + " spare." if h > need else "Buy " + vnum(need - h) + "."}
+
+=== sunset-trail
+s = 4.0 | 4.5 | 5.0
+km = 4..9
+now = 1050..1110 / 5
+sun = 1155..1200 / 5
+let mins = km * 60 / s
+if mins == int(mins) and now + mins != sun
+let e = now + int(mins)
+Q: It's {now:t}, the trail back is {km} km and I walk about {s} km an hour. Sunset is {sun:t}. Do I get back before dark?
+V: let back = time({now // 60}, {now % 60}) + {km} km / ({s} km/h)
+answer (before_dark: back < time({sun // 60}, {sun % 60}), back: back)
+A: (before_dark: {e < sun}, back: time({e // 60}, {e % 60}))
+R: {"Yes, you'd be back at " if e < sun else "No, you'd get back at "}{e:t}.
+R: {"Yes" if e < sun else "No, bring a torch"}: back around {e:t}.
+
+=== tests-below
+a = 35..95
+b = 35..95
+c = 35..95
+d = 35..95
+e = 35..95
+let xs = [a, b, c, d, e]
+let nm = ["spelling", "maths", "reading", "science", "French"]
+let n = sum(1 for x in xs if x < 60)
+if len(set(xs)) == 5 and 60 not in xs
+Q: My daughter's tests: spelling {a}, maths {b}, reading {c}, science {d}, French {e}. How many are under 60, and which one was lowest?
+V: let t = {{"spelling": {a}, "maths": {b}, "reading": {c}, "science": {d}, "French": {e} }}
+answer (under_60: count k in keys(t) where get(t, k) < 60, weakest: first([k for k in keys(t) where get(t, k) = min(values(t))]))
+A: (under_60: {n}, weakest: "{nm[xs.index(min(xs))]}")
+R: {n} under 60, and {nm[xs.index(min(xs))]} was the lowest.
+R: Under 60: {n}. Lowest: {nm[xs.index(min(xs))]}.
+
+=== playlist-drive
+q1 = 150..330 / 5
+q2 = 150..330 / 5
+q3 = 150..330 / 5
+q4 = 150..330 / 5
+q5 = 150..330 / 5
+dr = 15 | 20 | 25
+let t = q1 + q2 + q3 + q4 + q5
+if t != dr * 60
+Q: The five songs on my driving playlist are {q1:t}, {q2:t}, {q3:t}, {q4:t} and {q5:t} long. Will it last the whole {dr} minute drive?
+V: let songs = [{q1 // 60} min + {q1 % 60} s, {q2 // 60} min + {q2 % 60} s, {q3 // 60} min + {q3 % 60} s, {q4 // 60} min + {q4 % 60} s, {q5 // 60} min + {q5 % 60} s]
+answer (lasts: sum(songs) >= {dr} min, length: sum(songs) in s)
+A: (lasts: {t >= dr * 60}, length: {t} s)
+R: {"Yes" if t >= dr * 60 else "No"}, it runs {t} seconds in all.
+R: {"Yes, just about" if t >= dr * 60 else "No, it'll run out early"}: {t} seconds of music.
+Q: in minutes?
+V: let songs = [{q1 // 60} min + {q1 % 60} s, {q2 // 60} min + {q2 % 60} s, {q3 // 60} min + {q3 % 60} s, {q4 // 60} min + {q4 % 60} s, {q5 // 60} min + {q5 % 60} s]
+answer round(sum(songs) / (1 min), 1)
+A: {dec(t / 60, 1)}
+R: About {dec(t / 60, 1)} minutes.
+
+=== two-shops-basket
+a1 = 1.00..2.50 / 0.05
+a2 = 1.00..2.50 / 0.05
+b1 = 2.00..4.50 / 0.05
+b2 = 2.00..4.50 / 0.05
+c1 = 3.00..7.00 / 0.05
+c2 = 3.00..7.00 / 0.05
+d1 = 0.80..2.00 / 0.05
+d2 = 0.80..2.00 / 0.05
+f = 2..4
+let X = a1 + b1 + c1 + d1
+let Y = a2 + b2 + c2 + d2
+if X != Y and X != Y + f
+Q: Same four things at two shops. Corner shop: butter {a1:2}, coffee {b1:2}, chicken {c1:2}, bread {d1:2}. Big Tesco: butter {a2:2}, coffee {b2:2}, chicken {c2:2}, bread {d2:2}. Which is cheaper overall?
+V: let corner = {a1} + {b1} + {c1} + {d1}
+let big = {a2} + {b2} + {c2} + {d2}
+answer (cheaper: if corner < big then "corner shop" else "big shop", by: abs(corner - big))
+A: (cheaper: "{"corner shop" if X < Y else "big shop"}", by: {abs(X - Y)})
+R: The {"corner shop" if X < Y else "big shop"}, by {abs(X - Y):2}.
+R: {"Corner shop" if X < Y else "The big one"} wins by {abs(X - Y):2}.
+Q: but the big one is a {f} quid bus ride
+V: let corner = {a1} + {b1} + {c1} + {d1}
+let big = {a2} + {b2} + {c2} + {d2} + {f}
+answer (cheaper: if corner < big then "corner shop" else "big shop", by: abs(corner - big))
+A: (cheaper: "{"corner shop" if X < Y + f else "big shop"}", by: {abs(X - Y - f)})
+R: With the bus, the {"corner shop" if X < Y + f else "big shop"} is cheaper, by {abs(X - Y - f):2}.
+
+=== coursework-exam
+cw = 40..95
+ex = 30..95
+if (cw * 4 + ex * 6) % 10 == 0 and cw * 4 + ex * 6 != 500
+let f = (cw * 4 + ex * 6) / 10
+Q: Coursework counts 40%, the exam 60%. I got {cw} in coursework and {ex} in the exam. Did I pass? Need 50 overall.
+V: let final = {cw} * 40% + {ex} * 60%
+answer (passed: final >= 50, final: final)
+A: (passed: {f >= 50}, final: {f})
+R: {"Yes" if f >= 50 else "No, sorry"}, your overall mark is {f}.
+R: {"Yes, you passed" if f >= 50 else "Not this time"} with {f} overall.
+Q: what would I have needed in the exam for 70 overall?
+V: answer round((70 - {cw} * 40%) / 60%, 1)
+A: {dec((70 - cw * 4 / 10) * 10 / 6, 1)}
+R: {"You'd have needed about " + vnum(dec((70 - cw * 4 / 10) * 10 / 6, 1)) + " in the exam." if (70 - cw * 4 / 10) * 10 / 6 <= 100 else "Even 100 in the exam wouldn't have got you to 70."}
+
+=== sports-day-houses
+r = 40..90
+b = 40..90
+g = 40..90
+y = 40..90
+let xs = [r, b, g, y]
+if len(set(xs)) == 4 and len(set([r, b + 10, g, y])) == 4
+let nm = ["Red", "Blue", "Green", "Yellow"]
+Q: Sports day points: Red {r}, Blue {b}, Green {g}, Yellow {y}. Which house won?
+V: let h = {{"Red": {r}, "Blue": {b}, "Green": {g}, "Yellow": {y} }}
+answer (winner: first([k for k in keys(h) where get(h, k) = max(values(h))]), points: max(values(h)))
+A: (winner: "{nm[xs.index(max(xs))]}", points: {max(xs)})
+R: {nm[xs.index(max(xs))]} won with {max(xs)} points.
+R: {nm[xs.index(max(xs))]} house, {max(xs)} points.
+Q: hold on, Blue get 10 more for the relay
+V: let h = {{"Red": {r}, "Blue": {b} + 10, "Green": {g}, "Yellow": {y} }}
+answer (winner: first([k for k in keys(h) where get(h, k) = max(values(h))]), points: max(values(h)))
+A: (winner: "{nm[[r, b + 10, g, y].index(max(r, b + 10, g, y))]}", points: {max(r, b + 10, g, y)})
+R: {"Then Blue win" if b + 10 > max(r, g, y) else "Still " + nm[[r, b + 10, g, y].index(max(r, b + 10, g, y))]}, with {max(r, b + 10, g, y)}.
+Q: what's the gap between first and last now?
+V: let h = [{r}, {b} + 10, {g}, {y}]
+answer max(h) - min(h)
+A: {max(r, b + 10, g, y) - min(r, b + 10, g, y)}
+R: {max(r, b + 10, g, y) - min(r, b + 10, g, y)} points.
+
+=== petrol-detour
+near = 1.58..1.75 / 0.01
+d = 0.03..0.12 / 0.01
+km = 4..12
+use = 6 | 7 | 8
+fill = 35..55
+let far = near - d
+let save = fill * d
+let extra = km * use / 100 * far
+if save != extra
+Q: Petrol near me is {near:2} a litre. The supermarket is {far:2} but it's {km} km there and back out of my way, and the car uses {use} L per 100 km. I'm filling up {fill} litres. Worth the trip?
+V: let saving = {fill} * ({near} - {far})
+let detour = {km} km * {use} L / (100 km) / (1 L) * {far}
+answer (worth_it: saving > detour, net: round(saving - detour, 2))
+A: (worth_it: {save > extra}, net: {dec(save - extra, 2)})
+R: {"Yes, you come out " + cash(dec(save - extra, 2)) + " ahead." if save > extra else "No, the detour eats it: you'd be " + cash(dec(extra - save, 2)) + " worse off."}
+R: {"Yes" if save > extra else "No"}, net {dec(save - extra, 2):2}.
+
+=== gift-budget
+b = 150..300 / 10
+m = 20..60
+d = 20..60
+s = 15..50
+n = 15..50
+g = 10..40
+let t = m + d + s + n + g
+if t != b and t - g != b
+Q: Christmas gift budget is {b}. Mum {m}, Dad {d}, my sister {s}, nephew {n}, and Gran {g}. Am I over?
+V: let gifts = [{m}, {d}, {s}, {n}, {g}]
+answer (over: sum(gifts) > {b}, total: sum(gifts))
+A: (over: {t > b}, total: {t})
+R: {"Yes" if t > b else "No"}, the gifts come to {t}.
+R: {"Yes, you're over" if t > b else "No, you're within it"}: {t} against {b}.
+Q: by how much, either way?
+V: answer abs({b} - ({m} + {d} + {s} + {n} + {g}))
+A: {abs(b - t)}
+R: {abs(b - t)} {"over" if t > b else "under"}.
+Q: Gran says she doesn't want anything this year
+V: let gifts = [{m}, {d}, {s}, {n}]
+answer (over: sum(gifts) > {b}, total: sum(gifts))
+A: (over: {t - g > b}, total: {t - g})
+R: {"Still over" if t - g > b else "Then you're within budget"}, at {t - g}.
+
+=== pizza-slices
+a = 9.99..14.99 / 0.50
+b = 13.99..19.99 / 0.50
+if a * 12 != b * 8
+Q: the 8-slice pizza is {a:2} and the 12-slice is {b:2}. which is less per slice
+V: let small = {a} / 8
+let big = {b} / 12
+answer (cheaper: if small < big then "8-slice" else "12-slice", per_slice: round(min(small, big), 2))
+A: (cheaper: "{"8-slice" if a / 8 < b / 12 else "12-slice"}", per_slice: {dec(min(a / 8, b / 12), 2)})
+R: The {"8-slice" if a / 8 < b / 12 else "12-slice"}, about {dec(min(a / 8, b / 12), 2):2} a slice.
+R: {"8-slice" if a / 8 < b / 12 else "12-slice"} works out cheaper, at roughly {dec(min(a / 8, b / 12), 2):2} each.
+
+=== visa-hours
+a = 2..8
+b = 2..8
+c = 2..8
+d = 2..8
+e = 2..8
+lim = 20
+let t = a + b + c + d + e
+if t != 20
+Q: student visa says max 20 hours a week. My shifts this week: {a}, {b}, {c}, {d}, {e} hours. Am I over?
+V: let shifts = [{a}, {b}, {c}, {d}, {e}]
+answer (over: sum(shifts) > 20, hours: sum(shifts))
+A: (over: {t > 20}, hours: {t})
+R: {"Yes, careful" if t > 20 else "No, you're fine"}: {t} hours.
+R: {"Yes" if t > 20 else "No"}, {t} hours this week.
+Q: how many hours could I still take, or how many do I drop?
+V: answer 20 - ({a} + {b} + {c} + {d} + {e})
+A: {20 - t}
+R: {"You could take " + vnum(20 - t) + " more." if t < 20 else "Drop " + vnum(t - 20) + " hours."}
+
+=== cold-rooms
+a = 14..23
+b = 14..23
+c = 14..23
+d = 14..23
+e = 14..23
+let xs = [a, b, c, d, e]
+let n = sum(1 for x in xs if x < 18)
+Q: Thermometer in each room: lounge {a}, kitchen {b}, bedroom {c}, bathroom {d}, hall {e} degrees. How many are under 18?
+V: answer count t in {xs} where t < 18
+A: {n}
+R: {n} room{n:s} under 18.
+R: {"None, toasty." if n == 0 else vnum(n) + " of them."}
+
+=== warehouse-aisles
+a = 60..200
+b = 60..200
+c = 60..200
+d = 60..200
+x = 20..80 / 10
+let xs = [a, b, c, d]
+let ys = [a, b, c + x, d]
+if len(set(xs)) == 4 and len(set(ys)) == 4
+Q: boxes per aisle: 1 has {a}, 2 has {b}, 3 has {c}, 4 has {d}. total in stock?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(xs)}
+R: {sum(xs)} boxes in stock.
+R: {sum(xs)} altogether.
+Q: aisle 3 just got {x} more. which aisle has the most now?
+V: let aisles = [{a}, {b}, {c} + {x}, {d}]
+answer first([i for i in 1..4 where get(aisles, i) = max(aisles)])
+A: {ys.index(max(ys)) + 1}
+R: Aisle {ys.index(max(ys)) + 1} has the most now.
+
+=== recipe-portions
+a = 2.00..6.00 / 0.10
+b = 1.00..3.50 / 0.10
+c = 0.80..2.50 / 0.10
+d = 1.50..4.50 / 0.10
+n = 4 | 6 | 8
+r = 0.80..2.00 / 0.10
+Q: Making chilli. Mince {a:2}, beans {b:2}, tomatoes {c:2}, peppers and onions {d:2}. Serves {n:w}. Cost per portion?
+V: let shop = [{a}, {b}, {c}, {d}]
+answer round(sum(shop) / {n}, 2)
+A: {dec((a + b + c + d) / n, 2)}
+R: About {dec((a + b + c + d) / n, 2):2} a portion.
+R: {dec((a + b + c + d) / n, 2):2} per bowl.
+Q: and if I add rice for {r:2}?
+V: let shop = [{a}, {b}, {c}, {d}, {r}]
+answer round(sum(shop) / {n}, 2)
+A: {dec((a + b + c + d + r) / n, 2)}
+R: Then {dec((a + b + c + d + r) / n, 2):2} a portion.
+
+=== order-decimals
+a = 1.5..9.5 / 0.25
+b = 1.5..9.5 / 0.25
+c = 1.5..9.5 / 0.25
+d = 1.5..9.5 / 0.25
+e = 1.5..9.5 / 0.25
+let xs = sorted([a, b, c, d, e])
+if len(set(xs)) == 5
+Q: put these in order lowest first: {a}, {b}, {c}, {d}, {e}
+V: answer sort([{a}, {b}, {c}, {d}, {e}])
+A: {xs}
+R: {xs[0]}, {xs[1]}, {xs[2]}, {xs[3]}, {xs[4]}.
+R: Lowest first: {xs[0]}, {xs[1]}, {xs[2]}, {xs[3]} and {xs[4]}.
+Q: difference between the biggest and smallest?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer max(xs) - min(xs)
+A: {xs[4] - xs[0]}
+R: {xs[4] - xs[0]}.
+
+=== pages-goal-kid
+a = 5..20
+b = 5..20
+c = 5..20
+g = 50 | 60 | 75
+if a + b + c < g
+Q: I read {a} pages on Monday, {b} on Tuesday and {c} on Wednesday. My goal is {g} by Friday. How many more pages?
+V: answer {g} - ({a} + {b} + {c})
+A: {g - a - b - c}
+R: {g - a - b - c} more pages to go!
+R: You need {g - a - b - c} more.
+Q: so how many on Thursday and Friday each?
+V: answer ceiling(({g} - ({a} + {b} + {c})) / 2)
+A: {ceil((g - a - b - c) / 2)}
+R: About {ceil((g - a - b - c) / 2)} each day.
+
+=== switch-provider
+e1 = 80..150
+e2 = 60..140
+b1 = 25..50
+b2 = 20..45
+m1 = 15..40
+m2 = 10..35
+let S = (e1 - e2) + (b1 - b2) + (m1 - m2)
+if S != 0
+Q: Before switching: energy {e1}, broadband {b1}, mobile {m1}. After: energy {e2}, broadband {b2}, mobile {m2}. Am I saving money each month?
+V: let before = {e1} + {b1} + {m1}
+let after = {e2} + {b2} + {m2}
+answer (saving: after < before, difference: before - after)
+A: (saving: {S > 0}, difference: {S})
+R: {"Yes, " + vnum(S) + " a month." if S > 0 else ("No, you're paying " + vnum(-S) + " more a month." if S < 0 else "It's exactly the same.")}
+R: {"Yes" if S > 0 else "No"}; the difference is {abs(S)} a month.
+Q: over a year?
+V: answer 12 * (({e1} + {b1} + {m1}) - ({e2} + {b2} + {m2}))
+A: {12 * S}
+R: {abs(12 * S)} a year {"saved" if S > 0 else "extra"}.
+
+=== deal-cards
+p = 3 | 4 | 5 | 6 | 7
+Q: dealing a 52-card deck out to {p:w} players as far as it goes, how many each and how many left?
+V: answer (each: 52 div {p}, left: 52 mod {p})
+A: (each: {52 // p}, left: {52 % p})
+R: {52 // p} each, {52 % p} left over.
+R: Everyone gets {52 // p}{"" if 52 % p == 0 else ", with " + vnum(52 % p) + " left in the pile"}.
+Q: and with one more player?
+V: answer (each: 52 div ({p} + 1), left: 52 mod ({p} + 1))
+A: (each: {52 // (p + 1)}, left: {52 % (p + 1)})
+R: Then {52 // (p + 1)} each{", none left over" if 52 % (p + 1) == 0 else ", " + vnum(52 % (p + 1)) + " left over"}.
+
+=== van-volume
+v = 6 | 8 | 10 | 12
+a = 0.5..3.0 / 0.1
+b = 0.5..3.0 / 0.1
+c = 0.5..3.0 / 0.1
+d = 0.5..3.0 / 0.1
+if a + b + c + d != v
+let t = a + b + c + d
+Q: The van holds {v} cubic metres. Sofa {a}, wardrobe {b}, boxes {c}, bed {d}. Will it all go in, roughly?
+V: let stuff = [{a}, {b}, {c}, {d}]
+answer (fits: sum(stuff) <= {v}, volume: sum(stuff))
+A: (fits: {t <= v}, volume: {t})
+R: {"Yes" if t <= v else "No"}, it's about {t} cubic metres.
+R: {"Should fit" if t <= v else "Won't all go"}: {t} m³ of stuff.
+Q: and how much space would that leave, or how much over?
+V: answer {v} - ({a} + {b} + {c} + {d})
+A: {v - t}
+R: {vnum(v - t) + " m³ spare." if t < v else vnum(t - v) + " m³ over."}
+
+=== sugar-limit
+a = 2..15
+b = 2..20
+c = 2..15
+d = 2..20
+lim = 30
+let t = a + b + c + d
+if t != 30
+Q: Sugar today: yoghurt {a} g, juice {b} g, biscuit {c} g, cereal bar {d} g. Over the 30 g they recommend?
+V: let sugar = [{a}, {b}, {c}, {d}]
+answer (over: sum(sugar) > 30, grams: sum(sugar))
+A: (over: {t > 30}, grams: {t})
+R: {"Yes" if t > 30 else "No"}, {t} g today.
+R: {"Yes, over" if t > 30 else "No, under"} with {t} g.
+Q: and if I skip the juice tomorrow but the rest is the same?
+V: let sugar = [{a}, {c}, {d}]
+answer (over: sum(sugar) > 30, grams: sum(sugar))
+A: (over: {t - b > 30}, grams: {t - b})
+R: {"Still over" if t - b > 30 else "Then you're under"}, at {t - b} g.
+
+=== fuel-log
+l1 = 30..50
+l2 = 30..50
+l3 = 30..50
+km = 1200..2400 / 50
+Q: Filled up three times this month: {l1}, {l2} and {l3} litres. Drove {km:,} km. What's that per 100 km?
+V: let litres = [{l1}, {l2}, {l3}]
+answer round(sum(litres) / {km} * 100, 1)
+A: {dec((l1 + l2 + l3) / km * 100, 1)}
+R: About {dec((l1 + l2 + l3) / km * 100, 1)} litres per 100 km.
+R: {dec((l1 + l2 + l3) / km * 100, 1)} L/100 km.
+
+=== team-without-tom
+t = 4..10
+s = 4..10
+m = 4..10
+j = 4..10
+k = 4..10
+Q: Ratings for our five-a-side lot out of 10: Tom {t}, Sam {s}, Mo {m}, Jay {j}, Kit {k}. Team average?
+V: let r = [{t}, {s}, {m}, {j}, {k}]
+answer mean(r)
+A: {(t + s + m + j + k) / 5}
+R: The team averages {(t + s + m + j + k) / 5}.
+R: {(t + s + m + j + k) / 5} on average.
+Q: leave out Tom
+V: let r = [{s}, {m}, {j}, {k}]
+answer mean(r)
+A: {(s + m + j + k) / 4}
+R: Without Tom, {(s + m + j + k) / 4}.
+
+=== online-shipping
+a = 40..80
+sa = 1.99 | 3.99 | 4.99
+b = 40..80
+sb = 2.49 | 2.99 | 5.99
+c = 40..80
+sc = 1.49 | 3.49 | 6.99
+let xs = [a + sa, b + sb, c + sc]
+if len(set(xs)) == 3
+let nm = ["the first shop", "the second", "the third"]
+Q: Same headphones online. First shop {a} plus {sa:2} delivery, second {b} plus {sb:2}, third {c} plus {sc:2}. Which is cheapest with delivery?
+V: let shops = [{a} + {sa}, {b} + {sb}, {c} + {sc}]
+answer (shop: first([i for i in 1..length(shops) where get(shops, i) = min(shops)]), price: min(shops))
+A: (shop: {xs.index(min(xs)) + 1}, price: {min(xs)})
+R: {nm[xs.index(min(xs))]:c}, at {min(xs):2}.
+R: Go with {nm[xs.index(min(xs))]}: {min(xs):2} delivered.
+
+=== rug-sizes
+a = 2.0..3.5 / 0.1
+b = 1.5..2.5 / 0.1
+c = 2.0..3.0 / 0.1
+if a * b != c * c
+Q: is a {a} by {b} m rug bigger than a {c} m square one?
+V: answer (bigger: {a} m * {b} m > {c} m * {c} m, first: {a} m * {b} m, square: {c} m * {c} m)
+A: (bigger: {a * b > c * c}, first: {a * b} m^2, square: {c * c} m^2)
+R: {"Yes" if a * b > c * c else "No"}: {a * b} m² against {c * c} m².
+R: {"Yes, it's bigger" if a * b > c * c else "No, the square one is bigger"}, {a * b} vs {c * c} square metres.
+
+=== car-or-season
+km = 20..60
+c = 0.15..0.35 / 0.01
+pk = 3..12
+d = 18..22
+st = 180..420 / 10
+let car = d * (2 * km * c + pk)
+if car != st
+if (d - 8) * (2 * km * c + pk) != st
+Q: Driving in is {km} km each way, I reckon {c:2} per km to run the car, plus {pk} a day to park. A monthly train season is {st}. I go in {d} days a month. Which is cheaper?
+V: let drive = {d} * (2 * {km} * {c} + {pk})
+answer (cheaper: if drive < {st} then "car" else "train", by: abs(drive - {st}))
+A: (cheaper: "{"car" if car < st else "train"}", by: {abs(car - st)})
+R: The {"car" if car < st else "train"}, by {abs(car - st):2} a month.
+R: {"Driving" if car < st else "The season ticket"} wins: {abs(car - st):2} cheaper.
+Q: what if I only went in {d - 8} days?
+V: let drive = {d - 8} * (2 * {km} * {c} + {pk})
+answer (cheaper: if drive < {st} then "car" else "train", by: abs(drive - {st}))
+A: (cheaper: "{"car" if (d - 8) * (2 * km * c + pk) < st else "train"}", by: {abs((d - 8) * (2 * km * c + pk) - st)})
+R: Then the {"car" if (d - 8) * (2 * km * c + pk) < st else "train"} is cheaper, by {abs((d - 8) * (2 * km * c + pk) - st):2}.
+
+=== storage-tiers
+p1 = 599..799 / 10
+p2 = 699..949 / 10
+p3 = 849..1199 / 10
+if p1 < p2 < p3 and p1 * 2 != p2 and p2 * 2 != p3
+let u = [p1 / 128, p2 / 256, p3 / 512]
+Q: phone comes in 128 GB at {p1}, 256 GB at {p2}, or 512 GB at {p3}. which is the best price per GB?
+V: let per = [{p1} / 128, {p2} / 256, {p3} / 512]
+let sizes = ["128 GB", "256 GB", "512 GB"]
+answer first([get(sizes, i) for i in 1..length(per) where get(per, i) = min(per)])
+A: "{["128 GB", "256 GB", "512 GB"][u.index(min(u))]}"
+R: The {["128 GB", "256 GB", "512 GB"][u.index(min(u))]} one.
+R: {["128 GB", "256 GB", "512 GB"][u.index(min(u))]} gives you the most for your money.
+Q: going from 256 to 512, what am I paying for each extra GB?
+V: answer round(({p3} - {p2}) / (512 - 256), 2)
+A: {dec((p3 - p2) / 256, 2)}
+R: About {dec((p3 - p2) / 256, 2):2} per extra GB.
+
+=== pocket-money-friend
+w = 3..8
+m = 12..30
+if w * 4 != m
+Q: my friend gets {w} dollars a week and I get {m} dollars a month. a month is 4 weeks. who gets more?
+V: let friend = {w} * 4
+answer (more: if friend > {m} then "friend" else "me", friend: friend)
+A: (more: "{"friend" if 4 * w > m else "me"}", friend: {4 * w})
+R: {"Your friend does" if 4 * w > m else "You do"}: your friend gets {4 * w} a month.
+R: {"Your friend" if 4 * w > m else "You"}! Their {w} a week is {4 * w} a month.
+Q: by how much?
+V: answer abs({w} * 4 - {m})
+A: {abs(4 * w - m)}
+R: {abs(4 * w - m)} dollars a month.
+
+=== pace-two-runners
+a = 5
+ta = 22..34
+b = 10
+tb = 45..70
+if ta * b != tb * a
+Q: Anna ran {a} km in {ta} minutes, Ben ran {b} km in {tb}. Who's quicker per km?
+V: let anna = {ta} min / {a}
+let ben = {tb} min / {b}
+answer (quicker: if anna < ben then "Anna" else "Ben", anna: anna in s, ben: ben in s)
+A: (quicker: "{"Anna" if ta * b < tb * a else "Ben"}", anna: {60 * ta // a} s, ben: {60 * tb // b} s)
+R: Anna does a km in {60 * ta // a} seconds and Ben in {60 * tb // b}, so {"Anna" if ta * b < tb * a else "Ben"} is quicker.
+R: {"Anna" if ta * b < tb * a else "Ben"} is quicker per km.
+
+=== family-ticket
+fam = 38..60
+ad = 12..20
+ki = 6..12
+n = 1..4
+if 2 * ad + n * ki != fam
+let S = 2 * ad + n * ki
+Q: Zoo: family ticket {fam}, or {ad} per adult and {ki} per child. It's me, my wife and {n:w} kid{n:s}. Family ticket worth it?
+V: let separate = 2 * {ad} + {n} * {ki}
+answer (worth_it: {fam} < separate, separate: separate)
+A: (worth_it: {fam < S}, separate: {S})
+R: {"Yes, separately it'd be " if fam < S else "No, separately it's only "}{S}.
+R: {"Yes" if fam < S else "No"}: buying separately costs {S}.
+Q: and if grandma comes too, on an adult ticket of her own either way? what are the two totals
+V: let separate = (2 + 1) * {ad} + {n} * {ki}
+answer (separate: separate, family_plus_one: {fam} + {ad})
+A: (separate: {S + ad}, family_plus_one: {fam + ad})
+R: Separately {S + ad}, or the family ticket plus her ticket {fam + ad}.
+
+=== ink-cartridges
+s = 18..30
+sp = 200 | 250 | 300
+x = 30..50
+xp = 500 | 600 | 750
+pages = 1000..3000 / 250
+if s * xp != x * sp
+Q: Standard cartridge {s:2}, does {sp} pages. XL is {x:2} for {xp} pages. Which is cheaper per page?
+V: let std = {s} / {sp}
+let xl = {x} / {xp}
+answer if std < xl then "standard" else "XL"
+A: "{"standard" if s * xp < x * sp else "XL"}"
+R: The {"standard" if s * xp < x * sp else "XL"} one.
+R: {"Standard" if s * xp < x * sp else "XL"} works out cheaper per page.
+Q: I print about {pages:,} pages a year. how much would I save a year with the cheaper one?
+V: let std = {s} / {sp}
+let xl = {x} / {xp}
+answer round(abs(std - xl) * {pages}, 2)
+A: {dec(abs(s / sp - x / xp) * pages, 2)}
+R: About {dec(abs(s / sp - x / xp) * pages, 2):2} a year.
+
+=== free-delivery
+a = 6..18
+b = 6..18
+c = 6..18
+th = 50 | 60
+dl = 3.95 | 4.95 | 5.95
+if a + b + c < th
+Q: Free delivery over {th}. Basket: {a}, {b}, {c}. How much more to get free delivery?
+V: answer {th} - ({a} + {b} + {c})
+A: {th - a - b - c}
+R: Another {th - a - b - c} gets you free delivery.
+R: {th - a - b - c} more.
+Q: delivery otherwise is {dl:2}. cheaper to just pay it?
+V: answer (pay_delivery: {dl} < {th} - ({a} + {b} + {c}), gap: {th} - ({a} + {b} + {c}))
+A: (pay_delivery: {dl < th - a - b - c}, gap: {th - a - b - c})
+R: {"Yes, just pay the " + cash(dl) + "." if dl < th - a - b - c else "No, adding " + cash(th - a - b - c) + " of stuff costs less than delivery, or about the same, and you get something for it."}
+
+=== kids-bags-average
+a = 8..15
+b = 8..15
+c = 8..15
+Q: The kids' suitcases weigh {a}, {b} and {c} kg. What's the average?
+V: let bags = [{a}, {b}, {c}]
+answer round(mean(bags), 1)
+A: {dec((a + b + c) / 3, 1)}
+R: About {dec((a + b + c) / 3, 1)} kg each.
+R: They average {dec((a + b + c) / 3, 1)} kg.
+
+=== card-rounds
+a1 = 5..40
+a2 = 5..40
+a3 = 5..40
+a4 = 5..40
+b1 = 5..40
+b2 = 5..40
+b3 = 5..40
+b4 = 5..40
+let A = a1 + a2 + a3 + a4
+let B = b1 + b2 + b3 + b4
+if A != B
+Q: Card game with my husband, four rounds, most points wins. Me: {a1}, {a2}, {a3}, {a4}. Him: {b1}, {b2}, {b3}, {b4}. Who's ahead?
+V: let me = [{a1}, {a2}, {a3}, {a4}]
+let him = [{b1}, {b2}, {b3}, {b4}]
+answer (ahead: if sum(me) > sum(him) then "me" else "him", me: sum(me), him: sum(him))
+A: (ahead: "{"me" if A > B else "him"}", me: {A}, him: {B})
+R: {"You are" if A > B else "He is"}, {max(A, B)} to {min(A, B)}.
+R: {"You're ahead" if A > B else "He's ahead"}: you have {A}, he has {B}.
+Q: how many points is the one behind short of a draw?
+V: answer abs(({a1} + {a2} + {a3} + {a4}) - ({b1} + {b2} + {b3} + {b4}))
+A: {abs(A - B)}
+R: {abs(A - B)} points.
+
+=== top-three-sum
+a = 2..60
+b = 2..60
+c = 2..60
+d = 2..60
+e = 2..60
+f = 2..60
+let xs = sorted([a, b, c, d, e, f], reverse=True)
+if len(set(xs)) == 6
+Q: {a}, {b}, {c}, {d}, {e}, {f}
+add up the three biggest
+V: let xs = reverse(sort([{a}, {b}, {c}, {d}, {e}, {f}]))
+answer get(xs, 1) + get(xs, 2) + get(xs, 3)
+A: {xs[0] + xs[1] + xs[2]}
+R: {xs[0]} + {xs[1]} + {xs[2]} = {xs[0] + xs[1] + xs[2]}.
+R: The three biggest add up to {xs[0] + xs[1] + xs[2]}.
+Q: and the three smallest?
+V: let xs = sort([{a}, {b}, {c}, {d}, {e}, {f}])
+answer get(xs, 1) + get(xs, 2) + get(xs, 3)
+A: {xs[5] + xs[4] + xs[3]}
+R: {xs[5] + xs[4] + xs[3]}.
+
+=== kids-grew
+a1 = 105..140
+ga = 2..9
+b1 = 95..130
+gb = 2..9
+c1 = 85..120
+gc = 2..9
+let g = [ga, gb, gc]
+if len(set(g)) == 3
+let who = ["Isla", "Finn", "Rosa"][g.index(max(g))]
+Q: Door frame marks, last year to this year: Isla {a1} to {a1 + ga} cm, Finn {b1} to {b1 + gb}, Rosa {c1} to {c1 + gc}. Who grew the most?
+V: let grew = {{"Isla": {a1 + ga} - {a1}, "Finn": {b1 + gb} - {b1}, "Rosa": {c1 + gc} - {c1} }}
+answer (most: first([k for k in keys(grew) where get(grew, k) = max(values(grew))]), cm: max(values(grew)))
+A: (most: "{who}", cm: {max(g)})
+R: {who}, {max(g)} cm.
+R: {who} shot up the most: {max(g)} cm.
+Q: how tall is Rosa now compared with Isla?
+V: answer {a1 + ga} - {c1 + gc}
+A: {a1 + ga - c1 - gc}
+R: {vnum(a1 + ga - c1 - gc) + " cm shorter than Isla." if a1 + ga > c1 + gc else ("Taller than Isla by " + vnum(c1 + gc - a1 - ga) + " cm." if c1 + gc > a1 + ga else "Exactly the same height.")}
+
+=== score-bands
+a = 10..99
+b = 10..99
+c = 10..99
+d = 10..99
+e = 10..99
+f = 10..99
+g = 10..99
+h = 10..99
+let xs = [a, b, c, d, e, f, g, h]
+let lo = sum(1 for x in xs if x < 40)
+let hi = sum(1 for x in xs if x >= 70)
+Q: Sort the class into three groups for revision: under 40, 40 to 69, 70 and up. Scores: {a}, {b}, {c}, {d}, {e}, {f}, {g}, {h}. How many in each group?
+V: let s = {xs}
+answer (under_40: count x in s where x < 40, middle: count x in s where x >= 40 and x < 70, top: count x in s where x >= 70)
+A: (under_40: {lo}, middle: {8 - lo - hi}, top: {hi})
+R: {lo} under 40, {8 - lo - hi} in the middle, {hi} at 70 and up.
+R: Groups of {lo}, {8 - lo - hi} and {hi}.
+
+=== till-receipt-check
+a = 0.50..2.50 / 0.05
+b = 0.50..2.50 / 0.05
+c = 1.00..4.00 / 0.05
+d = 1.00..4.00 / 0.05
+err = 0 | 0.10 | -0.05 | 1 | 0
+let t = a + b + c + d
+Q: {a:2} + {b:2} + {c:2} + {d:2} = {t + err:2}
+V: answer (right: {a} + {b} + {c} + {d} = {t + err}, sum: {a} + {b} + {c} + {d})
+A: (right: {err == 0}, sum: {t})
+R: {"Correct, " if err == 0 else "Not quite, it's "}{t:2}.
+R: {"Yes" if err == 0 else "No"}, the sum is {t:2}.
+
+=== show-seats
+s = 300 | 400 | 500
+a = 40..120
+b = 40..120
+c = 40..120
+d = 40..120
+if a + b + c + d < s
+p = 3..8
+Q: The school show has {s} seats. Tickets sold Monday {a}, Tuesday {b}, Wednesday {c}, Thursday {d}. How many still unsold?
+V: answer {s} - ({a} + {b} + {c} + {d})
+A: {s - a - b - c - d}
+R: {s - a - b - c - d} seats unsold.
+R: {s - a - b - c - d} left to sell.
+Q: at {p} each, what have we taken so far?
+V: answer ({a} + {b} + {c} + {d}) * {p}
+A: {(a + b + c + d) * p}
+R: {(a + b + c + d) * p:,} so far.
+
+=== sleep-log
+a = 5.0..9.0 / 0.5
+b = 5.0..9.0 / 0.5
+c = 5.0..9.0 / 0.5
+d = 5.0..9.0 / 0.5
+e = 5.0..9.0 / 0.5
+let xs = [a, b, c, d, e]
+let n = sum(1 for x in xs if x < 7)
+Q: hours of sleep this week (work nights): {a}, {b}, {c}, {d}, {e}. on how many nights did I get less than 7?
+V: answer count h in {xs} where h < 7
+A: {n}
+R: {n} night{n:s}.
+R: Less than 7 on {n} of the five nights.
+Q: and the average?
+V: answer mean({xs})
+A: {sum(xs) / 5}
+R: {sum(xs) / 5} hours a night.
+
+=== burger-mince
+m = 400..1000 / 50
+b = 100 | 125 | 150
+n = 4..8
+if m != b * n
+Q: is {m} g of mince enough for {n:w} burgers at {b} g each?
+V: answer (enough: {m} g >= {n} * {b} g, need: {n} * {b} g)
+A: (enough: {m >= n * b}, need: {n * b} g)
+R: {"Yes" if m >= n * b else "No"}, you need {n * b} g.
+R: {"Yes, plenty" if m >= n * b else "No, not quite"}: {n * b} g for {n:w}.
+Q: how many burgers can I actually make?
+V: answer {m} div {b}
+A: {m // b}
+R: {m // b} burgers.
+
+=== washer-loads
+a = 45..70 / 5
+na = 2..4
+b = 70..100 / 5
+nb = 2..3
+if a * na != b * nb
+Q: which is quicker, {na:w} loads in the quick wash at {a} min each, or {nb:w} loads on the eco setting at {b} min each?
+V: let quick = {na} * {a} min
+let eco = {nb} * {b} min
+answer (quicker: if quick < eco then "quick wash" else "eco", by: abs(quick - eco))
+A: (quicker: "{"quick wash" if a * na < b * nb else "eco"}", by: {abs(a * na - b * nb)} min)
+R: The {"quick wash" if a * na < b * nb else "eco setting"}, by {abs(a * na - b * nb)} minutes.
+R: {"Quick wash" if a * na < b * nb else "Eco"}, {abs(a * na - b * nb)} minutes less.
+
+=== hotel-breakfast
+a = 70..110
+br = 8..16
+b = 95..140
+n = 2..5
+let A = n * a + n * 2 * br
+let B = n * b
+if A != B and n * a != B
+Q: Two hotels for {n:w} nights, two of us. The first is {a} a night but breakfast is {br} each per day on top. The second is {b} a night with breakfast in. Which is cheaper with breakfast?
+V: let first_ = {n} * {a} + {n} * 2 * {br}
+let second = {n} * {b}
+answer (cheaper: if first_ < second then "first" else "second", by: abs(first_ - second))
+A: (cheaper: "{"first" if A < B else "second"}", by: {abs(A - B)})
+R: The {"first" if A < B else "second"} hotel, by {abs(A - B)}.
+R: {"First one" if A < B else "Second one"}: {abs(A - B)} less over the stay.
+Q: and if we skip breakfast and eat out?
+V: answer (cheaper: if {n} * {a} < {n} * {b} then "first" else "second", by: abs({n} * {a} - {n} * {b}))
+A: (cheaper: "{"first" if a < b else "second"}", by: {abs(n * a - B)})
+R: Then the {"first" if a < b else "second"} is cheaper by {abs(n * a - B)}, but you're paying for breakfast elsewhere.
+Q: what's the second one per night per person?
+V: answer {b} / 2
+A: {b / 2}
+R: {b / 2:2} per person per night.
+
+=== jam-three-sizes
+p1 = 1.50..2.50 / 0.05
+p2 = 2.20..3.60 / 0.05
+p3 = 3.50..5.50 / 0.05
+let u = [p1 / 200, p2 / 340, p3 / 600]
+if len(set(u)) == 3
+let nm = ["200 g", "340 g", "600 g"]
+Q: Jam: 200 g for {p1:2}, 340 g for {p2:2}, 600 g for {p3:2}. Best value?
+V: let per = [{p1} / 200, {p2} / 340, {p3} / 600]
+let sizes = ["200 g", "340 g", "600 g"]
+answer first([get(sizes, i) for i in 1..length(per) where get(per, i) = min(per)])
+A: "{nm[u.index(min(u))]}"
+R: The {nm[u.index(min(u))]} jar.
+R: Go for the {nm[u.index(min(u))]}, cheapest per gram.
+Q: price per 100 g of that one?
+V: let per = [{p1} / 200, {p2} / 340, {p3} / 600]
+answer round(min(per) * 100, 2)
+A: {dec(min(u) * 100, 2)}
+R: About {dec(min(u) * 100, 2):2} per 100 g.
+
+=== course-fees
+f = 600..1500 / 50
+k = 5 | 10 | 15
+i = 220..560 / 10
+let up = f * (100 - k) / 100
+if up != 3 * i
+Q: The course is {f:,} if I pay up front, and they knock {k}% off for that. Or three instalments of {i}. Which is less?
+V: let upfront = {f} * (100% - {k}%)
+let instalments = 3 * {i}
+answer (less: if upfront < instalments then "up front" else "instalments", difference: abs(upfront - instalments))
+A: (less: "{"up front" if up < 3 * i else "instalments"}", difference: {abs(up - 3 * i)})
+R: {"Paying up front" if up < 3 * i else "The instalments"}, by {abs(up - 3 * i):2}.
+R: {"Up front" if up < 3 * i else "Instalments"} saves you {abs(up - 3 * i):2}.
+Q: what is the up-front price after the discount?
+V: answer {f} * (100% - {k}%)
+A: {up}
+R: {up:2} after the {k}% off.
+
+=== moving-boxes
+a1 = 30..50 / 5
+a2 = 25..40 / 5
+a3 = 25..40 / 5
+b1 = 40..60 / 5
+b2 = 20..35 / 5
+b3 = 20..35 / 5
+if a1 * a2 * a3 != b1 * b2 * b3
+let A = a1 * a2 * a3
+let B = b1 * b2 * b3
+Q: which box holds more, the {a1} x {a2} x {a3} cm one or the {b1} x {b2} x {b3} cm one?
+V: let one = {a1} cm * {a2} cm * {a3} cm
+let two = {b1} cm * {b2} cm * {b3} cm
+answer (more: if one > two then "first" else "second", first: one in L, second: two in L)
+A: (more: "{"first" if A > B else "second"}", first: {A / 1000} L, second: {B / 1000} L)
+R: The {"first" if A > B else "second"} one: the first holds {A / 1000} litres, the second {B / 1000}.
+R: {"First" if A > B else "Second"}. First {A / 1000} L, second {B / 1000} L.
+
+=== holiday-money
+b = 400..900 / 50
+d1 = 40..120
+d2 = 40..120
+d3 = 40..120
+d = 7 | 10 | 14
+if d1 + d2 + d3 < b
+Q: Holiday spending money was {b}. First three days I spent {d1}, {d2}, {d3}. It's a {d:w} day trip. How much can I spend a day for the rest?
+V: let spent = [{d1}, {d2}, {d3}]
+answer round(({b} - sum(spent)) / ({d} - length(spent)), 2)
+A: {dec((b - d1 - d2 - d3) / (d - 3), 2)}
+R: About {dec((b - d1 - d2 - d3) / (d - 3), 2):2} a day.
+R: You've got {dec((b - d1 - d2 - d3) / (d - 3), 2):2} a day left to play with.
+Q: how much have I got left in total?
+V: answer {b} - ({d1} + {d2} + {d3})
+A: {b - d1 - d2 - d3}
+R: {b - d1 - d2 - d3} left.
+
+=== market-weeks
+a = 150..450 / 5
+b = 150..450 / 5
+c = 150..450 / 5
+d = 150..450 / 5
+e = 150..450 / 5
+let xs = [a, b, c, d, e]
+if xs.count(min(xs)) == 1
+Q: Five weeks at the farmers' market, takings {a}, {b}, {c}, {d}, {e}. Which week was worst, and what did it take?
+V: let t = {xs}
+answer (week: first([i for i in 1..length(t) where get(t, i) = min(t)]), took: min(t))
+A: (week: {xs.index(min(xs)) + 1}, took: {min(xs)})
+R: Week {xs.index(min(xs)) + 1} was worst, with {min(xs)}.
+R: The worst was week {xs.index(min(xs)) + 1}: {min(xs)}.
+Q: it rained that week, so leave it out. average of the others?
+V: let t = {xs}
+answer (sum(t) - min(t)) / (length(t) - 1)
+A: {(sum(xs) - min(xs)) / 4}
+R: The other four average {(sum(xs) - min(xs)) / 4:2}.
+
+=== volunteer-hours
+a = 2..20
+b = 2..20
+c = 2..20
+d = 2..20
+let xs = [a, b, c, d]
+if xs.count(min(xs)) == 1
+let nm = ["Rhys", "Amara", "Pete", "Lucía"]
+Q: Volunteer hours at the food bank this month: Rhys {a}, Amara {b}, Pete {c}, Lucía {d}. Who did the least?
+V: let h = {{"Rhys": {a}, "Amara": {b}, "Pete": {c}, "Lucía": {d} }}
+answer first([k for k in keys(h) where get(h, k) = min(values(h))])
+A: "{nm[xs.index(min(xs))]}"
+R: {nm[xs.index(min(xs))]} did the least.
+R: That's {nm[xs.index(min(xs))]}.
+Q: total hours?
+V: answer {a} + {b} + {c} + {d}
+A: {sum(xs)}
+R: {sum(xs)} hours between them.
+
+=== quiz-group-sums
+a = 10..30
+b = 10..30
+c = 10..30
+d = 10..30
+e = 10..30
+f = 10..30
+let A = a + b + c
+let B = d + e + f
+if A != B
+Q: Split the six of us into two groups: me, Hal and Iris in one, Jo, Kim and Lev in the other. Scores: me {a}, Hal {b}, Iris {c}, Jo {d}, Kim {e}, Lev {f}. Which group scored more?
+V: let one = [{a}, {b}, {c}]
+let two = [{d}, {e}, {f}]
+answer (more: if sum(one) > sum(two) then "your group" else "Jo's group", by: abs(sum(one) - sum(two)))
+A: (more: "{"your group" if A > B else "Jo's group"}", by: {abs(A - B)})
+R: {"Your group" if A > B else "Jo's group"}, by {abs(A - B)}.
+R: {"Yours" if A > B else "Jo, Kim and Lev"}, {abs(A - B)} ahead.
+
+=== insurance-renewal
+a = 280..520 / 10
+b = 280..520 / 10
+c = 280..520 / 10
+ia = 10..90
+ib = 10..90
+ic = 10..90
+let inc = [ia, ib, ic]
+if len(set(inc)) == 3
+let nm = ["Shield", "Direct", "Harbour"]
+if len(set([a + ia, b + ib, c + ic])) == 3
+Q: Car insurance quotes last year vs this year: Shield {a} then {a + ia}, Direct {b} then {b + ib}, Harbour {c} then {c + ic}. Which went up the most?
+V: let up = {{"Shield": {a + ia} - {a}, "Direct": {b + ib} - {b}, "Harbour": {c + ic} - {c} }}
+answer (most: first([k for k in keys(up) where get(up, k) = max(values(up))]), by: max(values(up)))
+A: (most: "{nm[inc.index(max(inc))]}", by: {max(inc)})
+R: {nm[inc.index(max(inc))]}, up {max(inc)}.
+R: {nm[inc.index(max(inc))]} rose the most: {max(inc)}.
+Q: and which is cheapest this year?
+V: let now_ = {{"Shield": {a + ia}, "Direct": {b + ib}, "Harbour": {c + ic} }}
+answer (cheapest: first([k for k in keys(now_) where get(now_, k) = min(values(now_))]), price: min(values(now_)))
+A: (cheapest: "{nm[[a + ia, b + ib, c + ic].index(min(a + ia, b + ib, c + ic))]}", price: {min(a + ia, b + ib, c + ic)})
+R: {nm[[a + ia, b + ib, c + ic].index(min(a + ia, b + ib, c + ic))]}, at {min(a + ia, b + ib, c + ic)}.
+
+=== picture-between-doors
+w = 90..160 / 5
+p = 60..130 / 5
+g = 10 | 15 | 20
+if p + 2 * g != w
+Q: Gap between the two doors is {w} cm. The picture is {p} cm wide and I want at least {g} cm clear on each side. Does it work?
+V: answer (works: {p} cm + 2 * {g} cm <= {w} cm, needs: {p} cm + 2 * {g} cm)
+A: (works: {p + 2 * g <= w}, needs: {p + 2 * g} cm)
+R: {"Yes" if p + 2 * g <= w else "No"}, with the gaps it needs {p + 2 * g} cm.
+R: {"Yes, it works" if p + 2 * g <= w else "No, it's too tight"}: {p + 2 * g} cm needed.
+Q: what's the biggest picture that would?
+V: answer {w} cm - 2 * {g} cm
+A: {w - 2 * g} cm
+R: Up to {w - 2 * g} cm wide.
+
+=== van-licence
+v = 2.0..2.6 / 0.1
+a = 0.2..0.6 / 0.1
+b = 0.1..0.5 / 0.1
+c = 0.1..0.3 / 0.1
+lim = 3.5
+if v + a + b + c != 3.5
+let t = v + a + b + c
+Q: My licence covers up to 3.5 tonnes. The van is {v} t empty, and I'm loading {a} t of bricks, {b} t of sand and {c} t of tools. Am I legal?
+V: let gross = {v} + {a} + {b} + {c}
+answer (legal: gross <= 3.5, gross: gross)
+A: (legal: {t <= 3.5}, gross: {t})
+R: {"Yes" if t <= 3.5 else "No"}, it'd be {t} tonnes loaded.
+R: {"Yes, you're fine" if t <= 3.5 else "No, you're over"}: {t} t all up.
+Q: how much do I need to take off, if any?
+V: answer max({v} + {a} + {b} + {c} - 3.5, 0)
+A: {max(t - 3.5, 0)}
+R: {"Nothing, you're under." if t <= 3.5 else "Take off " + vnum(t - 3.5) + " tonnes."}
+
+=== wallpaper-rolls
+w = 3.0..5.5 / 0.5
+h = 2.4 | 2.5
+r = 0.53
+n = 2..5
+let strips = ceil(w / 0.53)
+let per = int(10 // h)
+let need = ceil(strips / per)
+if n != need
+Q: Wall is {w} m wide and {h} m high. Rolls are 10 m long and 0.53 m wide, and I can get {per} full drops out of each. I've got {n} rolls. Enough?
+V: let drops = ceiling({w} / 0.53)
+let rolls = ceiling(drops / {per})
+answer (enough: {n} >= rolls, rolls_needed: rolls)
+A: (enough: {n >= need}, rolls_needed: {need})
+R: {"Yes" if n >= need else "No"}, you need {need} rolls.
+R: {"Yes, that's enough" if n >= need else "Not quite"}: {need} rolls does it.
+
+=== sandwich-loaves
+k = 12..30
+s = 2
+sl = 18 | 20 | 22
+Q: Packed lunches for {k} kids, two sandwiches each, two slices per sandwich. A loaf has {sl} slices. How many loaves?
+V: answer ceiling({k} * 2 * 2 / {sl})
+A: {ceil(k * 4 / sl)}
+R: {ceil(k * 4 / sl)} loaves.
+R: Get {ceil(k * 4 / sl)} loaves.
+Q: how many slices spare?
+V: answer ceiling({k} * 2 * 2 / {sl}) * {sl} - {k} * 2 * 2
+A: {ceil(k * 4 / sl) * sl - k * 4}
+R: {"None, it comes out exact." if ceil(k * 4 / sl) * sl == k * 4 else vnum(ceil(k * 4 / sl) * sl - k * 4) + " slice" + ("" if ceil(k * 4 / sl) * sl - k * 4 == 1 else "s") + " spare."}
+
+=== homework-sum
+a = 12..99
+b = 12..99
+c = 12..99
+d = 12..99
+err = 0 | 0 | 10 | -1 | 1
+let t = a + b + c + d
+Q: my son's homework says {a} + {b} + {c} + {d} = {t + err}. did he get it right? I don't want to tell him off for nothing
+V: answer (right: {a} + {b} + {c} + {d} = {t + err}, total: {a} + {b} + {c} + {d})
+A: (right: {err == 0}, total: {t})
+R: {"Yes, he's right: " if err == 0 else "No, it should be "}{t}.
+R: {"Yes" if err == 0 else "Not quite"}, the answer is {t}.
+
+=== wedding-tables
+a = 6..10
+b = 6..10
+c = 6..10
+d = 6..10
+let xs = [a, b, c, d]
+let ys = [a + 2, b, c - 2, d]
+if xs.count(max(xs)) == 1 and ys.count(max(ys)) == 1
+Q: tables at the wedding: table 1 has {a}, table 2 has {b}, table 3 has {c}, table 4 has {d}. which is biggest and how many guests in total
+V: let t = {xs}
+answer (biggest: first([i for i in 1..length(t) where get(t, i) = max(t)]), guests: sum(t))
+A: (biggest: {xs.index(max(xs)) + 1}, guests: {sum(xs)})
+R: Table {xs.index(max(xs)) + 1} is biggest, {sum(xs)} guests in all.
+R: {sum(xs)} guests, and table {xs.index(max(xs)) + 1} is the biggest.
+Q: move two people from table 3 to table 1. which is biggest now?
+V: let t = [{a} + 2, {b}, {c} - 2, {d}]
+answer (biggest: first([i for i in 1..length(t) where get(t, i) = max(t)]), size: max(t))
+A: (biggest: {ys.index(max(ys)) + 1}, size: {max(ys)})
+R: Table {ys.index(max(ys)) + 1}, with {max(ys)}.
+
+=== phone-bill-months
+a = 18..45
+b = 18..45
+c = 18..45
+d = 18..45
+e = 18..45
+f = 18..45
+let xs = [a, b, c, d, e, f]
+if xs.count(max(xs)) == 1
+let mn = ["January", "February", "March", "April", "May", "June"]
+Q: Phone bills January to June: {a}, {b}, {c}, {d}, {e}, {f}. Average per month, and which month was highest?
+V: let bills = {{"January": {a}, "February": {b}, "March": {c}, "April": {d}, "May": {e}, "June": {f} }}
+answer (average: round(sum(values(bills)) / length(bills), 2), top_month: first([k for k in keys(bills) where get(bills, k) = max(values(bills))]))
+A: (average: {dec(sum(xs) / 6, 2)}, top_month: "{mn[xs.index(max(xs))]}")
+R: Average {dec(sum(xs) / 6, 2):2} a month; {mn[xs.index(max(xs))]} was highest.
+R: {mn[xs.index(max(xs))]} was the dearest, and you average {dec(sum(xs) / 6, 2):2}.
+
+=== three-routes
+d1 = 30..80
+v1 = 50 | 60 | 80
+d2 = 30..80
+v2 = 50 | 60 | 80
+d3 = 30..80
+v3 = 50 | 60 | 80
+let xs = [d1 * 60 / v1, d2 * 60 / v2, d3 * 60 / v3]
+if len(set(xs)) == 3 and all(x == int(x) for x in xs)
+let nm = ["motorway", "coast road", "back lanes"]
+Q: Three ways to the cottage. Motorway {d1} km at about {v1} km/h, coast road {d2} km at {v2}, back lanes {d3} km at {v3}. Quickest?
+V: let t = {{"motorway": {d1} km / ({v1} km/h), "coast road": {d2} km / ({v2} km/h), "back lanes": {d3} km / ({v3} km/h) }}
+let best = min(values(t))
+answer (quickest: first([k for k in keys(t) where get(t, k) = best]), minutes: best in min)
+A: (quickest: "{nm[xs.index(min(xs))]}", minutes: {int(min(xs))} min)
+R: The {nm[xs.index(min(xs))]}, about {int(min(xs))} minutes.
+R: Take the {nm[xs.index(min(xs))]}: {int(min(xs))} minutes.
+
+=== bike-or-rent
+b = 300..700 / 25
+r = 20..45
+Q: buy a bike for {b} or rent one at {r} a month, after how many months does buying win
+V: answer floor({b} / {r}) + 1
+A: {b // r + 1}
+R: From month {b // r + 1}, buying wins.
+R: Buying is cheaper by month {b // r + 1}.
+
+=== holiday-days
+t = 25 | 28 | 30
+a = 2..8
+b = 2..8
+c = 5..12
+d = 1..5
+if a + b + c + d != t
+Q: I get {t} days off a year. Booked so far: {a} at Easter, {b} in May, {c} in August and {d} for Christmas. Have I booked more than I've got?
+V: let booked = [{a}, {b}, {c}, {d}]
+answer (too_many: sum(booked) > {t}, left: {t} - sum(booked))
+A: (too_many: {a + b + c + d > t}, left: {t - a - b - c - d})
+R: {"Yes, you're " + vnum(a + b + c + d - t) + " days over." if a + b + c + d > t else "No, you've still got " + vnum(t - a - b - c - d) + " left."}
+R: {"Yes" if a + b + c + d > t else "No"}, {abs(t - a - b - c - d)} days {"over" if a + b + c + d > t else "to spare"}.
+Q: and if I drop the May ones?
+V: let booked = [{a}, {c}, {d}]
+answer (too_many: sum(booked) > {t}, left: {t} - sum(booked))
+A: (too_many: {a + c + d > t}, left: {t - a - c - d})
+R: {"Still over by " + vnum(a + c + d - t) + "." if a + c + d > t else "Then " + vnum(t - a - c - d) + " left."}
+
+=== box-set-friday
+e = 8..20
+m = 40..60 / 5
+h = 1.5 | 2 | 2.5
+n = 3..5
+if e * m != h * 60 * n
+if (e * m) % 30 == 0
+Q: {e} episodes left, {m} minutes each. I watch about {h} hours a night and there are {n:w} nights till Friday. Will I finish?
+V: let left = {e} * {m} min
+let time_ = {n} * {h} h
+answer (finish: left <= time_, needed: left in h)
+A: (finish: {e * m <= h * 60 * n}, needed: {e * m / 60} h)
+R: {"Yes" if e * m <= h * 60 * n else "No"}, you need {e * m / 60} hours.
+R: {"Yes, just" if e * m <= h * 60 * n else "Not at that rate"}: {e * m / 60} hours to go.
+
+=== block-towers
+m = 4..12
+b = 6..18
+if m != b
+Q: my tower has {m:w} blocks and my brother's has {b:w}. who has more and how many more
+V: answer (more: if {m} > {b} then "me" else "brother", by: abs({m} - {b}))
+A: (more: "{"me" if m > b else "brother"}", by: {abs(m - b)})
+R: {"You do" if m > b else "Your brother does"}, by {abs(m - b)}.
+R: {"You" if m > b else "Your brother"}, {abs(m - b)} more block{abs(m - b):s}.
+Q: if we put them together how tall
+V: answer {m} + {b}
+A: {m + b}
+R: {m + b} blocks tall!
+
+=== salary-save
+s = 1800..3200 / 100
+r = 600..1100 / 50
+f = 250..500 / 50
+t = 60..180 / 10
+k = 3 | 6 | 12
+Q: My salary is {s:,} per month. Rent is {r}, food {f}, transport {t}. How much I can save in {k} months if the rest is all saving?
+V: answer {k} * ({s} - ({r} + {f} + {t}))
+A: {k * (s - r - f - t)}
+R: You can save {k * (s - r - f - t):,} in {k} months.
+R: {k * (s - r - f - t):,} over the {k} months.
+Q: and per month?
+V: answer {s} - ({r} + {f} + {t})
+A: {s - r - f - t}
+R: {s - r - f - t:,} a month.
+
+=== dancers-judges
+a1 = 5..10
+a2 = 5..10
+a3 = 5..10
+a4 = 5..10
+b1 = 5..10
+b2 = 5..10
+b3 = 5..10
+b4 = 5..10
+let A = a1 + a2 + a3 + a4
+let B = b1 + b2 + b3 + b4
+if A != B
+Q: Four judges. Couple one got {a1}, {a2}, {a3}, {a4}. Couple two got {b1}, {b2}, {b3}, {b4}. Who wins on the average?
+V: let one = [{a1}, {a2}, {a3}, {a4}]
+let two = [{b1}, {b2}, {b3}, {b4}]
+answer (winner: if sum(one) > sum(two) then "couple one" else "couple two", one: mean(one), two: mean(two))
+A: (winner: "{"couple one" if A > B else "couple two"}", one: {A / 4}, two: {B / 4})
+R: Couple one averages {A / 4} and couple two {B / 4}, so {"couple one" if A > B else "couple two"} wins.
+R: {"Couple one" if A > B else "Couple two"} wins, averaging {max(A, B) / 4}.
+
+=== frosty-week
+a = -8..6
+b = -8..6
+c = -8..6
+d = -8..6
+e = -8..6
+f = -8..6
+g = -8..6
+let xs = [a, b, c, d, e, f, g]
+let n = sum(1 for x in xs if x < 0)
+Q: Overnight lows this week: {a}, {b}, {c}, {d}, {e}, {f}, {g}. How many nights below zero, and what was the coldest?
+V: let lows = {xs}
+answer (below_zero: count t in lows where t < 0, coldest: min(lows))
+A: (below_zero: {n}, coldest: {min(xs)})
+R: {n} night{n:s} below zero; the coldest was {min(xs)}.
+R: Below zero on {n} nights, coldest {min(xs)} degrees.
+Q: and the warmest night?
+V: answer max({xs})
+A: {max(xs)}
+R: The warmest was {max(xs)} degrees.
+
+=== lap-spread
+a = 62..80
+b = 62..80
+c = 62..80
+d = 62..80
+e = 62..80
+Q: Karting, my laps in seconds: {a}, {b}, {c}, {d}, {e}. Fastest, slowest and the gap?
+V: let laps = [{a}, {b}, {c}, {d}, {e}]
+answer (fastest: min(laps), slowest: max(laps), gap: max(laps) - min(laps))
+A: (fastest: {min(a, b, c, d, e)}, slowest: {max(a, b, c, d, e)}, gap: {max(a, b, c, d, e) - min(a, b, c, d, e)})
+R: Fastest {min(a, b, c, d, e)} s, slowest {max(a, b, c, d, e)} s, a gap of {max(a, b, c, d, e) - min(a, b, c, d, e)} seconds.
+R: {min(a, b, c, d, e)} to {max(a, b, c, d, e)} seconds, so {max(a, b, c, d, e) - min(a, b, c, d, e)} between them.
+
+=== tips-by-hours
+t = 90..240 / 10
+a = 3..8
+b = 3..8
+c = 3..8
+if (t * a) % (a + b + c) == 0
+Q: The tip jar has {t}. We share it by hours worked: Nell did {a}, Omar {b}, Ines {c}. How much does Nell get?
+V: let hours = [{a}, {b}, {c}]
+answer {t} * {a} / sum(hours)
+A: {t * a / (a + b + c)}
+R: Nell gets {t * a / (a + b + c):2}.
+R: {t * a / (a + b + c):2} for Nell.
+Q: and Omar?
+V: let hours = [{a}, {b}, {c}]
+answer round({t} * {b} / sum(hours), 2)
+A: {dec(t * b / (a + b + c), 2)}
+R: Omar gets {dec(t * b / (a + b + c), 2):2}.
+
+=== club-subs-paid
+a = 0 | 1
+b = 0 | 1
+c = 0 | 1
+d = 0 | 1
+e = 0 | 1
+f = 15..40 / 5
+let n = a + b + c + d + e
+if 0 < n < 5
+Q: Chess club subs are {f} each. Tick list: Ann {"paid" if a else "not paid"}, Bo {"paid" if b else "not paid"}, Cal {"paid" if c else "not paid"}, Dee {"paid" if d else "not paid"}, Eli {"paid" if e else "not paid"}. How much is still owed?
+V: let paid = [{"true" if a else "false"}, {"true" if b else "false"}, {"true" if c else "false"}, {"true" if d else "false"}, {"true" if e else "false"}]
+answer (count p in paid where not p) * {f}
+A: {(5 - n) * f}
+R: {(5 - n) * f} still owed.
+R: You're waiting on {(5 - n) * f}.
+Q: and how much has come in?
+V: let paid = [{"true" if a else "false"}, {"true" if b else "false"}, {"true" if c else "false"}, {"true" if d else "false"}, {"true" if e else "false"}]
+answer (count p in paid where p) * {f}
+A: {n * f}
+R: {n * f} has come in.
+
+=== cheaper-per-wash
+p1 = 4.00..8.00 / 0.50
+w1 = 20 | 25 | 30
+p2 = 9.00..16.00 / 0.50
+w2 = 50 | 60 | 70
+if p1 * w2 != p2 * w1
+n = 3..8
+Q: detergent: {w1} washes for {p1:2} or {w2} washes for {p2:2}. cost per wash for each?
+V: answer (small: round({p1} / {w1}, 2), big: round({p2} / {w2}, 2))
+A: (small: {dec(p1 / w1, 2)}, big: {dec(p2 / w2, 2)})
+R: About {dec(p1 / w1, 2):2} a wash for the small one and {dec(p2 / w2, 2):2} for the big one.
+R: Small: {dec(p1 / w1, 2):2}, big: {dec(p2 / w2, 2):2} per wash.
+Q: so which do I get?
+V: answer if {p1} / {w1} < {p2} / {w2} then "small" else "big"
+A: "{"small" if p1 / w1 < p2 / w2 else "big"}"
+R: The {"small" if p1 / w1 < p2 / w2 else "big"} one is better value.
+Q: we do about {n:w} washes a week. how long does the big one last?
+V: answer round({w2} / {n}, 1)
+A: {dec(w2 / n, 1)}
+R: About {dec(w2 / n, 1)} weeks.
+
+=== exam-points-target
+a = 10..25
+b = 10..25
+c = 10..25
+g = 60 | 70 | 75
+x = 10..25
+Q: There are four papers worth 25 each. I've done three: {a}, {b}, {c}. For the top grade I need {g} in total. What do I need on the last paper?
+V: let done = [{a}, {b}, {c}]
+answer {g} - sum(done)
+A: {g - a - b - c}
+R: {"You need " + vnum(g - a - b - c) + " on the last one." if 0 < g - a - b - c <= 25 else ("You've already got it!" if g - a - b - c <= 0 else "Sadly even 25 won't do it: you'd need " + vnum(g - a - b - c) + ".")}
+R: {g - a - b - c} is what's missing.
+Q: I got {x}. did I make it?
+V: let all_papers = [{a}, {b}, {c}, {x}]
+answer (made_it: sum(all_papers) >= {g}, total: sum(all_papers))
+A: (made_it: {a + b + c + x >= g}, total: {a + b + c + x})
+R: {"Yes, you made it" if a + b + c + x >= g else "No, not this time"}, with {a + b + c + x}.
