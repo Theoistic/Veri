@@ -1,0 +1,3635 @@
+=== fu-pizza-share
+n = 2..6
+p = 8..16
+k = 3..9
+Q: {n:w} of us are getting pizzas at {p} bucks each, how much is that?
+V: answer {n} * {p}
+A: {n*p}
+R: That's {n*p} bucks.
+R: {n*p} bucks for the pizzas.
+Q: per person?
+V: answer round({n} * {p} / {n}, 2)
+A: {dec(p,2)}
+R: {p:2} bucks each.
+Q: make it {k} pizzas
+V: answer {k} * {p}
+A: {k*p}
+R: {k*p} bucks.
+=== fu-train-fare
+d = 3..9
+f = 2.40..6.80 / 0.10
+also: 52
+Q: train fare is £{f:2} one way. I go {d:w} days a week, return, what's my weekly cost?
+V: answer {d} * 2 * {f}
+A: {d*2*f}
+R: £{d*2*f:2} a week.
+R: It comes to £{d*2*f:2} for the week.
+Q: and for a year?
+V: answer 52 * {d} * 2 * {f}
+A: {52*d*2*f}
+R: About £{52*d*2*f:2} over a year.
+Q: and weekly if only going there, not back?
+V: answer {d} * {f}
+A: {d*f}
+R: £{d*f:2} a week then.
+=== fu-bake-flour
+c = 2..5
+g = 150..300 / 25
+Q: recipe wants {g} g flour per cake. need {c} cakes, how much flour?
+V: answer {c} * {g} g
+A: {c*g} g
+R: You need {c*g} g.
+R: {c*g} g of flour in total.
+Q: in kg?
+V: answer {c} * {g} g in kg
+A: {dec(c*g/1000,3)} kg
+R: That's {dec(c*g/1000,3)} kg.
+Q: a bag is 1 kg, enough?
+V: let need = {c} * {g} g
+answer (fits: need <= 1 kg, need: need)
+A: (fits: {"true" if c*g <= 1000 else "false"}, need: {c*g} g)
+R: {"Yes" if c*g <= 1000 else "No"}, you need {c*g} g.
+=== fu-run-pace
+km = 5..21
+m = 4..7
+Q: ran {km} km at {m} minutes per km, how long was I out?
+V: answer {km} * {m} min
+A: {km*m} min
+R: {km*m} minutes.
+R: You were out for {km*m} minutes.
+Q: and in hours?
+V: answer round({km} * {m} min / 1 h, 2)
+A: {dec(km*m/60,2)}
+R: That's {dec(km*m/60,2)} hours.
+Q: what if I'm a minute faster per km?
+V: answer {km} * ({m} min - 1 min)
+A: {km*(m-1)} min
+R: {km*(m-1)} minutes then.
+=== fu-tip-bill
+b = 30..140 / 5
+t = 10..20 / 5
+n = 2..6
+Q: dinner was €{b}, leave {t}% tip, total?
+V: answer round({b} * (1 + {t}%), 2)
+A: {dec(b*(1+t/100),2)}
+R: €{b*(1+t/100):2} with the tip.
+R: Total comes to €{b*(1+t/100):2}.
+Q: split {n:w} ways?
+V: answer round({b} * (1 + {t}%) / {n}, 2)
+A: {dec(b*(1+t/100)/n,2)}
+R: €{b*(1+t/100)/n:2} each.
+Q: and split {n:w} ways with no tip?
+V: answer round({b} / {n}, 2)
+A: {dec(b/n,2)}
+R: €{b/n:2} each without it.
+=== fu-sale-coat
+p = 60..200 / 10
+o = 15..40 / 5
+Q: coat is {p} quid, {o}% off in the sale. price now?
+V: answer {p} * (1 - {o}%)
+A: {p*(1-o/100)}
+R: {p*(1-o/100):2} quid.
+R: It's {p*(1-o/100):2} quid after the discount.
+Q: how much do I save?
+V: answer {o}% * {p}
+A: {o*p/100}
+R: You save {o*p/100:2} quid.
+Q: what if the discount was 10 percentage points bigger?
+V: answer {p} * (1 - {o}% - 10%)
+A: {p*(1-(o+10)/100)}
+R: Then it's {p*(1-(o+10)/100):2} quid.
+=== fu-eggs-dozen
+d = 2..8
+e = 2..5
+also: 12
+Q: a dozen eggs, we use {e:w} a day. how many days do they last?
+V: answer 12 div {e}
+A: {12//e}
+R: {12//e} full days.
+R: They last {12//e} days.
+Q: and any left over?
+V: answer (days: 12 div {e}, left: 12 mod {e})
+A: (days: {12//e}, left: {12%e})
+R: {12//e} days and {12%e} left over.
+Q: what about {d:w} dozen?
+V: answer ({d} * 12) div {e}
+A: {d*12//e}
+R: {d*12//e} days.
+=== fu-flight-time
+h = 6..14
+m = 0..55 / 5
+l = 2..5
+Q: flight leaves at {(h*60+m):t}, lands {l:w} hours later, when?
+V: answer time({h}, {m}) + {l} h
+A: time({(h*60+m+l*60)//60}, {(h*60+m+l*60)%60})
+R: Landing at {(h*60+m+l*60)%1440:t}.
+R: It lands at {(h*60+m+l*60)%1440:t}.
+Q: and with a 40 minute delay?
+V: answer time({h}, {m}) + {l} h + 40 min
+A: time({(h*60+m+l*60+40)//60}, {(h*60+m+l*60+40)%60})
+R: Then {(h*60+m+l*60+40)%1440:t}.
+=== fu-rent-split
+r = 900..1800 / 50
+n = 3..5
+u = 60..160 / 10
+Q: rent's {r} euros, split between {n:w} of us, what do we each owe?
+V: answer round({r} / {n}, 2)
+A: {dec(r/n,2)}
+R: €{r/n:2} each.
+R: Each of you owes €{r/n:2}.
+Q: plus {u} for utilities?
+V: answer round(({r} + {u}) / {n}, 2)
+A: {dec((r+u)/n,2)}
+R: Then it's €{(r+u)/n:2} each.
+Q: what if one of us leaves?
+V: answer round(({r} + {u}) / ({n} - 1), 2)
+A: {dec((r+u)/(n-1),2)}
+R: The {n-1:w} left would pay €{(r+u)/(n-1):2} each.
+=== fu-petrol-trip
+km = 120..480 / 10
+l = 5..9
+pr = 1.40..1.95 / 0.05
+also: 100
+Q: car does {l} litres per 100 km. trip is {km} km, how much petrol?
+V: answer round({km} * {l} / 100, 1)
+A: {dec(km*l/100,1)}
+R: About {dec(km*l/100,1)} litres.
+R: You'd use roughly {dec(km*l/100,1)} litres.
+Q: cost at {pr:2} a litre?
+V: answer round({km} * {l} / 100 * {pr}, 2)
+A: {dec(km*l/100*pr,2)}
+R: Around {km*l/100*pr:2} for the trip.
+Q: and the way back too?
+V: answer round(2 * {km} * {l} / 100 * {pr}, 2)
+A: {dec(2*km*l/100*pr,2)}
+R: {2*km*l/100*pr:2} for the round trip.
+=== fu-age-gap
+a = 30..45
+b = 4..12
+y = 3..10
+Q: I'm {a}, my daughter is {b}. how many years apart are we?
+V: answer {a} - {b}
+A: {a-b}
+R: {a-b} years.
+R: There are {a-b} years between you.
+Q: and in {y} years?
+V: answer ({a} + {y}) - ({b} + {y})
+A: {a-b}
+R: Still {a-b} years.
+Q: how old am I then?
+V: answer {a} + {y}
+A: {a+y}
+R: You'd be {a+y}.
+=== fu-hotel-nights
+n = 2..7
+r = 70..160 / 10
+t = 6..12
+Q: hotel is {r} a night, we stay {n} nights, total?
+V: answer {n} * {r}
+A: {n*r}
+R: {n*r} for the stay.
+R: That comes to {n*r}.
+Q: tourist tax of {t} per night too
+V: answer {n} * ({r} + {t})
+A: {n*(r+t)}
+R: {n*(r+t)} with the tax.
+Q: one night fewer?
+V: answer ({n} - 1) * ({r} + {t})
+A: {(n-1)*(r+t)}
+R: {(n-1)*(r+t)} then.
+=== fu-oven-clock
+h = 16..19
+m = 0..45 / 15
+c = 25..55 / 5
+Q: dinner has to be ready for {(h*60+m):T}, it needs {c} minutes in the oven. when do I switch on?
+V: answer time({h}, {m}) - {c} min
+A: time({(h*60+m-c)//60}, {(h*60+m-c)%60})
+R: Put it in at {(h*60+m-c):T}.
+R: Switch on at {(h*60+m-c):T}.
+Q: and with 10 minutes to heat up first?
+V: answer time({h}, {m}) - {c} min - 10 min
+A: time({(h*60+m-c-10)//60}, {(h*60+m-c-10)%60})
+R: Then {(h*60+m-c-10):T}.
+=== fu-marathon-water
+b = 4..12
+n = 6..24
+Q: pack of {n} water bottles costs {b}. i need three packs
+V: answer 3 * {b}
+A: {3*b}
+R: {3*b} for three packs.
+R: Three packs come to {3*b}.
+Q: how many bottles is that
+V: answer 3 * {n}
+A: {3*n}
+R: {3*n} bottles.
+Q: price each?
+V: answer round({b} / {n}, 2)
+A: {dec(b/n,2)}
+R: {b/n:2} a bottle.
+=== fu-pages-book
+p = 220..640 / 10
+d = 12..40
+Q: book has {p} pages and I read {d} a day. days to finish?
+V: answer ceiling({p} / {d})
+A: {ceil(p/d)}
+R: {ceil(p/d)} days.
+R: You'd finish in {ceil(p/d)} days.
+Q: make it {d+10}
+V: answer ceiling({p} / ({d} + 10))
+A: {ceil(p/(d+10))}
+R: {ceil(p/(d+10))} days then.
+Q: sure? i mean the last day is shorter right
+V: answer (days: {p} div {d}, last: {p} mod {d})
+A: (days: {p//d}, last: {p%d})
+R: Yes, {p//d} full days and {p%d} pages left for the last one.
+=== fu-cm-feet
+h = 150..195 / 5
+Q: im {h} cm tall, how much is that in inches
+V: answer round({h} cm / 1 inch, 1)
+A: {dec(h/2.54,1)}
+R: About {dec(h/2.54,1)} inches.
+R: That's roughly {dec(h/2.54,1)} in.
+Q: feet?
+V: answer round({h} cm / 1 ft, 2)
+A: {dec(h/30.48,2)}
+R: Around {dec(h/30.48,2)} feet.
+=== fu-ice-cream-kids
+k = 4..14
+c = 2..4
+also: 25, 3
+Q: {k:w} kids at the party, {c:w} scoops each, how many scoops?
+V: answer {k} * {c}
+A: {k*c}
+R: {k*c} scoops.
+R: You'll need {k*c} scoops.
+Q: tub gives 25 scoops, how many tubs?
+V: answer ceiling({k} * {c} / 25)
+A: {ceil(k*c/25)}
+R: {ceil(k*c/25):w} tub{ceil(k*c/25):s}.
+Q: what if 3 more kids come
+V: answer ceiling(({k} + 3) * {c} / 25)
+A: {ceil((k+3)*c/25)}
+R: {ceil((k+3)*c/25):w} tub{ceil((k+3)*c/25):s} then.
+=== fu-speed-bike
+d = 12..60 / 2
+t = 1..4
+Q: biked {d} km in {t} hours, avg speed?
+V: answer round({d} km / {t} h / 1 km/h, 1)
+A: {dec(d/t,1)}
+R: {dec(d/t,1)} km/h.
+R: Your average was {dec(d/t,1)} km/h.
+Q: how far would i get in 5 hours at that speed
+V: answer round({d} km / {t} h * 5 h / 1 km, 1)
+A: {dec(d/t*5,1)}
+R: About {dec(d/t*5,1)} km.
+=== fu-salary-month
+s = 1800..4200 / 100
+also: 12, 52
+Q: i make {s} a month, what's that a year
+V: answer {s} * 12
+A: {s*12}
+R: {s*12} a year.
+R: That's {s*12} over twelve months.
+Q: weekly then
+V: answer round({s} * 12 / 52, 2)
+A: {dec(s*12/52,2)}
+R: About {dec(s*12/52,2)} a week.
+Q: and a year of that after 20% tax?
+V: answer round({s} * 12 * (1 - 20%), 2)
+A: {dec(s*12*0.8,2)}
+R: {s*12*0.8:2} a year after tax.
+=== fu-tiles-room
+w = 3..6
+l = 3..8
+Q: floor is {w} m by {l} m. area?
+V: answer {w} m * {l} m
+A: {w*l} m^2
+R: {w*l} square metres.
+R: The floor is {w*l} m^2.
+Q: tiles are 1 square metre each, how many with 10% spare?
+V: answer ceiling({w} * {l} * (1 + 10%))
+A: {ceil(w*l*1.1)}
+R: Buy {ceil(w*l*1.1)} tiles.
+Q: and the skirting round the edge?
+V: answer 2 * ({w} m + {l} m)
+A: {2*(w+l)} m
+R: {2*(w+l)} metres of it.
+=== fu-weekday-trip
+d = 1..25
+Q: trip starts 1 July 2026. what day is {d+1:o} July?
+V: answer weekday(date(2026, 7, {d+1}))
+A: {weekday(date(2026,7,d+1))}
+R: That's a {weekday(date(2026,7,d+1))}.
+R: {weekday(date(2026,7,d+1))}.
+Q: and 10 days later?
+V: answer weekday(date(2026, 7, {d+1}) + 10 days)
+A: {weekday(date(2026,7,d+1)+days(10))}
+R: A {weekday(date(2026,7,d+1)+days(10))}.
+=== fu-coffee-week
+c = 2..5
+p = 2.50..4.50 / 0.10
+also: 7
+Q: {c:w} coffees a day at {p:2} each, weekly spend?
+V: answer {c} * {p} * 7
+A: {c*p*7}
+R: {c*p*7:2} a week.
+R: You spend {c*p*7:2} a week on coffee.
+Q: if I cut it to one a day?
+V: answer {p} * 7
+A: {p*7}
+R: {p*7:2} a week.
+Q: so what do i save
+V: answer {c} * {p} * 7 - {p} * 7
+A: {c*p*7-p*7}
+R: You'd save {c*p*7-p*7:2} a week.
+=== fu-two-shops
+a = 3..6
+pa = 2..5
+pb = 2..5
+if pa != pb
+Q: {a:w} apples, shop one charges {pa} each, shop two {pb}. cheaper where?
+V: let s1 = {a} * {pa}
+let s2 = {a} * {pb}
+answer (cheaper: if s1 < s2 then "shop one" else "shop two", by: abs(s1 - s2))
+A: (cheaper: "{"shop one" if a*pa < a*pb else "shop two"}", by: {abs(a*pa-a*pb)})
+R: {"Shop one" if a*pa < a*pb else "Shop two"} is cheaper, by {abs(a*pa-a*pb)}.
+Q: what about {a*2:w}?
+V: let s1 = {a*2} * {pa}
+let s2 = {a*2} * {pb}
+answer (cheaper: if s1 < s2 then "shop one" else "shop two", by: abs(s1 - s2))
+A: (cheaper: "{"shop one" if pa < pb else "shop two"}", by: {abs(a*2*pa-a*2*pb)})
+R: {"Shop one" if pa < pb else "Shop two"} still, by {abs(a*2*pa-a*2*pb)}.
+=== fu-gym-year
+m = 25..60 / 5
+j = 10..40 / 5
+also: 12
+Q: gym membership is {m} a month. what's a year of that?
+V: answer {m} * 12
+A: {m*12}
+R: {m*12} a year.
+R: Twelve months comes to {m*12}.
+Q: plus a {j} joining fee
+V: answer {m} * 12 + {j}
+A: {m*12+j}
+R: {m*12+j} in the first year.
+Q: and the second year?
+V: answer {m} * 12
+A: {m*12}
+R: Back to {m*12}.
+=== fu-lunch-break
+h = 11..13
+m = 0..45 / 15
+d = 30..60 / 5
+Q: lunch is at {(h*60+m):t}, back after {d} minutes. back at?
+V: answer time({h}, {m}) + {d} min
+A: time({(h*60+m+d)//60}, {(h*60+m+d)%60})
+R: Back at {(h*60+m+d):t}.
+R: You're back at {(h*60+m+d):t}.
+Q: what if it's 90 minutes
+V: answer time({h}, {m}) + 90 min
+A: time({(h*60+m+90)//60}, {(h*60+m+90)%60})
+R: {(h*60+m+90):t} then.
+=== fu-paint-wall
+w = 3..7
+h = 2..3
+c = 1..3
+also: 10
+Q: wall is {w} m wide and {h} m high. area to paint?
+V: answer {w} m * {h} m
+A: {w*h} m^2
+R: {w*h} square metres.
+R: That's {w*h} m^2 of wall.
+Q: two coats
+V: answer 2 * {w} m * {h} m
+A: {2*w*h} m^2
+R: {2*w*h} m^2 of paint coverage.
+Q: a tin does 10 m^2, how many tins for the two coats?
+V: answer ceiling(2 * {w} * {h} / 10)
+A: {ceil(2*w*h/10)}
+R: {ceil(2*w*h/10):w} tin{ceil(2*w*h/10):s}.
+=== fu-chocolate-bars
+n = 3..12
+p = 1..3
+if n * (p + 0.5) != 10
+Q: bars are {p}.50 each, I want {n}
+V: answer {n} * {p}.50
+A: {n*(p+0.5)}
+R: {n*(p+0.5):2} for {n} bars.
+R: That'll be {n*(p+0.5):2}.
+Q: ten pounds, enough?
+V: let total = {n} * {p}.50
+answer (fits: total <= 10, total: total, left: 10 - total)
+A: (fits: {"true" if n*(p+0.5) <= 10 else "false"}, total: {n*(p+0.5)}, left: {10-n*(p+0.5)})
+R: {"Yes" if n*(p+0.5) <= 10 else "No"}, it costs {n*(p+0.5):2} against your ten.
+=== fu-bus-wait
+h = 7..17
+m = 0..50 / 10
+e = 12..25
+k = 20..40 / 5
+Q: bus comes {(h*60+m):t}, ride is {e} min. arrive when?
+V: answer time({h}, {m}) + {e} min
+A: time({(h*60+m+e)//60}, {(h*60+m+e)%60})
+R: You arrive at {(h*60+m+e):t}.
+R: {(h*60+m+e):t}.
+Q: if it's 5 late?
+V: answer time({h}, {m}) + 5 min + {e} min
+A: time({(h*60+m+e+5)//60}, {(h*60+m+e+5)%60})
+R: Then {(h*60+m+e+5):t}.
+Q: need to be there by {(h*60+m+k):t}, will i make it
+V: let arrive = time({h}, {m}) + 5 min + {e} min
+answer (fits: arrive <= time({(h*60+m+k)//60}, {(h*60+m+k)%60}), arrive: arrive)
+A: (fits: {"true" if e+5 <= k else "false"}, arrive: time({(h*60+m+e+5)//60}, {(h*60+m+e+5)%60}))
+R: {"Yes" if e+5 <= k else "No"}, you'd be there at {(h*60+m+e+5):t}.
+=== fu-sum-list
+a = 10..30
+b = 10..30
+c = 10..30
+d = 10..30
+Q: scores were {a}, {b}, {c} and {d}. total?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: {a+b+c+d} points.
+R: They add up to {a+b+c+d}.
+Q: average?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4,1)}
+R: {dec((a+b+c+d)/4,1)} on average.
+Q: highest one?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs)
+A: {max(a,b,c,d)}
+R: {max(a,b,c,d)}.
+=== fu-lowest-score
+a = 40..95 / 5
+b = 40..95 / 5
+c = 40..95 / 5
+Q: got {a}, {b} and {c} in my tests. what was the worst?
+V: answer min([{a}, {b}, {c}])
+A: {min(a,b,c)}
+R: {min(a,b,c)}.
+R: Your lowest was {min(a,b,c)}.
+Q: how many above 60?
+V: answer count x in [{a}, {b}, {c}] where x > 60
+A: {sum(1 for x in (a,b,c) if x>60)}
+R: {sum(1 for x in (a,b,c) if x>60):w} of them.
+Q: sorted?
+V: answer sort([{a}, {b}, {c}])
+A: [{", ".join(str(x) for x in sorted([a,b,c]))}]
+R: Smallest to largest, that's {", ".join(str(x) for x in sorted([a,b,c]))}.
+=== fu-currency-swap
+r = 1.05..1.20 / 0.01
+m = 100..600 / 50
+Q: exchange rate's {r:2} dollars to the euro. {m} euros in dollars?
+V: answer round({m} * {r}, 2)
+A: {dec(m*r,2)}
+R: ${m*r:2}.
+R: That's ${m*r:2}.
+Q: and 50 euros?
+V: answer round(50 * {r}, 2)
+A: {dec(50*r,2)}
+R: ${50*r:2}.
+Q: other way round: {m} dollars to euros
+V: answer round({m} / {r}, 2)
+A: {dec(m/r,2)}
+R: €{m/r:2}.
+=== fu-cookies-batch
+t = 12..24
+b = 2..6
+g = 3..8
+Q: one tray = {t} cookies. i bake {b} trays. total cookies?
+V: answer {b} * {t}
+A: {b*t}
+R: {b*t} cookies.
+R: You'd have {b*t} cookies.
+Q: {g} of us share them equally, how many each and what's left
+V: answer (each: ({b} * {t}) div {g}, left: ({b} * {t}) mod {g})
+A: (each: {b*t//g}, left: {b*t%g})
+R: {b*t//g} each, with {b*t%g} left over.
+Q: what if i add one more tray
+V: answer (each: (({b} + 1) * {t}) div {g}, left: (({b} + 1) * {t}) mod {g})
+A: (each: {(b+1)*t//g}, left: {(b+1)*t%g})
+R: {(b+1)*t//g} each and {(b+1)*t%g} left.
+=== fu-temp-oven
+c = 160..220 / 10
+Q: my oven dial says {c} degrees celsius, what is that in fahrenheit
+V: answer {c} degC in degF
+A: {dec(c*9/5+32,0)} degF
+R: {dec(c*9/5+32,0)} degrees Fahrenheit.
+R: That's {dec(c*9/5+32,0)}F.
+Q: and 100 C?
+V: answer 100 degC in degF
+A: 212 degF
+R: 212 F.
+=== fu-meeting-length
+h = 9..14
+m = 0..45 / 15
+e = 11..17
+if e > h + 1
+Q: meeting started {(h*60+m):t} and finished {(e*60+m):t}. how many hours?
+V: answer (time({e}, {m}) - time({h}, {m})) in h
+A: {e-h} h
+R: {e-h} hours.
+R: It ran {e-h} hours.
+Q: minus a 30 min break?
+V: answer (time({e}, {m}) - time({h}, {m}) - 30 min) in h
+A: {dec(e-h-0.5,1)} h
+R: {dec(e-h-0.5,1)} hours of actual meeting.
+=== fu-camping-people
+n = 5..10
+t = 2..4
+Q: tents sleep {t}. {n} people. how many tents?
+V: answer ceiling({n} / {t})
+A: {ceil(n/t)}
+R: {ceil(n/t):w} tent{ceil(n/t):s}.
+R: You need {ceil(n/t)} tents.
+Q: if 2 more people join?
+V: answer ceiling(({n} + 2) / {t})
+A: {ceil((n+2)/t)}
+R: {ceil((n+2)/t)} then.
+Q: any empty spots?
+V: answer ceiling(({n} + 2) / {t}) * {t} - ({n} + 2)
+A: {ceil((n+2)/t)*t-(n+2)}
+R: {ceil((n+2)/t)*t-(n+2)} spare.
+=== fu-discount-before
+p = 20..90 / 5
+o = 10..40 / 10
+Q: paid {p} after a {o}% discount. what was it before?
+V: answer round({p} / (1 - {o}%), 2)
+A: {dec(p/(1-o/100),2)}
+R: It was {p/(1-o/100):2} before.
+R: Originally {p/(1-o/100):2}.
+Q: so what did the discount take off?
+V: answer round({p} / (1 - {o}%) - {p}, 2)
+A: {dec(p/(1-o/100)-p,2)}
+R: {p/(1-o/100)-p:2} off.
+=== fu-soup-cans
+n = 3..10
+s = 0.60..0.95 / 0.05
+also: 3
+Q: cans of soup are £{s:2} each. I'll take {n}
+V: answer {n} * {s}
+A: {n*s}
+R: £{n*s:2}.
+R: {n} cans comes to £{n*s:2}.
+Q: it's a 3 for 2 deal. how much now?
+V: answer ({n} - {n} div 3) * {s}
+A: {(n-n//3)*s}
+R: £{(n-n//3)*s:2} with the deal.
+Q: and how much did i save?
+V: answer {n} * {s} - ({n} - {n} div 3) * {s}
+A: {n*s-(n-n//3)*s}
+R: £{n*s-(n-n//3)*s:2}.
+=== fu-which-day
+d = 1..28
+also: 14
+Q: today is 1 March 2026... what's the date {d:w} days later?
+V: answer date(2026, 3, 1) + {d} days
+A: date(2026, 3, {1+d})
+R: That's {date(2026,3,1)+days(d)}.
+R: {date(2026,3,1)+days(d)}.
+Q: weekday?
+V: answer weekday(date(2026, 3, 1) + {d} days)
+A: {weekday(date(2026,3,1)+days(d))}
+R: A {weekday(date(2026,3,1)+days(d))}.
+Q: and two weeks after that?
+V: answer date(2026, 3, 1) + {d} days + 14 days
+A: date(2026, {(date(2026,3,1)+days(d+14)).month}, {(date(2026,3,1)+days(d+14)).day})
+R: {date(2026,3,1)+days(d+14)}.
+=== fu-reading-fast
+w = 150..350 / 10
+p = 1800..4000 / 100
+Q: i read {w} words a minute, the article is {p} words. minutes?
+V: answer round({p} / {w}, 1)
+A: {dec(p/w,1)}
+R: About {dec(p/w,1)} minutes.
+R: Roughly {dec(p/w,1)} min.
+Q: if i speed up to {w+50}?
+V: answer round({p} / {w + 50}, 1)
+A: {dec(p/(w+50),1)}
+R: {dec(p/(w+50),1)} minutes.
+=== fu-two-dice
+t = 5..9
+also: 6, 36
+Q: roll two dice, how likely is it they add to {t}?
+V: answer (count a in 1..6, b in 1..6 where a + b = {t}) / 36
+A: {sum(1 for a in range(1,7) for b in range(1,7) if a+b==t)/36}
+R: The chance is {sum(1 for a in range(1,7) for b in range(1,7) if a+b==t)/36}.
+R: {sum(1 for a in range(1,7) for b in range(1,7) if a+b==t)/36} chance of it.
+Q: and {t+1}?
+V: answer (count a in 1..6, b in 1..6 where a + b = {t + 1}) / 36
+A: {sum(1 for a in range(1,7) for b in range(1,7) if a+b==t+1)/36}
+R: {sum(1 for a in range(1,7) for b in range(1,7) if a+b==t+1)/36}.
+=== fu-socks-drawer
+r = 3..8
+b = 3..8
+Q: drawer has {r} red socks and {b} blue ones. i grab one in the dark, chance it's red?
+V: let chance = {r} / ({r} + {b})
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {r/(r+b)}, percent: {dec(r/(r+b)*100,1)})
+R: About {dec(r/(r+b)*100,1)} percent.
+R: {dec(r/(r+b)*100,1)}% it's red.
+Q: now i take two, both red?
+V: let chance = {r} / ({r} + {b}) * ({r} - 1) / ({r} + {b} - 1)
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {r/(r+b)*(r-1)/(r+b-1)}, percent: {dec(r/(r+b)*(r-1)/(r+b-1)*100,1)})
+R: {dec(r/(r+b)*(r-1)/(r+b-1)*100,1)} percent.
+=== fu-solve-age
+x = 4..20
+k = 2..5
+if x*k < 60
+Q: i'm {k:w} times my son's age, and together we're {x*(k+1)}. how old is he?
+V: answer solve {k} * x + x = {x * (k + 1)} for x
+A: x = {x}
+R: He is {x}.
+R: Your son is {x} years old.
+Q: so how old am i
+V: answer {k} * ({x * (k + 1)} / ({k} + 1))
+A: {x*k}
+R: You're {x*k}.
+=== fu-pizza-slices
+n = 3..9
+s = 6..10
+Q: {n:w} people, pizza has {s} slices, we eat 2 each. how many pizzas?
+V: answer ceiling({n} * 2 / {s})
+A: {ceil(n*2/s)}
+R: {ceil(n*2/s):w} pizza{ceil(n*2/s):s}.
+R: You need {ceil(n*2/s)}.
+Q: 3 each?
+V: answer ceiling({n} * 3 / {s})
+A: {ceil(n*3/s)}
+R: {ceil(n*3/s)} then.
+Q: slices left over?
+V: answer ceiling({n} * 3 / {s}) * {s} - {n} * 3
+A: {ceil(n*3/s)*s-n*3}
+R: {ceil(n*3/s)*s-n*3} slices spare.
+=== fu-pay-hours
+r = 11..26
+h = 20..45
+o = 2..8
+Q: earn {r} an hour, worked {h} hours this week. pay?
+V: answer {r} * {h}
+A: {r*h}
+R: {r*h} for the week.
+R: You earned {r*h}.
+Q: overtime of {o:w} hours at time and a half on top of that
+V: answer {r} * {h} + {o} * {r} * 1.5
+A: {r*h+o*r*1.5}
+R: {r*h+o*r*1.5:2} all in.
+Q: just the overtime?
+V: answer {o} * {r} * 1.5
+A: {o*r*1.5}
+R: {o*r*1.5:2}.
+=== fu-water-bottle
+l = 2..4
+c = 5..9
+if l*4 > c
+also: 7
+Q: i should drink {l} litres a day. glass holds 250 ml. glasses?
+V: answer {l} L / 250 mL
+A: {l*4}
+R: {l*4} glasses.
+R: That's {l*4} glasses a day.
+Q: for the week in litres
+V: answer {l} L * 7
+A: {l*7} L
+R: {l*7} litres.
+Q: but i've only had {c}
+V: answer {l} L / 250 mL - {c}
+A: {l*4-c}
+R: {l*4-c} more to go.
+=== fu-lemonade-cups
+c = 6..20
+p = 1..3
+if c*p != 12
+Q: sold {c} cups of lemonade at {p} each, what did i make?
+V: answer {c} * {p}
+A: {c*p}
+R: {c*p}.
+R: You made {c*p}.
+Q: cost me 12 to make. profit?
+V: answer {c} * {p} - 12
+A: {c*p-12}
+R: {c*p-12} profit.
+Q: was it worth it
+V: let made = {c} * {p}
+answer (fits: made > 12, made: made)
+A: (fits: {"true" if c*p > 12 else "false"}, made: {c*p})
+R: {"Yes" if c*p > 12 else "No"}, you took {c*p} against 12 spent.
+=== fu-carpet-cost
+w = 3..6
+l = 4..7
+p = 12..30
+Q: carpet is {p} per square metre. room is {w} by {l} metres, cost?
+V: answer {w} * {l} * {p}
+A: {w*l*p}
+R: {w*l*p} for the carpet.
+R: It'd cost {w*l*p}.
+Q: make the room 1 m wider
+V: answer ({w} + 1) * {l} * {p}
+A: {(w+1)*l*p}
+R: {(w+1)*l*p} then.
+Q: difference?
+V: answer ({w} + 1) * {l} * {p} - {w} * {l} * {p}
+A: {l*p}
+R: {l*p} more.
+=== fu-fruit-weights
+a = 2..5
+k = 3..8
+Q: apples are {k} a kilo, i bought {a} kilos and 500 g. how much?
+V: answer ({a} kg + 500 g) / 1 kg * {k}
+A: {(a+0.5)*k}
+R: {(a+0.5)*k:2}.
+R: That's {(a+0.5)*k:2}.
+Q: and 750 g?
+V: answer 750 g / 1 kg * {k}
+A: {0.75*k}
+R: {0.75*k:2}.
+Q: i have 20, what weight can i get
+V: answer round(20 / {k}, 2) * 1 kg
+A: {dec(20/k,2)} kg
+R: About {dec(20/k,2)} kg.
+=== fu-sleep-hours
+b = 21..23
+w = 5..8
+also: 24, 30
+Q: bed at {b}:00, up at {w}:00. hours slept?
+V: answer (time({w}, 0) - time({b}, 0) + 24 h) in h
+A: {w+24-b} h
+R: {w+24-b} hours.
+R: You slept {w+24-b} hours.
+Q: if i go to bed an hour later?
+V: answer (time({w}, 0) - time({b}, 0) - 1 h + 24 h) in h
+A: {w+24-b-1} h
+R: {w+24-b-1} hours.
+Q: and if it's half past {b} instead?
+V: answer (time({w}, 0) - time({b}, 30) + 24 h) in h
+A: {dec(w+24-b-0.5,1)} h
+R: {dec(w+24-b-0.5,1)} hours.
+=== fu-bulk-buy
+n = 5..12
+p = 3..9
+Q: {n} notebooks, {p} dollars each, what do they come to
+V: answer {n} * {p}
+A: {n*p}
+R: ${n*p}.
+R: ${n*p} for {n}.
+Q: and with 20% off?
+V: answer {n} * {p} * (1 - 20%)
+A: {n*p*0.8}
+R: ${n*p*0.8:2}.
+=== fu-leftover-pocket
+m = 20..60 / 5
+a = 3..9
+Q: had {m}, spent {a} on a sandwich. what's left
+V: answer {m} - {a}
+A: {m-a}
+R: {m-a} left.
+R: You have {m-a} left.
+Q: then a bus for 2.40
+V: answer {m} - {a} - 2.40
+A: {m-a-2.4}
+R: {m-a-2.4:2} left.
+Q: enough for a 15 ticket?
+V: let left = {m} - {a} - 2.40
+answer (fits: left >= 15, left: left)
+A: (fits: {"true" if m-a-2.4 >= 15 else "false"}, left: {m-a-2.4})
+R: {"Yes" if m-a-2.4 >= 15 else "No"}, you'd have {m-a-2.4:2}.
+=== fu-class-ratio
+b = 8..16
+g = 8..16
+Q: our class has {b} boys and {g} girls, how many kids?
+V: answer {b} + {g}
+A: {b+g}
+R: {b+g} kids.
+R: {b+g:w} in total.
+Q: what percent are girls
+V: answer round({g} / ({b} + {g}) * 100, 1)
+A: {dec(g/(b+g)*100,1)}
+R: {dec(g/(b+g)*100,1)} percent.
+Q: if two boys leave?
+V: answer round({g} / ({b} - 2 + {g}) * 100, 1)
+A: {dec(g/(b-2+g)*100,1)}
+R: Then {dec(g/(b-2+g)*100,1)} percent.
+=== fu-stairs-count
+f = 3..12
+s = 12..20
+Q: {f:w} flights of stairs, {s} steps in each flight. how many steps to the top
+V: answer {f} * {s}
+A: {f*s}
+R: {f*s} steps.
+R: That's {f*s} steps up.
+Q: down and up again?
+V: answer 2 * {f} * {s}
+A: {2*f*s}
+R: {2*f*s} steps.
+=== fu-delivery-window
+h = 8..12
+m = 0..45 / 15
+w = 2..4
+Q: courier says he'll come in a {w:w} hour window starting at {(h*60+m):T}. latest he'll come?
+V: answer time({h}, {m}) + {w} h
+A: time({(h*60+m+w*60)//60}, {(h*60+m+w*60)%60})
+R: By {(h*60+m+w*60):T}.
+R: Latest is {(h*60+m+w*60):T}.
+Q: i'm out until 1 pm
+V: let latest = time({h}, {m}) + {w} h
+answer (fits: latest >= time(13, 0), latest: latest)
+A: (fits: {"true" if h*60+m+w*60 >= 780 else "false"}, latest: time({(h*60+m+w*60)//60}, {(h*60+m+w*60)%60}))
+R: {"Yes" if h*60+m+w*60 >= 780 else "No"}, he could come as late as {(h*60+m+w*60):T}.
+=== fu-sqrt-garden
+a = 20..90 / 10
+also: 4
+Q: square garden of {a} square metres. how long is one side, roughly?
+V: answer estimate sqrt({a}) to 2 digits
+A: ≈ {floor(a**0.5*100)/100}
+R: About {floor(a**0.5*100)/100} metres.
+R: Roughly {floor(a**0.5*100)/100} m a side.
+Q: fence all the way round it?
+V: answer estimate 4 * sqrt({a}) to 2 digits
+A: ≈ {floor(4*a**0.5*100)/100}
+R: About {floor(4*a**0.5*100)/100} metres of fence.
+=== fu-doubt-total
+a = 12..40
+b = 12..40
+c = 12..40
+also: 5
+Q: bought bread {a}, cheese {b} and wine {c}, what did the shop total come to
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} altogether.
+R: The total is {a+b+c}.
+Q: sure?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Yes, it's {a+b+c}.
+Q: ok and if the cheese was {b+5}?
+V: answer {a} + {b} + 5 + {c}
+A: {a+b+5+c}
+R: Then {a+b+5+c}.
+=== fu-hourly-from-day
+d = 80..200 / 10
+h = 6..10
+Q: Paid {d} for a {h}-hour shift. what's that per hour?
+V: answer round({d} / {h}, 2)
+A: {dec(d/h,2)}
+R: {d/h:2} an hour.
+R: About {d/h:2} per hour.
+Q: and if I worked 2 more hours for the same pay?
+V: answer round({d} / ({h} + 2), 2)
+A: {dec(d/(h+2),2)}
+R: {d/(h+2):2} an hour then.
+Q: is that less?
+V: let before = {d} / {h}
+let after = {d} / ({h} + 2)
+answer (less: after < before, by: round(before - after, 2))
+A: (less: true, by: {dec(d/h-d/(h+2),2)})
+R: Yes, by {d/h-d/(h+2):2} an hour.
+=== fu-guests-wine
+g = 8..30
+Q: wedding with {g} guests, a bottle of wine pours 5 glasses, we'd like 2 glasses each. bottles?
+V: answer ceiling({g} * 2 / 5)
+A: {ceil(g*2/5)}
+R: {ceil(g*2/5)} bottles.
+R: You'll want {ceil(g*2/5)} bottles.
+Q: make it 3 glasses
+V: answer ceiling({g} * 3 / 5)
+A: {ceil(g*3/5)}
+R: {ceil(g*3/5)} bottles.
+Q: what if {g+10} come
+V: answer ceiling(({g} + 10) * 3 / 5)
+A: {ceil((g+10)*3/5)}
+R: {ceil((g+10)*3/5)} bottles.
+=== fu-feet-run
+l = 200..800 / 100
+Q: track is {l} m. how many laps for 5 km?
+V: answer round(5 km / {l} m, 1)
+A: {dec(5000/l,1)}
+R: {dec(5000/l,1)} laps.
+R: About {dec(5000/l,1)} laps.
+Q: 10 km?
+V: answer round(10 km / {l} m, 1)
+A: {dec(10000/l,1)}
+R: {dec(10000/l,1)} laps.
+Q: and that's how many miles
+V: answer round(10 km / 1 mi, 2)
+A: {dec(10/1.609344,2)}
+R: Around {dec(10/1.609344,2)} miles.
+=== fu-allowance-save
+w = 5..20
+k = 6..20
+Q: kid gets {w} a week pocket money. how much in {k:w} weeks?
+V: answer {w} * {k}
+A: {w*k}
+R: {w*k}.
+R: {w*k} after {k} weeks.
+Q: bike costs 150, how many weeks until he can buy it
+V: answer ceiling(150 / {w})
+A: {ceil(150/w)}
+R: {ceil(150/w)} weeks.
+Q: if he gets 3 more per week?
+V: answer ceiling(150 / ({w} + 3))
+A: {ceil(150/(w+3))}
+R: {ceil(150/(w+3))} weeks.
+=== fu-hike-length
+d = 8..22
+s = 3..5
+if d % s != 0
+Q: trail is {d} km and i walk {s} km per hour. time?
+V: answer round({d} km / {s} km/h / 1 h, 2)
+A: {dec(d/s,2)}
+R: {dec(d/s,2)} hours.
+R: About {dec(d/s,2)} h.
+Q: hours and minutes
+V: let t = {d} km / {s} km/h
+answer (hours: floor(t / 1 h), minutes: round((t - floor(t / 1 h) * 1 h) / 1 min, 0))
+A: (hours: {floor(d/s)}, minutes: {dec((d/s-floor(d/s))*60,0)})
+R: {floor(d/s)} hours {dec((d/s-floor(d/s))*60,0)} minutes.
+=== fu-bday-cake
+k = 8..24
+also: 12
+if k != 12
+Q: {k:w} guests, one slice each, cake cuts into 12. how many cakes?
+V: answer ceiling({k} / 12)
+A: {ceil(k/12)}
+R: {ceil(k/12):w} cake{ceil(k/12):s}.
+R: You'll need {ceil(k/12)}.
+Q: what if the host wants a slice too
+V: answer ceiling(({k} + 1) / 12)
+A: {ceil((k+1)/12)}
+R: {ceil((k+1)/12)} then.
+=== fu-gift-split
+n = 3..8
+g = 30..120 / 10
+Q: gift costs {g}, {n} of us chip in evenly
+V: answer round({g} / {n}, 2)
+A: {dec(g/n,2)}
+R: {g/n:2} each.
+R: Each person pays {g/n:2}.
+Q: if two more join in?
+V: answer round({g} / ({n} + 2), 2)
+A: {dec(g/(n+2),2)}
+R: {g/(n+2):2} each.
+Q: and how much cheaper is that per person
+V: answer round({g} / {n} - {g} / ({n} + 2), 2)
+A: {dec(g/n-g/(n+2),2)}
+R: {g/n-g/(n+2):2} less each.
+=== fu-train-arrive
+h = 6..16
+m = 0..55 / 5
+r = 2..5
+Q: my train departs at {(h*60+m):t}. journey is {r:w} hours and twenty minutes. what time do I get in?
+V: answer time({h}, {m}) + {r} h + 20 min
+A: time({(h*60+m+r*60+20)//60}, {(h*60+m+r*60+20)%60})
+R: You arrive at {(h*60+m+r*60+20):t}.
+R: Arrival is {(h*60+m+r*60+20):t}.
+Q: the next one leaves 45 minutes later. same?
+V: answer time({h}, {m}) + 45 min + {r} h + 20 min
+A: time({(h*60+m+45+r*60+20)//60}, {(h*60+m+45+r*60+20)%60})
+R: {(h*60+m+45+r*60+20):t}.
+=== fu-average-speed-trip
+a = 60..120 / 10
+b = 60..120 / 10
+Q: drove {a} km in the morning and {b} km after lunch. how far altogether?
+V: answer {a} km + {b} km
+A: {a+b} km
+R: {a+b} km.
+R: You covered {a+b} km.
+Q: at 80 km/h how long was that driving
+V: answer round(({a} km + {b} km) / 80 km/h / 1 h, 2)
+A: {dec((a+b)/80,2)}
+R: {dec((a+b)/80,2)} hours.
+Q: in miles?
+V: answer round(({a} km + {b} km) / 1 mi, 1)
+A: {dec((a+b)/1.609344,1)}
+R: Roughly {dec((a+b)/1.609344,1)} miles.
+=== fu-ticket-order
+a = 2..4
+c = 1..4
+pa = 12..25
+pc = 6..12
+Q: cinema tickets: {a:w} adults at {pa} and {c:w} kids at {pc}. what do we pay
+V: answer {a} * {pa} + {c} * {pc}
+A: {a*pa+c*pc}
+R: {a*pa+c*pc} in total.
+R: You pay {a*pa+c*pc}.
+Q: popcorn for 8 more
+V: answer {a} * {pa} + {c} * {pc} + 8
+A: {a*pa+c*pc+8}
+R: {a*pa+c*pc+8}.
+Q: no kids' tickets, just the adults?
+V: answer {a} * {pa}
+A: {a*pa}
+R: {a*pa}.
+=== fu-percent-of
+x = 40..400 / 20
+p = 5..35 / 5
+Q: whats {p} percent of {x}
+V: answer {p}% * {x}
+A: {p*x/100}
+R: {dec(p*x/100,2)}.
+R: It's {dec(p*x/100,2)}.
+Q: and {p+5}%?
+V: answer {p + 5}% * {x}
+A: {(p+5)*x/100}
+R: {dec((p+5)*x/100,2)}.
+Q: what's left if i take that off
+V: answer {x} - {p + 5}% * {x}
+A: {x-(p+5)*x/100}
+R: {dec(x-(p+5)*x/100,2)} left.
+=== fu-heat-up
+a = 18..26
+b = 28..40
+Q: temp rose from {a} degrees to {b}, how many degrees did it go up
+V: answer {b} - {a}
+A: {b-a}
+R: Up {b-a} degrees.
+R: {b-a} degrees.
+Q: celsius, so in fahrenheit {b}?
+V: answer {b} degC in degF
+A: {dec(b*9/5+32,1)} degF
+R: {dec(b*9/5+32,1)} degrees Fahrenheit.
+=== fu-who-most-points
+a = 12..30
+b = 12..30
+c = 12..30
+if len({a,b,c}) == 3
+if c + 10 != a and c + 10 != b
+Q: Tom scored {a}, Ana {b}, Raj {c}, who won?
+V: let score = {{"Tom": {a}, "Ana": {b}, "Raj": {c} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{"Tom" if a==max(a,b,c) else "Ana" if b==max(a,b,c) else "Raj"}", score: {max(a,b,c)})
+R: {"Tom" if a==max(a,b,c) else "Ana" if b==max(a,b,c) else "Raj"} won with {max(a,b,c)}.
+R: It was {"Tom" if a==max(a,b,c) else "Ana" if b==max(a,b,c) else "Raj"}, on {max(a,b,c)}.
+Q: and if Raj got {c+10}?
+V: let score = {{"Tom": {a}, "Ana": {b}, "Raj": {c + 10} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{"Tom" if a==max(a,b,c+10) else "Ana" if b==max(a,b,c+10) else "Raj"}", score: {max(a,b,c+10)})
+R: {"Tom" if a==max(a,b,c+10) else "Ana" if b==max(a,b,c+10) else "Raj"} then, with {max(a,b,c+10)}.
+=== fu-gas-bill
+u = 120..480 / 10
+r = 0.12..0.30 / 0.01
+Q: used {u} kWh at {r:2} per kWh, what's the electricity bill
+V: answer {u} * {r}
+A: {u*r}
+R: {u*r:2}.
+R: Your bill is {u*r:2}.
+Q: add a 15 standing charge
+V: answer {u} * {r} + 15
+A: {u*r+15}
+R: {u*r+15:2} in all.
+Q: and for 3 months of that
+V: answer 3 * ({u} * {r} + 15)
+A: {3*(u*r+15)}
+R: {3*(u*r+15):2}.
+=== fu-sweets-share
+s = 20..60
+k = 3..8
+Q: {s} sweets, share between {k:w} kids. each gets and left?
+V: answer (each: {s} div {k}, left: {s} mod {k})
+A: (each: {s//k}, left: {s%k})
+R: {s//k} each, {s%k} left.
+R: Each kid gets {s//k} and {s%k} are left over.
+Q: with one more kid
+V: answer (each: {s} div ({k} + 1), left: {s} mod ({k} + 1))
+A: (each: {s//(k+1)}, left: {s%(k+1)})
+R: {s//(k+1)} each, {s%(k+1)} left.
+=== fu-month-days
+d = 5..20
+Q: how many days from 3 March 2026 to {d+3:o} March 2026
+V: answer date(2026, 3, {d + 3}) - date(2026, 3, 3)
+A: {d} days
+R: {d} days.
+R: That's {d} days.
+Q: and to 3 April?
+V: answer date(2026, 4, 3) - date(2026, 3, 3)
+A: 31 days
+R: 31 days.
+Q: what weekday is that
+V: answer weekday(date(2026, 4, 3))
+A: friday
+R: A Friday.
+=== fu-tiles-or-paint
+a = 8..30
+Q: need {a} m^2 covered. paint at 5 m^2 per litre, how many whole litres do i buy?
+V: answer ceiling({a} / 5)
+A: {ceil(a/5)}
+R: {ceil(a/5)} litres.
+R: Buy {ceil(a/5)} L.
+Q: two coats, whole litres
+V: answer ceiling(2 * {a} / 5)
+A: {ceil(2*a/5)}
+R: {ceil(2*a/5)} L.
+Q: a tin is 2.5 L. how many tins for two coats?
+V: answer ceiling(2 * {a} / 5 / 2.5)
+A: {ceil(2*a/5/2.5)}
+R: {ceil(2*a/5/2.5):w} tin{ceil(2*a/5/2.5):s}.
+=== fu-cash-change
+p = 3..18
+n = 20..50 / 10
+Q: item was {p}.50 and i gave a {n}. change?
+V: answer {n} - {p}.50
+A: {n-p-0.5}
+R: {n-p-0.5:2} back.
+R: Your change is {n-p-0.5:2}.
+Q: what if i paid with two of those {n} notes?
+V: answer 2 * {n} - {p}.50
+A: {2*n-p-0.5}
+R: {2*n-p-0.5:2}.
+=== fu-two-unknown-coins
+a = 3..9
+b = 3..9
+also: 0.2, 0.5
+Q: found {b} twenty cent coins and {a} fifty cent ones in my jacket. how much money is that?
+V: answer {a} * 0.50 + {b} * 0.20
+A: {a*0.5+b*0.2}
+R: €{a*0.5+b*0.2:2}.
+R: You have €{a*0.5+b*0.2:2}.
+Q: if it flips, {b} are 50c
+V: answer {b} * 0.50 + {a} * 0.20
+A: {b*0.5+a*0.2}
+R: €{b*0.5+a*0.2:2}.
+=== fu-mix-juice
+n = 2..6
+v = 2..5
+if n * v >= 12
+Q: need {v} litres of juice for each of {n:w} classes, how much altogether
+V: answer {n} * {v} L
+A: {n*v} L
+R: {n*v} litres.
+R: {n*v} L in all.
+Q: cartons hold 1 litre, price 1.80 each?
+V: answer {n} * {v} * 1.80
+A: {n*v*1.8}
+R: {n*v*1.8:2}.
+Q: i get 10% off the whole lot, price?
+V: answer {n} * {v} * 1.80 * (1 - 10%)
+A: {n*v*1.8*0.9}
+R: {n*v*1.8*0.9:2}.
+=== fu-late-minutes
+h = 8..10
+m = 0..50 / 10
+l = 5..25
+Q: school starts {(h*60+m):t}, got there {l} minutes after. when did i arrive
+V: answer time({h}, {m}) + {l} min
+A: time({(h*60+m+l)//60}, {(h*60+m+l)%60})
+R: At {(h*60+m+l):t}.
+R: You arrived at {(h*60+m+l):t}.
+Q: how late in hours?
+V: answer round({l} min / 1 h, 2)
+A: {dec(l/60,2)}
+R: {dec(l/60,2)} hours.
+=== fu-lottery-odds
+k = 4..6
+Q: pick {k:w} numbers from 20... how many ways to choose {k} out of 20
+V: answer binomial(20, {k})
+A: {comb(20,k)}
+R: {comb(20,k)} ways.
+R: There are {comb(20,k)} possible picks.
+Q: from 15?
+V: answer binomial(15, {k})
+A: {comb(15,k)}
+R: {comb(15,k)} ways.
+=== fu-uber-ride
+k = 4..25
+p = 1.20..2.10 / 0.10
+b = 3..6
+Q: taxi charges a base of {b} plus {p:2} per km. ride of {k} km?
+V: answer {b} + {k} * {p}
+A: {b+k*p}
+R: {b+k*p:2}.
+R: That ride costs {b+k*p:2}.
+Q: how much without the base fee
+V: answer {k} * {p}
+A: {k*p}
+R: {k*p:2}.
+Q: double the distance
+V: answer {b} + 2 * {k} * {p}
+A: {b+2*k*p}
+R: {b+2*k*p:2}.
+=== fu-school-bus
+s = 20..40
+c = 40..60
+Q: {s} students fit on a bus of {c} seats?
+V: let seats = {c}
+answer (fits: {s} <= seats, left: seats - {s})
+A: (fits: true, left: {c-s})
+R: Yes, with {c-s} seats spare.
+R: Yes, {c-s} seats left over.
+Q: what if three classes of {s} come
+V: let seats = {c}
+answer (fits: 3 * {s} <= seats, left: seats - 3 * {s})
+A: (fits: {"true" if 3*s <= c else "false"}, left: {c-3*s})
+R: {"Yes, with" if 3*s <= c else "No, they would be"} {abs(c-3*s)} {"seats spare" if 3*s <= c else "seats short"}.
+Q: how many buses then
+V: answer ceiling(3 * {s} / {c})
+A: {ceil(3*s/c)}
+R: {ceil(3*s/c):w}.
+=== fu-wallet-euros
+a = 15..45
+b = 5..20
+Q: Wallet had {a} euros. I got {b} more from my sister. how much now?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} euros.
+R: You have {a+b} euros now.
+Q: bought two things at 9 each
+V: answer {a} + {b} - 2 * 9
+A: {a+b-18}
+R: {a+b-18} euros left.
+Q: and if only one?
+V: answer {a} + {b} - 9
+A: {a+b-9}
+R: {a+b-9} euros.
+=== fu-baby-feed
+h = 3..4
+d = 6..9
+also: 12, 18
+Q: baby feeds every {h:w} hours, first at 6 in the morning. how many feeds between 6 am and 6 pm counting both ends?
+V: answer 12 div {h} + 1
+A: {12//h+1}
+R: {12//h+1} feeds.
+R: {12//h+1:w} feeds in that window.
+Q: and until midnight?
+V: answer 18 div {h} + 1
+A: {18//h+1}
+R: {18//h+1}.
+=== fu-bath-fill
+r = 8..20
+v = 120..200 / 10
+Q: bath holds {v} litres and the tap runs {r} litres a minute. how long to fill?
+V: answer round({v} / {r}, 1)
+A: {dec(v/r,1)}
+R: About {dec(v/r,1)} minutes.
+R: {dec(v/r,1)} minutes.
+Q: tap at double speed?
+V: answer round({v} / (2 * {r}), 1)
+A: {dec(v/(2*r),1)}
+R: {dec(v/(2*r),1)} minutes.
+=== fu-last-bus
+h = 21..23
+m = 0..45 / 15
+w = 10..40
+Q: last bus is at {(h*60+m):T} and the walk to the stop takes {w} minutes. when do i leave
+V: answer time({h}, {m}) - {w} min
+A: time({(h*60+m-w)//60}, {(h*60+m-w)%60})
+R: Leave by {(h*60+m-w):T}.
+R: Set off at {(h*60+m-w):T}.
+Q: ok and add a 5 minute buffer
+V: answer time({h}, {m}) - {w} min - 5 min
+A: time({(h*60+m-w-5)//60}, {(h*60+m-w-5)%60})
+R: {(h*60+m-w-5):T}.
+=== fu-ratio-mix
+c = 2..5
+w = 3..6
+if c != w
+Q: pancake mix is {c} cups flour to {w} cups milk. i use {c*3} cups of flour, how much milk?
+V: answer {c * 3} * {w} / {c}
+A: {3*w}
+R: {3*w} cups.
+R: You'd need {3*w} cups of milk.
+Q: what about {c*5} of flour?
+V: answer {c * 5} * {w} / {c}
+A: {5*w}
+R: {5*w} cups.
+=== fu-photos-print
+n = 24..120 / 12
+p = 0.10..0.25 / 0.01
+Q: printing {n} photos at {p:2} each. cost?
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p:2}.
+R: {n*p:2} for the lot.
+Q: add 3.50 shipping
+V: answer {n} * {p} + 3.50
+A: {n*p+3.5}
+R: {n*p+3.5:2}.
+Q: and how much per photo including shipping?
+V: answer round(({n} * {p} + 3.50) / {n}, 2)
+A: {dec((n*p+3.5)/n,2)}
+R: {(n*p+3.5)/n:2} each.
+=== fu-pet-food
+d = 2..5
+k = 1..3
+Q: dog eats {d} cups a day, a bag has 60 cups. how many days does it last
+V: answer 60 div {d}
+A: {60//d}
+R: {60//d} days.
+R: It lasts {60//d} days.
+Q: and with a second dog eating {k:w} cups
+V: answer 60 div ({d} + {k})
+A: {60//(d+k)}
+R: {60//(d+k)} days.
+Q: cups left on the last day
+V: answer 60 mod ({d} + {k})
+A: {60%(d+k)}
+R: {60%(d+k)}.
+=== fu-meal-prep
+m = 3..6
+d = 4..7
+Q: prepping {m:w} meals per day for {d:w} days, how many meals is that
+V: answer {m} * {d}
+A: {m*d}
+R: {m*d} meals.
+R: That's {m*d} meals.
+Q: each box holds 2
+V: answer ceiling({m} * {d} / 2)
+A: {ceil(m*d/2)}
+R: {ceil(m*d/2)} boxes.
+Q: are 12 boxes enough?
+V: let boxes = ceiling({m} * {d} / 2)
+answer (fits: boxes <= 12, boxes: boxes)
+A: (fits: {"true" if ceil(m*d/2) <= 12 else "false"}, boxes: {ceil(m*d/2)})
+R: {"Yes" if ceil(m*d/2) <= 12 else "No"}, you need {ceil(m*d/2)}.
+=== fu-year-born
+y = 1960..2005
+Q: born in {y}, how old in 2026?
+V: answer 2026 - {y}
+A: {2026-y}
+R: {2026-y}.
+R: You'd be {2026-y} this year.
+Q: what year do i turn 50?
+V: answer {y} + 50
+A: {y+50}
+R: In {y+50}.
+Q: sure?
+V: answer {y} + 50
+A: {y+50}
+R: Yes, {y+50}.
+=== fu-car-lease
+m = 180..360 / 20
+t = 24..48 / 12
+d = 500..2000 / 250
+also: 12
+Q: lease is {m} a month for {t} months with {d} down. total paid?
+V: answer {d} + {m} * {t}
+A: {d+m*t}
+R: {d+m*t} in all.
+R: Altogether {d+m*t}.
+Q: without the down payment
+V: answer {m} * {t}
+A: {m*t}
+R: {m*t}.
+Q: per year then?
+V: answer {m} * 12
+A: {m*12}
+R: {m*12} a year.
+=== fu-reading-club
+a = 2..5
+also: 12, 24, 6
+Q: {a:w} books a month, how many in a year?
+V: answer {a} * 12
+A: {a*12}
+R: {a*12} books.
+R: About {a*12} a year.
+Q: two years?
+V: answer {a} * 24
+A: {a*24}
+R: {a*24}.
+Q: and in the first half year?
+V: answer {a} * 6
+A: {a*6}
+R: {a*6}.
+=== fu-meter-conv
+m = 100..900 / 50
+Q: {m} metres in feet?
+V: answer round({m} m / 1 ft, 1)
+A: {dec(m/0.3048,1)}
+R: About {dec(m/0.3048,1)} feet.
+R: {dec(m/0.3048,1)} ft.
+Q: yards?
+V: answer round({m} m / 1 yd, 1)
+A: {dec(m/0.9144,1)}
+R: {dec(m/0.9144,1)} yards.
+=== fu-who-cheaper-plan
+a = 15..30
+b = 1..4
+c = 20..40
+if a * 12 != c * (12 - b)
+also: 12
+Q: phone plan A is {a} per month, plan B is {c} but includes {b} month{b:s} free. what does B cost over a year?
+V: answer {c} * (12 - {b})
+A: {c*(12-b)}
+R: {c*(12-b)}.
+R: Plan B comes to {c*(12-b)} for the year.
+Q: and plan A over the year? which is cheaper
+V: let pa = {a} * 12
+let pb = {c} * (12 - {b})
+answer (cheaper: if pa < pb then "plan A" else "plan B", by: abs(pa - pb))
+A: (cheaper: "{"plan A" if a*12 < c*(12-b) else "plan B"}", by: {abs(a*12-c*(12-b))})
+R: {"Plan A" if a*12 < c*(12-b) else "Plan B"} is cheaper, by {abs(a*12-c*(12-b))}.
+=== fu-time-zone
+h = 8..16
+d = 1..8
+if h + d < 24
+Q: call is at {(h*60):T} here and they're {d:w} hours ahead. what time is it for them?
+V: answer time({h}, 0) + {d} h
+A: time({h+d}, 0)
+R: {((h+d)*60):T} their time.
+R: It's {((h+d)*60):T} over there.
+Q: and if they're {d} hours behind?
+V: answer time({h}, 0) - {d} h
+A: time({h-d}, 0)
+R: {((h-d)*60):T}.
+=== fu-big-bag-rice
+k = 2..10
+n = 3..9
+Q: rice bag {k} kg. portion is 100 g. how many portions
+V: answer {k} kg / 100 g
+A: {k*10}
+R: {k*10} portions.
+R: You get {k*10} portions out of it.
+Q: i feed {n:w} people a portion each night, how many nights?
+V: answer ({k} kg / 100 g) div {n}
+A: {k*10//n}
+R: {k*10//n} nights.
+=== fu-snack-break
+a = 3..8
+Q: bag of crisps 1.20, drink 1.50, {a:w} crisps and {a} drinks. total?
+V: answer {a} * 1.20 + {a} * 1.50
+A: {a*1.2+a*1.5}
+R: {a*2.7:2}.
+R: That comes to {a*2.7:2}.
+Q: drop the drinks
+V: answer {a} * 1.20
+A: {a*1.2}
+R: {a*1.2:2}.
+=== fu-roof-pitch
+w = 6..12
+l = 8..16
+Q: a rectangular roof measures {w} m by {l} m. what's the perimeter
+V: answer 2 * ({w} m + {l} m)
+A: {2*(w+l)} m
+R: {2*(w+l)} metres.
+R: The perimeter is {2*(w+l)} m.
+Q: and the area?
+V: answer {w} m * {l} m
+A: {w*l} m^2
+R: {w*l} square metres.
+=== fu-splitting-taxi
+n = 3..5
+f = 18..48 / 2
+Q: taxi fare {f}, {n:w} sharing. each?
+V: answer round({f} / {n}, 2)
+A: {dec(f/n,2)}
+R: {f/n:2} each.
+R: Each pays {f/n:2}.
+Q: with a 2 tip?
+V: answer round(({f} + 2) / {n}, 2)
+A: {dec((f+2)/n,2)}
+R: {(f+2)/n:2} each.
+=== fu-dist-time
+a = 40..90 / 10
+Q: how long does {a} km take at {a+20} km/h
+V: answer round({a} km / {a + 20} km/h / 1 h, 2)
+A: {dec(a/(a+20),2)}
+R: {dec(a/(a+20),2)} hours.
+R: About {dec(a/(a+20),2)} h.
+Q: in minutes?
+V: answer round({a} km / {a + 20} km/h / 1 min, 0)
+A: {dec(a/(a+20)*60,0)}
+R: {dec(a/(a+20)*60,0)} minutes.
+=== fu-three-nights-cost
+r = 90..200 / 10
+Q: room costs {r} for the first night and half that for each night after. three nights?
+V: answer {r} + 2 * {r} / 2
+A: {r+r}
+R: {2*r}.
+R: Three nights costs {2*r}.
+Q: four nights
+V: answer {r} + 3 * {r} / 2
+A: {r+3*r/2}
+R: {r+3*r/2:2}.
+=== fu-budget-left
+b = 300..900 / 50
+r = 100..400 / 25
+f = 40..150 / 10
+also: 4
+if r + f < b
+Q: monthly budget {b}, rent took {r}. what remains
+V: answer {b} - {r}
+A: {b-r}
+R: {b-r} remains.
+R: You have {b-r} left.
+Q: then food for {f}?
+V: answer {b} - {r} - {f}
+A: {b-r-f}
+R: {b-r-f} left then.
+Q: per week of the month, assuming 4
+V: answer round(({b} - {r} - {f}) / 4, 2)
+A: {dec((b-r-f)/4,2)}
+R: {(b-r-f)/4:2} a week.
+=== fu-seats-theatre
+r = 8..20
+s = 10..24
+if r > 6
+Q: theatre has {r} rows of {s} seats. capacity?
+V: answer {r} * {s}
+A: {r*s}
+R: {r*s} seats.
+R: It seats {r*s}.
+Q: 5 rows removed?
+V: answer ({r} - 5) * {s}
+A: {(r-5)*s}
+R: {(r-5)*s} then.
+Q: how many seats gone
+V: answer 5 * {s}
+A: {5*s}
+R: {5*s}.
+=== fu-bag-weight
+w = 8..20
+n = 2..5
+if w + 2 * n != 23
+Q: my suitcase is {w} kg, the airline allows 23. am i over?
+V: let limit = 23
+answer (fits: {w} <= limit, left: limit - {w})
+A: (fits: true, left: {23-w})
+R: No, you're {23-w} kg under.
+R: No, there's {23-w} kg to spare.
+Q: add {n:w} books of 2 kg each
+V: let total = {w} + {n} * 2
+answer (fits: total <= 23, total: total, left: 23 - total)
+A: (fits: {"true" if w+2*n <= 23 else "false"}, total: {w+2*n}, left: {23-w-2*n})
+R: {"Yes it fits" if w+2*n <= 23 else "No, it's over"}, at {w+2*n} kg.
+=== fu-snow-days
+d = 3..8
+Q: {d:w} snow days off school, and 5 days per week. how much of a week is that
+V: answer round({d} / 5, 2)
+A: {dec(d/5,2)}
+R: {dec(d/5,2)} of a week.
+R: That's {dec(d/5,2)} weeks.
+Q: if 2 days fewer?
+V: answer round(({d} - 2) / 5, 2)
+A: {dec((d-2)/5,2)}
+R: {dec((d-2)/5,2)} weeks.
+=== fu-bike-service
+a = 40..90 / 10
+Q: bike service is {a} pounds, parts extra. brake pads 18, chain 25. total?
+V: answer {a} + 18 + 25
+A: {a+43}
+R: {a+43} pounds.
+R: £{a+43} all in.
+Q: without the chain
+V: answer {a} + 18
+A: {a+18}
+R: {a+18} pounds.
+Q: 10% off the whole thing?
+V: answer ({a} + 18 + 25) * (1 - 10%)
+A: {(a+43)*0.9}
+R: {(a+43)*0.9:2} pounds.
+=== fu-hot-drinks
+c = 3..8
+t = 2..6
+Q: {c} coffees and {t} teas. coffee 3, tea 2. how much
+V: answer {c} * 3 + {t} * 2
+A: {c*3+t*2}
+R: {c*3+t*2}.
+R: That'll be {c*3+t*2}.
+Q: tea went up by one
+V: answer {c} * 3 + {t} * 3
+A: {c*3+t*3}
+R: {c*3+t*3}.
+Q: so what did it cost extra
+V: answer {t} * 1
+A: {t}
+R: {t} more.
+=== fu-weeks-until
+d = 20..300
+also: 7
+Q: {d} days until my exam, how many weeks
+V: answer {d} div 7
+A: {d//7}
+R: {d//7} full weeks.
+R: About {d//7} weeks.
+Q: and the days left over?
+V: answer {d} mod 7
+A: {d%7}
+R: {d%7} days.
+Q: if it's {d+7} days?
+V: answer ({d} + 7) div 7
+A: {(d+7)//7}
+R: {(d+7)//7} weeks.
+=== fu-fridge-temp
+c = 10..35 / 5
+Q: the sea is {c} degrees celsius today, what's that in fahrenheit
+V: answer {c} degC in degF
+A: {dec(c*9/5+32,0)} degF
+R: {dec(c*9/5+32,0)} degrees fahrenheit.
+R: About {dec(c*9/5+32,0)} F.
+Q: and body temperature, 37?
+V: answer 37 degC in degF
+A: 98.6 degF
+R: 98.6 degrees fahrenheit.
+=== fu-game-score
+a = 12..30
+b = 12..30
+if a != b
+Q: Final: Leeds {a}, Hull {b}. who won and by how many?
+V: let l = {a}
+let h = {b}
+answer (who: if l > h then "Leeds" else "Hull", by: abs(l - h))
+A: (who: "{"Leeds" if a > b else "Hull"}", by: {abs(a-b)})
+R: {"Leeds" if a > b else "Hull"} won by {abs(a-b)}.
+R: {"Leeds" if a > b else "Hull"}, by {abs(a-b)} points.
+Q: then Hull get a {abs(a-b)+3} point bonus?
+V: let l = {a}
+let h = {b} + {abs(a-b)+3}
+answer (who: if l > h then "Leeds" else "Hull", by: abs(l - h))
+A: (who: "{"Leeds" if a > b+abs(a-b)+3 else "Hull"}", by: {abs(a-(b+abs(a-b)+3))})
+R: {"Leeds" if a > b+abs(a-b)+3 else "Hull"} then, by {abs(a-(b+abs(a-b)+3))}.
+=== fu-fence-posts
+l = 20..60 / 10
+Q: fence {l} m long, a post every 2 m, including both ends. how many posts?
+V: answer {l} div 2 + 1
+A: {l//2+1}
+R: {l//2+1} posts.
+R: You need {l//2+1} posts.
+Q: if posts are every 5 m?
+V: answer {l} div 5 + 1
+A: {l//5+1}
+R: {l//5+1} posts.
+=== fu-pay-raise
+s = 2000..4000 / 250
+r = 3..8
+also: 12
+Q: boss gave me a {r}% raise on {s}. new pay
+V: answer {s} * (1 + {r}%)
+A: {s*(1+r/100)}
+R: {s*(1+r/100):2}.
+R: You're on {s*(1+r/100):2} now.
+Q: how much more a month than before
+V: answer {s} * {r}%
+A: {s*r/100}
+R: {s*r/100:2} more.
+Q: per year?
+V: answer {s} * {r}% * 12
+A: {s*r/100*12}
+R: {s*r/100*12:2} more a year.
+=== fu-brownies-cut
+w = 4..8
+l = 3..6
+Q: tray of brownies cut into {w} by {l} pieces. how many in total?
+V: answer {w} * {l}
+A: {w*l}
+R: {w*l} brownies.
+R: That's {w*l}.
+Q: each person has 2, how many people?
+V: answer {w} * {l} div 2
+A: {w*l//2}
+R: {w*l//2} people.
+Q: how many are left over then?
+V: answer {w} * {l} mod 2
+A: {w*l%2}
+R: {w*l%2} left over.
+=== fu-cards-hand
+n = 2..6
+if n > 2
+Q: deal {n:w} cards from 52, in how many ways?
+V: answer binomial(52, {n})
+A: {comb(52,n)}
+R: {comb(52,n)} ways.
+R: There are {comb(52,n)} ways.
+Q: just {n-1}?
+V: answer binomial(52, {n - 1})
+A: {comb(52,n-1)}
+R: {comb(52,n-1)}.
+=== fu-chairs-order
+n = 3..7
+Q: {n:w} people in a row for a photo, how many orders?
+V: answer factorial({n})
+A: {factorial(n)}
+R: {factorial(n)} ways.
+R: {factorial(n)} different orders.
+Q: one more person
+V: answer factorial({n} + 1)
+A: {factorial(n+1)}
+R: {factorial(n+1)}.
+=== fu-rain-chance
+d = 2..5
+Q: 5/6 chance of no rain each day, {d:w} days in a row dry?
+V: answer (5 / 6)^{d}
+A: {Fraction(5,6)**d}
+R: {Fraction(5,6)**d}.
+R: The chance is {Fraction(5,6)**d}.
+Q: at least one wet day?
+V: answer 1 - (5 / 6)^{d}
+A: {1-Fraction(5,6)**d}
+R: {1-Fraction(5,6)**d}.
+=== fu-movie-marathon
+a = 90..150 / 10
+b = 90..150 / 10
+if (1140 + a + b + 30) < 1440
+Q: two films, {a} min and {b} min back to back. how long all together, in hours?
+V: answer round(({a} min + {b} min) / 1 h, 2)
+A: {dec((a+b)/60,2)}
+R: {dec((a+b)/60,2)} hours.
+R: About {dec((a+b)/60,2)} h in total.
+Q: starts at 7 pm, finishes when?
+V: answer time(19, 0) + {a} min + {b} min
+A: time({(1140+a+b)//60}, {(1140+a+b)%60})
+R: At {(1140+a+b):T}.
+Q: if there's a 15 min interval each?
+V: answer time(19, 0) + {a} min + {b} min + 2 * 15 min
+A: time({(1140+a+b+30)//60}, {(1140+a+b+30)%60})
+R: {(1140+a+b+30):T}.
+=== fu-water-tank
+v = 200..800 / 100
+u = 20..60 / 10
+if v % u != 0
+Q: tank holds {v} litres, we use {u} a day, how many days until empty?
+V: answer {v} div {u}
+A: {v//u}
+R: {v//u} days.
+R: It lasts {v//u} days.
+Q: and the remainder?
+V: answer {v} mod {u}
+A: {v%u}
+R: {v%u} litres on the last day.
+=== fu-compare-deal
+a = 4..9
+b = 1..2
+p = 1.5..3 / 0.5
+if a / 6 != (a + b) / 10
+if 4 * a != 10 + 6 * b
+also: 6, 10
+Q: 6 pack costs {a}, 10 pack costs {a+b}. which is cheaper per can?
+V: let x = {a} / 6
+let y = {a + b} / 10
+answer (cheaper: if x < y then "6 pack" else "10 pack", by: round(abs(x - y), 2))
+A: (cheaper: "{"6 pack" if a/6 < (a+b)/10 else "10 pack"}", by: {dec(abs(a/6-(a+b)/10),2)})
+R: The {"6 pack" if a/6 < (a+b)/10 else "10 pack"}, by {abs(a/6-(a+b)/10):2} a can.
+Q: and if the 6 pack was {a-1}
+V: let x = {a - 1} / 6
+let y = {a + b} / 10
+answer (cheaper: if x < y then "6 pack" else "10 pack", by: round(abs(x - y), 2))
+A: (cheaper: "{"6 pack" if (a-1)/6 < (a+b)/10 else "10 pack"}", by: {dec(abs((a-1)/6-(a+b)/10),2)})
+R: The {"6 pack" if (a-1)/6 < (a+b)/10 else "10 pack"}, by {abs((a-1)/6-(a+b)/10):2} a can.
+=== fu-wedding-budget
+g = 40..120 / 10
+c = 40..90 / 10
+if g * c > 1000 + 600
+Q: venue wants {c} a head and we have {g} guests, total
+V: answer {g} * {c}
+A: {g*c}
+R: {g*c}.
+R: {g*c} for everyone.
+Q: with a 1000 deposit already paid, what's left to pay
+V: answer {g} * {c} - 1000
+A: {g*c-1000}
+R: {g*c-1000} to go.
+Q: 10 fewer guests then?
+V: answer ({g} - 10) * {c} - 1000
+A: {(g-10)*c-1000}
+R: {(g-10)*c-1000}.
+=== fu-sticker-trade
+a = 15..40
+b = 15..40
+also: 2
+Q: i have {a} stickers, you have {b}. how many do we have between us?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} between you.
+R: Together that's {a+b}.
+Q: if we share equally, how many each
+V: answer ({a} + {b}) div 2
+A: {(a+b)//2}
+R: {(a+b)//2} each.
+Q: and any left?
+V: answer ({a} + {b}) mod 2
+A: {(a+b)%2}
+R: {(a+b)%2}.
+=== fu-midnight-shift
+s = 20..23
+e = 5..8
+also: 24
+Q: working from {s}:00 to {e}:00 night shift. how many hours?
+V: answer (time({e}, 0) - time({s}, 0) + 24 h) in h
+A: {e+24-s} h
+R: {e+24-s} hours.
+R: The shift is {e+24-s} hours long.
+Q: if i start an hour earlier
+V: answer (time({e}, 0) - (time({s}, 0) - 1 h) + 24 h) in h
+A: {e+24-s+1} h
+R: {e+24-s+1} hours.
+Q: that at 15 an hour?
+V: answer (time({e}, 0) - (time({s}, 0) - 1 h) + 24 h) / 1 h * 15
+A: {(e+24-s+1)*15}
+R: {(e+24-s+1)*15}.
+=== fu-lent-weeks
+w = 2..9
+also: 7
+Q: library lets me keep a book for {w:w} weeks. if i borrow on 2 March 2026, when is it due?
+V: answer date(2026, 3, 2) + {w} * 7 days
+A: date(2026, {(date(2026,3,2)+days(w*7)).month}, {(date(2026,3,2)+days(w*7)).day})
+R: Due on {date(2026,3,2)+days(w*7)}.
+R: {date(2026,3,2)+days(w*7)}.
+Q: weekday?
+V: answer weekday(date(2026, 3, 2) + {w} * 7 days)
+A: {weekday(date(2026,3,2)+days(w*7))}
+R: It's a {weekday(date(2026,3,2)+days(w*7))}.
+=== fu-sale-two-things
+a = 20..80 / 10
+b = 20..80 / 10
+Q: jeans {a}, shirt {b}, everything 25% off today. what do i pay
+V: answer ({a} + {b}) * (1 - 25%)
+A: {(a+b)*0.75}
+R: {(a+b)*0.75:2}.
+R: {(a+b)*0.75:2} after the discount.
+Q: only the jeans?
+V: answer {a} * (1 - 25%)
+A: {a*0.75}
+R: {a*0.75:2}.
+Q: what did i save on both
+V: answer 25% * ({a} + {b})
+A: {(a+b)*0.25}
+R: {(a+b)*0.25:2}.
+=== fu-big-sum-km
+k = 150..900 / 50
+also: 100
+Q: {k} km by car at 5 litres per 100 km, how many litres
+V: answer {k} * 5 / 100
+A: {dec(k*5/100,1)}
+R: {dec(k*5/100,1)} litres.
+R: About {dec(k*5/100,1)} litres.
+Q: at 7 per 100?
+V: answer {k} * 7 / 100
+A: {dec(k*7/100,1)}
+R: {dec(k*7/100,1)} litres.
+=== fu-concert-queue
+p = 40..200 / 20
+r = 4..12
+Q: queue moves {r} people a minute and i'm number {p} in line. minutes to wait
+V: answer round({p} / {r}, 1)
+A: {dec(p/r,1)}
+R: About {dec(p/r,1)} minutes.
+R: {dec(p/r,1)} min.
+Q: they open another door and it doubles
+V: answer round({p} / (2 * {r}), 1)
+A: {dec(p/(2*r),1)}
+R: {dec(p/(2*r),1)} minutes.
+=== fu-orange-trees
+n = 6..20
+k = 30..80 / 5
+also: 24
+Q: each orange tree gives {k} oranges, I have {n:w} trees. harvest?
+V: answer {n} * {k}
+A: {n*k}
+R: {n*k} oranges.
+R: You'd get {n*k}.
+Q: boxes of 24?
+V: answer ceiling({n} * {k} / 24)
+A: {ceil(n*k/24)}
+R: {ceil(n*k/24)} boxes.
+Q: how many oranges end up in the last box?
+V: answer {n} * {k} mod 24
+A: {n*k%24}
+R: {n*k%24} in the last box.
+=== fu-train-set
+a = 3..8
+b = 20..60 / 5
+Q: how much for {a:w} kids' tickets at {b} each, mate?
+V: answer {a} * {b}
+A: {a*b}
+R: That'd be {a*b}.
+R: {a*b} for the lot.
+Q: one of them's a baby, free
+V: answer ({a} - 1) * {b}
+A: {(a-1)*b}
+R: {(a-1)*b} then.
+Q: oh and a parent, full price {b+20}
+V: answer ({a} - 1) * {b} + {b + 20}
+A: {(a-1)*b+b+20}
+R: {(a-1)*b+b+20} all told.
+=== fu-calories-day
+m = 300..700 / 50
+n = 3..4
+also: 7
+Q: eat {n:w} meals of about {m} calories a day. daily total?
+V: answer {n} * {m}
+A: {n*m}
+R: About {n*m} calories.
+R: {n*m} calories a day.
+Q: a week of it
+V: answer {n} * {m} * 7
+A: {n*m*7}
+R: {n*m*7} a week.
+Q: drop one meal a day, then what's the week?
+V: answer ({n} - 1) * {m} * 7
+A: {(n-1)*m*7}
+R: {(n-1)*m*7}.
+=== fu-bricks-wall
+l = 10..30
+h = 8..20
+Q: wall is {l} bricks long and {h} high. how many bricks
+V: answer {l} * {h}
+A: {l*h}
+R: {l*h} bricks.
+R: You'll lay {l*h}.
+Q: add 5% for breakages
+V: answer ceiling({l} * {h} * (1 + 5%))
+A: {ceil(l*h*1.05)}
+R: Order {ceil(l*h*1.05)}.
+Q: pallet holds 100, enough?
+V: let need = ceiling({l} * {h} * (1 + 5%))
+answer (fits: need <= 100, need: need)
+A: (fits: {"true" if ceil(l*h*1.05) <= 100 else "false"}, need: {ceil(l*h*1.05)})
+R: {"Yes" if ceil(l*h*1.05) <= 100 else "No"}, you need {ceil(l*h*1.05)}.
+=== fu-sunrise-gap
+a = 5..7
+b = 8..10
+also: 30
+Q: sun came up at {a}:30 and went down at {b+10}:00, how long was daylight?
+V: answer (time({b + 10}, 0) - time({a}, 30)) in h
+A: {dec(b+10-a-0.5,1)} h
+R: {dec(b+10-a-0.5,1)} hours.
+R: About {dec(b+10-a-0.5,1)} hours of daylight.
+Q: hours and minutes please
+V: let gap = time({b + 10}, 0) - time({a}, 30)
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {b+10-a-1}, minutes: 30 min)
+R: {b+10-a-1} hours and 30 minutes.
+=== fu-loan-interest
+p = 1000..5000 / 500
+r = 3..9
+Q: i borrow {p} at {r}% for one year, interest?
+V: answer {p} * {r}%
+A: {p*r/100}
+R: {p*r/100:2}.
+R: You'd pay {p*r/100:2} in interest.
+Q: so what do i pay back in all
+V: answer {p} * (1 + {r}%)
+A: {p*(1+r/100)}
+R: {p*(1+r/100):2}.
+Q: two years at simple interest, what do i pay back
+V: answer {p} * (1 + 2 * {r}%)
+A: {p*(1+2*r/100)}
+R: {p*(1+2*r/100):2}.
+=== fu-plant-water
+p = 3..9
+if p * 0.25 * 7 != 5
+Q: each of my {p:w} plants gets 250 ml. litres per watering?
+V: answer {p} * 250 mL / 1 L
+A: {dec(p*0.25,2)}
+R: {dec(p*0.25,2)} litres.
+R: That's {dec(p*0.25,2)} L each time.
+Q: every day for a week
+V: answer {p} * 250 mL * 7 / 1 L
+A: {dec(p*0.25*7,2)}
+R: {dec(p*0.25*7,2)} litres.
+Q: a 5 litre can enough for the week?
+V: let need = {p} * 250 mL * 7
+answer (fits: need <= 5 L, need: need in L)
+A: (fits: {"true" if p*0.25*7 <= 5 else "false"}, need: {dec(p*0.25*7,2)} L)
+R: {"Yes" if p*0.25*7 <= 5 else "No"}, you need {dec(p*0.25*7,2)} L.
+=== fu-pencil-case
+a = 4..10
+b = 2..6
+also: 0.3, 0.5
+if a * 0.3 + b * 0.5 < 5
+Q: pencils are 30p, rubbers 50p. {a} pencils and {b} rubbers?
+V: answer {a} * 0.30 + {b} * 0.50
+A: {a*0.3+b*0.5}
+R: £{a*0.3+b*0.5:2}.
+R: That's £{a*0.3+b*0.5:2}.
+Q: if i have 5 pounds how much change
+V: answer 5 - ({a} * 0.30 + {b} * 0.50)
+A: {5-a*0.3-b*0.5}
+R: £{5-a*0.3-b*0.5:2}.
+=== fu-park-fee
+h = 2..9
+Q: car park charges 2 for the first hour and 1.50 for every hour after. {h:w} hours?
+V: answer 2 + ({h} - 1) * 1.50
+A: {2+(h-1)*1.5}
+R: {2+(h-1)*1.5:2}.
+R: That'd be {2+(h-1)*1.5:2}.
+Q: one more hour
+V: answer 2 + {h} * 1.50
+A: {2+h*1.5}
+R: {2+h*1.5:2}.
+=== fu-home-time
+s = 15..17
+m = 0..45 / 15
+d = 25..55 / 5
+Q: finish work at {(s*60+m):t}, commute {d} mins. home by?
+V: answer time({s}, {m}) + {d} min
+A: time({(s*60+m+d)//60}, {(s*60+m+d)%60})
+R: Home at {(s*60+m+d):t}.
+R: You'd walk in at {(s*60+m+d):t}.
+Q: stop for shopping, 20 mins
+V: answer time({s}, {m}) + {d} min + 20 min
+A: time({(s*60+m+d+20)//60}, {(s*60+m+d+20)%60})
+R: {(s*60+m+d+20):t}.
+=== fu-teams-pick
+n = 8..16 / 2
+if n % 4 != 0
+Q: {n} players, teams of 2, how many teams
+V: answer {n} div 2
+A: {n//2}
+R: {n//2} teams.
+R: You can make {n//2:w}.
+Q: teams of 4?
+V: answer {n} div 4
+A: {n//4}
+R: {n//4} teams.
+Q: how many are left over?
+V: answer {n} mod 4
+A: {n%4}
+R: {n%4} left over.
+=== fu-distance-time-bike
+k = 10..40 / 5
+s = 12..24 / 2
+Q: how long to ride {k} km at {s} km per hour, in minutes
+V: answer round({k} km / {s} km/h / 1 min, 0)
+A: {dec(k/s*60,0)}
+R: About {dec(k/s*60,0)} minutes.
+R: {dec(k/s*60,0)} min.
+Q: with a headwind, {s-4} km/h
+V: answer round({k} km / {s - 4} km/h / 1 min, 0)
+A: {dec(k/(s-4)*60,0)}
+R: {dec(k/(s-4)*60,0)} minutes.
+=== fu-tax-vat
+p = 20..200 / 10
+Q: price {p} before 20% VAT, what do i actually pay
+V: answer {p} * (1 + 20%)
+A: {p*1.2}
+R: {p*1.2:2}.
+R: You pay {p*1.2:2}.
+Q: just the VAT part?
+V: answer 20% * {p}
+A: {p*0.2}
+R: {p*0.2:2}.
+Q: if the shelf price including VAT is {p}, what's it before VAT
+V: answer round({p} / (1 + 20%), 2)
+A: {dec(p/1.2,2)}
+R: {p/1.2:2}.
+=== fu-tray-eggs
+t = 2..8
+if t > 1
+also: 12
+Q: {t:w} trays of 30 eggs. how many eggs?
+V: answer {t} * 30
+A: {t*30}
+R: {t*30} eggs.
+R: {t*30}.
+Q: 2 broke, what's left
+V: answer {t} * 30 - 2
+A: {t*30-2}
+R: {t*30-2} left.
+Q: dozens?
+V: answer ({t} * 30 - 2) div 12
+A: {(t*30-2)//12}
+R: {(t*30-2)//12} full dozens.
+=== fu-nights-out
+a = 10..30
+b = 3..6
+Q: went out {b:w} times this month and spent {a} each time. what did it come to
+V: answer {b} * {a}
+A: {b*a}
+R: {b*a}.
+R: {b*a} over the month.
+Q: with a taxi home at 12 each?
+V: answer {b} * ({a} + 12)
+A: {b*(a+12)}
+R: {b*(a+12)}.
+Q: what's that per week, 4 weeks
+V: answer round({b} * ({a} + 12) / 4, 2)
+A: {dec(b*(a+12)/4,2)}
+R: {b*(a+12)/4:2} a week.
+=== fu-farm-eggs
+h = 12..30
+d = 5..7
+also: 12
+if h * d % 12 != 0
+Q: {h} hens lay one egg each a day. {d} days. eggs?
+V: answer {h} * {d}
+A: {h*d}
+R: {h*d} eggs.
+R: You'd collect {h*d}.
+Q: in dozens
+V: answer {h} * {d} div 12
+A: {h*d//12}
+R: {h*d//12} dozen, with some extra.
+Q: and the extras?
+V: answer {h} * {d} mod 12
+A: {h*d%12}
+R: {h*d%12}.
+=== fu-train-late-total
+d = 5..25
+w = 3..8
+Q: train ran {d} minutes late {w:w} days this month, how much time lost, in hours?
+V: answer round({d} * {w} min / 1 h, 2)
+A: {dec(d*w/60,2)}
+R: {dec(d*w/60,2)} hours.
+R: About {dec(d*w/60,2)} hours in total.
+Q: minutes
+V: answer {d} * {w} min
+A: {d*w} min
+R: {d*w} minutes.
+=== fu-cut-rope
+l = 20..60 / 5
+p = 3..7
+Q: rope is {l} m. cut into {p:w} equal bits, how long is each
+V: answer round({l} m / {p} / 1 m, 2)
+A: {dec(l/p,2)}
+R: {dec(l/p,2)} metres each.
+R: Each bit is {dec(l/p,2)} m.
+Q: and if the bits must be 4 m each, how many can i get
+V: answer {l} div 4
+A: {l//4}
+R: {l//4} pieces.
+Q: bit left
+V: answer {l} mod 4
+A: {l%4}
+R: {l%4} m left.
+=== fu-mph-kmh
+v = 30..70 / 10
+Q: speed limit is {v} mph, in km/h
+V: answer round({v} mi/h / 1 km/h, 1)
+A: {dec(v*1.609344,1)}
+R: About {dec(v*1.609344,1)} km/h.
+R: {dec(v*1.609344,1)} kilometres an hour.
+Q: and 100 km/h in mph?
+V: answer round(100 km/h / 1 mi/h, 1)
+A: {dec(100/1.609344,1)}
+R: {dec(100/1.609344,1)} mph.
+=== fu-save-goal
+g = 500..3000 / 250
+m = 50..200 / 25
+also: 12
+Q: saving {m} a month, goal is {g}. how many months
+V: answer ceiling({g} / {m})
+A: {ceil(g/m)}
+R: {ceil(g/m)} months.
+R: It'll take {ceil(g/m)} months.
+Q: if i start with 200 already?
+V: answer ceiling(({g} - 200) / {m})
+A: {ceil((g-200)/m)}
+R: {ceil((g-200)/m)} months.
+Q: and in years?
+V: answer round(ceiling(({g} - 200) / {m}) / 12, 1)
+A: {dec(ceil((g-200)/m)/12,1)}
+R: {dec(ceil((g-200)/m)/12,1)} years.
+=== fu-lanes-pool
+l = 20..50 / 5
+n = 10..40 / 2
+Q: pool is {l} m, i swam {n} lengths. how far
+V: answer {l} m * {n}
+A: {l*n} m
+R: {l*n} metres.
+R: You swam {l*n} m.
+Q: in km
+V: answer {l} m * {n} in km
+A: {dec(l*n/1000,2)} km
+R: {dec(l*n/1000,2)} km.
+Q: a mile is 1.6 km. how many miles?
+V: answer round({l} m * {n} / 1 mi, 2)
+A: {dec(l*n/1609.344,2)}
+R: {dec(l*n/1609.344,2)} miles.
+=== fu-fund-raiser
+a = 15..60
+c = 20..80
+if c * a > 300
+Q: cake sale: {c} cakes for {a} kr each, what's the take
+V: answer {c} * {a}
+A: {c*a}
+R: {c*a} kr.
+R: You'd take in {c*a} kr.
+Q: costs were 300 kr, what did we clear
+V: answer {c} * {a} - 300
+A: {c*a-300}
+R: {c*a-300} kr profit.
+=== fu-pie-slices
+a = 6..10
+n = 2..5
+also: 100
+Q: pie in {a} slices, i ate {n:w}. what fraction is left
+V: answer ({a} - {n}) / {a}
+A: {Fraction(a-n,a)}
+R: {Fraction(a-n,a)} of it.
+R: {Fraction(a-n,a)} is left.
+Q: as a percent
+V: answer round(({a} - {n}) / {a} * 100, 1)
+A: {dec((a-n)/a*100,1)}
+R: {dec((a-n)/a*100,1)} percent.
+=== fu-gift-wrap
+m = 2..6
+Q: wrapping paper roll is {m} m. each gift takes 80 cm. how many gifts from one roll
+V: answer {m} m div 80 cm
+A: {m*100//80}
+R: {m*100//80} gifts.
+R: You get {m*100//80} out of it.
+Q: two rolls?
+V: answer 2 * {m} m div 80 cm
+A: {2*m*100//80}
+R: {2*m*100//80}.
+=== fu-sale-percent-doubt
+p = 50..250 / 10
+Q: jacket {p}, 30% off, how much do i pay?
+V: answer {p} * (1 - 30%)
+A: {p*0.7}
+R: {p*0.7:2}.
+R: {p*0.7:2} after the discount.
+Q: really? not {p*0.3:2}?
+V: answer {p} * (1 - 30%)
+A: {p*0.7}
+R: Yes, {p*0.7:2}. The {p*0.3:2} is what comes off.
+Q: so the saving is
+V: answer 30% * {p}
+A: {p*0.3}
+R: {p*0.3:2}.
+=== fu-height-order
+a = 150..170 / 5
+d = 5..15 / 5
+Q: Mia is {a} cm. Jo is {d} cm taller than Mia. how tall is Jo
+V: answer {a} + {d}
+A: {a+d}
+R: {a+d} cm.
+R: Jo is {a+d} cm.
+Q: and Sam is {d} shorter than Mia?
+V: answer {a} - {d}
+A: {a-d}
+R: {a-d} cm.
+Q: tallest minus shortest?
+V: let xs = [{a}, {a + d}, {a - d}]
+answer max(xs) - min(xs)
+A: {2*d}
+R: {2*d} cm.
+=== fu-bread-loaves
+n = 3..9
+p = 1.10..2.40 / 0.10
+if n > 3
+Q: need {n:w} loaves of bread, they're {p:2} each
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p:2}.
+R: The loaves come to {n*p:2}.
+Q: and 2 fewer?
+V: answer ({n} - 2) * {p}
+A: {(n-2)*p}
+R: {(n-2)*p:2}.
+Q: how many can I get for 10?
+V: answer 10 div {p}
+A: {int(10//p)}
+R: {int(10//p)} loaves.
+=== fu-sports-practice
+w = 2..5
+h = 1..3
+Q: practice is {w:w} times a week for {h} hour{h:s} each. how many hours a week
+V: answer {w} * {h}
+A: {w*h}
+R: {w*h} hours.
+R: {w*h} hours a week.
+Q: and over a 10 week season
+V: answer {w} * {h} * 10
+A: {w*h*10}
+R: {w*h*10} hours.
+Q: how many practices?
+V: answer {w} * 10
+A: {w*10}
+R: {w*10} practices.
+=== fu-sprint-pace
+m = 9..14
+Q: 100 m in {m} seconds. what's the speed in m/s
+V: answer round(100 m / {m} s / 1 m/s, 2)
+A: {dec(100/m,2)}
+R: {dec(100/m,2)} m/s.
+R: About {dec(100/m,2)} metres per second.
+Q: km/h?
+V: answer round(100 m / {m} s / 1 km/h, 1)
+A: {dec(100/m*3.6,1)}
+R: {dec(100/m*3.6,1)} km/h.
+=== fu-snack-bar
+a = 2..6
+b = 2..6
+Q: Dad wants {a:w} muffins and mum {b:w} cookies. muffin 2.20 cookie 1.40
+V: answer {a} * 2.20 + {b} * 1.40
+A: {a*2.2+b*1.4}
+R: {a*2.2+b*1.4:2} altogether.
+R: That's {a*2.2+b*1.4:2}.
+Q: just dad's?
+V: answer {a} * 2.20
+A: {a*2.2}
+R: {a*2.2:2}.
+Q: pay with a 20, change?
+V: let total = {a} * 2.20 + {b} * 1.40
+answer 20 - total
+A: {20-a*2.2-b*1.4}
+R: {20-a*2.2-b*1.4:2} back.
+=== fu-steps-day
+s = 5000..12000 / 1000
+Q: i did {s} steps today. how many km if 1 step is 0.75 m
+V: answer {s} * 0.75 m in km
+A: {dec(s*0.75/1000,2)} km
+R: {dec(s*0.75/1000,2)} km.
+R: About {dec(s*0.75/1000,2)} kilometres.
+Q: a week of that?
+V: answer {s} * 0.75 m * 7 in km
+A: {dec(s*0.75*7/1000,2)} km
+R: {dec(s*0.75*7/1000,2)} km.
+Q: i want 10 km a day, how many more steps
+V: answer round(10 km / 0.75 m - {s}, 0)
+A: {dec(10000/0.75-s,0)}
+R: About {dec(10000/0.75-s,0)} more.
+=== fu-which-flat
+a = 700..1400 / 50
+b = 700..1400 / 50
+c = 30..120 / 10
+if a != b + c
+also: 12
+Q: flat 1: {a} a month. flat 2: {b} plus {c} bills. which is cheaper
+V: let f1 = {a}
+let f2 = {b} + {c}
+answer (cheaper: if f1 < f2 then "flat 1" else "flat 2", by: abs(f1 - f2))
+A: (cheaper: "{"flat 1" if a < b+c else "flat 2"}", by: {abs(a-b-c)})
+R: {"Flat 1" if a < b+c else "Flat 2"} is cheaper, by {abs(a-b-c)}.
+R: It's {"flat 1" if a < b+c else "flat 2"}, saving {abs(a-b-c)} a month.
+Q: over a year, how much do i save
+V: let f1 = {a}
+let f2 = {b} + {c}
+answer abs(f1 - f2) * 12
+A: {abs(a-b-c)*12}
+R: {abs(a-b-c)*12}.
+=== fu-ink-cartridge
+p = 150..400 / 50
+d = 6..15
+also: 5, 7
+Q: printer cartridge does {p} pages, i print {d} a day. how many days
+V: answer {p} div {d}
+A: {p//d}
+R: {p//d} days.
+R: It lasts {p//d} days.
+Q: weekdays only?
+V: answer ({p} div {d}) * 7 div 5
+A: {(p//d)*7//5}
+R: about {(p//d)*7//5} calendar days.
+=== fu-pill-count
+d = 2..4
+n = 28..60 / 2
+if n % d != 0
+Q: {n} tablets in the box, take {d:w} a day. how many days will it last
+V: answer {n} div {d}
+A: {n//d}
+R: {n//d} days.
+R: {n//d} days of them.
+Q: how many left over on the last day
+V: answer {n} mod {d}
+A: {n%d}
+R: {n%d}.
+Q: just one a day, how many days?
+V: answer {n}
+A: {n}
+R: {n} days.
+=== fu-mix-paint
+a = 2..6
+b = 2..6
+Q: {a} parts blue to {b} parts white. how many parts in the mix
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} parts.
+R: {a+b} parts in all.
+Q: a tin of 12 litres, how much blue
+V: answer round(12 * {a} / ({a} + {b}), 2)
+A: {dec(12*a/(a+b),2)}
+R: {dec(12*a/(a+b),2)} litres of blue.
+Q: and white
+V: answer round(12 * {b} / ({a} + {b}), 2)
+A: {dec(12*b/(a+b),2)}
+R: {dec(12*b/(a+b),2)} litres.
+=== fu-heater-hours
+w = 1000..2500 / 500
+h = 2..8
+also: 1000, 0.3
+Q: {w} watt heater on for {h} hours, how many kWh?
+V: answer {w} * {h} / 1000
+A: {dec(w*h/1000,1)}
+R: {dec(w*h/1000,1)} kWh.
+R: It uses {dec(w*h/1000,1)} kWh.
+Q: at 30p per kWh, cost?
+V: answer round({w} * {h} / 1000 * 0.30, 2)
+A: {dec(w*h/1000*0.3,2)}
+R: £{w*h/1000*0.3:2}.
+=== fu-glass-fill
+c = 1..3
+g = 4..10
+Q: a carton has {c} litres, glasses are 200 ml. how many glasses per carton
+V: answer {c} L / 200 mL
+A: {c*5}
+R: {c*5} glasses.
+R: You get {c*5}.
+Q: i have {g} cartons
+V: answer {g} * {c} L / 200 mL
+A: {g*c*5}
+R: {g*c*5} glasses.
+Q: how many cartons for 60 glasses?
+V: answer ceiling(60 / ({c} L / 200 mL))
+A: {ceil(60/(c*5))}
+R: {ceil(60/(c*5))} cartons.
+=== fu-clock-minutes
+h = 1..5
+m = 10..50 / 10
+also: 60
+Q: how many minutes in {h:w} hours and {m} minutes
+V: answer {h} * 60 + {m}
+A: {h*60+m}
+R: {h*60+m} minutes.
+R: That's {h*60+m} min.
+Q: and seconds
+V: answer ({h} * 60 + {m}) * 60
+A: {(h*60+m)*60}
+R: {(h*60+m)*60} seconds.
+=== fu-shoes-sale
+a = 40..120 / 10
+b = 40..120 / 10
+Q: two pairs, {a} and {b}, buy one get the second half price. total?
+V: answer max({a}, {b}) + min({a}, {b}) / 2
+A: {max(a,b)+min(a,b)/2}
+R: {max(a,b)+min(a,b)/2:2}.
+R: {max(a,b)+min(a,b)/2:2} with the deal.
+Q: what's the saving
+V: answer {a} + {b} - (max({a}, {b}) + min({a}, {b}) / 2)
+A: {a+b-max(a,b)-min(a,b)/2}
+R: {a+b-max(a,b)-min(a,b)/2:2}.
+Q: and with no deal at all?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b:2}.
+=== fu-moving-boxes
+b = 20..60 / 5
+v = 10..20
+Q: {b} boxes, the van takes {v} per trip. trips needed?
+V: answer ceiling({b} / {v})
+A: {ceil(b/v)}
+R: {ceil(b/v)} trips.
+R: You'll need {ceil(b/v)} trips.
+Q: each trip is 40 minutes, total time
+V: answer ceiling({b} / {v}) * 40 min
+A: {ceil(b/v)*40} min
+R: {ceil(b/v)*40} minutes.
+Q: in hours
+V: answer round(ceiling({b} / {v}) * 40 min / 1 h, 2)
+A: {dec(ceil(b/v)*40/60,2)}
+R: {dec(ceil(b/v)*40/60,2)} hours.
+=== fu-ticket-time
+h = 9..12
+m = 0..45 / 15
+Q: film is at {(h*60+m):T}, doors open 30 minutes before. when do doors open
+V: answer time({h}, {m}) - 30 min
+A: time({(h*60+m-30)//60}, {(h*60+m-30)%60})
+R: Doors open at {(h*60+m-30):T}.
+R: {(h*60+m-30):T}.
+Q: the film proper starts 15 minutes after its listed time because of trailers. when?
+V: answer time({h}, {m}) + 15 min
+A: time({(h*60+m+15)//60}, {(h*60+m+15)%60})
+R: The film really starts at {(h*60+m+15):T}.
+=== fu-eur-dollar-trip
+b = 200..800 / 100
+Q: I have {b} euros to spend on holiday, 7 days. per day?
+V: answer round({b} / 7, 2)
+A: {dec(b/7,2)}
+R: {b/7:2} euros a day.
+R: About {b/7:2} euros each day.
+Q: 10 days instead?
+V: answer round({b} / 10, 2)
+A: {dec(b/10,2)}
+R: {b/10:2} euros a day.
+=== fu-class-test-marks
+a = 14..20
+n = 20
+Q: got {a} out of 20 in the test. percent?
+V: answer {a} / 20 * 100
+A: {a*5}
+R: {a*5} percent.
+R: {a*5}%.
+Q: need 70% to pass, did I?
+V: let mark = {a} / 20 * 100
+answer (fits: mark >= 70, mark: mark)
+A: (fits: {"true" if a*5 >= 70 else "false"}, mark: {a*5})
+R: {"Yes" if a*5 >= 70 else "No"}, you got {a*5} percent.
+=== fu-nuts-weight
+a = 200..800 / 100
+b = 150..450 / 50
+Q: {a} g of almonds and {b} g of walnuts, how many kg together
+V: answer {a} g + {b} g in kg
+A: {dec((a+b)/1000,2)} kg
+R: {dec((a+b)/1000,2)} kg.
+R: {dec((a+b)/1000,2)} kilos.
+Q: in grams?
+V: answer {a} g + {b} g
+A: {a+b} g
+R: {a+b} g.
+=== fu-hours-to-days
+h = 30..200 / 10
+also: 24
+if h % 24 != 0
+Q: {h} hours is how many days
+V: answer {h} div 24
+A: {h//24}
+R: {h//24} full days.
+R: {h//24} days.
+Q: and the extra hours?
+V: answer {h} mod 24
+A: {h%24}
+R: {h%24} hours.
+=== fu-late-fee
+d = 3..12
+f = 1..4
+Q: library fine is {f} per day. book {d} days late
+V: answer {d} * {f}
+A: {d*f}
+R: {d*f}.
+R: Fine comes to {d*f}.
+Q: capped at 10. what do i owe
+V: answer min({d} * {f}, 10)
+A: {min(d*f,10)}
+R: {min(d*f,10)}.
+=== fu-ski-pass
+d = 3..7
+p = 40..70 / 5
+if d * p != 250
+Q: lift pass is {p} euros a day, we're skiing {d:w} days
+V: answer {d} * {p}
+A: {d*p}
+R: {d*p} euros.
+R: The passes come to {d*p} euros.
+Q: for the two of us?
+V: answer 2 * {d} * {p}
+A: {2*d*p}
+R: {2*d*p} euros for both.
+Q: week pass is 250 each, better?
+V: let days = {d} * {p}
+answer (cheaper: if days < 250 then "day passes" else "week pass", by: abs(days - 250))
+A: (cheaper: "{"day passes" if d*p < 250 else "week pass"}", by: {abs(d*p-250)})
+R: {"Day passes are" if d*p < 250 else "The week pass is"} cheaper, by {abs(d*p-250)} euros each.
+=== fu-walk-dog
+m = 15..45 / 5
+also: 7
+Q: walk the dog {m} minutes twice a day. total a day, in hours?
+V: answer round(2 * {m} min / 1 h, 2)
+A: {dec(2*m/60,2)}
+R: {dec(2*m/60,2)} hours.
+R: About {dec(2*m/60,2)} h a day.
+Q: a week of walks
+V: answer round(2 * {m} min * 7 / 1 h, 2)
+A: {dec(2*m*7/60,2)}
+R: {dec(2*m*7/60,2)} hours.
+Q: minutes?
+V: answer 2 * {m} min * 7
+A: {2*m*7} min
+R: {2*m*7} minutes.
+=== fu-parents-evening
+h = 17..19
+m = 0..30 / 30
+n = 4..8
+Q: first parent slot at {(h*60+m):t}, {n:w} slots of ten minutes. when does the last one end
+V: answer time({h}, {m}) + {n} * 10 min
+A: time({(h*60+m+n*10)//60}, {(h*60+m+n*10)%60})
+R: {(h*60+m+n*10):t}.
+R: It ends at {(h*60+m+n*10):t}.
+Q: with 5 min gaps between?
+V: answer time({h}, {m}) + {n} * 10 min + ({n} - 1) * 5 min
+A: time({(h*60+m+n*10+(n-1)*5)//60}, {(h*60+m+n*10+(n-1)*5)%60})
+R: {(h*60+m+n*10+(n-1)*5):t}.
+=== fu-pay-day
+d = 10..28
+Q: paid on the {d:o} of every month. how many days between pay in March and April 2026, if March payday is {d:o}
+V: answer date(2026, 4, {d}) - date(2026, 3, {d})
+A: 31 days
+R: 31 days.
+R: It's 31 days.
+Q: which weekday is the April one
+V: answer weekday(date(2026, 4, {d}))
+A: {weekday(date(2026,4,d))}
+R: A {weekday(date(2026,4,d))}.
+=== fu-rubbish-week
+w = 4..10
+also: 52
+Q: bins collected every second week. in {w} weeks how many collections
+V: answer {w} div 2
+A: {w//2}
+R: {w//2}.
+R: {w//2} collections.
+Q: in a year?
+V: answer 52 div 2
+A: 26
+R: 26.
+Q: and in {w+4} weeks
+V: answer {w + 4} div 2
+A: {(w+4)//2}
+R: {(w+4)//2}.
+=== fu-hair-cut
+n = 2..5
+p = 15..35
+Q: haircuts for {n:w} kids, {p} each plus a 10% tip
+V: answer round({n} * {p} * (1 + 10%), 2)
+A: {dec(n*p*1.1,2)}
+R: {n*p*1.1:2}.
+R: {n*p*1.1:2} with the tip.
+Q: without the tip
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p}.
+Q: and one more kid?
+V: answer round(({n} + 1) * {p} * (1 + 10%), 2)
+A: {dec((n+1)*p*1.1,2)}
+R: {(n+1)*p*1.1:2}.
+=== fu-orchestra-chairs
+r = 4..8
+c = 5..10
+Q: {r:w} rows with {c} chairs. total chairs
+V: answer {r} * {c}
+A: {r*c}
+R: {r*c}.
+R: {r*c} chairs.
+Q: but the front row has none
+V: answer ({r} - 1) * {c}
+A: {(r-1)*c}
+R: {(r-1)*c}.
+=== fu-sum-three-bills
+a = 40..120
+b = 40..120
+c = 40..120
+also: 3
+Q: electric {a}, water {b}, internet {c} this month. total
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c}.
+R: {a+b+c} in bills.
+Q: average per bill?
+V: answer round(({a} + {b} + {c}) / 3, 2)
+A: {dec((a+b+c)/3,2)}
+R: {(a+b+c)/3:2}.
+Q: biggest?
+V: answer max([{a}, {b}, {c}])
+A: {max(a,b,c)}
+R: {max(a,b,c)}.
+=== fu-hotdog-stand
+n = 20..60
+Q: sold {n} hot dogs at 4.50 each
+V: answer {n} * 4.50
+A: {n*4.5}
+R: {n*4.5:2}.
+R: You took {n*4.5:2}.
+Q: and what's the cost if buns and sausages were 1.80 per dog?
+V: answer {n} * 1.80
+A: {n*1.8}
+R: {n*1.8:2}.
+Q: profit
+V: answer {n} * 4.50 - {n} * 1.80
+A: {n*4.5-n*1.8}
+R: {n*4.5-n*1.8:2}.
+=== fu-flour-ratio
+a = 2..5
+if 300 % a == 0
+Q: recipe uses 300 g flour for {a:w} people, i'm cooking for {a*2}. how much flour
+V: answer 300 g / {a} * {a * 2}
+A: {300*2} g
+R: 600 g.
+R: You need 600 g.
+Q: for {a+3}?
+V: answer 300 g / {a} * {a + 3}
+A: {dec(300/a*(a+3),0)} g
+R: {dec(300/a*(a+3),0)} g.
+=== fu-fair-rides
+t = 9..16
+p = 2..4
+Q: {t} tickets, rides cost {p} tickets each. how many rides
+V: answer {t} div {p}
+A: {t//p}
+R: {t//p} rides.
+R: You can do {t//p}.
+Q: tickets left over?
+V: answer {t} mod {p}
+A: {t%p}
+R: {t%p}.
+Q: buy 5 more tickets
+V: answer ({t} + 5) div {p}
+A: {(t+5)//p}
+R: {(t+5)//p} rides.
+=== fu-trip-split-fuel
+f = 40..90 / 10
+n = 3..5
+Q: fuel for the road trip was {f}, we're {n:w} in the car. each pays?
+V: answer round({f} / {n}, 2)
+A: {dec(f/n,2)}
+R: {f/n:2} each.
+R: Each pays {f/n:2}.
+Q: the driver doesn't pay
+V: answer round({f} / ({n} - 1), 2)
+A: {dec(f/(n-1),2)}
+R: {f/(n-1):2} each.
+=== fu-hot-days
+a = 25..33
+b = 25..33
+c = 25..33
+also: 3
+Q: temps this week: {a}, {b}, {c} degrees. which was the hottest
+V: answer max([{a}, {b}, {c}])
+A: {max(a,b,c)}
+R: {max(a,b,c)} degrees.
+R: The hottest was {max(a,b,c)}.
+Q: mean?
+V: answer round(sum([{a}, {b}, {c}]) / 3, 1)
+A: {dec((a+b+c)/3,1)}
+R: {dec((a+b+c)/3,1)} degrees.
+Q: days over 28?
+V: answer count x in [{a}, {b}, {c}] where x > 28
+A: {sum(1 for x in (a,b,c) if x>28)}
+R: {sum(1 for x in (a,b,c) if x>28)}.
+=== fu-juggle-balls
+b = 2..9
+Q: i buy {b:w} tennis balls at 1.75 each
+V: answer {b} * 1.75
+A: {b*1.75}
+R: {b*1.75:2}.
+R: That's {b*1.75:2}.
+Q: tube of 3 is 4.50, cheaper per ball?
+V: let loose = 1.75
+let tube = 4.50 / 3
+answer (cheaper: if loose < tube then "loose" else "tube", by: round(abs(loose - tube), 2))
+A: (cheaper: "tube", by: 0.25)
+R: The tube, by 0.25 a ball.
+Q: so how much for {b} balls if i only buy tubes
+V: answer ceiling({b} / 3) * 4.50
+A: {ceil(b/3)*4.5}
+R: {ceil(b/3)*4.5:2}.
+=== fu-bank-fee
+b = 200..900 / 50
+Q: balance is {b}, withdraw 80, balance after?
+V: answer {b} - 80
+A: {b-80}
+R: {b-80}.
+R: You'd have {b-80} left.
+Q: and a 2.50 fee for using another bank's machine
+V: answer {b} - 80 - 2.50
+A: {b-80-2.5}
+R: {b-80-2.5:2}.
+Q: if i do that withdrawal three times, with the fee each time?
+V: answer {b} - 3 * (80 + 2.50)
+A: {b-3*82.5}
+R: {b-3*82.5:2}.
+=== fu-dozen-donuts
+n = 2..5
+also: 12, 6
+if n * 12 + 6 != 30
+Q: {n:w} dozen donuts, how many is that
+V: answer {n} * 12
+A: {n*12}
+R: {n*12} donuts.
+R: That's {n*12}.
+Q: half a dozen more
+V: answer {n} * 12 + 6
+A: {n*12+6}
+R: {n*12+6}.
+Q: 30 people, enough for one each?
+V: let have = {n} * 12 + 6
+answer (fits: have >= 30, have: have)
+A: (fits: {"true" if n*12+6 >= 30 else "false"}, have: {n*12+6})
+R: {"Yes" if n*12+6 >= 30 else "No"}, you have {n*12+6}.
+=== fu-dist-two-legs
+a = 20..80 / 10
+b = 20..80 / 10
+Q: drove {a} km then another {b} km. total in miles
+V: answer round(({a} km + {b} km) / 1 mi, 1)
+A: {dec((a+b)/1.609344,1)}
+R: About {dec((a+b)/1.609344,1)} miles.
+R: {dec((a+b)/1.609344,1)} mi.
+Q: just the first leg?
+V: answer round({a} km / 1 mi, 1)
+A: {dec(a/1.609344,1)}
+R: {dec(a/1.609344,1)} miles.
+=== fu-sack-spuds
+k = 5..25
+Q: potatoes are 1.20 a kilo. i need {k} kg
+V: answer {k} * 1.20
+A: {k*1.2}
+R: {k*1.2:2}.
+R: {k} kg costs {k*1.2:2}.
+Q: 20% off for a big sack
+V: answer {k} * 1.20 * (1 - 20%)
+A: {k*1.2*0.8}
+R: {k*1.2*0.8:2}.
+Q: ok what's the price per kg now
+V: answer 1.20 * (1 - 20%)
+A: 0.96
+R: 0.96 a kilo.
+=== fu-lights-bulbs
+b = 6..20
+Q: replaced {b} bulbs, 3 each. cost?
+V: answer {b} * 3
+A: {b*3}
+R: {b*3}.
+R: {b*3} for the bulbs.
+Q: led ones last 10 times longer but cost 5 each. what would {b} of those cost?
+V: answer {b} * 5
+A: {b*5}
+R: {b*5}.
+Q: difference
+V: answer {b} * 5 - {b} * 3
+A: {b*2}
+R: {b*2} more.
+=== fu-bday-gap
+d = 5..25
+Q: my birthday is 12 June and my sister's is {d} days later. what's her date, in 2026
+V: answer date(2026, 6, 12) + {d} days
+A: date(2026, {(date(2026,6,12)+days(d)).month}, {(date(2026,6,12)+days(d)).day})
+R: {date(2026,6,12)+days(d)}.
+R: Hers is {date(2026,6,12)+days(d)}.
+Q: weekday?
+V: answer weekday(date(2026, 6, 12) + {d} days)
+A: {weekday(date(2026,6,12)+days(d))}
+R: A {weekday(date(2026,6,12)+days(d))}.
+Q: and mine is a?
+V: answer weekday(date(2026, 6, 12))
+A: friday
+R: A Friday.
+=== fu-mixed-fruit
+a = 2..6
+b = 2..6
+c = 2..6
+Q: {a} bananas, {b} apples, {c} pears. how many fruit
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} pieces.
+R: {a+b+c} fruit.
+Q: eat {a+1}?
+V: answer {a} + {b} + {c} - {a + 1}
+A: {b+c-1}
+R: {b+c-1} left.
+Q: percent apples
+V: answer round({b} / ({a} + {b} + {c}) * 100, 1)
+A: {dec(b/(a+b+c)*100,1)}
+R: {dec(b/(a+b+c)*100,1)} percent.
+=== fu-plumber-quote
+h = 2..8
+r = 45..85 / 5
+m = 30..120 / 10
+Q: Plumber here. Callout for {h:w} hours at {r} an hour plus {m} in materials, what do I put on the quote?
+V: answer {h} * {r} + {m}
+A: {h*r+m}
+R: Put down {h*r+m}.
+R: The quote comes to {h*r+m}.
+Q: add VAT at 20%
+V: answer ({h} * {r} + {m}) * (1 + 20%)
+A: {(h*r+m)*1.2}
+R: {(h*r+m)*1.2:2} with VAT.
+Q: and just labour with VAT?
+V: answer {h} * {r} * (1 + 20%)
+A: {h*r*1.2}
+R: {h*r*1.2:2}.
+=== fu-english-learner-bus
+s = 3..9
+Q: Please, the ticket is {s} euro. I buy four tickets. How many euro?
+V: answer 4 * {s}
+A: {4*s}
+R: Four tickets are {4*s} euro.
+R: You pay {4*s} euro.
+Q: I have twenty euro. How many euro I get back?
+V: answer 20 - 4 * {s}
+A: {20-4*s}
+R: You get {20-4*s} euro back.
+=== fu-kid-sweets
+a = 5..12
+b = 3..9
+if a > b and b != 4
+Q: i had {a} sweets and my brother ate {b}. how many are left??
+V: answer {a} - {b}
+A: {a-b}
+R: {a-b} left.
+R: You have {a-b} sweets.
+Q: then mum gave me 4 more
+V: answer {a} - {b} + 4
+A: {a-b+4}
+R: {a-b+4} now.
+Q: is that more than before?
+V: let before = {a}
+let now = {a} - {b} + 4
+answer (more: now > before, now: now)
+A: (more: {"true" if 4 > b else "false"}, now: {a-b+4})
+R: {"Yes" if 4 > b else "No"}, you have {a-b+4} against {a}.
+=== fu-hurry-cab
+d = 12..40 / 2
+Q: airport is {d} km away, cab does 60 km/h, how many minutes quick
+V: answer round({d} km / 60 km/h / 1 min, 0)
+A: {dec(d/60*60,0)}
+R: {d} minutes.
+R: About {d} minutes.
+Q: 80 km/h?
+V: answer round({d} km / 80 km/h / 1 min, 0)
+A: {dec(d/80*60,0)}
+R: {dec(d/80*60,0)} minutes.
+=== fu-thinking-aloud-garden
+l = 5..12
+w = 3..6
+Q: hmm, garden {l} m long, {w} m wide, so area is... what? and then turf is 6 a square metre
+V: answer {l} m * {w} m
+A: {l*w} m^2
+R: The area is {l*w} m^2.
+R: {l*w} square metres.
+Q: right, so turf cost
+V: answer {l} * {w} * 6
+A: {l*w*6}
+R: {l*w*6}.
+Q: ten percent extra for waste
+V: answer {l} * {w} * 6 * (1 + 10%)
+A: {l*w*6*1.1}
+R: {l*w*6*1.1:2}.
+=== fu-wage-weekly
+r = 12..28
+Q: £{r} an hour, 37 hour week, weekly gross
+V: answer {r} * 37
+A: {r*37}
+R: £{r*37}.
+R: £{r*37} a week.
+Q: 4 weeks?
+V: answer {r} * 37 * 4
+A: {r*37*4}
+R: £{r*37*4}.
+Q: take off 20% tax on that
+V: answer {r} * 37 * 4 * (1 - 20%)
+A: {r*37*4*0.8}
+R: £{r*37*4*0.8:2}.
+=== fu-leftover-pizza
+n = 6..12
+also: 2
+Q: pizza cut in {n} and 3 eaten. how many slices remain
+V: answer {n} - 3
+A: {n-3}
+R: {n-3} slices.
+R: {n-3} remain.
+Q: share between two
+V: answer ({n} - 3) div 2
+A: {(n-3)//2}
+R: {(n-3)//2} each.
+Q: how many slices are left over?
+V: answer ({n} - 3) mod 2
+A: {(n-3)%2}
+R: {(n-3)%2} left over.
+=== fu-crossing-river
+w = 20..100 / 10
+s = 2..5
+if s > 2
+Q: river is {w} m wide, i swim {s} m per second. seconds to cross
+V: answer round({w} m / {s} m/s / 1 s, 1)
+A: {dec(w/s,1)}
+R: {dec(w/s,1)} seconds.
+R: About {dec(w/s,1)} s.
+Q: if the current slows me by 1 m/s
+V: answer round({w} m / ({s} m/s - 1 m/s) / 1 s, 1)
+A: {dec(w/(s-1),1)}
+R: {dec(w/(s-1),1)} seconds.
+=== fu-cash-register
+a = 3..9
+b = 12..35
+if a * b < 200
+Q: till shows {a} items at {b} each, what's due
+V: answer {a} * {b}
+A: {a*b}
+R: {a*b} due.
+R: {a*b}.
+Q: customer hands over 200
+V: answer 200 - {a} * {b}
+A: {200-a*b}
+R: {200-a*b} in change.
+=== fu-lunch-club
+p = 4..12
+c = 6..12
+Q: {p} people for lunch, mains {c} each, 2 drinks each at 3. what's the bill
+V: answer {p} * ({c} + 2 * 3)
+A: {p*(c+6)}
+R: {p*(c+6)}.
+R: The bill is {p*(c+6)}.
+Q: no drinks
+V: answer {p} * {c}
+A: {p*c}
+R: {p*c}.
+Q: so what do the drinks add per person
+V: answer 2 * 3
+A: 6
+R: 6 each.
+=== fu-hour-rate-compare
+a = 12..20
+b = 12..20
+h = 20..40
+if a != b
+Q: Ana makes {a} an hour, Ben {b}. both work {h} hours. who earns more and by how much
+V: let ana = {a} * {h}
+let ben = {b} * {h}
+answer (who: if ana > ben then "Ana" else "Ben", by: abs(ana - ben))
+A: (who: "{"Ana" if a > b else "Ben"}", by: {abs(a-b)*h})
+R: {"Ana" if a > b else "Ben"} earns more, by {abs(a-b)*h}.
+R: It's {"Ana" if a > b else "Ben"}, by {abs(a-b)*h}.
+Q: if it's {h+10} hours?
+V: let ana = {a} * {h + 10}
+let ben = {b} * {h + 10}
+answer (who: if ana > ben then "Ana" else "Ben", by: abs(ana - ben))
+A: (who: "{"Ana" if a > b else "Ben"}", by: {abs(a-b)*(h+10)})
+R: Still {"Ana" if a > b else "Ben"}, by {abs(a-b)*(h+10)}.
+=== fu-nine-to-five
+s = 7..9
+e = 16..18
+Q: start at {s}, finish at {e}. hours in the day
+V: answer (time({e}, 0) - time({s}, 0)) in h
+A: {e-s} h
+R: {e-s} hours.
+R: {e-s} hours a day.
+Q: lunch of one hour off that
+V: answer (time({e}, 0) - time({s}, 0) - 1 h) in h
+A: {e-s-1} h
+R: {e-s-1} hours.
+Q: five days
+V: answer 5 * (time({e}, 0) - time({s}, 0) - 1 h) in h
+A: {5*(e-s-1)} h
+R: {5*(e-s-1)} hours.
+=== fu-bargain-books
+n = 4..12
+also: 10, 2
+if n + 6 >= 10
+Q: books at 3 euro each, I take {n}
+V: answer {n} * 3
+A: {n*3}
+R: {n*3} euro.
+R: {n*3} euros.
+Q: buy 10 get 2 free, how many free books do i get with {n+6}?
+V: answer {n + 6} div 10 * 2
+A: {(n+6)//10*2}
+R: {(n+6)//10*2:w}.
+Q: so how many books in all
+V: answer {n + 6} + {n + 6} div 10 * 2
+A: {n+6+(n+6)//10*2}
+R: {n+6+(n+6)//10*2}.
+=== fu-ladder-height
+a = 3..6
+b = 2..4
+Q: ladder reaches {a} m up a wall and its foot is {b} m from the wall, how long is the ladder, roughly
+V: answer estimate sqrt({a}^2 + {b}^2) to 2 digits
+A: ≈ {floor((a*a+b*b)**0.5*100)/100}
+R: About {floor((a*a+b*b)**0.5*100)/100} metres.
+R: Roughly {floor((a*a+b*b)**0.5*100)/100} m.
+Q: to still reach {a} m up with the foot 1 m further out, how long a ladder?
+V: answer estimate sqrt({a}^2 + ({b} + 1)^2) to 2 digits
+A: ≈ {floor((a*a+(b+1)**2)**0.5*100)/100}
+R: {floor((a*a+(b+1)**2)**0.5*100)/100} m.
+=== fu-sunday-roast
+k = 2..5
+Q: roast beef needs 40 minutes per kilo, mine is {k} kilos. how long in the oven
+V: answer {k} * 40 min
+A: {k*40} min
+R: {k*40} minutes.
+R: Give it {k*40} minutes.
+Q: in at 11:30, out when?
+V: answer time(11, 30) + {k} * 40 min
+A: time({(690+k*40)//60}, {(690+k*40)%60})
+R: Out at {(690+k*40):t}.
+Q: and resting 20 min after?
+V: answer time(11, 30) + {k} * 40 min + 20 min
+A: time({(690+k*40+20)//60}, {(690+k*40+20)%60})
+R: {(690+k*40+20):t}.
+=== fu-sand-bags
+b = 10..40 / 10
+Q: {b} sandbags weigh 15 kg each. total weight
+V: answer {b} * 15 kg
+A: {b*15} kg
+R: {b*15} kg.
+R: {b*15} kg altogether.
+Q: in tonnes
+V: answer {b} * 15 kg in t
+A: {dec(b*15/1000,2)} t
+R: {dec(b*15/1000,2)} tonnes.
+=== fu-glasses-broken
+a = 18..48 / 6
+also: 3
+Q: had {a} glasses, a third broke
+V: answer {a} / 3
+A: {a//3}
+R: {a//3} broke.
+R: {a//3} of them.
+Q: left?
+V: answer {a} - {a} / 3
+A: {a-a//3}
+R: {a-a//3}.
+Q: replace them at 2 each
+V: answer {a} / 3 * 2
+A: {a//3*2}
+R: {a//3*2}.
+=== fu-timed-lap
+x = 70..200 / 10
+n = 4..8
+Q: each lap takes {x} seconds. {n:w} laps, how long
+V: answer {n} * {x} s
+A: {n*x} s
+R: {n*x} seconds.
+R: That's {n*x} seconds in all.
+Q: in minutes
+V: answer round({n} * {x} s / 1 min, 1)
+A: {dec(n*x/60,1)}
+R: {dec(n*x/60,1)} minutes.
+=== fu-rate-cut
+p = 600..1200 / 100
+also: 25, 3
+Q: laptop was {p}, now cut by a quarter. price
+V: answer {p} * (1 - 25%)
+A: {p*0.75}
+R: {p*0.75:2}.
+R: It's {p*0.75:2} now.
+Q: and a third cut instead?
+V: answer round({p} * (1 - 1 / 3), 2)
+A: {dec(p*2/3,2)}
+R: {p*2/3:2}.
+=== fu-monthly-streaming
+a = 8..16
+also: 12
+if a * 12 != 100
+Q: streaming costs {a} a month. a year?
+V: answer {a} * 12
+A: {a*12}
+R: {a*12}.
+R: {a*12} a year.
+Q: annual plan is 100, saves?
+V: answer {a} * 12 - 100
+A: {a*12-100}
+R: {a*12-100}.
+Q: so which is better
+V: let monthly = {a} * 12
+answer (cheaper: if monthly < 100 then "monthly" else "annual", by: abs(monthly - 100))
+A: (cheaper: "{"monthly" if a*12 < 100 else "annual"}", by: {abs(a*12-100)})
+R: {"Monthly" if a*12 < 100 else "Annual"} is cheaper, by {abs(a*12-100)}.
+=== fu-ink-print-pages
+b = 10..40 / 5
+Q: print a {b} page report for 6 people, how many pages total
+V: answer {b} * 6
+A: {b*6}
+R: {b*6} pages.
+R: You'd print {b*6}.
+Q: double sided
+V: answer ceiling({b} * 6 / 2)
+A: {ceil(b*3)}
+R: {b*3} sheets.
+Q: reams are 500 sheets, how many reports per ream if double sided
+V: answer 500 div ceiling({b} / 2)
+A: {500//ceil(b/2)}
+R: {500//ceil(b/2)} reports.
+=== fu-solve-ticket
+x = 6..20
+k = 3..9
+if (k * x - 3) % k == 0
+Q: i've got a number, times {k} plus 5 gives {k*x+5}. what number
+V: answer solve {k} * x + 5 = {k * x + 5} for x
+A: x = {x}
+R: It's {x}.
+R: The number is {x}.
+Q: what if it was plus 8 instead, still {k*x+5}
+V: answer solve {k} * x + 8 = {k * x + 5} for x
+A: x = {Fraction(k*x-3,k)}
+R: {Fraction(k*x-3,k)}.
+=== fu-two-kinds-fruit
+a = 3..8
+b = 3..8
+if a != b
+Q: apples cost {a}, pears {b}. i spend {5*a+2*b} on 5 apples and some pears, how many pears?
+V: answer solve 5 * {a} + p * {b} = {5*a+2*b} for p
+A: p = 2
+R: Two pears.
+R: You bought 2 pears.
+Q: if it were {5*a+3*b} total?
+V: answer solve 5 * {a} + p * {b} = {5*a+3*b} for p
+A: p = 3
+R: Three pears.
+=== fu-month-cost-water
+r = 2..6
+Q: running tap {r} litres a minute while brushing, 4 minutes twice a day. litres per day
+V: answer {r} * 4 * 2
+A: {r*8}
+R: {r*8} litres.
+R: About {r*8} litres a day.
+Q: a week?
+V: answer {r} * 4 * 2 * 7
+A: {r*56}
+R: {r*56} litres.
+Q: if i turn it off and use only 1 litre a brush
+V: answer 1 * 2 * 7
+A: 14
+R: 14 litres.
+=== fu-paper-route
+n = 20..60 / 5
+p = 1..3
+Q: {n} houses on my paper round, {p} a house per week. weekly pay
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p}.
+R: You earn {n*p} a week.
+Q: and four weeks?
+V: answer {n} * {p} * 4
+A: {n*p*4}
+R: {n*p*4}.
+Q: trainers cost 70. weeks to afford?
+V: answer ceiling(70 / ({n} * {p}))
+A: {ceil(70/(n*p))}
+R: {ceil(70/(n*p))} weeks.
+=== fu-leap-days
+y = 2024..2032
+Q: how many days in {y}?
+V: answer date({y} + 1, 1, 1) - date({y}, 1, 1)
+A: {(date(y+1,1,1)-date(y,1,1)).days} days
+R: {(date(y+1,1,1)-date(y,1,1)).days} days.
+R: {y} has {(date(y+1,1,1)-date(y,1,1)).days}.
+Q: and the year after that?
+V: answer date({y} + 2, 1, 1) - date({y} + 1, 1, 1)
+A: {(date(y+2,1,1)-date(y+1,1,1)).days} days
+R: {(date(y+2,1,1)-date(y+1,1,1)).days} days.
+=== fu-holiday-length
+d = 5..20
+Q: holiday starts 10 July 2026 and lasts {d:w} days. when do i return, counting the return as the day after?
+V: answer date(2026, 7, 10) + {d} days
+A: date(2026, {(date(2026,7,10)+days(d)).month}, {(date(2026,7,10)+days(d)).day})
+R: {date(2026,7,10)+days(d)}.
+R: You return on {date(2026,7,10)+days(d)}.
+Q: weekday?
+V: answer weekday(date(2026, 7, 10) + {d} days)
+A: {weekday(date(2026,7,10)+days(d))}
+R: A {weekday(date(2026,7,10)+days(d))}.
+=== fu-prize-split
+a = 100..500 / 50
+n = 3..8
+Q: prize of {a} between {n:w} winners
+V: answer round({a} / {n}, 2)
+A: {dec(a/n,2)}
+R: {a/n:2} each.
+R: Each gets {a/n:2}.
+Q: first place gets double
+V: answer round({a} / ({n} + 1), 2)
+A: {dec(a/(n+1),2)}
+R: {a/(n+1):2} for the others, and the first gets double.
+Q: then what does the first get
+V: answer round(2 * {a} / ({n} + 1), 2)
+A: {dec(2*a/(n+1),2)}
+R: {2*a/(n+1):2}.
+=== fu-sack-weight-total
+a = 5..15
+also: 3
+Q: i carry {a} kg of shopping, and my friend carries twice that. together?
+V: answer {a} * 3
+A: {a*3}
+R: {a*3} kg.
+R: {a*3} kg between you.
+Q: in pounds
+V: answer round({a} * 3 kg / 1 lb, 1)
+A: {dec(a*3/0.45359237,1)}
+R: {dec(a*3/0.45359237,1)} lb.
+=== fu-gas-cylinder
+d = 4..9
+also: 7, 52
+Q: gas bottle lasts {d:w} weeks. how many days
+V: answer {d} * 7
+A: {d*7}
+R: {d*7} days.
+R: {d*7} days.
+Q: a year needs how many bottles
+V: answer ceiling(52 / {d})
+A: {ceil(52/d)}
+R: {ceil(52/d)} bottles.
+=== fu-crowd-cap
+c = 200..800 / 100
+t = 150..900 / 50
+if t != c
+Q: hall holds {c}. {t} tickets sold. too many?
+V: answer (fits: {t} <= {c}, left: {c} - {t})
+A: (fits: {"true" if t <= c else "false"}, left: {c-t})
+R: {"No" if t <= c else "Yes"}, {"there are " + str(c-t) + " seats spare" if t <= c else "it's over by " + str(t-c)}.
+=== fu-bottle-return
+n = 20..80 / 10
+Q: bottle deposit is 0.15 each, i return {n}
+V: answer {n} * 0.15
+A: {n*0.15}
+R: {n*0.15:2}.
+R: You get back {n*0.15:2}.
+Q: and 12 more
+V: answer ({n} + 12) * 0.15
+A: {(n+12)*0.15}
+R: {(n+12)*0.15:2}.
+=== fu-guitar-lessons
+w = 4..12
+Q: lessons are 25 for half an hour. {w:w} lessons?
+V: answer {w} * 25
+A: {w*25}
+R: {w*25}.
+R: That's {w*25}.
+Q: hour long ones at 40
+V: answer {w} * 40
+A: {w*40}
+R: {w*40}.
+Q: how much more per lesson
+V: answer 40 - 25
+A: 15
+R: 15 more.
+=== fu-popcorn-bags
+n = 4..16
+Q: {n} kids want popcorn, each bag serves two kids. bags?
+V: answer ceiling({n} / 2)
+A: {ceil(n/2)}
+R: {ceil(n/2)} bags.
+R: {ceil(n/2)}.
+Q: bags are 3.20
+V: answer ceiling({n} / 2) * 3.20
+A: {ceil(n/2)*3.2}
+R: {ceil(n/2)*3.2:2}.
+=== fu-recipe-oz
+o = 4..16
+Q: recipe says {o} oz butter. how many grams
+V: answer round({o} oz / 1 g, 0)
+A: {dec(o*28.349523125,0)}
+R: About {dec(o*28.349523125,0)} g.
+R: Roughly {dec(o*28.349523125,0)} grams.
+Q: half the recipe?
+V: answer round({o} oz / 2 / 1 g, 0)
+A: {dec(o*28.349523125/2,0)}
+R: {dec(o*28.349523125/2,0)} g.
+=== fu-race-gap
+a = 40..80
+b = 40..80
+if a != b
+Q: Tom ran in {a} minutes and Ana in {b}. who was faster, and by how much
+V: let tom = {a} min
+let ana = {b} min
+answer (faster: if tom < ana then "Tom" else "Ana", by: abs(tom - ana))
+A: (faster: "{"Tom" if a < b else "Ana"}", by: {abs(a-b)} min)
+R: {"Tom" if a < b else "Ana"} was faster, by {abs(a-b)} minutes.
+R: {"Tom" if a < b else "Ana"}, by {abs(a-b)} min.
+Q: in seconds?
+V: answer abs({a} min - {b} min) in s
+A: {abs(a-b)*60} s
+R: {abs(a-b)*60} seconds.
+=== fu-week-wages
+a = 5..9
+Q: i work {a} hours on saturday and {a+2} on sunday at 14 an hour. total pay
+V: answer ({a} + {a + 2}) * 14
+A: {(2*a+2)*14}
+R: {(2*a+2)*14}.
+R: You make {(2*a+2)*14}.
+Q: only sunday
+V: answer {a + 2} * 14
+A: {(a+2)*14}
+R: {(a+2)*14}.
+Q: and hours total?
+V: answer {a} + {a + 2}
+A: {2*a+2}
+R: {2*a+2} hours.
+=== fu-seat-belt-cars
+p = 5..25
+if p > 5
+Q: {p} people, each car takes 4. cars needed
+V: answer ceiling({p} / 4)
+A: {ceil(p/4)}
+R: {ceil(p/4)} cars.
+R: You need {ceil(p/4)}.
+Q: and 5 per car
+V: answer ceiling({p} / 5)
+A: {ceil(p/5)}
+R: {ceil(p/5)}.
+Q: how many empty seats with 4 per car
+V: answer ceiling({p} / 4) * 4 - {p}
+A: {ceil(p/4)*4-p}
+R: {ceil(p/4)*4-p}.
+=== fu-grocery-tot-avg
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+Q: milk {a}, eggs {b}, bread {c}, jam {d}. what's the total
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: {a+b+c+d}.
+R: {a+b+c+d} altogether.
+Q: how many items cost more than 5
+V: let xs = [{a}, {b}, {c}, {d}]
+answer count x in xs where x > 5
+A: {sum(1 for x in (a,b,c,d) if x>5)}
+R: {sum(1 for x in (a,b,c,d) if x>5)}.
+Q: cheapest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer min(xs)
+A: {min(a,b,c,d)}
+R: {min(a,b,c,d)}.
+=== fu-lawn-time
+a = 100..400 / 50
+also: 10
+Q: my mower cuts {a} m^2 in 10 minutes. how fast is that per minute
+V: answer {a} / 10
+A: {dec(a/10,0)}
+R: {a//10} m^2 a minute.
+R: {a//10} square metres per minute.
+Q: lawn is 600 m^2, how long
+V: answer round(600 / ({a} / 10), 1)
+A: {dec(600/(a/10),1)}
+R: {dec(600/(a/10),1)} minutes.
+=== fu-cinema-snack-split
+a = 20..60 / 5
+Q: popcorn and drinks {a}, four of us, split evenly
+V: answer round({a} / 4, 2)
+A: {dec(a/4,2)}
+R: {a/4:2} each.
+R: Each pays {a/4:2}.
+Q: three of us?
+V: answer round({a} / 3, 2)
+A: {dec(a/3,2)}
+R: {a/3:2} each.
+=== fu-shelf-books
+s = 3..8
+b = 20..40 / 5
+also: 4
+if s * b % 4 == 0
+Q: {s:w} shelves with {b} books each. total books?
+V: answer {s} * {b}
+A: {s*b}
+R: {s*b} books.
+R: {s*b}.
+Q: sold a quarter of them
+V: answer {s} * {b} / 4
+A: {dec(s*b/4,2)}
+R: {dec(s*b/4,2)} books.
+=== fu-tip-friends
+b = 60..200 / 10
+Q: bill {b}, we want to leave 15% and split it three ways. each pays
+V: answer round({b} * (1 + 15%) / 3, 2)
+A: {dec(b*1.15/3,2)}
+R: {b*1.15/3:2} each.
+R: Each of you pays {b*1.15/3:2}.
+Q: 20% instead
+V: answer round({b} * (1 + 20%) / 3, 2)
+A: {dec(b*1.2/3,2)}
+R: {b*1.2/3:2} each.
+Q: how much extra is that per person
+V: answer round({b} * (20% - 15%) / 3, 2)
+A: {dec(b*0.05/3,2)}
+R: {b*0.05/3:2}.
+=== fu-clock-start
+h = 6..9
+m = 0..45 / 15
+Q: wake up at {(h*60+m):t}, 45 min to get ready, 25 to commute. arrive at?
+V: answer time({h}, {m}) + 45 min + 25 min
+A: time({(h*60+m+70)//60}, {(h*60+m+70)%60})
+R: {(h*60+m+70):t}.
+R: You arrive at {(h*60+m+70):t}.
+Q: if i sleep 10 more minutes
+V: answer time({h}, {m}) + 10 min + 45 min + 25 min
+A: time({(h*60+m+80)//60}, {(h*60+m+80)%60})
+R: {(h*60+m+80):t}.
+=== fu-smoothie-bar
+n = 2..7
+p = 3..6
+Q: smoothies are {p} dollars. {n:w} please
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p} dollars.
+R: That's {n*p} dollars.
+Q: add a protein boost for 1.50 on each
+V: answer {n} * ({p} + 1.50)
+A: {n*(p+1.5)}
+R: {n*(p+1.5):2} dollars.
+Q: what's the boosts alone
+V: answer {n} * 1.50
+A: {n*1.5}
+R: {n*1.5:2} dollars.
+=== fu-tank-range
+l = 35..60 / 5
+c = 5..8
+also: 100
+Q: {l} litres in the tank, burning {c} per 100 km. how far can i go
+V: answer round({l} / {c} * 100, 0)
+A: {dec(l/c*100,0)}
+R: About {dec(l/c*100,0)} km.
+R: Roughly {dec(l/c*100,0)} km.
+Q: with half a tank?
+V: answer round({l} / 2 / {c} * 100, 0)
+A: {dec(l/2/c*100,0)}
+R: {dec(l/2/c*100,0)} km.
+=== fu-pub-quiz
+a = 3..9
+b = 3..9
+if a != b
+Q: team red got {a} right and team blue {b}. who won
+V: answer if {a} > {b} then "red" else "blue"
+A: "{"red" if a > b else "blue"}"
+R: {"Red" if a > b else "Blue"} won.
+R: Team {"red" if a > b else "blue"}.
+Q: by how many
+V: answer abs({a} - {b})
+A: {abs(a-b)}
+R: {abs(a-b)}.
+Q: if red had one more
+V: answer if {a} + 1 > {b} then "red" else "blue"
+A: "{"red" if a+1 > b else "blue"}"
+R: {"Red" if a+1 > b else "Blue"} would win.
+=== fu-coat-check
+n = 12..40
+if n % 2 == 0
+Q: coat check is 2 per coat, {n} coats. take?
+V: answer {n} * 2
+A: {n*2}
+R: {n*2}.
+R: You'd take {n*2}.
+Q: and a 0.50 tip each from half
+V: answer {n} * 2 + {n} / 2 * 0.50
+A: {n*2+n/2*0.5}
+R: {n*2+n/2*0.5:2}.
+=== fu-sprinkler-time
+a = 30..90 / 10
+Q: sprinkler needs {a} minutes per flower bed. how long to water 4 beds?
+V: answer 4 * {a} min
+A: {4*a} min
+R: {4*a} minutes.
+R: That's {4*a} minutes.
+Q: in hours
+V: answer round(4 * {a} min / 1 h, 2)
+A: {dec(4*a/60,2)}
+R: {dec(4*a/60,2)} hours.
+=== fu-big-family-bus
+k = 5..12
+Q: bus fare is 1.60 per child and 2.80 per adult. {k:w} children and 2 adults
+V: answer {k} * 1.60 + 2 * 2.80
+A: {k*1.6+5.6}
+R: {k*1.6+5.6:2}.
+R: The fares come to {k*1.6+5.6:2}.
+Q: and with 1 adult instead of 2?
+V: answer {k} * 1.60 + 2.80
+A: {k*1.6+2.8}
+R: {k*1.6+2.8:2}.
+=== fu-sweater-sizes
+c = 90..110 / 5
+Q: chest {c} cm, in inches please
+V: answer round({c} cm / 1 inch, 1)
+A: {dec(c/2.54,1)}
+R: {dec(c/2.54,1)} inches.
+R: About {dec(c/2.54,1)} in.
+Q: waist is {c-20}
+V: answer round({c - 20} cm / 1 inch, 1)
+A: {dec((c-20)/2.54,1)}
+R: {dec((c-20)/2.54,1)} inches.
+=== fu-newspaper-days
+d = 10..60
+also: 7
+if d * 2.5 != ceil(d / 7) * 14
+Q: subscription is 2.50 an issue, daily. {d} days
+V: answer {d} * 2.50
+A: {d*2.5}
+R: {d*2.5:2}.
+R: {d*2.5:2} for {d} days.
+Q: weekly rate is 14, cheaper over {d} days?
+V: let daily = {d} * 2.50
+let weekly = ceiling({d} / 7) * 14
+answer (cheaper: if daily < weekly then "daily" else "weekly", by: abs(daily - weekly))
+A: (cheaper: "{"daily" if d*2.5 < ceil(d/7)*14 else "weekly"}", by: {abs(d*2.5-ceil(d/7)*14)})
+R: {"Daily" if d*2.5 < ceil(d/7)*14 else "Weekly"} is cheaper, by {abs(d*2.5-ceil(d/7)*14):2}.
+=== fu-weekend-away
+a = 90..180 / 10
+n = 2..3
+Q: {n:w} nights away, {a} a night for the room, 30 a night for food. total?
+V: answer {n} * {a} + {n} * 30
+A: {n*a+n*30}
+R: {n*a+n*30}.
+R: It comes to {n*a+n*30}.
+Q: one more night
+V: answer ({n} + 1) * {a} + ({n} + 1) * 30
+A: {(n+1)*a+(n+1)*30}
+R: {(n+1)*a+(n+1)*30}.
+=== fu-cheese-slices
+n = 8..24
+Q: {n} sandwiches with 2 slices of cheese each, how many slices
+V: answer {n} * 2
+A: {n*2}
+R: {n*2} slices.
+R: {n*2}.
+Q: pack has 15, how many packs
+V: answer ceiling({n} * 2 / 15)
+A: {ceil(n*2/15)}
+R: {ceil(n*2/15)} pack{ceil(n*2/15):s}.
+=== fu-electric-bike
+k = 20..60 / 5
+if k >= 40
+Q: e-bike does {k} km on a charge. two charges, how far
+V: answer 2 * {k}
+A: {2*k}
+R: {2*k} km.
+R: {2*k} km on two charges.
+Q: commute is 18 km each way. how many days per charge?
+V: answer {k} div (2 * 18)
+A: {k//36}
+R: {k//36} days.
+=== fu-sandwich-prep
+n = 12..40 / 4
+Q: making sandwiches for {n} people, one each, a loaf makes 8. loaves?
+V: answer ceiling({n} / 8)
+A: {ceil(n/8)}
+R: {ceil(n/8)} loaves.
+R: You need {ceil(n/8)} loaves.
+Q: they all want two
+V: answer ceiling({n} * 2 / 8)
+A: {ceil(n*2/8)}
+R: {ceil(n*2/8)}.
+Q: how many slices left if it's 2 each
+V: answer ceiling({n} * 2 / 8) * 8 - {n} * 2
+A: {ceil(n*2/8)*8-n*2}
+R: {ceil(n*2/8)*8-n*2}.

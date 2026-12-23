@@ -1,0 +1,2288 @@
+=== run-weeks-grow
+start = 4..10
+add = 1..3
+w = 3..9
+Q: I run {start} km this week and want to add {add} km each week. Where will I be in {w} weeks?
+V: answer {start} + {add} * {w}
+A: {start + add*w}
+R: In {w} weeks you'll be running {start + add*w} km a week.
+R: That puts you at {start + add*w} km a week.
+
+=== run-four-weeks-sum
+a = 5..8
+s = 1..2
+let b = a + s
+let c = b + s
+let d = c + s
+Q: Plan says {a} km, then {b}, then {c}, then {d} for the four weeks. Total kilometres?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a + b + c + d}
+R: {a + b + c + d} km altogether.
+R: You'll cover {a + b + c + d} km over the four weeks.
+Q: and the average per week?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: That averages {dec((a+b+c+d)/4, 1)} km a week.
+
+=== pages-left
+t = 240..620 / 10
+p = 40..230 / 10
+Q: It's a {t}-page book and I've finished {p} pages. How many are left?
+V: answer {t} - {p}
+A: {t - p}
+R: You have {t - p} pages left.
+R: {t - p} to go.
+
+=== pages-nights
+l = 90..300 / 10
+r = 12..35
+Q: {l} pages to go, {r} a night. How many nights until I'm done?
+V: answer ceiling({l} / {r})
+A: {ceil(l/r)}
+R: It'll take {ceil(l/r)} nights, the last one a bit lighter.
+R: Count on {ceil(l/r)} nights.
+
+=== novel-percent
+g = 40000..90000 / 5000
+w = 6000..38000 / 500
+if w < g
+also: 100
+Q: My NaNoWriMo-style goal is {g:,} words and I'm at {w:,}. What share of it is done, in percent?
+V: let share = {w} / {g}
+answer round(share * 100, 1)
+A: {dec(w*100/g, 1)}
+R: You're {dec(w*100/g, 1)}% of the way there.
+R: About {dec(w*100/g, 1)} percent done.
+
+=== words-days-left
+rem = 6000..30000 / 500
+r = 400..1200 / 100
+Q: Still need {rem:,} words and I manage {r:,} on a good day. Days left at that pace?
+V: answer ceiling({rem} / {r})
+A: {ceil(rem/r)}
+R: {ceil(rem/r)} days at that pace.
+R: You need {ceil(rem/r)} more days.
+
+=== vocab-per-day
+v = 60..240 / 5
+d = 6..20
+Q: I picked up {v} new Spanish words in {d} days, what's my daily average?
+V: answer round({v} / {d}, 1)
+A: {dec(v/d, 1)}
+R: About {dec(v/d, 1)} words a day.
+R: That works out to {dec(v/d, 1)} new words per day.
+
+=== swim-lengths-metres
+n = 12..48
+len = 20 | 25 | 33
+Q: Did {n:w} lengths in the {len} m pool today. How many metres is that?
+V: answer {n} * {len}
+A: {n*len}
+R: That's {n*len} metres.
+R: You swam {n*len} m.
+
+=== swim-lengths-to-go
+goal = 40..80 / 4
+done = 10..36
+if done < goal
+Q: Swimming challenge: {goal} lengths. Done {done}. Left?
+V: answer {goal} - {done}
+A: {goal - done}
+R: {goal - done} lengths to go.
+R: You've got {goal - done} left.
+
+=== pace-per-km
+d = 5..12
+m = 28..75
+if m / d >= 4.5
+if m / d <= 8
+Q: Ran {d} km in {m} minutes. What was my pace per km, in minutes?
+V: answer round({m} / {d}, 2)
+A: {dec(m/d, 2)}
+R: Your pace was {dec(m/d, 2)} minutes per km.
+R: {dec(m/d, 2)} min/km.
+
+=== speed-kmh
+d = 8..21
+h = 1.1..2.4 / 0.1
+if d / h >= 11
+Q: {d} km took me {h} hours on the bike path. How fast, in km/h, to one decimal?
+V: answer round({d} km / {h} h / 1 km/h, 1)
+A: {dec(d/h, 1)}
+R: You averaged {dec(d/h, 1)} km/h.
+R: About {dec(d/h, 1)} km an hour.
+
+=== practice-minutes-week
+a = 15..40
+b = 20..45
+d = 10..35
+Q: Piano this week: {a} min Monday, {b} Wednesday and {d} Saturday. Total minutes?
+V: answer {a} + {b} + {d}
+A: {a + b + d}
+R: {a + b + d} minutes in all.
+R: You put in {a + b + d} minutes.
+
+=== practice-enough-hour
+a = 8..22
+b = 10..30
+Q: Guitar practice: {a} minutes before school and {b} after. Did I get a full hour?
+V: let total = {a} + {b}
+answer (fits: total >= 60, total: total)
+A: (fits: {"true" if a + b >= 60 else "false"}, total: {a + b})
+R: {"Yes" if a + b >= 60 else "No"}, that's {a + b} minutes.
+R: {"Yes" if a + b >= 60 else "No"}, you did {a + b} minutes.
+
+=== streak-end-date
+j = 0..60
+k = 20..60
+let s = date(2026, 3, 1) + days(j)
+Q: Started my daily streak on {s} and I'm keeping it up for {k} more days. What date does it reach?
+V: answer {s} + {k} days
+A: {s + days(k)}
+R: You'll reach {s + days(k)}.
+R: That lands on {s + days(k)}.
+=== gym-sets-reps
+sets = 3..5
+reps = 6..15
+Q: Squats, {sets:w} sets of {reps}. How many reps in total?
+V: answer {sets} * {reps}
+A: {sets*reps}
+R: That's {sets*reps} reps.
+R: {sets*reps} reps over the {sets:w} sets.
+
+=== gym-volume-kg
+sets = 3..5
+reps = 5..12
+kg = 40..120 / 2.5
+Q: Bench press: {sets} x {reps} at {kg} kg. What's the total weight I lifted?
+V: answer {sets} * {reps} * {kg}
+A: {sets*reps*kg}
+R: You moved {sets*reps*kg} kg in total.
+R: {sets*reps*kg} kg lifted across the session.
+
+=== gym-add-weight
+kg = 50..100 / 2.5
+add = 2.5 | 5
+w = 4..12
+Q: Deadlift is {kg} kg now. If I add {add} kg every week, what will I pull in {w} weeks?
+V: answer {kg} + {add} * {w}
+A: {kg + add*w}
+R: In {w} weeks you'd be at {kg + add*w} kg.
+R: {kg + add*w} kg, if you stick to the plan.
+
+=== pushups-week-doubling
+a = 8..20
+add = 2..5
+days = 5..9
+Q: Day one I did {a} push-ups and I do {add} more each day. How many on day {days}, counting day one as the first?
+V: answer {a} + {add} * ({days} - 1)
+A: {a + add*(days-1)}
+R: On day {days} you'll do {a + add*(days-1)} push-ups.
+R: {a + add*(days-1)} push-ups that day.
+
+=== plank-seconds
+a = 30..60 / 5
+add = 5..10 / 5
+w = 3..8
+Q: Plank hold is {a} seconds, plus {add} seconds each week. After {w} more weeks?
+V: answer {a} + {add} * {w}
+A: {a + add*w}
+R: You'll hold it for {a + add*w} seconds.
+R: {a + add*w} seconds by then.
+
+=== time-saved-5k
+a = 28..34
+b = 24..27
+Q: 5K went from {a} minutes down to {b}. How much time have I shaved off?
+V: answer {a} - {b}
+A: {a - b}
+R: You've saved {a - b} minutes.
+R: {a - b} minutes quicker.
+
+=== time-saved-percent
+a = 40..60 / 2
+b = 32..38
+also: 100
+Q: My 10K used to be {a} minutes and now it's {b}. By what percent did I improve, one decimal?
+V: answer round(({a} - {b}) / {a} * 100, 1)
+A: {dec((a-b)*100/a, 1)}
+R: That's {dec((a-b)*100/a, 1)}% faster.
+R: You cut {dec((a-b)*100/a, 1)} percent off.
+
+=== streak-days-in-row
+a = 12..45
+b = 7..20
+Q: I've been to the gym {a} days running and I'm planning {b} more without a break. How long will the streak be then?
+V: answer {a} + {b}
+A: {a + b}
+R: The streak would be {a + b} days.
+R: {a + b} days in a row.
+
+=== streak-weeks
+k = 10..90
+Q: {k} days in a row without missing a run. How many whole weeks, and days over?
+V: answer (weeks: {k} div 7, days: {k} mod 7)
+A: (weeks: {k//7}, days: {k%7})
+R: That's {k//7} weeks and {k%7} days.
+R: {k//7} weeks plus {k%7} days.
+
+=== goal-percent-steps
+g = 8000 | 10000 | 12000
+s = 2500..9500 / 100
+also: 100
+Q: step goal is {g:,}, my watch says {s:,}. percent done?
+V: answer round({s} / {g} * 100, 1)
+A: {dec(s*100/g, 1)}
+R: You're at {dec(s*100/g, 1)}% of your step goal.
+R: {dec(s*100/g, 1)} percent of the way.
+
+=== steps-left-today
+g = 8000 | 10000 | 12000
+s = 2500..9500 / 100
+if s < g
+Q: {s:,} steps so far, aiming for {g:,}. How many more?
+V: answer {g} - {s}
+A: {g - s}
+R: {(g - s):,} more steps to go.
+R: You need {(g - s):,} more.
+
+=== steps-week-average
+a = 6200..11800 / 100
+b = 5400..12000 / 100
+c = 7000..10500 / 100
+d = 4800..9000 / 100
+Q: Step counts Mon to Thu: {a:,}, {b:,}, {c:,}, {d:,}. What was the average per day, rounded to a whole step?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 0)
+A: {dec((a+b+c+d)/4, 0)}
+R: You averaged {dec((a+b+c+d)/4, 0)} steps a day.
+R: Around {dec((a+b+c+d)/4, 0)} steps each day.
+
+=== catch-up-missed
+miss = 2..5
+per = 3..8
+Q: I missed {miss} days of my {per} km runs. How many kilometres do I owe to catch up?
+V: answer {miss} * {per}
+A: {miss*per}
+R: You owe {miss*per} km.
+R: {miss*per} km to make up.
+
+=== catch-up-days
+owed = 12..40
+extra = 2..4
+Q: Behind by {owed} km. If I add {extra} km on top of each day's run, how many days to catch up?
+V: answer ceiling({owed} / {extra})
+A: {ceil(owed/extra)}
+R: It'll take {ceil(owed/extra)} days.
+R: {ceil(owed/extra)} days of the extra {extra} km.
+
+=== catch-up-pages
+behind = 20..90 / 5
+spare = 5..15
+Q: I'm {behind} pages behind on my reading challenge. Reading {spare} extra pages daily, how long until I'm caught up?
+V: answer ceiling({behind} / {spare})
+A: {ceil(behind/spare)}
+R: {ceil(behind/spare)} days to catch up.
+R: About {ceil(behind/spare)} days.
+
+=== words-behind-schedule
+target = 1500 | 2000
+days = 8..14
+done = 8000..17000 / 500
+if target * days > done
+Q: Plan: {target:,} words a day, and it's day {days} counting today. I've written {done:,}. How many words behind am I?
+V: answer {target} * {days} - {done}
+A: {target*days - done}
+R: You're {(target*days - done):,} words behind.
+R: Behind by {(target*days - done):,} words.
+
+=== minutes-practice-hours
+m = 190..640 / 5
+Q: logged {m} minutes of practice this month, hours and minutes?
+V: let t = {m} min
+answer (hours: floor(t / 1 h), minutes: t mod 1 h)
+A: (hours: {m//60}, minutes: {m%60} min)
+R: That's {m//60} hours and {m%60} minutes.
+R: {m//60} h {m%60} min in all.
+
+=== session-ends
+h = 16..19
+q = 0 | 15 | 30 | 45
+m = 25..50 / 5
+let s = h * 60 + q
+Q: Starting my lifting session at {s:T} and it takes {m} minutes. When am I done?
+V: answer time({s//60}, {s%60}) + {m} min
+A: time({(s+m)//60}, {(s+m)%60})
+R: You'll be finished at {(s+m):T}.
+R: Done by {(s+m):T}.
+
+=== long-run-duration
+h = 6..7
+q = 0 | 15 | 30 | 45
+r = 2..3
+let a = h * 60 + q
+let b = a + r * 60 + 30
+Q: Left for the long run at {a:t} and got back at {b:t}. How many hours was I out?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60})) in h
+A: {dec((b-a)/60, 2)} h
+R: You were out for {dec((b-a)/60, 2)} hours.
+R: {dec((b-a)/60, 2)} hours.
+
+=== half-marathon-share
+done = 4..16
+Q: A half marathon is 21.1 km. I've covered {done} km. How far is left?
+V: answer 21.1 - {done}
+A: {dec(21.1 - done, 1)}
+R: {dec(21.1 - done, 1)} km to go.
+R: You've got {dec(21.1 - done, 1)} km left.
+
+=== marathon-training-weeks
+cur = 10..18
+add = 2..3
+goal = 32..38
+Q: Long run is {cur} km now, rising {add} km weekly. Goal {goal} km. How many weeks to get there?
+V: answer ceiling(({goal} - {cur}) / {add})
+A: {ceil((goal-cur)/add)}
+R: {ceil((goal-cur)/add)} weeks.
+R: You'll get there in {ceil((goal-cur)/add)} weeks.
+
+=== saving-minutes-commute
+a = 35..55 / 5
+b = 20..30 / 5
+d = 18..22
+Q: Biking cuts my commute from {a} to {b} minutes. Over {d} working days, how many minutes do I save?
+V: answer ({a} - {b}) * {d}
+A: {(a-b)*d}
+R: You save {(a-b)*d} minutes in all.
+R: {(a-b)*d} minutes saved.
+
+=== learning-words-monthly
+w = 5..12
+d = 20..28
+tot = 60..400 / 10
+if w * d < tot
+Q: Learning {w} words a day. After {d} days, how far from the {tot} word target?
+V: answer {tot} - {w} * {d}
+A: {tot - w*d}
+R: You're still {tot - w*d} words short.
+R: {tot - w*d} words to go.
+
+=== chapters-read-share
+c = 12..30
+r = 3..10
+also: 100
+Q: Read {r} chapters out of {c}. How much is that in percent?
+V: answer round({r} / {c} * 100, 1)
+A: {dec(r*100/c, 1)}
+R: {dec(r*100/c, 1)}% of the book.
+R: You're about {dec(r*100/c, 1)} percent through.
+
+=== daily-reading-goal
+p = 200..500 / 20
+d = 8..25
+Q: How many pages per day to finish a {p}-page book in {d} days, rounded up?
+V: answer ceiling({p} / {d})
+A: {ceil(p/d)}
+R: Read {ceil(p/d)} pages a day.
+R: {ceil(p/d)} pages each day will do it.
+
+=== pool-lengths-by-week
+a = 10..20
+add = 2..4
+w = 4..8
+Q: first week I swam {a} lengths, then I add {add} lengths each week. How many lengths will I swim in week number {w}, counting from that first week as week one?
+V: answer {a} + {add} * ({w} - 1)
+A: {a + add*(w-1)}
+R: You'll swim {a + add*(w-1)} lengths in week {w}.
+R: Week {w} will be {a + add*(w-1)} lengths.
+=== who-ran-farthest
+tom = 12..40
+ana = 12..40
+raj = 12..40
+if tom != ana and ana != raj and tom != raj
+let best = max(tom, ana, raj)
+let who = ["Tom", "Ana", "Raj"][[tom, ana, raj].index(best)]
+Q: Weekly km this month: Tom {tom}, Ana {ana}, Raj {raj}. Who ran the most and what was it?
+V: let score = {{"Tom": {tom}, "Ana": {ana}, "Raj": {raj} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{who}", score: {best})
+R: {who} led with {best} km.
+
+=== ahead-or-behind-plan
+plan = 30..50 / 5
+done = 22..55
+Q: The plan said {plan} km by Sunday and my watch shows {done}. Am I on track?
+V: answer (fits: {done} >= {plan}, done: {done}, left: {plan} - {done})
+A: (fits: {"true" if done >= plan else "false"}, done: {done}, left: {plan - done})
+R: {"Yes" if done >= plan else "No"}, you're at {done} km against {plan}.
+
+=== lap-count-track
+laps = 8..24
+Q: 400 m track, {laps} laps. Distance in metres?
+V: answer {laps} * 400
+A: {laps*400}
+R: {laps*400} metres.
+R: That's {laps*400} m, ie {laps} laps.
+
+=== minutes-per-lap
+m = 28..45
+laps = 10..16
+Q: Mum ran {laps} laps in {m} minutes, all at the same speed. How long does each lap take, to the nearest tenth of a minute?
+V: answer round({m} / {laps}, 1)
+A: {dec(m/laps, 1)}
+R: Each lap takes about {dec(m/laps, 1)} minutes.
+
+=== reps-to-failure-total
+a = 12..20
+b = 9..16
+c = 6..12
+Q: three sets went {a}, {b}, {c}. total pull-ups?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: {a + b + c} pull-ups.
+R: That's {a + b + c} across the three sets.
+
+=== best-set
+a = 12..20
+b = 9..16
+c = 6..12
+d = 7..14
+Q: Four sets of curls came out as {a}, {b}, {c} and {d} reps. What was my best set?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs)
+A: {max(a,b,c,d)}
+R: Your best set was {max(a,b,c,d)} reps.
+
+=== weekly-pages-goal
+g = 300..700 / 50
+w = 4..10
+Q: A {g}-page novel and {w} weeks. How many pages a week is that, rounded up?
+V: answer ceiling({g} / {w})
+A: {ceil(g/w)}
+R: Aim for {ceil(g/w)} pages a week.
+R: {ceil(g/w)} pages weekly.
+
+=== words-written-today
+a = 320..900 / 10
+b = 150..600 / 10
+Q: wrote {a} words this morning and {b} on the train home - what's today's count?
+V: answer {a} + {b}
+A: {a + b}
+R: Today's count is {a + b} words.
+
+=== words-per-hour
+w = 600..2400 / 100
+h = 1.5..3.5 / 0.5
+Q: I got {w:,} words down in {h} hours. How many an hour?
+V: answer round({w} / {h}, 0)
+A: {dec(w/h, 0)}
+R: Roughly {dec(w/h, 0)} words per hour.
+
+=== draft-chapters-left
+tot = 18..30
+done = 5..16
+also: 100
+Q: {done} chapters drafted out of {tot}, each about the same length. What fraction have I written, as a percentage with one decimal?
+V: answer round({done} / {tot} * 100, 1)
+A: {dec(done*100/tot, 1)}
+R: You've drafted {dec(done*100/tot, 1)}% of it.
+
+=== vocab-deck-remaining
+deck = 400..1200 / 50
+known = 120..380 / 10
+perday = 8..20
+Q: Anki deck has {deck} cards. {known} learnt. At {perday} new cards a day, how many more days?
+V: answer ceiling(({deck} - {known}) / {perday})
+A: {ceil((deck-known)/perday)}
+R: {ceil((deck-known)/perday)} more days.
+
+=== vocab-deadline-yes-no
+deck = 300..700 / 50
+known = 80..200 / 10
+perday = 6..14
+d = 20..45
+Q: Exam in {d} days, {deck} words to know, I know {known}, and I can add {perday} words a day. Will I make it?
+V: let total = {known} + {perday} * {d}
+answer (fits: total >= {deck}, total: total)
+A: (fits: {"true" if known + perday*d >= deck else "false"}, total: {known + perday*d})
+R: {"Yes" if known + perday*d >= deck else "No"}, you'd know {known + perday*d} words by then.
+
+=== practice-hours-total
+a = 20..45
+d = 21..30
+also: 60
+Q: Violin, {a} minutes every day for {d} days. How many hours is that?
+V: answer round({a} * {d} / 60, 2)
+A: {dec(a*d/60, 2)}
+R: {dec(a*d/60, 2)} hours of practice.
+
+=== practice-10000
+h = 120..900 / 10
+also: 10000
+Q: People say 10,000 hours makes a master. I'm at {h:,} hours. How many are left?
+V: answer 10000 - {h}
+A: {10000 - h}
+R: {(10000 - h):,} hours left.
+
+=== savings-minutes-year
+m = 5..20
+d = 220..250 / 5
+also: 2, 60
+Q: new route saves {m} min each way, {d} workdays a year, there and back. How many hours saved in a year?
+V: answer round({m} * 2 * {d} / 60, 1)
+A: {dec(m*2*d/60, 1)}
+R: Roughly {dec(m*2*d/60, 1)} hours a year.
+
+=== days-in-row-date
+j = 0..30
+k = 30..100
+let s = date(2026, 5, 1) + days(j)
+Q: Streak started {s} and I'm {k} days into it. What's today's date?
+V: answer {s} + {k} days
+A: {s + days(k)}
+R: Today is {s + days(k)}.
+
+=== streak-weekday
+j = 0..40
+let d = date(2026, 6, 1) + days(j)
+Q: Which weekday is {d}, the day my 100-day streak ends?
+V: answer weekday({d})
+A: {weekday(d)}
+R: It's a {weekday(d)}.
+
+=== days-between-milestones
+a = 0..20
+b = 30..120
+let s = date(2026, 4, 1) + days(a)
+let e = date(2026, 4, 1) + days(b)
+Q: I began on {s} and my race is on {e}. How many days is that?
+V: answer {e} - {s}
+A: {b - a} days
+R: The race is {b - a} days after you began.
+
+=== days-left-at-rate
+tot = 120..300 / 10
+done = 20..90 / 5
+rate = 4..12
+Q: {tot} short stories on the list, {done} read already, and I get through {rate} a week. How many weeks until the list is finished?
+V: answer ceiling(({tot} - {done}) / {rate})
+A: {ceil((tot-done)/rate)}
+R: {ceil((tot-done)/rate)} weeks at that rate.
+
+=== percent-saved-for-race
+fee = 60..180 / 10
+have = 15..55 / 5
+also: 100
+Q: Marathon entry costs {fee} euros. I've set aside {have}. What percent of the fee is that?
+V: answer round({have} / {fee} * 100, 1)
+A: {dec(have*100/fee, 1)}
+R: You've covered {dec(have*100/fee, 1)}% of the entry fee.
+
+=== trainers-saving
+price = 90..160 / 5
+save = 8..25
+Q: New trainers are {price} quid. If I put by {save} quid a week, how many weeks till I can buy them?
+V: answer ceiling({price} / {save})
+A: {ceil(price/save)}
+R: {ceil(price/save)} weeks.
+
+=== gym-fees-per-visit
+fee = 30..55 / 5
+v = 6..16
+Q: The gym costs {fee} bucks a month and I went {v} times. What did each visit cost me, to the cent?
+V: answer round({fee} / {v}, 2)
+A: {dec(fee/v, 2)}
+R: Each visit cost you {dec(fee/v, 2):2} bucks.
+
+=== half-way-point
+tot = 60..140 / 10
+done = 20..130 / 5
+if done < tot
+Q: {done} km down in a {tot} km challenge. Past the halfway mark yet?
+V: answer (fits: {done} > {tot} / 2, done: {done})
+A: (fits: {"true" if done > tot/2 else "false"}, done: {done})
+R: {"Yes" if done > tot/2 else "No"}, you've done {done} km of {tot}.
+
+=== hills-repeat
+r = 4..8
+add = 1..2
+w = 3..6
+Q: I do {r} hill repeats and add {add} each week. How many repeats in week {w}? Week one is the {r} repeats.
+V: answer {r} + {add} * ({w} - 1)
+A: {r + add*(w-1)}
+R: {r + add*(w-1)} repeats in week {w}.
+
+=== intervals-minutes
+n = 5..10
+fast = 1..3
+slow = 1..2
+Q: Intervals: {n:w} rounds, {fast} minutes hard then {slow} minutes easy. How long is the whole thing?
+V: answer {n} * ({fast} + {slow})
+A: {n*(fast+slow)}
+R: The workout takes {n*(fast+slow)} minutes.
+
+=== warmup-finish-time
+h = 6..18
+q = 0 | 10 | 20 | 30 | 40 | 50
+wu = 10..20 / 5
+main = 25..40 / 5
+cd = 5..10 / 5
+let s = h * 60 + q
+Q: Start {s:T}. Warm-up {wu} min, main set {main} min, cool-down {cd} min. When do I finish?
+V: answer time({s//60}, {s%60}) + {wu} min + {main} min + {cd} min
+A: time({(s+wu+main+cd)//60}, {(s+wu+main+cd)%60})
+R: You finish at {(s+wu+main+cd):T}.
+
+=== miles-to-km-run
+mi = 3..13
+Q: My American friend ran {mi:w} miles. What's that in km, two decimals?
+V: answer round({mi} mi / 1 km, 2)
+A: {dec(mi*1.609344, 2)}
+R: {mi} miles is about {dec(mi*1.609344, 2)} km.
+R: That's roughly {dec(mi*1.609344, 2)} kilometres.
+
+=== km-to-miles-goal
+km = 5 | 10 | 15 | 20 | 30 | 40
+Q: How many miles is a {km}k race?
+V: answer round({km} km / 1 mi, 2)
+A: {dec(km/1.609344, 2)}
+R: A {km}k is about {dec(km/1.609344, 2)} miles.
+
+=== solve-weekly-add
+start = 6..12
+w = 4..8
+add = 1..3
+let goal = start + add * w
+Q: Right now I run {start} km a week and I want {goal} km in {w} weeks, adding the same amount each week. How much do I add per week?
+V: answer solve {start} + {w} * x = {goal} for x
+A: x = {add}
+R: Add {add} km every week.
+R: {add} km more each week.
+
+=== solve-sets-needed
+reps = 8..12
+goal = 36 | 40 | 48 | 60
+if goal % reps == 0
+Q: Need {goal} reps today, doing {reps} per set. How many sets?
+V: answer solve {reps} * x = {goal} for x
+A: x = {goal // reps}
+R: You need {goal // reps} sets.
+
+=== two-unknowns-lengths
+fast = 20..40
+slow = 10..30
+if fast > slow
+let tot = fast + slow
+let diff = fast - slow
+Q: Together my sister and I swam {tot} lengths, and she did {diff} more than me. How many did each of us do?
+V: answer find me, sis in 0..100
+  where sis = me + {diff}
+    and me + sis = {tot}
+A: 1 solution me = {slow}, sis = {fast}
+R: You swam {slow} lengths and your sister {fast}.
+
+=== two-unknowns-books
+ka = 5..15
+b = 3..9
+let pi = ka + b
+let tot = pi + ka
+Q: Between us we have read {tot} books this year, and Kasia has read {b:w} less than Piotr. What did each read?
+V: answer find piotr, kasia in 0..60
+  where piotr = kasia + {b}
+    and piotr + kasia = {tot}
+A: 1 solution piotr = {pi}, kasia = {ka}
+R: Piotr read {pi} and Kasia {ka}.
+
+=== order-of-finish
+a = Jo | Min | Dee | Ravi | Sam | Lena
+b = Jo | Min | Dee | Ravi | Sam | Lena
+c = Jo | Min | Dee | Ravi | Sam | Lena
+if a != b and b != c and a != c
+Q: Three of us ran the 5K: {a}, {b} and {c}. {b} beat {a}, and {c} came in after {a}. Give the finishing places, first is 1.
+V: -- place 1 is the first to finish
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: 1 solution {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} was first, {a} second and {c} third.
+
+=== exercise-orders
+n = 4..6
+Q: {n:c} exercises in the circuit, and I can do them in any order. How many different orders are there?
+V: answer factorial({n})
+A: {factorial(n)}
+R: There are {factorial(n)} possible orders.
+
+=== choose-rest-days
+n = 6..9
+k = 2..3
+Q: Which {k:w} days of the {n}-day block should be rest days? How many ways can I pick them?
+V: answer binomial({n}, {k})
+A: {comb(n, k)}
+R: You can pick them in {comb(n, k)} ways.
+
+=== at-least-one-workout
+n = 3..6
+also: 100, 5, 6
+Q: If I roll a die each morning and only train on a six, what's the chance in percent of at least one workout in {n} mornings, to one decimal?
+V: answer round((1 - (5 / 6)^{n}) * 100, 1)
+A: {dec((1 - Fraction(5,6)**n)*100, 1)}
+R: About {dec((1 - Fraction(5,6)**n)*100, 1)}%.
+=== kid-reading-stickers
+p = 6..20
+d = 5..7
+Q: i read {p} pages every day for {d:w} days!! how many pages is that
+V: answer {p} * {d}
+A: {p*d}
+R: Nice work, that's {p*d} pages!
+R: You read {p*d} pages in all.
+
+=== plumber-lap-swim
+n = 14..40
+also: 25
+Q: Did my usual before work, {n} lengths, pool's 25 metres. Distance?
+V: answer {n} * 25
+A: {n*25}
+R: {n*25} metres, not bad before work.
+
+=== learner-english-pages
+a = 18..60
+b = 25..70
+Q: Yesterday I read {a} pages, today {b} pages. How much pages I read in two days?
+V: answer {a} + {b}
+A: {a + b}
+R: In two days you read {a + b} pages.
+
+=== thinking-aloud-pace
+d = 6..14
+m = 36..90
+if m / d >= 4.5
+if m / d <= 8.5
+Q: Hmm, {d} km in {m} minutes... so that is how many minutes a kilometre, one decimal?
+V: answer round({m} / {d}, 1)
+A: {dec(m/d, 1)}
+R: About {dec(m/d, 1)} minutes per kilometre.
+
+=== hurry-sets
+s = 3..6
+r = 8..12
+Q: {s} sets {r} reps total reps quick
+V: answer {s} * {r}
+A: {s*r}
+R: {s*r} reps.
+
+=== a-dozen-pushups
+n = 3..6
+also: 12
+Q: If I do a dozen push-ups {n:w} times a day, how many a day?
+V: answer 12 * {n}
+A: {12*n}
+R: {12*n} push-ups a day.
+
+=== couple-of-hours-practice
+h = 2
+d = 4..6
+Q: A couple of hours of drum practice a day for {d:w} days. How many hours altogether?
+V: answer {h} * {d}
+A: {h*d}
+R: {h*d} hours altogether.
+
+=== half-the-goal
+g = 200..500 / 50
+also: 2
+if g % 2 == 0
+Q: Goal's {g} km for the year. Halfway is how many?
+V: answer {g} / 2
+A: {g//2}
+R: Halfway is {g//2} km.
+
+=== quarter-way
+g = 200..800 / 40
+d = 20..90 / 10
+also: 4
+Q: I'm a quarter of the way through a {g} page reading challenge. How many pages have I read, and how many to go?
+V: answer (read: {g} / 4, left: {g} - {g} / 4)
+A: (read: {g//4}, left: {g - g//4})
+R: You've read {g//4} pages with {g - g//4} to go.
+
+=== quarter-past-run
+h = 5..7
+m = 40..95 / 5
+also: 15
+Q: I set off at quarter past {h:w} and ran for {m} minutes. What time did I stop?
+V: answer time({h}, 15) + {m} min
+A: time({(h*60+15+m)//60}, {(h*60+15+m)%60})
+R: You stopped at {(h*60+15+m):t}.
+
+=== weekly-km-vs-last-week
+a = 24..40
+b = 24..44
+if a != b
+Q: Last week I did {a} km, this week {b}. Which was bigger and by how much?
+V: let last = {a}
+let this_week = {b}
+answer (bigger: if last > this_week then "last week" else "this week", by: abs(last - this_week))
+A: (bigger: "{"last week" if a > b else "this week"}", by: {abs(a-b)})
+R: {"Last week" if a > b else "This week"} was bigger, by {abs(a-b)} km.
+
+=== longer-plan
+a = 3..6
+b = 2..5
+w = 8..16
+if a > b
+Q: Plan A is {a} sessions a week for {w} weeks. Plan B is {b} a week for the same {w} weeks. How many more sessions does plan A give?
+V: answer {a} * {w} - {b} * {w}
+A: {a*w - b*w}
+R: Plan A gives {a*w - b*w} more sessions.
+
+=== sessions-per-month
+n = 3..5
+also: 4
+Q: Gym {n:w} times a week; roughly how many sessions in a 4-week month?
+V: answer {n} * 4
+A: {n*4}
+R: About {n*4} sessions.
+
+=== time-to-goal-at-rate
+need = 150..400 / 10
+rate = 9..19
+Q: At {rate} km a week how many weeks until I've covered {need} km? Round up please.
+V: answer ceiling({need} / {rate})
+A: {ceil(need/rate)}
+R: {ceil(need/rate)} weeks.
+
+=== missed-days-schedule
+tot = 28..60
+mis = 3..9
+per = 15..30
+Q: A {tot}-day challenge, I did {per} minutes a day but skipped {mis} days. Minutes done so far?
+V: answer ({tot} - {mis}) * {per}
+A: {(tot-mis)*per}
+R: You've done {(tot-mis)*per} minutes.
+
+=== days-practised-count
+a = 20..40 / 5
+b = 15..45 / 5
+c = 20..50 / 5
+d = 25..40 / 5
+also: 0
+Q: Minutes I practised this week: {a}, nothing, {b}, {c}, nothing, {d}. On how many days did I do anything?
+V: let xs = [{a}, 0, {b}, {c}, 0, {d}]
+answer count x in xs where x > 0
+A: 4
+R: You practised on 4 of those days.
+
+=== practice-list-sum
+a = 10..30
+b = 15..40
+c = 20..45
+d = 10..35
+e = 25..50
+Q: Violin minutes from Monday: {a}, {b}, {c}, {d}, {e}. Total, and the longest session?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer (total: sum(xs), longest: max(xs))
+A: (total: {a+b+c+d+e}, longest: {max(a,b,c,d,e)})
+R: You did {a+b+c+d+e} minutes, and the longest session was {max(a,b,c,d,e)}.
+
+=== sorted-times
+a = 24..30
+b = 24..30
+c = 24..30
+d = 24..30
+Q: My last four 5K times in minutes were {a}, {b}, {c} and {d}. Put them in order from fastest.
+V: answer sort([{a}, {b}, {c}, {d}])
+A: {sorted([a,b,c,d])}
+R: Fastest first: {sorted([a,b,c,d])}.
+
+=== sessions-over-thirty
+a = 18..45
+b = 18..45
+c = 18..45
+d = 18..45
+e = 18..45
+also: 30
+Q: How many of these workouts ran longer than half an hour? {a}, {b}, {c}, {d} and {e} minutes.
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > 30
+A: {len([x for x in [a,b,c,d,e] if x > 30])}
+R: {len([x for x in [a,b,c,d,e] if x > 30])} of them.
+=== percent-left-of-goal
+g = 50..200 / 10
+d = 10..180 / 5
+if d < g
+also: 100
+Q: Out of a {g} km challenge I've logged {d}. What percent do I still have to go?
+V: answer round(({g} - {d}) / {g} * 100, 1)
+A: {dec((g-d)*100/g, 1)}
+R: {dec((g-d)*100/g, 1)}% still to go.
+R: You have {dec((g-d)*100/g, 1)} percent left.
+
+=== goal-share-follow
+g = 60..120 / 10
+d = 15..55 / 5
+also: 100
+Q: I need {g} hours of flying practice and I've got {d}. How far along am I, in percent?
+V: answer round({d} / {g} * 100, 1)
+A: {dec(d*100/g, 1)}
+R: {dec(d*100/g, 1)}% done.
+Q: at {d} hours a month, how many months to reach the full {g}? Counting from zero.
+V: answer ceiling({g} / {d})
+A: {ceil(g/d)}
+R: Roughly {ceil(g/d)} months.
+
+=== day-by-day-vocab
+a = 4..9
+b = 5..11
+c = 6..12
+t = 40..90 / 5
+Q: Monday I learnt {a} words, Tuesday {b}, Wednesday {c}. The list has {t}. How many words still to learn?
+V: answer {t} - ({a} + {b} + {c})
+A: {t - a - b - c}
+R: {t - a - b - c} words to go.
+
+=== vocab-percent-known
+k = 120..450 / 10
+t = 500..900 / 50
+also: 100
+Q: Know {k} of the {t} words on the syllabus. Percentage?
+V: answer round({k} / {t} * 100, 1)
+A: {dec(k*100/t, 1)}
+R: You know {dec(k*100/t, 1)}% of them.
+
+=== reading-rate-pages-hour
+p = 24..60
+m = 30..75 / 5
+also: 60
+Q: In {m} minutes I got through {p} pages. If I keep that up for a whole hour, how many pages is that?
+V: answer round({p} / {m} * 60, 1)
+A: {dec(p*60/m, 1)}
+R: That works out at {dec(p*60/m, 1)} pages an hour.
+
+=== finish-book-time
+p = 120..300 / 20
+rate = 25..40 / 5
+h = 20..22
+also: 0
+Q: {p} pages left and I read {rate} pages an hour. If I start at {h*60:T}, when will I finish, rounded up to whole hours?
+V: answer time({h}, 0) + ceiling({p} / {rate}) * 1 h
+A: time({(h + ceil(p/rate))%24}, 0)
+R: You'd finish around {((h + ceil(p/rate))%24)*60:T}.
+
+=== sleepover-run
+d = 2..4
+also: 4, 100
+Q: Four days into my plan, I've run {d:w} of them. What fraction of the days was it, as a percentage?
+V: answer round({d} / 4 * 100, 1)
+A: {dec(d*25, 1)}
+R: {dec(d*25, 1)}% of the days.
+
+=== weight-lifted-increase
+a = 40..80 / 5
+b = 45..90 / 5
+if b > a
+also: 100
+Q: Squat went from {a} kg to {b} kg this season. How many percent heavier is that, one decimal?
+V: answer round(({b} - {a}) / {a} * 100, 1)
+A: {dec((b-a)*100/a, 1)}
+R: It's {dec((b-a)*100/a, 1)}% heavier.
+
+=== 10-percent-rule
+km = 20..60 / 2
+Q: The ten percent rule: I'm on {km} km this week. How far can I go next week at most?
+V: answer {km} * (1 + 10%)
+A: {dec(km*1.1, 1)}
+R: At most {dec(km*1.1, 1)} km next week.
+R: {dec(km*1.1, 1)} km is your limit.
+Q: and the week after that, if I do exactly that again?
+V: answer {km} * (1 + 10%) * (1 + 10%)
+A: {dec(km*1.21, 2)}
+R: Then it would be {dec(km*1.21, 2)} km.
+
+=== training-load-growth-5pc
+km = 30..50 / 5
+Q: Adding 5% each week to {km} km... what is week two's distance?
+V: answer {km} * (1 + 5%)
+A: {dec(km*1.05, 2)}
+R: Week two comes to {dec(km*1.05, 2)} km.
+
+=== cut-minutes-percent
+m = 40..60 / 5
+Q: A coach wants my 10K ({m} min) cut by 5%. What time is that?
+V: answer {m} * (1 - 5%)
+A: {dec(m*0.95, 2)}
+R: Aim for {dec(m*0.95, 2)} minutes.
+
+=== time-saved-saving
+a = 45..75 / 5
+b = 30..40
+also: 100
+Q: Used to take {a} minutes for the ride, now it's {b}. Percentage of the old time saved?
+V: answer round(({a} - {b}) / {a} * 100, 1)
+A: {dec((a-b)*100/a, 1)}
+R: You save {dec((a-b)*100/a, 1)}%.
+
+=== lap-time-diff-two
+a = 62..80
+b = 60..78
+if a != b
+Q: Two of us ran the same lap, Dev in {a} seconds, Liv in {b}. Who was quicker and by how many seconds?
+V: let dev = {a}
+let liv = {b}
+answer (quicker: if dev < liv then "Dev" else "Liv", by: abs(dev - liv))
+A: (quicker: "{"Dev" if a < b else "Liv"}", by: {abs(a-b)})
+R: {"Dev" if a < b else "Liv"} was quicker, by {abs(a-b)} seconds.
+
+=== both-plans-pay
+g = 25..50
+p = 3..8
+if g != p*(p+4)
+Q: Gym A: {g} euros monthly. Gym B: {p} euros per visit. After {p+4} visits which one is cheaper and by how much?
+V: let a = {g}
+let b = {p} * {p+4}
+answer (cheaper: if a < b then "gym A" else "gym B", by: abs(a - b))
+A: (cheaper: "{"gym A" if g < p*(p+4) else "gym B"}", by: {abs(g - p*(p+4))})
+R: {"Gym A" if g < p*(p+4) else "Gym B"} is cheaper by {abs(g - p*(p+4))} euros.
+
+=== is-it-enough-practice
+per = 20..40 / 5
+days = 4..7
+need = 120..180 / 10
+Q: Teacher wants {need} minutes of practice this week; I do {per} minutes on {days:w} days. Enough?
+V: let total = {per} * {days}
+answer (fits: total >= {need}, total: total, left: {need} - total)
+A: (fits: {"true" if per*days >= need else "false"}, total: {per*days}, left: {need - per*days})
+R: {"Yes" if per*days >= need else "No"}, that's {per*days} minutes against {need}.
+
+=== swim-metres-goal
+g = 1000 | 1500 | 2000
+len = 25 | 50
+n = 20..70
+Q: Pool is {len} m. Swam {n} lengths. Reached the {g} m target?
+V: let total = {n} * {len}
+answer (fits: total >= {g}, total: total, left: {g} - total)
+A: (fits: {"true" if n*len >= g else "false"}, total: {n*len}, left: {g - n*len})
+R: {"Yes" if n*len >= g else "No"}, you swam {n*len} metres.
+
+=== calories-run
+km = 5..15
+c = 55..75
+Q: A run burns about {c} calories per km for me. What does a {km} km run burn?
+V: answer {km} * {c}
+A: {km*c}
+R: Around {km*c} calories.
+
+=== heart-rate-zone
+age = 25..60
+also: 220
+Q: Max heart rate is 220 minus your age. I'm {age}. What's mine?
+V: answer 220 - {age}
+A: {220 - age}
+R: Your max is {220 - age} beats per minute.
+
+=== temp-run
+c = 5..30
+Q: Weather says {c} degrees Celsius. How warm is that in Fahrenheit for my American running club?
+V: answer {c} degC in degF
+A: {dec(c*9/5+32, 1)} degF
+R: That's {dec(c*9/5+32, 1)} degrees Fahrenheit.
+
+=== bike-time-hours
+d = 40..120 / 10
+v = 18..26
+Q: {d} km at a steady {v} km/h. How many minutes in the saddle?
+V: answer round({d} km / {v} km/h / 1 min, 1)
+A: {dec(d*60/v, 1)}
+R: About {dec(d*60/v, 1)} minutes.
+
+=== bike-distance
+v = 18..26
+h = 1.5..3.5 / 0.5
+Q: Cycling {v} km/h for {h} hours, how far do I get?
+V: answer {v} km/h * {h} h
+A: {v*h} km
+R: You get {v*h} km.
+
+=== weekday-race
+j = 20..90
+let d = date(2026, 9, 1) + days(j)
+Q: I'm in training for the race on {d}. What day of the week is that?
+V: answer weekday({d})
+A: {weekday(d)}
+R: {d} is a {weekday(d)}.
+
+=== weeks-until-race
+j = 35..140
+let d = date(2026, 9, 1) + days(j)
+let t = date(2026, 9, 1)
+Q: Today's {t} and the race is on {d}. How many full weeks do I have, and how many days over?
+V: let gap = {d} - {t}
+answer (weeks: floor(gap / 7 days), days: gap mod 7 days)
+A: (weeks: {j//7}, days: {j%7} days)
+R: {j//7} weeks and {j%7} days.
+
+=== marathon-date-plan
+w = 12..20
+let d = date(2026, 10, 4)
+also: 7
+Q: Race is on {d}. My plan needs {w:w} weeks. What date should I start?
+V: answer {d} - {w} * 7 days
+A: {d - days(w*7)}
+R: Start on {d - days(w*7)}.
+=== pb-gap
+pb = 22..26
+now = 26..31
+Q: PB is {pb} minutes for the 5K, today I did {now}. Gap?
+V: answer {now} - {pb}
+A: {now - pb}
+R: You were {now - pb} minutes off your best.
+R: {now - pb} minutes slower than your PB.
+
+=== laps-to-go-evening
+tot = 12..30
+done = 3..11
+Q: The sheet says {tot} laps and the lad's done {done}. How many has he got left?
+V: answer {tot} - {done}
+A: {tot - done}
+R: He has {tot - done} laps left.
+
+=== trips-before-hike
+d = 30..60
+k = 2..4
+also: 1
+Q: Hike is in {d} days. If I train once every {k} days from today, how many training days will I fit before it, counting today?
+V: answer {d} div {k} + 1
+A: {d//k + 1}
+R: You'd fit in {d//k + 1} sessions.
+
+=== flat-sets-left-over
+tot = 40..100
+k = 6..12
+Q: {tot} push-ups to get through, in sets of {k}. How many full sets, and how many left over?
+V: answer (each: {tot} div {k}, left: {tot} mod {k})
+A: (each: {tot//k}, left: {tot%k})
+R: {tot//k} full sets and {tot%k} left over.
+
+=== reps-pyramid
+a = 4..8
+Q: A pyramid set goes {a}, {a+2}, {a+4}, {a+2}, {a}. Total reps?
+V: answer {a} + {a + 2} + {a + 4} + {a + 2} + {a}
+A: {a + a+2 + a+4 + a+2 + a}
+R: {a + a+2 + a+4 + a+2 + a} reps in all.
+
+=== sum-of-weeks-grow
+a = 3..6
+Q: Week one {a} km, week two {a+2}, week three {a+4}, week four {a+6}. What's the average over those four weeks?
+V: let xs = [{a}, {a + 2}, {a + 4}, {a + 6}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(4*a + 12, 4), 1)}
+R: About {dec(Fraction(4*a + 12, 4), 1)} km a week.
+
+=== lengths-done-each
+a = 10..20
+b = 12..24
+if a != b
+Q: My brother swam {a} lengths and I swam {b}. How many together, and who swam more?
+V: let bro = {a}
+let me = {b}
+answer (total: bro + me, more: if bro > me then "brother" else "me")
+A: (total: {a + b}, more: "{"brother" if a > b else "me"}")
+R: Together {a + b} lengths, and {"your brother" if a > b else "you"} swam more.
+
+=== running-club-ahead
+a = 12..30
+b = 12..30
+c = 12..30
+if a != b and b != c and a != c
+Q: Club board: Ayo {a} km, Bea {b} km, Cy {c} km. Who's leading?
+V: let score = {{"Ayo": {a}, "Bea": {b}, "Cy": {c} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{["Ayo","Bea","Cy"][[a,b,c].index(max(a,b,c))]}", score: {max(a,b,c)})
+R: {["Ayo","Bea","Cy"][[a,b,c].index(max(a,b,c))]} leads with {max(a,b,c)} km.
+
+=== daily-goal-minutes-fraction
+g = 150
+m = 20..60 / 5
+d = 3..6
+also: 150
+if m * d < 150
+Q: Health advice is {g} minutes of exercise a week. I managed {m} minutes on {d:w} days. How many minutes do I still need?
+V: answer 150 - {m} * {d}
+A: {150 - m*d}
+R: You still need {150 - m*d} minutes.
+
+=== reading-streak-extend
+a = 14..60
+b = 10..30
+Q: {a} days of reading in a row, and I've promised to go on until it hits {a + b}. How many more days is that?
+V: answer {a + b} - {a}
+A: {b}
+R: {b} more days.
+
+=== meters-per-day-needed
+tot = 5000..20000 / 500
+d = 10..30
+Q: To swim {tot:,} metres this month, how much do I need per day over {d} days? Round up to whole metres.
+V: answer ceiling({tot} / {d})
+A: {ceil(tot/d)}
+R: About {ceil(tot/d)} metres a day.
+
+=== pages-per-percent
+p = 200..400 / 20
+pc = 20..80 / 5
+Q: I'm {pc} percent through a {p}-page novel. How many pages is that?
+V: answer {pc}% * {p}
+A: {dec(pc*p/100, 1)}
+R: You've read {dec(pc*p/100, 1)} pages.
+
+=== whole-from-part
+done = 12..40
+pc = 20 | 25 | 40 | 50
+Q: {done} km is {pc} percent of my monthly target. What's the full target?
+V: answer {done} / {pc}%
+A: {dec(done*100/pc, 1)}
+R: The target is {dec(done*100/pc, 1)} km.
+
+=== kids-steps
+a = 3000..6000 / 100
+b = 4000..8000 / 100
+if a != b
+Q: My two girls counted steps at school: {a:,} and {b:,}. Altogether, and what's the gap between them?
+V: answer (total: {a} + {b}, gap: abs({a} - {b}))
+A: (total: {a + b}, gap: {abs(a-b)})
+R: Together {(a+b):,} steps, with a gap of {abs(a-b):,}.
+
+=== time-spent-training-week
+a = 40..70 / 5
+b = 30..60 / 5
+c = 45..90 / 5
+Q: Sessions this week: {a} min, {b} min, {c} min. Hours and minutes?
+V: let t = {a} min + {b} min + {c} min
+answer (hours: floor(t / 1 h), minutes: t mod 1 h)
+A: (hours: {(a+b+c)//60}, minutes: {(a+b+c)%60} min)
+R: {(a+b+c)//60} hours and {(a+b+c)%60} minutes.
+
+=== early-riser-gap
+h = 5..6
+m = 0 | 10 | 20 | 30 | 40 | 50
+e = 7..8
+Q: Up at {h*60+m:t}, breakfast at {e}:00. How long is the morning run window, in minutes?
+V: answer (time({e}, 0) - time({h}, {m})) in min
+A: {e*60 - h*60 - m} min
+R: You have {e*60 - h*60 - m} minutes.
+
+=== night-shift-sleep
+bed = 22..23
+m = 0 | 15 | 30 | 45
+wake = 6..7
+Q: Went to bed at {bed*60+m:t} woke at {wake}:00 for the early swim. Hours of sleep?
+V: answer (time({wake}, 0) - time({bed}, {m}) + 24 h) in h
+A: {dec((wake*60 + 1440 - bed*60 - m)/60, 2)} h
+R: You slept {dec((wake*60 + 1440 - bed*60 - m)/60, 2)} hours.
+
+=== rest-day-share
+r = 1..2
+also: 7, 100
+Q: {r:c} rest day a week. What percent of the week is that, one decimal?
+V: answer round({r} / 7 * 100, 1)
+A: {dec(r*100/7, 1)}
+R: {dec(r*100/7, 1)}% of the week.
+
+=== running-track-area
+a = 40..80
+b = 20..40
+Q: Field in the middle of the track is {a} m by {b} m. Area?
+V: answer {a} m * {b} m
+A: {a*b} m^2
+R: The field is {a*b} square metres.
+
+=== pool-perimeter
+a = 10..25
+b = 5..12
+also: 2
+Q: How far is it around a {a} m by {b} m pool, if I walk the edge once?
+V: answer 2 * ({a} m + {b} m)
+A: {2*(a+b)} m
+R: {2*(a+b)} metres.
+
+=== whole-number-words
+a = 3..9
+also: 12
+Q: {a:c} weeks done out of twelve. How many weeks are left?
+V: answer 12 - {a}
+A: {12 - a}
+R: {12 - a} weeks are left.
+
+=== weekend-long-run
+a = 16..24
+also: 10
+Q: Sunday's long run is {a} km. How much further than a 10K is that?
+V: answer {a} - 10
+A: {a - 10}
+R: {a - 10} km further than a 10K.
+
+=== second-wind-lap-plan
+a = 2..4
+b = 5..9
+also: 400
+Q: I run {a} laps at jogging pace then {b} laps fast. If every lap is 400 m, how many metres altogether?
+V: answer ({a} + {b}) * 400
+A: {(a+b)*400}
+R: {(a+b)*400} metres altogether.
+
+=== kg-lost-progress
+a = 80..105
+b = 70..78
+if a > b
+g = 62..68
+Q: {a} kg at the start, {b} kg now, and the goal is {g} kg. How many kilos have I already lost, and how many to go?
+V: answer (lost: {a} - {b}, togo: {b} - {g})
+A: (lost: {a - b}, togo: {b - g})
+R: You've lost {a - b} kg with {b - g} to go.
+=== sit-ups-ladder
+a = 10..20
+add = 2..5
+w = 3..6
+also: 2, 3
+Q: Sit-ups: {a} on Monday, then {add} more each day after. What's Thursday's number, and how many in total over those four days?
+V: let xs = [{a}, {a} + {add}, {a} + 2 * {add}, {a} + 3 * {add}]
+answer (thursday: max(xs), total: sum(xs))
+A: (thursday: {a + 3*add}, total: {4*a + 6*add})
+R: Thursday you'll do {a + 3*add}, and {4*a + 6*add} over the four days.
+
+=== reps-sets-minutes
+sets = 3..5
+rest = 60..120 / 30
+also: 1, 60
+Q: {sets:w} sets, with {rest} seconds rest in between each, so how many minutes of resting in total? Rest only goes between sets.
+V: answer round(({sets} - 1) * {rest} / 60, 1)
+A: {dec((sets-1)*rest/60, 1)}
+R: You rest for {dec((sets-1)*rest/60, 1)} minutes in all.
+
+=== dumbbell-total-two-hands
+kg = 8..20 / 2
+reps = 8..15
+sets = 3..4
+also: 2
+Q: Two dumbbells of {kg} kg each, {reps} reps, {sets:w} sets. Total weight lifted counting both hands?
+V: answer 2 * {kg} * {reps} * {sets}
+A: {2*kg*reps*sets}
+R: That's {2*kg*reps*sets} kg.
+
+=== jump-rope-skips
+a = 100..250 / 10
+min = 3..8
+Q: Skipping rope, {a} jumps a minute for {min} minutes. Jumps in total?
+V: answer {a} * {min}
+A: {a*min}
+R: {(a*min):,} jumps.
+
+=== jump-rope-target
+tot = 1000..3000 / 500
+a = 100..150 / 10
+Q: Target {tot:,} jumps, I do {a} a minute. How long, in minutes, rounded up?
+V: answer ceiling({tot} / {a})
+A: {ceil(tot/a)}
+R: {ceil(tot/a)} minutes.
+
+=== chin-up-progress
+a = 3..6
+b = 8..12
+Q: used to manage {a} chin-ups, now {b}. That is how many times what I did before, to one decimal?
+V: answer round({b} / {a}, 1)
+A: {dec(b/a, 1)}
+R: About {dec(b/a, 1)} times as many.
+
+=== laps-vs-lengths
+laps = 8..20
+also: 2
+Q: In our pool one lap is two lengths. I did {laps} laps. How many lengths is that?
+V: answer {laps} * 2
+A: {laps*2}
+R: {laps*2} lengths.
+
+=== dive-practice-count
+a = 4..9
+b = 5..10
+c = 3..8
+Q: Practice dives: {a} off the low board, {b} off the springboard and {c} from the platform. Total dives for the day?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} dives.
+
+=== yoga-days-out-of
+d = 12..28
+m = 30
+also: 30, 100
+Q: Did yoga on {d} days out of {m}. Percentage?
+V: answer round({d} / {m} * 100, 1)
+A: {dec(d*100/m, 1)}
+R: {dec(d*100/m, 1)}% of the days.
+
+=== calendar-days-yoga
+d = 5..14
+n = 31
+also: 31, 100
+Q: {d} yoga days in January. What share of the month is that, in percent to one decimal?
+V: answer round({d} / 31 * 100, 1)
+A: {dec(d*100/31, 1)}
+R: {dec(d*100/31, 1)}% of the month.
+
+=== tennis-practice-sessions
+w = 6..12
+n = 2..3
+m = 45..90 / 15
+also: 60
+Q: Tennis coach: {n:w} lessons a week, {m} minutes each, for {w} weeks. Total hours? Give it to one decimal.
+V: answer round({n} * {w} * {m} / 60, 1)
+A: {dec(n*w*m/60, 1)}
+R: {dec(n*w*m/60, 1)} hours in all.
+
+=== chess-puzzles
+a = 8..20
+b = 20..35
+Q: Chess puzzles solved: {a} last week, {b} this week. What's the increase?
+V: answer {b} - {a}
+A: {b - a}
+R: Up by {b - a} puzzles.
+
+=== chess-percent-up
+a = 8..20
+b = 22..35
+also: 100
+Q: Solved {a} puzzles then {b}. Percent increase, to a whole number?
+V: answer round(({b} - {a}) / {a} * 100, 0)
+A: {dec((b-a)*100/a, 0)}
+R: That's {dec((b-a)*100/a, 0)} percent more.
+
+=== coding-hours-goal
+g = 100 | 150 | 200
+d = 30..90 / 5
+also: 7
+Q: To finish the {g}-hour course I need to do how many hours a week if I have {d} days left? Rounded to one decimal.
+V: answer round({g} / ({d} / 7), 1)
+A: {dec(Fraction(g*7, d), 1)}
+R: About {dec(Fraction(g*7, d), 1)} hours per week.
+
+=== course-units-left
+u = 10..24
+d = 3..9
+Q: Online course has {u} units and I've done {d:w}. How many to go?
+V: answer {u} - {d}
+A: {u - d}
+R: {u - d} units remain.
+
+=== course-weeks-needed
+u = 10..24
+d = 3..9
+r = 2..3
+Q: {u} units in the course and {d} done. At {r} units a week from here, how many weeks to finish?
+V: answer ceiling(({u} - {d}) / {r})
+A: {ceil((u-d)/r)}
+R: {ceil((u-d)/r)} weeks.
+
+=== marathon-fundraiser
+g = 500..2000 / 100
+r = 150..900 / 50
+also: 100
+if r < g
+Q: Raised {r} so far for my run, goal is {g}. Percent of the goal?
+V: answer round({r} / {g} * 100, 1)
+A: {dec(r*100/g, 1)}
+R: {dec(r*100/g, 1)}% there.
+
+=== sponsor-per-km
+s = 1..4
+km = 10..42
+Q: A sponsor pays {s} pounds per km and I'm doing {km} km. How much will I raise?
+V: answer {s} * {km}
+A: {s*km}
+R: You'll raise £{s*km}.
+
+=== money-saved-trainers-percent
+price = 80..140 / 10
+save = 20..70 / 10
+Q: Trainers cost {price} euros and I've saved {save}. How much more do I need?
+V: answer {price} - {save}
+A: {price - save}
+R: You need another {price - save} euros.
+
+=== bike-weeks-saving
+c = 30..80 / 5
+w = 5..12
+Q: A weekly bus pass costs {c} kr. If I cycle instead for {w:w} weeks, how much do I keep?
+V: answer {c} * {w}
+A: {c*w}
+R: You keep {c*w} kr.
+
+=== avg-pace-two-runs
+a = 5.5..6.5 / 0.1
+b = 5.8..6.8 / 0.1
+also: 2
+Q: Pace per km was {a} minutes on Monday and {b} on Thursday. Average pace over the two runs, if both were the same length?
+V: answer round(({a} + {b}) / 2, 2)
+A: {dec((a+b)/2, 2)}
+R: {dec((a+b)/2, 2)} minutes per km.
+
+=== sessions-left-month
+d = 8..22
+n = 12..16
+if d < n
+Q: {n} sessions are in the plan for the month and I've done {d}... how many left?
+V: answer {n} - {d}
+A: {n - d}
+R: {n - d} to go.
+
+=== dates-last-session
+j = 0..30
+k = 28..56
+let s = date(2026, 7, 6) + days(j)
+Q: The programme begins on {s} and the final session is {k} days after that. What date is the final session?
+V: answer {s} + {k} days
+A: {s + days(k)}
+R: The final session is on {s + days(k)}.
+=== lengths-per-minute
+n = 20..60
+m = 15..40
+Q: {n} lengths in {m} minutes: what's my average number of lengths per minute? One decimal, please.
+V: answer round({n} / {m}, 1)
+A: {dec(n/m, 1)}
+R: Your average is {dec(n/m, 1)} length{dec(n/m,1):s} per minute.
+
+=== steps-to-km
+s = 6000..16000 / 500
+also: 1000
+Q: My stride is 0.75 m. Today's count was {s:,} steps. How many kilometres did I walk?
+V: answer round({s} * 0.75 / 1000, 2)
+A: {dec(Fraction(s*3, 4000), 2)}
+R: You walked {dec(Fraction(s*3, 4000), 2)} km.
+
+=== steps-month-total
+a = 7000..10000 / 500
+d = 28..31
+Q: If I average {a:,} steps over {d} days, what's the total for the month?
+V: answer {a} * {d}
+A: {a*d}
+R: {(a*d):,} steps.
+
+=== steps-record-beaten
+rec = 18000..25000 / 1000
+today = 12000..27000 / 500
+Q: Step record: {rec:,}. Today: {today:,}. New record?
+V: answer (fits: {today} > {rec}, today: {today})
+A: (fits: {"true" if today > rec else "false"}, today: {today})
+R: {"Yes" if today > rec else "No"}, you walked {today:,} steps.
+
+=== days-to-reach-steps
+tot = 55000 | 60000 | 65000 | 70000 | 75000 | 80000
+rate = 8000..12000 / 500
+also: 7
+Q: Will I reach {tot:,} steps by the end of the week? I do {rate:,} each day for seven days.
+V: let total = {rate} * 7
+answer (fits: total >= {tot}, total: total)
+A: (fits: {"true" if rate*7 >= tot else "false"}, total: {rate*7})
+R: {"Yes" if rate*7 >= tot else "No"}, you'd reach {(rate*7):,}.
+
+=== baton-relay
+a = 15..22
+b = 14..21
+c = 15..23
+d = 14..22
+Q: Relay legs in seconds: {a}, {b}, {c}, {d}. What was our team time and what's the average leg?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (total: sum(xs), average: round(mean(xs), 1))
+A: (total: {a+b+c+d}, average: {dec((a+b+c+d)/4, 1)})
+R: Team time {a+b+c+d} seconds, average leg {dec((a+b+c+d)/4, 1)} seconds.
+
+=== pushup-challenge-days
+a = 30..60
+b = 3..8
+also: 100
+if (100 - a) % b == 0
+Q: I start at {a} push-ups and add {b} each day. How many days after the first until I hit 100 in a day?
+V: answer ceiling((100 - {a}) / {b})
+A: {ceil((100-a)/b)}
+R: {ceil((100-a)/b)} days after the first.
+
+=== squat-goal-weeks
+now = 60..90 / 5
+goal = 100..140 / 10
+add = 2.5 | 5
+Q: Squatting {now} kg, want {goal} kg, adding {add} kg a week. Weeks until I'm there, rounded up?
+V: answer ceiling(({goal} - {now}) / {add})
+A: {ceil((goal-now)/add)}
+R: {ceil((goal-now)/add)} weeks.
+
+=== 5k-in-sub
+t = 26..30
+goal = 24..25
+also: 5
+Q: For a {goal}-minute 5K at constant speed, what pace per km do I need, to 2 decimals? Currently {t} minutes.
+V: answer round({goal} / 5, 2)
+A: {dec(Fraction(goal, 5), 2)}
+R: You need {dec(Fraction(goal, 5), 2)} minutes per km.
+
+=== stairs-flights
+f = 8..25
+s = 12..18
+Q: {f:w} flights, {s} steps each. How many steps did I climb?
+V: answer {f} * {s}
+A: {f*s}
+R: {f*s} steps.
+
+=== stairs-to-go
+f = 20..60
+d = 8..45
+if d < f
+Q: Stair-climb goal is {f} floors in the building and I'm on floor {d}. Floors to go?
+V: answer {f} - {d}
+A: {f - d}
+R: {f - d} floor{f-d:s} to go.
+
+=== hike-altitude
+a = 800..1500 / 50
+g = 2200..3000 / 100
+Q: Starting height {a} m, summit {g} m. How much climbing is that?
+V: answer {g} - {a}
+A: {g - a}
+R: {(g - a):,} metres of climbing.
+
+=== hike-per-hour-climb
+g = 400..900 / 50
+h = 2..5
+Q: climbed {g} metres in {h} hours, metres per hour?
+V: answer round({g} / {h}, 1)
+A: {dec(g/h, 1)}
+R: About {dec(g/h, 1)} metres an hour.
+
+=== hike-km-remaining
+tot = 14..28
+done = 4..13
+Q: This trail is {tot} km. We're {done} km in. At 4 km/h, how many minutes are left?
+V: answer ({tot} km - {done} km) / 4 km/h in min
+A: {(tot-done)*15} min
+R: About {(tot-done)*15} minutes more.
+
+=== missed-then-double
+miss = 2..4
+per = 20..40 / 5
+Q: Skipped {miss:w} sessions of {per} minutes each. If I tack the lost time onto next week's single long session, how long is it?
+V: answer {miss} * {per}
+A: {miss*per}
+R: The long session would be {miss*per} minutes.
+
+=== catchup-extra-per-day
+behind = 30..90 / 5
+d = 5..10
+Q: {behind} pages behind. How many extra pages must I read each day to be caught up in {d} days, rounding up?
+V: answer ceiling({behind} / {d})
+A: {ceil(behind/d)}
+R: {ceil(behind/d)} extra pages a day.
+
+=== catchup-total-plan
+usual = 8..14
+extra = 3..6
+d = 4..8
+Q: I normally read {usual} pages a day. For the next {d} days I'm doing {extra} more than that to catch up. Total pages over those days?
+V: answer ({usual} + {extra}) * {d}
+A: {(usual+extra)*d}
+R: {(usual+extra)*d} pages in all.
+
+=== catchup-km-week
+plan = 25..40
+done = 12..24
+d = 2..4
+if done < plan
+Q: Weekly plan says {plan} km and I've only done {done}. With {d:w} days left, how many km a day to catch up? One decimal.
+V: answer round(({plan} - {done}) / {d}, 1)
+A: {dec(Fraction(plan-done, d), 1)}
+R: You need {dec(Fraction(plan-done, d), 1)} km a day.
+
+=== catchup-feasible
+plan = 25..40
+done = 8..22
+d = 2..4
+cap = 8..12
+if done < plan
+Q: Still {plan - done} km behind, {d} days left, and I can do {cap} km a day at most. Can I get there?
+V: let need = {plan - done}
+let can = {d} * {cap}
+answer (fits: can >= need, need: need, can: can)
+A: (fits: {"true" if d*cap >= plan-done else "false"}, need: {plan-done}, can: {d*cap})
+R: {"Yes" if d*cap >= plan-done else "No"}, you need {plan-done} km and can manage {d*cap}.
+
+=== days-still-needed-rate
+tot = 100..300 / 10
+done = 20..90 / 10
+per = 4..9
+Q: Need {tot} km for the month, and I'm at {done}, doing {per} km a day. Days still needed?
+V: answer ceiling(({tot} - {done}) / {per})
+A: {ceil((tot-done)/per)}
+R: {ceil((tot-done)/per)} more days.
+
+=== finish-date-at-rate
+j = 0..20
+let s = date(2026, 8, 3) + days(j)
+tot = 200..400 / 20
+per = 8..16
+if tot % per == 0
+Q: I start on {s}, with {tot} pages to read at {per} pages a day. Counting that many days on from the start date, what date do I finish?
+V: answer {s} + ceiling({tot} / {per}) * 1 day
+A: {s + days(ceil(tot/per))}
+R: You'd be done around {s + days(ceil(tot/per))}.
+
+=== too-big-percent
+a = 4..9
+b = 12..20
+also: 100
+Q: Went from {a} km to {b} km in a week. How many percent bigger, to a whole number?
+V: answer round(({b} - {a}) / {a} * 100, 0)
+A: {dec((b-a)*100/a, 0)}
+R: {dec((b-a)*100/a, 0)}% bigger.
+
+=== daily-habit-streak-weeks
+d = 21..100
+also: 70
+Q: Day {d} of keeping it up. Is that over ten weeks?
+V: answer (fits: {d} > 70, d: {d})
+A: (fits: {"true" if d > 70 else "false"}, d: {d})
+R: {"Yes" if d > 70 else "No"}, you're on day {d}.
+
+=== hours-by-day
+a = 1..3
+b = 1..3
+c = 2..4
+Q: Piano hours: Monday {a:w}, Tuesday {b:w}, Wednesday {c:w}. Total so far?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} hours so far.
+
+=== practice-avg-day
+a = 25..55 / 5
+b = 25..55 / 5
+c = 25..55 / 5
+d = 25..55 / 5
+e = 25..55 / 5
+f = 25..55 / 5
+g = 25..55 / 5
+Q: Average daily practice over the week? {a}, {b}, {c}, {d}, {e}, {f}, {g} minutes. One decimal.
+V: let xs = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c+d+e+f+g, 7), 1)}
+R: You averaged {dec(Fraction(a+b+c+d+e+f+g, 7), 1)} minutes a day.
+
+=== min-and-max-day
+a = 5..30
+b = 5..30
+c = 5..30
+d = 5..30
+Q: Words learnt on four days: {a}, {b}, {c}, {d}. Best day and worst day?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (best: max(xs), worst: min(xs))
+A: (best: {max(a,b,c,d)}, worst: {min(a,b,c,d)})
+R: Best day {max(a,b,c,d)} words, worst day {min(a,b,c,d)}.
+
+=== class-minutes-hours
+n = 6..15
+m = 40..75 / 5
+also: 60
+Q: {n} classes of {m} minutes. How many hours of lessons?
+V: answer round({n} * {m} / 60, 2)
+A: {dec(Fraction(n*m, 60), 2)}
+R: {dec(Fraction(n*m, 60), 2)} hours.
+
+=== time-to-read-chapter
+p = 20..60 / 5
+m = 2..4
+Q: A chapter's {p} pages and I take {m} minutes a page. How long for the whole chapter, in hours and minutes?
+V: let t = {p} * {m} min
+answer (hours: floor(t / 1 h), minutes: t mod 1 h)
+A: (hours: {p*m//60}, minutes: {p*m%60} min)
+R: {p*m//60} hours and {p*m%60} minutes.
+
+=== hours-saved-year
+m = 10..25
+also: 365, 60
+Q: Learning shortcuts saves me {m} minutes a day. Over 365 days, how many hours is that, rounded to a whole number?
+V: answer round({m} * 365 / 60, 0)
+A: {dec(Fraction(m*365, 60), 0)}
+R: About {dec(Fraction(m*365, 60), 0)} hours a year.
+
+=== speed-up-race
+a = 30..36
+b = 26..29
+d = 6..10
+also: 60
+Q: I ran {d} km in {a} minutes in spring and {b} minutes in autumn. How many seconds faster per km am I? Round to a whole second.
+V: answer round(({a} - {b}) / {d} * 60, 0)
+A: {dec(Fraction((a-b)*60, d), 0)}
+R: You're about {dec(Fraction((a-b)*60, d), 0)} seconds faster per km.
+
+=== percent-of-day-practice
+m = 30..120 / 10
+also: 24, 60, 100
+Q: Practising {m} minutes a day. What percent of a 24-hour day is it, to one decimal?
+V: answer round({m} / (24 * 60) * 100, 1)
+A: {dec(Fraction(m*100, 1440), 1)}
+R: {dec(Fraction(m*100, 1440), 1)}% of the day.
+
+=== lap-pace-per-400
+sec = 80..130 / 5
+also: 400
+Q: A 400 m lap in {sec} seconds is what speed in km/h? One decimal.
+V: answer round(400 m / {sec} s / 1 km/h, 1)
+A: {dec(Fraction(400*3600, sec*1000), 1)}
+R: About {dec(Fraction(400*3600, sec*1000), 1)} km/h.
+
+=== chat-book-club
+a = 3..8
+b = 3..8
+Q: Book club read {a:w} chapters last week and {b:w} this week. How many together?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} chapters together.
+
+=== speed-miles-hour
+mi = 5..13
+h = 1..2
+m = 5..55 / 5
+also: 60
+Q: ran {mi} miles in {h} hour {m} minutes, what's the average speed in miles per hour (round to 1 decimal)?
+V: answer round({mi} / ({h} + {m} / 60), 1)
+A: {dec(Fraction(mi*60, h*60+m), 1)}
+R: About {dec(Fraction(mi*60, h*60+m), 1)} miles an hour.
+
+=== weeks-of-gym-year
+w = 12..52
+also: 7
+Q: I've been training for {w:w} weeks. How many days is that?
+V: answer {w} * 7
+A: {w*7}
+R: {w*7} days.
+
+=== daily-average-goal
+goal = 500..1500 / 100
+d = 20..31
+Q: To log {goal:,} minutes in {d} days I should do how many a day, rounded up?
+V: answer ceiling({goal} / {d})
+A: {ceil(goal/d)}
+R: {ceil(goal/d)} minutes a day.
+
+=== reading-ahead-or-behind
+d = 5..25
+tgt = 30..45
+done = 100..800 / 20
+if done != tgt * d
+Q: Target is {tgt} pages a day and today's day {d}. I've read {done} pages. Am I ahead or behind, and by how many pages?
+V: let want = {tgt} * {d}
+answer (ahead: {done} >= want, by: abs({done} - want))
+A: (ahead: {"true" if done >= tgt*d else "false"}, by: {abs(done - tgt*d)})
+R: {"Ahead" if done >= tgt*d else "Behind"} by {abs(done - tgt*d)} pages.
+=== quick-km-add
+a = 4..9
+b = 6..12
+Q: mon {a} km, thu {b} km, total?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} km.
+
+=== twice-a-week-plan
+n = 8..16
+also: 2
+Q: Twice a week for {n:w} weeks, how many workouts is that?
+V: answer 2 * {n}
+A: {2*n}
+R: {2*n} workouts.
+
+=== book-pages-fraction
+p = 240..480 / 40
+also: 3, 4
+Q: Three quarters of a {p}-page book read. Pages read?
+V: answer {p} * 3 / 4
+A: {p*3//4}
+R: You've read {p*3//4} pages.
+
+=== two-thirds-lengths
+n = 30..60 / 6
+also: 2, 3
+Q: Two thirds of my {n} lengths are done. How many is that?
+V: answer {n} * 2 / 3
+A: {n*2//3}
+R: {n*2//3} lengths are done.
+
+=== how-many-more-day-plan
+need = 10..20
+have = 3..9
+Q: Need {need} days of practice before the exam; got {have}. How many still?
+V: answer {need} - {have}
+A: {need - have}
+R: Another {need - have} days.
+
+=== bike-trips-week
+a = 12..30
+n = 3..6
+also: 2
+Q: Cycle commute is {a} km each way and I do it {n:w} days a week. How far is that each week there and back?
+V: answer 2 * {a} * {n}
+A: {2*a*n}
+R: {2*a*n} km a week.
+
+=== bike-fraction-done
+a = 40..100 / 5
+d = 10..90 / 5
+if d < a
+Q: Ride of {a} km, {d} km done. How much is left to ride?
+V: answer {a} - {d}
+A: {a - d}
+R: {a - d} km left.
+
+=== gym-weeks-membership
+fee = 25..60 / 5
+m = 3..12
+Q: {fee} euros a month for {m:w} months. What have I paid in total for the gym?
+V: answer {fee} * {m}
+A: {fee*m}
+R: {fee*m} euros.
+
+=== thirty-day-challenge
+d = 6..25
+also: 30
+Q: Day {d} of the thirty-day challenge. How many days remain?
+V: answer 30 - {d}
+A: {30 - d}
+R: {30 - d} days remain.
+
+=== streak-ends-weekday
+j = 0..30
+k = 30..90
+let s = date(2026, 2, 2) + days(j)
+Q: Streak starts {s}. What weekday is it {k} days after that?
+V: answer weekday({s} + {k} days)
+A: {weekday(s + days(k))}
+R: It would be a {weekday(s + days(k))}.
+
+=== extra-minutes-weekly
+base = 20..40 / 5
+extra = 5 | 10
+w = 4..8
+Q: Practice starts at {base} minutes a session and goes up {extra} minutes every week. After {w} weeks how long is a session?
+V: answer {base} + {extra} * {w}
+A: {base + extra*w}
+R: {base + extra*w} minutes a session.
+
+=== extra-minutes-total
+base = 20..40 / 5
+extra = 5 | 10
+Q: Weeks of {base}, {base + extra}, and {base + 2*extra} minutes of practice. Total minutes across those three weeks, if I practise once a week?
+V: answer {base} + {base + extra} + {base + 2*extra}
+A: {3*base + 3*extra}
+R: {3*base + 3*extra} minutes.
+
+=== distance-ladder
+a = 2..4
+also: 1, 2
+Q: Ladder session: {a} km, {a+1} km, {a+2} km, then back down to {a+1} and {a}. Total distance?
+V: let xs = [{a}, {a + 1}, {a + 2}, {a + 1}, {a}]
+answer sum(xs)
+A: {5*a + 4}
+R: {5*a + 4} km.
+
+=== laps-on-clock
+m = 20..50
+sec = 90..120 / 5
+also: 60
+Q: How many whole laps fit in {m} minutes if one lap takes me {sec} seconds?
+V: answer {m} * 60 div {sec}
+A: {m*60//sec}
+R: {m*60//sec} laps.
+
+=== time-for-n-laps
+n = 6..14
+sec = 90..130 / 5
+also: 60
+Q: {n} laps at {sec} seconds each. How many minutes, one decimal?
+V: answer round({n} * {sec} / 60, 1)
+A: {dec(Fraction(n*sec, 60), 1)}
+R: {dec(Fraction(n*sec, 60), 1)} minutes.
+
+=== cooldown-sched
+h = 6..7
+q = 10 | 20 | 40 | 50
+m = 35..50 / 5
+let s = h * 60 + q
+also: 10
+Q: Morning run starts {s:t}, runs {m} minutes, then a ten-minute stretch. When's the stretch over?
+V: answer time({h}, {q}) + {m} min + 10 min
+A: time({(s+m+10)//60}, {(s+m+10)%60})
+R: Stretching ends at {(s+m+10):t}.
+
+=== out-of-water
+h = 6..7
+m = 0 | 15 | 30 | 45
+n = 24..50 / 2
+Q: Pool opens at {h*60+m:t}. I dive in right then and each length takes me one minute. If I do {n} lengths, when do I get out?
+V: answer time({h}, {m}) + {n} min
+A: time({(h*60+m+n)//60}, {(h*60+m+n)%60})
+R: You're out at {(h*60+m+n):t}.
+
+=== running-late
+h = 17..19
+m = 0 | 15 | 30 | 45
+d = 40..70 / 5
+Q: Class begins at {h*60+m:T}; I need {d} minutes to get there on foot. Latest time to leave?
+V: answer time({h}, {m}) - {d} min
+A: time({(h*60+m-d)//60}, {(h*60+m-d)%60})
+R: Leave by {(h*60+m-d):T}.
+
+=== hours-between-sessions
+a = 6..9
+b = 17..20
+Q: Morning swim is at {a}:00 and evening run is at {b}:00. How many hours between them?
+V: answer (time({b}, 0) - time({a}, 0)) in h
+A: {b - a} h
+R: {b - a} hours apart.
+
+=== hundred-days
+j = 0..40
+let s = date(2026, 3, 2) + days(j)
+also: 100
+Q: Today is the first day of my challenge, {s}. When will it be 100 days later?
+V: answer {s} + 100 days
+A: {s + days(100)}
+R: That's {s + days(100)}.
+
+=== days-passed
+j = 0..60
+k = 20..120
+let s = date(2026, 1, 5) + days(j)
+let e = date(2026, 1, 5) + days(j + k)
+Q: Began on {s}. Now it's {e}. Number of days since I started?
+V: answer {e} - {s}
+A: {k} days
+R: {k} days since the start.
+
+=== weekday-today
+j = 0..60
+let d = date(2026, 5, 4) + days(j)
+Q: What day is {d}? I plan the next session for then.
+V: answer weekday({d})
+A: {weekday(d)}
+R: That's a {weekday(d)}.
+
+=== tallest-or-fastest
+a = Omar | Greta | Yuki | Pablo | Nia
+b = Omar | Greta | Yuki | Pablo | Nia
+c = Omar | Greta | Yuki | Pablo | Nia
+if a != b and b != c and a != c
+also: 3
+Q: {a}, {b} and {c} timed their laps. Place 1 is the fastest. {c} was slower than {b}, and {b} was slower than {a}. What places did they get?
+V: -- place 1 is the fastest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} > {b:l}
+    and {b:l} > {a:l}
+A: 1 solution {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {a} first, {b} second, {c} third.
+
+=== who-has-which-bottle
+a = Kim | Ola | Sven | Rosa
+b = Kim | Ola | Sven | Rosa
+if a != b
+Q: Our two training partners {a} and {b} each take a different drink to practice: water or an energy drink. {a} won't touch water. Who has what?
+V: type Drink is water or energy
+answer find {a:l}, {b:l} in Drink
+  where distinct({a:l}, {b:l})
+    and {a:l} != water
+A: 1 solution {a:l} = energy, {b:l} = water
+R: {a} takes the energy drink and {b} takes water.
+
+=== count-weights-dozens
+a = 3..6
+also: 12
+Q: {a:w} dozen reps... how many reps?
+V: answer {a} * 12
+A: {a*12}
+R: {a*12} reps.
+
+=== lengths-record-gap
+rec = 80..120 / 5
+mine = 40..75
+Q: Club record for lengths in one session is {rec}. I got {mine}. How many short of it?
+V: answer {rec} - {mine}
+A: {rec - mine}
+R: {rec - mine} lengths short.
+
+=== pages-so-far-three-days
+a = 15..45
+b = 20..50
+c = 10..40
+Q: Read {a} pages on Friday, {b} on Saturday and {c} on Sunday, so what's the weekend total?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} pages over the weekend.
+
+=== words-vs-limit
+limit = 1500..3000 / 250
+w = 900..3200 / 50
+Q: Essay limit is {limit:,} words and I've written {w:,}. Am I over?
+V: answer (fits: {w} <= {limit}, w: {w}, left: {limit} - {w})
+A: (fits: {"true" if w <= limit else "false"}, w: {w}, left: {limit - w})
+R: {"No" if w <= limit else "Yes"}, you're at {w:,} words against a limit of {limit:,}.
+
+=== writing-weeks
+w = 400..900 / 50
+d = 5..7
+tot = 20000..60000 / 5000
+Q: Writing {w} words a day, {d:w} days a week. How many weeks for a {tot:,} word manuscript, rounded up?
+V: answer ceiling({tot} / ({w} * {d}))
+A: {ceil(tot/(w*d))}
+R: {ceil(tot/(w*d))} weeks.
+
+=== vocab-test-pass
+k = 40..95
+also: 60, 100
+Q: Vocab quiz mark is {k} out of 100... what's that as a fraction of the pass mark of 60? Percent, one decimal.
+V: answer round({k} / 60 * 100, 1)
+A: {dec(Fraction(k*100, 60), 1)}
+R: That's {dec(Fraction(k*100, 60), 1)}% of the pass mark.
+
+=== flashcards-sessions
+c = 20..60 / 5
+s = 3..6
+Q: {c} flashcards per session, {s:w} sessions a day. Cards a day?
+V: answer {c} * {s}
+A: {c*s}
+R: {c*s} cards a day.
+
+=== days-until-vocab-goal
+g = 1000 | 1500 | 2000
+k = 300..900 / 50
+r = 10..25
+Q: Aiming for {g:,} words, know {k}. Can learn {r} each day. How many days left, rounding up?
+V: answer ceiling(({g} - {k}) / {r})
+A: {ceil((g-k)/r)}
+R: {ceil((g-k)/r)} days.
+
+=== stepcount-graph
+w1 = 40000..60000 / 1000
+w2 = 45000..70000 / 1000
+if w1 != w2
+Q: Total steps were {w1:,} in week one and {w2:,} in week two. Which week was bigger, and by how much?
+V: let w1 = {w1}
+let w2 = {w2}
+answer (bigger: if w1 > w2 then "week one" else "week two", by: abs(w1 - w2))
+A: (bigger: "{"week one" if w1 > w2 else "week two"}", by: {abs(w1-w2)})
+R: {"Week one" if w1 > w2 else "Week two"} was bigger, by {abs(w1-w2):,} steps.
+
+=== pool-lap-percent
+n = 8..22
+g = 30..40
+also: 100
+Q: {n} of my {g} lengths done. How much is left in percent?
+V: answer round(({g} - {n}) / {g} * 100, 1)
+A: {dec(Fraction((g-n)*100, g), 1)}
+R: {dec(Fraction((g-n)*100, g), 1)}% left.
+
+=== kms-from-laps
+laps = 5..20
+len = 250 | 333 | 400
+Q: Track laps are {len} m. {laps} laps... how far in km?
+V: answer {laps} * {len} m in km
+A: {dec(Fraction(laps*len, 1000), 3)} km
+R: {dec(Fraction(laps*len, 1000), 3)} km.
+
+=== minutes-saved-parkrun
+d = 2..8
+n = 4..10
+Q: Each parkrun I shave off about {d} minutes versus last year. Over {n:w} parkruns how many minutes is that?
+V: answer {d} * {n}
+A: {d*n}
+R: {d*n} minutes.
+
+=== share-of-weekly-goal-today
+t = 40..60 / 5
+d = 10..30 / 5
+also: 100
+Q: Weekly goal {t} km and today I ran {d} km. How much of the goal did today give me, in percent?
+V: answer round({d} / {t} * 100, 1)
+A: {dec(Fraction(d*100, t), 1)}
+R: {dec(Fraction(d*100, t), 1)}% of it.
+
+=== boxing-rounds
+r = 6..12
+m = 2..3
+Q: {r} rounds of {m} minutes of sparring. How long is the work part in total?
+V: answer {r} * {m}
+A: {r*m}
+R: {r*m} minutes of sparring.
+
+=== rowing-split
+d = 1500..2500 / 250
+m = 6..10
+also: 500
+Q: Rowed {d:,} m in {m} minutes. Split per 500 m in minutes, two decimals?
+V: answer round({m} / ({d} / 500), 2)
+A: {dec(Fraction(m*500, d), 2)}
+R: Your split is {dec(Fraction(m*500, d), 2)} minutes per 500 m.
+
+=== ski-days
+a = 3..7
+b = 4..9
+Q: Skied {a:w} days at Christmas and {b:w} in February. Days for the season so far?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} days.
+
+=== laps-a-day-over-week
+n = 3..9
+also: 7
+Q: {n} laps a day. What is it for a week?
+V: answer {n} * 7
+A: {n*7}
+R: {n*7} laps a week.
+
+=== days-needed-lengths
+tot = 200..400 / 25
+n = 20..40 / 4
+Q: Swim {tot} lengths in total, {n} a day. How many days until done?
+V: answer ceiling({tot} / {n})
+A: {ceil(tot/n)}
+R: {ceil(tot/n)} days.
+
+=== reps-increase-week
+a = 40..70 / 5
+b = 5..10
+Q: Last week I did {a} reps, and this week it's {b} more. This week's total?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} reps this week.
+
+=== swim-clock-return
+h = 5..7
+m = 0 | 30
+d = 55..80 / 5
+Q: Left at {h*60+m:t}, back {d} minutes later. What time did I get home?
+V: answer time({h}, {m}) + {d} min
+A: time({(h*60+m+d)//60}, {(h*60+m+d)%60})
+R: You were home at {(h*60+m+d):t}.
+
+=== finish-line-crowd
+a = 12..30
+also: 2
+if a % 2 == 0
+Q: {a} of us signed up for the fun run, and half bailed. How many are left?
+V: answer {a} - {a} / 2
+A: {a - a//2}
+R: {a - a//2} people are left.
+
+=== rest-between-sets-plan
+sets = 4..6
+m = 2..3
+Q: {sets} sets, and a {m}-minute rest after every set including the last. How long do I spend resting?
+V: answer {sets} * {m}
+A: {sets*m}
+R: {sets*m} minutes of rest.

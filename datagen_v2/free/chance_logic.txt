@@ -1,0 +1,2841 @@
+=== cafe-square-dice
+s = 3..11
+also: 6
+let w = 6 - abs(s - 7)
+Q: Board game night. I need exactly {s} on two dice to land on the café square. What are my odds?
+V: let ways = count a in 1..6, b in 1..6 where a + b = {s}
+answer (chance: ways / 6^2, percent: round(ways / 6^2 * 100))
+A: (chance: {w/36}, percent: {dec(w*100/36, 0)})
+R: That's {w/36}, about {dec(w*100/36, 0)}%.
+R: Roughly {dec(w*100/36, 0)}% — {w/36} of all throws.
+Q: and {s} or more?
+V: let ways = count a in 1..6, b in 1..6 where a + b >= {s}
+answer (chance: ways / 6^2, percent: round(ways / 6^2 * 100))
+A: (chance: {sum(1 for a in range(1,7) for b in range(1,7) if a+b >= s)/36}, percent: {dec(sum(1 for a in range(1,7) for b in range(1,7) if a+b >= s)*100/36, 0)})
+R: {s} or more comes up {sum(1 for a in range(1,7) for b in range(1,7) if a+b >= s)/36} of the time, about {dec(sum(1 for a in range(1,7) for b in range(1,7) if a+b >= s)*100/36, 0)}%.
+
+=== six-at-least-once
+n = 2..6
+let p = 1 - Fraction(5, 6)**n
+Q: If I roll one die {n:w} times, how likely is it that I see a six at least once?
+V: let none = (1 - 1/6)^{n}
+answer (chance: 1 - none, percent: round((1 - none) * 100))
+A: (chance: {p}, percent: {dec(p*100, 0)})
+R: About {dec(p*100, 0)}% — {p} to be exact.
+R: Pretty decent: roughly {dec(p*100, 0)}%.
+Q: And no six at all?
+V: answer (chance: (1 - 1/6)^{n}, percent: round((1 - 1/6)^{n} * 100))
+A: (chance: {1 - p}, percent: {dec((1-p)*100, 0)})
+R: No six at all happens about {dec((1-p)*100, 0)}% of the time.
+
+=== doubles-in-backgammon
+game = backgammon | Monopoly | Ludo | a dice game
+also: 6
+Q: whats the chance of rolling a double with two dice, playing {game}
+V: let doubles = count a in 1..6, b in 1..6 where a = b
+answer doubles / 6^2
+A: 1/6
+R: One in six: 1/6.
+R: 1/6 — a double turns up about once every six rolls.
+Q: and a double twice running?
+V: let doubles = count a in 1..6, b in 1..6 where a = b
+answer (doubles / 6^2)^2
+A: 1/36
+R: Twice in a row: 1/36.
+
+=== beat-my-sister-roll
+who = my sister | Dad | my mate | Grandpa
+also: 6
+Q: {who:c} and I each roll a die and the higher number wins, a tie means nobody does. What's the chance I win?
+V: let wins = count me in 1..6, them in 1..6 where me > them
+answer (chance: wins / 6^2, percent: round(wins / 6^2 * 100))
+A: (chance: 5/12, percent: 42)
+R: 5/12, so about 42%.
+R: About 42% — a tie eats the rest of the odds.
+Q: and a tie?
+V: let ties = count me in 1..6, them in 1..6 where me = them
+answer ties / 6^2
+A: 1/6
+R: A tie is 1/6.
+
+=== three-dice-total
+s = 4..17
+also: 6, 3
+let w = sum(1 for a in range(1,7) for b in range(1,7) for c in range(1,7) if a+b+c == s)
+Q: Throwing three dice at once. How many of the possible throws add up to {s}, and what chance is that?
+V: let hits = count a in 1..6, b in 1..6, c in 1..6 where a + b + c = {s}
+answer (throws: hits, chance: hits / 6^3)
+A: (throws: {w}, chance: {w/216})
+R: {w} throws make {s}, so the chance is {w/216}.
+R: {w} ways out of all of them — a chance of {w/216}.
+Q: what's that as a percent
+V: let hits = count a in 1..6, b in 1..6, c in 1..6 where a + b + c = {s}
+answer round(hits / 6^3 * 100, 1)
+A: {dec(Fraction(w, 216)*100, 1)}
+R: About {dec(Fraction(w, 216)*100, 1)}%.
+
+=== d20-needs
+k = 5..18
+let p = Fraction(21 - k, 20)
+Q: My rogue needs a {k} or better on the d20 to pick the lock. Percent chance?
+V: let good = count r in 1..20 where r >= {k}
+answer good / 20 * 100
+A: {p*100}
+R: {p*100}% — go on, roll it.
+R: You've got a {p*100}% shot at that lock.
+Q: what if I have advantage, roll twice and keep the best
+V: let good = count a in 1..20, b in 1..20 where max(a, b) >= {k}
+answer round(good / 20^2 * 100)
+A: {dec((1 - Fraction(k-1,20)**2)*100, 0)}
+R: With advantage it climbs to about {dec((1 - Fraction(k-1,20)**2)*100, 0)}%.
+
+=== odd-product-dice
+who = My little brother | Our teacher | The quiz | My dad
+also: 6
+Q: {who} rolls two dice and multiplies them. How likely is it the answer comes out odd?
+V: let odd = count a in 1..6, b in 1..6 where (a * b) mod 2 = 1
+answer odd / 6^2
+A: 1/4
+R: 0.25 — both dice have to come up odd.
+R: It's 0.25, a quarter of all rolls.
+Q: so an even answer is the rest?
+V: let even = count a in 1..6, b in 1..6 where (a * b) mod 2 = 0
+answer even / 6^2
+A: 0.75
+R: Yes, 0.75 — three times out of four.
+
+=== different-faces
+n = 2..4
+also: 6
+let p = Fraction(perm(6, n), 6**n)
+Q: chance that {n:w} dice all show different numbers?
+V: let ways = factorial(6) / factorial(6 - {n})
+answer (chance: ways / 6^{n}, percent: round(ways / 6^{n} * 100))
+A: (chance: {p}, percent: {dec(p*100, 0)})
+R: {p}, which is about {dec(p*100, 0)}%.
+R: About {dec(p*100, 0)}% that no two match.
+Q: and at least two matching?
+V: let ways = factorial(6) / factorial(6 - {n})
+answer round((1 - ways / 6^{n}) * 100)
+A: {dec((1 - p)*100, 0)}
+R: About {dec((1 - p)*100, 0)}% that at least two match.
+
+=== exact-heads
+n = 3..8
+k = 1..7
+if k < n
+let p = Fraction(comb(n, k), 2**n)
+Q: Toss a fair coin {n:w} times. Probability of exactly {k:w} head{k:s}?
+V: answer binomial({n}, {k}) / 2^{n}
+A: {p}
+R: It's {p}.
+R: Exactly {k:w} head{k:s} out of {n:w}: {p}.
+Q: as a percent, rounded
+V: answer round(binomial({n}, {k}) / 2^{n} * 100)
+A: {dec(p*100, 0)}
+R: About {dec(p*100, 0)}%.
+
+=== penalty-coin-tosses
+n = 3..7
+let p = 1 - Fraction(1, 2**n)
+Q: We flip for who takes the bins out, {n:w} flips in a row and I call heads every time. Odds I'm right at least once?
+V: answer (chance: 1 - (1/2)^{n}, percent: round((1 - (1/2)^{n}) * 100, 1))
+A: (chance: {p}, percent: {dec(p*100, 1)})
+R: Very good odds: {dec(p*100, 1)}%.
+R: {p}, about {dec(p*100, 1)}% — you'll almost surely hit one.
+
+=== all-same-coins
+n = 3..6
+let p = Fraction(2, 2**n)
+Q: I've got {n:w} coins in my hand and I throw them on the table. How likely is it they all land the same way up, all heads or all tails?
+V: answer 2 / 2^{n}
+A: {p}
+R: {p} — not very likely.
+R: That's {p}.
+Q: what if I add one more coin
+V: answer 2 / 2^({n} + 1)
+A: {Fraction(2, 2**(n + 1))}
+R: Then it drops to {Fraction(2, 2**(n + 1))}.
+
+=== more-heads-than-tails
+n = 3 | 5 | 7
+let p = Fraction(1, 2)
+Q: Flip {n:w} coins. What are the chances you get more heads than tails?
+V: answer sum([binomial({n}, h) for h in 0..{n} where h > {n} - h]) / 2^{n}
+A: 0.5
+R: Exactly 0.5 — with an odd number of coins, it's one or the other.
+R: 0.5, a fair split.
+
+=== coin-and-die
+side = heads | tails
+also: 6
+Q: Kids' game: you flip a coin and roll a die. You win if it's {side} and the die is more than four. Chance of winning?
+V: let wins = count coin in 1..2, die in 1..6 where coin = 1 and die > 4
+answer wins / (2 * 6)
+A: 1/6
+R: 1/6 — one game in six, on average.
+R: You'd win 1/6 of the time.
+Q: what if you need tails and an even number instead
+V: let wins = count coin in 1..2, die in 1..6 where coin = 2 and die mod 2 = 0
+answer wins / (2 * 6)
+A: 0.25
+R: That's 0.25 — a quarter of the games.
+
+=== heart-from-deck
+suit = heart | spade | club | diamond
+also: 52, 13, 3
+Q: what's the probability of pulling a {suit} from a full pack of cards
+V: answer 13 / 52
+A: 0.25
+R: 0.25, one card in four.
+R: It's 0.25.
+Q: and a {suit} that's also a picture card?
+V: answer 3 / 52
+A: 3/52
+R: That's 3/52 — only the jack, queen and king of {suit}s.
+
+=== two-aces-in-a-row
+deck = shuffled deck | fresh pack | well-shuffled deck
+also: 52, 4
+Q: Draw two cards from a {deck} without putting the first one back. Chance they're both aces?
+V: answer binomial(4, 2) / binomial(52, 2)
+A: 1/221
+R: Slim: 1/221.
+R: 1/221 — don't bet the house on it.
+Q: and if I put the first one back and shuffle before the second?
+V: answer (4 / 52)^2
+A: 1/169
+R: Then it's 1/169, a touch better.
+
+=== red-twice-replaced
+n = 2..4
+also: 52, 26
+let p = Fraction(1, 2**n)
+Q: Magic trick practice. My nephew picks a card, I put it back and shuffle, {n:w} times over. What are the odds every card he picked was red?
+V: answer (26 / 52)^{n}
+A: {p}
+R: {p}.
+R: It comes to {p}.
+Q: and if the cards don't go back in?
+V: answer binomial(26, {n}) / binomial(52, {n})
+A: {Fraction(comb(26, n), comb(52, n))}
+R: Without putting them back, {Fraction(comb(26, n), comb(52, n))}.
+
+=== five-card-hands
+k = 4..7
+also: 52
+Q: How many different {k:w}-card hands can you be dealt from a normal deck?
+V: answer binomial(52, {k})
+A: {comb(52, k)}
+R: {comb(52, k):,} different hands.
+R: There are {comb(52, k):,} of them.
+Q: and if the order they're dealt in mattered?
+V: answer factorial(52) / factorial(52 - {k})
+A: {perm(52, k)}
+R: Then {perm(52, k):,}.
+
+=== ace-in-two-cards
+game = blackjack | poker | a card game
+also: 52, 4
+Q: if you're dealt two cards in {game}, how likely is it that at least one is an ace? round to one decimal as a percent
+V: let no_ace = binomial(52 - 4, 2) / binomial(52, 2)
+answer round((1 - no_ace) * 100, 1)
+A: 14.9
+R: About 14.9%.
+R: Roughly 14.9% of two-card deals hold an ace.
+
+=== bag-one-red
+r = 2..9
+b = 2..9
+g = 1..6
+let p = Fraction(r, r + b + g)
+Q: There are {r} red, {b} blue and {g} green marbles in a bag. I pull one out without looking — what's the chance it's red?
+V: answer {r} / ({r} + {b} + {g})
+A: {p}
+R: {p}.
+R: The chance of red is {p}.
+Q: and that it's not green?
+V: answer ({r} + {b}) / ({r} + {b} + {g})
+A: {1 - Fraction(g, r + b + g)}
+R: Not green: {1 - Fraction(g, r + b + g)}.
+
+=== two-reds-no-return
+r = 3..8
+b = 2..8
+let p = Fraction(comb(r, 2), comb(r + b, 2))
+Q: {r:w} cherry sweets and {b:w} lemon ones in a jar. My kid grabs two without looking. Chances both are cherry?
+V: answer binomial({r}, 2) / binomial({r} + {b}, 2)
+A: {p}
+R: {p}.
+R: Both cherry: {p}.
+Q: hmm and one of each?
+V: answer {r} * {b} / binomial({r} + {b}, 2)
+A: {Fraction(r * b, comb(r + b, 2))}
+R: One of each comes to {Fraction(r * b, comb(r + b, 2))}.
+
+=== two-reds-put-back
+r = 2..7
+b = 3..9
+let p = Fraction(r, r + b)**2
+Q: A box holds {r} red counters and {b} yellow. I take one, note the colour, drop it back in, and take another. What are the odds of red both times?
+V: answer ({r} / ({r} + {b}))^2
+A: {p}
+R: {p}.
+R: Red twice in a row: {p}.
+
+=== socks-in-the-dark
+w = 3..10
+k = 2..8
+let p = Fraction(w, w + k) * Fraction(w - 1, w + k - 1)
+Q: Power cut, and my drawer has {w} white socks and {k} black ones all loose. I grab two. How likely is it I get a white pair? percent please, rounded
+V: let both_white = {w} / ({w} + {k}) * ({w} - 1) / ({w} + {k} - 1)
+answer round(both_white * 100)
+A: {dec(p*100, 0)}
+R: About {dec(p*100, 0)}%.
+R: Roughly {dec(p*100, 0)}% for a white pair.
+Q: and a black pair?
+V: let both_black = {k} / ({w} + {k}) * ({k} - 1) / ({w} + {k} - 1)
+answer round(both_black * 100)
+A: {dec(Fraction(k, w + k) * Fraction(k - 1, w + k - 1) * 100, 0)}
+R: A black pair is about {dec(Fraction(k, w + k) * Fraction(k - 1, w + k - 1) * 100, 0)}%.
+
+=== first-red-then-blue
+r = 2..6
+b = 2..6
+let p = Fraction(r, r + b) * Fraction(b, r + b - 1)
+Q: From a bag with {r} red and {b} blue beads I draw two, one after the other, without putting any back. What's the probability the first is red and the second blue?
+V: answer {r} / ({r} + {b}) * {b} / ({r} + {b} - 1)
+A: {p}
+R: {p}.
+R: Red then blue: {p}.
+Q: what about blue first, then red?
+V: answer {b} / ({r} + {b}) * {r} / ({r} + {b} - 1)
+A: {p}
+R: Same thing: {p}.
+
+=== raffle-tickets
+t = 2..20
+n = 100..500 / 50
+let p = Fraction(t, n)
+Q: I bought {t} raffle tickets at the school fair. They sold {n} altogether and there's one prize. What chance have I got?
+V: answer (chance: {t} / {n}, percent: round({t} / {n} * 100, 1))
+A: (chance: {p}, percent: {dec(p*100, 1)})
+R: About {dec(p*100, 1)}%.
+R: {p}, which is about {dec(p*100, 1)}%.
+Q: and if they draw two winners, without putting the first ticket back?
+V: let neither = binomial({n} - {t}, 2) / binomial({n}, 2)
+answer round((1 - neither) * 100, 1)
+A: {dec((1 - Fraction(comb(n - t, 2), comb(n, 2)))*100, 1)}
+R: With two draws, about {dec((1 - Fraction(comb(n - t, 2), comb(n, 2)))*100, 1)}% that at least one is yours.
+
+=== both-picked-for-trip
+n = 15..32
+k = 2..5
+who = Mia | my best friend | Jonah | my cousin
+let p = Fraction(comb(n - 2, k - 2), comb(n, k))
+Q: Our class has {n} kids and the teacher picks {k:w} at random for the museum trip. What's the chance that both {who} and I get picked?
+V: answer binomial({n} - 2, {k} - 2) / binomial({n}, {k})
+A: {p}
+R: {p}.
+R: Both of you: {p}.
+
+=== bookshelf-order
+n = 4..9
+what = books | photos | trophies | plants
+Q: In how many different orders can I line up {n:w} {what} on a shelf?
+V: answer factorial({n})
+A: {factorial(n)}
+R: {factorial(n):,} different orders.
+R: You could line them up {factorial(n):,} ways.
+Q: and if one particular one has to go at the left end?
+V: answer factorial({n} - 1)
+A: {factorial(n - 1)}
+R: Then {factorial(n - 1):,} ways.
+
+=== relay-runners
+n = 5..10
+k = 3..4
+Q: coach here. I have {n} runners and need {k:w} of them for the relay, and the running order matters. how many line-ups is that
+V: answer factorial({n}) / factorial({n} - {k})
+A: {perm(n, k)}
+R: {perm(n, k):,} possible line-ups.
+R: That's {perm(n, k):,} line-ups, coach.
+Q: and if order didn't matter, just who's on the team?
+V: answer binomial({n}, {k})
+A: {comb(n, k)}
+R: Then it's {comb(n, k)} different teams.
+
+=== committee-pick
+n = 6..15
+k = 2..4
+who = club | book group | allotment society | choir
+Q: Our {who} has {n} members and we must choose a committee of {k:w}. How many different committees are possible?
+V: answer binomial({n}, {k})
+A: {comb(n, k)}
+R: {comb(n, k)} different committees.
+R: You can form {comb(n, k)} of them.
+Q: and if one of the {k:w} has to be the chair?
+V: answer binomial({n}, {k}) * {k}
+A: {comb(n, k) * k}
+R: Then {comb(n, k) * k} ways, picking the chair too.
+
+=== outfits-count
+t = 3..8
+b = 2..5
+h = 2..4
+Q: Packing light for a week: {t} tops, {b} pairs of trousers and {h} pairs of shoes. How many outfits can I make with one of each?
+V: answer {t} * {b} * {h}
+A: {t*b*h}
+R: {t*b*h} different outfits.
+R: That's {t*b*h} combinations — plenty for a week.
+Q: what if I add a scarf I might or might not wear
+V: answer {t} * {b} * {h} * 2
+A: {t*b*h*2}
+R: With the scarf in or out, {t*b*h*2} outfits.
+
+=== handshakes-meeting
+n = 5..30
+Q: {n} people at a meeting and everybody shakes hands with everybody else once. How many handshakes?
+V: answer binomial({n}, 2)
+A: {n*(n-1)//2}
+R: {n*(n-1)//2} handshakes.
+R: That makes {n*(n-1)//2} handshakes in all.
+Q: three latecomers arrive and do the rounds too. total now?
+V: answer binomial({n} + 3, 2)
+A: {(n + 3) * (n + 2) // 2}
+R: {(n + 3) * (n + 2) // 2} handshakes now.
+
+=== handshakes-backwards
+n = 6..25
+let h = n*(n-1)//2
+Q: At the reunion there were {h} handshakes in total, every guest shaking hands with every other guest exactly once. How many guests came?
+V: answer find guests in 2..100 where binomial(guests, 2) = {h}
+A: guests = {n}
+R: {n} guests.
+R: There were {n} people at the reunion.
+
+=== pin-codes
+d = 4 | 5 | 6
+Q: how many PINs are there with {d:w} digits, any digit 0 to 9 allowed
+V: answer 10^{d}
+A: {10**d}
+R: {10**d:,} possible PINs.
+R: There are {10**d:,} of them.
+Q: and with no digit used twice?
+V: answer factorial(10) / factorial(10 - {d})
+A: {perm(10, d)}
+R: Without repeats, {perm(10, d):,}.
+
+=== bike-lock-guess
+d = 3..4
+s = 2..6
+Q: Forgot the code for my bike lock — {d:w} wheels, each with the digits 0 to 9. If each try takes me about {s} seconds, how long in hours could it take to go through every code?
+V: answer round(10^{d} * {s} s / 1 h, 1)
+A: {dec(Fraction(10**d * s, 3600), 1)}
+R: At most about {dec(Fraction(10**d * s, 3600), 1)} hours.
+R: Up to {dec(Fraction(10**d * s, 3600), 1)} hours if you're unlucky.
+
+=== password-letters
+n = 3..6
+also: 26
+Q: A password made of {n:w} lowercase letters, letters can repeat. How many possible passwords?
+V: answer 26^{n}
+A: {26**n}
+R: {26**n:,} passwords.
+R: There are {26**n:,} possibilities.
+Q: and if it can be lowercase or capitals
+V: answer (2 * 26)^{n}
+A: {52**n}
+R: Then {52**n:,}.
+
+=== licence-plate
+l = 2..3
+d = 3..4
+also: 26
+Q: A plate is {l:w} letters followed by {d:w} digits. How many plates can the scheme make?
+V: answer 26^{l} * 10^{d}
+A: {26**l * 10**d}
+R: {26**l * 10**d:,} plates.
+R: The scheme gives {26**l * 10**d:,} different plates.
+Q: and if no letter can be used twice on a plate?
+V: answer factorial(26) / factorial(26 - {l}) * 10^{d}
+A: {perm(26, l) * 10**d}
+R: Then {perm(26, l) * 10**d:,} plates.
+
+=== round-table-seating
+n = 4..8
+Q: dinner party, {n:w} of us at a round table. if we only care who sits next to whom, going round, not which chair, how many seatings are there?
+V: answer factorial({n} - 1)
+A: {factorial(n-1)}
+R: {factorial(n-1):,} seatings.
+R: Going round the table, there are {factorial(n-1):,} different arrangements.
+Q: and if we sat in a straight line instead?
+V: answer factorial({n})
+A: {factorial(n)}
+R: In a line, {factorial(n):,}.
+
+=== couple-together-row
+n = 4..8
+who = my parents | the twins | the newlyweds | Sam and Alex
+Q: {n:w} people in a row for a photo, and {who} insist on standing next to each other. How many ways can the row be arranged?
+V: answer factorial({n} - 1) * 2
+A: {factorial(n-1)*2}
+R: {factorial(n-1)*2:,} ways.
+R: With the pair glued together, {factorial(n-1)*2:,} arrangements.
+Q: and if they refused to stand together instead?
+V: answer factorial({n}) - factorial({n} - 1) * 2
+A: {factorial(n) - factorial(n-1)*2}
+R: Then {factorial(n) - factorial(n-1)*2:,} arrangements.
+
+=== tennis-pairs
+n = 2..5
+Q: {n*2} players at the club tonight and we want to split everyone into pairs for doubles. How many ways can we pair them all up?
+V: let players = {n*2}
+answer factorial(players) / (2^(players / 2) * factorial(players / 2))
+A: {factorial(2*n) // (2**n * factorial(n))}
+R: {factorial(2*n) // (2**n * factorial(n)):,} ways to pair everyone.
+R: There are {factorial(2*n) // (2**n * factorial(n)):,} pairings.
+
+=== pizza-toppings
+n = 5..12
+k = 2..3
+Q: pizza place lets you pick {k:w} different toppings from {n}. How many different pizzas?
+V: answer binomial({n}, {k})
+A: {comb(n, k)}
+R: {comb(n, k)} different pizzas.
+R: You could try {comb(n, k)} combos.
+Q: what if you could have any number of toppings, even none
+V: answer 2^{n}
+A: {2**n}
+R: Then {2**n:,} different pizzas.
+
+=== anagram-word
+word = LEMON | TIGER | PLANT | CHAIR | BREAD
+Q: How many ways can you rearrange the letters of {word}? They're all different.
+V: answer factorial(length("{word}"))
+A: 120
+R: 120 ways, counting {word} itself.
+R: There are 120 arrangements.
+Q: and if the first letter has to stay where it is?
+V: answer factorial(length("{word}") - 1)
+A: 24
+R: Then 24.
+
+=== anagram-repeats
+word = APPLE | LETTER | BANANA | PEPPER | COFFEE | PAPAYA
+let n = factorial(len(word)) // prod(factorial(word.count(c)) for c in set(word))
+Q: Scrabble question: how many different arrangements of the letters in {word} are there? Some letters repeat, so swapping two of the same doesn't count.
+V: let word = "{word}"
+answer length(unique(permutations([get(word, i) for i in 1..length(word)])))
+A: {n}
+R: {n} different arrangements.
+R: Only {n}, once the repeated letters are taken into account.
+
+=== socks-sure-pair
+c = 3..6
+Q: My sock drawer has socks in {c:w} colours, loads of each, and it's dark. How many do I have to pull out to be certain I've got two that match?
+V: answer {c} + 1
+A: {c + 1}
+R: {c + 1} socks — then two must share a colour.
+R: Pull out {c + 1} and you're guaranteed a pair.
+
+=== gumball-sure-red
+r = 3..10
+b = 3..10
+g = 2..8
+Q: The gumball jar has {r} red, {b} blue and {g} green. I really want a red one. How many would I have to take, worst case, to be sure of getting at least one red?
+V: answer {b} + {g} + 1
+A: {b + g + 1}
+R: {b + g + 1} — in the worst case all the blue and green come first.
+R: Worst case you'd need {b + g + 1} gumballs.
+Q: and to be sure of two reds?
+V: answer {b} + {g} + 2
+A: {b + g + 2}
+R: Then {b + g + 2}.
+
+=== beads-same-colour
+k = 2..5
+Q: Blindfolded, pulling beads from a tub of red, yellow, white and purple beads. How many to be sure I have {k:w} of the same colour?
+V: let colours = length(["red", "yellow", "white", "purple"])
+answer colours * ({k} - 1) + 1
+A: {4*(k-1)+1}
+R: {4*(k-1)+1} beads guarantee {k:w} of one colour.
+R: You'd need {4*(k-1)+1} to be sure.
+
+=== every-colour-worst
+r = 4..12
+b = 4..12
+g = 4..12
+Q: worst case, how many pens must I grab out of a box with {r} red, {b} black and {g} blue pens, without looking, to be sure I have every colour?
+V: let worst = max([{r} + {b}, {r} + {g}, {b} + {g}])
+answer worst + 1
+A: {max(r+b, r+g, b+g) + 1}
+R: {max(r+b, r+g, b+g) + 1} pens.
+R: You need {max(r+b, r+g, b+g) + 1} to be certain of all three colours.
+
+=== cards-same-suit
+k = 2..5
+also: 4, 52, 13
+Q: How many cards do I need to draw from a deck to be sure that {k:w} of them are the same suit?
+V: answer 4 * ({k} - 1) + 1
+A: {4*(k-1) + 1}
+R: {4*(k-1) + 1} cards.
+R: Draw {4*(k-1) + 1} and at least {k:w} must share a suit.
+Q: and to be sure of {k:w} hearts specifically?
+V: answer 52 - 13 + {k}
+A: {39 + k}
+R: For {k:w} hearts you'd need {39 + k} cards.
+
+=== shared-birth-month
+k = 2..4
+Q: What's the smallest group of people where {k:w} of them are certain to share a birth month?
+V: answer 12 * ({k} - 1) + 1
+A: {12*(k-1)+1}
+R: {12*(k-1)+1} people.
+R: With {12*(k-1)+1}, {k:w} must share a month.
+
+=== birthday-match
+n = 10..40
+let q = prod(Fraction(365 - i, 365) for i in range(n))
+Q: {n} people in my office. What are the chances at least two of us share a birthday? ignore leap years
+V: let all_different = product([(365 - i) / 365 for i in 0..{n} - 1])
+answer round((1 - all_different) * 100)
+A: {dec((1 - q)*100, 0)}
+R: About {dec((1 - q)*100, 0)}% — higher than most people guess.
+R: Roughly {dec((1 - q)*100, 0)}%.
+
+=== guessing-quiz
+m = 3..8
+o = 3..5
+let p = 1 - Fraction(o - 1, o)**m
+Q: I didn't revise. The quiz is {m:w} questions, each with {o:w} options, and I'll guess every one. What's the chance I get at least one right?
+V: answer round((1 - (1 - 1/{o})^{m}) * 100)
+A: {dec(p*100, 0)}
+R: About {dec(p*100, 0)}% for at least one right.
+R: Roughly {dec(p*100, 0)}% — not bad for pure guessing.
+Q: and all of them right?
+V: answer (1/{o})^{m}
+A: {Fraction(1, o**m)}
+R: All right is just {Fraction(1, o**m)}.
+
+=== rain-every-day
+p = 20..80 / 10
+n = 2..5
+let q = Fraction(p, 100)**n
+Q: Forecast says {p}% chance of rain each day of our {n:w}-day camping trip. If the days are independent, what are the odds it rains every single day?
+V: answer round({p}%^{n} * 100, 1)
+A: {dec(q*100, 1)}
+R: About {dec(q*100, 1)}%.
+R: Every day wet: roughly {dec(q*100, 1)}%.
+Q: and at least one dry day?
+V: answer round((1 - {p}%^{n}) * 100, 1)
+A: {dec((1-q)*100, 1)}
+R: About {dec((1-q)*100, 1)}% for at least one dry day.
+
+=== key-on-the-ring
+k = 4..12
+t = 2..3
+Q: There's {k:w} keys on the caretaker's ring and only one opens the shed. Trying them at random, never the same one twice, what's the chance I find it within {t:w} tries?
+V: answer {t} / {k}
+A: {Fraction(t, k)}
+R: {Fraction(t, k)}.
+R: It's {Fraction(t, k)} to have it open by then.
+Q: and within {t + 1:w} tries?
+V: answer ({t} + 1) / {k}
+A: {Fraction(t + 1, k)}
+R: Then {Fraction(t + 1, k)}.
+
+=== spinner-twice
+n = 4..10
+k = 1..5
+if k < n
+let p = Fraction(k, n)**2
+Q: A spinner has {n} equal sections and {k} of them are red. Spin it twice — how likely is red both times?
+V: answer ({k} / {n})^2
+A: {p}
+R: {p}.
+R: Red twice: {p}.
+
+=== lucky-dip
+w = 2..6
+n = 20..60 / 5
+Q: lucky dip at the fete, {n} parcels, {w} with a prize. I get two goes and the parcels don't go back in. chance of at least one prize?
+V: let no_prize = binomial({n} - {w}, 2) / binomial({n}, 2)
+answer (chance: 1 - no_prize, percent: round((1 - no_prize) * 100))
+A: (chance: {1 - Fraction(comb(n - w, 2), comb(n, 2))}, percent: {dec((1 - Fraction(comb(n - w, 2), comb(n, 2)))*100, 0)})
+R: About {dec((1 - Fraction(comb(n - w, 2), comb(n, 2)))*100, 0)}%.
+R: {1 - Fraction(comb(n - w, 2), comb(n, 2))}, around {dec((1 - Fraction(comb(n - w, 2), comb(n, 2)))*100, 0)}%.
+
+=== lottery-odds
+n = 30..59
+k = 5..6
+Q: Our lottery picks {k:w} numbers out of {n}. If I buy one ticket, what are the odds of matching them all? Just the one-in-how-many number.
+V: answer binomial({n}, {k})
+A: {comb(n, k)}
+R: One in {comb(n, k):,}.
+R: About as likely as a one in {comb(n, k):,} shot — exactly that.
+
+=== tallest-of-three
+a = Ana | Ben | Cara | Dev | Eli | Femi | Gus | Hana
+b = Ivo | Kim | Lena | Nia | Omar | Pia | Raj | Tess
+c = Uma | Wes | Yuki | Zoe | Liam | Maya | Noor | Theo
+also: 3
+Q: {a} is taller than {b}, and {c} is taller than {a}. Who's the tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {c} is the tallest.
+R: {c} — then {a}, then {b}.
+Q: and the shortest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {b} is the shortest.
+
+=== oldest-cousins
+a = Rosa | Ines | Kofi | Arjun | Mila | Tom
+b = Lars | Ada | Joel | Sofia | Nico | Bea
+c = Hugo | Iris | Malik | Vera | Ola | Finn
+if a != b and b != c and a != c
+also: 3
+Q: my three cousins: {a} is younger than {b}, but older than {c}. which one is the oldest?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} is the oldest.
+R: The oldest is {b}, and {c} is the baby of the three.
+Q: and the youngest?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {c} is the youngest.
+
+=== race-middle-runner
+a = Priya | Jonas | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+also: 3
+Q: Three of them ran the 5k. {a} finished behind {c}, and {b} finished behind {a}. Who came in the middle?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {a} came in the middle.
+R: {a} was second, between {c} and {b}.
+Q: ok and who won it?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {c} won it.
+
+=== heaviest-suitcase
+a = mine | the red one | the big blue one
+b = Dad's | Mum's | my brother's
+c = the duffel | the backpack | the trunk
+Q: Packing the car. Three bags: {a} is lighter than {b}, {c} is heavier than {b}. Which is the heaviest, so it goes in first?
+V: -- place 1 is the heaviest
+answer find bag_a, bag_b, bag_c in 1..3
+  where distinct(bag_a, bag_b, bag_c)
+    and bag_b < bag_a
+    and bag_c < bag_b
+A: bag_a = 3, bag_b = 2, bag_c = 1
+R: {c:c} is the heaviest — load it first.
+R: {c:c}, then {b}, then {a}.
+
+=== four-heights
+a = Ana | Ben | Cara | Dev | Eli
+b = Femi | Gus | Hana | Ivo | Kim
+c = Lena | Nia | Omar | Pia | Raj
+d = Tess | Uma | Wes | Yuki | Zoe
+also: 4
+Q: Four kids lined up for the class photo by height. {b} is taller than {d}. {a} is shorter than {c} but taller than {b}. Who's at the tall end of the line, and who's at the short end?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} < {d:l}
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4
+R: {c} is at the tall end and {d} at the short end.
+R: Tallest {c}, shortest {d}.
+Q: and who's the second tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} < {d:l}
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4
+R: {a} is second tallest.
+
+=== who-arrived-first
+a = Jo | Kai | Lin | Mats
+b = Nell | Ozzy | Pat | Quinn
+c = Rob | Sian | Ted | Viv
+also: 3
+Q: Who got to the office first today? {a} arrived after {c}. {b} arrived before {c}.
+V: -- place 1 arrived first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {b:l} < {c:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {b} got there first.
+R: {b} was first in, then {c}, then {a}.
+Q: and who rolled in last?
+V: -- place 1 arrived first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {b:l} < {c:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {a} was last in.
+
+=== quiz-scores-rank
+a = Amir | Beth | Cleo | Dani
+b = Eva | Frank | Gita | Hal
+c = Ida | Jamal | Kara | Luis
+d = Mona | Ned | Olga | Pete
+also: 4
+Q: pub quiz results, no ties: team {a} beat team {b}, team {d} beat team {a}, and team {c} came last. what was the order?
+V: -- place 1 won
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {b:l}
+    and {d:l} < {a:l}
+    and {c:l} = 4
+A: {a:l} = 2, {b:l} = 3, {c:l} = 4, {d:l} = 1
+R: {d} won, then {a}, then {b}, with {c} last.
+R: Team {d} first, {a} second, {b} third, {c} last.
+
+=== fastest-swimmer
+a = Nadia | Owen | Pablo | Rhea
+b = Selma | Toby | Ulla | Vik
+c = Wanda | Xavi | Yara | Zack
+also: 3
+Q: In the pool, {a} is slower than {b}. {c} is faster than {b}. Who's quickest, who's slowest?
+V: -- place 1 is the fastest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {c:l} < {b:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} is quickest, {a} slowest.
+R: Fastest is {c}; {a} brings up the rear.
+
+=== two-sisters-older
+a = Mira | Jess | Alba | Noa
+b = Kate | Lou | Ines | Bo
+Q: {a} isn't older than {b}, and they're not twins. Which one is the older sister?
+V: -- place 1 is the older
+answer find {a:l}, {b:l} in 1..2
+  where distinct({a:l}, {b:l})
+    and not ({a:l} < {b:l})
+A: {a:l} = 2, {b:l} = 1
+R: {b} is the older one.
+R: {b} — {a} is the younger sister.
+
+=== five-in-a-queue
+a = Ana | Ben | Cara | Dev
+b = Eli | Femi | Gus | Hana
+c = Ivo | Kim | Lena | Nia
+d = Omar | Pia | Raj | Tess
+e = Uma | Wes | Yuki | Zoe
+also: 5
+Q: Five of us queuing for the ice cream van. {c} is right at the front. {a} is behind {e}. {b} is last. {e} is behind {d}. Who's in the middle of the queue?
+V: -- place 1 is the front
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {c:l} = 1
+    and {e:l} < {a:l}
+    and {b:l} = 5
+    and {d:l} < {e:l}
+A: {a:l} = 4, {b:l} = 5, {c:l} = 1, {d:l} = 2, {e:l} = 3
+R: {e} is in the middle.
+R: {e} — third of five, with {c} and {d} ahead.
+
+=== richest-guessing
+a = Uncle Bob | Aunt Pat | Cousin Lee
+b = Grandad | Nana | Uncle Raj
+also: 3
+Q: Family gossip: {a} has more money than {b}, and Mum has more than {a}. Out of the three, who has the least?
+V: -- place 1 has the most
+answer find mum, relative_a, relative_b in 1..3
+  where distinct(mum, relative_a, relative_b)
+    and relative_a < relative_b
+    and mum < relative_a
+A: mum = 1, relative_a = 2, relative_b = 3
+R: {b} has the least.
+R: {b} — Mum's on top, then {a}.
+
+=== score-ladder-four
+a = Rory | Sara | Teo | Una
+b = Vince | Wren | Xena | Yves
+c = Zara | Abe | Bree | Cal
+d = Dora | Ezra | Fay | Gil
+also: 4
+Q: darts night. {d} scored less than {c}. {a} scored more than {c}. {b} scored less than {d}. nobody tied. who won and who came last?
+V: -- place 1 scored most
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} < {d:l}
+    and {a:l} < {c:l}
+    and {d:l} < {b:l}
+A: {a:l} = 1, {b:l} = 4, {c:l} = 2, {d:l} = 3
+R: {a} won and {b} came last.
+R: Winner {a}, last place {b}.
+
+=== heights-in-cm
+a = Lea | Mo | Kit | Ana
+b = Bram | Cyd | Dax | Eve
+c = Fern | Gio | Hal | Ivy
+x = 3..12
+y = 2..9
+h = 140..185
+Q: {c} is {h} cm. {b} is {y} cm taller than {c}, and {a} is {x} cm shorter than {b}. How tall is {a}, and who's tallest of the three?
+V: let {c:l} = {h} cm
+let {b:l} = {c:l} + {y} cm
+let {a:l} = {b:l} - {x} cm
+answer ({a:l}: {a:l}, tallest: max([{a:l}, {b:l}, {c:l}]))
+A: ({a:l}: {h + y - x} cm, tallest: {h + y} cm)
+R: {a} is {h + y - x} cm, and {b} is the tallest at {h + y} cm.
+R: {h + y - x} cm for {a}; {b} tops the three at {h + y} cm.
+
+=== ages-chain
+a = Tilly | Rafi | Ezra | June
+b = Otto | Lyra | Seb | Nina
+c = Jude | Cora | Alvin | Pia
+x = 2..6
+y = 3..9
+g = 4..14
+Q: {a} is {x:w} years older than {b}. {c} is {y} years older than {a}. {b} is {g}. How old is {c}?
+V: let {b:l} = {g}
+let {a:l} = {b:l} + {x}
+answer {a:l} + {y}
+A: {g + x + y}
+R: {c} is {g + x + y}.
+R: {g + x + y} years old.
+Q: and how many years between {b} and {c}?
+V: answer {x} + {y}
+A: {x + y}
+R: {x + y} years.
+
+=== book-club-middle-age
+a = Sven | Rina | Abdul | Ottilie
+b = Paz | Dmitri | Wilma | Kenji
+c = Lotte | Harun | Maeve | Silas
+also: 3
+Q: Of {a}, {b} and {c}: {b} is not the oldest, {c} is younger than {a}, and {b} is older than {c}. who's the middle one?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != 1
+    and {a:l} < {c:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {b} is the middle one.
+R: {b} — younger than {a}, older than {c}.
+
+=== who-is-fastest-two-facts
+a = the bus | the tram | the ferry
+b = the train | the metro | the coach
+also: 3
+Q: Getting to town, {a} is slower than cycling, and {b} is faster than cycling. Of {a}, {b} and my bike, what's fastest?
+V: -- place 1 is the fastest
+answer find slow_one, fast_one, bike in 1..3
+  where distinct(slow_one, fast_one, bike)
+    and bike < slow_one
+    and fast_one < bike
+A: slow_one = 3, fast_one = 1, bike = 2
+R: {b:c} is the fastest.
+R: {b:c}, then your bike, then {a}.
+
+=== three-chairs-row
+a = Ana | Ben | Cara | Dev | Eli
+b = Femi | Gus | Hana | Ivo | Kim
+c = Lena | Nia | Omar | Pia | Raj
+also: 3
+Q: Three chairs in a row at the cinema. {a} won't sit at either end, and {b} sits somewhere to the left of {c}. Who's in which seat, counting from the left?
+V: -- seats 1 to 3 from the left
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != 1
+    and {a:l} != 3
+    and {b:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} on the left, {a} in the middle, {c} on the right.
+R: Left to right: {b}, {a}, {c}.
+
+=== four-seats-bench
+a = Tess | Uma | Wes | Yuki
+b = Zoe | Liam | Maya | Noor
+c = Theo | Rosa | Ines | Kofi
+d = Arjun | Mila | Lars | Ada
+also: 4
+Q: Park bench, four spots, numbered from the left. {a} takes the first spot. {b} sits right next to {a}. {c} won't sit next to {b}. Where does {d} end up?
+V: -- spots 1 to 4 from the left
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = 1
+    and abs({b:l} - {a:l}) = 1
+    and abs({c:l} - {b:l}) != 1
+A: {a:l} = 1, {b:l} = 2, {c:l} = 4, {d:l} = 3
+R: {d} ends up in the third spot.
+R: {d} sits third, between {b} and {c}.
+
+=== who-has-which-pet
+a = Ana | Ben | Cara | Dev
+b = Eli | Femi | Gus | Hana
+c = Ivo | Kim | Lena | Nia
+Q: {a}, {b} and {c} each have one pet: a cat, a dog and a fish, all different. {b} has no fish. {b} and {c} are both allergic to cats. Who has what?
+V: type Pet is cat or dog or fish
+answer find {a:l}, {b:l}, {c:l} in Pet
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != fish
+    and {b:l} != cat
+    and {c:l} != cat
+A: {a:l} = cat, {b:l} = dog, {c:l} = fish
+R: {a} has the cat, {b} the dog and {c} the fish.
+R: Cat for {a}, dog for {b}, fish for {c}.
+Q: so who's got the dog?
+V: type Pet is cat or dog or fish
+answer find {a:l}, {b:l}, {c:l} in Pet
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != fish
+    and {b:l} != cat
+    and {c:l} != cat
+A: {a:l} = cat, {b:l} = dog, {c:l} = fish
+R: The dog is {b}'s.
+
+=== drinks-order-mixup
+a = Omar | Pia | Raj | Tess
+b = Uma | Wes | Yuki | Zoe
+c = Liam | Maya | Noor | Theo
+Q: The waiter mixed up our order. One tea, one coffee, one juice. {c} never drinks coffee, {b} can't stand juice, and {a} ordered something hot but not tea. So who gets the juice?
+V: type Drink is tea or coffee or juice
+answer find {a:l}, {b:l}, {c:l} in Drink
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} != coffee
+    and {b:l} != juice
+    and {a:l} != juice
+    and {a:l} != tea
+A: {a:l} = coffee, {b:l} = tea, {c:l} = juice
+R: The juice goes to {c}.
+R: {c} gets the juice; {a} the coffee and {b} the tea.
+
+=== jobs-of-three
+a = Rosa | Ines | Kofi | Arjun
+b = Mila | Lars | Ada | Joel
+c = Sofia | Nico | Bea | Hugo
+Q: Three neighbours: a baker, a nurse and a pilot, one each. {a} works nights at the hospital. {c} is scared of flying. What does {b} do?
+V: type Job is baker or nurse or pilot
+answer find {a:l}, {b:l}, {c:l} in Job
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = nurse
+    and {c:l} != pilot
+A: {a:l} = nurse, {b:l} = pilot, {c:l} = baker
+R: {b} is the pilot.
+R: {b} flies the planes — {c} bakes and {a} nurses.
+Q: and who's the baker then?
+V: type Job is baker or nurse or pilot
+answer find {a:l}, {b:l}, {c:l} in Job
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = nurse
+    and {c:l} != pilot
+A: {a:l} = nurse, {b:l} = pilot, {c:l} = baker
+R: {c} is the baker.
+
+=== car-colours-street
+a = Iris | Malik | Vera | Ola
+b = Finn | Priya | Jonas | Elif
+c = Marco | Sanne | Kwame | Lucia
+Q: three cars on our drive, red blue and silver, and they belong to {a}, {b} and {c}. {a}'s isn't red. {b}'s isn't silver and isn't red either. whose is the red one
+V: type Colour is red or blue or silver
+answer find {a:l}, {b:l}, {c:l} in Colour
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != red
+    and {b:l} != silver
+    and {b:l} != red
+A: {a:l} = silver, {b:l} = blue, {c:l} = red
+R: The red one is {c}'s.
+R: {c}'s — {b} drives the blue and {a} the silver.
+
+=== sports-four-friends
+a = Ravi | Greta | Tariq | Hanna
+b = Diego | Oskar | Amara | Leon
+c = Chloe | Yusuf | Ilse | Sven
+d = Rina | Abdul | Paz | Dmitri
+Q: My four friends each play a different sport: tennis, golf, rugby, chess. {a} plays tennis. {b} doesn't do rugby or chess. {c} has never played chess. What does {d} play?
+V: type Sport is tennis or golf or rugby or chess
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Sport
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = tennis
+    and {b:l} != rugby
+    and {b:l} != chess
+    and {c:l} != chess
+A: {a:l} = tennis, {b:l} = golf, {c:l} = rugby, {d:l} = chess
+R: {d} plays chess.
+R: Chess for {d}; {b} golfs and {c} plays rugby.
+
+=== desks-in-a-row
+a = Wilma | Kenji | Lotte | Harun
+b = Maeve | Silas | Tilly | Rafi
+c = Ezra | June | Otto | Lyra
+also: 3
+Q: New office, three desks along the window for {a}, {b} and {c}, desk one nearest the door. {b} wants to be furthest from the door. {c} doesn't want the desk by the door. Who gets which desk?
+V: -- desk 1 is by the door
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = 3
+    and {c:l} != 1
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} by the door, {c} in the middle, {b} at the far end.
+R: Desk one {a}, desk two {c}, desk three {b}.
+
+=== wedding-table-ends
+a = Seb | Nina | Jude | Cora
+b = Alvin | Rory | Sara | Teo
+c = Una | Vince | Wren | Xena
+d = Yves | Zara | Abe | Bree
+also: 4
+Q: Sorting out the top table, four seats in a line. {a} and {b} must sit together with {a} on {b}'s left, {c} wants an end seat, and {d} has to be in seat two. Seats go one to four from the left. Who sits where?
+V: -- seats 1 to 4 from the left
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} - {a:l} = 1
+    and ({c:l} = 1 or {c:l} = 4)
+    and {d:l} = 2
+A: {a:l} = 3, {b:l} = 4, {c:l} = 1, {d:l} = 2
+R: From the left: {c}, {d}, {a}, {b}.
+R: {c} in seat one, {d} in two, {a} in three and {b} in four.
+
+=== broken-vase
+a = Ana | Ben | Cara | Dev
+b = Eli | Femi | Gus | Hana
+c = Ivo | Kim | Lena | Nia
+Q: One of my three kids broke the vase. {a} says "it was {b}". {b} says "it wasn't me". {c} says "it wasn't {a}". I happen to know only one of them is telling the truth. Who did it?
+V: type Kid is {a:l} or {b:l} or {c:l}
+answer find culprit in Kid
+  where length([s for s in [culprit = {b:l}, culprit != {b:l}, culprit != {a:l}] where s]) = 1
+A: culprit = {a:l}
+R: It was {a}.
+R: {a} broke it — only {b} was telling the truth.
+
+=== rain-cinema-popcorn
+food = popcorn | nachos | ice cream
+Q: Rule in our house: if it rains on Saturday we go to the cinema, and whenever we go to the cinema we get {food}. It's raining this Saturday. Are we getting {food}?
+V: answer find rain, cinema, snack in Bool
+  where (rain implies cinema)
+    and (cinema implies snack)
+    and rain
+A: rain = true, cinema = true, snack = true
+R: Yes, {food} it is.
+R: Yes — rain means cinema, and cinema means {food}.
+Q: ok but say we did get {food}. does that mean it rained?
+V: answer (rained: some rain, cinema in Bool: (rain implies cinema) and rain,
+  dry: some rain, cinema in Bool: (rain implies cinema) and not rain)
+A: (rained: true, dry: true)
+R: No, you can't tell — {food} fits a dry Saturday as well as a wet one.
+R: Not necessarily; both a rainy and a dry day fit the rules.
+
+=== shop-lights
+place = the bakery | the corner shop | the chippy | the pharmacy
+Q: Whenever {place} is open, its sign is lit. I just walked past and the sign was off. Is {place} open?
+V: answer find open, lit in Bool
+  where (open implies lit)
+    and not lit
+A: open = false, lit = false
+R: No, it's closed.
+R: Closed — if it were open, the sign would be on.
+
+=== ana-comes-ben-comes
+a = Ana | Rosa | Kofi | Mila
+b = Ben | Lars | Joel | Nico
+Q: If {a} comes to the party, {b} comes too. {b} turned up. So {a} is here as well, right?
+V: answer (here: some {a:l}, {b:l} in Bool: ({a:l} implies {b:l}) and {b:l} and {a:l},
+  not_here: some {a:l}, {b:l} in Bool: ({a:l} implies {b:l}) and {b:l} and not {a:l})
+A: (here: true, not_here: true)
+R: Not necessarily — {b} might have come without {a}.
+R: You can't tell from that; {b} coming doesn't prove {a} did.
+
+=== either-car
+a = Tom | Jess | Priya | Dan
+b = Leila | Marcus | Ruth | Kai
+Q: Either {a} or {b} drives tomorrow, not both. {b}'s licence has expired. Who drives?
+V: answer find {a:l}, {b:l} in Bool
+  where {a:l} != {b:l}
+    and not {b:l}
+A: {a:l} = true, {b:l} = false
+R: {a} drives.
+R: {a} — with {b}'s licence expired, it has to be.
+
+=== beach-or-not
+warm = 1 | 0
+windy = 1 | 0
+friends = 1 | 0
+let go = ((warm and not windy) or friends) == 1
+let w1 = "warm" if warm else "chilly"
+let w2 = "windy" if windy else "calm"
+let w3 = "and my friends are coming" if friends else "and my friends can't make it"
+Q: We go to the beach if it's warm and not windy, or if my friends come along anyway. Today it's {w1} and {w2}, {w3}. Beach?
+V: let warm = {"true" if warm else "false"}
+let windy = {"true" if windy else "false"}
+let friends = {"true" if friends else "false"}
+answer (warm and not windy) or friends
+A: {go}
+R: {"Yes, beach day!" if go else "No beach today."}
+R: {"Grab the towels — it's a yes." if go else "Afraid not, stay home."}
+
+=== free-museum-entry
+age = 5..80
+student = 1 | 0
+let free = (age < 12 or age > 65 or student == 1)
+let st = "I'm a student" if student else "I'm not a student"
+Q: The museum is free for under 12s, over 65s, and students. I'm {age} and {st}. Do I get in free?
+V: let age = {age}
+let student = {"true" if student else "false"}
+answer age < 12 or age > 65 or student
+A: {free}
+R: {"Yes, free for you." if free else "No, you'd pay full price."}
+R: {"Free entry — enjoy!" if free else "Sorry, not free this time."}
+
+=== two-of-three-notes
+a = Ana | Omar | Uma | Liam
+b = Ben | Pia | Wes | Maya
+c = Cara | Raj | Yuki | Noor
+Q: Somebody ate my yoghurt from the work fridge. {a}: "it was {c}". {b}: "it was me". {c}: "{a} is lying". Exactly two of them are telling the truth. Who ate it?
+V: type Person is {a:l} or {b:l} or {c:l}
+answer find eater in Person
+  where length([s for s in [eater = {c:l}, eater = {b:l}, eater != {c:l}] where s]) = 2
+A: eater = {b:l}
+R: {b} ate it.
+R: It was {b} — owning up, at least.
+
+=== umbrella-logic
+item = an umbrella | my brolly | a raincoat
+day = today | yesterday | on Sunday
+Q: Sod's law: if I don't take {item}, it always rains. It didn't rain {day}. Did I take {item}?
+V: answer find taken, rain in Bool
+  where (not taken implies rain)
+    and not rain
+A: taken = true, rain = false
+R: Yes, you took it.
+R: You must have — going without would have meant rain.
+
+=== dog-walk-conditions
+dry = 1 | 0
+home = 1 | 0
+tired = 1 | 0
+let go = (dry == 1 or home == 0) and tired == 0
+let s1 = "it's dry out" if dry else "it's pouring"
+let s2 = "my husband's out" if not home else "my husband's home"
+let s3 = "I'm shattered" if tired else "I'm not tired"
+Q: I walk the dog if it's dry or if my husband isn't home to do it — but never when I'm exhausted. Right now {s1}, {s2}, and {s3}. Am I walking the dog?
+V: let dry = {"true" if dry else "false"}
+let husband_home = {"true" if home else "false"}
+let exhausted = {"true" if tired else "false"}
+answer (dry or not husband_home) and not exhausted
+A: {"true" if go else "false"}
+R: {"Yes, leash on." if go else "No walk for you right now."}
+R: {"You're walking the dog." if go else "Not this time."}
+
+=== contrapositive-exam
+who = Leo | Mina | Oscar | Lily
+Q: Teacher said: anyone who passes the test gets a sticker. {who:c} didn't get a sticker. What can we say about the test?
+V: answer find passed, sticker in Bool
+  where (passed implies sticker)
+    and not sticker
+A: passed = false, sticker = false
+R: {who:c} didn't pass.
+R: Then {who} can't have passed — a pass always earns a sticker.
+
+=== both-or-neither
+a = Ana | Ben | Cara | Dev
+b = Eli | Femi | Gus | Hana
+Q: {a} and {b} always go to the gym together or not at all. I know at least one of them went this morning. Did {b} go?
+V: answer find {a:l}, {b:l} in Bool
+  where {a:l} = {b:l}
+    and ({a:l} or {b:l})
+A: {a:l} = true, {b:l} = true
+R: Yes, {b} went — and so did {a}.
+R: Both went, so yes.
+
+=== exactly-one-gift
+a = Ivo | Kim | Lena | Nia
+b = Omar | Pia | Raj | Tess
+c = Uma | Wes | Yuki | Zoe
+Q: Exactly one of three friends left flowers on my doorstep. {a} says "not me". {b} says "it was {a}". {c} says "it wasn't {b}". Two of them are lying. Who left the flowers?
+V: type Friend is {a:l} or {b:l} or {c:l}
+answer find giver in Friend
+  where length([s for s in [giver != {a:l}, giver = {a:l}, giver != {b:l}] where s]) = 1
+A: giver = {b:l}
+R: {b} left them.
+R: It was {b} — and {c} was covering for them.
+
+=== if-then-chain-four
+drink = coffee | toast | pancakes
+Q: If the alarm goes off, I wake up. If I wake up, I make {drink}. If I make {drink}, the kitchen smells nice. The kitchen doesn't smell nice this morning. Did the alarm go off?
+V: answer find alarm, awake, coffee, smell in Bool
+  where (alarm implies awake)
+    and (awake implies coffee)
+    and (coffee implies smell)
+    and not smell
+A: alarm = false, awake = false, coffee = false, smell = false
+R: No, the alarm didn't go off.
+R: It can't have — that chain would have ended in a nice-smelling kitchen.
+
+=== or-not-both-dessert
+d1 = cake | pie | trifle
+d2 = ice cream | custard | fruit salad
+Q: kids can have {d1} or {d2} but not both. my daughter had {d2}. did she have {d1}?
+V: answer find first, second in Bool
+  where first != second
+    and second
+A: first = false, second = true
+R: No — {d2} means no {d1}.
+R: No {d1} for her.
+
+=== statements-true-count
+n = 10..40
+Q: Three claims about the number {n}: it's even; it's bigger than 20; it's divisible by 3. How many of them are true?
+V: let claims = [{n} mod 2 = 0, {n} > 20, {n} mod 3 = 0]
+answer length([c for c in claims where c])
+A: {(n % 2 == 0) + (n > 20) + (n % 3 == 0)}
+R: {(n % 2 == 0) + (n > 20) + (n % 3 == 0)} of them.
+R: {(n % 2 == 0) + (n > 20) + (n % 3 == 0)} out of the three claims hold.
+
+=== which-door-sign
+x = red | green | black
+y = blue | yellow | white
+Q: Escape room, two doors, and exactly one of them opens. The {x} door has a note: "this door opens". The {y} door's note says "only one of these two notes is true". If the {y} note is honest, which door do we try?
+V: answer find {x}_opens, {y}_opens in Bool
+  where {x}_opens != {y}_opens
+    and length([s for s in [{x}_opens, true] where s]) = 1
+A: {x}_opens = false, {y}_opens = true
+R: Try the {y} door.
+R: The {y} one — the {x} note has to be the false one.
+
+=== sum-and-difference
+x = 12..60
+y = 2..40
+if y < x
+Q: Two whole numbers add up to {x + y} and one is {x - y} bigger than the other. What are they?
+V: answer find big, small in 0..{x + y}
+  where big + small = {x + y}
+    and big - small = {x - y}
+A: big = {x}, small = {y}
+R: {x} and {y}.
+R: The numbers are {x} and {y}.
+Q: and what do they multiply to?
+V: answer {x} * {y}
+A: {x * y}
+R: {x * y}.
+
+=== mum-three-times
+k = 3..5
+s = 4..12
+let m = k * s
+Q: My mum is {k:w} times as old as me, and together we're {m + s}. How old am I?
+V: answer find me, mum in 1..{m + s}
+  where mum = {k} * me
+    and me + mum = {m + s}
+A: me = {s}, mum = {m}
+R: You're {s}, and your mum is {m}.
+R: {s} — mum's {m}.
+Q: and in how many years will she be just twice my age?
+V: answer find years in 0..100 where {m} + years = 2 * ({s} + years)
+A: years = {m - 2*s}
+R: In {m - 2*s} years.
+
+=== bikes-and-trikes
+b = 3..20
+t = 2..15
+also: 3
+Q: The bike shed at nursery holds bikes and tricycles. I counted {b + t} seats and {2*b + 3*t} wheels. How many tricycles?
+V: answer find bikes, trikes in 0..{b + t}
+  where bikes + trikes = {b + t}
+    and 2 * bikes + 3 * trikes = {2*b + 3*t}
+A: bikes = {b}, trikes = {t}
+R: {t} tricycles, and {b} bikes.
+R: There are {t} trikes.
+Q: how many wheels are on the bikes alone?
+V: answer 2 * {b}
+A: {2 * b}
+R: {2 * b} wheels on the bikes.
+
+=== spiders-beetles
+s = 2..12
+b = 2..15
+also: 8, 6
+Q: my son's bug box has spiders and beetles, {s + b} creatures, {8*s + 6*b} legs between them. how many spiders?
+V: answer find spiders, beetles in 0..{s + b}
+  where spiders + beetles = {s + b}
+    and 8 * spiders + 6 * beetles = {8*s + 6*b}
+A: spiders = {s}, beetles = {b}
+R: {s} spiders.
+R: {s} spiders and {b} beetles — lovely.
+
+=== consecutive-three
+n = 5..90
+Q: Three numbers in a row add up to {3*n + 3}. What's the biggest?
+V: answer find biggest in 2..{3*n + 3} where (biggest - 2) + (biggest - 1) + biggest = {3*n + 3}
+A: biggest = {n + 2}
+R: The biggest is {n + 2}.
+R: {n + 2} — the three are counting up to it.
+
+=== thinking-of-a-number
+a = 3..7
+b = 4..9
+ra = 1..6
+rb = 1..8
+top = 30..60
+if ra < a and rb < b and a != b and gcd(a, b) == 1
+if len([n for n in range(1, top) if n % a == ra and n % b == rb]) == 1
+let n = [n for n in range(1, top) if n % a == ra and n % b == rb][0]
+Q: I'm thinking of a number under {top}. Divide it by {a} and you get remainder {ra}; divide by {b} and the remainder is {rb}. What's my number?
+V: answer find n in 1..{top} where n < {top} and n mod {a} = {ra} and n mod {b} = {rb}
+A: n = {n}
+R: Your number is {n}.
+R: {n}!
+
+=== cinema-adults-kids
+a = 8..14
+c = 4..8
+x = 2..6
+y = 1..6
+if c < a
+Q: Took a group to the pictures: {x + y} of us, adults at {a} quid and kids at {c}. The bill came to {a*x + c*y} pounds. How many were kids?
+V: answer find adults, kids in 0..{x + y}
+  where adults + kids = {x + y}
+    and {a} * adults + {c} * kids = {a*x + c*y}
+A: adults = {x}, kids = {y}
+R: {y} kids, and {x} adults.
+R: There were {y} kids.
+Q: what would it have cost if everyone paid the adult price?
+V: answer {x + y} * {a}
+A: {(x + y) * a}
+R: {(x + y) * a} pounds.
+
+=== product-and-sum
+x = 2..15
+y = 2..15
+if x > y
+Q: two numbers multiply to {x*y} and add to {x+y}, what are they
+V: answer find big, small in 1..{x + y}
+  where big >= small
+    and big * small = {x*y}
+    and big + small = {x+y}
+A: big = {x}, small = {y}
+R: {x} and {y}.
+R: They're {x} and {y}.
+
+=== reversed-digits
+t = 1..8
+u = 2..9
+if u > t
+also: 99
+Q: A two-digit number has digits adding up to {t + u}. Swap the digits and the number gets bigger by {9*(u - t)}. What's the number?
+V: answer find n in 10..99
+  where n div 10 + n mod 10 = {t + u}
+    and (10 * (n mod 10) + n div 10) - n = {9*(u - t)}
+A: n = {10*t + u}
+R: It's {10*t + u}.
+R: The number is {10*t + u}.
+
+=== egg-boxes-six-ten
+s = 1..8
+t = 1..6
+let n = 6*s + 10*t
+if len([(a, b) for a in range(0, n//6 + 1) for b in range(0, n//10 + 1) if 6*a + 10*b == n and a > 0 and b > 0]) == 1
+Q: The farm shop packs eggs in boxes of six and boxes of ten. They sold exactly {n} eggs this morning, at least one box of each size. How many of each box went?
+V: answer find sixes, tens in 1..{n}
+  where 6 * sixes + 10 * tens = {n}
+A: sixes = {s}, tens = {t}
+R: {s} boxes of six and {t} boxes of ten.
+R: {s} sixes, {t} tens.
+
+=== age-in-years
+me = 25..45
+kid = 2..12
+let y = me - 2*kid
+if y > 0
+Q: I'm {me} and my daughter is {kid}. How many years until I'm exactly twice her age?
+V: answer find years in 0..{me} where {me} + years = 2 * ({kid} + years)
+A: years = {y}
+R: In {y} years.
+R: {y} years from now.
+
+=== stamps-two-kinds
+a = 45..85 / 5
+b = 100..160 / 10
+x = 2..8
+y = 1..6
+Q: I spent exactly {a*x + b*y} pence on stamps: some at {a}p and some at {b}p, {x + y} stamps altogether. How many of the {b}p ones did I buy?
+V: answer find cheap, dear in 0..{x + y}
+  where cheap + dear = {x + y}
+    and {a} * cheap + {b} * dear = {a*x + b*y}
+A: cheap = {x}, dear = {y}
+R: {y} of the {b}p stamps.
+R: {y} at {b}p, and {x} at {a}p.
+
+=== ways-to-make-pound
+a = 10 | 20
+b = 50
+t = 100 | 150 | 200
+let w = sum(1 for x in range(0, t//a + 1) for y in range(0, t//b + 1) if a*x + b*y == t)
+Q: How many different ways can I make {t}p using only {a}p and {b}p coins?
+V: answer count x in 0..{t}, y in 0..{t} where {a} * x + {b} * y = {t}
+A: {w}
+R: {w} ways.
+R: There are {w} different mixes.
+Q: what if I can use {a}p, {b}p and 5p?
+V: answer count x in 0..{t}, y in 0..{t}, z in 0..{t} where {a} * x + {b} * y + 5 * z = {t}
+A: {sum(1 for x in range(0, t//a + 1) for y in range(0, t//b + 1) for z in range(0, t//5 + 1) if a*x + b*y + 5*z == t)}
+R: Then {sum(1 for x in range(0, t//a + 1) for y in range(0, t//b + 1) for z in range(0, t//5 + 1) if a*x + b*y + 5*z == t)} ways.
+
+=== coin-jar-count
+n10 = 5..40
+n50 = 2..20
+Q: Emptied the swear jar: only 10p and 50p coins, {n10 + n50} of them, worth {(10*n10 + 50*n50)/100:2} pounds in total. How many fifties?
+V: answer find tens, fifties in 0..{n10 + n50}
+  where tens + fifties = {n10 + n50}
+    and 10 * tens + 50 * fifties = {(10*n10 + 50*n50)/100} * 100
+A: tens = {n10}, fifties = {n50}
+R: {n50} fifty-pence pieces.
+R: {n50} fifties and {n10} ten-pence coins.
+
+=== fewest-coins-fives-twos
+n = 11..60
+let best = min(a + (n - 5*a)//2 for a in range(0, n//5 + 1) if (n - 5*a) % 2 == 0)
+also: 5
+Q: Arcade machine only takes 5 and 2 cent coins and I need to put in exactly {n} cents. Fewest coins I can do it with?
+V: answer min([a + ({n} - 5 * a) / 2 for a in 0..{n} where 5 * a <= {n} and ({n} - 5 * a) mod 2 = 0])
+A: {best}
+R: {best} coins.
+R: You can do it with {best} coins.
+
+=== quarters-dimes-nickels
+q = 1..4
+d = 1..6
+k = 1..6
+price = 30..150 / 5
+let can = any(25*a + 10*b + 5*c == price for a in range(q+1) for b in range(d+1) for c in range(k+1))
+also: 25, 5
+Q: I have {q:w} quarter{q:s}, {d:w} dime{d:s} and {k:w} nickel{k:s} in my pocket. Can I pay exactly {price} cents for a soda without needing change?
+V: answer some a in 0..{q}, b in 0..{d}, c in 0..{k}: 25 * a + 10 * b + 5 * c = {price}
+A: {"true" if can else "false"}
+R: {"Yes, you can pay it exactly." if can else "No, not exactly with those coins."}
+R: {"Yep, exact change is possible." if can else "Nope — you'd need change."}
+
+=== change-from-a-tenner
+p = 1.10..8.90 / 0.10
+Q: Paid for a sandwich at {p:2} with a ten-pound note. The girl at the till is new and wants me to tell her the change. What is it?
+V: answer 10 - {p}
+A: {10 - p}
+R: {10 - p:2} in change.
+R: You should get {10 - p:2} back.
+
+=== ways-to-pay-bus-fare
+f = 30..90 / 10
+let w = sum(1 for a in range(0, f//10 + 1) for b in range(0, f//20 + 1) for c in range(0, f//50 + 1) if 10*a + 20*b + 50*c == f)
+also: 50
+Q: bus fare is {f}p and the driver wants exact money. counting 10p, 20p and 50p coins only, how many different coin combinations would do it
+V: answer count a in 0..{f}, b in 0..{f}, c in 0..{f} where 10 * a + 20 * b + 50 * c = {f}
+A: {w}
+R: {w} combinations.
+R: There are {w} ways to pay it exactly.
+
+=== two-coin-types-exact
+a = 3 | 4 | 5 | 6
+b = 7 | 9 | 11
+n = 20..60
+let w = [(x, y) for x in range(0, n//a + 1) for y in range(0, n//b + 1) if a*x + b*y == n]
+if len(w) == 1 and w[0][0] > 0 and w[0][1] > 0
+Q: In my board game the coins are worth {a} and {b}. I need to pay exactly {n} — how many of each coin?
+V: answer find small, large in 0..{n}
+  where {a} * small + {b} * large = {n}
+A: small = {w[0][0]}, large = {w[0][1]}
+R: {w[0][0]} of the {a}s and {w[0][1]} of the {b}s.
+R: Pay with {w[0][0]} {a}-coins and {w[0][1]} {b}-coins.
+
+=== cars-for-the-trip
+n = 9..40
+s = 4 | 5 | 7
+Q: {n} of us going to the lake, and each car takes {s} people including the driver. How many cars do we need?
+V: answer ceiling({n} / {s})
+A: {-(-n // s)}
+R: {-(-n // s)} cars.
+R: You'll need {-(-n // s)} cars.
+Q: and how many empty seats will there be in total?
+V: answer ceiling({n} / {s}) * {s} - {n}
+A: {-(-n // s) * s - n}
+R: {-(-n // s) * s - n} empty seats.
+
+=== pizzas-for-party
+k = 8..20
+sl = 2..4
+p = 6 | 8 | 10
+Q: Ordering pizza for {k} teenagers, assume {sl:w} slices each, and every pizza is cut into {p}. How many pizzas?
+V: answer ceiling({k} * {sl} / {p})
+A: {-(-(k*sl) // p)}
+R: {-(-(k*sl) // p)} pizzas.
+R: Order {-(-(k*sl) // p)} and you're covered.
+Q: how many slices left over then
+V: answer ceiling({k} * {sl} / {p}) * {p} - {k} * {sl}
+A: {-(-(k*sl) // p) * p - k * sl}
+R: {-(-(k*sl) // p) * p - k * sl} slices left.
+
+=== meeting-hour
+a1 = 9..11
+a2 = 14..17
+b1 = 10..13
+b2 = 15..17
+c = 9..17
+if len([h for h in range(9, 18) if a1 <= h < a2 and b1 <= h < b2 and h != c and h != 12]) == 1
+let h = [h for h in range(9, 18) if a1 <= h < a2 and b1 <= h < b2 and h != c and h != 12][0]
+Q: Trying to set a one-hour meeting on the hour. Lena is free from {a1}:00 till {a2}:00, Jamal from {b1}:00 till {b2}:00, Chris is busy at {c}:00, and nobody meets at 12:00 because of lunch. Office is open 9 to 18. What start time works?
+V: answer find start in 9..18
+  where start + 1 <= 18
+    and start >= {a1} and start + 1 <= {a2}
+    and start >= {b1} and start + 1 <= {b2}
+    and start != {c}
+    and start != 12
+A: start = {h}
+R: {h}:00 is the one.
+R: Book it for {h}:00.
+
+=== backpack-limit
+w1 = 2..6
+w2 = 3..8
+w3 = 4..9
+w4 = 5..11
+lim = 10..20
+let best = max(sum(c) for c in [[], [w1], [w2], [w3], [w4], [w1, w2], [w1, w3], [w1, w4], [w2, w3], [w2, w4], [w3, w4], [w1, w2, w3], [w1, w2, w4], [w1, w3, w4], [w2, w3, w4], [w1, w2, w3, w4]] if sum(c) <= lim)
+Q: Airline lets me take {lim} kg in my bag. I've got four things to pack weighing {w1}, {w2}, {w3} and {w4} kg. What's the heaviest load I can take without going over?
+V: let items = [{w1}, {w2}, {w3}, {w4}]
+answer max([sum(pick) for pick in subsets(items) where sum(pick) <= {lim}])
+A: {best}
+R: {best} kg is the most you can take.
+R: Up to {best} kg without going over.
+
+=== chores-order
+a = vacuum | dust | tidy up
+Q: Saturday chores: I have to {a} before I mop, I can't hang the washing until it's out of the machine, and the machine has to be started before I {a}. Mopping is last. Give me an order that works.
+V: answer topological_sort([["start machine", "{a}"], ["{a}", "mop"], ["start machine", "hang washing"], ["hang washing", "mop"]])
+A: ["start machine", "{a}", "hang washing", "mop"]
+R: Start the machine, {a}, hang the washing, then mop.
+R: Machine on, then {a}, then hang the washing, and mop last.
+
+=== two-cooks-split
+t1 = 10..40 / 5
+t2 = 10..40 / 5
+t3 = 15..50 / 5
+t4 = 20..60 / 5
+let jobs = [t1, t2, t3, t4]
+let best = min(max(sum(x for i, x in enumerate(jobs) if m >> i & 1), sum(x for i, x in enumerate(jobs) if not m >> i & 1)) for m in range(16))
+Q: Me and my partner are prepping dinner. Four jobs: {t1} min, {t2} min, {t3} min and {t4} min. Each job is done by one of us, start to finish. If we split them well, how soon can we both be done?
+V: let jobs = [{t1}, {t2}, {t3}, {t4}]
+answer min([max(sum(mine), sum(jobs) - sum(mine)) for mine in subsets(jobs)])
+A: {best}
+R: In {best} minutes.
+R: Split it right and you're both done after {best} minutes.
+
+=== round-tables-wedding
+g = 40..150
+t = 6 | 8 | 10
+Q: {g} guests and round tables that seat {t:w} each. How many tables do we hire, and how many seats go spare?
+V: let tables = ceiling({g} / {t})
+answer (tables: tables, spare: tables * {t} - {g})
+A: (tables: {-(-g // t)}, spare: {-(-g // t) * t - g})
+R: {-(-g // t)} tables, with {-(-g // t) * t - g} spare seats.
+R: Hire {-(-g // t)}; {-(-g // t) * t - g} seats will be empty.
+
+=== duty-pairs-rota
+n = 4..9
+Q: {n:w} volunteers, two on duty each evening. If we want every possible pair to work together exactly once, how many evenings does the rota need?
+V: answer binomial({n}, 2)
+A: {comb(n, 2)}
+R: {comb(n, 2)} evenings.
+R: The rota needs {comb(n, 2)} evenings.
+Q: and if three are on duty each night, every trio once?
+V: answer binomial({n}, 3)
+A: {comb(n, 3)}
+R: Then {comb(n, 3)} evenings.
+
+=== minibus-mix
+a = 8 | 12
+b = 16 | 20
+n = 40..120 / 4
+let opts = [(x, y) for x in range(0, n//a + 2) for y in range(0, n//b + 2) if a*x + b*y == n]
+if len(opts) > 0
+let best = min(x + y for x, y in opts)
+Q: School trip: {n} pupils. We can book minibuses that seat {a} and coaches that seat {b}, and every seat must be filled. What's the fewest vehicles we can do it with?
+V: answer min([small + ({n} - {a} * small) / {b} for small in 0..{n} where {a} * small <= {n} and ({n} - {a} * small) mod {b} = 0])
+A: {best}
+R: {best} vehicles at the fewest.
+R: You can do it with {best}.
+
+=== prime-on-a-die
+who = my daughter | the teacher | my maths tutor
+also: 6
+Q: {who:c} asked me: roll an ordinary die, what's the probability the number is prime? I said a half, was I right?
+V: let primes = count r in 1..6 where is_prime(r)
+answer (chance: primes / 6, half: primes / 6 = 1/2)
+A: (chance: 0.5, half: true)
+R: Yes — it's 0.5: two, three and five.
+R: You were right, 0.5 exactly.
+
+=== at-least-one-six-two-dice
+game = Ludo | backgammon | snakes and ladders
+Q: Playing {game} with two dice thrown together. What are the chances at least one of them is a six? As a percentage, roughly.
+V: let with_six = count a in 1..6, b in 1..6 where a = 6 or b = 6
+answer (chance: with_six / 6^2, percent: round(with_six / 6^2 * 100))
+A: (chance: 11/36, percent: 31)
+R: About 31% — exactly 11/36.
+R: Roughly 31%.
+
+=== yahtzee-first-roll
+k = 3..6
+also: 6
+Q: Throw {k:w} dice in one go. What are the odds they all show the same number?
+V: answer 6 / 6^{k}
+A: {Fraction(6, 6**k)}
+R: {Fraction(6, 6**k)} — about once in a blue moon.
+R: It's {Fraction(6, 6**k)}.
+
+=== doubles-three-times
+n = 2..4
+also: 6
+let p = Fraction(1, 6**n)
+Q: monopoly, roll doubles {n:w} times in a row, how likely is that
+V: let doubles = count a in 1..6, b in 1..6 where a = b
+answer (doubles / 6^2)^{n}
+A: {p}
+R: {p}.
+R: Only {p} — rare.
+
+=== first-head-on-toss
+k = 2..6
+let p = Fraction(1, 2**k)
+Q: I keep flipping a coin until I get heads. What's the probability the first head comes on toss number {k}?
+V: answer (1/2)^({k} - 1) * 1/2
+A: {p}
+R: {p}.
+R: Exactly {p} — tails {k - 1:w} time{k-1:s}, then heads.
+
+=== king-or-heart
+rank = king | queen | jack | ace
+suit = heart | spade | diamond | club
+also: 52, 13, 4
+Q: Pick a card from a full deck. What's the probability it's a {rank} or a {suit} (or both)?
+V: answer (4 + 13 - 1) / 52
+A: {Fraction(16, 52)}
+R: {Fraction(16, 52)}.
+R: The chance is {Fraction(16, 52)}, counting the {rank} of {suit}s only once.
+
+=== two-cards-same-suit
+who = me | my nan | the person next to me
+also: 52, 13, 4
+Q: Deal two cards to {who} from a full deck. Chance they're the same suit?
+V: answer 4 * binomial(13, 2) / binomial(52, 2)
+A: 4/17
+R: 4/17.
+R: It's 4/17, a little under a quarter.
+
+=== blackjack-on-deal
+whose = your | the dealer's
+also: 52, 4, 16
+Q: In blackjack, what are the odds that {whose} first two cards are an ace plus a ten-valued card? There are sixteen of those in the deck.
+V: answer 4 * 16 / binomial(52, 2)
+A: {Fraction(64, 1326)}
+R: {Fraction(64, 1326)}.
+R: That's {Fraction(64, 1326)} for a natural blackjack.
+Q: as a percent?
+V: answer round(4 * 16 / binomial(52, 2) * 100, 1)
+A: {dec(Fraction(64, 1326)*100, 1)}
+R: About {dec(Fraction(64, 1326)*100, 1)}%.
+
+=== one-of-each-three-draws
+r = 2..6
+b = 2..6
+g = 2..6
+let p = Fraction(r*b*g, comb(r + b + g, 3))
+Q: A bowl has {r} red, {b} blue and {g} green buttons. I grab three at once. What's the chance I get one of each colour?
+V: answer {r} * {b} * {g} / binomial({r} + {b} + {g}, 3)
+A: {p}
+R: {p}.
+R: One of each colour: {p}.
+
+=== green-at-least-once
+g = 1..5
+o = 3..12
+k = 2..5
+let p = 1 - Fraction(o, g + o)**k
+Q: There are {g} green and {o} other marbles in a bag. I draw one, put it back, and do that {k:w} times. Chance of at least one green?
+V: answer round((1 - ({o} / ({g} + {o}))^{k}) * 100)
+A: {dec(p*100, 0)}
+R: About {dec(p*100, 0)}%.
+R: Roughly {dec(p*100, 0)}% for at least one green.
+
+=== raffle-ends-in-seven
+n = 100..500 / 10
+d = 0..9
+let c = sum(1 for t in range(1, n + 1) if t % 10 == d)
+Q: Tickets are numbered 1 to {n}. My lucky digit is {d}. What's the chance the winning ticket ends in a {d}?
+V: let lucky = count t in 1..{n} where t mod 10 = {d}
+answer lucky / {n}
+A: {Fraction(c, n)}
+R: {Fraction(c, n)}.
+R: It's {Fraction(c, n)}.
+
+=== three-kids-a-girl
+n = 2..5
+let p = 1 - Fraction(1, 2**n)
+Q: If a family has {n:w} children, and boys and girls are equally likely, what's the chance they have at least one girl?
+V: answer 1 - (1/2)^{n}
+A: {p}
+R: {p}.
+R: At least one girl: {p}.
+
+=== guess-exactly-two
+m = 4..8
+k = 2..3
+let p = comb(m, k) * Fraction(1, 4)**k * Fraction(3, 4)**(m - k)
+also: 3, 4
+Q: Multiple choice test, {m} questions, each with four answers. If I guess all of them, what's the chance I get exactly {k:w} right? percent to one decimal
+V: answer round(binomial({m}, {k}) * (1/4)^{k} * (3/4)^({m} - {k}) * 100, 1)
+A: {dec(p*100, 1)}
+R: About {dec(p*100, 1)}%.
+R: Roughly {dec(p*100, 1)}%.
+
+=== penalties-all-in
+p = 60..90 / 5
+n = 3..5
+let q = Fraction(p, 100)**n
+Q: Our striker scores {p}% of penalties. She's taking {n:w} today. Odds she scores every one?
+V: answer round({p}%^{n} * 100)
+A: {dec(q*100, 0)}
+R: About {dec(q*100, 0)}%.
+R: Roughly {dec(q*100, 0)}% that she nets all {n:w}.
+
+=== secret-santa-own-name
+n = 3..6
+let d = [1, 0, 1, 2, 9, 44, 265][n]
+Q: {n:w} of us doing Secret Santa, pulling names out of a hat. What's the chance nobody gets their own name?
+V: let good = count draw in permutations(1..{n}) where all i in 1..{n}: get(draw, i) != i
+answer good / factorial({n})
+A: {Fraction(d, factorial(n))}
+R: {Fraction(d, factorial(n))}.
+R: Nobody draws themselves {Fraction(d, factorial(n))} of the time.
+
+=== ice-cream-scoops
+n = 4..12
+k = 2..3
+Q: The gelato place has {n} flavours. A cup is {k:w} scoops, and you can have the same flavour more than once; order in the cup doesn't matter. How many different cups?
+V: answer binomial({n} + {k} - 1, {k})
+A: {comb(n + k - 1, k)}
+R: {comb(n + k - 1, k)} different cups.
+R: That's {comb(n + k - 1, k)} combinations to work through.
+
+=== grid-walk-routes
+r = 2..7
+u = 2..6
+Q: My walk to school is {r} blocks east and {u} blocks north on a perfect grid. If I never go backwards, how many different routes are there?
+V: answer binomial({r} + {u}, {r})
+A: {comb(r + u, r)}
+R: {comb(r + u, r)} routes.
+R: You could take a different way {comb(r + u, r)} days running.
+Q: there's roadworks, so I can't use the very first block east. Routes now?
+V: answer binomial({r} + {u} - 1, {u} - 1)
+A: {comb(r + u - 1, u - 1)}
+R: {comb(r + u - 1, u - 1)} routes — you'd have to set off north.
+
+=== podium-places
+n = 5..15
+what = runners | horses | bakers | dogs
+also: 3
+Q: {n} {what} in the final. How many ways can gold, silver and bronze be handed out?
+V: answer factorial({n}) / factorial({n} - 3)
+A: {perm(n, 3)}
+R: {perm(n, 3):,} ways.
+R: There are {perm(n, 3):,} possible podiums.
+
+=== set-menu
+s = 2..5
+m = 3..6
+d = 2..5
+Q: Set menu tonight: {s} starters, {m} mains and {d} desserts. You must have a main, but starter and dessert are optional. How many different meals could someone order?
+V: answer ({s} + 1) * {m} * ({d} + 1)
+A: {(s + 1) * m * (d + 1)}
+R: {(s + 1) * m * (d + 1)} different meals.
+R: Counting "no starter" and "no dessert", {(s + 1) * m * (d + 1)}.
+
+=== mixed-doubles-team
+b = 4..10
+g = 4..10
+Q: we need two boys and two girls for the mixed relay. {b} boys and {g} girls tried out. how many ways can we choose the four
+V: answer binomial({b}, 2) * binomial({g}, 2)
+A: {comb(b, 2) * comb(g, 2)}
+R: {comb(b, 2) * comb(g, 2)} ways.
+R: You can pick the four in {comb(b, 2) * comb(g, 2)} ways.
+
+=== committee-at-least-one-woman
+w = 3..8
+m = 3..8
+k = 3..4
+Q: A panel of {k:w} is chosen from {w} women and {m} men. In how many ways can it be chosen so that there's at least one woman on it?
+V: answer binomial({w} + {m}, {k}) - binomial({m}, {k})
+A: {comb(w + m, k) - comb(m, k)}
+R: {comb(w + m, k) - comb(m, k)} ways.
+R: {comb(w + m, k) - comb(m, k)} panels have at least one woman.
+
+=== three-digit-no-repeat
+d = 2..4
+Q: How many {d:w}-digit numbers have no digit repeated? A number can't start with 0, obviously.
+V: answer count n in 10^({d} - 1)..10^{d} - 1 where distinct(digits(n))
+A: {9 * perm(9, d - 1)}
+R: {9 * perm(9, d - 1):,} of them.
+R: There are {9 * perm(9, d - 1):,}.
+
+=== divisible-by-three-or-five
+n = 30..200
+a = 3 | 4
+b = 5 | 7
+let c = sum(1 for x in range(1, n + 1) if x % a == 0 or x % b == 0)
+Q: Between 1 and {n}, how many numbers can be divided evenly by {a} or by {b}?
+V: answer count x in 1..{n} where x mod {a} = 0 or x mod {b} = 0
+A: {c}
+R: {c} numbers.
+R: {c} of them.
+
+=== flag-stripes
+n = 3..6
+let c = n * (n - 1) * (n - 1)
+Q: Designing a flag with three horizontal stripes. I have {n:w} colours to choose from, and two stripes next to each other can't be the same colour. How many flags are possible?
+V: answer count top in 1..{n}, middle in 1..{n}, bottom in 1..{n} where top != middle and middle != bottom
+A: {c}
+R: {c} flags.
+R: You've got {c} designs to choose from.
+Q: what if all three stripes have to be different?
+V: answer count top in 1..{n}, middle in 1..{n}, bottom in 1..{n} where distinct(top, middle, bottom)
+A: {n * (n - 1) * (n - 2)}
+R: Then {n * (n - 1) * (n - 2)} flags.
+
+=== league-fixtures
+n = 4..20
+Q: {n} teams in our Sunday league and each team plays every other team twice, home and away. How many matches in the season?
+V: answer binomial({n}, 2) * 2
+A: {n * (n - 1)}
+R: {n * (n - 1)} matches.
+R: That's {n * (n - 1)} fixtures.
+Q: and if it was a knockout instead, one loser out per game until a winner is left?
+V: answer {n} - 1
+A: {n - 1}
+R: Then just {n - 1} matches.
+
+=== domino-set
+k = 6 | 9 | 12
+Q: How many tiles are in a double-{k:w} domino set? every pair of numbers from blank up to {k:w}, doubles included, each once
+V: answer count a in 0..{k}, b in 0..{k} where a <= b
+A: {(k + 1) * (k + 2) // 2}
+R: {(k + 1) * (k + 2) // 2} tiles.
+R: A double-{k:w} set has {(k + 1) * (k + 2) // 2} dominoes.
+
+=== holiday-books
+n = 6..14
+k = 2..4
+Q: I've got {n} unread books and room in the suitcase for {k:w}. How many different sets of books could I take?
+V: answer binomial({n}, {k})
+A: {comb(n, k)}
+R: {comb(n, k)} different sets.
+R: {comb(n, k)} choices — good luck deciding.
+Q: and if I count the order I read them in too?
+V: answer factorial({n}) / factorial({n} - {k})
+A: {perm(n, k)}
+R: Then {perm(n, k):,}.
+
+=== playlist-shuffle
+n = 3..7
+Q: My playlist has {n:w} songs on shuffle, each played once. What's the chance it plays them in exactly the order I made it?
+V: answer 1 / factorial({n})
+A: {Fraction(1, factorial(n))}
+R: {Fraction(1, factorial(n))}.
+R: Just {Fraction(1, factorial(n))}.
+
+=== sandwich-builder
+b = 2..4
+f = 4..8
+s = 2..5
+Q: Sandwich bar: pick one of {b} breads, one of {f} fillings, and any number of the {s} sauces, even none. How many different sandwiches?
+V: answer {b} * {f} * 2^{s}
+A: {b * f * 2**s}
+R: {b * f * 2**s} sandwiches.
+R: {b * f * 2**s} different ones — lunch sorted for a while.
+
+=== birthday-order-year
+a = Ana | Ben | Cara | Dev
+b = Eli | Femi | Gus | Hana
+c = Ivo | Kim | Lena | Nia
+d = Omar | Pia | Raj | Tess
+also: 4
+Q: Whose birthday comes first in the year? {a}'s is later than {d}'s. {b}'s is earlier than {d}'s but later than {c}'s.
+V: -- place 1 comes earliest in the year
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {a:l}
+    and {b:l} < {d:l}
+    and {c:l} < {b:l}
+A: {a:l} = 4, {b:l} = 2, {c:l} = 1, {d:l} = 3
+R: {c}'s birthday comes first.
+R: {c}, then {b}, {d} and {a}.
+Q: whose comes last?
+V: -- place 1 comes earliest in the year
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {a:l}
+    and {b:l} < {d:l}
+    and {c:l} < {b:l}
+A: {a:l} = 4, {b:l} = 2, {c:l} = 1, {d:l} = 3
+R: {a}'s birthday is last.
+
+=== dogs-by-weight
+a = Biscuit | Pepper | Rolo | Mabel
+b = Scout | Tilly | Bruno | Olive
+c = Winston | Luna | Monty | Daisy
+also: 3
+Q: three dogs at the vet. {a} weighs more than {c}. {b} weighs less than {c}. which dog's the lightest?
+V: -- place 1 is the heaviest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {b} is the lightest.
+R: Little {b} — {a} is the heaviest.
+Q: and the heaviest?
+V: -- place 1 is the heaviest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} is the heaviest.
+
+=== stickers-collected
+a = Leo | Mina | Kit | Juno
+b = Ravi | Nell | Ozzy | Sky
+c = Ash | Bea | Cal | Dot
+d = Eve | Fox | Gil | Hope
+also: 4
+Q: Sticker chart at the end of term — {b} has more than {a}, {d} has fewer than {a}, and {c} has the most of anyone. Nobody has the same number. Who has the fewest?
+V: -- place 1 has the most
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} < {a:l}
+    and {a:l} < {d:l}
+    and {c:l} = 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1, {d:l} = 4
+R: {d} has the fewest.
+R: {d}; {c} leads, then {b}, then {a}.
+
+=== tallest-of-two-with-third
+a = Mira | Jess | Alba | Noa
+b = Kate | Lou | Ines | Bo
+c = Ruth | Esme | Tara | Gwen
+also: 3
+Q: I know {a} is shorter than {b} and {c} is shorter than {a}. So is {c} taller or shorter than {b}?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: Shorter — {c} is the shortest of the three.
+R: {c} is shorter than {b}.
+
+=== bake-off-ranking
+a = Pip | Ola | Raf | Sue
+b = Tad | Uli | Val | Wyn
+c = Xin | Yan | Zed | Ari
+d = Bex | Cy | Dee | Edo
+e = Fen | Gwyn | Hux | Ilo
+also: 5
+Q: Five bakers in the final round. {e} beat {b}. {a} came first. {d} beat {e} but lost to {c}. {c} came second. Who finished last?
+V: -- place 1 won
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {e:l} < {b:l}
+    and {a:l} = 1
+    and {d:l} < {e:l}
+    and {c:l} < {d:l}
+    and {c:l} = 2
+A: {a:l} = 1, {b:l} = 5, {c:l} = 2, {d:l} = 3, {e:l} = 4
+R: {b} came last.
+R: {b} — the order was {a}, {c}, {d}, {e}, {b}.
+
+=== who-lives-highest
+a = Nadia | Owen | Pablo | Rhea
+b = Selma | Toby | Ulla | Vik
+c = Wanda | Xavi | Yara | Zack
+Q: Same block of flats, each on a different floor: {a} lives above {b}, and {b} lives above {c}. If there are only floors 1, 2 and 3, which floor is {a} on?
+V: answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} > {b:l}
+    and {b:l} > {c:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {a} is on floor 3.
+R: Top floor — floor 3.
+
+=== exam-marks-middle
+a = Sven | Rina | Abdul | Otti
+b = Paz | Dima | Wilma | Kenji
+c = Lotte | Harun | Maeve | Silas
+d = Tilly | Rafi | Ezra | June
+e = Otto | Lyra | Seb | Nina
+also: 5
+Q: five students got different marks. {a} beat {e}. {c} beat everyone. {b} came below {d}, and {d} came below {e}. who's in the middle?
+V: -- place 1 has the best mark
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {a:l} < {e:l}
+    and {c:l} = 1
+    and {d:l} < {b:l}
+    and {e:l} < {d:l}
+A: {a:l} = 2, {b:l} = 5, {c:l} = 1, {d:l} = 4, {e:l} = 3
+R: {e} is in the middle.
+R: {e}, with {c} and {a} above and {d} and {b} below.
+
+=== plants-growth
+a = the basil | the mint | the chilli
+b = the tomato | the pea | the bean
+c = the sunflower | the courgette | the squash
+also: 3
+Q: Kids' growing contest: {a} is shorter than {b}, and {c} is taller than {b}. Which plant is winning?
+V: -- place 1 is the tallest
+answer find plant_a, plant_b, plant_c in 1..3
+  where distinct(plant_a, plant_b, plant_c)
+    and plant_b < plant_a
+    and plant_c < plant_b
+A: plant_a = 3, plant_b = 2, plant_c = 1
+R: {c:c} is winning.
+R: {c:c} — then {b}, then {a}.
+
+=== car-seats-family
+a = Dad | Mum
+b = Gran | Grandad
+c = Zoe | Liam | Maya | Noor
+Q: Long drive: {a} drives. {b} gets car sick and must sit in the front. {c} is in a booster seat, which only fits back left, behind {a}. And the dog gets a seat too. Seats: driver, front passenger, back left, back right. Who sits back right?
+V: type Seat is driver or front or back_left or back_right
+answer find {a:l}, {b:l}, {c:l}, dog in Seat
+  where distinct({a:l}, {b:l}, {c:l}, dog)
+    and {a:l} = driver
+    and {b:l} = front
+    and {c:l} = back_left
+A: {a:l} = driver, {b:l} = front, {c:l} = back_left, dog = back_right
+R: The dog gets back right.
+R: Back right is the dog's, next to {c}.
+
+=== lunchboxes-mix
+a = Ana | Ben | Cara | Dev
+b = Eli | Femi | Gus | Hana
+c = Ivo | Kim | Lena | Nia
+d = Omar | Pia | Raj | Tess
+Q: Four lunchboxes, blue, green, pink and yellow, one per kid. {a}'s is not blue or green. {b}'s is pink. {c} hates yellow and blue. Which box is {d}'s?
+V: type Box is blue or green or pink or yellow
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Box
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != blue
+    and {a:l} != green
+    and {b:l} = pink
+    and {c:l} != yellow
+    and {c:l} != blue
+A: {a:l} = yellow, {b:l} = pink, {c:l} = green, {d:l} = blue
+R: {d} has the blue one.
+R: Blue is {d}'s.
+Q: whose is the yellow one?
+V: type Box is blue or green or pink or yellow
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Box
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != blue
+    and {a:l} != green
+    and {b:l} = pink
+    and {c:l} != yellow
+    and {c:l} != blue
+A: {a:l} = yellow, {b:l} = pink, {c:l} = green, {d:l} = blue
+R: The yellow box is {a}'s.
+
+=== instruments-trio
+a = Rosa | Ines | Kofi | Arjun
+b = Mila | Lars | Ada | Joel
+c = Sofia | Nico | Bea | Hugo
+Q: our trio is piano, violin and drums. {c} is not the drummer. {a} can't read piano music. {b} plays the violin. who plays what
+V: type Part is piano or violin or drums
+answer find {a:l}, {b:l}, {c:l} in Part
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} != drums
+    and {a:l} != piano
+    and {b:l} = violin
+A: {a:l} = drums, {b:l} = violin, {c:l} = piano
+R: {a} on drums, {b} on violin, {c} on piano.
+R: {c} plays piano, {a} the drums.
+
+=== picnic-blanket-circle
+a = Iris | Malik | Vera | Ola
+b = Finn | Priya | Jonas | Elif
+c = Marco | Sanne | Kwame | Lucia
+d = Ravi | Greta | Tariq | Hanna
+also: 4
+Q: Four of us in a line on the picnic blanket, spots 1 to 4 from the left. {c} is at the right end. {d} is directly to the left of {c}. {a} is not next to {d}. Where does {b} sit?
+V: -- spots 1 to 4 from the left
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} = 4
+    and {c:l} - {d:l} = 1
+    and abs({a:l} - {d:l}) != 1
+A: {a:l} = 1, {b:l} = 2, {c:l} = 4, {d:l} = 3
+R: {b} sits in spot 2.
+R: Spot 2, between {a} and {d}.
+
+=== holiday-destinations
+a = Diego | Oskar | Amara | Leon
+b = Chloe | Yusuf | Ilse | Sven
+c = Rina | Abdul | Paz | Dmitri
+Q: Three friends, three holidays this summer — Spain, Norway, Japan, one each. {a} hates the cold. {b} is going furthest. {c} isn't going to Spain. Where's everyone off to? Treat Norway as the cold one and Japan as the furthest.
+V: type Trip is spain or norway or japan
+answer find {a:l}, {b:l}, {c:l} in Trip
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != norway
+    and {b:l} = japan
+    and {c:l} != spain
+A: {a:l} = spain, {b:l} = japan, {c:l} = norway
+R: {a} to Spain, {b} to Japan, {c} to Norway.
+R: {c} is the one heading to Norway.
+
+=== key-drawer-or-coat
+place = the drawer | the fruit bowl | my bag
+Q: My keys are either in {place} or in my coat pocket. If they're in my coat, then the coat's on the hook in the hall. The coat isn't on the hook. Where are the keys?
+V: answer find in_coat, coat_on_hook in Bool
+  where (in_coat implies coat_on_hook)
+    and not coat_on_hook
+A: in_coat = false, coat_on_hook = false
+R: In {place}.
+R: They're in {place} — not in the coat.
+
+=== water-the-tomatoes
+dry = 1 | 0
+rain = 1 | 0
+hot = 1 | 0
+let go = (dry == 1 and rain == 0) or hot == 1
+let s1 = "the soil is dry" if dry else "the soil is still damp"
+let s2 = "rain is forecast" if rain else "no rain is forecast"
+let s3 = "it's a scorcher" if hot else "it's mild"
+Q: Gardening rule from my grandad: water the tomatoes when the soil's dry and no rain's coming, or any day it's really hot. Today {s1}, {s2}, and {s3}. Water them or not?
+V: let soil_dry = {"true" if dry else "false"}
+let rain_coming = {"true" if rain else "false"}
+let very_hot = {"true" if hot else "false"}
+answer (soil_dry and not rain_coming) or very_hot
+A: {"true" if go else "false"}
+R: {"Yes, give them a drink." if go else "No, leave them be today."}
+R: {"Water them." if go else "Skip it today."}
+
+=== licence-age-test
+age = 15..22
+passed = 1 | 0
+let ok = age >= 17 and passed == 1
+let s = "has passed the theory test" if passed else "hasn't done the theory test yet"
+Q: In our country you can book a driving lesson on the motorway only if you're at least 17 and you've passed the theory test. My nephew is {age} and {s}. Can he book one?
+V: let age = {age}
+let theory = {"true" if passed else "false"}
+answer age >= 17 and theory
+A: {"true" if ok else "false"}
+R: {"Yes, he can." if ok else "Not yet, I'm afraid."}
+R: {"He's good to book." if ok else "No — not this time."}
+
+=== every-multiple-check
+k = 4 | 6 | 9 | 10 | 15
+m = 2 | 3 | 5
+n = 50..200
+let t = all(x % m == 0 for x in range(1, n + 1) if x % k == 0)
+Q: My son claims every multiple of {k} up to {n} is also a multiple of {m}. Is he right?
+V: answer all x in 1..{n}: x mod {k} = 0 implies x mod {m} = 0
+A: {"true" if t else "false"}
+R: {"Yes, he's right." if t else "No, he's not right."}
+R: {"He's spot on." if t else "Nope, the claim fails."}
+
+=== club-membership
+age = 14..30
+paid = 1 | 0
+hon = 1 | 0
+let ok = (age >= 18 and paid == 1) or hon == 1
+let s1 = "paid her fees" if paid else "not paid yet"
+let s2 = "she's been made an honorary member" if hon else "she isn't an honorary member"
+Q: Club rules say you can vote at the AGM if you're 18 or over and have paid this year's fees, or if you're an honorary member. Our treasurer's daughter is {age}, has {s1}, and {s2}. Can she vote?
+V: let age = {age}
+let paid = {"true" if paid else "false"}
+let honorary = {"true" if hon else "false"}
+answer (age >= 18 and paid) or honorary
+A: {"true" if ok else "false"}
+R: {"Yes, she can vote." if ok else "No, she can't vote this time."}
+R: {"She gets a vote." if ok else "No vote for her."}
+
+=== alibi-two-statements
+a = Ana | Ben | Cara | Dev
+b = Eli | Femi | Gus | Hana
+Q: Either {a} or {b} left the gate open, not both. {a} says "it was {b}". {b} says "it wasn't me". Exactly one of them is lying, and {a} is the one who never fibs. Who left the gate open?
+V: type Person is {a:l} or {b:l}
+answer find culprit in Person
+  where culprit = {b:l}
+    and not (culprit != {b:l})
+A: culprit = {b:l}
+R: {b} did — and {b} is the one fibbing.
+R: It was {b}.
+
+=== siblings-ages-sum
+a = 3..12
+d = 1..6
+let b = a + d
+Q: My two kids' ages add up to {a + b}, and the older one is {d:w} year{d:s} older. How old is each?
+V: answer find older, younger in 0..{a + b}
+  where older + younger = {a + b}
+    and older - younger = {d}
+A: older = {b}, younger = {a}
+R: {b} and {a}.
+R: The older one is {b} and the younger {a}.
+
+=== pens-pencils-cost
+p = 1.20..2.50 / 0.10
+q = 0.30..0.90 / 0.10
+x = 2..6
+y = 3..10
+Q: Bought pens at {p:2} each and pencils at {q:2} each, {x + y} items in all, paid {x*p + y*q:2}. How many pens did I get?
+V: answer find pens, pencils in 0..{x + y}
+  where pens + pencils = {x + y}
+    and {p} * pens + {q} * pencils = {x*p + y*q}
+A: pens = {x}, pencils = {y}
+R: {x} pens.
+R: {x} pens and {y} pencils.
+
+=== rectangle-whole-sides
+w = 2..9
+l = 3..15
+if l > w
+if len([(a, b) for a in range(1, 100) for b in range(a, 100) if 2*(a+b) == 2*(w+l) and a*b == w*l]) == 1
+Q: A rectangle has whole-number sides, a perimeter of {2*(w+l)} cm and an area of {w*l} square cm. What are its sides?
+V: answer find short, long in 1..{2*(w+l)}
+  where short <= long
+    and 2 * (short + long) = {2*(w+l)}
+    and short * long = {w*l}
+A: short = {w}, long = {l}
+R: {w} cm by {l} cm.
+R: The sides are {w} cm and {l} cm.
+
+=== sheep-and-shepherds
+s = 5..30
+p = 1..5
+also: 4
+Q: Walking past a field I counted {s + p} heads and {4*s + 2*p} legs, sheep and farmers only. How many farmers?
+V: answer find sheep, farmers in 0..{s + p}
+  where sheep + farmers = {s + p}
+    and 4 * sheep + 2 * farmers = {4*s + 2*p}
+A: sheep = {s}, farmers = {p}
+R: {p} farmer{p:s}.
+R: {p} farmer{p:s} and {s} sheep.
+
+=== digits-add-and-multiply
+a = 1..9
+b = 1..9
+if a < b
+if len([(x, y) for x in range(1, 10) for y in range(x, 10) if x + y == a + b and x * y == a * b]) == 1
+also: 9
+Q: Two digits. Their sum is {a + b} and their product is {a * b}. Which two?
+V: answer find smaller, larger in 1..9
+  where smaller <= larger
+    and smaller + larger = {a + b}
+    and smaller * larger = {a * b}
+A: smaller = {a}, larger = {b}
+R: {a} and {b}.
+R: They're {a} and {b}.
+
+=== tables-chairs-legs
+t = 2..10
+c = 4..20
+Q: A café has tables with four legs and stools with three. Together there are {t + c} pieces of furniture and {4*t + 3*c} legs. How many stools?
+V: answer find tables, stools in 0..{t + c}
+  where tables + stools = {t + c}
+    and 4 * tables + 3 * stools = {4*t + 3*c}
+A: tables = {t}, stools = {c}
+R: {c} stools.
+R: There are {c} stools and {t} tables.
+
+=== three-ages-total
+c = 2..8
+k = 2..4
+Q: Three siblings. The middle one is {k:w} years older than the youngest, the eldest is {k:w} years older than the middle one, and their ages add up to {3*c + 3*k}. How old is the eldest?
+V: answer find youngest, middle, eldest in 0..{3*c + 3*k}
+  where middle = youngest + {k}
+    and eldest = middle + {k}
+    and youngest + middle + eldest = {3*c + 3*k}
+A: youngest = {c}, middle = {c + k}, eldest = {c + 2*k}
+R: The eldest is {c + 2*k}.
+R: {c + 2*k} — the others are {c + k} and {c}.
+
+=== smallest-common-count
+a = 3..6
+b = 4..9
+r = 1..2
+if a != b and r < a and r < b
+let n = min(x for x in range(r + 1, 500) if x % a == r and x % b == r)
+Q: Packing sweets for a party: put them in bags of {a} and there are {r:w} left over, put them in bags of {b} and there are still {r:w} left over. There are more than {r:w}. What's the smallest number of sweets I could have?
+V: answer min([n for n in {r} + 1..{a} * {b} + {r} where n mod {a} = {r} and n mod {b} = {r}])
+A: {n}
+R: {n} sweets.
+R: At the least, {n}.
+
+=== traffic-lights-both
+p = 30..70 / 5
+q = 30..70 / 5
+let both = Fraction(p * q, 10000)
+Q: On my commute there are two sets of lights. The first is green about {p}% of the time when I get there, the second about {q}%. Assuming they're independent, how often do I sail through both?
+V: answer round({p}% * {q}% * 100, 1)
+A: {dec(both*100, 1)}
+R: About {dec(both*100, 1)}% of the time.
+R: Both green roughly {dec(both*100, 1)}% of mornings.
+Q: and neither green?
+V: answer round((1 - {p}%) * (1 - {q}%) * 100, 1)
+A: {dec((1 - Fraction(p, 100)) * (1 - Fraction(q, 100)) * 100, 1)}
+R: Neither green about {dec((1 - Fraction(p, 100)) * (1 - Fraction(q, 100)) * 100, 1)}% of the time.
+
+=== scratchcards-none
+n = 2..6
+k = 3..6
+let p = Fraction(k - 1, k)**n
+Q: The scratchcards say one in {k} wins something. I bought {n:w}. What are the chances none of them win? as a percent
+V: answer round((1 - 1/{k})^{n} * 100)
+A: {dec(p*100, 0)}
+R: About {dec(p*100, 0)}%.
+R: Roughly {dec(p*100, 0)}% that you win nothing.
+
+=== odd-sum-two-dice
+who = my grandson | my niece | the quizmaster
+also: 6
+Q: {who:c} wants to know: when you add two dice, is an odd total or an even total more likely?
+V: let odd = count a in 1..6, b in 1..6 where (a + b) mod 2 = 1
+let even = count a in 1..6, b in 1..6 where (a + b) mod 2 = 0
+answer (odd: odd, even: even)
+A: (odd: 18, even: 18)
+R: Neither — 18 throws each way, so it's a dead heat.
+R: They're equally likely: 18 odd and 18 even.
+
+=== even-ticket-number
+n = 20..150
+let c = n // 2
+Q: Raffle tickets numbered from 1 to {n}, one drawn at random. Chance the number is even?
+V: let even = count t in 1..{n} where t mod 2 = 0
+answer even / {n}
+A: {Fraction(c, n)}
+R: {Fraction(c, n)}.
+R: It's {Fraction(c, n)}.
+
+=== weekend-birthday
+which = weekend day | weekday
+Q: My baby's due "sometime that week" and any day is as likely as another. What's the probability she arrives on a {which}?
+V: let days = {'["saturday", "sunday"]' if which == "weekend day" else '["monday", "tuesday", "wednesday", "thursday", "friday"]'}
+answer length(days) / 7
+A: {Fraction(2, 7) if which == "weekend day" else Fraction(5, 7)}
+R: {Fraction(2, 7) if which == "weekend day" else Fraction(5, 7)}.
+R: It's {Fraction(2, 7) if which == "weekend day" else Fraction(5, 7)}, all else being equal.
+
+=== mismatched-pair-draw
+pairs = 3..8
+Q: I have {pairs:w} pairs of socks, all different colours, loose in a drawer. I grab two at random. What's the chance they're a matching pair?
+V: answer {pairs} / binomial(2 * {pairs}, 2)
+A: {Fraction(pairs, comb(2*pairs, 2))}
+R: {Fraction(pairs, comb(2*pairs, 2))}.
+R: Only {Fraction(pairs, comb(2*pairs, 2))} — odds are against you.
+
+=== red-then-red-cards
+col = red | black
+also: 52, 26
+Q: Without putting it back, what's the chance the top two cards of a shuffled deck are both {col}?
+V: answer 26 / 52 * (26 - 1) / (52 - 1)
+A: 25/102
+R: 25/102, just under a quarter.
+R: It's 25/102.
+
+=== winning-team-chance
+p = 40..75 / 5
+also: 3
+Q: Our team wins {p}% of its matches. Over the next three games, what's the chance they win at least two? One decimal.
+V: let w = {p}%
+answer round((3 * w^2 * (1 - w) + w^3) * 100, 1)
+A: {dec((3 * Fraction(p, 100)**2 * (1 - Fraction(p, 100)) + Fraction(p, 100)**3) * 100, 1)}
+R: About {dec((3 * Fraction(p, 100)**2 * (1 - Fraction(p, 100)) + Fraction(p, 100)**3) * 100, 1)}%.
+R: Roughly {dec((3 * Fraction(p, 100)**2 * (1 - Fraction(p, 100)) + Fraction(p, 100)**3) * 100, 1)}%.
+
+=== die-roll-higher-than
+k = 1..5
+also: 6
+Q: roll one die. how likely is it to come up higher than {k}?
+V: answer (6 - {k}) / 6
+A: {Fraction(6 - k, 6)}
+R: {Fraction(6 - k, 6)}.
+R: It's {Fraction(6 - k, 6)}.
+
+=== bag-without-blue
+r = 2..8
+b = 2..6
+k = 2..3
+let p = Fraction(comb(r, k), comb(r + b, k))
+Q: Kid's hand in the lucky bag again: {r} red and {b} blue balls, takes {k:w} without looking. What's the chance there's no blue at all among them?
+V: answer binomial({r}, {k}) / binomial({r} + {b}, {k})
+A: {p}
+R: {p}.
+R: No blue: {p}.
+
+=== two-dice-sum-at-most
+s = 3..9
+also: 6
+let w = sum(1 for a in range(1, 7) for b in range(1, 7) if a + b <= s)
+Q: What's the probability that two dice add up to {s} or less? percentage, whole number is fine
+V: let low = count a in 1..6, b in 1..6 where a + b <= {s}
+answer round(low / 6^2 * 100)
+A: {dec(Fraction(w, 36)*100, 0)}
+R: About {dec(Fraction(w, 36)*100, 0)}%.
+R: Roughly {dec(Fraction(w, 36)*100, 0)}%.
+
+=== ferry-trips
+n = 10..60
+k = 4..9
+Q: Rowing boat takes {k} passengers plus whoever rows, and {n} campers need to cross. The rower always comes back alone. How many crossings have campers in the boat?
+V: answer ceiling({n} / {k})
+A: {-(-n // k)}
+R: {-(-n // k)} loaded crossings.
+R: {-(-n // k)} trips over with campers.
+
+=== paint-tins-needed
+a = 20..80
+c = 8..14
+Q: Painting a fence of {a} square metres, two coats. One tin does {c} square metres, once over. How many tins do I buy?
+V: answer ceiling({a} * 2 / {c})
+A: {-(-(a * 2) // c)}
+R: {-(-(a * 2) // c)} tins.
+R: Buy {-(-(a * 2) // c)} and you'll have enough for both coats.
+
+=== exact-change-stamps
+a = 3 | 5
+b = 7 | 8
+n = 20..50
+let ways = [(x, y) for x in range(0, n//a + 1) for y in range(0, n//b + 1) if a*x + b*y == n]
+Q: The machine only sells {a}-cent and {b}-cent stamps, and I need exactly {n} cents of postage. Is it possible, and how many different mixes would do it?
+V: answer count x in 0..{n}, y in 0..{n} where {a} * x + {b} * y = {n}
+A: {len(ways)}
+R: {("Yes, " + str(len(ways)) + " way" + ("" if len(ways) == 1 else "s") + " to do it.") if ways else "No — 0 mixes make it exactly."}
+R: {(str(len(ways)) + (" mix works." if len(ways) == 1 else " mixes work.")) if ways else "It can't be done: 0 ways."}
+
+=== which-two-coins
+a = 1 | 2 | 5
+b = 10 | 20
+c = 50
+let pairs = [(x, y) for x, y in [(a, b), (a, c), (b, c)]]
+t = 11..70
+if t in [a + b, a + c, b + c]
+Q: I have a {a}p, a {b}p and a {c}p coin. Which two of them make {t}p?
+V: answer find x, y in [{a}, {b}, {c}]
+  where x < y
+    and x + y = {t}
+A: x = {[p for p in pairs if sum(p) == t][0][0]}, y = {[p for p in pairs if sum(p) == t][0][1]}
+R: The {[p for p in pairs if sum(p) == t][0][0]}p and the {[p for p in pairs if sum(p) == t][0][1]}p.
+R: {[p for p in pairs if sum(p) == t][0][0]}p plus {[p for p in pairs if sum(p) == t][0][1]}p.
+
+=== split-bill-coins
+n = 2..5
+c = 3..12
+Q: {n:w} of us found a bag of £1 coins — {n*c + 1} of them. If we share them out equally and the leftover goes to the charity box, how many each and how many for charity?
+V: answer (each: {n*c + 1} div {n}, charity: {n*c + 1} mod {n})
+A: (each: {c}, charity: 1)
+R: {c} each, and 1 coin for charity.
+R: Everyone gets {c}, with 1 left for the box.
+
+=== laundry-loads
+n = 15..45
+k = 6..9
+d = 2..3
+Q: {n} items of washing, the machine takes {k} at a time, and I can only run {d:w} loads a day. How many days to get through it?
+V: let loads = ceiling({n} / {k})
+answer ceiling(loads / {d})
+A: {-(-(-(-n // k)) // d)}
+R: {-(-(-(-n // k)) // d)} days.
+R: You'll be done in {-(-(-(-n // k)) // d)} days.
+
+=== cooking-order-oven
+a = roast the veg | bake the bread | cook the pie
+Q: One oven, one cook. The oven has to preheat before I {a}, and I only start on the dressing once the oven is on. The salad comes last, after both. Give me an order that works.
+V: answer topological_sort([["preheat oven", "{a}"], ["make dressing", "salad"], ["preheat oven", "make dressing"], ["{a}", "salad"]])
+A: ["preheat oven", "{a}", "make dressing", "salad"]
+R: Preheat the oven, {a}, make the dressing, then the salad.
+R: Oven on first, then {a}, dressing, and salad last.
+
+=== older-than-transitive
+a = Rosa | Ines | Kofi | Arjun
+b = Mila | Lars | Ada | Joel
+c = Sofia | Nico | Bea | Hugo
+also: 3
+Q: quick one — {a} is older than {b} and {b} is older than {c}. is {c} older than {a}?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: No, {c} is the youngest — {a} is older.
+R: Nope, {a} is the oldest of the three.
+
+=== couples-handshakes
+n = 2..8
+Q: {n:w} couples at a dinner party. Everyone shakes hands with everyone else except their own partner. How many handshakes?
+V: answer binomial(2 * {n}, 2) - {n}
+A: {comb(2*n, 2) - n}
+R: {comb(2*n, 2) - n} handshakes.
+R: That makes {comb(2*n, 2) - n}.
+
+=== pin-rules
+d = 4 | 5
+also: 9
+Q: New phone wants a {d:w}-digit code that doesn't start with 0 and ends in an even digit. How many codes fit?
+V: let ends = count first in 1..9, last in 0..9 where last mod 2 = 0
+answer ends * 10^({d} - 2)
+A: {45 * 10**(d - 2)}
+R: {45 * 10**(d - 2):,} codes.
+R: {45 * 10**(d - 2):,} of them fit the rules.
+
+=== round-table-pair
+n = 4..8
+who = the newlyweds | the twins | my parents
+Q: {n:w} people around a round table, and {who} must sit side by side. Only who sits next to whom matters. How many seating plans?
+V: answer 2 * factorial({n} - 2)
+A: {2 * factorial(n - 2)}
+R: {2 * factorial(n - 2):,} plans.
+R: There are {2 * factorial(n - 2):,} ways round the table.
+
+=== multiple-of-three-dice
+k = 3 | 4 | 5
+also: 6
+let w = sum(1 for a in range(1, 7) for b in range(1, 7) if (a + b) % k == 0)
+Q: Two dice. What's the chance the total is a multiple of {k}?
+V: let hits = count a in 1..6, b in 1..6 where (a + b) mod {k} = 0
+answer hits / 6^2
+A: {Fraction(w, 36)}
+R: {Fraction(w, 36)}.
+R: It's {Fraction(w, 36)}.
+
+=== hearts-only-picture
+suit = hearts | spades | diamonds | clubs
+who = My son | I | Grandma
+also: 13, 3
+Q: {who} took all the {suit} out of the pack and shuffled just those. Draw one: chance it's a jack, queen or king?
+V: answer 3 / 13
+A: 3/13
+R: 3/13.
+R: That's 3/13.
+
+=== second-red-given-first
+r = 3..9
+b = 2..8
+Q: Bag of {r} red and {b} white counters. I've just pulled out a red one and kept it. What's the chance the next one is red too?
+V: answer ({r} - 1) / ({r} + {b} - 1)
+A: {Fraction(r - 1, r + b - 1)}
+R: {Fraction(r - 1, r + b - 1)}.
+R: Now it's {Fraction(r - 1, r + b - 1)}.
+
+=== both-prizes-mine
+n = 30..100 / 5
+t = 2..6
+Q: Two prizes are drawn from {n} tickets, without putting the first back. I hold {t:w} tickets. What's the chance I win both prizes?
+V: answer binomial({t}, 2) / binomial({n}, 2)
+A: {Fraction(comb(t, 2), comb(n, 2))}
+R: {Fraction(comb(t, 2), comb(n, 2))}.
+R: Both prizes: {Fraction(comb(t, 2), comb(n, 2))} — dream on.
+
+=== which-day-closed
+place = the library | the post office | the barber
+Q: It's Monday, Tuesday or Wednesday, I've lost track. It's definitely not Monday. If it were Tuesday, {place} would be shut, but {place} is open. What day is it?
+V: answer find day in [monday, tuesday, wednesday]
+  where day != monday
+    and day != tuesday
+A: day = wednesday
+R: It's Wednesday.
+R: Wednesday — {place} being open rules out Tuesday.
+
+=== captain-vice
+n = 8..22
+Q: Squad of {n}. We need a captain and a vice-captain, different people. How many ways to pick them?
+V: answer {n} * ({n} - 1)
+A: {n * (n - 1)}
+R: {n * (n - 1)} ways.
+R: You could pick them {n * (n - 1)} ways.
+Q: plus a goalkeeper, someone else again?
+V: answer {n} * ({n} - 1) * ({n} - 2)
+A: {n * (n - 1) * (n - 2)}
+R: {n * (n - 1) * (n - 2):,} ways with the keeper.
+
+=== polygon-diagonals
+n = 5..20
+Q: How many diagonals does a {n}-sided shape have?
+V: answer binomial({n}, 2) - {n}
+A: {n * (n - 3) // 2}
+R: {n * (n - 3) // 2} diagonals.
+R: A {n}-sided shape has {n * (n - 3) // 2} of them.
+
+=== four-runners-fastest
+a = Kai | Lin | Mats | Jo
+b = Nell | Ozzy | Pat | Quinn
+c = Rob | Sian | Ted | Viv
+d = Abi | Bram | Cass | Dov
+also: 4
+Q: Sports day. {a} runs faster than {b}. {c} is slower than {b}. {d} is faster than {a}. Who should anchor the relay — the fastest?
+V: -- place 1 is the fastest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+    and {d:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 4, {d:l} = 1
+R: {d} should anchor.
+R: {d} is fastest, so {d} runs last.
+
+=== pens-who-has
+a = Ana | Ben | Cara | Dev
+b = Eli | Femi | Gus | Hana
+Q: {a} and {b} have one pen each, a red one and a blue one. {a} says "I don't have the red one", and that's true. Who has the red pen?
+V: type Pen is red or blue
+answer find {a:l}, {b:l} in Pen
+  where distinct({a:l}, {b:l})
+    and {a:l} != red
+A: {a:l} = blue, {b:l} = red
+R: {b} has the red pen.
+R: {b} — {a} has the blue one.
+
+=== class-rep-vote-chance
+n = 20..35
+g = 8..18
+if g < n
+Q: Teacher picks a class rep out of a hat. {n} names, {g} of them girls. What are the odds it's a girl?
+V: answer (chance: {g} / {n}, percent: round({g} / {n} * 100))
+A: (chance: {Fraction(g, n)}, percent: {dec(Fraction(g, n)*100, 0)})
+R: About {dec(Fraction(g, n)*100, 0)}%.
+R: {Fraction(g, n)}, or roughly {dec(Fraction(g, n)*100, 0)}%.
+Q: and if she draws two names for two reps, chance both are boys?
+V: answer binomial({n} - {g}, 2) / binomial({n}, 2)
+A: {Fraction(comb(n - g, 2), comb(n, 2))}
+R: Both boys: {Fraction(comb(n - g, 2), comb(n, 2))}.
+
+=== coin-streak-five
+n = 3..6
+also: 6
+Q: Is getting {n:w} heads in a row with a fair coin rarer than rolling a six on one die?
+V: answer (heads: (1/2)^{n}, six: 1/6, rarer: (1/2)^{n} < 1/6)
+A: (heads: {Fraction(1, 2**n)}, six: 1/6, rarer: {"true" if Fraction(1, 2**n) < Fraction(1, 6) else "false"})
+R: {"Yes — " + vnum(Fraction(1, 2**n)) + " against 1/6." if 2**n > 6 else "No, it's not rarer than a six."}
+R: {"Rarer, yes." if 2**n > 6 else "No, the heads streak is more likely."}
+Q: what about against rolling two sixes with two dice?
+V: answer (heads: (1/2)^{n}, two_sixes: (1/6)^2, rarer: (1/2)^{n} < (1/6)^2)
+A: (heads: {Fraction(1, 2**n)}, two_sixes: 1/36, rarer: {"true" if 2**n > 36 else "false"})
+R: {"Yes, even rarer than two sixes at 1/36." if 2**n > 36 else "No — two sixes at 1/36 is the rarer one."}
+
+=== shirts-and-ties
+s = 3..9
+t = 2..7
+c = 1..5
+if c < t
+Q: How many shirt-and-tie combos does a man with {s} shirts and {t} ties have?
+V: answer {s} * {t}
+A: {s * t}
+R: {s * t} combos.
+R: {s * t} of them.
+Q: he says {c:w} of the ties clash with one particular shirt. how many good combos then
+V: answer {s} * {t} - {c}
+A: {s * t - c}
+R: Then {s * t - c} that don't clash.
+
+=== guess-the-pin-tries
+d = 3..4
+k = 3 | 5 | 10
+let p = Fraction(k, 10**d)
+Q: Someone pinched my {d:w}-digit padlock. If they guess codes at random and get {k} tries before it locks out, what are their chances?
+V: answer {k} / 10^{d}
+A: {p}
+R: {p} — slim.
+R: Just {p}.
+Q: percent?
+V: answer {k} / 10^{d} * 100
+A: {p * 100}
+R: {p * 100}%.
+
+=== seating-alternate-row
+n = 2..4
+Q: {n:w} boys and {n:w} girls in one row for the school photo, boys and girls alternating. How many arrangements?
+V: answer 2 * factorial({n}) * factorial({n})
+A: {2 * factorial(n)**2}
+R: {2 * factorial(n)**2:,} arrangements.
+R: {2 * factorial(n)**2:,} — counting whether a boy or a girl starts.
+
+=== walk-stile-choices
+w = 2..5
+Q: Planning a walk: we can do the loop clockwise or anticlockwise, and at each of the {w:w} stiles there's a choice of going over or through the gate next to it. How many different ways to do the walk?
+V: answer 2 * 2^{w}
+A: {2 * 2**w}
+R: {2 * 2**w} ways.
+R: You'd have {2 * 2**w} variations.
+
+=== fruit-bowl-pick
+a = 3..8
+o = 2..7
+b = 2..5
+Q: Fruit bowl's got {a} apples, {o} oranges and {b} bananas. My son grabs one with his eyes shut. How likely is it NOT an apple?
+V: answer ({o} + {b}) / ({a} + {o} + {b})
+A: {Fraction(o + b, a + o + b)}
+R: {Fraction(o + b, a + o + b)}.
+R: Not an apple: {Fraction(o + b, a + o + b)}.
+Q: and two grabs, no putting back, both apples?
+V: answer binomial({a}, 2) / binomial({a} + {o} + {b}, 2)
+A: {Fraction(comb(a, 2), comb(a + o + b, 2))}
+R: Both apples: {Fraction(comb(a, 2), comb(a + o + b, 2))}.
+
+=== numbers-sum-product-three
+a = 1..4
+d = 1..3
+Q: Three whole numbers, each {d:w} more than the one before, multiply to {a * (a + d) * (a + 2*d)}. What are they?
+V: answer find first, second, third in 1..{a * (a + d) * (a + 2*d)}
+  where second = first + {d}
+    and third = second + {d}
+    and first * second * third = {a * (a + d) * (a + 2*d)}
+A: first = {a}, second = {a + d}, third = {a + 2*d}
+R: {a}, {a + d} and {a + 2*d}.
+R: They're {a}, {a + d} and {a + 2*d}.
+
+=== who-wins-two-of-three
+p = 40..70 / 5
+let w = Fraction(p, 100)
+Q: In a best-of-three tennis match, I win each set with probability {p}%. What's my chance of winning the match? round to a whole percent
+V: let s = {p}%
+answer round((s^2 + 2 * s^2 * (1 - s)) * 100)
+A: {dec((w**2 + 2 * w**2 * (1 - w)) * 100, 0)}
+R: About {dec((w**2 + 2 * w**2 * (1 - w)) * 100, 0)}%.
+R: Roughly {dec((w**2 + 2 * w**2 * (1 - w)) * 100, 0)}% to take the match.

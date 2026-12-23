@@ -1,0 +1,2487 @@
+=== shift-break-hours
+sh = 6..9
+eh = 15..18
+b = 30..60 / 15
+Q: In at {sh*60:T}, out at {eh*60:T}, and {b} minutes of that was unpaid break. How many paid hours is that?
+V: answer (time({eh}, 0) - time({sh}, 0) - {b} min) in h
+A: {(eh - sh) - b/60} h
+R: That is {(eh - sh) - b/60} paid hours.
+R: You are paid for {(eh - sh) - b/60} hours that day.
+
+=== which-job-pays
+r1 = 11..18
+h1 = 20..36
+r2 = 10..20
+h2 = 20..36
+if r1 * h1 != r2 * h2
+let a = r1 * h1
+let b = r2 * h2
+Q: Bakery job is {h1} hours at {r1} an hour, the warehouse is {h2} hours at {r2} an hour. Which one pays more for the week, and by how much?
+V: let a = {r1} * {h1}
+let b = {r2} * {h2}
+answer (better: if a > b then "bakery" else "warehouse", by: abs(a - b))
+A: (better: "{"bakery" if a > b else "warehouse"}", by: {abs(a - b)})
+R: The {"bakery" if a > b else "warehouse"} pays more, by {abs(a - b)} a week.
+R: {"Bakery" if a > b else "Warehouse"} wins by {abs(a - b)}.
+
+=== piece-hours-follow
+r = 12..24 / 2
+h = 3..9
+also: 25
+Q: Painted fences, {r} an hour, {h:w} hours today.
+V: answer {r} * {h}
+A: {r*h}
+R: Today's pay is {r*h}.
+R: {r*h} for the day.
+Q: What if the rate was a quarter higher?
+V: answer {r} * {h} * (1 + 25%)
+A: {r*h*5/4}
+R: Then it would be {r*h*5/4}.
+
+=== daily-yearly
+d = 80..220 / 10
+w = 210..240 / 5
+Q: My day rate is {d} euros and I work {w} days in a year. What does the year come to?
+V: answer {d} * {w}
+A: {d*w}
+R: Over the year that comes to {d*w} euros.
+R: {d*w} euros a year at that day rate.
+
+=== salary-monthly
+s = 24000..60000 / 100
+also: 12
+Q: salary is {s:,} a year, what is that per month before tax
+V: answer round({s} / 12, 2)
+A: {dec(s/12, 2)}
+R: About {dec(s/12, 2):2} a month before tax.
+R: {dec(s/12, 2):2} each month, gross.
+
+=== overtime-half-more
+r = 12..22
+o = 2..12
+Q: The first 40 hours of the week are at {r} an hour and every hour after that is paid one and a half times as much. I did {40+o} hours. What's my pay?
+V: let extra = {40+o} - 40
+answer 40 * {r} + extra * {r} * 1.5
+A: {40*r + o*r*3/2}
+R: Your pay for the week is {40*r + o*r*3/2:2}.
+R: That works out at {40*r + o*r*3/2:2} for the {40+o} hours.
+
+=== weekend-double
+r = 13..26
+wd = 30..38
+we = 4..10
+Q: Monday to Friday I did {wd} hours at ${r}, then Saturday and Sunday {we} hours at double that rate. Earned how much altogether?
+V: answer {wd} * {r} + {we} * {r} * 2
+A: {wd*r + we*r*2}
+R: You earned ${wd*r + we*r*2} altogether.
+R: ${wd*r + we*r*2} for the whole week.
+
+=== overtime-two-rates
+r = 12..24 / 2
+reg = 36..40
+o = 3..10
+let r2 = r * 3 / 2
+Q: Normal rate is {r:2} and overtime is {r2:2} per hour. I worked {reg} normal hours and {o:w} overtime hours, so what do I get?
+V: answer {reg} * {r} + {o} * {r2}
+A: {reg*r + o*r2}
+R: You get {reg*r + o*r2:2} for the week.
+R: {reg*r + o*r2:2}, normal and overtime hours together.
+
+=== tips-even-split
+T = 120..480 / 10
+n = 3..8
+Q: Jar had {T:2} in tips at closing and {n:w} of us were on shift. Even split, how much each?
+V: answer round({T} / {n}, 2)
+A: {dec(T/n, 2)}
+R: Each of you gets {dec(T/n, 2):2}.
+R: {dec(T/n, 2):2} per person.
+
+=== tips-leftover-notes
+T = 85..240
+n = 3..7
+if T % n > 1
+Q: we got {T} pounds in tips in notes only, {n} of us sharing, how many whole pounds each and what is left in the pot
+V: answer (each: {T} div {n}, left: {T} mod {n})
+A: (each: {T//n}, left: {T%n})
+R: Everyone takes {T//n} pounds and {T%n} stays in the pot.
+R: {T//n} pounds each, with {T%n} left over.
+
+=== take-home-percent
+G = 1800..3400 / 50
+t = 18..32
+Q: Monthly gross is {G:,}. {t}% of it is taken off. What lands in my account?
+V: answer round({G} * (1 - {t}%), 2)
+A: {dec(G*(100-t)/100, 2)}
+R: {dec(G*(100-t)/100, 2):2} lands in your account.
+R: You keep {dec(G*(100-t)/100, 2):2} after the deduction.
+
+=== holiday-left
+a = 20..30
+u = 4..18
+Q: {a} days of leave a year and I have booked {u:w} already. How many are left?
+V: answer {a} - {u}
+A: {a-u}
+R: You have {a-u} days left.
+R: {a-u} days of leave still to book.
+
+=== raise-percent-yearly
+s = 24000..48000 / 500
+p = 2..8
+Q: Boss says there's a {p}% raise from January. I'm on {s:,} now. What will my yearly pay be?
+V: answer {s} * (1 + {p}%)
+A: {s*(100+p)/100}
+R: From January you will earn {s*(100+p)/100:,} a year.
+R: {s*(100+p)/100:,} yearly after the raise.
+
+=== raise-money-hourly
+r = 11.00..18.00 / 0.50
+x = 0.50..2.00 / 0.25
+h = 25..40
+Q: Currently {r:2} an hour, and next month I get {x:2} more per hour. At {h} hours a week, what is the new weekly pay?
+V: answer ({r} + {x}) * {h}
+A: {(r+x)*h}
+R: New weekly pay would be {(r+x)*h:2}.
+R: {(r+x)*h:2} a week after the rise.
+
+=== two-jobs-week
+r1 = 10..16
+h1 = 12..24
+r2 = 12..22
+h2 = 6..16
+Q: Café {h1} hours a week at {r1} bucks, plus delivery {h2} hours at {r2} bucks. Both jobs together per week?
+V: answer {r1} * {h1} + {r2} * {h2}
+A: {r1*h1 + r2*h2}
+R: Both jobs together bring in {r1*h1 + r2*h2} bucks a week.
+R: {r1*h1 + r2*h2} bucks, café and delivery added up.
+
+=== babysit-evening
+s = 1080..1140 / 30
+d = 180..270 / 30
+r = 8..14
+let e = s + d
+Q: Babysat from {s:T} until {e:T} at {r} pounds an hour. What do I get paid?
+V: answer (time({e//60}, {e%60}) - time({s//60}, {s%60})) / 1 h * {r}
+A: {d*r/60}
+R: You get {d*r/60:2} pounds for the evening.
+R: {d*r/60:2} pounds, from {s:T} to {e:T}.
+
+=== paper-round-week
+p = 40..120 / 10
+q = 8..20
+d = 5..7
+also: 100
+Q: Paper round, {p} papers every morning, {q}p per paper, {d} mornings a week. Pounds per week?
+V: answer {p} * {q} * {d} / 100
+A: {p*q*d/100}
+R: That is {p*q*d/100:2} pounds a week.
+R: You earn {p*q*d/100:2} pounds weekly.
+
+=== piece-work-shirts
+n = 40..120
+rate = 1.20..3.50 / 0.10
+Q: sewing shirts at {rate:2} each, did {n} today
+V: answer {n} * {rate}
+A: {n*rate}
+R: Today you made {n*rate:2}.
+R: {n*rate:2} for {n} shirts.
+
+=== left-after-tax-rent
+G = 380..720 / 20
+t = 15..25
+rent = 90..180 / 10
+Q: I get {G} a week gross, {t}% goes in tax, and rent is {rent} a week. How much do I have left to spend?
+V: answer round({G} * (1 - {t}%) - {rent}, 2)
+A: {dec(G*(100-t)/100 - rent, 2)}
+R: You have {dec(G*(100-t)/100 - rent, 2):2} left each week.
+R: After tax and rent, {dec(G*(100-t)/100 - rent, 2):2} is left.
+
+=== weeks-to-afford
+price = 400..1500 / 50
+w = 90..160 / 10
+Q: Saving the whole weekly pay of {w} kr towards a {price} kr bike, how many full weeks until I can buy it?
+V: answer ceiling({price} / {w})
+A: {ceil(price/w)}
+R: You need {ceil(price/w)} weeks.
+R: {ceil(price/w)} weeks of pay will do it.
+
+=== trip-enough
+need = 500..900 / 50
+w = 90..160 / 10
+n = 3..6
+Q: A school trip costs {need} and I make {w} a week doing a Saturday job. Is {n:w} weeks of it enough?
+V: let total = {w} * {n}
+answer (fits: total >= {need}, total: total, short: {need} - total)
+A: (fits: {"true" if w*n >= need else "false"}, total: {w*n}, short: {need - w*n})
+R: {"Yes" if w*n >= need else "No"}, {n} weeks bring {w*n}.
+R: {"Yes" if w*n >= need else "No"}, you would have {w*n} against {need}.
+
+=== hours-in-week
+h = 6.5..9.5 / 0.5
+d = 4..6
+Q: I do {h} hours each day for {d:w} days. Total hours in the week?
+V: answer {h} * {d}
+A: {h*d}
+R: That is {h*d} hours in the week.
+R: {h*d} hours.
+
+=== shift-hours-minutes
+s = 480..600 / 5
+d = 440..560 / 5
+let e = s + d
+Q: Shift begins {s:T}, ends {e:T}, no break. Hours and minutes worked?
+V: let gap = time({e//60}, {e%60}) - time({s//60}, {s%60})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {d//60}, minutes: {d%60} min)
+R: You worked {d//60} hours and {d%60} minutes.
+R: {d//60} hours {d%60} minutes on shift.
+
+=== night-shift
+s = 21..23
+e = 5..7
+Q: Night watch from {s}:00 at night to {e}:00 in the morning. How many hours is the shift?
+V: answer (time({e}, 0) - time({s}, 0) + 24 h) in h
+A: {e + 24 - s} h
+R: The shift is {e + 24 - s} hours.
+R: {e + 24 - s} hours through the night.
+
+=== week-hours-list
+a = 6..9
+b = 6..9
+c = 5..9
+d = 7..9
+e = 4..8
+Q: This week I did {a}, {b}, {c}, {d} and {e} hours Monday to Friday. Total?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer sum(xs)
+A: {a+b+c+d+e}
+R: You did {a+b+c+d+e} hours this week.
+R: {a+b+c+d+e} hours in total.
+Q: And the average per day?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c+d+e, 5), 1)}
+R: About {dec(Fraction(a+b+c+d+e, 5), 1)} hours a day.
+
+=== solve-hours
+r = 11..20
+h = 20..38
+let E = r * h
+Q: Made {E} last week at {r} an hour. How many hours was that?
+V: answer solve {r} * x = {E} for x
+A: x = {h}
+R: That was {h} hours.
+R: You worked {h} hours.
+
+=== pay-before-raise
+b = 20000..40000 / 1000
+p = 3..8
+let n = b * (100 + p) / 100
+Q: after the {p}% raise I get {n:,} a year, what was it before?
+V: answer {n} / (1 + {p}%)
+A: {b}
+R: Before the raise it was {b:,}.
+R: You were on {b:,} a year.
+
+=== pension-then-tax
+G = 2000..3600 / 100
+Q: Gross {G} a month. The pension takes 5 percent first, then tax is 20 percent of what remains. What is my net?
+V: let after_pension = {G} * (1 - 5%)
+answer round(after_pension * (1 - 20%), 2)
+A: {dec(G*95*80/10000, 2)}
+R: Your net is {dec(G*95*80/10000, 2):2}.
+R: {dec(G*95*80/10000, 2):2} a month after both.
+
+=== yearly-from-week
+w = 380..900 / 10
+also: 52
+Q: £{w} a week every week of the year, so what's that yearly?
+V: answer {w} * 52
+A: {w*52}
+R: Over a year that makes £{w*52:,}.
+R: £{w*52:,} for the year.
+
+=== hourly-from-yearly
+r = 11..32
+h = 30..40
+let S = r * 52 * h
+also: 52
+Q: What is my hourly rate if I get {S:,} euros a year for a {h}-hour week with 52 paid weeks?
+V: answer {S} / (52 * {h})
+A: {r}
+R: You are on {r} euros an hour.
+R: That is {r} euros per hour.
+
+=== day-from-week
+w = 300..700 / 20
+d = 4..6
+Q: Weekly pay {w}, spread over {d:w} working days. What's one day worth?
+V: answer round({w} / {d}, 2)
+A: {dec(w/d, 2)}
+R: One day is worth {dec(w/d, 2):2}.
+R: {dec(w/d, 2):2} per working day.
+
+=== payday-date
+k = 0..40
+let d = date(2026, 3, 1) + days(k)
+n = 14..30
+Q: Invoice went out {d}, and the client pays {n} days after that. What date do I get my money?
+V: answer {d} + {n} days
+A: {d + days(n)}
+R: The money should arrive on {d + days(n)}.
+R: You get paid on {d + days(n)}.
+
+=== days-to-payday
+k = 0..40
+let d = date(2026, 9, 1) + days(k)
+n = 20..60
+let p = d + days(n)
+Q: Today is {d} and payday is {p}. How long do I wait?
+V: answer {p} - {d}
+A: {n} days
+R: You wait {n} days.
+R: {n} days to go until payday.
+
+=== payday-weekday
+k = 0..300
+let d = date(2026, 1, 2) + days(k)
+Q: Which day of the week is {d}? That's my payday.
+V: answer weekday({d})
+A: {weekday(d)}
+R: Payday falls on a {weekday(d)}.
+R: {d} is a {weekday(d)}.
+
+=== tips-by-day-total
+a = 12..40
+b = 15..50
+c = 20..60
+d = 25..80
+e = 30..90
+Q: Tips Tue to Sat were {a}, {b}, {c}, {d} and {e} dollars. How much altogether, and which was the best night?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer (total: sum(xs), best: max(xs))
+A: (total: {a+b+c+d+e}, best: {max(a,b,c,d,e)})
+R: Altogether {a+b+c+d+e} dollars, with {max(a,b,c,d,e)} on the best night.
+R: Total {a+b+c+d+e} dollars; the best night brought {max(a,b,c,d,e)}.
+
+=== who-earned-most
+x = 12..20
+y = 12..20
+z = 12..20
+hx = 30..40
+hy = 30..40
+hz = 30..40
+let sx = x * hx
+let sy = y * hy
+let sz = z * hz
+if sx != sy and sy != sz and sx != sz
+Q: Tom is paid {x} an hour for {hx} hours, Ana {y} for {hy} hours and Raj {z} for {hz}. Who took home the most, and how much?
+V: let score = {{"Tom": {x} * {hx}, "Ana": {y} * {hy}, "Raj": {z} * {hz} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{"Tom" if sx == max(sx,sy,sz) else ("Ana" if sy == max(sx,sy,sz) else "Raj")}", score: {max(sx,sy,sz)})
+R: {"Tom" if sx == max(sx,sy,sz) else ("Ana" if sy == max(sx,sy,sz) else "Raj")} earned the most, {max(sx,sy,sz)}.
+R: It was {"Tom" if sx == max(sx,sy,sz) else ("Ana" if sy == max(sx,sy,sz) else "Raj")} with {max(sx,sy,sz)}.
+
+=== twice-my-brother
+s = 8..30
+let t = 2 * s
+let all = s + t
+Q: My sister makes twice what I do and together we make {all} pounds a day. What do I make?
+V: answer find me, sis in 0..100
+  where sis = 2 * me
+    and me + sis = {all}
+A: 1 solution me = {s}, sis = {t}
+R: You make {s} pounds a day and your sister {t}.
+R: {s} for you, {t} for her.
+
+=== who-has-which-job
+j = cook | driver
+let o = "driver" if j == "cook" else "cook"
+Q: Three friends, Eli, Mae and Jo, work as a cook, a driver and a cashier. Eli is not the {j}, and Mae is the cashier. Who is what?
+V: type Job is cook or driver or cashier
+answer find eli, mae, jo in Job
+  where distinct(eli, mae, jo)
+    and eli != {j}
+    and mae = cashier
+A: 1 solution eli = {o}, mae = cashier, jo = {j}
+R: Eli is the {o}, Mae is the cashier and Jo is the {j}.
+R: Jo is the {j}, Eli the {o} and Mae works the till.
+
+=== minimum-wage-check
+m = 11..13
+h = 30..40
+r = 10.00..14.00 / 0.50
+let E = r * h
+Q: Is it legal? Minimum is {m} an hour, my boss pays {E:2} for {h} hours. Does that clear the minimum?
+V: answer (ok: {E} / {h} >= {m}, rate: round({E} / {h}, 2))
+A: (ok: {"true" if r >= m else "false"}, rate: {dec(r, 2)})
+R: {"Yes" if r >= m else "No"}, that is {dec(r, 2):2} an hour.
+R: {"Yes" if r >= m else "No"}, you are on {dec(r, 2):2} an hour against {m}.
+
+=== commission-sales
+sales = 8000..30000 / 500
+c = 3..8
+Q: I sell cars and keep {c}% of everything I sell. This month's sales were {sales:,}. My commission?
+V: answer {c}% * {sales}
+A: {sales*c/100}
+R: Your commission is {sales*c/100:2}.
+R: You earned {sales*c/100:2} in commission.
+
+=== year-end-bonus
+m = 2200..4200 / 100
+b = 5..15
+also: 12
+Q: Monthly salary {m:,}. In December there is a bonus of {b} percent of the twelve monthly salaries together, not counting the bonus itself. How big is the bonus?
+V: answer {b}% * ({m} * 12)
+A: {b*m*12/100}
+R: The bonus is {b*m*12/100:,}.
+R: You get a bonus of {b*m*12/100:,}.
+
+=== paid-every-other-week
+p = 900..2100 / 50
+also: 26
+Q: I'm paid {p} kr every second week. What do I make in a full year?
+V: answer {p} * 26
+A: {p*26}
+R: Over the year that is {p*26:,} kr.
+R: {p*26:,} kr a year.
+
+=== holiday-pay-days
+r = 90..180 / 10
+d = 3..9
+Q: Got {d:w} days off with holiday pay at {r} a day, how much is that
+V: answer {r} * {d}
+A: {r*d}
+R: Your holiday pay comes to {r*d}.
+R: {r*d} for the {d} days.
+
+=== back-from-leave
+k = 0..200
+let d = date(2026, 5, 4) + days(k)
+n = 7..21
+Q: My holiday begins on {d} and lasts {n} days. What is the first date after it, when I am back at work?
+V: answer {d} + {n} days
+A: {d + days(n)}
+R: You are back at work on {d + days(n)}.
+R: Your leave ends the day before, and you return on {d + days(n)}.
+
+=== hours-for-target
+t = 200..900 / 50
+r = 10..18
+Q: Need {t} euros for a phone. Odd jobs pay {r} an hour. Least number of whole hours to work?
+V: answer ceiling({t} / {r})
+A: {ceil(t/r)}
+R: You need to work {ceil(t/r)} hours.
+R: At least {ceil(t/r)} hours.
+
+=== fruit-picking-kg
+kg = 60..180 / 5
+r = 0.60..1.40 / 0.05
+Q: Strawberry picking at {r:2} per kilo, I came back with {kg} kilos. What did I earn?
+V: answer {kg} * {r}
+A: {kg*r}
+R: You earned {kg*r:2}.
+R: {kg*r:2} for the strawberries.
+
+=== lawns-per-hour
+n = 3..6
+p = 15..30
+h = 2..5
+Q: I mowed {n:w} lawns for {p} each, took {h} hours all in. What's my hourly rate?
+V: answer round({n} * {p} / {h}, 2)
+A: {dec(n*p/h, 2)}
+R: That is {dec(n*p/h, 2):2} an hour.
+R: You made {dec(n*p/h, 2):2} per hour.
+
+=== dog-walks-week
+w = 3..8
+p = 8..15
+d = 4..6
+Q: Walk {w} dogs a day, {p} bucks per dog, {d} days a week. Weekly income?
+V: answer {w} * {p} * {d}
+A: {w*p*d}
+R: Weekly income is {w*p*d} bucks.
+R: You make {w*p*d} bucks a week.
+
+=== days-over-long
+a = 6..11
+b = 6..11
+c = 6..11
+d = 6..11
+e = 6..11
+Q: Hours worked this week were {a}, {b}, {c}, {d} and {e}. On how many days did I go past 8 hours?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > 8
+A: {sum(1 for x in [a,b,c,d,e] if x > 8)}
+R: You went past 8 hours on {sum(1 for x in [a,b,c,d,e] if x > 8)} days.
+R: {sum(1 for x in [a,b,c,d,e] if x > 8)} days were longer than 8 hours.
+
+=== staff-discount
+p = 60..240 / 10
+d = 15..30
+Q: Staff get {d}% off. Jacket is normally {p}. What do I pay?
+V: answer {p} * (1 - {d}%)
+A: {p*(100-d)/100}
+R: You pay {p*(100-d)/100:2}.
+R: With staff discount it's {p*(100-d)/100:2}.
+
+=== saving-share
+w = 220..640 / 20
+s = 10..25
+Q: Each week I put {s} percent of my {w} pay in savings. How much goes in?
+V: answer {s}% * {w}
+A: {s*w/100}
+R: {s*w/100:2} goes into savings each week.
+R: You save {s*w/100:2}.
+
+=== tax-amount
+w = 1500..4000 / 100
+t = 18..30
+Q: How much tax is that? Wages {w}, tax rate {t}%.
+V: answer {t}% * {w}
+A: {t*w/100}
+R: The tax comes to {t*w/100:2}.
+R: You pay {t*w/100:2} in tax.
+
+=== gross-from-net
+G = 2000..4000 / 100
+t = 20..30
+let n = G * (100 - t) / 100
+Q: {n:2} reaches my bank each month after {t}% deductions. What was it before?
+V: answer {n} / (1 - {t}%)
+A: {G}
+R: Before deductions it was {G:2}.
+R: Your gross pay was {G:2}.
+
+=== daily-overtime
+r = 12..20
+h = 9..12
+Q: Anything over 8 hours in a day is paid at double. Today I did {h} hours at base {r} an hour. Today's pay?
+V: let extra = {h} - 8
+answer 8 * {r} + extra * {r} * 2
+A: {8*r + (h-8)*r*2}
+R: Today's pay is {8*r + (h-8)*r*2}.
+R: You earn {8*r + (h-8)*r*2} for today.
+
+=== shift-finish-time
+s = 360..540 / 15
+h = 8..9
+b = 30..60 / 30
+let e = s + h * 60 + b
+Q: Start at {s:T}, work {h} hours plus a {b} minute lunch that is not counted. When do I finish?
+V: answer time({s//60}, {s%60}) + {h} h + {b} min
+A: time({e//60}, {e%60})
+R: You finish at {e:T}.
+R: Home time is {e:T}.
+
+=== bar-over-midnight
+s = 18..21
+e = 2..4
+r = 10..16
+Q: Bar shift is {s}:00 until {e}:00 the next morning, 24-hour clock, at {r} pounds hourly. What's the pay for that night?
+V: answer (time({e}, 0) - time({s}, 0) + 24 h) / 1 h * {r}
+A: {(e + 24 - s) * r}
+R: The night pays {(e + 24 - s) * r} pounds.
+R: {(e + 24 - s) * r} pounds for the shift.
+
+=== break-hours-mins
+s = 480..540 / 5
+d = 470..560 / 15
+b = 30..45 / 15
+let e = s + d
+Q: Clocked in {s:T}, clocked out {e:T}, {b} minutes off for lunch. Time paid, in hours and minutes?
+V: let gap = time({e//60}, {e%60}) - time({s//60}, {s%60}) - {b} min
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(d-b)//60}, minutes: {(d-b)%60} min)
+R: Paid time is {(d-b)//60} hours and {(d-b)%60} minutes.
+R: {(d-b)//60} hours {(d-b)%60} minutes.
+
+=== two-jobs-cap
+h1 = 20..32
+h2 = 12..28
+Q: Max {h1+h2-5} hours a week is allowed on my visa. I do {h1} at the shop and {h2} at the restaurant. Am I within the limit, and what is the total?
+V: let total = {h1} + {h2}
+answer (fits: total <= {h1+h2-5}, total: total)
+A: (fits: false, total: {h1+h2})
+R: No, you are at {h1+h2} hours.
+R: No, the two jobs add up to {h1+h2} hours.
+
+=== kitchen-share
+T = 200..600 / 20
+k = 20..40 / 10
+Q: The pooled tips are {T} and the kitchen gets {k} percent of them. How much is that?
+V: answer {k}% * {T}
+A: {k*T/100}
+R: The kitchen gets {k*T/100:2}.
+R: {k*T/100:2} goes to the kitchen.
+
+=== tip-jar-cut
+T = 200..480 / 20
+n = 3..6
+Q: Boss takes 10% off the {T} tip jar first and the rest goes evenly to {n:w} waiters. What does each waiter get?
+V: answer round({T} * (1 - 10%) / {n}, 2)
+A: {dec(T*9/10/n, 2)}
+R: Each waiter gets {dec(T*9/10/n, 2):2}.
+R: {dec(T*9/10/n, 2):2} apiece.
+
+=== tip-on-bill
+b = 40..180 / 5
+t = 10..20 / 5
+Q: bill came to {b:2}, leaving {t}% for the waiter. Tip?
+V: answer round({t}% * {b}, 2)
+A: {dec(t*b/100, 2)}
+R: The tip is {dec(t*b/100, 2):2}.
+R: Leave {dec(t*b/100, 2):2}.
+
+=== chores-allowance
+n = 3..7
+p = 1.50..3.00 / 0.50
+w = 2..5
+Q: Dad pays {p:2} for each chore. I did {n:w} chores a week for {w} weeks, how much is mine now?
+V: answer {n} * {p} * {w}
+A: {n*p*w}
+R: You have earned {n*p*w:2}.
+R: {n*p*w:2} so far.
+
+=== better-hourly-offer
+a = 12..20
+ha = 30..40
+b = 400..800 / 20
+hb = 30..40
+let ra = a
+let rb = b / hb
+if dec(rb, 2) != a
+Q: Job A pays {a} an hour. Job B pays {b} flat for a {hb}-hour week. Job A has a {ha}-hour week. Which gives the higher rate per hour?
+V: let rb = {b} / {hb}
+answer (better: if {a} > rb then "A" else "B", rate_b: round(rb, 2))
+A: (better: "{"A" if a > rb else "B"}", rate_b: {dec(rb, 2)})
+R: Job {"A" if a > rb else "B"} pays more per hour, and B comes to {dec(rb, 2):2} an hour.
+R: Take {"A" if a > rb else "B"}; B works out at {dec(rb, 2):2} an hour.
+
+=== half-time-pay
+r = 12..24
+Q: Full time is 40 hours but I only do half of that, at {r} dollars an hour. Pay for a week?
+V: answer 40 * 0.5 * {r}
+A: {20*r}
+R: You get {20*r} dollars a week.
+R: {20*r} dollars for the half-time week.
+
+=== dozen-shifts
+p = 55..110 / 5
+Q: A dozen shifts this month at {p} each - what's the total?
+V: answer 12 * {p}
+A: {12*p}
+R: The total is {12*p}.
+R: {12*p} for the month.
+
+=== couple-hours-extra
+r = 12..20
+Q: I stayed a couple of hours extra, paid at double my usual {r} an hour. What did the extra time earn me?
+V: answer 2 * {r} * 2
+A: {4*r}
+R: The extra time earned you {4*r}.
+R: {4*r} for those two hours.
+
+=== quarter-past-start
+sh = 7..9
+eh = 15..17
+also: 15, 30
+Q: Started at quarter past {sh} in the morning and finished at {eh}:30 on the 24-hour clock. How many hours long was the day?
+V: answer (time({eh}, 30) - time({sh}, 15)) in h
+A: {eh - sh + Fraction(1, 4)} h
+R: The day was {eh - sh + Fraction(1, 4)} hours long.
+R: {eh - sh + Fraction(1, 4)} hours.
+
+=== hours-and-minutes-rate
+h = 5..9
+m = 15..45 / 15
+r = 12..22
+Q: {h} hours {m} minutes at {r} an hour: pay?
+V: answer ({h} h + {m} min) / 1 h * {r}
+A: {(h + Fraction(m, 60)) * r}
+R: That pays {(h + Fraction(m, 60)) * r:2}.
+R: {(h + Fraction(m, 60)) * r:2}.
+
+=== tiered-piece-rate
+n = 120..260 / 10
+a = 0.40..0.80 / 0.10
+b = 0.90..1.20 / 0.10
+Q: First 100 pieces are paid at {a:2} each and every piece after that at {b:2}. I finished {n} pieces. Pay?
+V: answer 100 * {a} + ({n} - 100) * {b}
+A: {100*a + (n-100)*b}
+R: You are paid {100*a + (n-100)*b:2}.
+R: {100*a + (n-100)*b:2} for the {n} pieces.
+
+=== pay-stub-net
+G = 1900..3200 / 50
+tax = 300..700 / 10
+pen = 60..160 / 10
+Q: Pay stub says gross {G:2}, income tax {tax:2}, pension {pen:2}. What's the net amount?
+V: answer {G} - {tax} - {pen}
+A: {G - tax - pen}
+R: Net pay is {G - tax - pen:2}.
+R: You take home {G - tax - pen:2}.
+
+=== net-percent-of-gross
+G = 2000..3000 / 100
+k = 70..85 / 5
+let n = G * k / 100
+also: 100
+Q: I earn {G} gross and {n:2} reaches my account. What percent of the gross is that?
+V: answer round({n} / {G} * 100, 1)
+A: {dec(Fraction(k), 1)}
+R: You keep {dec(Fraction(k), 1)} percent.
+R: {dec(Fraction(k), 1)} percent of the gross reaches you.
+
+=== percent-of-raise
+b = 12..20
+p = 4..12
+let n = b * (100 + p) / 100
+also: 100
+Q: Went from {b:2} to {n:2} an hour. What percent raise was that?
+V: answer round(({n} - {b}) / {b} * 100, 1)
+A: {dec(Fraction(p), 1)}
+R: That was a {dec(Fraction(p), 1)} percent raise.
+R: A raise of {dec(Fraction(p), 1)} percent.
+
+=== new-hourly-after-raise
+r = 12..22
+p = 3..10
+Q: hourly was {r}, up {p} percent now, new hourly?
+V: answer round({r} * (1 + {p}%), 2)
+A: {dec(r*(100+p)/100, 2)}
+R: Now it is {dec(r*(100+p)/100, 2):2} an hour.
+R: {dec(r*(100+p)/100, 2):2} per hour.
+Q: Over a 38 hour week?
+V: answer round({r} * (1 + {p}%) * 38, 2)
+A: {dec(r*(100+p)/100*38, 2)}
+R: That makes {dec(r*(100+p)/100*38, 2):2} for the week.
+
+=== months-to-goal
+m = 1400..2600 / 100
+g = 8000..20000 / 1000
+Q: Paid {m:,} monthly, and every bit of it is saved. After how many whole months do I have {g:,}?
+V: answer ceiling({g} / {m})
+A: {ceil(g/m)}
+R: You get there in {ceil(g/m)} months.
+R: After {ceil(g/m)} months.
+
+=== days-to-earn
+t = 500..1500 / 100
+d = 60..120 / 10
+Q: A day pays {d}. How many days do I have to work to make at least {t}?
+V: answer ceiling({t} / {d})
+A: {ceil(t/d)}
+R: You have to work {ceil(t/d)} days.
+R: {ceil(t/d)} days will do.
+
+=== three-years
+s = 28000..52000 / 1000
+Q: yearly {s:,}, three years, how much?
+V: answer {s} * 3
+A: {s*3}
+R: Over three years, {s*3:,}.
+R: {s*3:,} in three years.
+
+=== raise-midyear
+s1 = 2000..3000 / 100
+s2 = 150..400 / 50
+m1 = 4..8
+Q: For the first {m1} months of the year I made {s1:,} a month. After that my pay went up by {s2}. What did I make in the whole year?
+V: answer {m1} * {s1} + (12 - {m1}) * ({s1} + {s2})
+A: {m1*s1 + (12-m1)*(s1+s2)}
+R: In the year you made {m1*s1 + (12-m1)*(s1+s2):,}.
+R: {m1*s1 + (12-m1)*(s1+s2):,} for the whole year.
+
+=== two-week-hours
+a = 32..40
+b = 30..42
+Q: First week {a} hours, second week {b} hours, fortnight total?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} hours in the fortnight.
+R: That's {a+b} hours across the two weeks.
+
+=== four-week-average
+a = 380..520 / 10
+b = 380..520 / 10
+c = 380..520 / 10
+d = 380..520 / 10
+Q: Four weeks of pay: {a}, {b}, {c} and {d}. What is the average per week?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c+d, 4), 1)}
+R: On average you made {dec(Fraction(a+b+c+d, 4), 1)} a week.
+R: About {dec(Fraction(a+b+c+d, 4), 1)} per week.
+
+=== best-worst-week
+a = 380..520 / 5
+b = 380..520 / 5
+c = 380..520 / 5
+d = 380..520 / 5
+Q: Weekly takings were {a}, {b}, {c}, {d}. Give me the biggest and the smallest.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (most: max(xs), least: min(xs))
+A: (most: {max(a,b,c,d)}, least: {min(a,b,c,d)})
+R: The biggest was {max(a,b,c,d)} and the smallest {min(a,b,c,d)}.
+R: Most {max(a,b,c,d)}, least {min(a,b,c,d)}.
+
+=== sorted-shift-hours
+a = 3..9
+b = 3..9
+c = 3..9
+d = 3..9
+e = 3..9
+Q: Put my daily hours in order, smallest first: {a}, {b}, {c}, {d}, {e}.
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer sort(xs)
+A: [{", ".join(str(v) for v in sorted([a,b,c,d,e]))}]
+R: In order they are {", ".join(str(v) for v in sorted([a,b,c,d,e]))}.
+R: Smallest first: {", ".join(str(v) for v in sorted([a,b,c,d,e]))}.
+
+=== tips-ranking
+w = tom | ana
+let o = "ana" if w == "tom" else "tom"
+Q: {w:c} got the biggest tips of the three, and Raj got the smallest. Rank 1 is the biggest and rank 3 the smallest. Where does each of Tom, Ana and Raj stand?
+V: answer find tom, ana, raj in 1..3
+  where distinct(tom, ana, raj)
+    and {w} = 1
+    and raj = 3
+A: 1 solution tom = {1 if w == "tom" else 2}, ana = {1 if w == "ana" else 2}, raj = 3
+R: {w:c} is first, {o:c} second and Raj third.
+R: In order it goes {w:c}, then {o:c}, then Raj.
+
+=== tips-difference
+T = 60..160 / 10
+k = 6..20 / 2
+if (T + k) % 2 == 0
+let me = (T + k) / 2
+let you = (T - k) / 2
+Q: Together we got {T} in tips, and I got {k} more than my colleague. How much did I get?
+V: answer find me, you in 0..{T}
+  where me = you + {k}
+    and me + you = {T}
+A: 1 solution me = {me}, you = {you}
+R: You got {me} and your colleague {you}.
+R: {me} for you, {you} for the colleague.
+
+=== flat-plus-rate
+r = 11..19
+h = 6..9
+f = 10..30 / 5
+let tot = f + r * h
+Q: A day's pay is a flat {f} plus a fixed amount for each of the {h} hours, and the day came to {tot}. What is the hourly part?
+V: answer solve {f} + x * {h} = {tot} for x
+A: x = {r}
+R: The hourly part is {r}.
+R: You get {r} for every hour.
+
+=== commute-minutes
+d = 12..45 / 3
+v = 30..60 / 6
+Q: My drive to work is {d} km and I do about {v} km/h on average. Minutes each way?
+V: answer {d} km / {v} km/h in min
+A: {dec(Fraction(d*60, v), 4)} min
+R: It takes {dec(Fraction(d*60, v), 4)} minutes each way.
+R: About {dec(Fraction(d*60, v), 4)} minutes.
+
+=== hours-to-minutes
+h = 6.5..9.5 / 0.5
+Q: how many minutes is a {h}-hour shift
+V: answer {h} h in min
+A: {h*60} min
+R: That is {h*60} minutes.
+R: {h*60} minutes long.
+
+=== probation-end
+k = 0..100
+let d = date(2026, 2, 2) + days(k)
+n = 60..120 / 30
+Q: I started on {d} with a probation of {n} days. Which date does it end?
+V: answer {d} + {n} days
+A: {d + days(n)}
+R: Probation ends on {d + days(n)}.
+R: It ends {d + days(n)}.
+
+=== days-between-dates
+k = 0..60
+let a = date(2026, 1, 12) + days(k)
+n = 30..120
+let b = a + days(n)
+Q: From {a} up to {b}, how many days is that in my contract?
+V: answer {b} - {a}
+A: {n} days
+R: There are {n} days between them.
+R: {n} days.
+
+=== rent-vs-pay
+w = 1800..3200 / 100
+rent = 900..1500 / 100
+f = 400..800 / 100
+Q: I make {w:,} a month. Rent is {rent:,} and food about {f}. Can I cover both and how much is left?
+V: let total = {rent} + {f}
+answer (fits: total <= {w}, total: total, left: {w} - total)
+A: (fits: {"true" if rent + f <= w else "false"}, total: {rent+f}, left: {w - rent - f})
+R: {"Yes" if rent + f <= w else "No"}, they cost {rent+f} and {w - rent - f} is left.
+R: {"Yes" if rent + f <= w else "No"}, with {w - rent - f} left after {rent+f}.
+
+=== tiler-per-square
+a = 3..8
+b = 3..6
+r = 25..45 / 5
+Q: A tiler charges {r} per square metre. My bathroom floor is {a} m by {b} m. Cost of the tiling?
+V: answer {a} * {b} * {r}
+A: {a*b*r}
+R: The tiling costs {a*b*r}.
+R: You pay {a*b*r} for the floor.
+
+=== car-wash-kid
+n = 3..9
+p = 4..8
+Q: i wash cars for the neighbours and get {p} pounds a car!! this saturday i did {n}, how much money have i got
+V: answer {n} * {p}
+A: {n*p}
+R: You have {n*p} pounds from this Saturday.
+R: {n*p} pounds, well done!
+
+=== warehouse-weekly-chatty
+r = 12.50..16.50 / 0.50
+dd = 4..5
+also: 17
+Q: So my cousin says the new warehouse pays {r:2} an hour, {dd:w} days a week, 8 in the morning till 5 in the afternoon, but 45 minutes of the day is an unpaid lunch. What would I take in per week, before tax?
+V: answer round((time(17, 0) - time(8, 0) - 45 min) / 1 h * {dd} * {r}, 2)
+A: {dec(Fraction(33, 4) * dd * r, 2)}
+R: You would take in {dec(Fraction(33, 4) * dd * r, 2):2} a week before tax.
+R: About {dec(Fraction(33, 4) * dd * r, 2):2} gross per week.
+
+=== learner-restaurant
+r = 8..13
+h = 5..9
+Q: I work in restaurant. One hour I get {r} euro. Yesterday I work {h} hours. How many euro I get?
+V: answer {r} * {h}
+A: {r*h}
+R: You get {r*h} euros for yesterday.
+R: {r*h} euros.
+
+=== tradesman-invoice
+d = 150..240 / 10
+n = 2..5
+m = 60..300 / 20
+Q: Plumber here. My day rate is {d} and the job takes {n:w} days. Materials were {m}. What do I put on the invoice?
+V: answer {d} * {n} + {m}
+A: {d*n + m}
+R: The invoice comes to {d*n + m}.
+R: Put {d*n + m} on the invoice.
+
+=== thinking-aloud-saturdays
+n = 3..6
+p = 70..120 / 10
+Q: Hmm, so if I take {n:w} extra Saturdays at {p} each... what's that on top of my normal pay?
+V: answer {n} * {p}
+A: {n*p}
+R: Those Saturdays add {n*p}.
+R: {n*p} extra on top.
+
+=== weeks-times-weekly
+w = 8..20
+p = 340..620 / 20
+Q: {w} weeks, {p} a week, total?
+V: answer {w} * {p}
+A: {w*p}
+R: {w*p} in total.
+R: Over the {w} weeks that makes {w*p}.
+
+=== yearly-net-monthly
+G = 36000..64000 / 2000
+t = 22..30
+Q: Gross of {G:,} a year, tax {t}%. What do I get each month after tax?
+V: answer round({G} * (1 - {t}%) / 12, 2)
+A: {dec(G*(100-t)/100/12, 2)}
+R: You get {dec(G*(100-t)/100/12, 2):2} a month after tax.
+R: {dec(G*(100-t)/100/12, 2):2} monthly, net.
+
+=== holiday-after-week
+a = 24..30
+u = 3..12
+also: 5
+Q: I get {a} days holiday. I've had {u:w} days already and I'm taking next week off as well, Monday to Friday. How many days are left after that?
+V: answer {a} - {u} - 5
+A: {a - u - 5}
+R: You will have {a - u - 5} days left.
+R: {a - u - 5} days of holiday remain after next week.
+
+=== holiday-percent-used
+a = 20..30
+u = 5..15
+Q: What percent of my {a} days leave have I taken, if it's {u} so far?
+V: answer round({u} / {a} * 100, 1)
+A: {dec(Fraction(u*100, a), 1)}
+R: You have used {dec(Fraction(u*100, a), 1)} percent.
+R: {dec(Fraction(u*100, a), 1)} percent of your leave is gone.
+
+=== agency-or-direct
+d = 160..260 / 10
+h = 18..30
+n = 3..6
+let a = d * n
+let b = h * 8 * n
+if a != b
+Q: Agency plumber asks {d} a day, a local one asks {h} an hour for 8-hour days. Job is {n:w} days. Who is cheaper and by how much?
+V: let a = {d} * {n}
+let b = {h} * 8 * {n}
+answer (cheaper: if a < b then "agency" else "local", by: abs(a - b))
+A: (cheaper: "{"agency" if a < b else "local"}", by: {abs(a - b)})
+R: The {"agency" if a < b else "local"} plumber is cheaper, by {abs(a - b)}.
+R: Go with the {"agency" if a < b else "local"} one; you save {abs(a - b)}.
+
+=== weekly-vs-monthly
+w = 400..600 / 10
+m = 1800..2600 / 100
+also: 52
+Q: Job one pays {w} every week, job two pays {m} every month. Over a full year, which pays more, and by how much?
+V: let a = {w} * 52
+let b = {m} * 12
+answer (more: if a > b then "job one" else "job two", by: abs(a - b))
+A: (more: "{"job one" if w*52 > m*12 else "job two"}", by: {abs(w*52 - m*12)})
+R: {"Job one" if w*52 > m*12 else "Job two"} pays more, by {abs(w*52 - m*12)} a year.
+R: {"Job one" if w*52 > m*12 else "Job two"} wins by {abs(w*52 - m*12)} over the year.
+
+=== full-shifts-fit
+t = 50..120
+Q: Boss wants me to cover {t} hours this month in 8-hour shifts. How many full shifts is that, and how many hours are left over?
+V: answer (each: {t} div 8, left: {t} mod 8)
+A: (each: {t//8}, left: {t%8})
+R: That is {t//8} full shifts with {t%8} hours left over.
+R: {t//8} shifts, and {t%8} hours remain.
+
+=== hours-still-owed
+h = 28..38
+Q: Contract says 40 hours a week, I did {h} so far. How many more do I owe this week?
+V: answer 40 - {h}
+A: {40-h}
+R: You owe {40-h} more hours this week.
+R: {40-h} hours to go.
+
+=== finish-time-long-shift
+s = 330..450 / 15
+h = 8..10
+m = 15..45 / 15
+let e = s + h * 60 + m
+Q: Starting {s:T}; I'll be on for {h} hours and {m} minutes. What time am I done?
+V: answer time({s//60}, {s%60}) + {h} h + {m} min
+A: time({e//60}, {e%60})
+R: You are done at {e:T}.
+R: Finish time is {e:T}.
+
+=== back-from-lunch
+s = 690..780 / 15
+m = 30..60 / 15
+let e = s + m
+Q: lunch starts at {s:T}, lasts {m} min, when am I back at my desk?
+V: answer time({s//60}, {s%60}) + {m} min
+A: time({e//60}, {e%60})
+R: You are back at {e:T}.
+R: Back at your desk by {e:T}.
+
+=== overtime-after-37-5
+r = 14..24
+h = 40..46
+Q: Overtime kicks in after 37.5 hours a week, paid at 1.5 times. I did {h} hours at {r} an hour, what's the pay?
+V: let extra = {h} - 37.5
+answer 37.5 * {r} + extra * {r} * 1.5
+A: {Fraction(75, 2)*r + (h - Fraction(75, 2))*r*Fraction(3, 2)}
+R: Pay for the week is {Fraction(75, 2)*r + (h - Fraction(75, 2))*r*Fraction(3, 2):2}.
+R: You earn {Fraction(75, 2)*r + (h - Fraction(75, 2))*r*Fraction(3, 2):2}.
+
+=== tax-free-allowance
+G = 2000..4000 / 100
+a = 800..1200 / 100
+t = 20..30
+Q: The first {a} of my {G:,} monthly pay is tax free, the rest is taxed at {t}%. How much tax do I pay?
+V: answer ({G} - {a}) * {t}%
+A: {(G - a) * t / 100}
+R: You pay {(G - a) * t / 100:2} in tax.
+R: Tax comes to {(G - a) * t / 100:2}.
+
+=== tips-in-parts
+T = 90..240 / 30
+Q: Tip jar has {T}. The cook gets one part and the waiter gets two parts. What does the waiter take?
+V: answer {T} / (1 + 2) * 2
+A: {T*2//3}
+R: The waiter takes {T*2//3}.
+R: {T*2//3} goes to the waiter.
+
+=== second-dog
+n = 3..7
+a = 25..40
+e = 8..15
+Q: Dog sitting is {a} a night, plus {e} a night extra for the second dog. I looked after two dogs for {n:w} nights. What do I charge?
+V: answer {n} * ({a} + {e})
+A: {n*(a+e)}
+R: You charge {n*(a+e)}.
+R: {n*(a+e)} for the {n} nights.
+
+=== babysit-two-kids
+r = 8..12
+x = 2..4
+h = 3..6
+Q: Sitter rate is {r} pounds an hour for one child and {x} pounds more per hour for each extra child. Three children, {h} hours. Total pay?
+V: answer {h} * ({r} + 2 * {x})
+A: {h*(r + 2*x)}
+R: The sitter gets {h*(r + 2*x)} pounds.
+R: {h*(r + 2*x)} pounds for the evening.
+
+=== babysit-duration
+s = 1080..1140 / 15
+d = 135..285 / 15
+let e = s + d
+Q: Mum went out at {s:T} and was back at {e:T}. How long did I babysit, in hours and minutes?
+V: let gap = time({e//60}, {e%60}) - time({s//60}, {s%60})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {d//60}, minutes: {d%60} min)
+R: You babysat for {d//60} hours and {d%60} minutes.
+R: {d//60} hours and {d%60} minutes.
+
+=== saturday-job-or-weekday
+a = 9..13
+ha = 8..10
+b = 14..22
+hb = 3..6
+if a * ha != b * hb
+Q: Saturday I could stock shelves for {ha} hours at {a} an hour, or on a weekday evening deliver for {hb} hours at {b} an hour. Which earns more?
+V: let s = {a} * {ha}
+let w = {b} * {hb}
+answer (better: if s > w then "Saturday" else "evening", by: abs(s - w))
+A: (better: "{"Saturday" if a*ha > b*hb else "evening"}", by: {abs(a*ha - b*hb)})
+R: The {"Saturday" if a*ha > b*hb else "evening"} work earns more, by {abs(a*ha - b*hb)}.
+R: {"Saturday" if a*ha > b*hb else "Evening"} pays better by {abs(a*ha - b*hb)}.
+
+=== hourly-from-total
+h = 28..42
+r = 12.50..19.50 / 0.50
+let E = h * r
+Q: They paid me {E:2} for {h} hours of work. What was the hourly rate?
+V: answer round({E} / {h}, 2)
+A: {dec(r, 2)}
+R: The rate was {dec(r, 2):2} an hour.
+R: You were paid {dec(r, 2):2} per hour.
+
+=== monthly-to-weekly
+m = 1800..3000 / 100
+also: 12, 52
+Q: I make {m:,} a month, twelve months in a year and 52 weeks. What's that weekly on average?
+V: answer round({m} * 12 / 52, 2)
+A: {dec(m*12/52, 2)}
+R: That is {dec(m*12/52, 2):2} a week on average.
+R: About {dec(m*12/52, 2):2} per week.
+
+=== raise-monthly-extra
+s = 24000..48000 / 1200
+p = 2..5
+Q: Wage rises {p}% on {s:,} a year. How much extra is that each month?
+V: answer round({p}% * {s} / 12, 2)
+A: {dec(p*s/100/12, 2)}
+R: You will get {dec(p*s/100/12, 2):2} more each month.
+R: {dec(p*s/100/12, 2):2} extra a month.
+
+=== envelope-stuffing
+n = 500..2500 / 100
+r = 30..45 / 5
+Q: Envelope stuffing pays {r} per hundred. I did {n:,} envelopes. What do I get?
+V: answer {n} / 100 * {r}
+A: {n*r/100}
+R: You get {n*r/100}.
+R: {n*r/100} for the envelopes.
+
+=== agency-cut
+r = 14..24
+c = 10..20
+Q: Hourly rate on the contract is {r}, but the temp agency keeps {c}% of it. What do I actually get per hour?
+V: answer round({r} * (1 - {c}%), 2)
+A: {dec(r*(100-c)/100, 2)}
+R: You get {dec(r*(100-c)/100, 2):2} per hour.
+R: {dec(r*(100-c)/100, 2):2} an hour after the agency's cut.
+
+=== hours-to-go-month
+t = 140..170 / 10
+d = 90..130 / 10
+Q: Need {t} hours this month and I've banked {d}. Hours to go?
+V: answer {t} - {d}
+A: {t-d}
+R: {t-d} hours to go.
+R: You still need {t-d} hours.
+
+=== wage-48-weeks
+h = 36..40
+r = 12..22
+Q: {h} hours a week, {r} an hour, but I only get paid for 48 weeks of the year. Total for the year?
+V: answer {h} * {r} * 48
+A: {h*r*48}
+R: Over the year that is {h*r*48:,}.
+R: {h*r*48:,} for the year.
+
+=== hours-per-day
+h = 35..40
+Q: My contract is {h} hours over five days. How many hours is a day, if every day is the same?
+V: answer {h} / 5
+A: {Fraction(h, 5)}
+R: Each day is {Fraction(h, 5)} hours.
+R: {Fraction(h, 5)} hours a day.
+
+=== prorata-start
+m = 2000..3600 / 100
+d = 8..22
+Q: Salary is {m:,} a month, a 30-day month. I started with {d} days left in it. What do I get for that part?
+V: answer round({m} * {d} / 30, 2)
+A: {dec(m*d/30, 2)}
+R: For that part of the month you get {dec(m*d/30, 2):2}.
+R: {dec(m*d/30, 2):2} pro rata.
+
+=== longest-hours-person
+x = 30..45
+y = 30..45
+z = 30..45
+if x != y and y != z and x != z
+Q: This week Lena did {x} hours, Omar {y} and Siv {z}. Who put in the longest week, and how many hours was it?
+V: let score = {{"Lena": {x}, "Omar": {y}, "Siv": {z} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{"Lena" if x == max(x,y,z) else ("Omar" if y == max(x,y,z) else "Siv")}", score: {max(x,y,z)})
+R: {"Lena" if x == max(x,y,z) else ("Omar" if y == max(x,y,z) else "Siv")} worked longest, {max(x,y,z)} hours.
+R: The longest week was {"Lena" if x == max(x,y,z) else ("Omar" if y == max(x,y,z) else "Siv")}'s, at {max(x,y,z)} hours.
+
+=== kroner-hours
+r = 150..260 / 5
+h = 25..40
+Q: Timelønn er {r} kr and I worked {h} timer. How many kroner is that?
+V: answer {r} * {h}
+A: {r*h}
+R: That is {r*h} kr.
+R: You earn {r*h} kr.
+
+=== quid-shift
+r = 9..14
+h = 5..9
+Q: Got {r} quid an hour at the chippy and put in {h} hours on Friday, so what's in my pocket?
+V: answer {r} * {h}
+A: {r*h}
+R: {r*h} quid is in your pocket.
+R: You made {r*h} quid on Friday.
+
+=== night-supplement
+r = 12..20
+h = 6..9
+Q: Nights pay a 25% supplement on the usual {r} an hour. A night of {h} hours is how much?
+V: answer {h} * {r} * (1 + 25%)
+A: {h*r*5/4}
+R: A night of {h} hours pays {h*r*5/4:2}.
+R: {h*r*5/4:2} for the night.
+
+=== sunday-extra
+r = 11..18
+x = 2..5
+h = 5..9
+Q: Sunday hours get {x} extra on top of the {r} hourly. {h} hours this Sunday, what do I get?
+V: answer ({r} + {x}) * {h}
+A: {(r+x)*h}
+R: You get {(r+x)*h} for the Sunday.
+R: {(r+x)*h} for {h} hours on Sunday.
+
+=== mileage-allowance
+km = 8..40
+d = 15..22
+r = 0.30..0.60 / 0.05
+Q: The firm pays {r:2} per km for the drive to the site, which is {km} km each way, one trip each way a day. Over {d} working days, what is my allowance?
+V: answer {km} * 2 * {d} * {r}
+A: {km*2*d*r}
+R: Your allowance is {km*2*d*r:2}.
+R: You get {km*2*d*r:2} for the month.
+
+=== deliveries-base
+n = 14..40
+p = 2.50..4.50 / 0.25
+b = 20..45 / 5
+Q: Courier gets a base of {b} a day and {p:2} for every parcel delivered. I dropped {n} parcels today. How much have I earned?
+V: answer {b} + {n} * {p}
+A: {b + n*p}
+R: You have earned {b + n*p:2} today.
+R: {b + n*p:2} for the day.
+
+=== driver-net-of-fuel
+t = 18..35
+p = 6..11
+f = 30..60 / 5
+Q: Did {t} rides at {p} each and spent {f} on fuel. What's left for me?
+V: answer {t} * {p} - {f}
+A: {t*p - f}
+R: You are left with {t*p - f}.
+R: {t*p - f} after fuel.
+
+=== lifeguard-summer
+w = 8..12
+h = 30..40
+r = 11..15
+Q: Lifeguard all summer, {w} weeks, {h} hours a week at {r} an hour. Total earnings for the summer?
+V: answer {w} * {h} * {r}
+A: {w*h*r}
+R: You would earn {w*h*r:,} over the summer.
+R: {w*h*r:,} for the whole summer.
+
+=== first-shift-weekday
+k = 0..300
+let d = date(2026, 6, 1) + days(k)
+Q: What weekday is {d}? It's my first shift.
+V: answer weekday({d})
+A: {weekday(d)}
+R: Your first shift is on a {weekday(d)}.
+R: It's a {weekday(d)}.
+
+=== break-minutes
+s = 720..750 / 5
+d = 30..60 / 5
+let e = s + d
+Q: Stopped for lunch at {s:T} and went back at {e:T}. How many minutes was that?
+V: answer (time({e//60}, {e%60}) - time({s//60}, {s%60})) in min
+A: {d} min
+R: Your break lasted {d} minutes.
+R: {d} minutes.
+
+=== brothers-hourly
+T = 24..44 / 2
+k = 2..6 / 2
+let b = (T + k) / 2
+let m = (T - k) / 2
+Q: My brother and I get {T} pounds an hour between us, and he gets {k} pounds more an hour than me. What do I get per hour?
+V: answer find me, bro in 0..{T}
+  where bro = me + {k}
+    and me + bro = {T}
+A: 1 solution me = {m}, bro = {b}
+R: You get {m} pounds an hour and your brother {b}.
+R: {m} pounds for you, {b} for him.
+
+=== solve-flat-plus
+r = 9..16
+h = 5..9
+f = 20..60 / 10
+let tot = r * h + f
+Q: Called in for {h} hours at {r} an hour, plus a {f} call-out fee. Total is what? Use an equation for it.
+V: answer solve x = {r} * {h} + {f} for x
+A: x = {tot}
+R: The total is {tot}.
+R: It comes to {tot}.
+
+=== solve-percent-rate
+b = 10..20
+Q: After a 10% rise I now get {b * 11 / 10:2} an hour. What was my rate before?
+V: answer solve x * (1 + 10%) = {b * 11 / 10} for x
+A: x = {b}
+R: Before the rise you got {b} an hour.
+R: Your old rate was {b}.
+
+=== cover-shift-choices
+n = 5..8
+Q: A shift needs two staff and I have {n:w} on the team. How many different pairs could cover it?
+V: answer binomial({n}, 2)
+A: {n*(n-1)//2}
+R: There are {n*(n-1)//2} possible pairs.
+R: {n*(n-1)//2} different pairs.
+
+=== weighted-rate
+r1 = 12..16
+h1 = 10..25
+r2 = 18..26
+h2 = 5..15
+Q: {h1} hours at {r1} and {h2} hours at {r2} - what was my average pay per hour over all {h1+h2} hours?
+V: answer round(({r1} * {h1} + {r2} * {h2}) / ({h1} + {h2}), 2)
+A: {dec(Fraction(r1*h1 + r2*h2, h1 + h2), 2)}
+R: You averaged {dec(Fraction(r1*h1 + r2*h2, h1 + h2), 2):2} an hour.
+R: {dec(Fraction(r1*h1 + r2*h2, h1 + h2), 2):2} per hour on average.
+
+=== bonus-split
+B = 600..2400 / 100
+n = 4..8
+Q: The firm has {B:,} in bonus money for the {n:w} people in our team, shared equally. What does each get?
+V: answer round({B} / {n}, 2)
+A: {dec(B/n, 2)}
+R: Each person gets {dec(B/n, 2):2}.
+R: {dec(B/n, 2):2} per head.
+
+=== waiter-sales-share
+S = 800..2400 / 100
+p = 2..5
+Q: I served tables that spent {S:,} altogether and the house gives me {p}% of sales. What does that make?
+V: answer {p}% * {S}
+A: {p*S/100}
+R: That makes {p*S/100:2}.
+R: You get {p*S/100:2}.
+
+=== pay-cut-percent
+s = 26000..46000 / 1000
+c = 5..12
+Q: With a pay cut of {c} percent my {s:,} salary becomes what?
+V: answer {s} * (1 - {c}%)
+A: {s*(100-c)/100}
+R: It becomes {s*(100-c)/100:,}.
+R: {s*(100-c)/100:,} after the cut.
+
+=== four-day-week
+h = 36..40
+Q: Same {h} hours squeezed into four days instead of five, how long is each day?
+V: answer {h} / 4
+A: {Fraction(h, 4)}
+R: Each day would be {Fraction(h, 4)} hours.
+R: {Fraction(h, 4)} hours a day.
+
+=== earn-per-minute
+r = 12..30
+Q: At {r} an hour, what do I make for each minute?
+V: answer round({r} / 60, 2)
+A: {dec(Fraction(r, 60), 2)}
+R: About {dec(Fraction(r, 60), 2):2} a minute.
+R: {dec(Fraction(r, 60), 2):2} per minute.
+
+=== quarter-hour-task
+r = 12..28 / 2
+m = 15..45 / 15
+Q: My hourly rate is {r}; a quick job took {m} minutes. What do I bill for it?
+V: answer round({r} * {m} / 60, 2)
+A: {dec(r*m/60, 2)}
+R: You bill {dec(r*m/60, 2):2}.
+R: {dec(r*m/60, 2):2} for the job.
+
+=== unpaid-leave-loss
+d = 80..160 / 10
+n = 2..8
+Q: Day pays {d}. If I take {n:w} days unpaid, how much do I lose?
+V: answer {d} * {n}
+A: {d*n}
+R: You lose {d*n}.
+R: {d*n} less in your pay packet.
+
+=== sick-pay-percent
+d = 90..170 / 10
+n = 2..6
+Q: Sick pay is 80 percent of a normal day, which is {d}. I was off {n:w} days. What will I be paid for them?
+V: answer {n} * {d} * 80%
+A: {n*d*4/5}
+R: You will be paid {n*d*4/5:2} for those days.
+R: {n*d*4/5:2} sick pay.
+
+=== public-holiday-double
+r = 12..20
+h = 6..9
+Q: bank holiday, double time, {h} hours, usual rate {r}. earnings?
+V: answer {h} * {r} * 2
+A: {h*r*2}
+R: You earn {h*r*2}.
+R: {h*r*2} for the bank holiday.
+
+=== hours-in-year
+h = 30..40
+also: 52
+Q: I work {h} hours every week, all 52 weeks. How many hours in a year?
+V: answer {h} * 52
+A: {h*52}
+R: That is {h*52:,} hours a year.
+R: {h*52:,} hours.
+
+=== weekly-to-hourly-breaks
+w = 360..560 / 20
+d = 5
+h = 7..8
+Q: Pay is {w} a week. I'm at work five days and get paid for {h} hours each day. What is the rate per hour?
+V: answer round({w} / (5 * {h}), 2)
+A: {dec(Fraction(w, 5*h), 2)}
+R: That works out at {dec(Fraction(w, 5*h), 2):2} per hour.
+R: You earn {dec(Fraction(w, 5*h), 2):2} an hour.
+
+=== share-of-week
+h = 30..50
+also: 168
+Q: What percent of the 168 hours in a week do I spend at work if I do {h}?
+V: answer round({h} / 168 * 100, 1)
+A: {dec(Fraction(h*100, 168), 1)}
+R: About {dec(Fraction(h*100, 168), 1)} percent of the week.
+R: {dec(Fraction(h*100, 168), 1)} percent.
+
+=== waitress-wage-plus-tips
+n = 4..6
+w = 40..70 / 5
+t = 25..60 / 5
+Q: As a waitress I get a wage of {w} per night plus about {t} in tips, {n:w} nights a week. What's a week worth?
+V: answer {n} * ({w} + {t})
+A: {n*(w+t)}
+R: A week is worth {n*(w+t)}.
+R: You take {n*(w+t)} in a week.
+
+=== tips-per-hour
+T = 60..180 / 5
+h = 4..8
+Q: The bar made me {T} in tips over a {h}-hour shift, what's that per hour?
+V: answer round({T} / {h}, 2)
+A: {dec(Fraction(T, h), 2)}
+R: That's {dec(Fraction(T, h), 2):2} an hour in tips.
+R: {dec(Fraction(T, h), 2):2} per hour.
+
+=== tipout-to-bar
+T = 120..320 / 20
+S = 1000..2500 / 100
+Q: I took {T} in tips and have to hand 3% of my {S:,} sales to the bar. What do I walk away with?
+V: answer {T} - 3% * {S}
+A: {T - 3*S/100}
+R: You walk away with {T - 3*S/100:2}.
+R: {T - 3*S/100:2} is yours.
+
+=== started-hour-billing
+r = 35..70 / 5
+m = 70..250 / 10
+if m % 60 != 0
+Q: A plumber bills every started hour at {r}. He was at my house {m} minutes. What's the bill?
+V: answer ceiling({m} / 60) * {r}
+A: {ceil(Fraction(m, 60)) * r}
+R: The bill is {ceil(Fraction(m, 60)) * r}.
+R: You owe {ceil(Fraction(m, 60)) * r}.
+
+=== overtime-hours-only
+h = 41..52
+Q: contract is 40 hours and I did {h} this week. overtime hours?
+V: answer {h} - 40
+A: {h-40}
+R: {h-40} hours of overtime.
+R: You did {h-40} overtime hours.
+
+=== next-payday
+k = 0..120
+let d = date(2026, 4, 3) + days(k)
+also: 14
+Q: I was paid on {d} and it's every two weeks. When's the next payday?
+V: answer {d} + 14 days
+A: {d + days(14)}
+R: The next payday is {d + days(14)}.
+R: You get paid again on {d + days(14)}.
+
+=== dollars-to-euro-hourly
+r = 15..28
+x = 0.85..0.95 / 0.01
+Q: I'm paid {r} dollars an hour in the US job. One dollar is worth {x:2} euro. What is that per hour in euro?
+V: answer round({r} * {x}, 2)
+A: {dec(r*x, 2)}
+R: That is {dec(r*x, 2):2} euro an hour.
+R: {dec(r*x, 2):2} euro per hour.
+
+=== overtime-rate-from-percent
+r = 12..22
+Q: Overtime is paid 50 percent above the normal {r} an hour. Overtime rate?
+V: answer {r} * (1 + 50%)
+A: {r*3/2}
+R: The overtime rate is {r*3/2:2} an hour.
+R: {r*3/2:2} per overtime hour.
+
+=== normal-rate-from-overtime
+r = 12..22 / 2
+let o = r * 3 / 2
+Q: Overtime pays {o:2} an hour, which is 50% more than the normal rate. What is the normal rate?
+V: answer solve x * (1 + 50%) = {o} for x
+A: x = {r}
+R: The normal rate is {r} an hour.
+R: You get {r} on a normal hour.
+
+=== payslip-deductions
+G = 2200..3400 / 50
+a = 350..650 / 10
+b = 120..240 / 10
+c = 60..140 / 10
+Q: Payslip: gross {G:2}, tax {a:2}, national insurance {b:2}, pension {c:2}. What does the slip say I get paid?
+V: answer {G} - {a} - {b} - {c}
+A: {G - a - b - c}
+R: The net pay is {G - a - b - c:2}.
+R: You are paid {G - a - b - c:2}.
+
+=== deductions-share
+G = 2000..3000 / 100
+a = 300..500 / 20
+b = 100..200 / 20
+Q: Out of {G:,} gross, tax is {a} and insurance {b}. What percent of my gross is taken?
+V: answer round(({a} + {b}) / {G} * 100, 1)
+A: {dec(Fraction((a+b)*100, G), 1)}
+R: {dec(Fraction((a+b)*100, G), 1)} percent is taken.
+R: About {dec(Fraction((a+b)*100, G), 1)} percent goes in deductions.
+
+=== loan-repayment
+G = 2400..3600 / 100
+th = 1600..2000 / 100
+Q: Loan repayment is 9% of everything I earn over {th:,} a month. I earn {G:,}. What do I repay each month?
+V: answer ({G} - {th}) * 9%
+A: {(G - th) * 9 / 100}
+R: You repay {(G - th) * 9 / 100:2} a month.
+R: {(G - th) * 9 / 100:2} goes to the loan.
+
+=== household-year
+a = 1800..2800 / 100
+b = 1200..2200 / 100
+Q: I take home {a:,} a month and my partner takes home {b:,}. What is the household income for the year?
+V: answer ({a} + {b}) * 12
+A: {(a+b)*12}
+R: Together you bring in {(a+b)*12:,} a year.
+R: {(a+b)*12:,} a year for the household.
+
+=== list-of-decimal-hours
+a = 6.5..8.5 / 0.25
+b = 6.5..8.5 / 0.25
+c = 6.5..8.5 / 0.25
+d = 5.0..8.0 / 0.25
+Q: Mon {a}, Tue {b}, Wed {c}, Thu {d}: hours I clocked. Sum for the four days?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: You clocked {a+b+c+d} hours.
+R: {a+b+c+d} hours over the four days.
+
+=== thirteen-months
+m = 2000..3600 / 100
+Q: They pay thirteen monthly salaries a year, each of {m:,}. How much is that a year?
+V: answer 13 * {m}
+A: {13*m}
+R: A year comes to {13*m:,}.
+R: {13*m:,} in a year.
+
+=== raise-decimal-percent
+w = 380..620 / 20
+Q: Union deal gives 3.5% more on my {w} a week. New weekly pay?
+V: answer {w} * (1 + 3.5%)
+A: {w*Fraction(1035, 1000)}
+R: Your new weekly pay is {w*Fraction(1035, 1000):2}.
+R: {w*Fraction(1035, 1000):2} a week from now on.
+
+=== leave-accrual
+n = 3..11
+Q: Two days of leave build up every month. How many have I got after {n:w} months?
+V: answer 2 * {n}
+A: {2*n}
+R: You have {2*n} days of leave.
+R: {2*n} days built up.
+
+=== part-timers-hours
+a = 12..24
+b = 14..26
+Q: Two part-timers cover the desk, one for {a} hours a week and one for {b}. Together how many hours is the desk covered?
+V: answer {a} + {b}
+A: {a+b}
+R: The desk is covered {a+b} hours a week.
+R: {a+b} hours between them.
+
+=== clock-in-out-odd
+s = 487..493
+e = 1012..1020
+let d = e - s
+Q: Time clock shows in at {s:t} and out at {e:t}. How long was I there, in hours and minutes?
+V: let gap = time({e//60}, {e%60}) - time({s//60}, {s%60})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {d//60}, minutes: {d%60} min)
+R: You were there {d//60} hours and {d%60} minutes.
+R: {d//60} hours {d%60} minutes.
+
+=== cleaner-rooms
+n = 8..20 / 4
+m = 15..30 / 15
+r = 12..18
+Q: I clean {n} hotel rooms in a shift, {m} minutes each, at {r} an hour. How many hours does that take, and what do I get paid?
+V: let t = {n} * {m} min
+answer (hours: t in h, pay: t / 1 h * {r})
+A: (hours: {n*m*Fraction(1,60)} h, pay: {n*m*r*Fraction(1,60)})
+R: It takes {n*m*Fraction(1,60)} hours and pays {n*m*r*Fraction(1,60):2}.
+R: {n*m*Fraction(1,60)} hours of work, {n*m*r*Fraction(1,60):2} in pay.
+
+=== lessons-teacher
+n = 4..9
+r = 18..32 / 2
+Q: A music teacher gets {r} per lesson. Seven lessons Monday and {n:w} on Tuesday. What is her pay for the two days?
+V: answer (7 + {n}) * {r}
+A: {(7+n)*r}
+R: She gets {(7+n)*r} for the two days.
+R: {(7+n)*r} over Monday and Tuesday.
+
+=== tutor-month
+p = 2..4
+h = 1.0..2.0 / 0.5
+r = 18..30
+Q: Tutor with {p:w} pupils, {h} hours each every week, {r} an hour, over a four-week month. Income?
+V: answer {p} * {h} * {r} * 4
+A: {p*h*r*4}
+R: The month brings in {p*h*r*4}.
+R: {p*h*r*4} over four weeks.
+
+=== hourly-vs-flat-breakeven
+f = 120..300 / 30
+r = 15..30 / 5
+if f % r == 0
+Q: A designer offers a fixed {f} for the job or {r} an hour. After how many hours is the hourly price equal to the fixed fee?
+V: answer solve {r} * x = {f} for x
+A: x = {f//r}
+R: At {f//r} hours they cost the same.
+R: Break-even is {f//r} hours.
+
+=== wall-painting-rate
+a = 12..40
+r = 6..12
+Q: Painter charges {r} euros per square metre and my walls are {a} square metres altogether. Cost?
+V: answer {a} * {r}
+A: {a*r}
+R: The cost is {a*r} euros.
+R: {a*r} euros for the walls.
+
+=== gardener-total
+h = 2..5
+r = 18..30 / 2
+b = 10..25 / 5
+Q: Gardener: {h} hours at {r} an hour plus {b} for the garden bags. All in?
+V: answer {h} * {r} + {b}
+A: {h*r + b}
+R: All in, it is {h*r + b}.
+R: {h*r + b} in total.
+
+=== taxed-and-untaxed-job
+a = 1400..2200 / 100
+b = 300..700 / 50
+t = 18..28
+Q: Main job pays {a:,} a month and {t}% of it goes in tax. A side gig adds {b} a month with no tax taken. What is in my pocket per month from both?
+V: answer {a} * (1 - {t}%) + {b}
+A: {a*(100-t)/100 + b}
+R: You have {a*(100-t)/100 + b:2} from both.
+R: {a*(100-t)/100 + b:2} a month in your pocket.
+
+=== after-tax-and-bus
+G = 360..640 / 20
+t = 12..22
+bus = 18..40 / 2
+Q: week's pay {G}, tax {t} percent, bus pass {bus}. What's left?
+V: answer round({G} * (1 - {t}%) - {bus}, 2)
+A: {dec(G*(100-t)/100 - bus, 2)}
+R: You have {dec(G*(100-t)/100 - bus, 2):2} left.
+R: {dec(G*(100-t)/100 - bus, 2):2} remains after tax and the bus pass.
+
+=== two-days-two-shifts
+a = 8..9
+b = 16..18
+c = 13..14
+d = 20..21
+Q: On Monday I worked from {a}:00 to {b}:00 and Tuesday from {c}:00 to {d}:00 on the 24-hour clock. How many hours across both days?
+V: answer ((time({b}, 0) - time({a}, 0)) + (time({d}, 0) - time({c}, 0))) in h
+A: {(b-a) + (d-c)} h
+R: Over the two days that is {(b-a) + (d-c)} hours.
+R: {(b-a) + (d-c)} hours in total.
+
+=== which-week-longer
+a = 32..44
+b = 32..44
+if a != b
+Q: Week one I worked {a} hours and week two {b}. Which was longer and by how many hours?
+V: answer (longer: if {a} > {b} then "week one" else "week two", by: abs({a} - {b}))
+A: (longer: "{"week one" if a > b else "week two"}", by: {abs(a-b)})
+R: {"Week one" if a > b else "Week two"} was longer, by {abs(a-b)} hours.
+R: {"Week one" if a > b else "Week two"} was the longer one, by {abs(a-b)}.
+
+=== rent-from-weekend
+w = 120..200 / 10
+n = 3..6
+rent = 400..900 / 50
+Q: Weekend job brings {w} a time and I do it {n:w} times a month. Rent is {rent}. Does it pay the rent, and what's the difference?
+V: let total = {w} * {n}
+answer (fits: total >= {rent}, total: total, diff: abs(total - {rent}))
+A: (fits: {"true" if w*n >= rent else "false"}, total: {w*n}, diff: {abs(w*n - rent)})
+R: {"Yes" if w*n >= rent else "No"}, you make {w*n} against {rent}, a difference of {abs(w*n - rent)}.
+R: {"Yes" if w*n >= rent else "No"}: {w*n} comes in and the gap is {abs(w*n - rent)}.
+
+=== paper-round-month
+p = 5.50..9.00 / 0.50
+n = 26..30
+Q: Each paper round morning pays {p:2}. I did {n} mornings this month. What's my pay?
+V: answer {p} * {n}
+A: {p*n}
+R: Your pay for the month is {p*n:2}.
+R: {p*n:2}.
+
+=== ice-cream-van-share
+S = 300..900 / 50
+c = 10..20 / 5
+h = 4..8
+Q: I work the ice cream van {h} hours and get {c}% of the takings, which were {S}. How much do I get?
+V: answer {c}% * {S}
+A: {c*S/100}
+R: You get {c*S/100:2}.
+R: {c*S/100:2} for the shift.
+
+=== band-fee-split
+F = 400..1200 / 100
+n = 3..5
+c = 10..25 / 5
+Q: Our band is paid {F} for the night. {c}% goes on van costs and the rest is split between the {n:w} of us. Each one gets what?
+V: answer round({F} * (1 - {c}%) / {n}, 2)
+A: {dec(Fraction(F*(100-c), 100*n), 2)}
+R: Each of you gets {dec(Fraction(F*(100-c), 100*n), 2):2}.
+R: {dec(Fraction(F*(100-c), 100*n), 2):2} per band member.
+
+=== min-wage-rise
+a = 10.00..11.50 / 0.25
+x = 0.50..1.50 / 0.25
+h = 35..40
+Q: The minimum wage goes up from {a:2} to {a+x:2} an hour. How much more is that for a {h}-hour week?
+V: answer ({a+x} - {a}) * {h}
+A: {x*h}
+R: It's {x*h:2} more for the week.
+R: You gain {x*h:2} a week.
+
+=== extra-per-year-raise
+x = 0.50..2.00 / 0.25
+h = 30..40
+also: 52
+Q: What does a raise of {x:2} an hour add up to over a year of 52 weeks at {h} hours?
+V: answer {x} * {h} * 52
+A: {x*h*52}
+R: It adds up to {x*h*52:2} a year.
+R: {x*h*52:2} extra over the year.
+
+=== km-pay
+km = 200..600 / 20
+r = 0.25..0.45 / 0.05
+Q: Paid {r:2} per km. {km} km today, what do I get?
+V: answer {km} * {r}
+A: {km*r}
+R: You get {km*r:2}.
+R: {km*r:2} for the day's driving.
+
+=== pickers-compare
+a = 18..40
+b = 18..40
+ra = 2..4
+rb = 2..4
+let sa = a * ra
+let sb = b * rb
+if sa != sb
+Q: Nina filled {a} crates at {ra} each, Kofi filled {b} crates at {rb} each. Who made more and how much did they make?
+V: let score = {{"Nina": {a} * {ra}, "Kofi": {b} * {rb} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{"Nina" if sa > sb else "Kofi"}", score: {max(sa, sb)})
+R: {"Nina" if sa > sb else "Kofi"} made more, {max(sa, sb)}.
+R: It was {"Nina" if sa > sb else "Kofi"}, with {max(sa, sb)}.
+
+=== windows-cleaner
+n = 12..40
+p = 2.50..5.00 / 0.50
+Q: cleaned {n} windows at {p:2} apiece
+V: answer {n} * {p}
+A: {n*p}
+R: That comes to {n*p:2}.
+R: {n*p:2} in all.
+
+=== tiered-tax
+G = 14000..40000 / 1000
+Q: The first 12000 of my yearly pay is taxed at 10% and the rest at 20%. My pay is {G:,}. How much tax do I owe?
+V: answer 12000 * 10% + ({G} - 12000) * 20%
+A: {12000*10/100 + (G-12000)*20/100}
+R: You owe {12000*10/100 + (G-12000)*20/100:,} in tax.
+R: The tax comes to {12000*10/100 + (G-12000)*20/100:,}.
+
+=== weekly-budget-left
+w = 300..500 / 20
+r = 100..180 / 10
+b = 15..30 / 5
+f = 60..110 / 10
+Q: Weekly pay {w}: rent {r}, bus {b}, food {f}. Money left?
+V: answer {w} - {r} - {b} - {f}
+A: {w - r - b - f}
+R: {w - r - b - f} is left.
+R: You have {w - r - b - f} left over each week.
+
+=== time-and-a-third
+r = 12..24 / 3
+h = 4..10
+also: 3
+Q: Evening overtime is time and a third. At a normal {r}, what do {h} overtime hours pay?
+V: answer {h} * {r} * (1 + 1/3)
+A: {h*r*Fraction(4,3)}
+R: Those hours pay {h*r*Fraction(4,3):2}.
+R: {h*r*Fraction(4,3):2} for the overtime.
+
+=== per-diem
+d = 3..10
+p = 35..60 / 5
+Q: Company gives me {p} a day when I'm travelling. {d:w} days away, what do I collect?
+V: answer {d} * {p}
+A: {d*p}
+R: You collect {d*p}.
+R: {d*p} for the trip.
+
+=== baker-ends
+s = 240..300 / 15
+h = 8..9
+let e = s + h * 60
+Q: Baker starts at {s:T} and works {h} hours straight, no break. When does the shift end?
+V: answer time({s//60}, {s%60}) + {h} h
+A: time({e//60}, {e%60})
+R: The shift ends at {e:T}.
+R: You are finished at {e:T}.
+
+=== monthly-to-hourly-160
+m = 1900..3200 / 100
+Q: With {m:,} a month and 160 hours of work in it, what's my hourly pay?
+V: answer round({m} / 160, 2)
+A: {dec(Fraction(m, 160), 2)}
+R: You get {dec(Fraction(m, 160), 2):2} an hour.
+R: That is {dec(Fraction(m, 160), 2):2} per hour.
+
+=== rent-share-of-pay
+p = 1800..3000 / 100
+r = 600..1100 / 50
+Q: Rent takes {r} of my {p:,} monthly pay. What percentage is that?
+V: answer round({r} / {p} * 100, 1)
+A: {dec(Fraction(r*100, p), 1)}
+R: Rent is {dec(Fraction(r*100, p), 1)} percent of your pay.
+R: {dec(Fraction(r*100, p), 1)} percent.
+
+=== one-more-hour
+r = 12..24
+also: 52
+Q: What would one extra hour every week at {r} an hour give me over 52 weeks?
+V: answer {r} * 52
+A: {r*52}
+R: It would give you {r*52:,} over the year.
+R: {r*52:,} extra in a year.
+
+=== target-bonus
+n = 140..200 / 10
+r = 0.20..0.50 / 0.05
+Q: There's a bonus of {r:2} for each piece above the target of 100. I packed {n}. How much bonus do I get?
+V: answer ({n} - 100) * {r}
+A: {(n-100)*r}
+R: Your bonus is {(n-100)*r:2}.
+R: You get {(n-100)*r:2} in bonus.
+
+=== tips-by-hours
+T = 120..400 / 20
+a = 4..8
+b = 8..14
+Q: Tips of {T} are split by hours worked. I did {a} hours and my colleague did {b}. What is my part?
+V: answer round({T} * {a} / ({a} + {b}), 2)
+A: {dec(Fraction(T*a, a+b), 2)}
+R: Your part is {dec(Fraction(T*a, a+b), 2):2}.
+R: You get {dec(Fraction(T*a, a+b), 2):2}.
+
+=== fortnight-per-day
+p = 700..1400 / 50
+Q: {p} for a fortnight of ten working days, what does one day come to?
+V: answer round({p} / 10, 2)
+A: {dec(Fraction(p, 10), 2)}
+R: One day comes to {dec(Fraction(p, 10), 2):2}.
+R: {dec(Fraction(p, 10), 2):2} a day.
+
+=== time-off-in-lieu
+o = 2..9
+Q: I get one and a half hours off for every overtime hour. I did {o:w} hours overtime. How many hours off is that?
+V: answer {o} * 1.5
+A: {o*3/2}
+R: You get {o*3/2} hours off.
+R: {o*3/2} hours of time off.
+
+=== two-offers-weekly
+a = 12.50..15.00 / 0.10
+ha = 34..38
+b = 11.50..13.50 / 0.10
+hb = 38..42
+let x = a * ha
+let y = b * hb
+if x != y
+Q: Offer one: {a:2} an hour, {ha} hours a week. Offer two: {b:2} an hour, {hb} hours a week. Which brings in more a week, and what is the gap?
+V: let x = {a} * {ha}
+let y = {b} * {hb}
+answer (better: if x > y then "offer one" else "offer two", by: abs(x - y))
+A: (better: "{"offer one" if x > y else "offer two"}", by: {abs(x - y)})
+R: {"Offer one" if x > y else "Offer two"} brings in more, by {abs(x - y):2} a week.
+R: {"Offer one" if x > y else "Offer two"} wins by {abs(x - y):2}.
+
+=== net-hourly
+r = 12..24
+t = 15..25
+Q: Hourly {r}, tax {t} percent. Hourly after tax is?
+V: answer round({r} * (1 - {t}%), 2)
+A: {dec(r*(100-t)/100, 2)}
+R: After tax it is {dec(r*(100-t)/100, 2):2} an hour.
+R: {dec(r*(100-t)/100, 2):2} an hour is yours.
+
+=== four-weeks-month
+w = 420..780 / 20
+Q: Pay is {w} a week. Call a month four weeks. What do I get in a month?
+V: answer {w} * 4
+A: {w*4}
+R: In four weeks you get {w*4}.
+R: {w*4} a month.
+
+=== day-rate-from-year
+S = 26000..52000 / 2600
+also: 260
+Q: Yearly salary {S:,}, and there are 260 working days in the year. What is my pay per day?
+V: answer round({S} / 260, 2)
+A: {dec(Fraction(S, 260), 2)}
+R: A day pays {dec(Fraction(S, 260), 2):2}.
+R: {dec(Fraction(S, 260), 2):2} per working day.
+
+=== eight-then-rest
+r = 12..20
+h = 9..12
+x = 2..4
+let r2 = r + x
+Q: The first 8 hours of a day pay {r} an hour and anything after that pays {r2}. I did {h} hours today. What is today's pay?
+V: answer 8 * {r} + ({h} - 8) * {r2}
+A: {8*r + (h-8)*r2}
+R: Today's pay is {8*r + (h-8)*r2}.
+R: You earn {8*r + (h-8)*r2} for today.
+
+=== tea-breaks
+h = 8..9
+Q: I'm on site {h} hours, with two unpaid tea breaks of 15 minutes. How many hours do I get paid for?
+V: answer ({h} h - 2 * 15 min) in h
+A: {h - Fraction(1, 2)} h
+R: You get paid for {h - Fraction(1, 2)} hours.
+R: {h - Fraction(1, 2)} paid hours.
+
+=== month-hours
+d = 19..22
+h = 7.0..8.0 / 0.5
+Q: How many hours is that in a month with {d} working days of {h} hours?
+V: answer {d} * {h}
+A: {d*h}
+R: That is {d*h} hours in the month.
+R: {d*h} hours.
+
+=== contract-last-day
+k = 0..200
+let d = date(2026, 8, 3) + days(k)
+n = 28..90 / 1
+Q: I hand in my notice on {d} and have {n} days to serve. What date is my last day?
+V: answer {d} + {n} days
+A: {d + days(n)}
+R: Your last day is {d + days(n)}.
+R: You finish on {d + days(n)}.
+
+=== days-left-contract
+k = 0..100
+let a = date(2026, 10, 5) + days(k)
+n = 20..150
+let b = a + days(n)
+Q: Today is {a} and the contract ends on {b}. How many days are left?
+V: answer {b} - {a}
+A: {n} days
+R: There are {n} days left on the contract.
+R: {n} days to go.
+
+=== picked-for-overtime
+k = 2..4
+n = 8..12
+Q: Boss picks {k:w} of our {n:w} staff at random for the extra Saturday shift. What is the chance that it is me, in plain terms and in percent?
+V: let chance = {k} / {n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {Fraction(k, n)}, percent: {dec(Fraction(k*100, n), 1)})
+R: The chance is {Fraction(k, n)}, so {dec(Fraction(k*100, n), 1)} percent.
+R: {dec(Fraction(k*100, n), 1)} percent, or {Fraction(k, n)}.
+
+=== cycle-to-work
+v = 12..24 / 6
+m = 20..50 / 10
+if v * m % 60 == 0
+Q: I cycle to work at {v} km/h and it takes {m} minutes. How far is the office?
+V: answer {v} km/h * {m} min in km
+A: {v*m//60} km
+R: The office is {v*m//60} km away.
+R: About {v*m//60} km.
+
+=== youth-rate
+r = 12..20
+p = 55..80 / 5
+Q: Under-18s get {p}% of the adult rate of {r} an hour. What is the youth rate?
+V: answer {r} * {p}%
+A: {r*p/100}
+R: The youth rate is {r*p/100:2} an hour.
+R: {r*p/100:2} per hour for under-18s.
+
+=== apprentice-rate
+r = 14..22
+p = 50..70 / 10
+h = 36..40
+Q: First-year apprentices earn {p} percent of a skilled worker's {r} an hour. For {h} hours, what do they get?
+V: answer {r} * {p}% * {h}
+A: {r*p*h/100}
+R: They get {r*p*h/100:2}.
+R: {r*p*h/100:2} for the {h} hours.
+
+=== earns-less-than
+r = 14..24
+p = 10..30 / 5
+Q: My colleague earns {r} an hour and I earn {p}% less than that. What is my hourly rate?
+V: answer {r} * (1 - {p}%)
+A: {r*(100-p)/100}
+R: You earn {r*(100-p)/100:2} an hour.
+R: {r*(100-p)/100:2} per hour.
+
+=== colleague-earns-more
+m = 12..20 / 4
+p = 25..50 / 25
+Q: Dave gets {p}% more than me and I make {m} an hour. How much does Dave make?
+V: answer {m} * (1 + {p}%)
+A: {m*(100+p)/100}
+R: Dave makes {m*(100+p)/100:2} an hour.
+R: {m*(100+p)/100:2} an hour for Dave.
+
+=== solve-two-rates
+h = 5..12
+r1 = 12..16
+r2 = 18..22
+n = 4..8
+let T = r1 * h + r2 * n
+Q: I did {n} hours at {r2} and some more hours at {r1}, which came to {T} altogether. How many hours were at {r1}?
+V: answer solve x * {r1} + {n} * {r2} = {T} for x
+A: x = {h}
+R: {h} hours were at {r1}.
+R: It was {h} hours.
+
+=== pocket-money-age
+a = 8..15
+r = 0.50..1.00 / 0.25
+Q: Pocket money is {r:2} for each year of age every week. I'm {a}. What do I get a week?
+V: answer {a} * {r}
+A: {a*r}
+R: You get {a*r:2} a week.
+R: {a*r:2} every week.
+
+=== overtime-sunday-follow
+r = 12..20
+Q: Normal rate is {r} an hour and I did 40 hours this week.
+V: answer 40 * {r}
+A: {40*r}
+R: That is {40*r} for the 40 hours.
+R: {40*r} for the week.
+Q: And if I add 5 hours on Sunday at double the rate?
+V: answer 40 * {r} + 5 * {r} * 2
+A: {40*r + 10*r}
+R: Then it would be {40*r + 10*r}.
+R: {40*r + 10*r} with the Sunday hours.
+
+=== tips-share-host
+T = 200..500 / 50
+h = 5..12
+Q: The host gets {h}% of the {T} tip pool. What is the host's share?
+V: answer {h}% * {T}
+A: {h*T/100}
+R: The host's share is {h*T/100:2}.
+R: {h*T/100:2} goes to the host.
+
+=== gross-month-from-hourly
+r = 12..22
+h = 150..170 / 5
+Q: I clocked {h} hours in September at {r} an hour. Gross for the month?
+V: answer {r} * {h}
+A: {r*h}
+R: Your gross for September is {r*h:,}.
+R: {r*h:,} gross.
+
+=== two-weeks-after-tax
+w = 450..700 / 50
+t = 15..25
+Q: Two weeks at {w} gross each, minus {t}% tax on the lot. What do I take home?
+V: answer 2 * {w} * (1 - {t}%)
+A: {2*w*(100-t)/100}
+R: You take home {2*w*(100-t)/100:2}.
+R: {2*w*(100-t)/100:2} after tax.
+
+=== hourly-after-union-fee
+r = 15..25
+f = 2..4
+h = 36..40
+Q: The union takes {f}% of my pay. At {r} an hour and {h} hours, what is left?
+V: answer round({r} * {h} * (1 - {f}%), 2)
+A: {dec(r*h*(100-f)/100, 2)}
+R: You are left with {dec(r*h*(100-f)/100, 2):2}.
+R: {dec(r*h*(100-f)/100, 2):2} after the union fee.
+
+=== split-shifts-day
+a = 7..9
+b = 11..12
+c = 17..18
+d = 21..22
+Q: Split shift, {a}:00 to {b}:00 and {c}:00 to {d}:00, 24-hour clock. Total hours that day?
+V: answer ((time({b}, 0) - time({a}, 0)) + (time({d}, 0) - time({c}, 0))) in h
+A: {(b-a) + (d-c)} h
+R: Total that day is {(b-a) + (d-c)} hours.
+R: {(b-a) + (d-c)} hours.
+
+=== wedding-dj
+r = 120..250 / 10
+h = 3..6
+x = 25..60 / 5
+Q: DJ gigs: {r} an hour, {h:w} hours, with {x} for the travel. Fee?
+V: answer {r} * {h} + {x}
+A: {r*h + x}
+R: The fee is {r*h + x}.
+R: {r*h + x} for the gig.
+
+=== hours-by-day-who
+a = 6..10
+b = 6..10
+c = 6..10
+Q: Mon {a} hours, Tue {b}, Wed {c}. How many hours of that were extra if a normal day is 8?
+V: let xs = [{a}, {b}, {c}]
+answer sum([x - 8 for x in xs where x > 8])
+A: {max(a-8,0)+max(b-8,0)+max(c-8,0)}
+R: {max(a-8,0)+max(b-8,0)+max(c-8,0)} hours were extra.
+R: You did {max(a-8,0)+max(b-8,0)+max(c-8,0)} extra hours.
+
+=== lawn-follow-up
+n = 3..7
+p = 18..30
+Q: Mowed {n:w} lawns at {p} each today.
+V: answer {n} * {p}
+A: {n*p}
+R: That is {n*p} for today.
+R: {n*p} today.
+Q: What if the neighbour tips an extra tenth on top?
+V: answer {n} * {p} * (1 + 10%)
+A: {n*p*11/10}
+R: Then you would get {n*p*11/10:2}.
+R: {n*p*11/10:2} with the tip.
+
+=== studio-session
+r = 40..90 / 10
+h = 3..6
+m = 15..45 / 15
+Q: Session musician: {r} an hour, and today ran {h} hours and {m} minutes. What do I invoice?
+V: answer round(({h} h + {m} min) / 1 h * {r}, 2)
+A: {dec((h + Fraction(m, 60)) * r, 2)}
+R: Invoice {dec((h + Fraction(m, 60)) * r, 2):2}.
+R: You invoice {dec((h + Fraction(m, 60)) * r, 2):2}.
+
+=== hours-for-shirt
+w = 12..18
+l = 40..90 / 5
+Q: A shirt I like costs {l} and I get {w} an hour at the shop. How many whole hours of work do I need to pay for it?
+V: answer ceiling({l} / {w})
+A: {ceil(Fraction(l, w))}
+R: You need {ceil(Fraction(l, w))} hours of work.
+R: {ceil(Fraction(l, w))} hours at the shop will cover it.
+
+=== cashier-week-list
+a = 5.0..8.0 / 0.25
+b = 5.0..8.0 / 0.25
+c = 5.0..8.0 / 0.25
+d = 5.0..8.0 / 0.25
+e = 5.0..8.0 / 0.25
+r = 11..14
+Q: Cashier hours Mon to Fri: {a}, {b}, {c}, {d}, {e}. Rate is {r}. Pay for the five days?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer sum(xs) * {r}
+A: {(a+b+c+d+e)*r}
+R: The five days pay {(a+b+c+d+e)*r:2}.
+R: {(a+b+c+d+e)*r:2} for the week.
+
+=== salary-per-month-after-percent-pension
+S = 30000..54000 / 2000
+p = 3..8
+Q: yearly {S:,}, pension takes {p} percent of it, how much a month is left before tax
+V: answer round({S} * (1 - {p}%) / 12, 2)
+A: {dec(Fraction(S*(100-p), 1200), 2)}
+R: That leaves {dec(Fraction(S*(100-p), 1200), 2):2} a month.
+R: {dec(Fraction(S*(100-p), 1200), 2):2} a month after the pension.
+
+=== hours-for-new-bike
+price = 150..450 / 50
+r = 7..11
+Q: A bike costs {price} and I earn {r} per hour helping at the farm. How many whole hours must I work to afford it?
+V: answer ceiling({price} / {r})
+A: {ceil(Fraction(price, r))}
+R: You must work {ceil(Fraction(price, r))} hours.
+R: {ceil(Fraction(price, r))} hours at the farm will cover it.
+
+=== twice-the-pay
+r = 10..16
+Q: My sister gets double my hourly pay and I earn {r}. If we each work 6 hours, how much do we make together?
+V: answer 6 * {r} + 6 * ({r} * 2)
+A: {6*r + 12*r}
+R: Together you make {6*r + 12*r}.
+R: {6*r + 12*r} between the two of you.
+
+=== daily-total-with-tips
+r = 11..15
+h = 5..8
+t = 12..40
+Q: {h} hours of waiting tables at {r}, and the tips were {t} on top. What's the whole day's money?
+V: answer {h} * {r} + {t}
+A: {h*r + t}
+R: The day's money is {h*r + t}.
+R: {h*r + t} altogether.
+
+=== average-daily-pay
+a = 60..110 / 5
+b = 60..110 / 5
+c = 60..110 / 5
+Q: Paid {a}, {b} and {c} on three days. What's the daily average, to one decimal?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c, 3), 1)}
+R: The average is {dec(Fraction(a+b+c, 3), 1)} a day.
+R: About {dec(Fraction(a+b+c, 3), 1)} per day.
+
+=== finish-before-midnight
+s = 12..15
+h = 6..8
+Q: I clock on at {s}:00 and work {h} hours. At what time do I go home?
+V: answer time({s}, 0) + {h} h
+A: time({s+h}, 0)
+R: You go home at {(s+h)*60:T}.
+R: Home time is {(s+h)*60:T}.
+
+=== weekend-shift-hours
+s = 600..660 / 30
+d = 360..480 / 30
+r = 10..15
+let e = s + d
+Q: Saturday shift: {s:T} to {e:T}, paid at {r} an hour. What's the pay?
+V: answer (time({e//60}, {e%60}) - time({s//60}, {s%60})) / 1 h * {r}
+A: {d*r/60}
+R: The shift pays {d*r/60:2}.
+R: You get {d*r/60:2} for Saturday.
+
+=== which-month-more
+a = 18..24
+b = 18..24
+r = 12..16
+if a != b
+Q: In March I had {a} shifts and in April {b}, each shift paying {r}. Which month paid more, and by how much?
+V: let m = {a} * {r}
+let n = {b} * {r}
+answer (more: if m > n then "March" else "April", by: abs(m - n))
+A: (more: "{"March" if a > b else "April"}", by: {abs(a-b)*r})
+R: {"March" if a > b else "April"} paid more, by {abs(a-b)*r}.
+R: It was {"March" if a > b else "April"}, with {abs(a-b)*r} extra.
+
+=== pay-in-three-installments
+T = 900..2400 / 300
+Q: A client pays my {T:,} fee in three equal parts. How much is each part?
+V: answer {T} / 3
+A: {T//3}
+R: Each part is {T//3:,}.
+R: {T//3:,} each time.
+
+=== daily-wage-solve
+d = 8..12
+r = 11..16
+let w = d * r
+Q: Paid {w} for the day, {d} hours. What did I get an hour?
+V: answer solve x * {d} = {w} for x
+A: x = {r}
+R: You got {r} an hour.
+R: {r} per hour.
+
+=== tips-pooled-three
+a = 40..90 / 5
+b = 40..90 / 5
+c = 40..90 / 5
+Q: three of us put {a}, {b} and {c} of tips in the pot; what do we each get if it is shared equally, to the cent
+V: answer round(({a} + {b} + {c}) / 3, 2)
+A: {dec(Fraction(a+b+c, 3), 2)}
+R: You each get {dec(Fraction(a+b+c, 3), 2):2}.
+R: {dec(Fraction(a+b+c, 3), 2):2} each.
+
+=== year-in-days-worked
+d = 4..5
+w = 46..50
+Q: I work {d} days a week for {w} weeks a year. How many days in a year do I work?
+V: answer {d} * {w}
+A: {d*w}
+R: You work {d*w} days a year.
+R: {d*w} days.
+
+=== after-bonus-total
+m = 2000..3400 / 100
+b = 200..800 / 100
+n = 3..6
+Q: I made {m:,} a month for {n:w} months and got a one-off bonus of {b}. All together?
+V: answer {m} * {n} + {b}
+A: {m*n + b}
+R: All together {m*n + b:,}.
+R: {m*n + b:,} over the {n} months.
+
+=== charge-per-half-day
+r = 90..160 / 10
+h = 2..6
+Q: I charge {r} for a half day and {h:w} half days were booked. What's the bill?
+V: answer {r} * {h}
+A: {r*h}
+R: The bill is {r*h}.
+R: {r*h} for the booking.
+
+=== paid-by-minutes
+m = 95..260 / 5
+r = 0.20..0.50 / 0.05
+Q: Call centre pays {r:2} for every minute on the phone. I was on calls for {m} minutes. What did that earn?
+V: answer {m} * {r}
+A: {m*r}
+R: That earned {m*r:2}.
+R: {m*r:2} from the calls.
+
+=== work-minutes-day
+h = 7..9
+b = 30..60 / 30
+Q: Working {h} hours with a {b} minute break inside that time, how many minutes am I actually working?
+V: answer ({h} h - {b} min) in min
+A: {h*60 - b} min
+R: You are working {h*60 - b} minutes.
+R: {h*60 - b} minutes of actual work.
+
+=== left-after-half
+p = 400..900 / 50
+Q: Half of my {p} weekly pay goes to my parents, and then 10% of the rest goes to savings. How much do I keep?
+V: let rest = {p} / 2
+answer rest * (1 - 10%)
+A: {Fraction(p, 2) * Fraction(9, 10)}
+R: You keep {Fraction(p, 2) * Fraction(9, 10):2}.
+R: {Fraction(p, 2) * Fraction(9, 10):2} stays with you.
+
+=== sort-pays
+a = 300..600 / 10
+b = 300..600 / 10
+c = 300..600 / 10
+d = 300..600 / 10
+Q: Four jobs paid {a}, {b}, {c} and {d}. Put them in order, smallest first.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sort(xs)
+A: [{", ".join(str(v) for v in sorted([a,b,c,d]))}]
+R: In order: {", ".join(str(v) for v in sorted([a,b,c,d]))}.
+R: Smallest first it is {", ".join(str(v) for v in sorted([a,b,c,d]))}.
+
+=== holiday-days-pay-percent
+d = 90..150 / 10
+n = 5..10
+Q: Holiday pay is 90 percent of a normal day, and a day is {d}. I'm off for {n:w} days. What do I get?
+V: answer {n} * {d} * 90%
+A: {n*d*9/10}
+R: You get {n*d*9/10:2}.
+R: {n*d*9/10:2} for the holiday.
+
+=== chef-split-week
+a = 6..10
+b = 6..10
+r = 14..22
+Q: Chef worked {a} hours Saturday and {b} hours Sunday at {r} an hour. What did the weekend pay?
+V: answer ({a} + {b}) * {r}
+A: {(a+b)*r}
+R: The weekend paid {(a+b)*r}.
+R: {(a+b)*r} for Saturday and Sunday.
+
+=== coach-sessions
+n = 6..14
+p = 25..45 / 5
+c = 5..15
+Q: coaching {n} kids, {p} for each one for the session, minus {c} for the pitch hire, what do I clear?
+V: answer {n} * {p} - {c}
+A: {n*p - c}
+R: You clear {n*p - c}.
+R: {n*p - c} after the pitch hire.

@@ -1,0 +1,2376 @@
+=== brothers-apart
+a = 24..52
+g = 3..11
+Q: my brother is {a} and my sister is {a+g}, how many years between them
+V: answer {a+g} - {a}
+A: {g}
+R: They are {g} years apart.
+R: Your sister is {g} years older than your brother.
+
+=== twice-as-old
+k = 6..18
+Q: Leo is {k:w} today and his dad is twice his age. What age is dad?
+V: answer 2 * {k}
+A: {2*k}
+R: Dad is {2*k} years old.
+R: Twice {k} makes {2*k}, so dad is {2*k}.
+
+=== two-unknown-mother
+s = 5..14
+m = 3..4
+let t = m * s
+let sm = t + s
+if t + s < 70
+Q: Mum is {m:w} times as old as her son and together they are {sm}. Find both ages.
+V: answer find mum, son in 0..100
+  where mum = {m} * son
+    and mum + son = {sm}
+A: mum = {t}, son = {s}
+R: Mum is {t} and her son is {s}.
+R: The son is {s} years old and his mum is {t}.
+
+=== wedding-anniversary
+b = 1972..2016
+if 2026 - b > 4
+Q: We got married in {b}. Which anniversary is it this year, 2026?
+V: answer 2026 - {b}
+A: {2026-b}
+R: This year, 2026, is your {2026-b:o} anniversary.
+R: It is your {2026-b:o} wedding anniversary in 2026.
+
+=== dog-in-years
+d = 2..9
+n = 3..8
+Q: Rex is {d:w} now. How old will he be in {n} years?
+V: answer {d} + {n}
+A: {d+n}
+R: Rex will be {d+n}.
+R: In {n} years Rex is {d+n} years old.
+
+=== tree-planted
+p = 1948..2012
+who = Grandad | my uncle | the school | Mrs Okafor
+Q: The oak {who} planted in {p} - how old is it in 2026?
+V: answer 2026 - {p}
+A: {2026-p}
+R: The oak is {2026-p} years old in 2026.
+R: It is {2026-p} years old.
+
+=== house-built
+b = 1890..1985
+Q: Estate agent says the house dates from {b}. So how many years old is that, counting up to 2026?
+V: answer 2026 - {b}
+A: {2026-b}
+R: The house is {2026-b} years old.
+R: About {2026-b} years, since it was built in {b}.
+
+=== car-kept
+b = 2003..2017
+s = 2019..2025
+Q: bought the Corolla new in {b}, sold it in {s}. Years I had it?
+V: answer {s} - {b}
+A: {s-b}
+R: You had the Corolla for {s-b} years.
+R: {s-b} years, from {b} to {s}.
+
+=== grandparents-younger
+g = 74..92
+d = 2..7
+Q: Grandpa is {g} and Grandma is {d:w} years younger than him. How old is she?
+V: answer {g} - {d}
+A: {g-d}
+R: Grandma is {g-d}.
+R: She is {g-d} years old, which is {d} less than Grandpa.
+
+=== sister-born-when
+a = 6..14
+b = 25..40
+Q: I was {a} when my little sister was born. She's grown now and I am {b}. How old is she?
+V: answer {b} - {a}
+A: {b-a}
+R: Your sister is {b-a}.
+R: She is {b-a} years old.
+
+=== in-years-will-be
+y = 3..12
+t = 20..40
+Q: In {y:w} years Mia will be {t}. How old is she right now?
+V: answer {t} - {y}
+A: {t-y}
+R: Mia is {t-y} right now.
+R: She is {t-y} today, because {t} minus {y} is {t-y}.
+
+=== years-ago-was
+y = 4..15
+a = 5..25
+Q: Tom was {a} {y} years ago, what is he today?
+V: answer {a} + {y}
+A: {a+y}
+R: Tom is {a+y} today.
+R: He is {a+y}.
+
+=== kids-average-age
+a = 3..6
+b = 7..10
+c = 11..15
+let tot = a + b + c
+if tot % 3 == 0
+Q: three kids aged {a}, {b} and {c}. average age?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec(tot/3, 1)}
+R: The average age is {dec(tot/3, 1)}.
+R: Their ages average out at {dec(tot/3, 1)} years.
+
+=== oldest-sibling
+x = 9..13
+y = 14..18
+z = 19..26
+Q: Anna is {x}, Bram is {y} and Cleo is {z}. Who is the oldest, and how old are they?
+V: let age = {{"Anna": {x}, "Bram": {y}, "Cleo": {z} }}
+let best = max(values(age))
+answer (who: first([p for p in keys(age) where get(age, p) = best]), years: best)
+A: (who: "Cleo", years: {z})
+R: {"Cleo"} is the oldest at {z}.
+R: Cleo, who is {z}.
+
+=== together-met-age
+m = 22..34
+t = 4..14
+Q: We met when I was {m} and we have been together {t} years now. My age today?
+V: answer {m} + {t}
+A: {m+t}
+R: You are {m+t} today.
+R: {m+t}, since {m} plus {t} years.
+
+=== babies-months
+mo = 15..47
+if mo % 12 != 0
+Q: our baby is {mo} months. how many years and months is that?
+V: answer (years: {mo} div 12, months: {mo} mod 12)
+A: (years: {mo//12}, months: {mo%12})
+R: That is {mo//12} years and {mo%12} months.
+R: {mo//12} years and {mo%12} months old.
+
+=== twice-as-old-when
+a = 36..48
+s = 7..16
+if a - 2 * s > 0
+Q: Dad is {a} and I'm {s}. How many years until he is only twice my age?
+V: answer solve {a} + x = 2 * ({s} + x) for x
+A: x = {a-2*s}
+R: In {a-2*s} years he will be twice your age.
+R: That happens {a-2*s} years from now.
+
+=== sisters-sum-gap
+c = 5..16
+g = 2..6
+let t = 2 * c + g
+Q: Two sisters add up to {t} years, and the elder is {g} older than the younger. Can you work out both ages?
+V: answer find elder, younger in 0..60
+  where elder = younger + {g}
+    and elder + younger = {t}
+A: elder = {c+g}, younger = {c}
+R: The elder is {c+g} and the younger is {c}.
+R: {c+g} for the elder sister, {c} for the younger.
+
+=== grandma-and-me
+m = 8..15
+k = 4..6
+let g = k * m
+if g < 90
+Q: my gran's age is {k:w} times mine and she's {g}. so what's mine?
+V: answer solve {k} * x = {g} for x
+A: x = {m}
+R: You are {m}.
+R: {m} years old, because {g} divided by {k} is {m}.
+
+=== days-old-kitten
+k = 20..120
+let b = date(2026, 3, 1) + days(k)
+let n = date(2026, 12, 1)
+Q: The kitten came into the world on {b}. How many days old will she be on {n}?
+V: answer {n} - {b}
+A: {(n-b).days} days
+R: She will be {(n-b).days} days old.
+R: {(n-b).days} days, counting from {b} to {n}.
+
+=== weekday-born
+d = 2024..2026
+m = 1..12
+dd = 1..28
+let b = date(d, m, dd)
+Q: What day of the week was I born, on {b}?
+V: answer weekday({b})
+A: {weekday(b)}
+R: That was a {weekday(b)}.
+R: You were born on a {weekday(b)}.
+
+=== retire-year
+b = 1962..1990
+Q: Born {b}, planning to stop working at 65. Which year is that?
+V: answer {b} + 65
+A: {b+65}
+R: You stop working in {b+65}.
+R: That is the year {b+65}.
+
+=== grandma-mum-gap
+g = 1940..1958
+m = 1965..1985
+if m - g > 18
+Q: Grandma was born in {g} and Mum in {m}. How old was Grandma on the day Mum arrived?
+V: answer {m} - {g}
+A: {m-g}
+R: Grandma was {m-g} when Mum was born.
+R: She was {m-g}, going by the two birth years.
+
+=== bridge-opened
+o = 1995..2018
+a = 12..30
+Q: I was {a} when the new bridge opened in {o}. Birth year?
+V: answer {o} - {a}
+A: {o-a}
+R: You were born in {o-a}.
+R: {o-a}.
+
+=== hundredth-birthday
+b = 1935..1955
+Q: Great-uncle Sven was born in {b}. In what year does he turn a hundred?
+V: answer {b} + 100
+A: {b+100}
+R: He turns a hundred in {b+100}.
+R: In {b+100}, Sven reaches a hundred.
+
+=== old-enough-ride
+b = 2008..2016
+a = 12..16
+Q: You must be at least {a} for the big coaster. Her birth year is {b}. Is she allowed on in 2026?
+V: answer (ok: 2026 - {b} >= {a}, years: 2026 - {b})
+A: (ok: {"true" if 2026-b >= a else "false"}, years: {2026-b})
+R: {"Yes" if 2026-b >= a else "No"}, she is {2026-b} in 2026.
+R: {"Yes, she can ride" if 2026-b >= a else "No, not yet"}, as she turns {2026-b} this year.
+
+=== car-bought-used
+t = 2..5
+h = 4..9
+Q: Bought the van at {t} years old and I've driven it {h} years. What's its age now?
+V: answer {t} + {h}
+A: {t+h}
+R: The van is {t+h} years old now.
+R: It is {t+h}.
+
+=== candles-total
+a = 4..8
+Q: Candles for my daughter's birthday cakes at {a}, {a+1} and {a+2}. How many altogether?
+V: answer {a} + {a+1} + {a+2}
+A: {3*a+3}
+R: You need {3*a+3} candles altogether.
+R: {3*a+3} in total.
+
+=== tree-rings
+r = 40..140
+Q: The stump had {r} rings and the tree came down in 2026 — what year did it start growing, give or take?
+V: answer 2026 - {r}
+A: {2026-r}
+R: It started growing around {2026-r}.
+R: Roughly {2026-r}, going by one ring a year.
+
+=== share-of-life
+t = 40..62
+l = 12..38
+if l < t
+Q: I'm {t} and I've been in this town {l} years. What percentage of my life is that?
+V: answer round({l} / {t} * 100, 1)
+A: {dec(l/t*100, 1)}
+R: That is {dec(l/t*100, 1)} percent of your life.
+R: About {dec(l/t*100, 1)} percent.
+
+=== youngest-to-oldest
+a = 6..9
+b = 10..13
+c = 14..17
+d = 18..22
+Q: cousins are {c}, {a}, {d} and {b}, sort them smallest to biggest pls
+V: answer sort([{c}, {a}, {d}, {b}])
+A: [{a}, {b}, {c}, {d}]
+R: In order they are {a}, {b}, {c}, {d}.
+R: Youngest to oldest: {a}, {b}, {c}, {d}.
+
+=== how-many-adults
+a = 8..12
+b = 15..17
+c = 18..23
+d = 24..40
+e = 41..66
+Q: Our group's ages: {a}, {b}, {c}, {d}, {e}. How many are over 17?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > 17
+A: 3
+R: {3:w} of them are over 17.
+R: There are 3 people over 17.
+
+=== who-is-older-order
+a = Jun | Kofi | Marta
+b = Pia | Lena | Dara
+c = Ravi | Omar | Sven
+Q: {a} is older than {b}, and {b} is older than {c}. Who is the youngest of the three?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {c} is the youngest.
+R: The youngest is {c}, then {b}, with {a} the oldest.
+
+=== pocket-money-by-age
+a = 7..14
+r = 1..3
+Q: Pocket money is {r} euros for each year of age, and Nico is {a}. What does he get?
+V: answer {a} * {r}
+A: {a*r}
+R: Nico gets {a*r:2} euros.
+R: {a*r:2} euros, since he is {a}.
+
+=== dog-years
+d = 3..12
+Q: Vet told me one dog year counts as seven human ones. Our spaniel is {d}, what is that in human years?
+V: answer {d} * 7
+A: {d*7}
+R: That is {d*7} in human years.
+R: Your spaniel is {d*7} in human years.
+
+=== fourth-times-father
+f = 3..5
+s = 8..13
+let t = f * s
+if t < 62
+Q: my dad is {f:w} times my age. he is {t}. how old am i?
+V: answer {t} / {f}
+A: {s}
+R: You are {s}.
+R: {s} years old.
+
+=== ten-years-ago
+a = 18..44
+Q: Ten years ago Sam was {a}. What age is he today?
+V: answer {a} + 10
+A: {a+10}
+R: Sam is {a+10} today.
+R: He is {a+10}.
+
+=== mum-at-my-birth
+m = 22..34
+a = 24..45
+Q: Mum was {m} when she had me, and I'm {a} this year. What age is she?
+V: answer {m} + {a}
+A: {m+a}
+R: Your mum is {m+a} this year.
+R: She is {m+a}.
+
+=== grandad-turns
+t = 80..95
+y = 1..4
+Q: Grandad turns {t} in {y:w} years. Now, how old is he?
+V: answer {t} - {y}
+A: {t-y}
+R: He is {t-y} now.
+R: Right now he is {t-y}, so {y} more years to {t}.
+
+=== twins-vote
+b = 2009..2013
+Q: Twins born {b}. They can vote at 18. How long to wait from 2026?
+V: answer {b} + 18 - 2026
+A: {b+18-2026}
+R: They wait {b+18-2026} more years.
+R: {b+18-2026} years from now.
+
+=== think-of-my-age
+a = 11..60
+m = 2..4
+c = 3..9
+let r = m * a - c
+Q: I multiply my age by {m}, take away {c}, and get {r}. How old am I?
+V: answer solve {m} * x - {c} = {r} for x
+A: x = {a}
+R: You are {a}.
+R: Your age is {a} years.
+
+=== age-in-days-rough
+a = 18..45
+Q: roughly how many days old is a person of {a}? use 365 a year, ignore leap years
+V: answer {a} * 365
+A: {a*365}
+R: About {a*365} days old.
+R: That makes {a*365} days.
+
+=== toddler-months
+y = 1..3
+m = 1..11
+Q: Toddler is {y} years and {m} months. In months, how much?
+V: answer {y} * 12 + {m}
+A: {y*12+m}
+R: She is {y*12+m} months old.
+R: {y*12+m} months.
+
+=== kids-spread
+a = 2005..2012
+b = 2013..2016
+c = 2017..2022
+Q: our three were born in {a}, {b} and {c}, so how big is the gap from eldest to youngest?
+V: answer {c} - {a}
+A: {c-a}
+R: The gap is {c-a} years.
+R: Eldest to youngest is {c-a} years.
+
+=== old-young-gap-list
+a = 62..70
+b = 71..78
+c = 79..88
+d = 89..96
+Q: Residents of the cottage: {a}, {b}, {c} and {d}. By how many years does the oldest beat the youngest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs) - min(xs)
+A: {d-a}
+R: The oldest is ahead by {d-a} years.
+R: {d-a} years.
+
+=== bike-or-car-older
+bk = 1998..2010
+cr = 2011..2020
+Q: Which is older, the bike built {bk} or the car built {cr}? and by how many years?
+V: let a = {bk}
+let b = {cr}
+answer (older: if a < b then "the bike" else "the car", by: abs(a - b))
+A: (older: "the bike", by: {cr-bk})
+R: The bike is older, by {cr-bk} years.
+R: The bike, by {cr-bk} years.
+
+=== years-to-pension
+a = 38..59
+Q: Pension at 67 here. I'm {a}. How many more years?
+V: answer 67 - {a}
+A: {67-a}
+R: {67-a} more years.
+R: You have {67-a} years to go until 67.
+
+=== died-aged
+b = 1901..1930
+d = 1960..2005
+Q: He was born in {b} and died in {d}; about how old was he, going by the years only?
+V: answer {d} - {b}
+A: {d-b}
+R: He was about {d-b}.
+R: Roughly {d-b} years old.
+
+=== school-start-year
+b = 2018..2022
+Q: Kids start school at 5. Baby born in {b}, which year does she start?
+V: answer {b} + 5
+A: {b+5}
+R: She starts school in {b+5}.
+R: In {b+5}.
+
+=== licence-year
+b = 1985..2008
+l = 17..18
+Q: Dad got his licence at {l:w}, and was born in {b}. What year did he pass?
+V: answer {b} + {l}
+A: {b+l}
+R: He passed in {b+l}.
+R: {b+l} was the year.
+
+=== years-since-visit
+v = 1998..2020
+Q: Haven't been to Lisbon since {v}! how many years is that to 2026?
+V: answer 2026 - {v}
+A: {2026-v}
+R: It has been {2026-v} years.
+R: {2026-v} years since {v}.
+
+=== dog-and-cat-ages
+d = 3..13
+c = 2..16
+Q: Dog is {d}, cat is {c}. Their ages together?
+V: answer {d} + {c}
+A: {d+c}
+R: Together they are {d+c}.
+R: {d+c} years combined.
+
+=== silver-or-golden
+w = 1970..2001
+n = 25 | 40 | 50
+let k = w + n
+Q: Parents married in {w}. What year is their {n}th anniversary?
+V: answer {w} + {n}
+A: {k}
+R: Their {n}th anniversary is in {k}.
+R: That falls in {k}.
+
+=== chain-of-parents
+g = 20..27
+d = 24..33
+Q: Gran was {g} when Dad was born. Dad was {d} when I was born. How old was Gran when I arrived?
+V: answer {g} + {d}
+A: {g+d}
+R: Gran was {g+d}.
+R: She was {g+d} when you were born.
+
+=== which-tree-older
+a = 120..400
+b = 401..900
+c = 130..350
+Q: Three trees: an oak at {a} years, a yew at {b} and a beech at {c}. Which is the oldest, how old?
+V: let age = {{"oak": {a}, "yew": {b}, "beech": {c} }}
+let best = max(values(age))
+answer (who: first([p for p in keys(age) where get(age, p) = best]), years: best)
+A: (who: "yew", years: {b})
+R: The yew is the oldest, at {b} years.
+R: It is the yew, {b} years old.
+
+=== tortoise-left
+l = 100..150
+h = 40..95
+Q: Tortoises live about {l} years. Ours is {h}. How long might she have left?
+V: answer {l} - {h}
+A: {l-h}
+R: About {l-h} more years.
+R: She may have {l-h} years left.
+
+=== extension-gap
+b = 1890..1950
+e = 1960..2010
+Q: Cottage 1 went up in {b}, the extension in {e}. How many years later was the extension?
+V: answer {e} - {b}
+A: {e-b}
+R: The extension came {e-b} years later.
+R: {e-b} years after the cottage.
+
+=== registered-test
+r = 2015..2023
+Q: Car first registered {r}, and the first test falls after three years. In which year is it?
+V: answer {r} + 3
+A: {r+3}
+R: The first test is in {r+3}.
+R: {r+3}.
+
+=== twice-in-years
+s = 6..14
+y = 4..9
+Q: In {y} years I'll be double my sister's age today, and she is {s}. How old am I?
+V: answer 2 * {s} - {y}
+A: {2*s-y}
+R: You are {2*s-y}.
+R: You are {2*s-y} years old now.
+
+=== three-brothers-find
+y = 5..12
+let m = y + 3
+let e = 2 * y
+let t = y + m + e
+Q: Three brothers add up to {t}. The middle one is 3 older than the youngest, the eldest is double the youngest. How old is each?
+V: answer find young, mid, old in 0..60
+  where mid = young + 3
+    and old = 2 * young
+    and young + mid + old = {t}
+A: young = {y}, mid = {m}, old = {e}
+R: The youngest is {y}, the middle one {m} and the eldest {e}.
+R: They are {y}, {m} and {e}.
+
+=== grand-and-grandson
+k = 3..7
+s = 10..16
+let g = k * s
+let t = g + s
+if g < 95
+Q: Grandpa and his grandson are {t} years old together. Grandpa is {k:w} times the boy's age. Ages please.
+V: answer find grandpa, boy in 0..100
+  where grandpa = {k} * boy
+    and grandpa + boy = {t}
+A: grandpa = {g}, boy = {s}
+R: Grandpa is {g} and the boy is {s}.
+R: The boy is {s}, his grandpa {g}.
+
+=== sum-and-product
+a = 3..9
+b = 10..14
+let sm = a + b
+let pr = a * b
+Q: Two brothers' ages add to {sm} and multiply to {pr}. Which is which, if the older is called big?
+V: answer find big, small in 1..100
+  where big + small = {sm}
+    and big * small = {pr}
+    and big > small
+A: big = {b}, small = {a}
+R: The big one is {b} and the small one is {a}.
+R: {b} for the elder, {a} for the younger.
+
+=== days-to-birthday
+k = 15..90
+let n = date(2026, 4, 10) + days(k)
+let b = date(2026, 4, 10)
+Q: Today is {b} and my birthday is on {n}. How many days to wait?
+V: answer {n} - {b}
+A: {k} days
+R: {k} days to go.
+R: You have to wait {k} days.
+
+=== both-ages-find-diff
+d = 20..34
+a = 5..16
+let m = a + d
+Q: Mum is {d} years older than me, and our ages add up to {m + a}. What is my age and what is hers?
+V: answer find me, mum in 0..100
+  where mum = me + {d}
+    and me + mum = {m + a}
+A: me = {a}, mum = {m}
+R: You are {a} and your mum is {m}.
+R: I make it {a} for you and {m} for your mum.
+
+=== learner-born
+b = 1960..2010
+Q: Me born {b}. Now is 2026. I have how many years?
+V: answer 2026 - {b}
+A: {2026-b}
+R: You have {2026-b} years.
+R: You are {2026-b} years old.
+
+=== kid-voice-sister
+a = 5..9
+d = 2..4
+Q: I am {a} and my sister is {d} years more than me!! What is she?
+V: answer {a} + {d}
+A: {a+d}
+R: She is {a+d}!
+R: Your sister is {a+d} years old.
+
+=== plumber-house
+b = 1900..1990
+Q: House from {b}, pipes probably original. House age in 2026 for the quote?
+V: answer 2026 - {b}
+A: {2026-b}
+R: The house is {2026-b} years old.
+R: {2026-b} years, so expect old pipes.
+
+=== chatty-aunt
+a = 61..79
+d = 3..9
+Q: Well, my sister Maureen is {a}, which is {d:w} more than me, bless her, so what does that make me?
+V: answer {a} - {d}
+A: {a-d}
+R: That makes you {a-d}.
+R: You are {a-d}.
+
+=== thinking-aloud-birthday
+a = 31..58
+Q: Hm, turned {a} last month. And next year I'd be... what?
+V: answer {a} + 1
+A: {a+1}
+R: Next year you would be {a+1}.
+R: {a+1}.
+
+=== sixty-in-years
+a = 41..56
+Q: How many years before I am sixty? I'm {a} now.
+V: answer 60 - {a}
+A: {60-a}
+R: {60-a} years.
+R: You have {60-a} years to go until sixty.
+
+=== wedding-in-future
+w = 2010..2022
+n = 15 | 20 | 25
+let y = w + n
+Q: We married in {w}, our {n}th is coming. What year should I book the party for?
+V: answer {w} + {n}
+A: {y}
+R: Book it for {y}.
+R: Your {n}th anniversary is in {y}.
+
+=== together-years-couple
+m = 1995..2018
+Q: Together since {m}, so how long is that by 2026?
+V: answer 2026 - {m}
+A: {2026-m}
+R: You have been together {2026-m} years.
+R: {2026-m} years.
+
+=== tell-the-grandkids
+t = 7..16
+g = 55..75
+Q: A boy of {t} asks: my grandma is {g}, how many years older than me is she?
+V: answer {g} - {t}
+A: {g-t}
+R: She is {g-t} years older than you.
+R: {g-t} years older.
+
+=== pet-parrot
+p = 12..40
+Q: our parrot is {p}, and macaws like him can reach 60. How long might he still go?
+V: answer 60 - {p}
+A: {60-p}
+R: He might have about {60-p} more years.
+R: Up to {60-p} years.
+
+=== cat-vs-owner
+c = 3..8
+o = 30..60
+Q: Cat is {c}, I'm {o}. How much older am I than the cat?
+V: answer {o} - {c}
+A: {o-c}
+R: You are {o-c} years older than the cat.
+R: {o-c} years.
+
+=== half-my-age
+a = 20..70
+if a % 2 == 0
+Q: My daughter is half my age, and I'm {a}. What's hers?
+V: answer {a} / 2
+A: {a//2}
+R: Your daughter is {a//2}.
+R: She is {a//2} years old.
+
+=== third-age
+a = 3..9
+Q: Granny says she's three times Lucy's age. If Lucy is {a}, how old is Granny?
+V: answer 3 * {a}
+A: {3*a}
+R: Granny is {3*a}.
+R: She's {3*a} years old.
+
+=== house-halfway
+b = 1920..1980
+Q: What year was a house built if in 2026 it's {2026-b} years old?
+V: answer 2026 - {2026-b}
+A: {b}
+R: It was built in {b}.
+R: {b}.
+
+=== car-age-sell
+a = 6..14
+y = 2..5
+Q: car's {a} years old, planning to sell in {y} years, how old then?
+V: answer {a} + {y}
+A: {a+y}
+R: It will be {a+y} when you sell it.
+R: {a+y} years old.
+
+=== oak-height-age
+a = 30..90
+Q: Council sign says the park oak is {a} years old. What year did it go in the ground, counting back from 2026?
+V: answer 2026 - {a}
+A: {2026-a}
+R: It was planted in {2026-a}.
+R: Around {2026-a}.
+
+=== retire-in-years
+a = 50..63
+r = 65..68
+Q: I retire at {r}, I'm {a}. Years left of work?
+V: answer {r} - {a}
+A: {r-a}
+R: You have {r-a} years left.
+R: {r-a} more years of work.
+
+=== age-in-future-year
+b = 1980..2012
+y = 2030..2045
+Q: How old would a person born in {b} be in the year {y}?
+V: answer {y} - {b}
+A: {y-b}
+R: They would be {y-b}.
+R: {y-b} years old.
+
+=== two-people-born-gap
+a = 1955..1985
+g = 2..9
+Q: Hal was born in {a}, Ivy was born {g} years later. Ivy's birth year?
+V: answer {a} + {g}
+A: {a+g}
+R: Ivy was born in {a+g}.
+R: In {a+g}.
+
+=== neighbour-older
+a = 1950..1975
+b = 1976..2000
+Q: Do I have it right that someone born in {a} is older than someone born in {b}? By how many years?
+V: answer (older: {a} < {b}, by: {b} - {a})
+A: (older: true, by: {b-a})
+R: Yes, the {a} person is {b-a} years older.
+R: Yes, by {b-a} years.
+
+=== sibling-ages-three-order
+a = Mina | Tariq | Joan
+b = Olu | Sana | Ben
+c = Zoe | Karl | Pablo
+Q: {c} is older than {b}, but {a} is older than {c}. Order all three of them, who's first?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {a:l} < {c:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} comes first, then {c}, then {b}.
+R: {a} is the oldest, {c} is in the middle and {b} the youngest.
+
+=== twin-puzzle-find
+t = 12..30
+let tot = 2 * t + 5
+Q: My twins plus their baby brother are {tot} years in all. The baby is five. How old are the twins?
+V: answer find twin in 0..100
+  where twin + twin + 5 = {tot}
+A: twin = {t}
+R: Each twin is {t}.
+R: The twins are {t} each.
+
+=== family-ages-total
+d = 38..52
+m = 36..50
+a = 6..15
+b = 2..5
+Q: Dad {d}, mum {m}, and two kids of {a} and {b}. What do all four make together?
+V: answer {d} + {m} + {a} + {b}
+A: {d+m+a+b}
+R: All four together make {d+m+a+b}.
+R: {d+m+a+b} years in total.
+
+=== age-percent-more
+a = 20..40
+if a % 4 == 0
+Q: If my brother is 25% older than me and I'm {a}, what's his age?
+V: answer {a} * (1 + 25%)
+A: {a*5/4}
+R: He is {a*5/4}.
+R: Your brother is {a*5/4} years old.
+
+=== mother-times-find
+k = 2..3
+y = 11..18
+let m = k * y
+Q: Mum is {k:w} times my age, and she's {m}. Mine?
+V: answer {m} / {k}
+A: {y}
+R: You are {y}.
+R: Your age is {y}.
+
+=== marathon-then-now
+a = 17..30
+y1 = 2004..2012
+y2 = 2022..2026
+Q: She was {a} at her first marathon in {y1}. How old at the one in {y2}?
+V: answer {a} + {y2} - {y1}
+A: {a+y2-y1}
+R: She was {a+y2-y1} at the {y2} marathon.
+R: {a+y2-y1}.
+
+=== church-age
+c = 1100..1450
+Q: The church tower was finished in {c}. In 2026 what is its age?
+V: answer 2026 - {c}
+A: {2026-c}
+R: The tower is {2026-c} years old.
+R: {2026-c} years.
+
+=== wine-cellar
+v = 1996..2008
+n = 20..30
+Q: Bottle's from {v}; the label says drink after {n} years. Which year do we open it?
+V: answer {v} + {n}
+A: {v+n}
+R: Open it in {v+n}.
+R: In {v+n}, {n} years after the vintage.
+
+=== whisky-distilled
+b = 2012..2024
+n = 10 | 12 | 15 | 18
+Q: A {n}-year whisky bottled in {b}: what year was it distilled?
+V: answer {b} - {n}
+A: {b-n}
+R: It was distilled in {b-n}.
+R: {b-n}.
+
+=== cheese-months
+m = 18..40
+if m % 12 != 0
+Q: Gouda aged {m} months — how many full years, how many months left over?
+V: answer (years: {m} div 12, months: {m} mod 12)
+A: (years: {m//12}, months: {m%12})
+R: {m//12} full year{m//12:s} and {m%12} months.
+R: That is {m//12} year{m//12:s}, {m%12} months.
+
+=== company-founded
+f = 1950..2005
+Q: We were founded in {f}. That makes this year's party, 2026, the how-manyth anniversary?
+V: answer 2026 - {f}
+A: {2026-f}
+R: It is the {2026-f:o} anniversary.
+R: Your {2026-f:o}.
+
+=== bride-groom-gap
+a = 24..38
+g = 1..9
+Q: Bride's {a}; groom is {g:w} years older. His age?
+V: answer {a} + {g}
+A: {a+g}
+R: The groom is {a+g}.
+R: He is {a+g} years old.
+
+=== teacher-career
+s = 22..30
+y = 12..30
+Q: Mr Vasquez began teaching at {s} and has done {y} years in the classroom. How old is he?
+V: answer {s} + {y}
+A: {s+y}
+R: Mr Vasquez is {s+y}.
+R: He is {s+y} years old.
+
+=== lived-to
+b = 1920..1945
+l = 82..99
+Q: Nana was born in {b} and made it to {l}. In which year did she pass away?
+V: answer {b} + {l}
+A: {b+l}
+R: She passed away in {b+l}.
+R: {b+l}.
+
+=== son-at-birthday
+s = 8..16
+d = 41..50
+n = 40
+Q: I'm {d} and my son is {s}. How old was he at my 40th?
+V: answer {s} - ({d} - 40)
+A: {s-(d-40)}
+R: He was {s-(d-40)} at your 40th.
+R: {s-(d-40)}.
+
+=== older-of-two-born
+a = 1985..1995
+b = 1996..2004
+Q: Who is older, Ana born in {a} or Raj born in {b}, and by how much?
+V: let x = {a}
+let y = {b}
+answer (older: if x < y then "Ana" else "Raj", by: abs(x - y))
+A: (older: "Ana", by: {b-a})
+R: Ana is older, by {b-a} years.
+R: Ana, by {b-a} years.
+
+=== cinema-child
+a = 6..15
+p = 8..14
+let c = p / 2 if a < 12 else p
+Q: Tickets cost {p} euros, but under 12s pay half. Maya is {a}. What does she pay?
+V: answer if {a} < 12 then {p} / 2 else {p}
+A: {c}
+R: Maya pays {c:2} euros.
+R: {c:2} euros for her ticket.
+
+=== senior-discount
+a = 58..80
+p = 20..48
+let c = p * 0.8 if a >= 65 else p
+Q: {a} years old and the museum takes 20% off from 65. Ticket's {p} quid, so what do I hand over?
+V: answer if {a} >= 65 then {p} * (1 - 20%) else {p}
+A: {dec(c, 2)}
+R: You pay {c:2} quid.
+R: {c:2} pounds in all.
+
+=== teens-in-group
+a = 8..12
+b = 13..15
+c = 16..19
+d = 20..27
+e = 11..17
+also: 13, 19
+Q: Ages here are {a}, {b}, {c}, {d}, {e}. How many teenagers?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x >= 13 and x <= 19
+A: {len([x for x in [a,b,c,d,e] if 13 <= x <= 19])}
+R: {len([x for x in [a,b,c,d,e] if 13 <= x <= 19]):w} of them are teenagers.
+R: There are {len([x for x in [a,b,c,d,e] if 13 <= x <= 19])} teenagers.
+
+=== average-two-ages
+a = 20..40
+b = 42..58
+if (a + b) % 2 == 0
+Q: Husband {b}, wife {a}. What's the average age of the couple?
+V: answer ({a} + {b}) / 2
+A: {(a+b)//2}
+R: The couple average {(a+b)//2}.
+R: {(a+b)//2} on average.
+
+=== three-in-a-row
+a = 8..30
+let t = 3 * a + 3
+Q: Three friends with consecutive ages total {t}. How old are they?
+V: answer find x, y, z in 1..100
+  where y = x + 1
+    and z = y + 1
+    and x + y + z = {t}
+A: x = {a}, y = {a+1}, z = {a+2}
+R: They are {a}, {a+1} and {a+2}.
+R: {a}, {a+1}, {a+2} years old.
+
+=== in-five-years-triple
+m = 8..15
+k = 3..4
+y = 4..6
+let M = k * (m + y) - y
+if M < 60
+Q: Mum is {M} now. In {y} years she'll be {k:w} times what I will be then. What's my age today?
+V: answer solve {M} + {y} = {k} * (x + {y}) for x
+A: x = {m}
+R: You are {m} today.
+R: Your age today is {m}.
+
+=== when-I-was-ten
+t = 8..12
+a = 33..40
+n = 30..45
+Q: When I was {t}, Mum was {a}. How old will she be by the time I'm {n}?
+V: answer {a} + {n} - {t}
+A: {a+n-t}
+R: She is {a+n-t} when you are {n}.
+R: {a+n-t}.
+
+=== babysitter-rule
+c = 5..10
+s = 11..18
+Q: Sitter must be twice the child's age at least. Child {c}, sitter {s}: okay?
+V: answer (ok: {s} >= 2 * {c}, twice: 2 * {c})
+A: (ok: {"true" if s >= 2*c else "false"}, twice: {2*c})
+R: {"Yes" if s >= 2*c else "No"}, twice {c} is {2*c} and the sitter is {s}.
+R: {"Yes, that works" if s >= 2*c else "No, too young"}, the sitter needs {2*c} at least.
+
+=== born-1999-in-2005
+b = 1984..1999
+y = 2003..2012
+Q: Born {b}. How old in {y}?
+V: answer {y} - {b}
+A: {y-b}
+R: {y-b} in {y}.
+R: You were {y-b} in {y}.
+
+=== birth-year-from-event
+y = 2000..2019
+a = 6..25
+Q: At the {y} World Cup I was {a}, so which year was I born?
+V: answer {y} - {a}
+A: {y-a}
+R: You were born in {y-a}.
+R: In {y-a}.
+
+=== babies-and-ages-min
+a = 31..44
+b = 45..60
+c = 61..78
+Q: Youngest of the three, who are {c}, {a} and {b}?
+V: answer min([{c}, {a}, {b}])
+A: {a}
+R: The youngest is {a}.
+R: {a}.
+
+=== two-cities-age
+a = 19..24
+b = 5..9
+c = 6..12
+Q: Moved to Berlin at {a}, lived there {b} years, then {c} years in Paris, still there. What age am I?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: You are {a+b+c}.
+R: {a+b+c} years old.
+
+=== km-per-year
+y = 4..12
+k = 7000..15000 / 500
+let t = y * k
+Q: The Skoda is {y} years old with {t} km on the clock. Average km per year?
+V: answer {t} / {y}
+A: {k}
+R: About {k:,} km per year.
+R: {k:,} km a year.
+
+=== house-owned-gain
+y = 2004..2016
+p = 140..220 / 10
+Q: Bought our flat in {y} for {p}k euros and we sell in 2026. How many years did we own it?
+V: answer 2026 - {y}
+A: {2026-y}
+R: You will have owned it {2026-y} years.
+R: {2026-y} years.
+
+=== tree-growth
+p = 2005..2016
+g = 30..60 / 5
+Q: A birch planted {p} grows {g} cm a year. How tall in 2026, in metres?
+V: answer (2026 - {p}) * {g} cm in m
+A: {dec((2026-p)*g/100, 2)} m
+R: It is about {dec((2026-p)*g/100, 2)} metres tall.
+R: {dec((2026-p)*g/100, 2)} m.
+
+=== dad-mum-four-apart
+g = 2..6
+m = 30..48
+let tot = 2 * m + g
+Q: Dad is {g} years older than Mum and they total {tot}. What are their ages?
+V: answer find dad, mum in 0..100
+  where dad = mum + {g}
+    and dad + mum = {tot}
+A: dad = {m+g}, mum = {m}
+R: Dad is {m+g} and Mum is {m}.
+R: Mum is {m}, Dad {m+g}.
+
+=== turtle-older
+t = 15..40
+g = 60..85
+Q: The turtle was {t} when Grandma was born, and Grandma is {g} now. How old is the turtle today?
+V: answer {t} + {g}
+A: {t+g}
+R: The turtle is {t+g}.
+R: {t+g} years old.
+
+=== birthdays-left-home
+a = 12..16
+Q: I leave home at 18 and I'm {a} now. How many years is that away?
+V: answer 18 - {a}
+A: {18-a}
+R: {18-a} years away.
+R: You leave in {18-a} years.
+
+=== inclusive-years
+a = 1990..2012
+Q: Worked at the bakery from {a} to 2026, counting both years. How many calendar years is that?
+V: answer 2026 - {a} + 1
+A: {2026-a+1}
+R: {2026-a+1} calendar years.
+R: That is {2026-a+1} years, counting both ends.
+
+=== roof-next
+l = 1985..2008
+Q: A roof lasts 40 years, last replaced {l}. When next?
+V: answer {l} + 40
+A: {l+40}
+R: Next in {l+40}.
+R: The roof is due in {l+40}.
+
+=== stumps-sum
+a = 40..70
+b = 71..110
+c = 20..39
+Q: Counted rings on three stumps: {a}, {b} and {c}. All together?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} rings in all.
+R: Altogether {a+b+c}.
+
+=== percent-of-lifespan
+a = 5..14
+l = 16..20
+Q: The dog is {a} and breed lives about {l}. What percent of the lifespan has gone, to 1 decimal?
+V: answer round({a} / {l} * 100, 1)
+A: {dec(a/l*100, 1)}
+R: About {dec(a/l*100, 1)} percent has gone.
+R: {dec(a/l*100, 1)} percent.
+
+=== doubles-in-years
+a = 13..40
+Q: My niece is {a}. How old will she be at double that age?
+V: answer 2 * {a}
+A: {2*a}
+R: She will be {2*a}.
+R: {2*a}.
+
+=== birthday-cake-slices
+a = 5..12
+g = 8..15
+Q: {g} guests are coming and the birthday girl turns {a}. How many people at the table, her included?
+V: answer {g} + 1
+A: {g+1}
+R: {g+1} people.
+R: There are {g+1} people at the table.
+
+=== twice-ago-find
+n = 10..25
+x = 3..7
+let m = 2 * n - x
+Q: Mum is {m} and I'm {n}. How many years ago was she exactly twice my age?
+V: answer solve {m} - x = 2 * ({n} - x) for x
+A: x = {x}
+R: That was {x} years ago.
+R: {x} years back.
+
+=== grandma-and-house
+g = 70..90
+h = 120..180
+Q: Granny has been alive {g} years, the house {h}. How many more does the house have than she does?
+V: answer {h} - {g}
+A: {h-g}
+R: The house has {h-g} more years.
+R: {h-g} more.
+
+=== dad-born-then-mum
+b = 1955..1970
+g = 2..5
+Q: My dad was born in {b}. How old is he in 2026?
+V: answer 2026 - {b}
+A: {2026-b}
+R: He is {2026-b} in 2026.
+R: {2026-b} years old.
+Q: And Mum, if she is {g:w} years younger than Dad?
+V: answer 2026 - {b} - {g}
+A: {2026-b-g}
+R: Mum is {2026-b-g}.
+R: She is {2026-b-g} years old.
+
+=== mia-and-ben-triple
+y = 3..10
+Q: Mia is three times Ben's age now, and in {y} years she will be exactly double his. Find both ages.
+V: answer find mia, ben in 1..100
+  where mia = 3 * ben
+    and mia + {y} = 2 * (ben + {y})
+A: mia = {3*y}, ben = {y}
+R: Mia is {3*y} and Ben is {y}.
+R: Ben is {y} and Mia is {3*y}.
+
+=== uncle-and-niece-five
+y = 2..9
+Q: My uncle is five times as old as his niece now. After {y} years he will be three times as old as she is then. How old are they today?
+V: answer find uncle, niece in 1..100
+  where uncle = 5 * niece
+    and uncle + {y} = 3 * (niece + {y})
+A: uncle = {5*y}, niece = {y}
+R: The uncle is {5*y} and the niece is {y}.
+R: Niece {y}, uncle {5*y}.
+
+=== three-kids-find
+a = 4..9
+let b = a + 3
+let c = b + 4
+Q: My youngest is {a}. The middle child is 3 years older than her, and the eldest 4 years older than the middle one. Ages of those two?
+V: answer find mid, eldest in 0..100
+  where mid = {a} + 3
+    and eldest = mid + 4
+A: mid = {b}, eldest = {c}
+R: The middle one is {b} and the eldest is {c}.
+R: {b} and {c}.
+
+=== baby-naming-day
+k = 1..300
+let b = date(2026, 1, 1) + days(k)
+Q: Our boy arrived on {b}, and the naming ceremony is 40 days later. On which date?
+V: answer {b} + 40 days
+A: {b+days(40)}
+R: The ceremony is on {b+days(40)}.
+R: On {b+days(40)}.
+
+=== birthday-weekday-party
+k = 1..300
+let d = date(2026, 1, 1) + days(k)
+Q: Party's on {d} for her birthday, which weekday is that?
+V: answer weekday({d})
+A: {weekday(d)}
+R: That is a {weekday(d)}.
+R: The party is on a {weekday(d)}.
+
+=== group-max-min-total
+a = 21..30
+b = 31..45
+c = 46..58
+d = 59..72
+Q: Choir members: {c}, {a}, {d} and {b}. Give me oldest, youngest and total.
+V: let xs = [{c}, {a}, {d}, {b}]
+answer (oldest: max(xs), youngest: min(xs), total: sum(xs))
+A: (oldest: {d}, youngest: {a}, total: {a+b+c+d})
+R: The oldest is {d}, the youngest is {a}, and together they total {a+b+c+d}.
+R: Oldest {d}, youngest {a}, total {a+b+c+d}.
+
+=== pets-average-age
+a = 2..6
+b = 7..10
+c = 11..16
+d = 3..9
+Q: What is the average age of my pets? Two cats of {a} and {b}, a dog of {c}, and a rabbit of {d}. One decimal is fine.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: They average {dec((a+b+c+d)/4, 1)} years.
+R: {dec((a+b+c+d)/4, 1)} on average.
+
+=== months-to-years-decimal
+m = 15..45
+if m % 6 == 0
+Q: 18-month-olds are years and a half. My baby is {m} months; what in years, one decimal?
+V: answer round({m} / 12, 1)
+A: {dec(m/12, 1)}
+R: She is {dec(m/12, 1)} years old.
+R: {dec(m/12, 1)} years.
+
+=== decades-old
+a = 40..90 / 10
+Q: Grandpa is {a}. How many decades is that?
+V: answer {a} / 10
+A: {a//10}
+R: That is {a//10} decades.
+R: {a//10:w} decades.
+
+=== oak-to-two-hundred
+a = 140..190
+Q: Our oak is {a} now and will stand for two hundred. Years remaining?
+V: answer 200 - {a}
+A: {200-a}
+R: It has {200-a} years to go.
+R: {200-a} more years.
+
+=== quincy-ago-and-ahead
+a = 10..20
+p = 3..6
+f = 4..9
+Q: Quincy is {a}. How old was he {p:w} years ago and how old will he be {f:w} years from now?
+V: answer (before: {a} - {p}, later: {a} + {f})
+A: (before: {a-p}, later: {a+f})
+R: He was {a-p} then and will be {a+f} later.
+R: {a-p} back then, {a+f} in {f} years.
+
+=== sisters-combined
+a = 14..30
+g = 3..8
+Q: Big sister is {a+g}, little sister is {a}. Add them up for me.
+V: answer {a+g} + {a}
+A: {2*a+g}
+R: Together they are {2*a+g}.
+R: {2*a+g} years combined.
+
+=== fifty-years-gone
+y = 1964..1976
+Q: Our school opened in {y}. Did it reach fifty years by 2020?
+V: answer (yes: 2020 - {y} >= 50, years: 2020 - {y})
+A: (yes: {"true" if 2020-y >= 50 else "false"}, years: {2020-y})
+R: {"Yes" if 2020-y >= 50 else "No"}, by 2020 it was {2020-y} years old.
+R: {"Yes" if 2020-y >= 50 else "No"}, it reached {2020-y}.
+
+=== great-gran-spread
+a = 1915..1925
+b = 1946..1955
+c = 1975..1985
+Q: Great-gran came into the world in {a}, her daughter in {b}, granddaughter {c}. How many years from the first to the last?
+V: answer {c} - {a}
+A: {c-a}
+R: {c-a} years from the first to the last.
+R: There are {c-a} years between great-gran and the granddaughter.
+
+=== retirement-follow
+b = 1964..1975
+Q: I was born in {b} and retire at 66 — what year?
+V: answer {b} + 66
+A: {b+66}
+R: You retire in {b+66}.
+R: In {b+66}.
+Q: How many years from 2026 until then?
+V: answer {b} + 66 - 2026
+A: {b+66-2026}
+R: {b+66-2026} years from 2026.
+R: {b+66-2026} more years.
+
+=== lifespan-stop
+b = 1930..1950
+a = 79..94
+Q: Great-uncle Joe, born {b}, lived to {a:w}. Died in which year?
+V: answer {b} + {a}
+A: {b+a}
+R: Joe died in {b+a}.
+R: {b+a}.
+
+=== attic-postcard
+p = 1905..1975
+Q: Found a postcard in the attic, postmarked {p}. How old is it in 2026?
+V: answer 2026 - {p}
+A: {2026-p}
+R: The postcard is {2026-p} years old.
+R: {2026-p} years.
+
+=== violin-vs-piano
+v = 1700..1790
+p = 1850..1930
+Q: My violin dates from {v} and the piano from {p}. How many years older is the violin?
+V: answer {p} - {v}
+A: {p-v}
+R: The violin is {p-v} years older.
+R: {p-v} years older than the piano.
+
+=== library-member-year
+m = 1995..2015
+Q: Member of the library since {m}. What year of membership is 2026, counting {m} as the first?
+V: answer 2026 - {m} + 1
+A: {2026-m+1}
+R: 2026 is your {2026-m+1:o} year of membership.
+R: Your {2026-m+1:o} year.
+
+=== turns-thirty-year
+b = 1990..2000
+Q: Striker was born in {b}. In what year does he turn 30?
+V: answer {b} + 30
+A: {b+30}
+R: He turns 30 in {b+30}.
+R: {b+30}.
+
+=== chess-prodigy
+a = 12..16
+y = 2003..2012
+Q: Chess prodigy made grandmaster at {a} in {y}. How old is she in 2026?
+V: answer {a} + 2026 - {y}
+A: {a+2026-y}
+R: She is {a+2026-y} in 2026.
+R: {a+2026-y} years old.
+
+=== sister-when-forty
+g = 2..8
+m = 25..35
+Q: She is {g} years older than me and I'm {m} now. What age will she be when I turn 40?
+V: answer 40 + {g}
+A: {40+g}
+R: She will be {40+g}.
+R: {40+g} years old, when you are 40.
+
+=== war-ended-age
+a = 7..16
+Q: She was {a} when the war ended in 1945, so what was her birth year?
+V: answer 1945 - {a}
+A: {1945-a}
+R: She was born in {1945-a}.
+R: {1945-a}.
+
+=== trust-payout
+b = 2000..2012
+Q: Trust fund pays out at 25 and the child was born {b}. What year is the payout?
+V: answer {b} + 25
+A: {b+25}
+R: It pays out in {b+25}.
+R: {b+25}.
+
+=== max-heart-rate
+a = 18..65
+Q: Max heart rate = 220 minus your age; I am {a}. What's mine?
+V: answer 220 - {a}
+A: {220-a}
+R: Your max heart rate is {220-a}.
+R: {220-a} beats a minute.
+
+=== premium-over-25
+a = 26..55
+r = 2..5
+Q: Car insurance adds {r} pounds a month for each year over 25. At {a}, how much extra a month?
+V: answer ({a} - 25) * {r}
+A: {(a-25)*r}
+R: {(a-25)*r:2} pounds extra a month.
+R: You pay {(a-25)*r:2} pounds more each month.
+
+=== legal-year-21
+b = 2000..2008
+Q: born {b} in Texas - which year can I legally drink at 21?
+V: answer {b} + 21
+A: {b+21}
+R: In {b+21}.
+R: You can drink legally in {b+21}.
+
+=== pension-year
+b = 1960..1985
+Q: UK state pension age is 67 for me. I was born in {b}. In which year does it start?
+V: answer {b} + 67
+A: {b+67}
+R: It starts in {b+67}.
+R: In {b+67}.
+
+=== time-capsule
+y = 1990..2000
+n = 30..40
+Q: The time capsule was buried in {y} to open after {n} years. In what year do we dig it up, and how long is that from 2026?
+V: answer (year: {y} + {n}, wait: {y} + {n} - 2026)
+A: (year: {y+n}, wait: {y+n-2026})
+R: You dig it up in {y+n}, which is {y+n-2026} years from 2026.
+R: In {y+n}, so {y+n-2026} more years.
+
+=== friends-chain-ages
+k = 7..15
+Q: Sam is 4 years older than Jo, Jo is 3 years older than Kim, and Kim is {k}. How old is Sam?
+V: answer {k} + 3 + 4
+A: {k+7}
+R: Sam is {k+7}.
+R: {k+7} years old.
+
+=== generations-later
+b = 1890..1920
+g = 24..32
+Q: Great-great-grandpa was born {b}. Take {g} years per generation: what year for the grandchild, two generations later?
+V: answer {b} + 2 * {g}
+A: {b+2*g}
+R: Around {b+2*g}.
+R: The grandchild comes along around {b+2*g}.
+
+=== brothers-past-triple
+y = 3..8
+Q: My brother is twice my age. {y} years ago he was three times my age then. What are we today?
+V: answer find brother, me in 1..100
+  where brother = 2 * me
+    and brother - {y} = 3 * (me - {y})
+A: brother = {4*y}, me = {2*y}
+R: Your brother is {4*y} and you are {2*y}.
+R: You are {2*y}, he is {4*y}.
+
+=== older-coin-stamp
+a = 1840..1900
+b = 1901..1950
+Q: coin: {a}. stamp: {b}. which is older and by how many yrs?
+V: let c = {a}
+let s = {b}
+answer (older: if c < s then "the coin" else "the stamp", by: abs(c - s))
+A: (older: "the coin", by: {b-a})
+R: The coin is older, by {b-a} years.
+R: The coin, {b-a} years older.
+
+=== fridge-warranty
+b = 2020..2024
+Q: Warranty on the fridge lasts 5 years from {b}. Still covered in 2026?
+V: answer (covered: {b} + 5 >= 2026, ends: {b} + 5)
+A: (covered: {"true" if b+5 >= 2026 else "false"}, ends: {b+5})
+R: {"Yes" if b+5 >= 2026 else "No"}, the warranty ends in {b+5}.
+R: {"Yes, it is covered" if b+5 >= 2026 else "No, it ran out"}, it ends in {b+5}.
+
+=== ash-oak-gap
+a = 150..260
+b = 270..380
+Q: how much older is the oak, {b}, than the ash, {a}?
+V: answer {b} - {a}
+A: {b-a}
+R: The oak is {b-a} years older.
+R: {b-a} years older than the ash.
+
+=== couple-in-five
+m = 28..40
+w = 25..38
+y = 3..9
+Q: Husband {m}, wife {w}. Add their ages as they will be in {y} years.
+V: answer ({m} + {y}) + ({w} + {y})
+A: {m+w+2*y}
+R: Then they will add up to {m+w+2*y}.
+R: {m+w+2*y} in {y} years.
+
+=== turning-fifty-birth
+y = 2027..2035
+Q: I'm turning 50 in {y}. Birth year?
+V: answer {y} - 50
+A: {y-50}
+R: You were born in {y-50}.
+R: {y-50}.
+
+=== turned-thirty-then-now
+y = 2008..2016
+Q: I turned 30 in {y}. How old am I as of 2026?
+V: answer 2026 - {y} + 30
+A: {2026-y+30}
+R: You are {2026-y+30}.
+R: {2026-y+30} in 2026.
+
+=== kangaroo-youngest
+a = 3..6
+b = 7..11
+c = 12..16
+Q: Who's the youngest, Ayo ({b}), Bea ({c}) or Cai ({a})?
+V: let age = {{"Ayo": {b}, "Bea": {c}, "Cai": {a} }}
+let low = min(values(age))
+answer (who: first([p for p in keys(age) where get(age, p) = low]), years: low)
+A: (who: "Cai", years: {a})
+R: Cai is the youngest, at {a}.
+R: Cai, who is {a}.
+
+=== she-born-i-was
+a = 5..12
+n = 14..25
+Q: I was {a} when she was born and she's {n} now, so I must be... what?
+V: answer {a} + {n}
+A: {a+n}
+R: You must be {a+n}.
+R: {a+n}.
+
+=== friends-since-kids
+i = 8..11
+g = 1..3
+a = 28..40
+let j = i + g
+Q: Since we were kids, I was {i} and she was {j}. I'm {a} today, what's her age?
+V: answer {a} + {j} - {i}
+A: {a+g}
+R: She is {a+g} today.
+R: Her age is {a+g}.
+
+=== gap-sum-forty-six
+g = 2..14
+c = 10..30
+let t = 2 * c + g
+Q: Two cousins' ages differ by {g} and sum to {t}. Which two numbers?
+V: answer find big, small in 0..100
+  where big - small = {g}
+    and big + small = {t}
+A: big = {c+g}, small = {c}
+R: The older cousin is {c+g} and the younger is {c}.
+R: {c+g} and {c}.
+
+=== dad-equals-all-three
+a = 8..11
+b = 12..14
+c = 15..18
+Q: My sisters are {a} and {b}, I'm {c}, and Dad's age equals all three of ours added. What's Dad's?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Dad is {a+b+c}.
+R: {a+b+c}.
+
+=== married-years-ago
+y = 25..45
+a = 22..28
+b = 24..30
+Q: He was {a} and she was {b} when they wed {y} years back. What age is each now?
+V: answer (he: {a} + {y}, she: {b} + {y})
+A: (he: {a+y}, she: {b+y})
+R: He is {a+y} and she is {b+y}.
+R: He is {a+y}, she is {b+y}.
+
+=== eldest-turned-eighteen
+y = 2020..2025
+Q: Our eldest turned 18 in {y}. What year was she born?
+V: answer {y} - 18
+A: {y-18}
+R: She was born in {y-18}.
+R: {y-18}.
+
+=== mortgage-end-age
+a = 28..45
+t = 20..30
+Q: I'm taking a {t}-year mortgage at {a}. Age when it's paid off?
+V: answer {a} + {t}
+A: {a+t}
+R: You will be {a+t} when it is paid off.
+R: {a+t}.
+
+=== child-benefit-end
+b = 2008..2016
+Q: Child benefit stops at 16, our boy was born {b}. In which year does it stop?
+V: answer {b} + 16
+A: {b+16}
+R: It stops in {b+16}.
+R: The boy turns 16 in {b+16}, so it ends then.
+
+=== quiz-years-between
+a = 1950..1975
+Q: pub quiz: how many years from {a} to 2026?
+V: answer 2026 - {a}
+A: {2026-a}
+R: {2026-a} years.
+R: There are {2026-a} years between them.
+
+=== sort-birth-years
+a = 1975..1982
+b = 1983..1990
+c = 1991..1997
+d = 1998..2005
+Q: Birth years in the team are {c}, {a}, {d}, {b}. Put the oldest first.
+V: answer sort([{c}, {a}, {d}, {b}])
+A: [{a}, {b}, {c}, {d}]
+R: Oldest first: {a}, {b}, {c}, {d}.
+R: In order, the birth years are {a}, {b}, {c} and {d}.
+
+=== evenly-spaced-kids
+n = 3..5
+y = 4..9
+g = 2..4
+Q: {n:c} children each {g} years apart, the youngest is {y}. How old is the eldest?
+V: answer {y} + {g} * ({n} - 1)
+A: {y+g*(n-1)}
+R: The eldest is {y+g*(n-1)}.
+R: {y+g*(n-1)} years old.
+
+=== railcard-under-16
+a = 3..6
+b = 8..11
+c = 13..15
+d = 17..20
+p = 8..14
+Q: Kids ride for {p} pounds each if under 16. Ages are {a}, {b}, {c} and {d}. What is the fare in all?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (count x in xs where x < 16) * {p}
+A: {3*p}
+R: The fare comes to {3*p:2} pounds.
+R: {3*p:2} pounds in all.
+
+=== bus-free-under-five
+a = 2..4
+b = 5..9
+c = 10..13
+d = 3..8
+Q: Free for under 5s. We have kids aged {a}, {b}, {c} and {d}. How many tickets must I pay for?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer count x in xs where x >= 5
+A: {len([x for x in [a,b,c,d] if x >= 5])}
+R: You pay for {len([x for x in [a,b,c,d] if x >= 5]):w} tickets.
+R: {len([x for x in [a,b,c,d] if x >= 5])} tickets.
+
+=== three-quarters-age
+b = 24..48 / 4
+let a = b * 3 / 4
+Q: Alice is 3/4 of Bob's age. Bob is {b}. What's Alice's age?
+V: answer {b} * 3 / 4
+A: {a}
+R: Alice is {a}.
+R: {a} years old.
+
+=== cousin-ten-older
+c = 15..25
+y = 2..5
+Q: {y:c} years ago my cousin was {c}, and I'm ten years older than him. How old am I?
+V: answer {c} + {y} + 10
+A: {c+y+10}
+R: You are {c+y+10}.
+R: {c+y+10}.
+
+=== medieval-gap
+a = 1066..1100
+b = 1200..1250
+Q: How many years went by between {a} and {b}?
+V: answer {b} - {a}
+A: {b-a}
+R: {b-a} years.
+R: {b-a} years went by.
+
+=== puppy-days-to-shot
+k = 1..200
+let b = date(2026, 2, 1) + days(k)
+Q: The pup was born on {b}. Vaccination is due 56 days after the birth. When?
+V: answer {b} + 56 days
+A: {b+days(56)}
+R: It is due on {b+days(56)}.
+R: On {b+days(56)}.
+
+=== months-old-baby
+by = 2024..2025
+bm = 1..9
+nm = 10..12
+let m = (2026 - by) * 12 + nm - bm
+Q: Born in month {bm} of {by}. Now it is month {nm} of 2026. How many months old?
+V: answer (2026 - {by}) * 12 + {nm} - {bm}
+A: {m}
+R: She is {m} months old.
+R: {m} months.
+
+=== double-plus-single
+a = 14..40
+Q: Add my age to twice my age and you get {3*a}. What's my age?
+V: answer solve x + 2 * x = {3*a} for x
+A: x = {a}
+R: You are {a}.
+R: {a} years old.
+
+=== half-plus-ten
+a = 20..60
+if a % 2 == 0
+let r = a // 2 + 10
+Q: Half my age plus 10 comes to {r}, tell me how old I am.
+V: answer solve x / 2 + 10 = {r} for x
+A: x = {a}
+R: You are {a}.
+R: {a}.
+
+=== ratio-two-three
+k = 4..12
+let t = 5 * k
+Q: Their ages are in the ratio 2 to 3 and total {t}. What are the ages?
+V: answer find young, old in 0..100
+  where 3 * young = 2 * old
+    and young + old = {t}
+A: young = {2*k}, old = {3*k}
+R: They are {2*k} and {3*k}.
+R: {2*k} for the younger, {3*k} for the older.
+
+=== sum-hits-hundred
+a = 30..45
+b = 5..14
+x = 10..25
+let t = a + b + 2 * x
+Q: Mum is {a} and her boy is {b}. After how many years will their ages add up to {t}?
+V: answer solve ({a} + x) + ({b} + x) = {t} for x
+A: x = {x}
+R: After {x} years.
+R: In {x} years.
+
+=== sapling-age
+s = 2..5
+y = 8..30
+Q: We planted a {s}-year-old sapling {y} years ago; how old is that tree?
+V: answer {s} + {y}
+A: {s+y}
+R: The tree is {s+y} years old.
+R: {s+y}.
+
+=== oldest-by-birth-year
+a = 1982..1990
+b = 1991..1999
+c = 1976..1981
+Q: Born in {a}, {b} and {c}: Dina, Eli and Faye respectively. Who's the eldest?
+V: let born = {{"Dina": {a}, "Eli": {b}, "Faye": {c} }}
+let low = min(values(born))
+answer (who: first([p for p in keys(born) where get(born, p) = low]), year: low)
+A: (who: "Faye", year: {c})
+R: Faye is the eldest, born in {c}.
+R: Faye, born {c}.
+
+=== thinking-lighthouse
+b = 1850..1905
+Q: Lighthouse lit first in {b}. How old is it in 2026?
+V: answer 2026 - {b}
+A: {2026-b}
+R: It is {2026-b} years old.
+R: {2026-b} years.
+
+=== gran-fifty-years
+w = 1960..1975
+Q: Gran and Grandpa wed in {w}. Golden wedding is the 50th. Which year was it?
+V: answer {w} + 50
+A: {w+50}
+R: Their golden wedding was in {w+50}.
+R: {w+50}.
+
+=== school-reunion
+l = 1994..2006
+Q: We left school in {l}. A reunion every 10 years; the one in 2026 is for how many years since leaving?
+V: answer 2026 - {l}
+A: {2026-l}
+R: {2026-l} years since leaving.
+R: It's been {2026-l} years.
+
+=== child-half-fare
+a = 3..14
+f = 12..40
+Q: At {a}, does Leila get the half fare? Fare is {f} euros and children up to 11 pay half.
+V: answer if {a} <= 11 then {f} / 2 else {f}
+A: {f/2 if a <= 11 else f}
+R: {"Yes" if a <= 11 else "No"}, her fare is {(f/2 if a <= 11 else f):2} euros.
+R: {"Yes" if a <= 11 else "No"}, she pays {(f/2 if a <= 11 else f):2} euros.
+
+=== age-ten-years-ago-sum
+a = 15..30
+b = 31..45
+Q: Ten years ago, what were the two of us, aged {a} and {b} today, in total?
+V: answer ({a} - 10) + ({b} - 10)
+A: {a+b-20}
+R: Ten years ago you made {a+b-20} together.
+R: {a+b-20} in total.
+
+=== dog-older-than-kid
+d = 9..14
+k = 4..8
+Q: Our terrier is {d} and the toddler is {k}. How many times older is the dog? Not a whole number is fine, one decimal.
+V: answer round({d} / {k}, 1)
+A: {dec(d/k, 1)}
+R: The dog is {dec(d/k, 1)} times older.
+R: About {dec(d/k, 1)} times.
+
+=== car-twice-as-old
+c = 4..9
+Q: Their car is double the age of ours and ours is {c}. Theirs?
+V: answer 2 * {c}
+A: {2*c}
+R: Theirs is {2*c} years old.
+R: {2*c}.
+
+=== twelve-years-hence
+a = 15..70
+Q: In twelve years what will I be, if I'm {a} right now?
+V: answer {a} + 12
+A: {a+12}
+R: You will be {a+12}.
+R: {a+12}.
+
+=== three-friends-find
+a = 20..30
+d = 2..4
+let b = a + d
+let c = b + d
+let t = a + b + c
+Q: Three friends are evenly spaced, {d} years apart, and the total of their ages is {t}. Name the youngest, the middle and the eldest age.
+V: answer find lo, mid, hi in 0..100
+  where mid = lo + {d}
+    and hi = mid + {d}
+    and lo + mid + hi = {t}
+A: lo = {a}, mid = {b}, hi = {c}
+R: The youngest is {a}, the middle one {b}, the eldest {c}.
+R: {a}, {b} and {c}.
+
+=== sibling-ratio-find
+k = 3..9
+Q: Big brother is exactly three times the age of baby brother, and their gap is {2*k}. Ages?
+V: answer find big, baby in 0..100
+  where big = 3 * baby
+    and big - baby = {2*k}
+A: big = {3*k}, baby = {k}
+R: The big brother is {3*k} and the baby is {k}.
+R: {3*k} and {k}.
+
+=== calendar-oldest-day
+k = 1..300
+let a = date(2026, 1, 15) + days(k)
+let b = date(2026, 1, 15)
+Q: Born on {b} and we celebrate on {a}. How many days apart?
+V: answer {a} - {b}
+A: {k} days
+R: {k} days apart.
+R: There are {k} days between them.
+
+=== two-ages-product
+a = 4..9
+b = 10..13
+let p = a * b
+Q: Two sisters' ages multiply to {p} and add up to {a+b}. How old is each, elder first?
+V: answer find elder, younger in 1..100
+  where elder * younger = {p}
+    and elder + younger = {a+b}
+    and elder > younger
+A: elder = {b}, younger = {a}
+R: The elder is {b} and the younger is {a}.
+R: {b} and {a}.
+
+=== under-eighteen-share
+a = 40..70
+Q: of my {a} years, 18 were childhood. What percent is that, one decimal?
+V: answer round(18 / {a} * 100, 1)
+A: {dec(18/a*100, 1)}
+R: That is {dec(18/a*100, 1)} percent.
+R: {dec(18/a*100, 1)} percent of your life.
+
+=== sell-car-year
+b = 2012..2020
+n = 6..10
+Q: We always sell a car after {n:w} years. This one came in {b}, when do we sell?
+V: answer {b} + {n}
+A: {b+n}
+R: You sell it in {b+n}.
+R: {b+n}.
+
+=== birthdays-to-hundred
+a = 65..92
+Q: Grandma is {a}; how many birthdays until 100?
+V: answer 100 - {a}
+A: {100-a}
+R: {100-a} birthdays.
+R: {100-a} more until she reaches 100.
+
+=== graduate-then-wed
+a = 21..24
+g = 2008..2016
+w = 2017..2024
+Q: Graduated in {g} at {a}, married in {w}. What age at the wedding?
+V: answer {a} + {w} - {g}
+A: {a+w-g}
+R: You were {a+w-g} at the wedding.
+R: {a+w-g}.
+
+=== mum-at-birth-me
+m = 36..60
+a = 4..30
+Q: Mum's {m} and I'm {a}, so what was her age at my birth?
+V: answer {m} - {a}
+A: {m-a}
+R: She was {m-a} when you were born.
+R: {m-a}.
+
+=== grandparents-total-gap
+c = 70..85
+g = 2..8
+let t = 2 * c + g
+Q: Grandma and Grandpa total {t}, and he is {g} years the older of the two. Their ages?
+V: answer find grandpa, grandma in 0..100
+  where grandpa = grandma + {g}
+    and grandpa + grandma = {t}
+A: grandpa = {c+g}, grandma = {c}
+R: Grandpa is {c+g} and Grandma is {c}.
+R: {c+g} for him, {c} for her.
+
+=== mum-and-twins
+t = 3..14
+g = 24..32
+let s = 3 * t + g
+Q: Mum and her twin girls together are {s}. Mum is {g} years older than each girl. How old is everybody?
+V: answer find mum, twin in 0..100
+  where mum = twin + {g}
+    and mum + twin + twin = {s}
+A: mum = {t+g}, twin = {t}
+R: Mum is {t+g} and each twin is {t}.
+R: The twins are {t} each and Mum is {t+g}.
+
+=== dog-years-reverse
+h = 4..12
+let d = 7 * h
+Q: Fido is {d} in dog years, with one human year equal to 7 of those. How old in human years?
+V: answer {d} / 7
+A: {h}
+R: Fido is {h} in human years.
+R: {h}.
+
+=== weeks-old
+a = 2..9
+Q: How many weeks old is a toddler of {a}? Use 52 weeks to a year.
+V: answer {a} * 52
+A: {a*52}
+R: About {a*52} weeks.
+R: {a*52} weeks old.
+
+=== three-times-total
+k = 8..16
+let t = 4 * k
+Q: Mum is three times as old as me and we total {t}. Mine and hers?
+V: answer find me, mum in 0..100
+  where mum = 3 * me
+    and me + mum = {t}
+A: me = {k}, mum = {3*k}
+R: You are {k} and Mum is {3*k}.
+R: {k} for you, {3*k} for Mum.
+
+=== second-wedding-date-year
+d = 2008..2014
+a = 2..3
+b = 3..4
+Q: First date in {d}, engaged {b} years after, wedding {a} years after that. Wedding year?
+V: answer {d} + {b} + {a}
+A: {d+b+a}
+R: You married in {d+b+a}.
+R: {d+b+a}.
+
+=== porch-younger
+h = 1900..1960
+y = 12..30
+Q: The porch is {y} years younger than the house, and the house was built in {h}. When did the porch go up?
+V: answer {h} + {y}
+A: {h+y}
+R: The porch went up in {h+y}.
+R: In {h+y}.
+
+=== car-three-years-older
+y = 2016..2022
+Q: Her car is from {y} and mine is three years older than hers. What year is mine?
+V: answer {y} - 3
+A: {y-3}
+R: Yours is from {y-3}.
+R: {y-3}.
+
+=== sam-and-tia
+t = 14..30
+y = 3..9
+Q: Sam's age now equals Tia's {y} years back. Tia is {t}. Sam is how old?
+V: answer {t} - {y}
+A: {t-y}
+R: Sam is {t-y}.
+R: {t-y} years old.
+
+=== oldest-youngest-gap-dict
+a = 12..15
+b = 16..20
+c = 21..34
+Q: Kids from the choir: Ira {a}, Jon {b}, Kim {c}. Who's got the biggest age and what's the gap to the youngest?
+V: let age = {{"Ira": {a}, "Jon": {b}, "Kim": {c} }}
+let top = max(values(age))
+let low = min(values(age))
+answer (who: first([p for p in keys(age) where get(age, p) = top]), gap: top - low)
+A: (who: "Kim", gap: {c-a})
+R: Kim is the oldest and is {c-a} years ahead of the youngest.
+R: Kim, by {c-a} years.
+
+=== age-short-and-sweet
+a = 30..75
+Q: Age {a}, how many years to 80?
+V: answer 80 - {a}
+A: {80-a}
+R: {80-a} years.
+R: {80-a} years to go.
+
+=== reunited-after
+a = 3..9
+c = 25..40
+Q: The sisters were parted when the elder was {a}, and met again {c} years later. How old was she at the reunion?
+V: answer {a} + {c}
+A: {a+c}
+R: She was {a+c} at the reunion.
+R: {a+c}.
+
+=== boat-launched
+l = 1950..1995
+Q: Boat launched {l}. Years afloat to 2026?
+V: answer 2026 - {l}
+A: {2026-l}
+R: {2026-l} years afloat.
+R: She has been afloat {2026-l} years.
+
+=== which-is-older-house
+a = 1880..1930
+b = 1931..1975
+Q: House A came up in {a}, house B in {b}. Is A the older of the two? Say by how many years too.
+V: answer (older: {a} < {b}, by: {b} - {a})
+A: (older: true, by: {b-a})
+R: Yes, house A is older, by {b-a} years.
+R: Yes, by {b-a} years.
+
+=== number-of-candles-sum
+a = 1..4
+Q: Four candles for the first cake, and I add {a:w} more each year for three years. How many on the third cake?
+V: answer 4 + {a} + {a}
+A: {4+2*a}
+R: There will be {4+2*a} candles.
+R: {4+2*a} on the third cake.
+
+=== triple-in-future
+k = 2..4
+a = 6..12
+Q: Dad is {k:w} times my age now ({a}). How old is he when I'm 30?
+V: answer {k} * {a} + (30 - {a})
+A: {k*a+30-a}
+R: He is {k*a+30-a} when you are 30.
+R: {k*a+30-a}.
+
+=== student-visa-age
+b = 1999..2008
+Q: Must be under 26 on arrival; applicant born {b}, arriving in 2026. Allowed?
+V: answer (ok: 2026 - {b} < 26, age: 2026 - {b})
+A: (ok: {"true" if 2026-b < 26 else "false"}, age: {2026-b})
+R: {"Yes" if 2026-b < 26 else "No"}, the applicant is {2026-b} in 2026.
+R: {"Yes" if 2026-b < 26 else "No"}, with an age of {2026-b}.
+
+=== car-age-follow
+b = 2008..2018
+Q: My Golf was built in {b}. What age is it in 2026?
+V: answer 2026 - {b}
+A: {2026-b}
+R: It is {2026-b} years old.
+R: {2026-b}.
+Q: And in which year does it hit 20?
+V: answer {b} + 20
+A: {b+20}
+R: It hits 20 in {b+20}.
+R: In {b+20}.
+
+=== cat-and-dog-total
+d = 3..9
+g = 2..5
+Q: Our cat is {g} years older than the dog, and the dog is {d}. What are the two of them worth in years, added?
+V: answer {d} + ({d} + {g})
+A: {2*d+g}
+R: Together they come to {2*d+g}.
+R: {2*d+g} years added up.
+
+=== kid-english-years
+a = 6..12
+Q: My brother, he has {a} years. Me, I have the double. How many I have?
+V: answer 2 * {a}
+A: {2*a}
+R: You are {2*a} years old.
+R: You have {2*a}.
+
+=== roof-life-percent
+r = 8..30
+Q: The roof tiles last 40 years and have done {r}. How much life is left, as a percent?
+V: answer round((40 - {r}) / 40 * 100, 1)
+A: {dec((40-r)/40*100, 1)}
+R: About {dec((40-r)/40*100, 1)} percent is left.
+R: {dec((40-r)/40*100, 1)} percent.
+
+=== dating-hundred-days
+k = 1..300
+let d = date(2026, 1, 10) + days(k)
+Q: We got together on {d}. What date is our 100 day mark?
+V: answer {d} + 100 days
+A: {d+days(100)}
+R: Your 100 day mark is {d+days(100)}.
+R: On {d+days(100)}.
+
+=== same-age-in-years
+a = 20..40
+g = 4..10
+y = 5..12
+Q: He is {g} years older than I am, and I'm {a}. How old will he be in {y:w} years?
+V: answer {a} + {g} + {y}
+A: {a+g+y}
+R: He will be {a+g+y}.
+R: {a+g+y} in {y} years.
+
+=== double-in-future-years
+a = 13..30
+Q: When will my son, now {a}, be double his present age? Tell me how many years.
+V: answer {a}
+A: {a}
+R: In {a} years.
+R: {a} years from now.
+
+=== old-bakery-named
+f = 1850..1930
+Q: Hendrik's bakery has stood since {f}: how many full years of baking up to 2026?
+V: answer 2026 - {f}
+A: {2026-f}
+R: It has baked for {2026-f} years.
+R: {2026-f} years.
+
+=== twin-sum-triple-find
+t = 4..16
+let tot = 4 * t
+Q: A boy and a girl together are {tot}, and the girl is three times the boy. Ages?
+V: answer find boy, girl in 0..100
+  where girl = 3 * boy
+    and boy + girl = {tot}
+A: boy = {t}, girl = {3*t}
+R: The boy is {t} and the girl is {3*t}.
+R: {t} for the boy, {3*t} for the girl.
+
+=== lifeguard-years
+a = 21..30
+y = 2..5
+Q: Tomás is {a} and has been a lifeguard for {y:w} seasons, one a year, this one included. How old was he in his first season?
+V: answer {a} - {y} + 1
+A: {a-y+1}
+R: He was {a-y+1} in his first season.
+R: {a-y+1}.
+
+=== sibling-birth-order-year
+a = 1980..1990
+g = 3..6
+h = 2..5
+Q: Eldest brother born {a}, next one {g} years later, the youngest {h} years after him. When was the youngest born?
+V: answer {a} + {g} + {h}
+A: {a+g+h}
+R: The youngest was born in {a+g+h}.
+R: {a+g+h}.
+
+=== quarter-century
+b = 1990..2000
+also: 25
+Q: Quarter of a century old in which year, born {b}?
+V: answer {b} + 25
+A: {b+25}
+R: In {b+25}.
+R: That is the year {b+25}.
+
+=== grandma-and-granddaughter-ratio
+k = 4..6
+g = 10..15
+let n = k * g
+if n < 90
+Q: Grandma is {n} and her granddaughter is {g}. How many times older is Grandma?
+V: answer {n} / {g}
+A: {k}
+R: Grandma is {k} times as old.
+R: {k} times.
+
+=== kids-ages-list-total
+a = 2..5
+b = 6..9
+c = 10..13
+d = 14..17
+Q: Four kids, {a}, {b}, {c} and {d}; their ages total and the average?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (total: sum(xs), average: mean(xs))
+A: (total: {a+b+c+d}, average: {(a+b+c+d)/4})
+R: The total is {a+b+c+d} and the average is {(a+b+c+d)/4}.
+R: Total {a+b+c+d}, average {(a+b+c+d)/4}.
+
+=== both-turned-in
+a = 1990..2005
+Q: Anya turns 21 in {a+21}. In what year was Anya born?
+V: answer {a+21} - 21
+A: {a}
+R: Anya was born in {a}.
+R: {a}.
+
+=== dog-older-cat-find
+c = 3..8
+g = 3..6
+let tot = 2 * c + g
+Q: Our dog is {g} years older than the cat, and the pair come to {tot}. How old is the cat?
+V: answer solve x + (x + {g}) = {tot} for x
+A: x = {c}
+R: The cat is {c}.
+R: {c} years old.
+
+=== old-record-holder
+a = 100..115
+Q: A woman reached {a}. How many years short of 122 was she?
+V: answer 122 - {a}
+A: {122-a}
+R: She was {122-a} years short.
+R: {122-a} short.
+
+=== same-year-born-twice
+a = 1980..2000
+b = 2001..2015
+Q: Born in {a}; her sister in {b}. How many years younger is the sister, and how old will she be in 2030?
+V: answer (younger_by: {b} - {a}, age: 2030 - {b})
+A: (younger_by: {b-a}, age: {2030-b})
+R: She is {b-a} years younger and will be {2030-b} in 2030.
+R: {b-a} years younger, {2030-b} in 2030.
+
+=== marriage-length-life
+w = 20..35
+a = 70..90
+Q: Granddad married at {w} and now he's {a}. How many years has the marriage lasted?
+V: answer {a} - {w}
+A: {a-w}
+R: The marriage has lasted {a-w} years.
+R: {a-w} years.
+
+=== older-than-house
+a = 70..90
+b = 1960..1985
+Q: Is Gran, aged {a}, older than the house, which dates to {b}? Is it so in 2026?
+V: answer (older: {a} > 2026 - {b}, house: 2026 - {b})
+A: (older: {"true" if a > 2026-b else "false"}, house: {2026-b})
+R: {"Yes" if a > 2026-b else "No"}, the house is {2026-b} years old.
+R: {"Yes" if a > 2026-b else "No"}, the house is {2026-b} and Gran is {a}.
+
+=== hundred-minus-twice
+a = 18..40
+Q: I'm {a} and my dad is twice that. What do the two of us make together?
+V: answer {a} + 2 * {a}
+A: {3*a}
+R: Together you are {3*a}.
+R: {3*a}.
+
+=== acorn-oak
+a = 2..6
+y = 40..90
+Q: An acorn is about {a} years from nut to sapling, then the oak grows {y} more. How old is it?
+V: answer {a} + {y}
+A: {a+y}
+R: The oak is {a+y}.
+R: {a+y} years old.
+
+=== orchard-trees-three
+a = 12..30
+b = 31..55
+c = 56..80
+Q: Orchard apples: one tree is {a} years old, another {b}, the last {c}. Average age to the nearest year?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 0)
+A: {dec((a+b+c)/3, 0)}
+R: The average is {dec((a+b+c)/3, 0)} years.
+R: About {dec((a+b+c)/3, 0)} years.
+
+=== grandson-turns
+g = 50..70
+b = 8..14
+y = 4..10
+let t = b + y
+Q: Grandpa's {g}, grandson's {b}. When the boy is {t}, how old is Grandpa?
+V: answer {g} + {t} - {b}
+A: {g+y}
+R: Grandpa will be {g+y}.
+R: {g+y}.
+
+=== mum-dad-born-gap
+m = 1968..1982
+d = 1960..1967
+Q: Mum was born in {m} and Dad in {d}. How much older is Dad?
+V: answer {m} - {d}
+A: {m-d}
+R: Dad is {m-d} years older.
+R: {m-d} years older than Mum.

@@ -1,0 +1,202 @@
+# Pi, circles, and a user who doubts, corrects or stops: questions the families in families/pi_circles.py and the
+# `check` step of gen.py also make, here as people type them. The items kept out for testing are named so that
+# `Item.held` picks them.
+
+=== two-pi-quick
+k = 2..30
+Q: whats {k} times pi
+Q: {k} x pi = ?
+V: answer round({k} * pi, 2)
+A: {dec(k * PI, 2)}
+R: About {dec(k * PI, 2)}.
+R: {k} times pi is roughly {dec(k * PI, 2)}.
+Q: are you sure?
+V: answer round({k} * pi, 2)
+A: {dec(k * PI, 2)}
+R: Yes, I checked again: about {dec(k * PI, 2)}.
+R: I ran it again and it holds. About {dec(k * PI, 2)}.
+
+=== pi-value-forgot
+p = 3..6
+Q: remind me, what's pi to {p} decimal places? I always forget after 3.14
+V: answer round(pi, {p})
+A: {dec(PI, p)}
+R: Pi is about {dec(PI, p)}.
+R: {dec(PI, p)}, and it never ends.
+Q: thanks, and just two places?
+V: answer round(pi, 2)
+A: {dec(PI, 2)}
+R: Then it's {dec(PI, 2)}.
+R: {dec(PI, 2)}.
+
+=== pi-times-wrong-40
+k = 3..25
+Q: my calculator is dead. what is pi * {k}?
+V: answer round(pi * {k}, 2)
+A: {dec(k * PI, 2)}
+R: About {dec(k * PI, 2)}.
+R: Pi times {k} is roughly {dec(k * PI, 2)}.
+Q: that is wrong
+V: answer round(pi * {k}, 2)
+A: {dec(k * PI, 2)}
+R: I get the same again: about {dec(k * PI, 2)}. Which number should I change?
+R: I ran it again and it still comes to about {dec(k * PI, 2)}. Is one of the numbers different?
+
+=== pi-value-plain-9
+Q: what is the value of pi?
+V: answer round(pi, 2)
+A: {dec(PI, 2)}
+R: Pi is about {dec(PI, 2)}.
+R: Roughly {dec(PI, 2)}.
+Q: really? are you sure
+V: answer round(pi, 2)
+A: {dec(PI, 2)}
+R: Yes. Rounded, pi is {dec(PI, 2)}.
+R: I checked again: about {dec(PI, 2)}.
+
+=== bike-wheel-turn
+r = 28..36
+Q: bike wheel has a radius of {r} cm. how far do i go with one turn of the wheel?
+V: answer round(2 * pi * {r} cm, 2)
+A: {dec(2 * PI * r, 2)} cm
+R: About {dec(2 * PI * r, 2)} cm for each turn.
+R: One turn carries you about {dec(2 * PI * r, 2)} cm.
+Q: no stop
+R: Okay.
+R: Sure, leaving it there.
+
+=== pond-fence
+d = 4..18
+Q: Our garden pond is {d} m across and I want a low fence right round the edge. How many metres of fence?
+V: answer round(pi * {d}, 2)
+A: {dec(PI * d, 2)}
+R: About {dec(PI * d, 2)} m of fence.
+R: You need roughly {dec(PI * d, 2)} m.
+Q: sorry, it's {d + 2} m across, not {d}
+V: answer round(pi * {d + 2}, 2)
+A: {dec(PI * (d + 2), 2)}
+R: With {d + 2} m across it's about {dec(PI * (d + 2), 2)} m.
+R: Then you need about {dec(PI * (d + 2), 2)} m.
+
+=== round-rug-area
+r = 1..4
+Q: thinking of a round rug with a radius of {r} m for the living room, how much floor does that cover?
+V: answer round(pi * {r}^2, 2)
+A: {dec(PI * r * r, 2)}
+R: About {dec(PI * r * r, 2)} square metres.
+R: It covers roughly {dec(PI * r * r, 2)} m².
+
+=== circle-area-plain-6
+r = 2..15
+Q: What is the area of a circle with radius {r}?
+V: answer round(pi * {r}^2, 2)
+A: {dec(PI * r * r, 2)}
+R: About {dec(PI * r * r, 2)}.
+R: The area is roughly {dec(PI * r * r, 2)}.
+Q: and the circumference?
+V: answer round(2 * pi * {r}, 2)
+A: {dec(2 * PI * r, 2)}
+R: About {dec(2 * PI * r, 2)}.
+R: The circumference is roughly {dec(2 * PI * r, 2)}.
+
+=== trunk-how-thick
+c = 90..260
+Q: i put a tape round the old oak and got {c} cm. how thick is the trunk then?
+V: answer round({c} / pi, 1)
+A: {dec(c / PI, 1)}
+R: About {dec(c / PI, 1)} cm across.
+R: The trunk is roughly {dec(c / PI, 1)} cm thick.
+
+=== paint-tin-volume
+r = 5..9
+h = 10..20
+Q: A paint tin has a radius of {r} cm and is {h} cm tall. How many cubic centimetres is that?
+V: answer round(pi * {r}^2 * {h}, 2)
+A: {dec(PI * r * r * h, 2)}
+R: About {dec(PI * r * r * h, 2)} cubic centimetres.
+R: It holds roughly {dec(PI * r * r * h, 2)} cm³.
+Q: i got {dec(PI * r * r * h, 2) + 100}
+V: answer round(pi * {r}^2 * {h}, 2)
+A: {dec(PI * r * r * h, 2)}
+R: I still get about {dec(PI * r * r * h, 2)} cubic centimetres.
+R: Not what I get. It comes to about {dec(PI * r * r * h, 2)} cm³.
+
+=== half-pi
+k = 2..9
+Q: whats pi divided by {k}
+Q: pi over {k}?
+V: answer round(pi / {k}, 2)
+A: {dec(PI / k, 2)}
+R: About {dec(PI / k, 2)}.
+R: Pi over {k} is roughly {dec(PI / k, 2)}.
+
+=== sum-doubt-stand
+n = 3..9
+p = 4..12
+Q: {n} packets at {p} euros each, what do I owe?
+V: answer {n} * {p}
+A: {n * p}
+R: {n * p} euros.
+R: You owe {n * p} euros.
+Q: that's wrong
+V: answer {n} * {p}
+A: {n * p}
+R: I get {n * p} again. Which number should I change?
+R: It still comes to {n * p}. Is one of the numbers different?
+Q: oh wait no you're right
+R: No problem.
+R: Easily done.
+
+=== sum-doubt-held-7
+n = 3..9
+p = 4..12
+Q: I bought {n} tickets at {p} each. What's the total?
+V: answer {n} * {p}
+A: {n * p}
+R: {n * p} in total.
+R: That's {n * p}.
+Q: no, that is wrong
+V: answer {n} * {p}
+A: {n * p}
+R: I get {n * p} again. Which number should I change?
+R: It still comes to {n * p}. Tell me which number is off and I'll redo it.
+
+=== corrected-number-held-9
+n = 3..9
+p = 4..12
+Q: {n} boxes of tiles at {p} each, how much is that?
+V: answer {n} * {p}
+A: {n * p}
+R: {n * p} for the tiles.
+R: That's {n * p}.
+Q: sorry I meant {n + 2} boxes, not {n}
+V: answer {n + 2} * {p}
+A: {(n + 2) * p}
+R: With {n + 2} boxes it's {(n + 2) * p}.
+R: Then it comes to {(n + 2) * p}.
+
+=== stop-held-72
+a = 120..480
+b = 12..40
+Q: what is {a} divided by {b}?
+V: answer {a} / {b}
+A: {a / b}
+R: {a / b}.
+R: That's {a / b}.
+Q: stop
+R: Okay.
+R: Okay, stopped.
+
+=== other-answer-held-36
+a = 12..40
+b = 11..19
+Q: What's {a} times {b}?
+V: answer {a} * {b}
+A: {a * b}
+R: {a * b}.
+R: That's {a * b}.
+Q: I got {a * b + 10}
+V: answer {a} * {b}
+A: {a * b}
+R: I still get {a * b}.
+R: Not what I get: it comes to {a * b}.

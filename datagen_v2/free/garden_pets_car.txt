@@ -1,0 +1,2549 @@
+=== tomato-rows
+r = 4..9
+c = 5..12
+Q: {r:w} rows of tomatoes, {c} plants in each row. How many plants is that?
+V: answer {r} * {c}
+A: {r*c}
+R: That is {r*c} tomato plants.
+R: {r*c} plants altogether.
+
+=== seed-packets
+n = 120..400 / 10
+k = 25..60 / 5
+if n % k != 0
+Q: I need {n} carrot seeds and a packet holds {k}. How many packets should I buy?
+V: answer ceiling({n} / {k})
+A: {ceil(n/k)}
+R: You should buy {ceil(n/k)} packets.
+R: {ceil(n/k)} packets will cover it.
+
+=== fence-panels
+len = 9..24
+w = 1.5 | 1.8 | 2.0 | 1.2
+if len % w != 0
+Q: Fence along the back is {len} metres and each panel is {w} m wide, how many panels?
+V: answer ceiling({len} / {w})
+A: {ceil(len/w)}
+R: You will need {ceil(len/w)} panels.
+R: {ceil(len/w)} panels, with a bit cut off the last one.
+
+=== fence-round
+a = 8..20
+b = 5..14
+Q: lawn is {a} m by {b} m, how much fencing to go all the way round
+V: answer 2 * ({a} m + {b} m)
+A: {2*(a+b)} m
+R: All the way round is {2*(a+b)} m of fencing.
+R: You need {2*(a+b)} m.
+
+=== watering-trips
+beds = 3..7
+l = 6..15
+can = 8 | 9 | 10 | 12
+if beds * l % can != 0
+Q: {beds:w} beds and every one wants {l} litres. My can holds {can}. How many trips to the tap?
+V: answer ceiling({beds} * {l} / {can})
+A: {ceil(beds*l/can)}
+R: {ceil(beds*l/can)} trips to the tap.
+R: You will walk to the tap {ceil(beds*l/can)} times.
+
+=== pond-fill-minutes
+v = 600..2400 / 100
+rate = 12..30
+if v % rate == 0
+Q: Pond holds {v} litres and the hose gives {rate} litres a minute. How many minutes to fill it from empty?
+V: answer {v} / {rate}
+A: {v/rate}
+R: It takes {v/rate} minutes.
+R: About {v/rate} minutes to fill it.
+
+=== pond-fill-hours
+v = 800..3000 / 100
+rate = 10..25
+also: 60
+Q: filling the pond ({v} litres) at {rate} litres per minute, how many hours does that run, to one decimal
+V: answer round({v} / {rate} / 60, 1)
+A: {dec(v/rate/60,1)}
+R: Roughly {dec(v/rate/60,1)} hours.
+R: The hose needs {dec(v/rate/60,1)} hours.
+
+=== hens-eggs-week
+h = 4..12
+e = 4..6
+Q: We keep {h:w} hens and each lays about {e} eggs a week. Eggs a week in total?
+V: answer {h} * {e}
+A: {h*e}
+R: You get {h*e} eggs a week.
+R: {h*e} eggs every week from the flock.
+
+=== eggs-dozens
+h = 5..14
+e = 5 | 6
+also: 12
+Q: {h} hens, each laying {e} eggs in a week. If I box them by the dozen, how many full boxes a week and how many eggs left over?
+V: answer (boxes: {h} * {e} div 12, left: {h} * {e} mod 12)
+A: (boxes: {h*e // 12}, left: {h*e % 12})
+R: {h*e // 12} full boxes with {h*e % 12} eggs left over.
+R: That is {h*e // 12} boxes and {h*e % 12} loose eggs.
+
+=== egg-stall
+d = 3..9
+p = 2.50..4.50 / 0.25
+Q: Sold {d:w} dozen eggs at the gate for {p:2} a dozen. What did I take?
+V: answer {d} * {p}
+A: {d*p}
+R: You took {d*p:2}.
+R: {d*p:2} from the egg sales.
+
+=== dog-food-days
+kg = 8..20
+g = 250..600 / 50
+also: 1000
+Q: Our dog eats {g} grams a day. A bag is {kg} kilos. How many whole days does a bag last?
+V: answer floor({kg} * 1000 / {g})
+A: {floor(kg*1000/g)}
+R: A bag lasts {floor(kg*1000/g)} whole days.
+R: About {floor(kg*1000/g)} days, then it is empty.
+
+=== cat-tins
+t = 12 | 24 | 36 | 48
+k = 2..4
+Q: cat gets {k} tins every day, a case is {t}. how many days is a case good for
+V: answer {t} div {k}
+A: {t // k}
+R: A case lasts {t // k} days.
+R: {t // k} days, give or take.
+
+=== cat-pouches-left
+b = 30..60
+g = 2..3
+d = 5..12
+if b > g * d
+Q: Box of {b} pouches, cat has {g} a day, been {d} days. What's left in the box?
+V: answer {b} - {g} * {d}
+A: {b-g*d}
+R: {b-g*d} pouches are left.
+R: There are {b-g*d} pouches still in the box.
+
+=== aquarium-litres
+a = 40..100 / 10
+b = 25..40
+c = 30..50
+also: 1000
+Q: Tank is {a} cm long, {b} cm wide and {c} cm tall. How many litres if I fill it to the brim?
+V: answer {a} * {b} * {c} / 1000
+A: {a*b*c/1000}
+R: It holds {a*b*c/1000} litres.
+R: {a*b*c/1000} litres to the brim.
+
+=== fish-stock
+l = 60..120 / 10
+f = 1..2
+if f > 1
+Q: Rule of thumb is one fish for every {f} litres. I have a {l} litre tank, how many fish can go in?
+V: answer {l} div {f}
+A: {l // f}
+R: Up to {l // f} fish.
+R: You can keep {l // f} fish.
+
+=== water-change
+v = 80..200 / 10
+p = 10 | 20 | 25
+Q: weekly water change of {p}% in a {v} litre aquarium, how many litres do I take out?
+V: answer {p}% * {v}
+A: {p*v/100}
+R: Take out {p*v/100} litres.
+R: {p*v/100} litres each week.
+
+=== fuel-per-100
+d = 300..700 / 10
+l = 18..48
+also: 100
+Q: Drove {d} km on {l} litres of petrol. What's that per 100 km, one decimal?
+V: answer round({l} / {d} * 100, 1)
+A: {dec(l/d*100,1)}
+R: {dec(l/d*100,1)} litres per 100 km.
+R: Your car used {dec(l/d*100,1)} litres per 100 km.
+
+=== trip-fuel-litres
+d = 120..640 / 10
+c = 5.0..9.5 / 0.5
+also: 100
+Q: My car does {c} litres per 100 km. How much fuel for a {d} km trip?
+V: answer {c} * {d} / 100
+A: {c*d/100}
+R: You will burn {c*d/100} litres.
+R: About {c*d/100} litres for the trip.
+
+=== drive-cost
+d = 80..420 / 10
+c = 5.5 | 6.0 | 6.5 | 7.0 | 7.5 | 8.0
+p = 1.45..1.95 / 0.01
+also: 100
+Q: What does a {d} km drive cost in fuel if the car uses {c} l/100km and petrol is {p:2} a litre? Please round to cents.
+V: answer round({d} / 100 * {c} * {p}, 2)
+A: {dec(d/100*c*p,2)}
+R: The drive costs {dec(d/100*c*p,2):2} in fuel.
+R: Fuel for it comes to {dec(d/100*c*p,2):2}.
+
+=== mpg-gallons
+m = 180..420 / 10
+g = 28 | 32 | 35 | 38 | 42 | 45
+Q: My car does {g} miles to the gallon. How many gallons for {m} miles, one decimal place?
+V: answer round({m} / {g}, 1)
+A: {dec(m/g,1)}
+R: {dec(m/g,1)} gallons.
+R: You need about {dec(m/g,1)} gallons.
+
+=== mpg-range
+t = 9..14
+g = 30..48
+Q: {t} gallon tank and the car gets {g} mpg, how far on a full tank?
+V: answer {t} * {g}
+A: {t*g}
+R: About {t*g} miles on a full tank.
+R: {t*g} miles.
+
+=== tyre-set
+p = 55..140 / 5
+f = 8..20
+also: 4
+Q: Four new tyres at {p} each and {f} fitting per tyre. What do I pay in total?
+V: answer 4 * ({p} + {f})
+A: {4*(p+f)}
+R: In total you pay {4*(p+f)}.
+R: {4*(p+f)} for all four, fitted.
+
+=== tyre-offer
+p = 70..160 / 10
+also: 3, 2
+Q: tyres are {p} apiece, buy three get the fourth half price, what for the set of four
+V: answer 3 * {p} + {p} / 2
+A: {3*p + p/2}
+R: The set of four costs {3*p + p/2:2}.
+R: {3*p + p/2:2} for four tyres.
+
+=== service-next
+last = 20000..80000 / 5000
+gap = 10000 | 12000 | 15000
+cur = 3000..9000 / 1000
+let now = last + cur
+Q: The car goes in for service every {gap:,} km. Last one was at {last:,} km and the clock now says {now:,}. How many km until the next?
+V: answer {last} + {gap} - {now}
+A: {gap-cur}
+R: {gap-cur:,} km to go until the next service.
+R: The next service is in {gap-cur:,} km.
+
+=== service-due-at
+last = 18000..60000 / 2000
+gap = 10000 | 15000
+Q: At what odometer reading is the next service, if the last was at {last:,} km and it's every {gap:,} km?
+V: answer {last} + {gap}
+A: {last+gap}
+R: Next service is due at {last+gap:,} km.
+R: At {last+gap:,} km.
+
+=== services-count
+t = 60000..150000 / 10000
+g = 10000 | 15000 | 20000
+if t % g == 0
+Q: How many services will the car have had by {t:,} km if it gets one every {g:,} km, and none at zero?
+V: answer {t} div {g}
+A: {t // g}
+R: {t // g} services.
+R: It will have had {t // g} services by then.
+
+=== ev-charge-time
+cap = 40..80 / 10
+s = 10..40 / 5
+k = 7 | 11 | 22
+Q: Battery is {cap} kWh, it's at {s}% right now, charger gives {k} kW. How many hours to full, to one decimal?
+V: answer round({cap} * (1 - {s}%) / {k}, 1)
+A: {dec(cap*(1-s/100)/k,1)}
+R: About {dec(cap*(1-s/100)/k,1)} hours to reach full.
+R: Charging takes {dec(cap*(1-s/100)/k,1)} hours.
+
+=== ev-charge-cost
+cap = 45..75 / 5
+p = 0.18..0.40 / 0.02
+Q: A full charge of {cap} kWh at {p:2} per kWh: what does it cost me?
+V: answer {cap} * {p}
+A: {cap*p}
+R: A full charge costs {cap*p:2}.
+R: {cap*p:2}, all in.
+
+=== car-battery-hours
+ah = 40..70 / 5
+a = 2..5
+if ah % a == 0
+Q: A {ah} amp-hour battery feeding a {a} amp load, how many hours before it's flat?
+V: answer {ah} / {a}
+A: {ah/a}
+R: About {ah/a} hours.
+R: It lasts {ah/a} hours.
+
+=== compost-bins
+w = 10..30
+kg = 2..5
+Q: Each week we add about {kg} kg of kitchen scraps to the heap. How much after {w:w} weeks?
+V: answer {kg} * {w}
+A: {kg*w}
+R: {kg*w} kg after {w:w} weeks.
+R: Around {kg*w} kg of scraps.
+
+=== compost-bags
+v = 120..400 / 20
+b = 40 | 50 | 60
+if v % b != 0
+Q: bed needs {v} litres of compost. Bags are {b} litres. How many bags, can't buy part of one
+V: answer ceiling({v} / {b})
+A: {ceil(v/b)}
+R: You need {ceil(v/b)} bags.
+R: Buy {ceil(v/b)} bags.
+
+=== bed-area
+a = 2..6
+b = 1..3
+if a != b
+Q: Raised bed measures {a} m by {b} m, what's the area?
+V: answer {a} m * {b} m
+A: {a*b} m^2
+R: The bed is {a*b} square metres.
+R: {a*b} m^2.
+
+=== lawn-seed
+a = 40..150 / 10
+r = 30..50 / 5
+also: 1000
+Q: grass seed goes on at {r} grams per square metre and my lawn is {a} m^2. How many kilos of seed?
+V: answer {r} * {a} / 1000
+A: {r*a/1000}
+R: You need {r*a/1000} kg of seed.
+R: {r*a/1000} kilos.
+
+=== plants-vs-seeds
+n = 12..30
+tray = 2.50..5.00 / 0.50
+pl = 1.20..2.40 / 0.20
+if n * pl != tray
+Q: Garden centre sells seedlings at {pl:2} each; I want {n}. Or I could grow all of them from seed for {tray:2} in total. Which is cheaper and by how much?
+V: let a = {n} * {pl}
+let b = {tray}
+answer (cheaper: if a < b then "seedlings" else "seed tray", by: abs(a - b))
+A: (cheaper: "{'seedlings' if n*pl < tray else 'seed tray'}", by: {abs(n*pl-tray)})
+R: {"Seedlings are" if n*pl < tray else "The seed tray is"} cheaper, by {abs(n*pl-tray):2}.
+R: Go for {"the seedlings" if n*pl < tray else "the seed tray"}; you save {abs(n*pl-tray):2}.
+
+=== hose-reach
+h = 15..30
+d = 12..32
+if h != d
+Q: Hose is {h} m long and the far bed is {d} m from the tap. Does it reach, and what's the gap or spare?
+V: answer (reaches: {h} >= {d}, spare: {h} - {d})
+A: (reaches: {'true' if h >= d else 'false'}, spare: {h-d})
+R: {"Yes" if h >= d else "No"}, the difference is {abs(h-d)} m.
+R: {"Yes, it reaches with" if h >= d else "No, it falls short by"} {abs(h-d)} m.
+
+=== sprinkler-ends
+hh = 5..7
+mm = 0..55 / 5
+dur = 25..90 / 5
+Q: Sprinkler clicks on at {hh*60+mm:T} and runs for {dur} minutes. When does it stop?
+V: answer time({hh}, {mm}) + {dur} min
+A: time({(hh*60+mm+dur)//60}, {(hh*60+mm+dur)%60})
+R: It switches off at {hh*60+mm+dur:T}.
+R: The sprinkler stops at {hh*60+mm+dur:T}.
+
+=== sow-harvest-date
+k = 0..20
+d = 55..90 / 5
+let s = date(2027, 3, 14) + days(k)
+let h = s + days(d)
+Q: Sowed my beans on {s} and they take {d} days to crop. First picking date?
+V: answer {s} + {d} days
+A: {h}
+R: Your first picking is {h}.
+R: Expect beans on {h}.
+
+=== sow-weekday
+k = 3..40
+let s = date(2027, 4, 1) + days(k)
+Q: seeds go in on {s}, which weekday is that
+V: answer weekday({s})
+A: {weekday(s)}
+R: That is a {weekday(s)}.
+R: {weekday(s):c}.
+
+=== egg-week-list
+a = 3..6
+b = 3..6
+c = 4..7
+d = 2..6
+e = 3..7
+f = 4..8
+g = 2..6
+Q: Eggs this week, Monday to Sunday: {a}, {b}, {c}, {d}, {e}, {f}, {g}. Total for the week?
+V: let xs = [{a}, {b}, {c}, {d}, {e}, {f}, {g}]
+answer sum(xs)
+A: {a+b+c+d+e+f+g}
+R: {a+b+c+d+e+f+g} eggs in the week.
+R: The week's total is {a+b+c+d+e+f+g} eggs.
+
+=== egg-best-day
+a = 3..6
+b = 3..6
+c = 4..7
+d = 2..6
+e = 3..7
+if max(a,b,c,d,e) > sorted([a,b,c,d,e])[3]
+Q: Hens laid {a}, {b}, {c}, {d} and {e} eggs on five days. What was the most in one day?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer max(xs)
+A: {max(a,b,c,d,e)}
+R: The best day gave {max(a,b,c,d,e)} eggs.
+R: {max(a,b,c,d,e)} eggs on the best day.
+
+=== egg-average
+a = 4..8
+b = 4..8
+c = 4..8
+d = 4..8
+if (a+b+c+d) % 4 != 0
+Q: Four days of eggs: {a}, {b}, {c}, {d}. Average a day, one decimal?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4,1)}
+R: {dec((a+b+c+d)/4,1)} eggs a day on average.
+R: On average {dec((a+b+c+d)/4,1)} a day.
+
+=== fuel-up-percent
+p = 1.40..1.80 / 0.05
+r = 4..12
+Q: Petrol was {p:2} a litre and has gone up {r}%. What is it now? Two decimals please.
+V: answer round({p} * (1 + {r}%), 2)
+A: {dec(p*(1+r/100),2)}
+R: It is now {dec(p*(1+r/100),2):2} a litre.
+R: Petrol costs {dec(p*(1+r/100),2):2} a litre after the rise.
+
+=== compost-sale
+p = 6.00..12.00 / 0.50
+d = 10..40 / 5
+Q: Compost bag normally {p:2}, {d}% off this weekend. What do I pay for one?
+V: answer round({p} * (1 - {d}%), 2)
+A: {dec(p*(1-d/100),2)}
+R: You pay {dec(p*(1-d/100),2):2}.
+R: {dec(p*(1-d/100),2):2} each with the discount.
+
+=== sale-saving-mower
+p = 120..320 / 10
+d = 10 | 15 | 20 | 25
+Q: lawnmower {p} in the shop, they knock {d}% off. How much is knocked off in money?
+V: answer {d}% * {p}
+A: {d*p/100}
+R: They take {d*p/100:2} off.
+R: You save {d*p/100:2}.
+
+=== mower-before
+p = 90..240 / 10
+d = 20 | 25 | 40
+if p * 100 % (100 - d) == 0
+Q: I paid {p} for a strimmer in the {d}% sale. What did it cost before the sale?
+V: answer {p} / (1 - {d}%)
+A: {p*100/(100-d)}
+R: It cost {p*100/(100-d):2} before the sale.
+R: Before the sale it was {p*100/(100-d):2}.
+
+=== two-unknowns-ducks
+t = 18..60 / 6
+if t % 3 == 0
+Q: There are {t} birds in the garden pen, hens and ducks, and there are twice as many hens as ducks. How many of each?
+V: answer find hens, ducks in 0..100
+  where hens = 2 * ducks
+    and hens + ducks = {t}
+A: 1 solution hens = {2*t//3}, ducks = {t//3}
+R: {2*t//3} hens and {t//3} ducks.
+R: There are {2*t//3} hens and {t//3} ducks in the pen.
+
+=== potato-sacks
+r = 6..14
+m = 8..20
+Q: Dug up {r:w} rows of potatoes, roughly {m} kg a row. Total kg?
+V: answer {r} * {m}
+A: {r*m}
+R: About {r*m} kg in all.
+R: {r*m} kilos of potatoes.
+
+=== bean-poles
+n = 6..16
+k = 2..4
+also: 10
+if n * k % 10 != 0
+Q: {n} bean plants. Each needs {k} canes. Canes sold in bundles of ten, how many bundles?
+V: answer ceiling({n} * {k} / 10)
+A: {ceil(n*k/10)}
+R: {ceil(n*k/10)} bundles.
+R: You need to buy {ceil(n*k/10)} bundles of canes.
+
+=== strawberry-spacing
+len = 4..12
+sp = 30 | 40 | 50
+also: 100, 1
+if len * 100 % sp == 0
+Q: Strawberries go {sp} cm apart along a bed {len} metres long, with a plant at both ends. How many plants?
+V: answer {len} * 100 div {sp} + 1
+A: {len*100//sp + 1}
+R: You can fit {len*100//sp + 1} plants.
+R: {len*100//sp + 1} plants along the bed.
+
+=== hedge-trim
+m = 15..60
+r = 4..8
+if m % r == 0
+Q: I cut {r} metres of hedge an hour. The hedge is {m} metres. How long, in hours?
+V: answer {m} / {r}
+A: {m/r}
+R: {m/r} hours.
+R: It will take about {m/r} hours of trimming.
+
+=== wheelbarrow-loads
+v = 300..900 / 50
+c = 60..90 / 10
+if v % c != 0
+Q: our wheelbarrow carries {c} litres; the mulch pile is {v} litres. Loads?
+V: answer ceiling({v} / {c})
+A: {ceil(v/c)}
+R: {ceil(v/c)} loads.
+R: That takes {ceil(v/c)} barrow loads.
+
+=== lawn-rain-barrel
+b = 150..300 / 50
+u = 12..30 / 3
+Q: Rain barrel is {b} litres and I use {u} litres a day on the pots. In how many days is it dry, rounding down to full days?
+V: answer {b} div {u}
+A: {b // u}
+R: Full days it lasts: {b // u}.
+R: The barrel lasts {b // u} full days.
+
+=== greenhouse-heat-time
+h = 8..16
+t = 2..5
+Q: heater was switched on at {h}:00 and it needs {t:w} hours to warm the greenhouse. What time is it warm?
+V: answer time({h}, 0) + {t} h
+A: time({h+t}, 0)
+R: It is warm at {(h+t)*60:T}.
+R: Ready by {(h+t)*60:T}.
+
+=== sack-of-feed-hens
+kg = 20 | 25
+g = 110..140 / 5
+h = 6..12
+also: 1000
+Q: A {kg} kg sack of layer pellets, and each hen eats {g} g a day. I have {h:w} hens. How many whole days will the sack last?
+V: answer floor({kg} * 1000 / ({g} * {h}))
+A: {floor(kg*1000/(g*h))}
+R: The sack lasts {floor(kg*1000/(g*h))} whole days.
+R: About {floor(kg*1000/(g*h))} days.
+
+=== chicken-run-cost
+m = 12..30
+p = 3.20..6.50 / 0.10
+Q: wire netting for the run, {m} metres at {p:2} a metre, what's the bill
+V: answer {m} * {p}
+A: {m*p}
+R: The netting comes to {m*p:2}.
+R: You will pay {m*p:2}.
+
+=== vet-bill-split
+t = 120..480 / 10
+n = 2..4
+Q: Vet charged {t} for the dog and cat check-up and we share it between {n:w} of us. Each pays?
+V: answer round({t} / {n}, 2)
+A: {dec(t/n,2)}
+R: Each pays {dec(t/n,2):2}.
+R: {dec(t/n,2):2} per person.
+
+=== dog-walk-time
+d = 3..8
+s = 4..6
+if d * 60 % s == 0
+Q: walk the dog {d} km at {s} km/h, how many minutes
+V: answer {d} km / {s} km/h in min
+A: {d/s*60} min
+R: The walk takes {d/s*60} minutes.
+R: {d/s*60} minutes.
+
+=== kennel-nights
+n = 3..14
+p = 18..32
+Q: Kennel fee is {p} a night, Rex is staying {n} nights. What do I owe?
+V: answer {n} * {p}
+A: {n*p}
+R: You owe {n*p}.
+R: {n*p} for the stay.
+
+=== puppy-age-days
+k = 10..120
+let b = date(2026, 6, 20) + days(k)
+Q: Our puppy was born on {b}. How many days old is she on 20 November 2026?
+V: answer date(2026, 11, 20) - {b}
+A: {(date(2026,11,20) - b).days} days
+R: She is {(date(2026,11,20)-b).days} days old.
+R: {(date(2026,11,20)-b).days} days.
+
+=== litter-cost-month
+bag = 6.50..14.00 / 0.50
+w = 3..6
+Q: Cat litter: one bag a week at {bag:2}. A month of {w:w} weeks?
+V: answer {w} * {bag}
+A: {w*bag}
+R: Over {w:w} weeks it is {w*bag:2}.
+R: {w*bag:2} for the litter.
+
+=== fish-food-weeks
+g = 100 | 150 | 200
+d = 1..3
+also: 7
+if d * 7 != g
+Q: pot of fish flakes {g} g, I put in {d} g a day, how many weeks is that, to one decimal
+V: answer round({g} / {d} / 7, 1)
+A: {dec(g/d/7,1)}
+R: About {dec(g/d/7,1)} weeks.
+R: The pot lasts roughly {dec(g/d/7,1)} weeks.
+
+=== tank-top-up
+a = 50..90 / 10
+b = 30..40
+h = 30..45
+f = 4..9
+also: 1000
+Q: My tank is {a} by {b} by {h} cm. Water dropped {f} cm from evaporation. How many litres do I top it up with?
+V: answer {a} * {b} * {f} / 1000
+A: {a*b*f/1000}
+R: Top up with {a*b*f/1000} litres.
+R: {a*b*f/1000} litres will do it.
+
+=== tank-heater-watts
+l = 60..200 / 20
+w = 1..2
+if w > 0
+Q: Heater rule of thumb: {w} watt for each litre. Tank is {l} litres. What size heater?
+V: answer {l} * {w}
+A: {l*w}
+R: A {l*w} watt heater.
+R: Go for {l*w} watts.
+
+=== goldfish-count
+a = 3..9
+b = 2..7
+c = 4..8
+also: 10
+if a + b + c > 10
+Q: Three tanks have {a}, {b} and {c} fish. How many in total, and how many more than ten?
+V: let t = {a} + {b} + {c}
+answer (total: t, over: t - 10)
+A: (total: {a+b+c}, over: {a+b+c-10})
+R: {a+b+c} fish in all, which is {a+b+c-10} over ten.
+R: There are {a+b+c} fish, {a+b+c-10} more than ten.
+
+=== fuel-tank-fill
+cap = 40..60
+fill = 1.45..1.95 / 0.05
+left = 5..15
+Q: Tank is {cap} litres and has {left} left. At {fill:2} a litre what does a full fill-up cost?
+V: answer ({cap} - {left}) * {fill}
+A: {(cap-left)*fill}
+R: A fill-up costs {(cap-left)*fill:2}.
+R: You will pay {(cap-left)*fill:2} to fill it.
+
+=== fuel-enough
+cap = 40..60
+dist = 400..800 / 20
+c = 5..9
+let t = c * dist / 100
+also: 100
+Q: We want to drive {dist} km on one tank. Car uses {c} litres per 100 km and the tank takes {cap}. Will it do it?
+V: let need = {c} * {dist} / 100
+answer (fits: need <= {cap}, need: need)
+A: (fits: {'true' if t <= cap else 'false'}, need: {t})
+R: {"Yes" if t <= cap else "No"}, you need {t} litres and the tank holds {cap}.
+R: {"Yes" if t <= cap else "No"}: the trip takes {t} litres against a {cap} litre tank.
+
+=== drive-time-speed
+d = 120..480 / 20
+s = 60..110 / 10
+if d * 60 % s == 0
+Q: {d} km at an average of {s} km/h, how long in minutes?
+V: answer {d} km / {s} km/h in min
+A: {d/s*60} min
+R: It takes about {d/s*60} minutes.
+R: {d/s*60} minutes on the road.
+
+=== drive-arrival
+sh = 6..11
+sm = 0..45 / 15
+d = 100..300 / 20
+s = 50 | 60 | 80 | 100
+if d % s == 0
+Q: Leaving at {sh*60+sm:T}, driving {d} km at {s} km/h. When do we arrive?
+V: answer time({sh}, {sm}) + {d} km / {s} km/h
+A: time({(sh*60+sm+d*60//s)//60}, {(sh*60+sm+d*60//s)%60})
+R: You arrive at {sh*60+sm+d*60//s:T}.
+R: Arrival is around {sh*60+sm+d*60//s:T}.
+
+=== avg-speed
+d = 150..400 / 10
+h = 2..5
+Q: Covered {d} kilometres in {h:w} hours. What was my average speed?
+V: answer round({d} km / {h} h / 1 km/h, 1)
+A: {dec(d/h,1)}
+R: You averaged {dec(d/h,1)} km/h.
+R: {dec(d/h,1)} km an hour on average.
+
+=== miles-to-km-drive
+m = 40..300 / 10
+Q: Sat nav says {m} miles. how many km is that, 1 decimal
+V: answer round({m} mi / 1 km, 1)
+A: {dec(m*1.609344,1)}
+R: {dec(m*1.609344,1)} km.
+R: That is about {dec(m*1.609344,1)} kilometres.
+
+=== toll-and-fuel
+t = 3.50..9.00 / 0.50
+f = 18..45
+also: 2
+Q: Round trip: toll is {t:2} each way and petrol is {f}. All up?
+V: answer 2 * {t} + {f}
+A: {2*t+f}
+R: All up it's {2*t+f:2}.
+R: {2*t+f:2} for the trip.
+
+=== parking-hours
+h = 2..9
+r = 1.5 | 2.0 | 2.5 | 3.0
+Q: Parking is {r:2} an hour and I was there {h:w} hours. How much?
+V: answer {h} * {r}
+A: {h*r}
+R: {h*r:2} for parking.
+R: You pay {h*r:2}.
+
+=== car-wash-card
+n = 4..10
+p = 6..12
+f = 3..6
+if n >= f
+Q: Car wash costs {p} but every {f}th wash is free. I go {n} times. How many washes do I pay for?
+V: answer {n} - {n} div {f}
+A: {n - n//f}
+R: You pay for {n - n//f} washes.
+R: {n - n//f} of them are paid.
+
+=== oil-change
+q = 4..6
+p = 6..11
+Q: Engine oil takes {q} litres, a litre costs {p}. Cost of the oil?
+V: answer {q} * {p}
+A: {q*p}
+R: The oil costs {q*p}.
+R: {q*p} for the oil.
+
+=== wiper-and-bulb
+w = 8..22
+b = 4..12
+also: 2
+Q: new wipers {w}, two bulbs at {b} each. Come to?
+V: answer {w} + 2 * {b}
+A: {w+2*b}
+R: It comes to {w+2*b}.
+R: {w+2*b} together.
+
+=== service-compare
+a = 120..260 / 10
+b = 100..250 / 10
+if a != b
+Q: Garage one quotes {a} for the service and garage two {b}. Which one is cheaper, and by how much?
+V: let a = {a}
+let b = {b}
+answer (cheaper: if a < b then "garage one" else "garage two", by: abs(a - b))
+A: (cheaper: "{'garage one' if a < b else 'garage two'}", by: {abs(a-b)})
+R: {"Garage one" if a < b else "Garage two"} is cheaper, by {abs(a-b)}.
+R: You save {abs(a-b)} at {"garage one" if a < b else "garage two"}.
+
+=== tyre-tread
+t = 8 | 7 | 6
+w = 3..5
+if t > w
+Q: Tyre tread was {t} mm when new and it is {w} mm today. How much has worn off?
+V: answer {t} - {w}
+A: {t-w}
+R: {t-w} mm has worn away.
+R: You have lost {t-w} mm.
+
+=== tyre-pressure-diff
+w = 30..36
+a = 24..29
+Q: Should be {w} psi, gauge reads {a}. Need how many more psi?
+V: answer {w} - {a}
+A: {w-a}
+R: {w-a} psi more.
+R: Pump in another {w-a} psi.
+
+=== tyres-per-year
+k = 12000..30000 / 2000
+l = 30000..50000 / 5000
+Q: I drive {k:,} km a year and a set of tyres lasts {l:,} km. How many years does a set last, to one decimal?
+V: answer round({l} / {k}, 1)
+A: {dec(l/k,1)}
+R: About {dec(l/k,1)} years.
+R: A set lasts roughly {dec(l/k,1)} years.
+
+=== ev-range-left
+b = 60..90 / 5
+e = 14..20
+also: 100
+Q: Battery has {b} kWh usable, car uses {e} kWh per 100 km, how far can I go, in whole km?
+V: answer floor({b} / {e} * 100)
+A: {floor(b/e*100)}
+R: Around {floor(b/e*100)} km.
+R: You can go about {floor(b/e*100)} km.
+
+=== charge-percent-gain
+p = 10..40 / 5
+k = 7 | 11
+h = 2..6
+c = 50..80 / 10
+also: 100
+if p + k*h/c*100 < 100
+Q: Plugged the car in at {p}% and charged for {h:w} hours at {k} kW. The battery is {c} kWh. What percentage is it at now? Use plain numbers.
+V: answer round({p} + {k} * {h} / {c} * 100, 1)
+A: {dec(p + k*h/c*100,1)}
+R: It is at {dec(p + k*h/c*100,1)}%.
+R: About {dec(p + k*h/c*100,1)} percent now.
+
+=== kwh-cost-home
+k = 30..70 / 5
+p = 0.15..0.35 / 0.05
+Q: Charged {k} kWh at home at {p:2} per kWh. Price?
+V: answer {k} * {p}
+A: {k*p}
+R: It cost {k*p:2}.
+R: {k*p:2} at home rates.
+
+=== vs-petrol-ev
+d = 100..400 / 50
+Q: Petrol car: 7 l/100km at 1.80 a litre. Electric: 18 kWh/100km at 0.30. For {d} km which is cheaper and by how much?
+V: let petrol = {d} / 100 * 7 * 1.8
+let ev = {d} / 100 * 18 * 0.3
+answer (cheaper: if petrol < ev then "petrol" else "electric", by: round(abs(petrol - ev), 2))
+A: (cheaper: "electric", by: {dec(d/100*7*1.8 - d/100*18*0.3,2)})
+R: Electric is cheaper, by {dec(d/100*7*1.8 - d/100*18*0.3,2)}.
+R: You save {dec(d/100*7*1.8 - d/100*18*0.3,2)} going electric.
+
+=== pet-who-has-which
+a = Tom | Ana | Raj | Mei | Lars | Zoe | Omar
+b = Tom | Ana | Raj | Mei | Lars | Zoe | Omar
+c = Tom | Ana | Raj | Mei | Lars | Zoe | Omar
+if len({a, b, c}) == 3
+Q: {a}, {b} and {c} each have a different pet: a dog, a cat or a rabbit. {a} is allergic to cat fur so has no cat, and {b}'s pet barks. Who has what?
+V: type Pet is dog or cat or rabbit
+answer find {a:l}, {b:l}, {c:l} in Pet
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != cat
+    and {b:l} = dog
+A: 1 solution {a:l} = rabbit, {b:l} = dog, {c:l} = cat
+R: {a} has the rabbit, {b} has the dog and {c} has the cat.
+R: {b} has the dog, {a} the rabbit and {c} the cat.
+
+=== pet-tallest-order
+a = Rex | Bella | Max | Luna | Milo | Coco
+b = Rex | Bella | Max | Luna | Milo | Coco
+c = Rex | Bella | Max | Luna | Milo | Coco
+if len({a, b, c}) == 3
+Q: Three dogs: {a}, {b} and {c}. {b} is taller than {a} and {a} is taller than {c}. Who is the tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: 1 solution {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} is the tallest, then {a}, and {c} is the smallest.
+R: {b} stands tallest.
+
+=== pet-who-fed
+a = Tom | Ana | Raj | Mei | Lars | Zoe | Omar
+b = Tom | Ana | Raj | Mei | Lars | Zoe | Omar
+c = Tom | Ana | Raj | Mei | Lars | Zoe | Omar
+if len({a, b, c}) == 3
+Q: Chores in the garden shed: {a}, {b} and {c} take watering, mowing and feeding the hens, one each. {c} doesn't water and doesn't mow, and {a} neither mows nor feeds the hens. Who does which?
+V: type Job is water or mow or feed
+answer find {a:l}, {b:l}, {c:l} in Job
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} != water
+    and {c:l} != mow
+    and {a:l} != feed
+    and {a:l} != mow
+A: 1 solution {a:l} = water, {b:l} = mow, {c:l} = feed
+R: {a} waters, {b} mows and {c} feeds the hens.
+R: {c} feeds the hens, {b} mows and {a} waters.
+
+=== chance-brown-egg
+b = 3..8
+w = 4..9
+also: 100
+Q: Basket of eggs: {b} brown and {w} white. I grab one without looking. What's the chance it's brown?
+V: let chance = {b} / ({b} + {w})
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {Fraction(b, b+w)}, percent: {dec(Fraction(b,b+w)*100,1)})
+R: The chance is {dec(Fraction(b,b+w)*100,1)} percent.
+R: About {dec(Fraction(b,b+w)*100,1)}% that it is brown.
+
+=== chance-two-bulbs
+r = 3..6
+y = 3..6
+also: 100, 1
+Q: Seed tin has {r} red-label packets and {y} yellow-label ones, and I take two out in the dark, no putting back. Chance both are red, as a percent to 1 decimal?
+V: let chance = {r} / ({r} + {y}) * ({r} - 1) / ({r} + {y} - 1)
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {Fraction(r,r+y)*Fraction(r-1,r+y-1)}, percent: {dec(Fraction(r,r+y)*Fraction(r-1,r+y-1)*100,1)})
+R: {dec(Fraction(r,r+y)*Fraction(r-1,r+y-1)*100,1)} percent.
+R: There is a {dec(Fraction(r,r+y)*Fraction(r-1,r+y-1)*100,1)}% chance both are red.
+
+=== solve-hens-price
+p = 3..6
+n = 4..9
+let tot = p * n + 10
+Q: Bought hens at £{p} each plus £10 for the crate, total was £{tot}. How many hens?
+V: answer solve {p} * x + 10 = {tot} for x
+A: x = {n}
+R: You bought {n} hens.
+R: {n} hens went into the crate.
+
+=== solve-feed-days
+d = 6..15
+k = 2..4
+let tot = k * d + 8
+Q: There were 8 kg of pellets in the tub already, and I add {k} kg every day. After how many days will there be {tot} kg?
+V: answer solve 8 + {k} * x = {tot} for x
+A: x = {d}
+R: After {d} days.
+R: It takes {d} days to reach {tot} kg.
+
+=== fence-posts-gaps
+len = 10..40 / 2
+sp = 2
+also: 2, 1
+Q: Fence {len} m long, a post every 2 metres, including both ends. How many posts?
+V: answer {len} div 2 + 1
+A: {len//2 + 1}
+R: {len//2 + 1} posts.
+R: You need {len//2 + 1} posts.
+
+=== hens-coop-share
+h = 8..24
+c = 2..4
+if h % c != 0
+Q: Coop perches take {c:w} hens each and I have {h} hens. How many perches do I need?
+V: answer ceiling({h} / {c})
+A: {ceil(h/c)}
+R: {ceil(h/c)} perches.
+R: You will need {ceil(h/c)} perches.
+
+=== two-pets-total
+c = 3..12
+b = 2..8
+let t = 2 * c + b
+Q: The rescue has {t} animals, only dogs and cats, and {b} more dogs than cats. How many cats?
+V: answer find dogs, cats in 0..100
+  where dogs = cats + {b}
+    and dogs + cats = {t}
+A: 1 solution dogs = {c+b}, cats = {c}
+R: There are {c} cats, and {c+b} dogs.
+R: {c} cats.
+
+=== pond-liner
+a = 3..6
+b = 2..4
+Q: Liner for the pond: it has to be {a+2} m by {b+2} m once the overlap is in. How many square metres of liner is that?
+V: answer {a+2} m * {b+2} m
+A: {(a+2)*(b+2)} m^2
+R: {(a+2)*(b+2)} square metres.
+R: You need {(a+2)*(b+2)} m^2 of liner.
+
+=== lettuce-sales
+n = 18..60
+p = 0.80..1.60 / 0.10
+Q: I sold {n} lettuces at €{p:2} each on the stall, how much did that make?
+V: answer {n} * {p}
+A: {n*p}
+R: That made €{n*p:2}.
+R: You took €{n*p:2}.
+
+=== bulbs-bag
+bags = 3..8
+per = 10 | 15 | 20 | 25
+Q: {bags:w} bags of tulip bulbs, {per} bulbs in each bag; how many bulbs to plant in all?
+V: answer {bags} * {per}
+A: {bags*per}
+R: {bags*per} bulbs.
+R: There are {bags*per} bulbs to plant.
+
+=== bulb-holes-left
+b = 40..100 / 10
+d = 12..38
+if b > d
+Q: Dug {d} holes so far and I have {b} bulbs in the bag. How many bulbs are still without a hole?
+V: answer {b} - {d}
+A: {b-d}
+R: {b-d} bulbs still need a hole.
+R: {b-d} bulbs are left over.
+
+=== pumpkin-weight
+a = 4..9
+b = 5..12
+c = 3..8
+if len({a,b,c}) == 3
+Q: Pumpkin weights this year: {a} kg, {b} kg and {c} kg. Which is the heaviest and what do all three weigh together?
+V: let xs = [{a}, {b}, {c}]
+answer (heaviest: max(xs), together: sum(xs))
+A: (heaviest: {max(a,b,c)}, together: {a+b+c})
+R: The heaviest is {max(a,b,c)} kg and all three weigh {a+b+c} kg.
+R: {a+b+c} kg together, the biggest being {max(a,b,c)} kg.
+
+=== rain-gauge
+a = 4..12
+b = 0..9
+c = 2..10
+d = 5..14
+if b > 0
+Q: rain in mm over four days: {a}, {b}, {c}, {d}. average per day, 1 dp
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4,1)}
+R: {dec((a+b+c+d)/4,1)} mm a day on average.
+R: Average of {dec((a+b+c+d)/4,1)} mm per day.
+
+=== sunflower-height
+h = 20..60 / 5
+g = 8..15
+w = 4..10
+Q: The sunflower is {h} cm tall today and grows {g} cm a week. Height after {w:w} weeks?
+V: answer {h} + {g} * {w}
+A: {h+g*w}
+R: It will be {h+g*w} cm.
+R: {h+g*w} cm after {w:w} weeks.
+
+=== weedkiller
+a = 40..200 / 20
+r = 10 | 20 | 25
+if a % 5 == 0
+Q: Mix {r} ml of weedkiller into each litre of water, and one litre sprays 5 square metres. My patio and beds add up to {a} square metres. How many ml of concentrate?
+V: answer {a} / 5 * {r}
+A: {a/5*r}
+R: You need {a/5*r} ml of concentrate.
+R: {a/5*r} ml.
+
+=== plot-share
+a = 12..40
+n = 2..5
+if a % n != 0
+Q: Allotment is {a} square metres, split equally between {n:w} friends. How big is each patch, to one decimal?
+V: answer round({a} / {n}, 1)
+A: {dec(a/n,1)}
+R: Each patch is {dec(a/n,1)} square metres.
+R: {dec(a/n,1)} square metres each.
+
+=== greenhouse-glass-cost
+a = 4..8
+b = 3..5
+p = 12..30
+Q: Glass for the greenhouse costs {p} per square metre. The roof is {a} m by {b} m. Price for the roof?
+V: answer {a} * {b} * {p}
+A: {a*b*p}
+R: The roof glass costs {a*b*p}.
+R: {a*b*p} for the roof.
+
+=== hose-leak
+l = 6..18
+t = 5..12
+Q: leak drips {l} litres every hour. After {t:w} hours how much has gone?
+V: answer {l} * {t}
+A: {l*t}
+R: {l*t} litres.
+R: You have lost {l*t} litres.
+
+=== watering-hours
+m = 90..240 / 30
+Q: sprinkler on for {m} minutes, how many hours is that
+V: answer {m} min in h
+A: {m/60} h
+R: {m/60} hours.
+R: That is {m/60} hours.
+
+=== wheelbarrow-both
+a = 4..9
+b = 3..8
+c = 2..6
+Q: Moved {a} loads of soil, then {b} loads of gravel, then {c} of sand. Total loads moved?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} loads.
+R: You moved {a+b+c} loads in all.
+
+=== orchard-apples
+t = 4..9
+k = 20..70 / 5
+Q: {t:w} apple trees, about {k} apples on each. Rough number of apples?
+V: answer {t} * {k}
+A: {t*k}
+R: Roughly {t*k} apples.
+R: About {t*k} apples in total.
+
+=== jam-jars
+k = 12..40
+j = 4..8
+Q: Made {k} kg of plum jam and it fills {j} jars per kilo. How many jars is that?
+V: answer {k} * {j}
+A: {k*j}
+R: {k*j} jars.
+R: You can fill {k*j} jars.
+
+=== car-trip-split
+d = 200..600 / 50
+c = 6.0..8.5 / 0.5
+p = 1.50..1.90 / 0.05
+n = 2..4
+also: 100
+Q: {n:w} of us are sharing a {d} km drive. The car does {c} litres per 100 km and fuel is £{p:2} a litre. What does each person pay, to the penny?
+V: answer round({d} / 100 * {c} * {p} / {n}, 2)
+A: {dec(d/100*c*p/n,2)}
+R: Each of you pays £{dec(d/100*c*p/n,2):2}.
+R: £{dec(d/100*c*p/n,2):2} a head.
+
+=== lawn-mower-fuel
+a = 200..800 / 100
+r = 150..300 / 50
+if a % r != 0
+Q: 1 litre of petrol mows {r} square metres. Lawn is {a} m^2. How many litres?
+V: answer {a} / {r}
+A: {a/r}
+R: {a/r} litres.
+R: It uses about {a/r} litres.
+
+=== gas-bottle-days
+d = 10..24
+also: 6
+if d > 6
+Q: Gas bottle for the patio heater lasts {d} evenings. We've used it 6 evenings. How many evenings are left?
+V: answer {d} - 6
+A: {d-6}
+R: {d-6} evenings left.
+R: There is enough for {d-6} more evenings.
+
+=== dog-brush-cost
+n = 3..8
+p = 2.80..6.00 / 0.20
+also: 50
+if n * p < 50
+Q: bought {n:w} chew toys for the dogs at {p:2} each, gave the cashier 50, change?
+V: answer 50 - {n} * {p}
+A: {50-n*p}
+R: Your change is {50-n*p:2}.
+R: You get {50-n*p:2} back.
+
+=== dog-daily-cups
+c = 2..4
+d = 5..14
+also: 2
+Q: One cup of food a meal, twice a day... for {d:w} days how many cups do I scoop out?
+V: answer {d} * 2
+A: {d*2}
+R: {d*2} cups.
+R: You scoop {d*2} cups.
+
+=== puppy-weight
+w = 3..9
+g = 400..900 / 100
+k = 4..10
+also: 1000
+Q: Puppy weighs {w} kg and puts on {g} g a week. What does she weigh in {k:w} weeks, in kilos?
+V: answer {w} + {g} * {k} / 1000
+A: {w + g*k/1000}
+R: She'll weigh {w + g*k/1000} kg.
+R: {w + g*k/1000} kg in {k:w} weeks.
+
+=== cat-pill-times
+sh = 6..8
+g = 3 | 4 | 6
+also: 2
+Q: The cat's pill is every {g} hours and the first one is at {sh*60:T}. When is the third pill?
+V: answer time({sh}, 0) + 2 * {g} h
+A: time({sh+2*g}, 0)
+R: The third pill is at {(sh+2*g)*60:T}.
+R: At {(sh+2*g)*60:T}.
+
+=== dog-feed-time
+sh = 6..8
+also: 10
+Q: The dog's first meal is at {sh*60:T} and the second comes 10 hours later. When is the second meal?
+V: answer time({sh}, 0) + 10 h
+A: time({sh+10}, 0)
+R: At {(sh+10)*60:T}.
+R: The second meal is at {(sh+10)*60:T}.
+
+=== mowing-hm
+sh = 9..11
+sm = 0..40 / 10
+eh = 13..16
+em = 5..55 / 10
+let gap = (eh * 60 + em) - (sh * 60 + sm)
+Q: Started cutting the grass at {sh*60+sm:T} and finished at {eh*60+em:T}. How long did I work, in hours and minutes?
+V: let gap = time({eh}, {em}) - time({sh}, {sm})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {gap//60}, minutes: {gap%60} min)
+R: You worked {gap//60} hours and {gap%60} minutes.
+R: {gap//60} h {gap%60} min of mowing.
+
+=== dog-groomer-ends
+sh = 9..15
+sm = 0..45 / 15
+also: 1, 30
+Q: Groomer starts on Bella at {sh*60+sm:T} and says it takes an hour and a half. What time can I collect her?
+V: answer time({sh}, {sm}) + 1 h + 30 min
+A: time({(sh*60+sm+90)//60}, {(sh*60+sm+90)%60})
+R: You can collect her at {sh*60+sm+90:T}.
+R: Ready at {sh*60+sm+90:T}.
+
+=== night-feeder
+a = 20..23
+b = 5..7
+also: 24
+Q: automatic fish feeder runs from {a}:00 to {b}:00 next morning. how many hours is that
+V: answer (time({b}, 0) - time({a}, 0) + 24 h) in h
+A: {b + 24 - a} h
+R: {b+24-a} hours.
+R: It is on for {b+24-a} hours.
+
+=== puppy-vaccine-date
+k = 0..60
+let s = date(2027, 2, 3) + days(k)
+let e = s + days(21)
+also: 21
+Q: Pup got her first jab on {s} and the booster comes 3 weeks later. What date is the booster?
+V: answer {s} + 21 days
+A: {e}
+R: The booster is on {e}.
+R: Booster day is {e}.
+
+=== service-date-weekday
+k = 0..300
+let s = date(2027, 1, 4) + days(k)
+Q: Car's booked in for {s}; what day of the week will that be?
+V: answer weekday({s})
+A: {weekday(s)}
+R: {weekday(s):c}.
+R: It's a {weekday(s)}.
+
+=== mot-days-left
+k = 10..90
+let t = date(2027, 6, 1) + days(k)
+Q: The MOT runs out on {t}, and today is 1 June 2027. How many days do I have left?
+V: answer {t} - date(2027, 6, 1)
+A: {k} days
+R: {k} days left.
+R: You have {k} days until it runs out.
+
+=== tax-due-date
+k = 0..40
+n = 14 | 21 | 28 | 30
+let s = date(2027, 5, 1) + days(k)
+let e = s + days(n)
+Q: Road tax reminder arrived on {s} and the renewal is {n} days after that. What date do I need to pay by?
+V: answer {s} + {n} days
+A: {e}
+R: Pay by {e}.
+R: The renewal date is {e}.
+
+=== fuel-cost-month
+d = 15..40
+c = 5.5..8.0 / 0.5
+p = 1.50..1.90 / 0.05
+also: 20, 100
+Q: I commute {d} km a day in total, there and back, 20 working days a month. Car does {c} l/100 km and petrol is {p:2} a litre. Monthly fuel bill?
+V: answer round(20 * {d} / 100 * {c} * {p}, 2)
+A: {dec(20*d/100*c*p,2)}
+R: Around {dec(20*d/100*c*p,2):2} a month on fuel.
+R: Your monthly fuel comes to {dec(20*d/100*c*p,2):2}.
+
+=== seed-order-total
+a = 3..9
+b = 2..6
+pa = 1.20..2.60 / 0.10
+pb = 1.80..3.50 / 0.10
+Q: Order from the seed catalogue: {a:w} packets of peas at {pa:2} and {b:w} packets of kale at {pb:2}. What's the total?
+V: answer {a} * {pa} + {b} * {pb}
+A: {a*pa + b*pb}
+R: Your order comes to {a*pa + b*pb:2}.
+R: {a*pa + b*pb:2} altogether.
+Q: Postage is 3.50 on top, so what then?
+V: answer {a} * {pa} + {b} * {pb} + 3.5
+A: {a*pa + b*pb + Fraction(7,2)}
+R: With postage it's {a*pa + b*pb + Fraction(7,2):2}.
+
+=== grow-bag-count
+a = 25..79
+also: 4
+if a % 4 != 0
+Q: how many grow bags do I need if one holds 4 tomato plants and I've got {a} plants
+V: answer ceiling({a} / 4)
+A: {ceil(a/4)}
+R: {ceil(a/4)} grow bags.
+R: You need {ceil(a/4)} bags.
+
+=== rhubarb-crowns
+n = 3..8
+p = 4..9
+Q: Rhubarb crowns are {p} bucks apiece. I'd like {n:w}. What do I hand over?
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p} bucks.
+R: You hand over {n*p} bucks.
+
+=== manure-trailer
+t = 3..9
+k = 250..400 / 50
+Q: Farmer sells manure by the trailer, {k} kr a load. I took {t:w} loads. Cost?
+V: answer {t} * {k}
+A: {t*k}
+R: {t*k} kr.
+R: It costs {t*k} kr.
+
+=== gravel-path
+l = 6..20
+w = 1..2
+d = 5..10
+also: 100
+if d != 1
+Q: Path {l} m long, {w} m wide, gravel laid {d} cm thick. How many cubic metres of gravel? Please give it to two decimals.
+V: answer round({l} * {w} * {d} / 100, 2)
+A: {dec(l*w*d/100,2)}
+R: You need {dec(l*w*d/100,2)} cubic metres.
+R: {dec(l*w*d/100,2)} cubic metres of gravel.
+
+=== slab-count
+a = 3..6
+b = 2..5
+s = 50 | 60
+also: 100
+if (a*100) % s == 0 and (b*100) % s == 0
+Q: Patio {a} m by {b} m with slabs {s} cm square. How many slabs?
+V: answer ({a} * 100 div {s}) * ({b} * 100 div {s})
+A: {(a*100//s)*(b*100//s)}
+R: {(a*100//s)*(b*100//s)} slabs.
+R: You need {(a*100//s)*(b*100//s)} slabs.
+
+=== water-butt-roof
+a = 15..40
+r = 10..30
+Q: For every mm of rain, each square metre of roof gives 1 litre. Roof is {a} m^2 and {r} mm fell last night. How many litres in the butt?
+V: answer {a} * {r}
+A: {a*r}
+R: {a*r} litres.
+R: The butt gets {a*r} litres.
+
+=== butt-full
+c = 200..500 / 50
+a = 120..460 / 20
+also: 100
+if a < c
+Q: Water butt holds {c} l and has {a} in it, can it take another 100?
+V: let total = {a} + 100
+answer (fits: total <= {c}, total: total, left: {c} - total)
+A: (fits: {'true' if a+100 <= c else 'false'}, total: {a+100}, left: {c-a-100})
+R: {"Yes" if a+100 <= c else "No"}, it would hold {a+100} litres.
+R: {"Yes" if a+100 <= c else "No"}, the butt would then contain {a+100} litres.
+
+=== chicken-feed-bill
+b = 12..30
+p = 14..26
+Q: {b} sacks of chicken feed at £{p} a sack, what'll that set me back
+V: answer {b} * {p}
+A: {b*p}
+R: £{b*p}.
+R: That will set you back £{b*p}.
+
+=== eggs-income
+h = 6..20
+e = 5..6
+p = 0.25..0.45 / 0.05
+Q: Each of my {h} hens lays {e} eggs a week and I sell them at {p:2} each. What do I earn per week?
+V: answer {h} * {e} * {p}
+A: {h*e*p}
+R: You earn {h*e*p:2} a week.
+R: {h*e*p:2} every week.
+
+=== cat-food-cheaper
+a = 8..14
+b = 40..90
+also: 6, 24
+if a * 4 != b
+Q: Cat food: 6 tins for {a} or a box of 24 for {b}. Which is cheaper per tin, and by how much? Round to cents.
+V: let one = {a} / 6
+let many = {b} / 24
+answer (cheaper: if one < many then "6 tins" else "box of 24", by: round(abs(one - many), 2))
+A: (cheaper: "{'6 tins' if Fraction(a,6) < Fraction(b,24) else 'box of 24'}", by: {dec(abs(Fraction(a,6)-Fraction(b,24)),2)})
+R: The {"6 tins" if Fraction(a,6) < Fraction(b,24) else "box of 24"} is cheaper, by {dec(abs(Fraction(a,6)-Fraction(b,24)),2)} a tin.
+R: {"6 tins" if Fraction(a,6) < Fraction(b,24) else "The box of 24"} wins, saving {dec(abs(Fraction(a,6)-Fraction(b,24)),2)} per tin.
+
+=== dog-biscuit-boxes
+n = 14..40
+k = 6 | 8 | 10
+if n % k != 0
+Q: Training treats: {n} dogs at the show, one treat each, boxes hold {k}. Boxes needed?
+V: answer ceiling({n} / {k})
+A: {ceil(n/k)}
+R: {ceil(n/k)} boxes.
+R: You'd need {ceil(n/k)} boxes.
+
+=== aquarium-plants
+a = 40..100 / 10
+also: 10
+Q: Tank is {a} cm long and I want one plant for every 10 cm of its length. How many plants is that?
+V: answer {a} div 10
+A: {a // 10}
+R: {a // 10} plants.
+R: {a // 10} plants will fit along the tank.
+
+=== tank-light-hours
+a = 6..10
+also: 7
+Q: aquarium lamp is on {a:w} hours a day, how many hours over a week
+V: answer {a} * 7
+A: {a*7}
+R: {a*7} hours.
+R: Over a week it's on for {a*7} hours.
+
+=== tank-filter-cost
+w = 30..80 / 10
+p = 0.18..0.35 / 0.01
+also: 24, 1000
+Q: Filter pump is {w} watts, running all day, one kWh costs {p:2}. What does one day cost? Round to 2 decimals.
+V: answer round({w} * 24 / 1000 * {p}, 2)
+A: {dec(w*24/1000*p,2)}
+R: It costs {dec(w*24/1000*p,2):2} per day.
+R: About {dec(w*24/1000*p,2):2} a day to run.
+
+=== fish-cost
+a = 3..9
+b = 2..5
+Q: neon tetras are 1.80 each and I want {a}, plus {b} snails at 0.90. Total?
+V: answer {a} * 1.8 + {b} * 0.9
+A: {a*Fraction(9,5) + b*Fraction(9,10)}
+R: {a*Fraction(9,5) + b*Fraction(9,10):2} in total.
+R: It adds up to {a*Fraction(9,5) + b*Fraction(9,10):2}.
+
+=== fuel-per-100-miles
+m = 200..600 / 50
+g = 5..15
+if m % g != 0
+Q: {m} miles on {g} gallons, work out my mpg to one decimal
+V: answer round({m} / {g}, 1)
+A: {dec(m/g,1)}
+R: {dec(m/g,1)} mpg.
+R: You're getting {dec(m/g,1)} miles to the gallon.
+
+=== mpg-trip-cost
+m = 120..400 / 20
+g = 30..50
+p = 3.00..5.00 / 0.25
+Q: Going {m} miles, car does {g} mpg, gas is ${p:2} a gallon. Fuel cost to the cent?
+V: answer round({m} / {g} * {p}, 2)
+A: {dec(m/g*p,2)}
+R: About ${dec(m/g*p,2):2} in gas.
+R: The trip costs ${dec(m/g*p,2):2} in fuel.
+
+=== litres-tank-fill
+l = 20..50
+p = 1.50..1.95 / 0.05
+Q: put in {l} litres at {p:2}. How much?
+V: answer {l} * {p}
+A: {l*p}
+R: {l*p:2}.
+R: You paid {l*p:2}.
+
+=== tyre-change-both
+f = 40..90 / 10
+also: 2
+Q: Garage says {f} per tyre to change, but only the two front ones are bald. What's the labour?
+V: answer 2 * {f}
+A: {2*f}
+R: {2*f} for the two.
+R: Labour comes to {2*f}.
+
+=== car-wash-vacuum
+t = 3..8
+m = 5..12
+if m * t % 6 == 0
+Q: Vacuum takes {m} minutes a go and I do it {t:w} times a month. Hours in a month?
+V: answer {m} * {t} min in h
+A: {m*t/60} h
+R: {m*t/60} hours.
+R: About {m*t/60} hours a month.
+
+=== battery-swap
+a = 90..140 / 10
+l = 4..7
+Q: car battery cost {a}, it lasts about {l} years. What is that per year to one decimal?
+V: answer round({a} / {l}, 1)
+A: {dec(a/l,1)}
+R: {dec(a/l,1)} a year.
+R: It works out at {dec(a/l,1)} per year.
+
+=== who-laid-most
+a = Hilda | Clucky | Penny | Dot | Nugget | Ginger
+b = Hilda | Clucky | Penny | Dot | Nugget | Ginger
+c = Hilda | Clucky | Penny | Dot | Nugget | Ginger
+e1 = 3..7
+e2 = 3..7
+e3 = 3..7
+if len({a, b, c}) == 3 and len({e1, e2, e3}) == 3
+Q: Egg count this week by hen: {a} {e1}, {b} {e2}, {c} {e3}. Which hen laid the most, and how many?
+V: let eggs = {{ "{a}": {e1}, "{b}": {e2}, "{c}": {e3} }}
+let best = max(values(eggs))
+answer (who: first([p for p in keys(eggs) where get(eggs, p) = best]), eggs: best)
+A: (who: "{[n for n,v in [(a,e1),(b,e2),(c,e3)] if v == max(e1,e2,e3)][0]}", eggs: {max(e1,e2,e3)})
+R: {[n for n,v in [(a,e1),(b,e2),(c,e3)] if v == max(e1,e2,e3)][0]} laid the most, with {max(e1,e2,e3)} eggs.
+R: It is {[n for n,v in [(a,e1),(b,e2),(c,e3)] if v == max(e1,e2,e3)][0]}, who gave {max(e1,e2,e3)} eggs.
+
+=== sorted-dog-weights
+a = 8..40
+b = 8..40
+c = 8..40
+d = 8..40
+if len({a,b,c,d}) == 4
+Q: Four dogs weigh {a}, {b}, {c} and {d} kilos. List them from lightest to heaviest.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sort(xs)
+A: {sorted([a,b,c,d])}
+R: From lightest to heaviest: {sorted([a,b,c,d])[0]}, {sorted([a,b,c,d])[1]}, {sorted([a,b,c,d])[2]} and {sorted([a,b,c,d])[3]} kilos.
+R: The order is {sorted([a,b,c,d])[0]}, {sorted([a,b,c,d])[1]}, {sorted([a,b,c,d])[2]}, {sorted([a,b,c,d])[3]} kg.
+
+=== heavy-dogs-count
+a = 6..40
+b = 6..40
+c = 6..40
+d = 6..40
+e = 6..40
+if len({a,b,c,d,e}) == 5 and 0 < len([v for v in [a,b,c,d,e] if v > 20]) < 5
+also: 20
+Q: Kennel weights in kilos: {a}, {b}, {c}, {d}, {e}. How many are over 20 kg?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > 20
+A: {len([v for v in [a,b,c,d,e] if v > 20])}
+R: {len([v for v in [a,b,c,d,e] if v > 20])} of them are over 20 kg.
+R: {len([v for v in [a,b,c,d,e] if v > 20])} dogs weigh more than 20 kg.
+
+=== two-cars-economy
+a = 5.0..9.0 / 0.5
+b = 5.0..9.0 / 0.5
+d = 100..500 / 100
+if a != b
+also: 100
+Q: Car A burns {a} litres per 100 km, car B {b}. Over {d} km how many litres less does the thriftier one use?
+V: let la = {a} * {d} / 100
+let lb = {b} * {d} / 100
+answer abs(la - lb)
+A: {abs(a-b)*d/100}
+R: It uses {abs(a-b)*d/100} litres less.
+R: The difference is {abs(a-b)*d/100} litres.
+
+=== two-cars-which
+a = 5.0..9.0 / 0.5
+b = 5.0..9.0 / 0.5
+if a != b
+Q: Old estate does {a} l/100km, the hatchback {b}. Which one is cheaper to run on fuel, and by how many litres per 100 km?
+V: answer (cheaper: if {a} < {b} then "the estate" else "the hatchback", by: abs({a} - {b}))
+A: (cheaper: "{'the estate' if a < b else 'the hatchback'}", by: {abs(a-b)})
+R: {"The estate" if a < b else "The hatchback"} is cheaper, using {abs(a-b)} l/100km less.
+R: {"The estate" if a < b else "The hatchback"}, by {abs(a-b)} litres per 100 km.
+
+=== hens-minus-sold
+h = 12..30
+s = 3..9
+n = 2..6
+Q: We had {h} hens, sold {s}, then bought {n:w} more. How many hens now?
+V: answer {h} - {s} + {n}
+A: {h-s+n}
+R: {h-s+n} hens.
+R: You have {h-s+n} hens now.
+
+=== rabbit-hutch
+l = 90..150 / 10
+w = 50..70 / 10
+also: 10000
+Q: The rabbit hutch floor is {l} cm by {w} cm. What's the area in square metres?
+V: answer {l} * {w} / 10000
+A: {l*w/10000}
+R: {l*w/10000} square metres.
+R: The floor is {l*w/10000} square metres in area.
+
+=== cement-bags
+a = 5..12
+b = 20..60 / 10
+if b % a != 0
+Q: One bag of cement goes with {a} buckets of sand, and I want to mix {b} buckets of sand in total. How many bags of cement do I need to buy, whole bags only?
+V: answer ceiling({b} / {a})
+A: {ceil(b/a)}
+R: {ceil(b/a)} bags.
+R: You'll want {ceil(b/a)} bags.
+
+=== ev-slot-wait
+a = 10..90 / 5
+also: 80, 40, 60
+if a < 80 and (80 - a) * 40 % 60 == 0
+Q: The fast charger adds 1 percent every 40 seconds. How many minutes does it take to go from {a} percent up to 80 percent?
+V: answer (80 - {a}) * 40 / 60
+A: {(80-a)*Fraction(40,60)}
+R: About {(80-a)*Fraction(40,60)} minutes.
+R: {(80-a)*Fraction(40,60)} minutes.
+
+=== courgette-glut
+p = 3..8
+c = 4..9
+also: 2
+Q: My courgette plants each give about {c} fruits a week and I have {p:w} plants, so how many courgettes will I be eating in a fortnight?
+V: answer {p} * {c} * 2
+A: {p*c*2}
+R: Around {p*c*2} courgettes in two weeks.
+R: {p*c*2} courgettes over the fortnight.
+
+=== lawn-edging
+a = 6..16
+b = 4..10
+e = 1.50..3.20 / 0.10
+also: 2
+if a != b
+Q: Edging strips cost {e:2} a metre and I need to go all around a {a} m by {b} m lawn. Cost?
+V: answer round(2 * ({a} + {b}) * {e}, 2)
+A: {dec(2*(a+b)*e,2)}
+R: The edging costs {dec(2*(a+b)*e,2):2}.
+R: You will pay {dec(2*(a+b)*e,2):2} for the edging.
+
+=== seedling-trays
+t = 6..14
+c = 24 | 30 | 40
+Q: How many seedlings can I raise if I have {t} trays of {c} cells each?
+V: answer {t} * {c}
+A: {t*c}
+R: {t*c} seedlings.
+R: Up to {t*c} seedlings.
+
+=== seedlings-survive
+n = 50..200 / 10
+p = 70 | 80 | 90
+Q: About {p}% of the {n} seeds I sowed came up. How many seedlings is that?
+V: answer {p}% * {n}
+A: {p*n/100}
+R: {p*n/100} seedlings came up.
+R: Roughly {p*n/100} of them.
+
+=== irrigation-drip
+n = 8..20
+l = 2..4
+h = 3..6
+Q: A drip line has {n} emitters, each letting out {l} litres an hour. Switched on for {h:w} hours, how many litres?
+V: answer {n} * {l} * {h}
+A: {n*l*h}
+R: {n*l*h} litres.
+R: It lets out {n*l*h} litres.
+
+=== tap-rate-tank
+rate = 8..20
+h = 2..6
+also: 60
+Q: The tap fills at {rate} litres a minute and has been running for {h} hours. How many litres are in the tank so far?
+V: answer {rate} * {h} * 60
+A: {rate*h*60}
+R: {rate*h*60} litres so far.
+R: About {rate*h*60} litres.
+
+=== barrow-compost-extra
+a = 15..40
+b = 10..30
+also: 50
+if a + b >= 50
+Q: One heap of compost is {a} litres and another is {b} litres. How many full 50 litre bags can I fill from both together?
+V: answer ({a} + {b}) div 50
+A: {(a+b)//50}
+R: {(a+b)//50} full {'bag' if (a+b)//50 == 1 else 'bags'}.
+R: It fills {(a+b)//50} {'bag' if (a+b)//50 == 1 else 'bags'}.
+
+=== kennel-run-length
+a = 3..8
+also: 2
+Q: dog run 2 m wide and {a} m long, area in square metres?
+V: answer 2 m * {a} m
+A: {2*a} m^2
+R: {2*a} square metres.
+R: It covers {2*a} m^2.
+
+=== stable-hay
+h = 3..8
+b = 14..22
+d = 20..40
+Q: {h:w} horses, each gets {b} kg of hay a day. How many kg for {d} days?
+V: answer {h} * {b} * {d}
+A: {h*b*d}
+R: {h*b*d} kg of hay.
+R: You need {h*b*d} kilos.
+
+=== sheep-shear
+a = 12..40
+m = 6..12
+if a * m % 30 == 0
+Q: Shearing {a} sheep and it takes {m} minutes for each. How many hours in all?
+V: answer {a} * {m} min in h
+A: {a*m/60} h
+R: {a*m/60} hours.
+R: That is {a*m/60} hours of shearing.
+
+=== allotment-rent
+r = 30..90 / 5
+m = 12
+also: 12
+Q: Our allotment rent is £{r} a month; what's that for the full year?
+V: answer {r} * 12
+A: {r*12}
+R: £{r*12} a year.
+R: Over the year you pay £{r*12}.
+
+=== rent-half
+r = 40..120 / 10
+Q: allotment is {r} euros a year and I split it with my neighbour. My half?
+V: answer {r} / 2
+A: {r/2}
+R: {r/2:2} euros.
+R: Your half is {r/2:2} euros.
+
+=== hens-per-sack
+d = 10..40
+n = 5..12
+Q: Bag of grain feeds {n} hens for {d} days. How many hen-days is in one bag? I'm comparing brands.
+V: answer {n} * {d}
+A: {n*d}
+R: {n*d} hen-days.
+R: One bag gives {n*d} hen-days.
+
+=== orchard-ladder
+f = 3..5
+also: 24
+Q: I picked pears for {f:w} hours and got 24 kg an hour. What's my haul?
+V: answer {f} * 24
+A: {f*24}
+R: {f*24} kg.
+R: You picked {f*24} kilos of pears.
+
+=== cider-bottles
+l = 20..80 / 10
+b = 0.5 | 0.75
+Q: Pressed {l} litres of apple juice. If every bottle takes {b} litres, how many bottles can I fill?
+V: answer {l} div {b}
+A: {floor(l/b)}
+R: {floor(l/b)} bottles.
+R: You can fill {floor(l/b)} bottles.
+
+=== honey-jars
+k = 12..50
+j = 340 | 454
+also: 1000
+Q: My bees made {k} kg honey. Jars hold {j} g. How many full jars, and how many grams are left over?
+V: answer (jars: {k} * 1000 div {j}, left: {k} * 1000 mod {j})
+A: (jars: {k*1000//j}, left: {k*1000%j})
+R: {k*1000//j} full jars, with {k*1000%j} g left over.
+R: You fill {k*1000//j} jars and have {k*1000%j} grams left.
+
+=== plant-pots-cost
+n = 8..40
+p = 0.60..1.40 / 0.10
+also: 20
+if n != 20
+Q: pots for the herbs: {n} of them at {p:2} each, and the shop takes 10% off if you buy over 20. What do I pay?
+V: let cost = {n} * {p}
+answer round(if {n} > 20 then cost * (1 - 10%) else cost, 2)
+A: {dec(n*p*Fraction(9,10) if n > 20 else n*p, 2)}
+R: You pay {dec(n*p*Fraction(9,10) if n > 20 else n*p, 2):2}.
+R: {dec(n*p*Fraction(9,10) if n > 20 else n*p, 2):2} for the pots.
+
+=== dog-sitting-pay
+d = 3..10
+r = 18..35
+also: 15
+Q: I look after my neighbour's dog for {d:w} days at {r} bucks a day. They'd give me a tip of 15 on top. How much in all?
+V: answer {d} * {r} + 15
+A: {d*r+15}
+R: {d*r+15} bucks all in.
+R: You get {d*r+15} bucks.
+
+=== dog-park-trip
+a = 12..40
+also: 2
+Q: bus to the dog park is {a} minutes each way, how long do I spend on the bus there and back
+V: answer 2 * {a} min
+A: {2*a} min
+R: {2*a} minutes.
+R: You spend {2*a} minutes on the bus.
+
+=== litter-tray
+a = 2..5
+also: 1
+Q: {a:w} cats, a tray each plus one spare. How many trays?
+V: answer {a} + 1
+A: {a+1}
+R: {a+1} trays.
+R: You need {a+1} trays.
+
+=== cat-years
+y = 3..14
+also: 24, 2, 4
+Q: first two years of a cat's life count as 24 human years and every year after as 4. My cat is {y}. Human age?
+V: answer 24 + ({y} - 2) * 4
+A: {24 + (y-2)*4}
+R: {24 + (y-2)*4} in human years.
+R: Your cat is {24 + (y-2)*4} in human years.
+
+=== bird-feeder
+k = 3..8
+d = 20..50
+if d % k != 0
+Q: Birds eat {k} scoops a day and the tub has {d} scoops. How many full days?
+V: answer {d} div {k}
+A: {d // k}
+R: {d // k} full days.
+R: The tub lasts {d // k} full days.
+
+=== snail-pellets-cost
+a = 3..7
+p = 3.50..8.00 / 0.50
+Q: Pellets are {p:2} a tub and I get through {a:w} tubs this summer. What's that?
+V: answer {a} * {p}
+A: {a*p}
+R: {a*p:2} for the summer.
+R: It comes to {a*p:2}.
+
+=== horse-trailer-trip
+d = 80..260 / 20
+c = 12..18
+also: 2, 100
+Q: The truck with the horse trailer uses {c} litres per 100 km. Going {d} km there and the same back. Litres for the round trip?
+V: answer 2 * {d} * {c} / 100
+A: {2*d*c/100}
+R: {2*d*c/100} litres.
+R: The round trip burns {2*d*c/100} litres.
+
+=== car-boot-sale
+a = 15..45
+b = 8..30
+also: 12
+if a + b > 12
+Q: Sold stuff at the car boot: {a} then {b}, spent 12 on the pitch. Profit?
+V: answer {a} + {b} - 12
+A: {a+b-12}
+R: Your profit is {a+b-12}.
+R: You come out {a+b-12} up.
+
+=== roof-rack-weight
+a = 20..45
+b = 10..30
+also: 75
+Q: roof box weighs {a} kg and the load is {b} kg. Max on the roof is 75 kg, am I under?
+V: let total = {a} + {b}
+answer (fits: total <= 75, total: total, left: 75 - total)
+A: (fits: {'true' if a+b <= 75 else 'false'}, total: {a+b}, left: {75-a-b})
+R: {"Yes" if a+b <= 75 else "No"}, the roof carries {a+b} kg.
+R: {"Yes" if a+b <= 75 else "No"}: that makes {a+b} kg.
+
+=== puncture-patch
+a = 4..12
+b = 3..6
+if a > b
+Q: Patch kit has {a} patches. I use {b:w} on the bike tubes. How many left?
+V: answer {a} - {b}
+A: {a-b}
+R: {a-b} left in the kit.
+R: Only {a-b} remain.
+
+=== pond-half-full
+v = 1000..4000 / 500
+r = 20 | 25 | 40 | 50
+also: 2
+if v % (2 * r) == 0
+Q: Pond holds {v} litres. Hose pumps {r} litres a minute. How long until it is half full?
+V: answer {v} / 2 / {r}
+A: {v/2/r}
+R: It's half full after {v/2/r} minutes.
+R: {v/2/r} minutes to reach half.
+
+=== pond-time-ready
+sh = 8..15
+v = 600..1800 / 300
+r = 10 | 15 | 20
+if v % r == 0 and sh*60 + v//r < 1400
+Q: Started filling the paddling pool ({v} litres) at {sh*60:T} with a hose giving {r} litres per minute. When will it be full?
+V: answer time({sh}, 0) + {v} L / {r} L/min
+A: time({(sh*60 + v//r)//60}, {(sh*60 + v//r)%60})
+R: It will be full at {sh*60 + v//r:T}.
+R: Full by {sh*60 + v//r:T}.
+
+=== pond-leak-days
+v = 800..2000 / 200
+l = 20..50 / 5
+if v % l == 0
+Q: Pond leaks {l} litres a day, it's got {v} litres in it. In how many full days will it be empty?
+V: answer {v} div {l}
+A: {v // l}
+R: {v // l} full days.
+R: About {v // l} days before it is dry.
+
+=== pond-two-hoses
+a = 10..20
+b = 8..16
+v = 600..1800 / 100
+if a != b
+Q: I'm filling the pond from the tap ({a} litres a minute) and the water butt hose ({b} litres a minute) together. Pond needs {v} litres. How many minutes?
+V: answer ceiling({v} / ({a} + {b}))
+A: {ceil(v/(a+b))}
+R: {ceil(v/(a+b))} minutes.
+R: Around {ceil(v/(a+b))} minutes with both running.
+
+=== tank-fill-gallons
+g = 20..60 / 5
+r = 2..5
+if g % r != 0
+Q: A {g} gallon tank, hose gives {r} gallons per minute, how many minutes to fill it, to one decimal?
+V: answer round({g} / {r}, 1)
+A: {dec(g/r,1)}
+R: {dec(g/r,1)} minutes.
+R: It takes {dec(g/r,1)} minutes.
+
+=== fish-tank-fill-partial
+a = 80..120 / 10
+b = 30..40
+c = 40..50
+also: 30, 1000
+Q: Tank is {a} cm x {b} cm x {c} cm. I filled it to a depth of 30 cm. How many litres are in it?
+V: answer {a} * {b} * 30 / 1000
+A: {a*b*30/1000}
+R: {a*b*30/1000} litres.
+R: There are {a*b*30/1000} litres in it.
+
+=== tank-bucket-trips
+v = 60..200 / 20
+b = 8 | 10 | 12
+if v % b != 0
+Q: Filling a {v} litre tank with a {b} litre bucket, how many trips?
+V: answer ceiling({v} / {b})
+A: {ceil(v/b)}
+R: {ceil(v/b)} trips.
+R: You'll need {ceil(v/b)} bucket trips.
+
+=== tank-time-fill-hose
+v = 100..400 / 50
+r = 6..12
+if v % r != 0
+Q: how many minutes will a hose at {r} litres a minute need to fill a {v} litre tank? whole minutes up
+V: answer ceiling({v} / {r})
+A: {ceil(v/r)}
+R: {ceil(v/r)} minutes.
+R: Allow {ceil(v/r)} minutes.
+
+=== chicken-water
+h = 6..18
+w = 2..3
+also: 10
+Q: Each hen drinks about {w} decilitres of water a day. With {h} hens, how many litres a day, to one decimal?
+V: answer round({h} * {w} / 10, 1)
+A: {dec(h*w/10,1)}
+R: {dec(h*w/10,1)} litres a day.
+R: About {dec(h*w/10,1)} litres daily.
+
+=== feed-cost-per-egg
+c = 14..24
+e = 120..240 / 10
+also: 100
+Q: sack of feed {c}, and the hens gave {e} eggs from it. What's the feed cost per egg in cents, to one decimal?
+V: answer round({c} / {e} * 100, 1)
+A: {dec(Fraction(c,e)*100,1)}
+R: About {dec(Fraction(c,e)*100,1)} per egg.
+R: {dec(Fraction(c,e)*100,1)} each.
+
+=== egg-box-price
+n = 4 | 6 | 10 | 12
+p = 1.80..4.50 / 0.10
+Q: A box of {n} eggs is {p:2}. What does one egg cost, rounded to the nearest cent?
+V: answer round({p} / {n}, 2)
+A: {dec(p/n,2)}
+R: One egg costs {dec(p/n,2):2}.
+R: {dec(p/n,2):2} an egg.
+
+=== cat-bowl-ml
+a = 40..90 / 10
+also: 30, 1000
+Q: cat drinks {a} ml of water a day. Give it in litres for a month of 30 days
+V: answer {a} * 30 / 1000
+A: {a*30/1000}
+R: {a*30/1000} litres.
+R: About {a*30/1000} litres a month.
+
+=== dog-flea-dose
+w = 12..40 / 2
+also: 10
+if w % 10 != 0
+Q: Flea tablet is 1 per 10 kg of dog, rounded up. Mine weighs {w}. How many tablets?
+V: answer ceiling({w} / 10)
+A: {ceil(w/10)}
+R: {ceil(w/10)} tablets.
+R: Give {ceil(w/10)} tablets.
+
+=== cat-flap-fit
+a = 20..30
+b = 18..28
+if a != b
+Q: Flap opening is {a} cm wide, the cat measures {b} across the shoulders. Will it fit through, and how much to spare?
+V: answer (fits: {b} <= {a}, spare: {a} - {b})
+A: (fits: {'true' if b <= a else 'false'}, spare: {a-b})
+R: {"Yes" if b <= a else "No"}, the difference is {abs(a-b)} cm.
+R: {"Yes" if b <= a else "No"}, by {abs(a-b)} cm.
+
+=== fuel-gauge-quarter
+cap = 40..60 / 4
+also: 4
+Q: tank holds {cap} litres and the gauge shows a quarter. how many litres are in there
+V: answer {cap} / 4
+A: {cap/4}
+R: {cap/4} litres.
+R: About {cap/4} litres left.
+
+=== fuel-money-left
+f = 30..70 / 5
+p = 1.60..1.90 / 0.05
+Q: I had {f} to spend on petrol at {p:2} per litre. How many litres can I buy, whole litres?
+V: answer floor({f} / {p})
+A: {floor(f/p)}
+R: {floor(f/p)} litres.
+R: You can buy {floor(f/p)} litres.
+
+=== fuel-dist-from-tank
+t = 35..65 / 5
+c = 5..9
+also: 100
+Q: Tank is {t} litres and the car eats {c} per 100 km, how far on a full tank in km, to the nearest whole?
+V: answer round({t} / {c} * 100, 0)
+A: {dec(Fraction(t,c)*100,0)}
+R: About {dec(Fraction(t,c)*100,0)} km.
+R: {dec(Fraction(t,c)*100,0)} km on a full tank.
+
+=== fuel-tank-percent
+a = 8..24
+t = 40..60 / 4
+also: 100
+Q: There are {a} litres left in a {t} litre tank. What percent is full? One decimal.
+V: answer round({a} / {t} * 100, 1)
+A: {dec(Fraction(a,t)*100,1)}
+R: The tank is {dec(Fraction(a,t)*100,1)}% full.
+R: {dec(Fraction(a,t)*100,1)} percent.
+
+=== ev-top-up-time
+c = 50..80 / 10
+a = 20..50 / 10
+b = 70 | 80 | 90
+k = 7 | 11 | 22
+Q: Charging a {c} kWh battery from {a}% to {b}% on a {k} kW wallbox. How many hours, one decimal?
+V: answer round({c} * ({b}% - {a}%) / {k}, 1)
+A: {dec(c*(b-a)/100/k,1)}
+R: About {dec(c*(b-a)/100/k,1)} hours.
+R: It'll take {dec(c*(b-a)/100/k,1)} hours to get there.
+
+=== ev-ready-time
+sh = 8..13
+c = 40..70 / 10
+k = 7 | 10 | 14
+let e = sh * 60 + c * 60 // k
+if c * 60 % k == 0
+Q: I plug in at {sh*60:T}; the {c} kWh battery is flat and the charger does {k} kW. What time will it be full?
+V: answer time({sh}, 0) + {c} / {k} * 1 h
+A: time({e//60}, {e%60})
+R: It is full at {e:T}.
+R: Full at {e:T}.
+
+=== range-after-drive
+r = 280..420 / 20
+d = 60..200 / 20
+Q: Dashboard promises {r} km of range. I drive {d} km to the shops. What's left?
+V: answer {r} - {d}
+A: {r-d}
+R: {r-d} km left.
+R: You have {r-d} km of range left.
+
+=== range-enough-home
+r = 90..200 / 10
+d = 80..160 / 10
+if r != d
+Q: Range says {r} km and home is {d} km away. Do I make it? How much margin?
+V: answer (fits: {d} <= {r}, margin: {r} - {d})
+A: (fits: {'true' if d <= r else 'false'}, margin: {r-d})
+R: {"Yes" if d <= r else "No"}, the difference is {abs(r-d)} km.
+R: {"Yes" if d <= r else "No"}, by {abs(r-d)} km.
+
+=== winter-range-loss
+r = 300..450 / 50
+p = 15 | 20 | 25 | 30
+Q: In the cold the range drops {p}% from {r} km. What can I expect?
+V: answer {r} * (1 - {p}%)
+A: {r*(100-p)/100}
+R: Around {r*(100-p)/100} km.
+R: You can expect {r*(100-p)/100} km.
+
+=== battery-degrade
+c = 50..80 / 10
+p = 5 | 8 | 10 | 12
+Q: my {c} kWh battery has lost {p} percent of its capacity. what's its capacity now?
+V: answer {c} * (1 - {p}%)
+A: {c*(100-p)/100}
+R: {c*(100-p)/100} kWh.
+R: It is down to {c*(100-p)/100} kWh.
+
+=== charging-sessions
+a = 3..6
+b = 18..40
+Q: Charged {a:w} times this month, about {b} kWh each time, how many kWh?
+V: answer {a} * {b}
+A: {a*b}
+R: {a*b} kWh.
+R: {a*b} kWh over the month.
+
+=== charging-spend-compare
+h = 0.15..0.25 / 0.01
+p = 0.40..0.60 / 0.01
+k = 30..60 / 5
+if h != p
+Q: {k} kWh at home costs {h:2} per kWh, at the motorway charger {p:2}. How much more does the motorway cost for the same {k} kWh?
+V: answer ({p} - {h}) * {k}
+A: {(p-h)*k}
+R: It costs {(p-h)*k:2} more.
+R: {(p-h)*k:2} extra at the motorway.
+
+=== solar-ev
+k = 6..12
+d = 14..20
+also: 100
+if d > k
+Q: Panels give {k} kWh on a good day and the car needs {d} kWh per 100 km... how far can I go on one day of sun, rounded down to km?
+V: answer floor({k} / {d} * 100)
+A: {floor(k*100/d)}
+R: About {floor(k*100/d)} km.
+R: {floor(k*100/d)} km per sunny day.
+
+=== brake-pads
+k = 30000..60000 / 5000
+m = 4000..8000 / 1000
+Q: Brake pads last {k:,} km and mine have done {m:,} km so far. How many km do I have left on them?
+V: answer {k} - {m}
+A: {k-m}
+R: {k-m:,} km.
+R: You've got {k-m:,} km left.
+
+=== service-interval-both
+t = 30000..90000 / 10000
+also: 15000
+Q: Garage says service every 15000 km. After {t:,} km how many 15000 km services have I had, if none at zero?
+V: answer {t} div 15000
+A: {t // 15000}
+R: {t // 15000} services.
+R: You'll have had {t // 15000} by then.
+
+=== km-to-service
+c = 31000..44000 / 1000
+also: 15000, 1
+Q: Odometer {c:,}. The service is every 15000 km at 15000, 30000, 45000 and so on. How far to the next?
+V: answer (({c} div 15000) + 1) * 15000 - {c}
+A: {(c//15000 + 1)*15000 - c}
+R: {(c//15000 + 1)*15000 - c:,} km.
+R: The next service is {(c//15000 + 1)*15000 - c:,} km away.
+
+=== service-cost-year
+a = 150..350 / 10
+b = 2..4
+Q: We pay {a} per service and go {b:w} times a year. How much a year?
+V: answer {a} * {b}
+A: {a*b}
+R: {a*b} a year.
+R: The servicing costs {a*b} a year.
+
+=== car-total-yearly
+i = 400..900 / 50
+t = 150..300 / 10
+s = 200..400 / 20
+f = 800..1800 / 100
+also: 12
+Q: Insurance {i}, tax {t}, servicing {s} and fuel {f} for the year. What is the car costing me in total, and per month rounded to cents?
+V: let total = {i} + {t} + {s} + {f}
+answer (total: total, month: round(total / 12, 2))
+A: (total: {i+t+s+f}, month: {dec(Fraction(i+t+s+f,12),2)})
+R: {i+t+s+f} for the year, which is {dec(Fraction(i+t+s+f,12),2):2} a month.
+R: In total {i+t+s+f}, or {dec(Fraction(i+t+s+f,12),2):2} per month.
+
+=== cost-per-km
+a = 3000..6000 / 500
+k = 10000..20000 / 2500
+if a * 200 % k != 0
+Q: the car costs {a} a year and I drive {k:,} km. cost per km, 2 decimals?
+V: answer round({a} / {k}, 2)
+A: {dec(a/k,2)}
+R: {dec(a/k,2):2} per km.
+R: About {dec(a/k,2):2} a kilometre.
+
+=== trip-split-passengers
+d = 90..400 / 10
+r = 0.30..0.50 / 0.05
+n = 2..5
+Q: Mileage rate is {r:2} per km. For a {d} km trip with {n:w} of us in the car, what does each pay?
+V: answer round({d} * {r} / {n}, 2)
+A: {dec(d*r/n,2)}
+R: {dec(d*r/n,2):2} each.
+R: Each person pays {dec(d*r/n,2):2}.
+
+=== roundtrip-fuel-time
+d = 40..120 / 10
+s = 60 | 80 | 100
+also: 2
+if 2 * d * 60 % s == 0
+Q: Garden centre is {d} km away. At {s} km/h, how long is the return trip in minutes, there and back?
+V: answer 2 * {d} km / {s} km/h in min
+A: {2*d/s*60} min
+R: {2*d/s*60} minutes.
+R: The return trip takes {2*d/s*60} minutes.
+
+=== petrol-vs-diesel
+pp = 1.50..1.80 / 0.02
+pd = 1.60..1.90 / 0.02
+also: 40
+if pd > pp
+Q: Petrol {pp:2} a litre, diesel {pd:2}. How much more is diesel for 40 litres?
+V: answer ({pd} - {pp}) * 40
+A: {(pd-pp)*40}
+R: {(pd-pp)*40:2} more.
+R: Diesel costs {(pd-pp)*40:2} more.
+
+=== wiper-fluid
+b = 4 | 5 | 6
+a = 2 | 3
+if b % a != 0
+Q: Screenwash comes in {b} litre bottles and I get through {a:w} litres a month. How many whole months does one bottle last?
+V: answer {b} div {a}
+A: {b // a}
+R: {b // a} whole month{b//a:s}.
+R: One bottle lasts {b // a} month{b//a:s}.
+
+=== speed-fine-ish
+s = 50 | 60 | 70
+t = 3 | 4 | 5
+Q: Over {t:w} hours I drove at {s} km/h. How far?
+V: answer {s} km/h * {t} h
+A: {s*t} km
+R: {s*t} km.
+R: You covered {s*t} km.
+
+=== tyre-lifetime-km
+a = 4..8
+also: 8000
+Q: tyre wears 1 mm per 8000 km and I have {a} mm usable. How many km?
+V: answer {a} * 8000
+A: {a*8000}
+R: {a*8000:,} km.
+R: About {a*8000:,} km.
+
+=== winter-tyres
+p = 80..140 / 10
+d = 15 | 20
+also: 4
+Q: Winter tyres {p} each, {d}% off for a set of four. Total for four?
+V: answer 4 * {p} * (1 - {d}%)
+A: {4*p*(100-d)/100}
+R: {4*p*(100-d)/100:2}.
+R: Four cost {4*p*(100-d)/100:2} after the discount.
+
+=== tyre-alignment
+a = 3..6
+also: 2
+Q: The tracking was out by {a} mm on one wheel and by 2 mm on the other. Total error?
+V: answer {a} + 2
+A: {a+2}
+R: {a+2} mm.
+R: The error adds up to {a+2} mm.
+
+=== bed-spacing-rows
+w = 120..240 / 20
+s = 30 | 40
+r = 4..8
+also: 1
+if w % s == 0
+Q: A bed {w} cm wide holds one row of leeks every {s} cm, and I have {r:w} beds like that. If a row sits at each {s} cm mark but none right at the edge, how many rows do I get in total?
+V: answer ({w} div {s} - 1) * {r}
+A: {(w//s - 1)*r}
+R: {(w//s - 1)*r} rows in total.
+R: You get {(w//s - 1)*r} rows.
+
+=== sow-per-row
+l = 3..8
+sp = 5 | 10 | 15
+also: 100
+if l * 100 % sp == 0
+Q: seeds every {sp} cm along a row {l} m long, how many seeds, not counting the very end
+V: answer {l} * 100 div {sp}
+A: {l*100//sp}
+R: {l*100//sp} seeds.
+R: You sow {l*100//sp} seeds per row.
+
+=== soil-bags-percent
+a = 6..14
+b = 20..45
+if b * a % 10 != 0
+Q: I've used {b}% of {a} bags of soil. How many bags' worth is that, with one decimal?
+V: answer round({b}% * {a}, 1)
+A: {dec(b*a/100,1)}
+R: {dec(b*a/100,1)} bags.
+R: That is {dec(b*a/100,1)} bags' worth.
+
+=== greenhouse-temp-f
+c = 18..32
+Q: Greenhouse reads {c} degrees C. what's that in Fahrenheit?
+V: answer {c} degC in degF
+A: {Fraction(c*9,5)+32} degF
+R: {Fraction(c*9,5)+32} degrees Fahrenheit.
+R: That is {Fraction(c*9,5)+32} F.
+
+=== hen-house-cost
+a = 120..260 / 10
+b = 30..80 / 10
+also: 300
+if a + b < 300
+Q: Hen house is {a} and the run is {b}. What do the two cost together, and what's left from a 300 budget?
+V: let total = {a} + {b}
+answer (total: total, left: 300 - total)
+A: (total: {a+b}, left: {300-a-b})
+R: Together {a+b}, which leaves {300-a-b} of the budget.
+R: {a+b} in all, with {300-a-b} left over.
+
+=== hens-sold-eggs-week
+h = 6..14
+e = 4..6
+b = 10 | 12
+if h * e >= b
+Q: {h} hens give {e} eggs a week each. I sell them in boxes of {b}, only full boxes. How many boxes can I sell in a week?
+V: answer {h} * {e} div {b}
+A: {h*e//b}
+R: {h*e//b} boxes.
+R: You can sell {h*e//b} full boxes.
+
+=== hatching-date
+k = 0..60
+let s = date(2027, 4, 5) + days(k)
+let e = s + days(21)
+also: 21
+Q: Eggs went under the broody hen on {s}. They hatch after 21 days; which date is that?
+V: answer {s} + 21 days
+A: {e}
+R: They hatch on {e}.
+R: Expect chicks on {e}.
+
+=== chick-weight
+w = 40..50
+g = 25..45
+also: 2
+Q: Chick weighs {w} grams at hatching and gains {g} grams a week. After two weeks?
+V: answer {w} + 2 * {g}
+A: {w+2*g}
+R: {w+2*g} grams.
+R: She'll weigh {w+2*g} g.
+
+=== rooster-crows
+a = 12..30
+also: 7
+Q: rooster crows {a} times each morning, how many in a week
+V: answer {a} * 7
+A: {a*7}
+R: {a*7} crows.
+R: {a*7} times a week.
+
+=== apple-share
+a = 40..120 / 10
+n = 3..7
+if a % n != 0
+Q: {a} apples to share equally among {n:w} neighbours, how many each and how many do I keep?
+V: answer (each: {a} div {n}, left: {a} mod {n})
+A: (each: {a//n}, left: {a%n})
+R: {a//n} each, and you keep {a%n}.
+R: Each neighbour gets {a//n} and {a%n} stay with you.
+
+=== bonfire-wood
+a = 6..14
+b = 3..7
+also: 4
+Q: Collected {a} logs on Saturday and {b} on Sunday, burned 4. How many are left?
+V: answer {a} + {b} - 4
+A: {a+b-4}
+R: {a+b-4} logs left.
+R: You have {a+b-4} logs.
+
+=== fence-paint-litres
+a = 20..60 / 5
+c = 2..3
+also: 10
+Q: Painting a fence of {a} square metres with a tin that covers 10 square metres per litre, and I want {c:w} coats. How many litres?
+V: answer {a} * {c} / 10
+A: {a*c/10}
+R: {a*c/10} litres.
+R: You'll need {a*c/10} litres of paint.
+
+=== hedge-plants-cost
+l = 8..24
+p = 2.40..4.80 / 0.20
+also: 100, 50
+Q: Hedge plants go one every 50 cm, starting at the first spot and leaving the end of the hedge bare. For {l} metres of hedge at {p:2} per plant, what's the cost?
+V: answer {l} * 100 div 50 * {p}
+A: {l*2*p}
+R: {l*2*p:2}.
+R: It will cost {l*2*p:2}.
+
+=== mulch-depth
+a = 6..20
+d = 5 | 8 | 10
+also: 100
+Q: Spread bark mulch {d} cm deep over {a} square metres. How many cubic metres is that?
+V: answer {a} * {d} / 100
+A: {a*d/100}
+R: {a*d/100} cubic metres.
+R: You need {a*d/100} cubic metres of bark.
+
+=== pet-insurance
+m = 12..35
+also: 9, 12
+Q: Pet insurance is {m} a month for the dog. For a year, and what's the bill if I add the cat at 9 a month?
+V: answer ({m} + 9) * 12
+A: {(m+9)*12}
+R: {(m+9)*12} a year for both.
+R: Both pets cost {(m+9)*12} over the year.
+
+=== chicken-wire-rolls
+l = 20..80 / 10
+r = 25
+if l % r != 0
+Q: Netting comes in {r} metre rolls and I need {l} metres. How many rolls do I buy?
+V: answer ceiling({l} / {r})
+A: {ceil(l/r)}
+R: {ceil(l/r)} roll{ceil(l/r):s}.
+R: Buy {ceil(l/r)} roll{ceil(l/r):s}.
+
+=== hens-price-each
+t = 60..180 / 10
+n = 4..9
+if t % n != 0
+Q: Paid {t} for {n:w} point-of-lay hens. What did each one cost, to the cent?
+V: answer round({t} / {n}, 2)
+A: {dec(t/n,2)}
+R: {dec(t/n,2):2} each.
+R: Each hen cost {dec(t/n,2):2}.
+
+=== kitten-tins-days
+t = 12..36 / 4
+g = 2..3
+if t % g != 0
+Q: The kitten gets {g:w} tins a day and I bought {t}. How many days will they last, and how many tins will be left over at the end?
+V: answer (days: {t} div {g}, left: {t} mod {g})
+A: (days: {t//g}, left: {t%g})
+R: They last {t//g} days with {t%g} left over.
+R: {t//g} days, and {t%g} tin{t%g:s} left.
+
+=== dog-lead-pieces
+a = 9..20
+b = 2..4
+if a % b != 0
+Q: I cut a {a} m rope into {b}-metre dog leads. How many leads, and how much rope is left over, in metres?
+V: answer (leads: {a} div {b}, left: {a} mod {b})
+A: (leads: {a//b}, left: {a%b})
+R: {a//b} leads, with {a%b} m left over.
+R: You get {a//b} leads and {a%b} m of rope is left.
+
+=== reptile-lamp
+h = 10..14
+d = 20..40
+Q: The heat lamp for the lizard is on {h:w} hours a day. In {d} days, how many hours has it run?
+V: answer {h} * {d}
+A: {h*d}
+R: {h*d} hours.
+R: It has run for {h*d} hours.
+
+=== guinea-pig-veg
+g = 2..5
+v = 50..90 / 10
+also: 7, 1000
+Q: Each guinea pig gets {v} grams of vegetables a day and I've got {g:w} of them. What's that in kilos for a week?
+V: answer {g} * {v} * 7 / 1000
+A: {g*v*7/1000}
+R: {g*v*7/1000} kg.
+R: You need {g*v*7/1000} kilos a week.
+
+=== hamster-wheel
+m = 2..8
+also: 30
+Q: hamster runs {m} km a night, how far in a month of 30 nights, km
+V: answer {m} * 30
+A: {m*30}
+R: {m*30} km.
+R: About {m*30} km in the month.
+
+=== cost-of-fish-tank-setup
+a = 80..200 / 10
+b = 25..60 / 5
+c = 15..40 / 5
+Q: Tank {a}, filter {b}, gravel and plants {c}. Setting up costs what altogether?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: {a+b+c} altogether.
+R: The setup costs {a+b+c}.
+
+=== drive-plus-cycle
+a = 3..9
+also: 2
+Q: I drive {a:w} km to the station and then cycle 2 km on from there. How many km is that each way in total?
+V: answer {a} + 2
+A: {a+2}
+R: {a+2} km each way.
+R: {a+2} km.
+
+=== hay-bales-stack
+r = 3..6
+c = 4..8
+l = 3..5
+Q: Hay bales are stacked {r:w} rows long, {c} across and {l} high. How many bales?
+V: answer {r} * {c} * {l}
+A: {r*c*l}
+R: {r*c*l} bales.
+R: There are {r*c*l} bales in the stack.
+
+=== tractor-ploughing
+a = 20..80 / 10
+h = 2..4
+if a % h == 0
+Q: Tractor ploughs {h:w} hectares an hour. For a field of {a} hectares how many hours?
+V: answer {a} / {h}
+A: {a/h}
+R: {a/h} hours.
+R: It takes {a/h} hours to plough it.
+
+=== kennel-food-month
+a = 10..40
+also: 4
+Q: Weekly dog food {a} kg for the kennel, a month is four weeks. How many kg in a month?
+V: answer {a} * 4
+A: {a*4}
+R: {a*4} kg.
+R: You need {a*4} kg a month.

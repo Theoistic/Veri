@@ -1,0 +1,2822 @@
+=== pancake-flour
+f = 150..300 / 25
+b = 2..4
+n = 6..20
+m = 200..400 / 50
+if f * n % b == 0 and m * n % b == 0
+Q: Pancake recipe says {f} g of flour for {b} people. I've got {n} coming for brunch, how much flour do I need?
+V: answer {f} g / {b} * {n}
+A: {f*n/b} g
+R: You'll need {f*n/b} g of flour for {n} people.
+R: Weigh out {f*n/b} g and you're set.
+Q: and milk? it's {m} ml in the original
+V: answer {m} mL / {b} * {n}
+A: {m*n/b} mL
+R: {m*n/b} mL of milk.
+R: Make that {m*n/b} mL.
+
+=== soup-halved
+st = 1.5..3 / 0.5
+c = 3..6
+Q: I'm halving my nan's soup recipe. It takes {st} litres of stock and {c:w} carrots, so how much stock goes in?
+V: answer {st} L / 2
+A: {st/2} L
+R: Half of that is {st/2} L of stock.
+R: Pour in {st/2} L.
+Q: And the carrots?
+V: answer {c} / 2
+A: {c/2}
+R: {c/2} carrots.
+R: Use {c/2} of them.
+
+=== cookie-batches
+m = 12..24
+need = 50..120
+if need % m != 0
+Q: one batch of cookies makes {m}. need {need} for the school bake sale. how many batches do i bake
+V: answer ceiling({need} / {m})
+A: {ceil(need/m)}
+R: Bake {ceil(need/m)} batches.
+R: {ceil(need/m)} batches will cover it.
+Q: how many spare will there be then
+V: answer ceiling({need} / {m}) * {m} - {need}
+A: {ceil(need/m)*m - need}
+R: You'll have {ceil(need/m)*m - need} spare, baker's perks.
+R: {ceil(need/m)*m - need} left over for you.
+
+=== butter-sticks
+c = 1.5..3 / 0.5
+Q: My cookie recipe is American and wants {c} cups of butter. Over here butter comes in sticks of half a cup, apparently. How many sticks is that?
+V: answer {c} / (1/2)
+A: {c*2}
+R: That's {c*2} sticks of butter.
+R: You'll need {c*2} sticks.
+
+=== eggs-scale-up
+e = 2..4
+s = 4 | 6
+n = 9..15
+if e * n % s != 0
+Q: recipe serves {s}, uses {e:w} eggs. scaling it for {n}. eggs can't be split so how many do I buy?
+V: answer ceiling({e} / {s} * {n})
+A: {ceil(e*n/s)}
+R: Buy {ceil(e*n/s)} eggs.
+R: Go for {ceil(e*n/s)}, rounding up.
+Q: and if it's only for {n - 3}?
+V: answer ceiling({e} / {s} * {n - 3})
+A: {ceil(e*(n - 3)/s)}
+R: Then {ceil(e*(n - 3)/s)} eggs.
+
+=== lasagne-dish
+w1 = 20 | 22 | 24
+l1 = 30 | 32
+w2 = 25 | 28 | 30
+l2 = 35 | 38 | 40
+Q: My lasagne recipe is for a {w1} by {l1} cm dish but mine is {w2} by {l2}. By how much should I multiply everything?
+V: answer round(({w2} cm * {l2} cm) / ({w1} cm * {l1} cm), 2)
+A: {dec(w2*l2/(w1*l1), 2)}
+R: Multiply everything by about {dec(w2*l2/(w1*l1), 2)}.
+R: Scale it up roughly {dec(w2*l2/(w1*l1), 2)} times.
+
+=== yeast-tub
+y = 7 | 10
+n = 3..8
+t = 100 | 125 | 150
+Q: Each loaf takes {y} g of yeast. If I bake {n:w} loaves out of my {t} g tub, what's left in the tub?
+V: answer {t} g - {n} * {y} g
+A: {t - n*y} g
+R: You'd have {t - n*y} g left.
+R: {t - n*y} g stays in the tub.
+Q: how many loaves could the full tub do?
+V: answer {t} g div {y} g
+A: {t // y}
+R: {t // y} loaves from a full tub.
+
+=== rice-per-person
+r = 60..90 / 5
+n = 8..30
+Q: Cooking rice for {n} at the scout camp, figure {r} g dry per head. How many kilos is that?
+V: answer {r} g * {n} in kg
+A: {r*n/1000} kg
+R: That's {r*n/1000} kg of dry rice.
+R: Cook {r*n/1000} kg.
+Q: bags are 1 kg, how many do I take?
+V: answer ceiling({r} g * {n} / 1 kg)
+A: {ceil(Fraction(r*n, 1000))}
+R: Take {ceil(Fraction(r*n, 1000))} bag{ceil(Fraction(r*n, 1000)):s}.
+
+=== sugar-cut-third
+s = 150..300 / 30
+also: 3
+Q: The recipe has {s} g sugar and I want to cut it down by a third. How much sugar do I actually put in?
+V: answer {s} g - {s} g / 3
+A: {s*2/3} g
+R: Put in {s*2/3} g.
+R: {s*2/3} g of sugar, a third less.
+Q: and if I cut it by half instead
+V: answer {s} g / 2
+A: {s/2} g
+R: Then it's {s/2} g.
+R: Just {s/2} g.
+
+=== smoothie-blender
+j = 1.2..2 / 0.1
+g = 250..450 / 50
+if j * 1000 % g != 0
+Q: blender jug holds {j} L and a glass of smoothie is {g} mL, how many full glasses per blend?
+V: answer floor({j} L / {g} mL)
+A: {floor(j*1000/g)}
+R: {floor(j*1000/g)} full glasses each time.
+R: You get {floor(j*1000/g)} glasses out of one jug.
+Q: what's left in the jug after pouring those?
+V: answer {j} L - floor({j} L / {g} mL) * {g} mL in mL
+A: {j*1000 - floor(j*1000/g)*g} mL
+R: {j*1000 - floor(j*1000/g)*g} mL left, a cook's sip.
+
+=== muffins-fewer
+f = 300 | 320 | 360 | 400
+m = 12 | 24
+k = 6..10
+if f * k % m == 0
+Q: This muffin recipe makes {m} and uses {f} g flour. I only want {k:w} muffins. How much flour then?
+V: answer {f} g / {m} * {k}
+A: {f*k/m} g
+R: Use {f*k/m} g of flour for {k:w} muffins.
+R: {f*k/m} g will do it.
+Q: and sugar? it's {f//2} g in the full recipe
+V: answer {f//2} g / {m} * {k}
+A: {Fraction(f//2*k, m)} g
+R: {Fraction(f//2*k, m)} g of sugar.
+
+=== jam-jars
+jam = 1.8..3.2 / 0.2
+jar = 340 | 370 | 454
+if jam * 1000 % jar != 0
+Q: Made {jam} kg of plum jam. My jars hold {jar} g each. How many jars do I need to wash?
+V: answer ceiling({jam} kg / {jar} g)
+A: {ceil(jam*1000/jar)}
+R: Wash {ceil(jam*1000/jar)} jars, the last one won't be full.
+R: Get {ceil(jam*1000/jar)} jars ready.
+Q: how full is the last jar, in grams?
+V: answer {jam} kg - floor({jam} kg / {jar} g) * {jar} g in g
+A: {jam*1000 - floor(jam*1000/jar)*jar} g
+R: The last jar gets {jam*1000 - floor(jam*1000/jar)*jar} g.
+
+=== stew-freezer-tubs
+pot = 4..6
+tub = 350 | 400 | 450 | 600
+if pot * 1000 % tub != 0
+Q: There's {pot:w} litres of stew in the pot and my freezer tubs take {tub} ml. How many tubs can I fill, and how much is left for tonight?
+V: answer (tubs: {pot} L div {tub} mL, left: {pot} L mod {tub} mL in mL)
+A: (tubs: {(pot*1000)//tub}, left: {pot*1000 % tub} mL)
+R: {(pot*1000)//tub} full tubs, and {pot*1000 % tub} mL left for tonight.
+R: You can fill {(pot*1000)//tub} tubs with {pot*1000 % tub} mL to spare.
+Q: what if I use the {tub + 150} ml tubs
+V: answer {pot} L div {tub + 150} mL
+A: {(pot*1000)//(tub + 150)}
+R: Then {(pot*1000)//(tub + 150)} tubs.
+
+=== scones-from-bag
+bag = 1 | 1.5 | 2
+f = 225 | 250 | 300
+m = 8 | 10 | 12
+if bag * 1000 % f != 0
+Q: one batch of scones = {f} g flour, makes {m}. I have a {bag} kg bag. Only full batches. How many scones can I make?
+V: answer floor({bag} kg / {f} g) * {m}
+A: {floor(bag*1000/f) * m}
+R: You can make {floor(bag*1000/f) * m} scones.
+R: That's {floor(bag*1000/f) * m} scones from the bag.
+
+=== pizza-dough-balls
+d = 1.5..3 / 0.25
+b = 230 | 250 | 280
+p = 3..6
+if d * 1000 % b != 0
+Q: We've got {d} kg of dough for pizza night and each ball should weigh {b} g. How many balls can I roll?
+V: answer floor({d} kg / {b} g)
+A: {floor(d*1000/b)}
+R: You can roll {floor(d*1000/b)} balls.
+R: {floor(d*1000/b)} pizzas' worth.
+Q: we're {p:w} people, so how many pizzas each, give or take?
+V: answer round(floor({d} kg / {b} g) / {p}, 1)
+A: {dec(floor(d*1000/b)/p, 1)}
+R: About {dec(floor(d*1000/b)/p, 1)} each.
+R: Roughly {dec(floor(d*1000/b)/p, 1)} pizzas per person.
+Q: and how much dough is left over
+V: answer {d} kg - floor({d} kg / {b} g) * {b} g in g
+A: {d*1000 - floor(d*1000/b)*b} g
+R: {d*1000 - floor(d*1000/b)*b} g left, a garlic bread maybe.
+
+=== oven-fahrenheit
+f = 325 | 350 | 375 | 400 | 425 | 450
+Q: Found a brownie recipe on an American blog, bake at {f} F. My oven only does Celsius, what do I set it to?
+V: let c = {f} degF in degC
+  answer round((c - 0 degC) / 1 delta_degC)
+A: {dec((f - 32)*5/9, 0)}
+R: Set it to about {dec((f - 32)*5/9, 0)} degrees Celsius.
+R: Around {dec((f - 32)*5/9, 0)} °C will do.
+Q: and if it said {f + 25} F?
+V: let c = {f + 25} degF in degC
+  answer round((c - 0 degC) / 1 delta_degC)
+A: {dec((f + 25 - 32)*5/9, 0)}
+R: Then about {dec((f + 25 - 32)*5/9, 0)} °C.
+
+=== celsius-for-ohio
+c = 160..220 / 10
+who = my mate in Ohio | my sister in Texas | our American exchange student
+Q: The cake in my British recipe goes in at {c} degrees C, but {who} has a Fahrenheit oven. What should the dial say?
+V: answer {c} degC in degF
+A: {c*9/5 + 32} degF
+R: The dial should say {c*9/5 + 32} °F.
+R: {c*9/5 + 32} Fahrenheit.
+Q: and with the fan on, that's 20 C lower. What's the dial then?
+V: answer {c} degC - 20 delta_degC in degF
+A: {(c - 20)*9/5 + 32} degF
+R: {(c - 20)*9/5 + 32} °F with the fan.
+
+=== aussie-cups
+c = 1.5..3.5 / 0.5
+size = 250
+Q: Aussie recipe wants {c} cups of milk, and their cup is {size} ml. How much milk is that?
+V: answer {c} * {size} mL
+A: {c*size} mL
+R: That's {c*size} mL of milk.
+R: Measure out {c*size} mL.
+
+=== three-quarter-cup
+k = 1 | 2 | 3
+let n = k / 4
+let say = ['a quarter', 'half', 'three quarters'][k - 1]
+Q: how many ml is {say} of a US cup? my jug only has ml
+V: answer round(({n} * 1 us_cup) / 1 mL)
+A: {dec(n*Fraction('236.5882365'), 0)}
+R: Close to {dec(n*Fraction('236.5882365'), 0)} mL.
+R: Fill the jug to about {dec(n*Fraction('236.5882365'), 0)} mL.
+Q: and a whole cup
+V: answer round(1 us_cup / 1 mL)
+A: {dec(Fraction('236.5882365'), 0)}
+R: About {dec(Fraction('236.5882365'), 0)} mL.
+
+=== turkey-pounds
+w = 10..22
+Q: The turkey I ordered is {w} lb. I think in kilos. Roughly how heavy is it?
+V: answer round({w} lb / 1 kg, 1)
+A: {dec(w*Fraction('0.45359237'), 1)}
+R: About {dec(w*Fraction('0.45359237'), 1)} kg.
+R: Roughly {dec(w*Fraction('0.45359237'), 1)} kilos of bird.
+Q: and in grams exactly?
+V: answer {w} lb in g
+A: {w*Fraction('453.59237')} g
+R: Exactly {w*Fraction('453.59237')} g.
+
+=== lamb-for-grandma
+w = 1.5..3.5 / 0.25
+Q: Butcher in Spain sold me {w} kg of lamb shoulder and Grandma only understands pounds. What do I tell her, to one decimal?
+V: answer round({w} kg / 1 lb, 1)
+A: {dec(w/Fraction('0.45359237'), 1)}
+R: Tell her it's about {dec(w/Fraction('0.45359237'), 1)} lb.
+R: Roughly {dec(w/Fraction('0.45359237'), 1)} pounds.
+Q: she asks how many ounces then
+V: answer round({w} kg / 1 oz)
+A: {dec(w/Fraction('0.028349523125'), 0)}
+R: About {dec(w/Fraction('0.028349523125'), 0)} oz.
+
+=== cheddar-ounces
+o = 4..16
+Q: {o:c} oz of grated cheddar is how many grams please
+V: answer round({o} oz / 1 g)
+A: {dec(o*Fraction('28.349523125'), 0)}
+R: About {dec(o*Fraction('28.349523125'), 0)} g.
+R: Roughly {dec(o*Fraction('28.349523125'), 0)} grams of cheddar.
+
+=== square-tin-inches
+i = 7..10
+Q: Recipe says a {i} inch square tin. I need to know the side in centimetres to check my tins.
+V: answer {i} inch in cm
+A: {i*Fraction('2.54')} cm
+R: Each side is {i*Fraction('2.54')} cm.
+R: You're after a tin {i*Fraction('2.54')} cm across.
+
+=== curtain-rail-inches
+r = 120..240 / 10
+Q: the curtain shop online only lists widths in inches. my rail is {r} cm. what width am i looking for
+V: answer round({r} cm / 1 inch, 1)
+A: {dec(r/Fraction('2.54'), 1)}
+R: Look for about {dec(r/Fraction('2.54'), 1)} inches.
+R: Your rail is roughly {dec(r/Fraction('2.54'), 1)} inches.
+
+=== farm-shop-miles
+d = 2..9
+Q: It's {d:w} miles each way to the farm shop. How far is the round trip in km?
+V: answer round(2 * {d} mi / 1 km, 1)
+A: {dec(2*d*Fraction('1.609344'), 1)}
+R: About {dec(2*d*Fraction('1.609344'), 1)} km there and back.
+R: Roughly {dec(2*d*Fraction('1.609344'), 1)} km in all.
+Q: just one way?
+V: answer round({d} mi / 1 km, 1)
+A: {dec(d*Fraction('1.609344'), 1)}
+R: About {dec(d*Fraction('1.609344'), 1)} km each way.
+
+=== alcove-cabinet
+ft = 3 | 4
+inch = 1..10
+cab = 100..140 / 5
+Q: Alcove measures {ft} ft {inch} in across. The cabinet I like is {cab} cm wide. Does it go in?
+V: let alcove = {ft} ft + {inch} inch
+  answer (alcove: alcove in cm, fits: alcove >= {cab} cm)
+A: (alcove: {(ft*12 + inch)*Fraction('2.54')} cm, fits: {'true' if (ft*12 + inch)*Fraction('2.54') >= cab else 'false'})
+R: The alcove is {(ft*12 + inch)*Fraction('2.54')} cm, so {'it fits' if (ft*12 + inch)*Fraction('2.54') >= cab else 'it will not fit'}.
+R: {'Yes, it goes in' if (ft*12 + inch)*Fraction('2.54') >= cab else 'No, too wide'}: the gap is {(ft*12 + inch)*Fraction('2.54')} cm.
+
+=== tablespoons-of-oil
+x = 45..120 / 15
+Q: The dressing needs {x} mL of olive oil, I'm using a tablespoon, which is 15 mL. How many spoonfuls?
+V: answer {x} mL / 15 mL
+A: {x/15}
+R: {x/15} tablespoons.
+R: That's {x/15} spoonfuls.
+Q: doubling the dressing
+V: answer 2 * {x} mL / 15 mL
+A: {2*x/15}
+R: {2*x/15} tablespoons then.
+
+=== water-butt-gallons
+v = 100..300 / 10
+Q: Our water butt holds {v} litres. My American neighbour asked how many gallons. US gallons I guess?
+V: answer round({v} L / 1 us_gallon, 1)
+A: {dec(v/Fraction('3.785411784'), 1)}
+R: About {dec(v/Fraction('3.785411784'), 1)} US gallons.
+R: Tell them roughly {dec(v/Fraction('3.785411784'), 1)} gallons.
+
+=== milkman-pints
+p = 2..6
+Q: The milkman leaves {p:w} pints every day. That's imperial pints. How many litres do we get through in a week?
+V: answer round({p} * 7 imperial_pint / 1 L, 1)
+A: {dec(p*7*Fraction('0.56826125'), 1)}
+R: About {dec(p*7*Fraction('0.56826125'), 1)} litres a week.
+R: Roughly {dec(p*7*Fraction('0.56826125'), 1)} L of milk.
+
+=== fridge-cold-enough
+f = 34..40
+Q: Fridge thermometer reads {f} °F. Food safety says under 5 °C. Am I ok?
+V: answer {f} degF < 5 degC
+A: true
+R: Yes, {f} °F is under 5 °C.
+R: You're fine, that's colder than 5 °C.
+
+=== thermostat-airbnb
+f = 59..80
+if (f - 32) % 9 == 0
+Q: The thermostat in this rental is set to {f} and it's Fahrenheit. What's that in Celsius?
+V: answer {f} degF in degC
+A: {(f - 32)*5/9} degC
+R: That's {(f - 32)*5/9} °C.
+R: {(f - 32)*5/9} degrees Celsius.
+
+=== roast-chicken-time
+w = 1.25..2.5 / 0.25
+e = 1080..1170 / 15
+let tot = w * 1000 / 500 * 20 + 20
+Q: Roast chicken is 20 min per 500 g plus another 20. Mine weighs {w} kg. How long in the oven?
+V: answer {w} kg / 500 g * 20 min + 20 min
+A: {tot} min
+R: Give it {tot} minutes.
+R: {tot} min in the oven.
+Q: We want to eat at {e:T}. When does it go in?
+V: answer time({e//60}, {e%60}) - ({w} kg / 500 g * 20 min + 20 min)
+A: time({(e - tot)//60}, {(e - tot)%60})
+R: Put it in at {e - tot:T}.
+R: In the oven by {e - tot:t}.
+
+=== turkey-rest-carve
+t = 780..900 / 5
+r = 30..50 / 5
+Q: turkey came out at {t:t}, it rests for {r} minutes. when can my dad start carving?
+V: answer time({t//60}, {t%60}) + {r} min
+A: time({(t + r)//60}, {(t + r)%60})
+R: He can carve at {t + r:t}.
+R: Carving starts {t + r:t}.
+Q: actually make the rest an hour
+V: answer time({t//60}, {t%60}) + 1 h
+A: time({(t + 60)//60}, {(t + 60)%60})
+R: Then carving at {t + 60:t}.
+
+=== pasta-timer
+t = 1110..1170 / 1
+c = 8..13
+Q: The water's boiling, it's {t:t} now. Spaghetti says {c:w} minutes. When do I drain it?
+V: answer time({t//60}, {t%60}) + {c} min
+A: time({(t + c)//60}, {(t + c)%60})
+R: Drain it at {t + c:t}.
+R: It'll be ready at {t + c:t}.
+Q: it's wholewheat, add two minutes
+V: answer time({t//60}, {t%60}) + {c} min + 2 min
+A: time({(t + c + 2)//60}, {(t + c + 2)%60})
+R: Drain it at {t + c + 2:t} then.
+
+=== bread-prove-bake
+s = 540..660 / 15
+b = 30..45 / 5
+Q: Dough went in the bowl at {s:t}. It proves an hour and a half, then bakes {b} minutes. When is the loaf out?
+V: answer time({s//60}, {s%60}) + 1.5 h + {b} min
+A: time({(s + 90 + b)//60}, {(s + 90 + b)%60})
+R: The loaf comes out at {s + 90 + b:t}.
+R: Fresh bread at {s + 90 + b:t}.
+
+=== slow-cooker-start
+h = 6 | 7 | 8 | 9
+e = 1050..1170 / 15
+Q: Chilli needs {h:w} hours on low in the slow cooker and I want it ready for {e:T}. What time do I switch it on?
+V: answer time({e//60}, {e%60}) - {h} h
+A: time({(e - 60*h)//60}, {(e - 60*h)%60})
+R: Switch it on at {e - 60*h:T}.
+R: Get it going by {e - 60*h:T}.
+Q: and on high it's half the time?
+V: answer time({e//60}, {e%60}) - {h} h / 2
+A: time({(e - 30*h)//60}, {(e - 30*h)%60})
+R: Then switch it on at {e - 30*h:T}.
+
+=== microwave-watts
+t = 2..5
+a = 650 | 750 | 800 | 900
+b = 1000 | 1100 | 1200
+if t * 60 * a % b == 0
+Q: Ready meal says {t:w} minutes at {a} W. My microwave is {b} W. How long should I give it?
+V: answer {t} min * {a} / {b} in s
+A: {t*60*a/b} s
+R: Give it {t*60*a/b} seconds.
+R: About {t*60*a/b} s should do.
+Q: in minutes?
+V: answer round({t} * {a} / {b}, 1)
+A: {dec(Fraction(t*a, b), 1)}
+R: About {dec(Fraction(t*a, b), 1)} minutes.
+
+=== pork-joint
+w = 1.5..3 / 0.5
+p = 30 | 35 | 40
+Q: pork joint {w} kg, {p} min per kilo and {p} min extra on top. total in minutes?
+V: answer {w} * {p} min + {p} min
+A: {w*p + p} min
+R: {w*p + p} minutes in all.
+R: That's {w*p + p} min.
+Q: what's that in hours
+V: answer round(({w} * {p} min + {p} min) / 1 h, 2)
+A: {dec((w*p + p)/60, 2)}
+R: About {dec((w*p + p)/60, 2)} hours.
+
+=== potatoes-with-turkey
+t = 760..820 / 5
+r = 30..45 / 5
+p = 45..60 / 5
+Q: Christmas plan: turkey out at {t:t} and it rests {r} min before we eat. The roast potatoes need {p} min. When do the potatoes go in so they're hot at the same time?
+V: answer time({t//60}, {t%60}) + {r} min - {p} min
+A: time({(t + r - p)//60}, {(t + r - p)%60})
+R: Potatoes in at {t + r - p:t}.
+R: Put them in at {t + r - p:t} and everything lands together.
+
+=== cake-icing-slack
+o = 900..960 / 5
+c = 45..75 / 15
+i = 15..30 / 5
+g = 1020..1080 / 15
+if g - (o + c + i) > 0
+Q: Cake's out at {o:t}, has to cool {c} minutes before I ice it, icing takes me {i}. Guests at {g:t}. How much breathing room have I got?
+V: answer time({g//60}, {g%60}) - (time({o//60}, {o%60}) + {c} min + {i} min)
+A: {g - o - c - i} min
+R: You've got {g - o - c - i} minutes to spare.
+R: {g - o - c - i} min of breathing room.
+
+=== cookie-oven-rounds
+n = 40..90
+c = 10..15
+k = 2 | 3
+m = 11..15
+Q: My oven takes {k:w} trays at a time with {c} cookies per tray. I'm making {n} cookies and each round bakes {m} minutes. How long is all the baking?
+V: answer ceiling({n} / ({k} * {c})) * {m} min
+A: {ceil(n/(k*c))*m} min
+R: {ceil(n/(k*c))*m} minutes of baking.
+R: That's {ceil(n/(k*c))*m} min with the oven going.
+Q: how many rounds is that
+V: answer ceiling({n} / ({k} * {c}))
+A: {ceil(Fraction(n, k*c))}
+R: {ceil(Fraction(n, k*c))} round{ceil(Fraction(n, k*c)):s}.
+
+=== jacket-potatoes
+e = 720..780 / 15
+Q: Jacket potatoes take 1 hour 15 at 200 degrees. Lunch is {e:T}. When do they go in?
+V: answer time({e//60}, {e%60}) - 1 h - 15 min
+A: time({(e - 75)//60}, {(e - 75)%60})
+R: In they go at {e - 75:t}.
+R: Pop them in by {e - 75:t}.
+
+=== defrost-days
+w = 4..9
+per = 2 | 2.5
+Q: Rule is a day in the fridge for every {per} kg to thaw. Our turkey's {w:w} kilos. How many days do I need?
+V: answer {w} kg / {per} kg * 1 d
+A: {w/per} d
+R: Give it {w/per} days.
+R: {w/per} days in the fridge.
+
+=== meringues-overnight
+s = 780..900 / 30
+k = 1 | 2 | 3
+Q: meringues bake 1 h 30 at low heat and then sit in the switched-off oven for {k:w} hour{k:s}. If I start at {s:T}, when can I take them out?
+V: answer time({s//60}, {s%60}) + 1 h + 30 min + {k} h
+A: time({(s + 90 + 60*k)//60}, {(s + 90 + 60*k)%60})
+R: Take them out at {s + 90 + 60*k:T}.
+R: They're done at {s + 90 + 60*k:t}.
+
+=== pressure-cooker-saving
+t = 60..120 / 15
+also: 3
+Q: Chickpeas take {t} minutes simmering on the stove. Pressure cooker does it in a third of the time. How many minutes do I save?
+V: answer {t} min - {t} min / 3
+A: {t*2/3} min
+R: You save {t*2/3} minutes.
+R: That's {t*2/3} min back.
+
+=== beef-medium
+w = 1.35 | 1.8 | 2.25 | 2.7
+Q: For medium beef I go 20 minutes per 450 g, plus 20. The joint is {w} kg.
+V: answer {w} kg / 450 g * 20 min + 20 min
+A: {w*1000/450*20 + 20} min
+R: Roast it for {w*1000/450*20 + 20} minutes.
+R: {w*1000/450*20 + 20} min for medium.
+
+=== water-on-when
+e = 1110..1170 / 5
+b = 8..14
+c = 9..12
+Q: Dinner on the table at {e:t}. Water takes {b} min to boil, then the pasta {c:w} minutes. When do I put the water on?
+V: answer time({e//60}, {e%60}) - {b} min - {c} min
+A: time({(e - b - c)//60}, {(e - b - c)%60})
+R: Put the water on at {e - b - c:t}.
+R: Kettle on by {e - b - c:t}.
+
+=== crisp-packets
+k = 12..30
+e = 2 | 3
+p = 6 | 8 | 10
+if k * e % p != 0
+Q: party for {k} kids, figure {e:w} bags of crisps each, they come in multipacks of {p}. how many multipacks
+V: answer ceiling({k} * {e} / {p})
+A: {ceil(k*e/p)}
+R: Grab {ceil(k*e/p)} multipacks.
+R: {ceil(k*e/p)} packs should cover the little crunchers.
+Q: {k + 4} kids now
+V: answer ceiling({k + 4} * {e} / {p})
+A: {ceil((k + 4)*e/p)}
+R: Then {ceil((k + 4)*e/p)} multipacks.
+
+=== pizza-slices-party
+g = 9..25
+s = 2 | 3
+c = 8 | 10
+if g * s % c != 0
+Q: If everyone eats {s:w} slices and each pizza is cut into {c}, how many pizzas do I order for {g} people?
+V: answer ceiling({g} * {s} / {c})
+A: {ceil(g*s/c)}
+R: Order {ceil(g*s/c)} pizzas.
+R: {ceil(g*s/c)} pizzas, with a few slices spare.
+Q: and some of them eat like teenagers, say {s+1} slices each
+V: answer ceiling({g} * {s + 1} / {c})
+A: {ceil(g*(s+1)/c)}
+R: Then make it {ceil(g*(s+1)/c)} pizzas.
+R: {ceil(g*(s+1)/c)} to be safe.
+
+=== can-crates
+g = 15..60
+c = 2..4
+n = 12 | 24
+if g * c % n != 0
+Q: Garden party, {g} guests. I reckon {c:w} cans each. Cans come in crates of {n}. How many crates?
+V: answer ceiling({g} * {c} / {n})
+A: {ceil(g*c/n)}
+R: You need {ceil(g*c/n)} crates.
+R: Pick up {ceil(g*c/n)} crates.
+Q: how many cans spare then?
+V: answer ceiling({g} * {c} / {n}) * {n} - {g} * {c}
+A: {ceil(g*c/n)*n - g*c}
+R: {ceil(g*c/n)*n - g*c} cans spare.
+
+=== wine-half-each
+a = 10..30 / 2
+p = 5.50..12.00 / 0.50
+Q: We're doing half a bottle of wine per adult and there are {a} adults. Bottles are £{p:2}. What will the wine cost?
+V: answer {a} / 2 * {p}
+A: {a*p/2}
+R: The wine comes to £{a*p/2:2}.
+R: £{a*p/2:2} for the lot.
+Q: how many bottles is that
+V: answer {a} / 2
+A: {a/2}
+R: {a/2} bottles.
+
+=== balloon-budget
+b = 40..80 / 5
+n = 30..80 / 10
+pk = 10 | 15 | 20
+pr = 3.50..6.00 / 0.25
+if b - ceil(n/pk)*pr > 0
+Q: I have {b} bucks for decorations. I want {n} balloons, packs of {pk} for {pr:2}. How much is left after the balloons?
+V: answer {b} - ceiling({n} / {pk}) * {pr}
+A: {b - ceil(n/pk)*pr}
+R: You'd have ${b - ceil(n/pk)*pr:2} left.
+R: ${b - ceil(n/pk)*pr:2} still to spend.
+
+=== bbq-sausages
+a = 8..20
+k = 4..12
+p = 6 | 8 | 12
+Q: BBQ Saturday. {a} grown-ups at two sausages each, {k} kids at one each. Packs of {p}. How many packs do I get?
+V: answer ceiling(({a} * 2 + {k}) / {p})
+A: {ceil((2*a + k)/p)}
+R: Get {ceil((2*a + k)/p)} packs.
+R: {ceil((2*a + k)/p)} packs of sausages.
+Q: and how many sausages left over?
+V: answer ceiling(({a} * 2 + {k}) / {p}) * {p} - ({a} * 2 + {k})
+A: {ceil((2*a + k)/p)*p - (2*a + k)}
+R: {ceil((2*a + k)/p)*p - (2*a + k)} spare sausages for the cook.
+
+=== ice-bags
+n = 20..60
+per = 3 | 4 | 5
+bag = 2 | 3
+Q: I read you need a kilo of ice for every {per} guests. With {n} people, how many {bag} kg bags is that?
+V: answer ceiling({n} / {per} / {bag})
+A: {ceil(Fraction(n, per*bag))}
+R: Buy {ceil(Fraction(n, per*bag))} bags.
+R: {ceil(Fraction(n, per*bag))} bags of ice.
+
+=== split-party-costs
+f = 4..6
+food = 60.00..140.00 / 0.10
+deco = 15.00..40.00 / 0.05
+Q: {f:c} of us threw the party. Food was {food:2} and decorations {deco:2}, split equal. What does each of us owe?
+V: answer round(({food} + {deco}) / {f}, 2)
+A: {dec((food + deco)/f, 2)}
+R: Each of you owes {dec((food + deco)/f, 2):2}.
+R: {dec((food + deco)/f, 2):2} each.
+Q: what was the total again?
+V: answer {food} + {deco}
+A: {food + deco}
+R: The total was {food + deco:2}.
+
+=== sheet-cake-short
+g = 25..45
+c = 2 | 3
+s = 12 | 16 | 20
+if c * s < g
+Q: I've got {c:w} cakes cut into {s} slices each and {g} people coming. How many more slices do I need so everybody gets one?
+V: answer {g} - {c} * {s}
+A: {g - c*s}
+R: You're {g - c*s} slices short.
+R: {g - c*s} more slices needed.
+Q: what if I cut each cake into {s+4}, how many over or short am I?
+V: answer {c} * {s + 4} - {g}
+A: {c*(s + 4) - g}
+R: {'Then you have ' + str(c*(s + 4) - g) + ' slices spare.' if c*(s + 4) >= g else 'Still ' + str(g - c*(s + 4)) + ' short.'}
+
+=== punch-batches
+j = 1 | 1.5 | 2
+l = 0.5 | 0.75 | 1
+r = 250 | 300
+n = 25..50
+g = 150 | 200 | 250
+Q: Punch recipe: {j} L juice, {l} L lemonade and {r} mL rum per batch. {n} guests, {g} mL a glass, one glass each. How many batches?
+V: let batch = {j} L + {l} L + {r} mL
+  answer ceiling({n} * {g} mL / batch)
+A: {ceil(n*g/(j*1000 + l*1000 + r))}
+R: Make {ceil(n*g/(j*1000 + l*1000 + r))} batches.
+R: {ceil(n*g/(j*1000 + l*1000 + r))} batches of punch.
+
+=== plates-and-cups
+g = 30..70
+pp = 20 | 25 | 50
+cp = 16 | 20 | 24
+if g % pp != 0 and g % cp != 0
+Q: Plates are in packs of {pp}, cups in packs of {cp}. Need one of each for {g} people, how many packs of each?
+V: answer (plates: ceiling({g} / {pp}), cups: ceiling({g} / {cp}))
+A: (plates: {ceil(g/pp)}, cups: {ceil(g/cp)})
+R: {ceil(g/pp)} pack{ceil(g/pp):s} of plates and {ceil(g/cp)} pack{ceil(g/cp):s} of cups.
+R: Plates {ceil(g/pp)}, cups {ceil(g/cp)}.
+Q: and how many spare cups would that give
+V: answer ceiling({g} / {cp}) * {cp} - {g}
+A: {ceil(g/cp)*cp - g}
+R: {ceil(g/cp)*cp - g} spare cup{ceil(g/cp)*cp - g:s}.
+
+=== cheese-board
+g = 10..30
+per = 80 | 100 | 120
+kg = 12.00..22.00 / 0.50
+Q: Cheese board for {g} guests, {per} g a head. Cheese is £{kg:2} a kilo. How much cheese and what'll it cost?
+V: let cheese = {g} * {per} g
+  answer (cheese: cheese in kg, cost: round(cheese / 1 kg * {kg}, 2))
+A: (cheese: {g*per/1000} kg, cost: {dec(g*per*kg/1000, 2)})
+R: {g*per/1000} kg of cheese, about £{dec(g*per*kg/1000, 2):2}.
+R: You need {g*per/1000} kg, which costs £{dec(g*per*kg/1000, 2):2}.
+Q: make it {per + 20} g each, they're cheese people
+V: let cheese = {g} * {per + 20} g
+  answer (cheese: cheese in kg, cost: round(cheese / 1 kg * {kg}, 2))
+A: (cheese: {g*(per + 20)/1000} kg, cost: {dec(g*(per + 20)*kg/1000, 2)})
+R: {g*(per + 20)/1000} kg, about £{dec(g*(per + 20)*kg/1000, 2):2}.
+
+=== picnic-sandwiches
+k = 15..40
+e = 2 | 3
+sl = 18..24 / 2
+Q: Sandwiches for the class picnic, {k} children with {e:w} each. A loaf has {sl} slices and every sandwich uses two. How many loaves?
+V: answer ceiling({k} * {e} * 2 / {sl})
+A: {ceil(Fraction(k*e*2, sl))}
+R: Buy {ceil(Fraction(k*e*2, sl))} loaves.
+R: {ceil(Fraction(k*e*2, sl))} loaves of bread.
+
+=== party-bag-fill
+n = 8..20
+sw = 2..5
+sp = 0.20..0.60 / 0.05
+toy = 0.80..2.50 / 0.10
+Q: Making {n} party bags, each one gets {sw:w} sweets at {sp:2} each and one little toy for {toy:2}. Total?
+V: answer {n} * ({sw} * {sp} + {toy})
+A: {n*sw*sp + n*toy}
+R: That comes to {n*sw*sp + n*toy:2}.
+R: {n*sw*sp + n*toy:2} for all the bags.
+
+=== deco-money-left
+b = 80..150 / 10
+f = 30.00..60.00 / 0.50
+d = 15.00..35.00 / 0.25
+Q: Party budget was €{b}. Spent €{f:2} on food and €{d:2} on drinks. What's left for decorations?
+V: answer {b} - {f} - {d}
+A: {b - f - d}
+R: €{b - f - d:2} left for decorations.
+R: You've still got €{b - f - d:2}.
+Q: is that enough for a banner at €15?
+V: answer {b} - {f} - {d} >= 15
+A: {'true' if b - f - d >= 15 else 'false'}
+R: {'Yes, the banner fits the budget.' if b - f - d >= 15 else 'No, not quite enough for it.'}
+
+=== tea-urn-cups
+u = 8..20
+c = 150 | 200 | 250
+Q: the church hall urn holds {u} litres. the cups are about {c} ml. how many cups of tea can we pour from one fill
+V: answer floor({u} L / {c} mL)
+A: {floor(u*1000/c)}
+R: About {floor(u*1000/c)} cups per fill.
+R: {floor(u*1000/c)} full cups of tea.
+
+=== paint-feature-wall
+w = 3.0..5.5 / 0.1
+h = 2.3..2.7 / 0.1
+cov = 10 | 12 | 13
+Q: Painting one feature wall, {w} m wide and {h} m high, two coats. The tin says a litre does {cov} m². How many litres?
+V: answer round({w} m * {h} m * 2 / {cov} m^2, 1)
+A: {dec(w*h*2/cov, 1)}
+R: About {dec(w*h*2/cov, 1)} litres for two coats.
+R: You'll use roughly {dec(w*h*2/cov, 1)} L.
+Q: they sell it in 2.5 L tins
+V: answer ceiling({w} m * {h} m * 2 / ({cov} m^2 / 1 L) / 2.5 L)
+A: {ceil(w*h*2/cov/Fraction('2.5'))}
+R: Buy {ceil(w*h*2/cov/Fraction('2.5'))} tin{ceil(w*h*2/cov/Fraction('2.5')):s}.
+R: {ceil(w*h*2/cov/Fraction('2.5'))} tin{ceil(w*h*2/cov/Fraction('2.5')):s} will do.
+
+=== bedroom-walls-paint
+l = 3.0..4.5 / 0.5
+w = 2.5..3.5 / 0.5
+h = 2.4 | 2.5
+door = 1.8 | 2
+win = 1.2..2.4 / 0.2
+cov = 10 | 12
+tin = 2.5 | 5
+Q: Kid's bedroom is {l} by {w} m with walls {h} m high. Take off {door} m² for the door and {win} m² for the window. One litre covers {cov} m², one coat. How many {tin} litre tins?
+V: let walls = 2 * ({l} m + {w} m) * {h} m - {door} m^2 - {win} m^2
+  answer ceiling(walls / ({cov} m^2 / 1 L) / {tin} L)
+A: {ceil((2*(l + w)*h - door - win)/cov/tin)}
+R: {ceil((2*(l + w)*h - door - win)/cov/tin)} tin{ceil((2*(l + w)*h - door - win)/cov/tin):s} of paint.
+R: You'll need {ceil((2*(l + w)*h - door - win)/cov/tin)} tin{ceil((2*(l + w)*h - door - win)/cov/tin):s}.
+Q: forget the window, it's getting boarded over
+V: let walls = 2 * ({l} m + {w} m) * {h} m - {door} m^2
+  answer ceiling(walls / ({cov} m^2 / 1 L) / {tin} L)
+A: {ceil((2*(l + w)*h - door)/cov/tin)}
+R: Then {ceil((2*(l + w)*h - door)/cov/tin)} tin{ceil((2*(l + w)*h - door)/cov/tin):s}.
+
+=== ceiling-paint
+l = 3..6
+w = 3..5
+cov = 8..12
+Q: how much paint for a ceiling {l} m x {w} m if it's {cov} square metres per litre and I'm doing it twice?
+V: answer round({l} m * {w} m * 2 / {cov} m^2, 1)
+A: {dec(l*w*2/cov, 1)}
+R: About {dec(l*w*2/cov, 1)} litres.
+R: Roughly {dec(l*w*2/cov, 1)} L for both coats.
+
+=== paint-left-in-tin
+t = 2.5 | 5
+w = 2.5..4 / 0.5
+h = 2.4 | 2.5
+cov = 12 | 14 | 16
+if w * h / cov < t and w * h * 1000 % cov == 0
+Q: Got a {t} L tin. Doing one coat on a wall {w} by {h} m and it's {cov} m² a litre. What'll be left in the tin?
+V: answer {t} L - {w} m * {h} m / ({cov} m^2 / 1 L)
+A: {t - w*h/cov} L
+R: You'll have {t - w*h/cov} L left.
+R: {t - w*h/cov} L stays in the tin.
+
+=== shed-stain-cost
+p = 6..14
+a = 1.6 | 1.8
+cov = 4 | 5 | 6
+pr = 18..35
+tin = 2.5
+Q: Staining the fence, {p} panels, each about {a} m² per side and I only do the one side. Stain goes {cov} m² per litre and a {tin} L tin is {pr} quid. What's it going to cost?
+V: answer ceiling({p} * {a} m^2 / ({cov} m^2 / 1 L) / {tin} L) * {pr}
+A: {ceil(p*a/cov/tin)*pr}
+R: That'll be £{ceil(p*a/cov/tin)*pr}.
+R: About £{ceil(p*a/cov/tin)*pr} in stain.
+
+=== bathroom-wall-tiles
+w = 1.6..2.8 / 0.2
+h = 2.0..2.4 / 0.2
+tw = 20 | 30
+th = 30 | 60
+x = 10 | 15
+Q: Tiling one bathroom wall, {w} m by {h} m. Tiles are {tw} x {th} cm and the guy at the shop said add {x}% for cuts. How many tiles?
+V: answer ceiling({w} m * {h} m / ({tw} cm * {th} cm) * (1 + {x}%))
+A: {ceil(w*h*10000/(tw*th)*(1 + Fraction(x, 100)))}
+R: Get {ceil(w*h*10000/(tw*th)*(1 + Fraction(x, 100)))} tiles.
+R: {ceil(w*h*10000/(tw*th)*(1 + Fraction(x, 100)))} tiles with the extra for cuts.
+
+=== splashback-mosaic
+l = 1.5..3.6 / 0.3
+h = 0.4 | 0.5 | 0.6
+t = 10 | 15
+if l * h * 10000 % (t * t) == 0
+Q: the splashback behind the hob and sink is {l} metres long and {h} m tall. square tiles {t} cm. how many tiles is that exactly, not counting breakages
+V: answer {l} m * {h} m / ({t} cm * {t} cm)
+A: {l*h*10000/(t*t)}
+R: Exactly {l*h*10000/(t*t)} tiles.
+R: {l*h*10000/(t*t)} of them.
+
+=== floor-tile-boxes
+a = 8.0..18.0 / 0.5
+b = 1.08 | 1.44 | 1.62
+Q: Kitchen floor is {a} m². A box of tiles covers {b} m². Boxes needed?
+V: answer ceiling({a} m^2 / {b} m^2)
+A: {ceil(a/b)}
+R: {ceil(a/b)} boxes.
+R: You'll need {ceil(a/b)} boxes of tiles.
+Q: boxes are 30 quid each
+V: answer ceiling({a} m^2 / {b} m^2) * 30
+A: {ceil(a/b)*30}
+R: £{ceil(a/b)*30} for the tiles.
+
+=== laminate-packs
+l = 3.0..5.5 / 0.1
+w = 2.5..4.5 / 0.1
+pk = 1.73 | 2.13 | 2.22
+x = 5 | 10
+Q: Living room {l} m by {w} m. Laminate is {pk} m² a pack, plus {x}% for waste. Packs?
+V: answer ceiling({l} m * {w} m * (1 + {x}%) / {pk} m^2)
+A: {ceil(l*w*(1 + Fraction(x, 100))/pk)}
+R: {ceil(l*w*(1 + Fraction(x, 100))/pk)} packs of laminate.
+R: Order {ceil(l*w*(1 + Fraction(x, 100))/pk)} packs.
+Q: without the waste allowance?
+V: answer ceiling({l} m * {w} m / {pk} m^2)
+A: {ceil(l*w/pk)}
+R: Then {ceil(l*w/pk)} packs.
+
+=== carpet-full-width
+r = 3.2 | 3.4 | 3.6 | 3.8
+L = 3.0..5.5 / 0.5
+p = 12..30
+Q: Carpet comes off a 4 metre roll and I have to pay for the full width. The room is {r} m by {L} m and the carpet is {p} pounds a square metre. What do I pay?
+V: answer 4 * {L} * {p}
+A: {4*L*p}
+R: You pay £{4*L*p} for the carpet.
+R: That's £{4*L*p}, the full roll width.
+
+=== skirting-lengths
+l = 3.0..5.0 / 0.2
+w = 2.6..4.0 / 0.2
+d = 0.8 | 0.9
+len = 2.4 | 3
+pr = 6..15
+Q: Need new skirting round the lounge. It's {l} by {w} m and there's one door, {d} m, with no skirting across it. Skirting comes in {len} m lengths, how many do I buy?
+V: answer ceiling((2 * ({l} m + {w} m) - {d} m) / {len} m)
+A: {ceil((2*(l + w) - d)/len)}
+R: Buy {ceil((2*(l + w) - d)/len)} lengths.
+R: {ceil((2*(l + w) - d)/len)} lengths of skirting.
+Q: and at {pr} quid a length?
+V: answer ceiling((2 * ({l} m + {w} m) - {d} m) / {len} m) * {pr}
+A: {ceil((2*(l + w) - d)/len)*pr}
+R: £{ceil((2*(l + w) - d)/len)*pr} in all.
+R: That comes to £{ceil((2*(l + w) - d)/len)*pr}.
+
+=== l-shaped-vinyl
+a = 4..6
+b = 3..4
+c = 2..3
+d = 1.5..2.5 / 0.5
+Q: My kitchen is L-shaped. One part is {a} x {b} m and the bit sticking out is {c} x {d} m. How many square metres of vinyl is that?
+V: answer {a} m * {b} m + {c} m * {d} m
+A: {a*b + c*d} m^2
+R: {a*b + c*d} m² of vinyl.
+R: You're covering {a*b + c*d} m².
+
+=== underlay-rolls
+l = 3.5..6 / 0.5
+w = 3..5 / 0.5
+roll = 10 | 15
+Q: underlay rolls do {roll} square metres. room's {l} by {w}. how many rolls
+V: answer ceiling({l} m * {w} m / {roll} m^2)
+A: {ceil(l*w/roll)}
+R: {ceil(l*w/roll)} roll{ceil(l*w/roll):s}.
+R: Get {ceil(l*w/roll)} roll{ceil(l*w/roll):s} of underlay.
+
+=== decking-boards
+D = 2.4..4.5 / 0.3
+b = 14 | 14.5 | 12
+g = 5 | 6
+Q: The deck is {D} m deep. Boards are {b} cm wide and I leave a {g} mm gap between them. How many boards to cover it?
+V: answer ceiling({D} m / ({b} cm + {g} mm))
+A: {ceil(D*1000/(b*10 + g))}
+R: About {ceil(D*1000/(b*10 + g))} boards.
+R: {ceil(D*1000/(b*10 + g))} boards, the last one maybe trimmed.
+
+=== stair-runner
+n = 11..16
+t = 22..28
+r = 17..20
+Q: How many metres of stair runner do I need for {n} steps, each {t} cm tread and {r} cm riser?
+V: answer {n} * ({t} cm + {r} cm) in m
+A: {n*(t + r)/100} m
+R: {n*(t + r)/100} metres of runner.
+R: You'll need {n*(t + r)/100} m.
+
+=== fence-whole-garden
+l = 10..25
+w = 6..15
+gate = 1 | 1.2
+p = 1.83 | 1.8 | 2
+Q: I want to fence all the way round the back garden, it's {l} m by {w} m, leaving a {gate} m gap for the gate. Panels are {p} m wide. How many panels?
+V: answer ceiling((2 * ({l} m + {w} m) - {gate} m) / {p} m)
+A: {ceil((2*(l + w) - gate)/p)}
+R: You need {ceil((2*(l + w) - gate)/p)} panels.
+R: {ceil((2*(l + w) - gate)/p)} panels will go round.
+Q: what if I skip the gate gap and fence it right round
+V: answer ceiling(2 * ({l} m + {w} m) / {p} m)
+A: {ceil(2*(l + w)/p)}
+R: Then {ceil(2*(l + w)/p)} panels.
+
+=== fence-posts-straight
+L = 8..27
+Q: straight fence along the side, {L} m long. panels are 1.8 m. how many panels and how many posts? posts at both ends and between each
+V: let panels = ceiling({L} m / 1.8 m)
+  answer (panels: panels, posts: panels + 1)
+A: (panels: {ceil(L/Fraction('1.8'))}, posts: {ceil(L/Fraction('1.8')) + 1})
+R: {ceil(L/Fraction('1.8'))} panels and {ceil(L/Fraction('1.8')) + 1} posts.
+R: You need {ceil(L/Fraction('1.8')) + 1} posts holding {ceil(L/Fraction('1.8'))} panels.
+
+=== chicken-run-wire
+s = 2..5
+roll = 5 | 10
+also: 4
+Q: Building a square chicken run, {s} m a side, wire all round. Rolls of chicken wire are {roll} m. How many rolls?
+V: answer ceiling(4 * {s} m / {roll} m)
+A: {ceil(Fraction(4*s, roll))}
+R: {ceil(Fraction(4*s, roll))} roll{ceil(Fraction(4*s, roll)):s} of wire.
+R: Get {ceil(Fraction(4*s, roll))} roll{ceil(Fraction(4*s, roll)):s}.
+
+=== yard-feet-metres
+a = 30..60 / 5
+b = 20..40 / 5
+Q: our yard is {a} ft by {b} ft. the fencing place sells by the metre. how many metres to go all the way round?
+V: answer round(2 * ({a} ft + {b} ft) / 1 m, 1)
+A: {dec(2*(a + b)*Fraction('0.3048'), 1)}
+R: About {dec(2*(a + b)*Fraction('0.3048'), 1)} metres of fencing.
+R: Roughly {dec(2*(a + b)*Fraction('0.3048'), 1)} m all round.
+
+=== hedge-plants
+L = 6..20
+g = 30 | 40 | 50
+if L * 100 % g == 0
+Q: I'm planting a hedge along a {L} m border, one plant every {g} cm, with a plant at each end. How many plants?
+V: answer {L} m / {g} cm + 1
+A: {L*100/g + 1}
+R: {L*100/g + 1} plants.
+R: You'll want {L*100/g + 1} of them.
+Q: and if I space them {g + 10} cm instead
+V: answer floor({L} m / {g + 10} cm) + 1
+A: {floor(Fraction(L*100, g + 10)) + 1}
+R: About {floor(Fraction(L*100, g + 10)) + 1} plants.
+
+=== paddock-tape
+l = 30..80 / 5
+w = 20..50 / 5
+k = 2 | 3
+reel = 200 | 250 | 400
+Q: Horse paddock {l} by {w} metres, electric tape all round in {k:w} strands. Reels are {reel} m. How many reels?
+V: answer ceiling({k} * 2 * ({l} m + {w} m) / {reel} m)
+A: {ceil(Fraction(k*2*(l + w), reel))}
+R: {ceil(Fraction(k*2*(l + w), reel))} reels.
+R: Order {ceil(Fraction(k*2*(l + w), reel))} reels of tape.
+
+=== bed-edging
+l = 2..5 / 0.5
+w = 1..2 / 0.5
+s = 1.2 | 1.5
+Q: Want metal edging all round a raised bed that's {l} m by {w} m. Strips are {s} m each. How many strips?
+V: answer ceiling(2 * ({l} m + {w} m) / {s} m)
+A: {ceil(2*(l + w)/s)}
+R: {ceil(2*(l + w)/s)} strips.
+R: Buy {ceil(2*(l + w)/s)} strips of edging.
+
+=== gravel-path
+l = 5..15
+w = 0.8 | 1 | 1.2
+d = 4 | 5 | 6
+bag = 0.5 | 0.75
+also: 3
+Q: Gravel path, {l} m long, {w} m wide, {d} cm deep. The bulk bags hold {bag} cubic metres. How many bags?
+V: answer ceiling({l} m * {w} m * {d} cm / {bag} m^3)
+A: {ceil(l*w*d/100/bag)}
+R: {ceil(l*w*d/100/bag)} bag{ceil(l*w*d/100/bag):s}.
+R: Order {ceil(l*w*d/100/bag)} bulk bag{ceil(l*w*d/100/bag):s}.
+Q: how many cubic metres is that exactly
+V: answer {l} m * {w} m * {d} cm in m^3
+A: {l*w*d/100} m^3
+R: {l*w*d/100} m³ of gravel.
+
+=== garage-floor-paint
+l = 5..7
+w = 2.5..3.5 / 0.5
+tin = 5
+cov = 25 | 30 | 35
+Q: The garage floor's {l} x {w} m. Floor paint is a {tin} L tin that covers {cov} m² and I want two coats. Tins?
+V: answer ceiling({l} m * {w} m * 2 / {cov} m^2)
+A: {ceil(l*w*2/cov)}
+R: {ceil(l*w*2/cov)} tin{ceil(l*w*2/cov):s}.
+R: You need {ceil(l*w*2/cov)} tin{ceil(l*w*2/cov):s} for two coats.
+
+=== bookcase-gaps
+H = 150..200 / 5
+n = 3..6
+t = 1.8 | 2
+Q: Building a bookcase, inside height {H} cm. I want {n:w} shelves inside, boards {t} cm thick, all the gaps the same, top and bottom ones too. How tall is each gap?
+V: answer round(({H} cm - {n} * {t} cm) / ({n} + 1) / 1 cm, 1)
+A: {dec((H - n*t)/(n + 1), 1)}
+R: Each gap is about {dec((H - n*t)/(n + 1), 1)} cm.
+R: Space them roughly {dec((H - n*t)/(n + 1), 1)} cm apart.
+
+=== books-on-shelf
+s = 60..100 / 5
+b = 2.5..4.5 / 0.5
+Q: Shelf is {s} cm long, my paperbacks are about {b} cm thick. How many fit on one shelf?
+V: answer floor({s} cm / {b} cm)
+A: {floor(s/b)}
+R: About {floor(s/b)} books.
+R: {floor(s/b)} paperbacks per shelf.
+Q: I have {floor(s/b)*4 + 3} books, how many shelves?
+V: answer ceiling({floor(s/b)*4 + 3} / floor({s} cm / {b} cm))
+A: 5
+R: 5 shelves.
+
+=== plank-into-shelves
+p = 1.8 | 2.4 | 3
+s = 45 | 55 | 60 | 70
+Q: plank is {p} m. each shelf is {s} cm long. how many shelves can i get out of it and whats the offcut
+V: answer (shelves: {p} m div {s} cm, offcut: {p} m mod {s} cm in cm)
+A: (shelves: {floor(p*100/s)}, offcut: {p*100 % s} cm)
+R: {floor(p*100/s)} shelves, with a {p*100 % s} cm offcut.
+R: You get {floor(p*100/s)} out of it and {p*100 % s} cm left over.
+
+=== shelf-screws
+n = 3..8
+b = 2 | 3
+s = 3 | 4
+Q: Putting up {n:w} shelves, {b:w} brackets per shelf, {s:w} screws per bracket. How many screws do I need?
+V: answer {n} * {b} * {s}
+A: {n*b*s}
+R: {n*b*s} screws.
+R: You need {n*b*s} screws, plus a spare or two.
+
+=== records-fit-shelf
+g = 28..36
+Q: Vinyl sleeves are 31.5 cm tall. The gap between my shelves is {g} cm. Will the records stand up in it?
+V: answer {g} cm >= 31.5 cm
+A: {'true' if g >= Fraction('31.5') else 'false'}
+R: {'Yes, they fit standing up.' if g >= Fraction('31.5') else 'No, the gap is too short for them.'}
+R: {'They fit.' if g >= Fraction('31.5') else 'Not standing up, sadly.'}
+
+=== ribbon-presents
+r = 3..10
+p = 45..90 / 5
+if r * 100 % p != 0
+Q: I've got a {r} m roll of ribbon and each present takes {p} cm. How many presents can I wrap?
+V: answer {r} m div {p} cm
+A: {r*100 // p}
+R: You can wrap {r*100 // p} presents.
+R: Enough for {r*100 // p} presents.
+Q: and how much ribbon's left after that
+V: answer {r} m mod {p} cm in cm
+A: {r*100 % p} cm
+R: {r*100 % p} cm left on the roll.
+
+=== cut-list-total
+a = 40..60 / 5
+na = 4..8
+b = 70..100 / 5
+nb = 2..4
+L = 2.4
+Q: Cut list for my workbench: {na:w} pieces of {a} cm for the legs and rails, and {nb:w} top supports at {b} cm. Timber comes in {L} m lengths. How many lengths, if I can join offcuts?
+V: answer ceiling(({na} * {a} cm + {nb} * {b} cm) / {L} m)
+A: {ceil((na*a + nb*b)/(L*100))}
+R: {ceil((na*a + nb*b)/(L*100))} lengths.
+R: Buy {ceil((na*a + nb*b)/(L*100))} lengths of timber.
+
+=== washing-line
+d = 4..9
+e = 40..80 / 10
+Q: The posts for the washing line are {d} metres apart and I need {e} cm extra at each end for knots. How much line?
+V: answer {d} m + 2 * {e} cm
+A: {d + 2*e/100} m
+R: {d + 2*e/100} metres of line.
+R: Get {d + 2*e/100} m.
+
+=== curtain-fabric
+k = 2 | 4
+d = 1.8..2.6 / 0.1
+h = 10 | 15 | 20
+Q: sewing {k:w} curtain panels, each {d} m drop plus {h} cm for hems. how much fabric in total?
+V: answer {k} * ({d} m + {h} cm)
+A: {k*(d + h/100)} m
+R: {k*(d + h/100)} metres of fabric.
+R: You'll need {k*(d + h/100)} m.
+Q: fabric is 12 a metre
+V: answer {k} * ({d} + {h} / 100) * 12
+A: {k*(d + Fraction(h, 100))*12}
+R: That comes to {k*(d + Fraction(h, 100))*12:2}.
+
+=== frame-moulding
+w = 30..60 / 5
+h = 40..80 / 5
+m = 2..4
+Q: Making a picture frame for a print {w} x {h} cm. Moulding is {m} cm wide and for the mitres you add eight times the width. How much moulding?
+V: answer 2 * ({w} cm + {h} cm) + 8 * {m} cm
+A: {2*(w + h) + 8*m} cm
+R: {2*(w + h) + 8*m} cm of moulding.
+R: Cut from {2*(w + h) + 8*m} cm.
+
+=== extension-cable-slack
+c = 5 | 10 | 15
+d = 3.5..9.5 / 0.5
+if d < c
+Q: The desk is {d} m from the nearest socket. My extension lead is {c} m. How much spare lead will I have?
+V: answer {c} m - {d} m
+A: {c - d} m
+R: {c - d} m spare.
+R: You'll have {c - d} metres to play with.
+
+=== bath-fill-minutes
+v = 120..200 / 10
+f = 8..15
+Q: Bath holds about {v} litres and the tap does {f} litres a minute. How long to fill it?
+V: answer round({v} L / ({f} L / 1 min) / 1 min, 1)
+A: {dec(Fraction(v, f), 1)}
+R: About {dec(Fraction(v, f), 1)} minutes.
+R: Roughly {dec(Fraction(v, f), 1)} min to fill.
+Q: what if I only fill it halfway
+V: answer round({v} L / 2 / ({f} L / 1 min) / 1 min, 1)
+A: {dec(Fraction(v, 2*f), 1)}
+R: About {dec(Fraction(v, 2*f), 1)} minutes.
+
+=== paddling-pool
+l = 1.5..3 / 0.5
+w = 1..2 / 0.5
+d = 20..40 / 5
+f = 10 | 12 | 15
+Q: Kids' paddling pool, {l} m by {w} m, we fill it {d} cm deep. Hose gives {f} litres a minute. How many litres, and how long?
+V: let water = {l} m * {w} m * {d} cm in L
+  answer (litres: water, minutes: round(water / {f} L, 1))
+A: (litres: {l*w*d*10} L, minutes: {dec(l*w*d*10/f, 1)})
+R: {l*w*d*10} litres, about {dec(l*w*d*10/f, 1)} minutes of hose.
+R: It takes {l*w*d*10} L, so roughly {dec(l*w*d*10/f, 1)} min.
+
+=== fish-tank-litres
+l = 60 | 80 | 100
+w = 30 | 35 | 40
+h = 35..50 / 5
+g = 3 | 5
+Q: Fish tank is {l} long, {w} deep and {h} high, all cm. I fill it to {g} cm below the top. How many litres of water?
+V: answer {l} cm * {w} cm * ({h} cm - {g} cm) in L
+A: {l*w*(h - g)/1000} L
+R: {l*w*(h - g)/1000} litres.
+R: About {l*w*(h - g)/1000} L of water.
+Q: a bucket's 10 litres, how many trips?
+V: answer ceiling({l} cm * {w} cm * ({h} cm - {g} cm) / 10 L)
+A: {ceil(Fraction(l*w*(h - g), 10000))}
+R: {ceil(Fraction(l*w*(h - g), 10000))} buckets.
+
+=== tank-days-garden
+t = 500 | 750 | 1000
+u = 30..70 / 5
+Q: Water tank holds {t} L when full. Watering uses about {u} L a day. How many full days will it last without rain?
+V: answer floor({t} L / {u} L)
+A: {floor(Fraction(t, u))}
+R: {floor(Fraction(t, u))} days.
+R: About {floor(Fraction(t, u))} full days.
+
+=== hot-tub-fill
+v = 800..1400 / 100
+f = 15 | 20 | 25
+s = 600..900 / 10
+if v % f == 0
+Q: hot tub holds {v} litres, hose does {f} L a minute. started filling at {s:t}. when's it full?
+V: answer time({s//60}, {s%60}) + {v} L / ({f} L / 1 min)
+A: time({(s + v//f)//60}, {(s + v//f)%60})
+R: It'll be full at {s + v//f:t}.
+R: Full by {s + v//f:t}.
+
+=== watering-can-trips
+c = 5 | 9 | 10
+b = 3..6
+n = 8..15
+Q: My watering can holds {c} L. I've got {b:w} beds and each one wants about {n} litres. If I use up every canful, how many trips to the tap?
+V: answer ceiling({b} * {n} L / {c} L)
+A: {ceil(Fraction(b*n, c))}
+R: {ceil(Fraction(b*n, c))} trips.
+R: That's {ceil(Fraction(b*n, c))} trips with the can.
+
+=== kettle-mugs
+k = 1.5 | 1.7 | 1.8
+m = 250 | 300 | 350
+Q: How many mugs of tea from one full kettle? It's {k} L and our mugs take about {m} ml.
+V: answer floor({k} L / {m} mL)
+A: {floor(k*1000/m)}
+R: {floor(k*1000/m)} mugs per kettle.
+R: You'll get {floor(k*1000/m)} full mugs.
+Q: and if I only fill it to 1 litre
+V: answer floor(1 L / {m} mL)
+A: {floor(Fraction(1000, m))}
+R: Then {floor(Fraction(1000, m))} mugs.
+
+=== two-taps-bath
+h = 6..10
+c = 8..12
+v = 140..200 / 10
+Q: Hot tap runs at {h} litres a minute and cold at {c}. Both on, how long until there's {v} L in the bath?
+V: answer round({v} L / ({h} L + {c} L) * 1 min / 1 min, 1)
+A: {dec(Fraction(v, h + c), 1)}
+R: About {dec(Fraction(v, h + c), 1)} minutes.
+R: Roughly {dec(Fraction(v, h + c), 1)} min with both taps going.
+
+=== shed-roof-rain
+a = 6..20
+r = 5..25
+Q: The shed roof is about {a} square metres. We had {r} mm of rain overnight. How much could the water butt have caught?
+V: answer {a} m^2 * {r} mm in L
+A: {a*r} L
+R: Up to {a*r} litres.
+R: About {a*r} L, if it all ran in.
+
+=== raised-bed-compost
+l = 1.8..3 / 0.6
+w = 0.9 | 1.2
+d = 25 | 30 | 40
+bag = 40 | 50 | 60
+Q: Filling a new raised bed, {l} m by {w} m and {d} cm deep. Compost bags are {bag} litres. How many bags?
+V: answer ceiling({l} m * {w} m * {d} cm / {bag} L)
+A: {ceil(l*w*d*10/bag)}
+R: {ceil(l*w*d*10/bag)} bags of compost.
+R: You need {ceil(l*w*d*10/bag)} bags.
+Q: bags are £4 each, cost?
+V: answer ceiling({l} m * {w} m * {d} cm / {bag} L) * 4
+A: {ceil(l*w*d*10/bag)*4}
+R: £{ceil(l*w*d*10/bag)*4} in compost.
+
+=== carrot-row
+r = 2..4 / 0.5
+s = 5 | 8 | 10
+Q: Each carrot wants {s} cm. A row is {r} m. How many carrots in a row?
+V: answer floor({r} m / {s} cm)
+A: {floor(r*100/s)}
+R: {floor(r*100/s)} carrots per row.
+R: About {floor(r*100/s)} in a row.
+
+=== seed-germination
+n = 20..100 / 10
+p = 60..90 / 5
+if n * p % 100 == 0
+Q: packet says {n} seeds and the germination rate is {p}%. how many seedlings can i expect
+V: answer {p}% * {n}
+A: {n*p/100}
+R: Expect about {n*p/100} seedlings.
+R: Roughly {n*p/100} should come up.
+Q: and how many won't come up
+V: answer {n} - {p}% * {n}
+A: {n - n*p/100}
+R: About {n - n*p/100} won't.
+
+=== lawn-seed-boxes
+l = 5..12
+w = 4..8
+g = 25 | 35 | 50
+bx = 0.5 | 1
+Q: Reseeding the lawn, {l} by {w} metres. Seed rate {g} g per m². Boxes are {bx} kg. How many boxes?
+V: answer ceiling({l} * {w} * {g} g / {bx} kg)
+A: {ceil(l*w*g/(bx*1000))}
+R: {ceil(l*w*g/(bx*1000))} box{'es' if ceil(l*w*g/(bx*1000)) > 1 else ''} of seed.
+R: Buy {ceil(l*w*g/(bx*1000))} box{'es' if ceil(l*w*g/(bx*1000)) > 1 else ''}.
+
+=== plant-feed-dilution
+f = 10 | 15 | 20
+per = 4.5 | 5
+can = 9 | 10 | 15
+Q: Tomato feed is {f} ml per {per} litres of water. My can's {can} litres. How much feed?
+V: answer round({f} mL / {per} L * {can} L / 1 mL, 1)
+A: {dec(f*can/per, 1)}
+R: About {dec(f*can/per, 1)} mL of feed.
+R: Roughly {dec(f*can/per, 1)} ml in the can.
+
+=== potato-grid
+l = 2.4..4.2 / 0.6
+w = 1.2 | 1.8
+a = 30 | 40
+r = 60
+Q: I plant seed potatoes {a} cm apart in rows {r} cm apart. My bed is {l} m long and {w} m wide. How many potatoes fit?
+V: answer ({l} m div {a} cm) * ({w} m div {r} cm)
+A: {(l*100 // a) * (w*100 // r)}
+R: About {(l*100 // a) * (w*100 // r)} seed potatoes.
+R: {(l*100 // a) * (w*100 // r)} will fit.
+Q: if each seed potato is about 70 g, how many kilos is that?
+V: answer ({l} m div {a} cm) * ({w} m div {r} cm) * 70 g in kg
+A: {(l*100 // a) * (w*100 // r) * 70 / 1000} kg
+R: {(l*100 // a) * (w*100 // r) * 70 / 1000} kg of seed potatoes.
+
+=== tomato-harvest
+n = 4..12
+k = 2.5..5 / 0.5
+Q: {n:c} tomato plants, maybe {k} kg off each one. If I turn the lot into sauce, about how many kilos of tomatoes is that?
+V: answer {n} * {k} kg
+A: {n*k} kg
+R: About {n*k} kg of tomatoes.
+R: Roughly {n*k} kilos to cook down.
+
+=== tulip-bulbs
+l = 1..3 / 0.5
+w = 0.6 | 0.8 | 1
+d = 40 | 50 | 60
+if l * w * d == int(l * w * d)
+Q: bulb guide says {d} tulips per square metre. the bed is {l} m by {w} m. how many bulbs
+V: answer {l} * {w} * {d}
+A: {l*w*d}
+R: {l*w*d} bulbs.
+R: Plant about {l*w*d} tulips.
+
+=== mulch-bags
+a = 6..20
+d = 5 | 7 | 8
+bag = 50 | 60 | 75
+Q: Want {d} cm of bark mulch over {a} m² of border. Bags are {bag} L. How many?
+V: answer ceiling({a} m^2 * {d} cm / {bag} L)
+A: {ceil(a*d*10/bag)}
+R: {ceil(a*d*10/bag)} bags of bark.
+R: About {ceil(a*d*10/bag)} bags.
+
+=== tomato-sowing-date
+f = 10..25
+w = 6 | 8
+Q: Last frost here is usually {f} May 2027. Tomatoes get sown {w:w} weeks before that. What date do I sow?
+V: answer date(2027, 5, {f}) - {w} wk
+A: {date(2027, 5, f) - timedelta(weeks=w)}
+R: Sow them on {date(2027, 5, f) - timedelta(weeks=w)}.
+R: Your sowing day is {date(2027, 5, f) - timedelta(weeks=w)}.
+
+=== seed-trays
+want = 40..120
+cells = 12 | 24 | 40
+Q: Each seed tray has {cells} cells, one plant per cell. I want {want} seedlings. How many trays?
+V: answer ceiling({want} / {cells})
+A: {ceil(Fraction(want, cells))}
+R: {ceil(Fraction(want, cells))} tray{ceil(Fraction(want, cells)):s}.
+R: Get {ceil(Fraction(want, cells))} tray{ceil(Fraction(want, cells)):s}.
+
+=== kibble-bag-days
+b = 10 | 12 | 15
+g = 250..450 / 25
+dog = Bella | Max | our lab | the collie
+Q: {dog:c} gets through {g} g of kibble a day. How long does a {b} kg bag last?
+V: answer floor({b} kg / {g} g)
+A: {floor(b*1000/g)}
+R: About {floor(b*1000/g)} days.
+R: The bag lasts {floor(b*1000/g)} full days.
+Q: and in weeks, roughly?
+V: answer round({b} kg / {g} g / 7, 1)
+A: {dec(Fraction(b*1000, g*7), 1)}
+R: About {dec(Fraction(b*1000, g*7), 1)} weeks.
+
+=== cat-pouch-boxes
+p = 2 | 3
+bx = 12 | 24 | 40
+w = 2..4
+Q: cat has {p:w} pouches a day, they come in boxes of {bx}. I'm stocking up for {w:w} weeks while I'm away, how many boxes?
+V: answer ceiling({p} * {w} * 7 / {bx})
+A: {ceil(Fraction(p*w*7, bx))}
+R: {ceil(Fraction(p*w*7, bx))} box{'es' if ceil(Fraction(p*w*7, bx)) > 1 else ''}.
+R: Leave {ceil(Fraction(p*w*7, bx))} box{'es' if ceil(Fraction(p*w*7, bx)) > 1 else ''} for the sitter.
+
+=== dog-food-month
+b = 12 | 15
+pr = 38.00..65.00 / 0.50
+g = 250..450 / 50
+Q: A {b} kg bag of dog food costs €{pr:2}. He eats {g} g a day. What's that per month, say 30 days?
+V: answer round({g} g * 30 / {b} kg * {pr}, 2)
+A: {dec(g*30*pr/(b*1000), 2)}
+R: About €{dec(g*30*pr/(b*1000), 2):2} a month.
+R: Roughly €{dec(g*30*pr/(b*1000), 2):2} for 30 days of food.
+
+=== fortnight-cat-food
+g = 50..90 / 5
+Q: Going away for a fortnight. Neighbour's feeding the cat, {g} g of biscuits a day. How much do I leave out for her in kilos?
+V: answer 14 * {g} g in kg
+A: {14*g/1000} kg
+R: Leave {14*g/1000} kg of biscuits.
+R: {14*g/1000} kg will see her through.
+
+=== fish-flakes
+t = 20 | 50 | 100
+p = 0.1 | 0.2 | 0.25
+k = 2 | 3
+Q: The tub of fish flakes is {t} g. I feed a pinch of about {p} g, {k:w} times a day. How many days will it last?
+V: answer floor({t} g / ({k} * {p} g))
+A: {floor(t/(k*p))}
+R: About {floor(t/(k*p))} days.
+R: {floor(t/(k*p))} days of flakes.
+Q: once a day instead
+V: answer floor({t} g / {p} g)
+A: {floor(t/p)}
+R: Then {floor(t/p)} days.
+
+=== rabbit-hay
+n = 2 | 3
+h = 100..200 / 25
+bale = 1 | 2 | 2.5
+Q: We've got {n:w} rabbits and each munches about {h} g of hay a day. A bag is {bale} kg. Days per bag?
+V: answer floor({bale} kg / ({n} * {h} g))
+A: {floor(bale*1000/(n*h))}
+R: About {floor(bale*1000/(n*h))} days per bag.
+R: {floor(bale*1000/(n*h))} days.
+
+=== puppy-per-meal
+r = 20 | 25 | 30
+w = 4..12
+m = 3 | 4
+Q: Vet said {r} g of food per kilo of body weight a day, split into {m:w} meals. Puppy weighs {w} kg. How much per meal?
+V: answer round({r} * {w} / {m}, 1)
+A: {dec(r*w/m, 1)}
+R: About {dec(r*w/m, 1)} g per meal.
+R: Roughly {dec(r*w/m, 1)} grams each time.
+
+=== bird-feeder-refill
+c = 1 | 1.5 | 2
+e = 150..350 / 50
+Q: The bird feeder takes {c} kg of seed and the sparrows empty about {e} g a day. Every how many days do I refill?
+V: answer floor({c} kg / {e} g)
+A: {floor(c*1000/e)}
+R: Refill it every {floor(c*1000/e)} days or so.
+R: About every {floor(c*1000/e)} days.
+Q: and how much seed for a 30 day month
+V: answer 30 * {e} g in kg
+A: {30*e/1000} kg
+R: {30*e/1000} kg a month.
+
+=== bag-runs-out-date
+b = 10 | 12 | 15
+g = 300..500 / 50
+d = 1..20
+Q: Opened a {b} kg sack of dog food on {d} March 2027. He has {g} g a day. On what date is it gone?
+V: answer date(2027, 3, {d}) + floor({b} kg / {g} g) * 1 day
+A: {date(2027, 3, d) + days(floor(b*1000/g))}
+R: It runs out around {date(2027, 3, d) + days(floor(b*1000/g))}.
+R: Buy more before {date(2027, 3, d) + days(floor(b*1000/g))}.
+
+=== heater-cost-day
+w = 1000 | 1500 | 2000 | 2500
+h = 2..6
+p = 0.22..0.35 / 0.01
+Q: My electric heater is {w} watts. I run it {h:w} hours a day and pay {p} per kWh. What does it cost me per day?
+V: answer round({w} / 1000 * {h} * {p}, 2)
+A: {dec(w*h*p/1000, 2)}
+R: About {dec(w*h*p/1000, 2):2} a day.
+R: Roughly {dec(w*h*p/1000, 2):2} each day.
+Q: and over a 30 day month?
+V: answer round({w} / 1000 * {h} * {p} * 30, 2)
+A: {dec(w*h*p*30/1000, 2)}
+R: About {dec(w*h*p*30/1000, 2):2} a month.
+
+=== tv-standby-year
+s = 0.5..3 / 0.5
+h = 18..22
+p = 0.25..0.35 / 0.01
+Q: The telly on standby pulls {s} W, about {h} hours a day. Over a year at {p} a kWh, what's it costing me?
+V: answer round({s} * {h} * 365 / 1000 * {p}, 2)
+A: {dec(s*h*365*p/1000, 2)}
+R: About {dec(s*h*365*p/1000, 2):2} a year.
+R: Standby costs you roughly {dec(s*h*365*p/1000, 2):2} a year.
+Q: and if I switch it off at the wall instead, what's the saving per month?
+V: answer round({s} * {h} * 365 / 1000 * {p} / 12, 2)
+A: {dec(s*h*365*p/12000, 2)}
+R: About {dec(s*h*365*p/12000, 2):2} a month.
+
+=== fridge-label-month
+k = 100..250 / 10
+p = 0.20..0.35 / 0.01
+Q: The energy label on the fridge says {k} kWh a year. Electricity's {p} per kWh. How much is that a month?
+V: answer round({k} * {p} / 12, 2)
+A: {dec(k*p/12, 2)}
+R: About {dec(k*p/12, 2):2} a month.
+R: Roughly {dec(k*p/12, 2):2} monthly.
+
+=== kettle-week
+kw = 2 | 2.5 | 3
+m = 2..4
+n = 4..10
+p = 0.24..0.36 / 0.02
+Q: kettle is {kw} kW, takes {m:w} minutes to boil, we boil it {n} times a day. cost per week at {p} a unit
+V: answer round({kw} * {m} min / 1 h * {n} * 7 * {p}, 2)
+A: {dec(kw*m*n*7*p/60, 2)}
+R: About {dec(kw*m*n*7*p/60, 2):2} a week.
+R: Roughly {dec(kw*m*n*7*p/60, 2):2} for a week of tea.
+
+=== led-swap-saving
+o = 40 | 60 | 75 | 100
+n = 5 | 6 | 8 | 9
+h = 3..6
+p = 0.25..0.35 / 0.01
+Q: Thinking of swapping a {o} W bulb for a {n} W LED. The light's on {h:w} hours a day. What do I save in a year at {p} per kWh?
+V: answer round(({o} - {n}) * {h} * 365 / 1000 * {p}, 2)
+A: {dec((o - n)*h*365*p/1000, 2)}
+R: You'd save about {dec((o - n)*h*365*p/1000, 2):2} a year.
+R: Roughly {dec((o - n)*h*365*p/1000, 2):2} a year back.
+Q: the LED costs 4, how many months until it pays for itself
+V: answer round(4 / (({o} - {n}) * {h} * 365 / 1000 * {p} / 12), 1)
+A: {dec(4*12/((o - n)*h*365*p/1000), 1)}
+R: About {dec(4*12/((o - n)*h*365*p/1000), 1)} months.
+
+=== laptop-kwh
+w = 45 | 65 | 90
+h = 6..10
+Q: laptop charger is rated {w} W and it's plugged in {h} hours a day. how many kWh a day is that at most
+V: answer {w} * {h} / 1000
+A: {w*h/1000}
+R: At most {w*h/1000} kWh a day.
+R: {w*h/1000} kWh, tops.
+
+=== dryer-week
+k = 2 | 2.5 | 3 | 4
+n = 2..6
+p = 0.25..0.40 / 0.01
+Q: The tumble dryer uses {k} kWh a load. I do {n:w} loads a week. What's that cost weekly at {p} per kWh?
+V: answer round({k} * {n} * {p}, 2)
+A: {dec(k*n*p, 2)}
+R: About {dec(k*n*p, 2):2} a week.
+R: {dec(k*n*p, 2):2} a week to dry.
+
+=== dishwasher-eco
+e = 0.7 | 0.8 | 0.9
+r = 1.2 | 1.3 | 1.5
+n = 3..7
+p = 0.25..0.35 / 0.01
+also: 52
+Q: Dishwasher: eco uses {e} kWh, normal {r} kWh. We run it {n:w} times a week. Over a year how much do we save going eco, at {p} per kWh?
+V: answer round(({r} - {e}) * {n} * 52 * {p}, 2)
+A: {dec((r - e)*n*52*p, 2)}
+R: About {dec((r - e)*n*52*p, 2):2} a year.
+R: Going eco saves roughly {dec((r - e)*n*52*p, 2):2}.
+
+=== aquarium-heater
+w = 50 | 100 | 150
+h = 8..16
+p = 0.25..0.35 / 0.01
+Q: The aquarium heater is {w} W and the thermostat has it on about {h} hours a day. Cost for a 30 day month at {p} per kWh?
+V: answer round({w} * {h} * 30 / 1000 * {p}, 2)
+A: {dec(w*h*30*p/1000, 2)}
+R: About {dec(w*h*30*p/1000, 2):2} a month.
+R: The fish cost you {dec(w*h*30*p/1000, 2):2} a month in heat.
+
+=== gaming-session-cents
+w = 300..600 / 50
+h = 2..6
+p = 25..40
+Q: My son's gaming PC pulls about {w} W. A {h:w} hour session, at {p} cents a kWh, costs how many cents?
+V: answer round({w} * {h} / 1000 * {p}, 1)
+A: {dec(w*h*p/1000, 1)}
+R: About {dec(w*h*p/1000, 1)} cents.
+R: Roughly {dec(w*h*p/1000, 1)} cents a session.
+
+=== moving-book-boxes
+b = 150..400 / 10
+per = 25..40 / 5
+Q: Moving flat next month. I've got roughly {b} books and a box takes about {per} before it gets too heavy to lift. How many boxes just for books?
+V: answer ceiling({b} / {per})
+A: {ceil(Fraction(b, per))}
+R: About {ceil(Fraction(b, per))} boxes for the books.
+R: Set aside {ceil(Fraction(b, per))} boxes.
+Q: and if I give away {b//4} of them first?
+V: answer ceiling(({b} - {b//4}) / {per})
+A: {ceil(Fraction(b - b//4, per))}
+R: Then {ceil(Fraction(b - b//4, per))} boxes.
+
+=== box-weight-limit
+m = 15 | 20 | 23
+k = 0.4..0.9 / 0.1
+n = 12..25
+if m - n * k > 0
+Q: Each jar of my homemade chutney weighs {k} kg and the courier limit is {m} kg a box. With {n} jars in the box, how much weight have I got left before the limit?
+V: answer {m} kg - {n} * {k} kg
+A: {m - n*k} kg
+R: You've got {m - n*k} kg to spare.
+R: {m - n*k} kg left under the limit.
+
+=== mugs-in-box
+r = 3 | 4
+c = 2 | 3
+l = 2 | 3
+Q: wrapping mugs for the move, box fits {r} across, {c} deep and {l} layers high. how many mugs per box
+V: answer {r} * {c} * {l}
+A: {r*c*l}
+R: {r*c*l} mugs a box.
+R: You can pack {r*c*l} mugs in each.
+Q: I have 40 mugs
+V: answer ceiling(40 / ({r} * {c} * {l}))
+A: {ceil(Fraction(40, r*c*l))}
+R: {ceil(Fraction(40, r*c*l))} box{'es' if ceil(Fraction(40, r*c*l)) > 1 else ''}.
+
+=== tape-rolls
+b = 20..45
+t = 1.5..3 / 0.5
+roll = 50 | 66
+Q: Every box gets about {t} m of tape, and I'm taping {b} boxes. Rolls are {roll} m. Enough with two rolls?
+V: answer (needed: {b} * {t} m, enough: {b} * {t} m <= 2 * {roll} m)
+A: (needed: {b*t} m, enough: {'true' if b*t <= 2*roll else 'false'})
+R: You need {b*t} m, so {'two rolls are enough' if b*t <= 2*roll else 'two rolls will not do'}.
+R: {'Yes' if b*t <= 2*roll else 'No'}: it takes {b*t} m of tape.
+
+=== laundry-loads
+k = 7 | 8 | 9
+w = 15..30
+Q: The washing machine takes {k} kg and there's about {w} kg of dirty laundry after the camping trip. How many loads?
+V: answer ceiling({w} kg / {k} kg)
+A: {ceil(Fraction(w, k))}
+R: {ceil(Fraction(w, k))} loads.
+R: You're looking at {ceil(Fraction(w, k))} washes.
+Q: each load costs about 0.40 in power and soap
+V: answer ceiling({w} / {k}) * 0.40
+A: {ceil(Fraction(w, k))*Fraction('0.4')}
+R: About {ceil(Fraction(w, k))*Fraction('0.4'):2} to wash it all.
+
+=== detergent-capful
+d = 1.5..3 / 0.5
+c = 35 | 40 | 50
+Q: Bottle of detergent is {d} litres and one wash uses {c} ml. How many washes is that?
+V: answer floor({d} L / {c} mL)
+A: {floor(d*1000/c)}
+R: About {floor(d*1000/c)} washes.
+R: {floor(d*1000/c)} loads per bottle.
+Q: we do 5 washes a week, how many weeks
+V: answer floor({d} L / {c} mL / 5)
+A: {floor(d*1000/c/5)}
+R: About {floor(d*1000/c/5)} weeks.
+
+=== laundry-finish-time
+s = 480..600 / 5
+w = 90..150 / 10
+dr = 60..120 / 15
+Q: Wash cycle is {w} minutes, then {dr} in the dryer. I start it at {s:t}. When's everything dry?
+V: answer time({s//60}, {s%60}) + {w} min + {dr} min
+A: time({(s + w + dr)//60}, {(s + w + dr)%60})
+R: Dry by {s + w + dr:t}.
+R: All done at {s + w + dr:t}.
+
+=== laundromat-coins
+n = 2..5
+p = 3.50..6.00 / 0.50
+d = 1.00..2.50 / 0.50
+Q: At the laundromat, a wash is {p:2} and a dryer run is {d:2}. I've got {n:w} loads to do, both wash and dry. What do I need?
+V: answer {n} * ({p} + {d})
+A: {n*p + n*d}
+R: You need {n*p + n*d:2}.
+R: Bring {n*p + n*d:2} in coins.
+
+=== scarf-yarn-balls
+L = 150..200 / 10
+g = 100 | 120 | 150
+m = 80 | 100 | 125
+bl = 50 | 100
+Q: Knitting a scarf {L} cm long. My test piece used {g} g of yarn for {m} cm of length. Balls are {bl} g. How many balls?
+V: answer ceiling({L} cm / {m} cm * {g} g / {bl} g)
+A: {ceil(Fraction(L*g, m*bl))}
+R: {ceil(Fraction(L*g, m*bl))} balls of yarn.
+R: Buy {ceil(Fraction(L*g, m*bl))} balls.
+Q: make it {L + 50} cm, it's for my tall son
+V: answer ceiling({L + 50} cm / {m} cm * {g} g / {bl} g)
+A: {ceil(Fraction((L + 50)*g, m*bl))}
+R: Then {ceil(Fraction((L + 50)*g, m*bl))} balls.
+
+=== cast-on-stitches
+s = 18..24
+w = 40..60 / 5
+Q: Gauge is {s} stitches per 10 cm. I want the blanket {w} cm wide. How many stitches to cast on?
+V: answer round({s} / 10 * {w})
+A: {dec(Fraction(s*w, 10), 0)}
+R: Cast on {dec(Fraction(s*w, 10), 0)} stitches.
+R: About {dec(Fraction(s*w, 10), 0)} stitches.
+Q: and {w + 10} cm wide?
+V: answer round({s} / 10 * {w + 10})
+A: {dec(Fraction(s*(w + 10), 10), 0)}
+R: Cast on {dec(Fraction(s*(w + 10), 10), 0)} then.
+
+=== rows-for-length
+r = 26..34
+L = 30..60 / 5
+Q: my tension is {r} rows to 10 cm and the sleeve has to be {L} cm. rows?
+V: answer round({r} / 10 * {L})
+A: {dec(Fraction(r*L, 10), 0)}
+R: About {dec(Fraction(r*L, 10), 0)} rows.
+R: Knit {dec(Fraction(r*L, 10), 0)} rows.
+
+=== cushion-covers-fabric
+n = 2..6
+s = 40 | 45 | 50
+a = 2 | 3
+Q: Sewing {n:w} square cushion covers, {s} cm cushions. Each cover is a front and a back, and I add {a} cm all round for seams. How much fabric area in square metres?
+V: answer {n} * 2 * ({s} cm + 2 * {a} cm) * ({s} cm + 2 * {a} cm) in m^2
+A: {n*2*(s + 2*a)**2/10000} m^2
+R: {n*2*(s + 2*a)**2/10000} m² of fabric.
+R: About {n*2*(s + 2*a)**2/10000} square metres.
+
+=== bunting-flags
+L = 3..10
+f = 20 | 25
+g = 5 | 10
+Q: How many flags for {L} m of bunting if each flag is {f} cm wide with a {g} cm gap after it?
+V: answer floor({L} m / ({f} cm + {g} cm))
+A: {floor(Fraction(L*100, f + g))}
+R: {floor(Fraction(L*100, f + g))} flags.
+R: You can fit {floor(Fraction(L*100, f + g))} flags.
+Q: without gaps?
+V: answer floor({L} m / {f} cm)
+A: {floor(Fraction(L*100, f))}
+R: Then {floor(Fraction(L*100, f))} flags.
+
+=== hem-trousers
+l = 100..115
+w = 92..104
+if l > w
+Q: The trousers are {l} cm long and I need {w} cm. How much do I take off before the hem?
+V: answer {l} cm - {w} cm
+A: {l - w} cm
+R: Take off {l - w} cm.
+R: Shorten them by {l - w} cm.
+
+=== quilt-squares
+qw = 120 | 160 | 200
+qh = 160 | 200 | 240
+s = 10 | 20
+Q: Patchwork quilt {qw} by {qh} cm, squares {s} cm finished. How many squares do I cut?
+V: answer ({qw} cm / {s} cm) * ({qh} cm / {s} cm)
+A: {Fraction(qw, s) * Fraction(qh, s)}
+R: {Fraction(qw, s) * Fraction(qh, s)} squares.
+R: Cut {Fraction(qw, s) * Fraction(qh, s)} of them.
+Q: and with {s*2} cm squares
+V: answer ({qw} cm / {s*2} cm) * ({qh} cm / {s*2} cm)
+A: {Fraction(qw, 2*s) * Fraction(qh, 2*s)}
+R: {Fraction(qw, 2*s) * Fraction(qh, 2*s)} squares.
+
+=== yarn-left-skein
+sk = 200..400 / 50
+h = 60..120 / 10
+n = 2 | 3
+if n * h < sk
+Q: The skein has {sk} m of yarn. Each hat takes {h} m. After {n:w} hats, what's left?
+V: answer {sk} m - {n} * {h} m
+A: {sk - n*h} m
+R: {sk - n*h} m left.
+R: You'll still have {sk - n*h} metres.
+
+=== buttons-shirts
+s = 3..6
+b = 6 | 7 | 8
+c = 12 | 20 | 24
+Q: Making {s:w} shirts, {b} buttons on each. Buttons come in cards of {c}. Cards?
+V: answer ceiling({s} * {b} / {c})
+A: {ceil(Fraction(s*b, c))}
+R: {ceil(Fraction(s*b, c))} card{ceil(Fraction(s*b, c)):s}.
+R: Pick up {ceil(Fraction(s*b, c))} card{ceil(Fraction(s*b, c)):s} of buttons.
+Q: how many buttons spare after
+V: answer ceiling({s} * {b} / {c}) * {c} - {s} * {b}
+A: {ceil(Fraction(s*b, c))*c - s*b}
+R: {ceil(Fraction(s*b, c))*c - s*b} spare buttons.
+
+=== sofa-through-door
+d = 70..90
+s = 75..95
+Q: Sofa is {s} cm deep, door frame is {d} cm wide. It goes in feet first, so only the depth matters. Will it go through?
+V: answer {s} cm <= {d} cm
+A: {'true' if s <= d else 'false'}
+R: {'Yes, it fits through.' if s <= d else 'No, it is too deep for that door.'}
+R: {'It will go through.' if s <= d else 'It will not fit, sorry.'}
+
+=== fridge-in-gap
+g = 58..62
+f = 59.5 | 60 | 60.5
+if g >= f
+Q: There's a {g} cm gap in the kitchen units and the new fridge is {f} cm wide. Does it fit and by how much?
+V: answer {g} cm - {f} cm
+A: {g - f} cm
+R: It fits with {g - f} cm to spare.
+R: Yes, {g - f} cm of room.
+
+=== suitcase-weight
+l = 20 | 23
+items = 15..22 / 0.5
+if l >= items
+Q: Airline lets me take {l} kg. My suitcase weighs {items} kg packed. How much more can I squeeze in?
+V: answer {l} kg - {items} kg
+A: {l - items} kg
+R: You can add {l - items} kg.
+R: {l - items} kg of room left.
+
+=== rug-in-room
+rl = 160 | 200 | 230
+rw = 120 | 140 | 160
+ml = 2.5..4 / 0.5
+mw = 2..3.5 / 0.5
+Q: Room is {ml} by {mw} metres. Thinking of a {rl} x {rw} cm rug. How much floor is left uncovered?
+V: answer {ml} m * {mw} m - {rl} cm * {rw} cm in m^2
+A: {ml*mw - rl*rw/10000} m^2
+R: {ml*mw - rl*rw/10000} m² stays bare.
+R: About {ml*mw - rl*rw/10000} square metres uncovered.
+
+=== enough-flour
+h = 1 | 1.5 | 2
+b = 350..500 / 50
+n = 3..5
+Q: I've got {h} kg flour. Each loaf takes {b} g. Is that enough for {n:w} loaves?
+V: answer (needed: {n} * {b} g in kg, enough: {n} * {b} g <= {h} kg)
+A: (needed: {n*b/1000} kg, enough: {'true' if n*b <= h*1000 else 'false'})
+R: You need {n*b/1000} kg, so {'yes, enough' if n*b <= h*1000 else 'no, not quite enough'}.
+R: {'Enough' if n*b <= h*1000 else 'Short'}: {n} loaves use {n*b/1000} kg.
+
+=== bed-up-stairs
+l = 190 | 200
+h = 180..210 / 5
+Q: The mattress is {l} cm long. The ceiling over the stairwell is {h} cm. Can we carry it up standing on end?
+V: answer {l} cm <= {h} cm
+A: {'true' if l <= h else 'false'}
+R: {'Yes, it clears the ceiling.' if l <= h else 'No, it will not stand up there.'}
+R: {'It fits upright.' if l <= h else 'Too tall to carry upright.'}
+
+=== chili-for-twelve
+s = 4 | 6
+n = 10..24
+m = 500 | 750 | 1000
+if m * n % s == 0
+Q: chili recipe: {m} g mince for {s}. it's the office potluck, {n} people. mince total?
+V: answer {m} g / {s} * {n} in kg
+A: {m*n/s/1000} kg
+R: {m*n/s/1000} kg of mince.
+R: Get {m*n/s/1000} kg.
+
+=== brownie-tray-squares
+w = 20 | 24 | 30
+l = 30 | 32 | 36
+c = 4 | 5 | 6
+Q: My tray is {w} by {l} cm and I cut the brownies into {c} cm squares. How many squares?
+V: answer ({w} cm div {c} cm) * ({l} cm div {c} cm)
+A: {(w // c) * (l // c)}
+R: {(w // c) * (l // c)} brownies.
+R: You'll get {(w // c) * (l // c)} squares.
+
+=== roast-veg-portions
+k = 1.5..3 / 0.5
+p = 200 | 250 | 300
+Q: There's {k} kg of roast veg, and each plate gets about {p} g. How many plates is that?
+V: answer floor({k} kg / {p} g)
+A: {floor(k*1000/p)}
+R: {floor(k*1000/p)} plates.
+R: Enough for {floor(k*1000/p)} people.
+
+=== lemonade-jugs
+n = 12..30
+g = 250 | 300
+j = 1.5 | 2
+Q: Kids' party lemonade, two glasses each for {n} kids, {g} ml a glass. My jug holds {j} L. How many jugfuls?
+V: answer ceiling({n} * 2 * {g} mL / {j} L)
+A: {ceil(Fraction(n*2*g, int(j*1000)))}
+R: {ceil(Fraction(n*2*g, int(j*1000)))} jugfuls.
+R: Mix {ceil(Fraction(n*2*g, int(j*1000)))} jugs.
+
+=== gravy-granules
+g = 4 | 5
+x = 250..1000 / 50
+if x * g % 100 == 0
+Q: The gravy tub says {g} g of granules for every 100 ml of boiling water. I want {x} ml of gravy, how much do I spoon in?
+V: answer {g} g / 100 mL * {x} mL
+A: {g*x/100} g
+R: Use {g*x/100} g of granules.
+R: {g*x/100} g for {x} ml.
+
+=== porridge-week
+o = 40 | 50 | 60
+n = 2..4
+b = 1 | 1.5
+Q: {n:c} of us eat porridge every morning, {o} g of oats each. Does a {b} kg bag get us through a week?
+V: answer (needed: {n} * {o} g * 7 in kg, enough: {n} * {o} g * 7 <= {b} kg)
+A: (needed: {n*o*7/1000} kg, enough: {'true' if n*o*7 <= b*1000 else 'false'})
+R: A week takes {n*o*7/1000} kg, so {'yes, the bag lasts' if n*o*7 <= b*1000 else 'no, you will run out'}.
+R: {'It lasts' if n*o*7 <= b*1000 else 'Not quite'}: you need {n*o*7/1000} kg.
+
+=== cupcakes-cost-each
+fl = 1.20..2.50 / 0.10
+su = 0.90..1.80 / 0.10
+bu = 1.80..3.20 / 0.10
+eg = 1.50..2.80 / 0.10
+n = 12 | 18 | 24
+Q: flour {fl:2}, sugar {su:2}, butter {bu:2}, eggs {eg:2}. that made {n} cupcakes. cost per cupcake?
+V: answer round(({fl} + {su} + {bu} + {eg}) / {n}, 2)
+A: {dec((fl + su + bu + eg)/n, 2)}
+R: About {dec((fl + su + bu + eg)/n, 2):2} each.
+R: Each cupcake cost roughly {dec((fl + su + bu + eg)/n, 2):2}.
+
+=== mince-pie-tins
+p = 30..60
+t = 12 | 24
+Q: I'm doing {p} mince pies and my tins have {t} holes each. I've only got one tin. How many times do I fill it?
+V: answer ceiling({p} / {t})
+A: {ceil(Fraction(p, t))}
+R: {ceil(Fraction(p, t))} rounds in the oven.
+R: Fill it {ceil(Fraction(p, t))} times.
+
+=== spice-tsp-to-ml
+t = 2..6
+Q: If a teaspoon is 5 ml, how many ml is {t:w} teaspoons of vanilla?
+V: answer {t} * 5 mL
+A: {t*5} mL
+R: {t*5} mL of vanilla.
+R: That's {t*5} ml.
+
+=== grams-to-cups-flour
+g = 240..600 / 60
+c = 120 | 125
+Q: A cup of flour weighs about {c} g, they say. How many cups for {g} g?
+V: answer round({g} / {c}, 2)
+A: {dec(Fraction(g, c), 2)}
+R: About {dec(Fraction(g, c), 2)} cups.
+R: Roughly {dec(Fraction(g, c), 2)} cups of flour.
+
+=== marathon-baking-sheets
+c = 80..150
+r = 4 | 5
+k = 4 | 5 | 6
+Q: Cookie dough makes {c} cookies. My sheet fits {r} rows of {k}. Sheets to bake them all?
+V: answer ceiling({c} / ({r} * {k}))
+A: {ceil(Fraction(c, r*k))}
+R: {ceil(Fraction(c, r*k))} sheets.
+R: Bake {ceil(Fraction(c, r*k))} sheetfuls.
+
+=== bake-sale-profit
+n = 24..60
+p = 0.50..2.00 / 0.25
+c = 8.00..25.00 / 0.50
+Q: Sold all {n} flapjacks at {p:2} each. Ingredients cost me {c:2}. How much did the school actually make?
+V: answer {n} * {p} - {c}
+A: {n*p - c}
+R: The school made {n*p - c:2}.
+R: {n*p - c:2} profit for the school.
+
+=== kilos-of-apples-pies
+p = 3..6
+a = 600..900 / 50
+Q: A pie takes {a} g of apples and I'm making {p:w} for the harvest fair. Kilos of apples to pick?
+V: answer {p} * {a} g in kg
+A: {p*a/1000} kg
+R: Pick {p*a/1000} kg of apples.
+R: {p*a/1000} kg will make {p:w} pies.
+
+=== stock-cubes
+s = 1.5..4 / 0.5
+c = 0.5 | 1
+Q: One stock cube makes {c} L. I'm making {s} litres of soup. How many cubes?
+V: answer ceiling({s} L / {c} L)
+A: {ceil(s/c)}
+R: {ceil(s/c)} stock cubes.
+R: Crumble in {ceil(s/c)} cubes.
+
+=== tea-bags-month
+d = 3..8
+n = 2 | 3
+b = 40 | 80 | 160
+Q: {n:c} people in the house, each drinks about {d} cups of tea a day. How many days does a box of {b} tea bags last?
+V: answer floor({b} / ({n} * {d}))
+A: {floor(Fraction(b, n*d))}
+R: About {floor(Fraction(b, n*d))} days.
+R: Roughly {floor(Fraction(b, n*d))} days per box.
+
+=== wallpaper-rolls
+p = 10..16
+h = 2.4 | 2.5 | 2.6
+rw = 0.53
+rl = 10
+Q: Wallpaper roll is {rl} m long and {rw} m wide. The room's walls add up to {p} m round and they're {h} m high. Each roll gives how many full drops, and how many rolls do I need?
+V: let drops = {rl} m div {h} m
+  let strips = ceiling({p} m / {rw} m)
+  answer (drops_per_roll: drops, rolls: ceiling(strips / drops))
+A: (drops_per_roll: {floor(Fraction(rl)/h)}, rolls: {ceil(ceil(p/rw)/floor(Fraction(rl)/h))})
+R: {floor(Fraction(rl)/h)} drops a roll, so {ceil(ceil(p/rw)/floor(Fraction(rl)/h))} rolls.
+R: Buy {ceil(ceil(p/rw)/floor(Fraction(rl)/h))} rolls; each gives {floor(Fraction(rl)/h)} drops.
+
+=== grout-bags
+a = 3..10
+g = 0.3 | 0.4 | 0.5
+b = 1 | 2.5
+Q: Grout works out at about {g} kg per m² for my tiles. Wall's {a} m². Bags are {b} kg. How many bags?
+V: answer ceiling({a} * {g} / {b})
+A: {ceil(a*g/b)}
+R: {ceil(a*g/b)} bag{ceil(a*g/b):s} of grout.
+R: You'll need {ceil(a*g/b)} bag{ceil(a*g/b):s}.
+
+=== tile-adhesive
+a = 4..12
+r = 3 | 4 | 5
+b = 10 | 20
+Q: adhesive needs {r} kg a square metre. floor is {a} m². tubs of {b} kg. how many tubs
+V: answer ceiling({a} * {r} / {b})
+A: {ceil(Fraction(a*r, b))}
+R: {ceil(Fraction(a*r, b))} tub{ceil(Fraction(a*r, b)):s}.
+R: Grab {ceil(Fraction(a*r, b))} tub{ceil(Fraction(a*r, b)):s}.
+Q: and if a tub is {b + 5} kg
+V: answer ceiling({a} * {r} / {b + 5})
+A: {ceil(Fraction(a*r, b + 5))}
+R: Then {ceil(Fraction(a*r, b + 5))} tub{ceil(Fraction(a*r, b + 5)):s}.
+
+=== paint-cost-two-rooms
+a = 30..50
+b = 25..45
+cov = 12 | 14
+tin = 2.5
+pr = 18..32
+Q: Two rooms: walls are {a} m² in one and {b} m² in the other. Two coats everywhere. A {tin} L tin covers {cov} m² per litre and costs £{pr}. What's the paint bill?
+V: answer ceiling(({a} + {b}) * 2 / {cov} / {tin}) * {pr}
+A: {ceil(Fraction((a + b)*2, cov)/Fraction('2.5'))*pr}
+R: The paint comes to £{ceil(Fraction((a + b)*2, cov)/Fraction('2.5'))*pr}.
+R: £{ceil(Fraction((a + b)*2, cov)/Fraction('2.5'))*pr} for the lot.
+
+=== wardrobe-height
+c = 230..250 / 5
+w = 200..240 / 5
+if c > w + 10
+Q: Flat-pack wardrobe is {w} cm tall and our ceiling is {c} cm. When it's built how much gap is left at the top?
+V: answer {c} cm - {w} cm
+A: {c - w} cm
+R: {c - w} cm gap above it.
+R: You'll have {c - w} cm to spare.
+Q: and if I put it on 10 cm feet?
+V: answer {c} cm - {w} cm - 10 cm
+A: {c - w - 10} cm
+R: {c - w - 10} cm gap then.
+
+=== shelf-brackets-spacing
+L = 90..180 / 10
+n = 3 | 4
+if L % (n - 1) == 0
+Q: Long shelf, {L} cm, I want {n:w} brackets evenly with one at each end. How far apart?
+V: answer {L} cm / ({n} - 1)
+A: {Fraction(L, n - 1)} cm
+R: Space them {Fraction(L, n - 1)} cm apart.
+R: {Fraction(L, n - 1)} cm between brackets.
+
+=== picture-row-spacing
+W = 200..320 / 10
+n = 3 | 4
+f = 40 | 50
+if (W - n*f) % (n + 1) == 0
+Q: Hanging {n:w} frames, each {f} cm wide, on a wall {W} cm across, the same gap between them and at both ends. Gap size?
+V: answer ({W} cm - {n} * {f} cm) / ({n} + 1)
+A: {Fraction(W - n*f, n + 1)} cm
+R: Leave {Fraction(W - n*f, n + 1)} cm each time.
+R: Gaps of {Fraction(W - n*f, n + 1)} cm.
+
+=== copper-pipe-cuts
+L = 2 | 3
+p = 35..65 / 5
+n = 4..9
+Q: I need {n:w} bits of pipe, each {p} cm. Pipe comes in {L} m lengths. Will one length do?
+V: answer (needed: {n} * {p} cm, one_length: {n} * {p} cm <= {L} m)
+A: (needed: {n*p} cm, one_length: {'true' if n*p <= L*100 else 'false'})
+R: You need {n*p} cm, so {'one length does it' if n*p <= L*100 else 'you need more than one length'}.
+R: {'Yes' if n*p <= L*100 else 'No'}: {n*p} cm in total.
+
+=== header-tank-hours
+t = 1000..3000 / 500
+f = 10 | 12 | 15 | 20
+Q: Filling the new {t} litre tank off the garden tap, which gives about {f} L a minute. How many hours is that?
+V: answer round({t} L / ({f} L / 1 min) / 1 h, 1)
+A: {dec(Fraction(t, f*60), 1)}
+R: About {dec(Fraction(t, f*60), 1)} hours.
+R: Roughly {dec(Fraction(t, f*60), 1)} h of running the tap.
+Q: and if the neighbour runs a hose over from their own tap too, with the same flow again?
+V: answer round({t} L / (2 * {f} L / 1 min) / 1 h, 1)
+A: {dec(Fraction(t, 2*f*60), 1)}
+R: Then about {dec(Fraction(t, 2*f*60), 1)} hours.
+
+=== litres-per-shower
+m = 6..12
+f = 8..12
+d = 4 | 5
+Q: My shower runs {f} litres a minute and I'm in there {m} minutes. With {d:w} of us showering every day, how many litres a day?
+V: answer {d} * {m} * {f} L
+A: {d*m*f} L
+R: {d*m*f} litres a day.
+R: Your household showers away {d*m*f} L daily.
+Q: what if everyone cut it to {m - 2} minutes
+V: answer {d} * ({m} - 2) * {f} L
+A: {d*(m - 2)*f} L
+R: Then {d*(m - 2)*f} L a day.
+R: Down to {d*(m - 2)*f} litres.
+
+=== rice-water-ratio
+r = 1.5..3 / 0.5
+k = 1.5 | 2
+Q: I go {k} cups of water for every cup of rice. Cooking {r} cups of rice. Water?
+V: answer {r} * {k}
+A: {r*k}
+R: {r*k} cups of water.
+R: Add {r*k} cups.
+
+=== coffee-beans-week
+g = 15..20
+c = 2..5
+b = 250 | 500 | 1000
+Q: Each cup of filter coffee is {g} g of beans and I drink {c:w} a day. How many days does a {b} g bag last?
+V: answer floor({b} g / ({c} * {g} g))
+A: {floor(Fraction(b, c*g))}
+R: About {floor(Fraction(b, c*g))} days.
+R: {floor(Fraction(b, c*g))} days of coffee.
+Q: and if I cut down to one a day?
+V: answer floor({b} g / {g} g)
+A: {floor(Fraction(b, g))}
+R: Then {floor(Fraction(b, g))} days.
+Q: the bag costs 9.50, so per cup?
+V: answer round(9.50 / ({b} / {g}), 2)
+A: {dec(Fraction('9.5')*g/b, 2)}
+R: About {dec(Fraction('9.5')*g/b, 2):2} a cup.
+
+=== baby-bottles-day
+b = 120..210 / 30
+n = 5..8
+Q: Baby has {n:w} bottles a day, {b} ml each. How much formula milk is that in litres?
+V: answer {n} * {b} mL in L
+A: {n*b/1000} L
+R: {n*b/1000} L a day.
+R: That's {n*b/1000} litres of milk.
+
+=== bin-bags-month
+w = 2 | 3
+k = 4 | 5
+r = 20 | 30 | 50
+Q: we fill {w:w} bin bags a week, {k:w} weeks in the month we're counting. how many rolls of {r} do we need for that month
+V: answer ceiling({w} * {k} / {r})
+A: {ceil(Fraction(w*k, r))}
+R: {ceil(Fraction(w*k, r))} roll{ceil(Fraction(w*k, r)):s}.
+R: Just {ceil(Fraction(w*k, r))} roll{ceil(Fraction(w*k, r)):s}.
+
+=== toilet-roll-stock
+p = 2..5
+r = 9 | 12 | 24
+d = 3..6
+Q: {p:c} people at home, each gets through a roll every {d} days, roughly. A pack has {r}. How many days does a pack last?
+V: answer floor({r} / ({p} / {d}))
+A: {floor(Fraction(r*d, p))}
+R: About {floor(Fraction(r*d, p))} days.
+R: A pack lasts {floor(Fraction(r*d, p))} days.
+Q: how many packs for a 90 day stretch?
+V: answer ceiling(90 * {p} / {d} / {r})
+A: {ceil(Fraction(90*p, d*r))}
+R: {ceil(Fraction(90*p, d*r))} packs.
+
+=== freezer-full
+f = 60..120 / 10
+b = 2 | 3
+if f % b == 0
+Q: Our chest freezer holds {f} litres and a bag of frozen peas takes up about {b} L. Ridiculous question, but how many bags of peas would fill it?
+V: answer {f} L / {b} L
+A: {Fraction(f, b)}
+R: About {Fraction(f, b)} bags of peas.
+R: {Fraction(f, b)} bags, in theory.
+
+=== lunch-box-week
+k = 2 | 3
+p = 1.20..3.50 / 0.10
+Q: Making lunches for {k:w} kids, five school days, and each lunch costs me about {p:2}. Week total?
+V: answer {k} * 5 * {p}
+A: {k*5*p}
+R: About {k*5*p:2} a week.
+R: {k*5*p:2} for the school week.
+Q: and they each want a juice box every day too, those are 0.50
+V: answer {k} * 5 * ({p} + 0.50)
+A: {k*5*(p + Fraction('0.5'))}
+R: Then {k*5*(p + Fraction('0.5')):2} a week.
+
+=== stone-to-kg
+s = 9..16
+Q: My dad still weighs himself in stone. He says {s:w} stone. What's that in kg?
+V: answer round({s} st / 1 kg, 1)
+A: {dec(s*14*Fraction('0.45359237'), 1)}
+R: About {dec(s*14*Fraction('0.45359237'), 1)} kg.
+R: Roughly {dec(s*14*Fraction('0.45359237'), 1)} kilos.
+
+=== pints-to-ml-us
+p = 1..4
+Q: US recipe: {p:w} pint{p:s} of cream. They mean American pints. How many ml?
+V: answer round({p} us_pint / 1 mL)
+A: {dec(p*Fraction('473.176473'), 0)}
+R: About {dec(p*Fraction('473.176473'), 0)} mL of cream.
+R: Roughly {dec(p*Fraction('473.176473'), 0)} ml.
+
+=== bread-flour-pounds
+k = 1 | 1.5 | 2 | 3
+Q: bag of bread flour is {k} kg. how many pounds is that, rounded to one place
+V: answer round({k} kg / 1 lb, 1)
+A: {dec(k/Fraction('0.45359237'), 1)}
+R: About {dec(k/Fraction('0.45359237'), 1)} lb.
+R: {dec(k/Fraction('0.45359237'), 1)} pounds of flour.
+
+=== jam-sugar-ratio
+f = 1..3 / 0.5
+Q: For jam I go equal weight of sugar to fruit, and I've picked {f} kg of blackberries. How much sugar, and how much goes into the pan in total?
+V: answer (sugar: {f} kg, total: {f} kg + {f} kg)
+A: (sugar: {f} kg, total: {2*f} kg)
+R: {f} kg of sugar, {2*f} kg in the pan altogether.
+R: Sugar {f} kg; together that's {2*f} kg.
+
+=== cake-for-crowd-ratio
+s = 8 | 10 | 12
+n = 30..60 / 5
+Q: One cake serves {s}. Wedding tea for {n} guests. How many cakes do I bake, rounding up?
+V: answer ceiling({n} / {s})
+A: {ceil(Fraction(n, s))}
+R: Bake {ceil(Fraction(n, s))} cakes.
+R: {ceil(Fraction(n, s))} cakes.
+Q: what about if we want a second slice for half of them
+V: answer ceiling(({n} + {n} / 2) / {s})
+A: {ceil(Fraction(3*n, 2*s))}
+R: Then {ceil(Fraction(3*n, 2*s))} cakes.
+R: Make it {ceil(Fraction(3*n, 2*s))}.
+
+=== lemon-juice
+l = 30..45 / 5
+n = 150..300 / 30
+Q: one lemon gives about {l} ml of juice. lemon curd recipe says {n} ml. how many lemons?
+V: answer ceiling({n} / {l})
+A: {ceil(Fraction(n, l))}
+R: {ceil(Fraction(n, l))} lemons.
+R: Squeeze {ceil(Fraction(n, l))} lemons.
+
+=== dog-walk-weekly-miles
+m = 1..2.5 / 0.5
+k = 2 | 3
+Q: We walk the dog {m} miles, {k:w} times a day. In a week, how many km does she do?
+V: answer round({m} * {k} * 7 mi / 1 km, 1)
+A: {dec(m*k*7*Fraction('1.609344'), 1)}
+R: About {dec(m*k*7*Fraction('1.609344'), 1)} km a week.
+R: Roughly {dec(m*k*7*Fraction('1.609344'), 1)} km of walkies.
+
+=== moving-van-loads
+b = 40..90
+v = 25 | 30 | 35
+Q: About {b} boxes plus the furniture. The van takes {v} boxes a trip once the furniture's in. How many trips?
+V: answer ceiling({b} / {v})
+A: {ceil(Fraction(b, v))}
+R: {ceil(Fraction(b, v))} trips.
+R: Plan on {ceil(Fraction(b, v))} runs with the van.
+
+=== garden-hose-length
+d = 15..35
+h = 15 | 20 | 25 | 30
+if h >= d
+Q: Far end of the garden is {d} metres from the tap. Hoses come in {h} m. How much hose is left over at the far end?
+V: answer {h} m - {d} m
+A: {h - d} m
+R: It reaches with {h - d} m spare.
+R: {h - d} m to spare.
+
+=== tumble-socks
+p = 6..14
+Q: Sorted the laundry, {p} pairs of socks plus three odd ones. How many socks altogether?
+V: answer {p} * 2 + 3
+A: {2*p + 3}
+R: {2*p + 3} socks.
+R: That's {2*p + 3} socks, odd ones included.
+
+=== ironing-time
+s = 8..20
+m = 3..6
+st = 1200..1260 / 5
+Q: I've got {s} shirts and each takes me about {m:w} minutes to iron. Starting now, {st:t}. When am I done?
+V: answer time({st//60}, {st%60}) + {s} * {m} min
+A: time({(st + s*m)//60 % 24}, {(st + s*m)%60})
+R: Done at {(st + s*m) % 1440:t}.
+R: You'll finish at {(st + s*m) % 1440:t}.
+
+=== sweater-yarn-cost
+b = 8..14
+p = 3.50..9.00 / 0.50
+d = 10 | 15 | 20
+Q: Sweater pattern wants {b} balls of wool at {p:2} each, and the shop gives {d}% off if you buy the lot. What do I pay?
+V: answer round({b} * {p} * (100% - {d}%), 2)
+A: {dec(b*p*(100 - d)/100, 2)}
+R: You pay {dec(b*p*(100 - d)/100, 2):2}.
+R: {dec(b*p*(100 - d)/100, 2):2} after the discount.
+
+=== elastic-waistbands
+n = 3..8
+w = 60..80 / 2
+o = 2 | 3
+Q: Sewing pyjama bottoms for {n:w} kids, waists about {w} cm, and I add {o} cm overlap to each elastic. Total elastic?
+V: answer {n} * ({w} cm + {o} cm) in m
+A: {n*(w + o)/100} m
+R: {n*(w + o)/100} m of elastic.
+R: Buy {n*(w + o)/100} metres.
+
+=== fence-paint-both-sides
+p = 8..16
+w = 1.8
+h = 1.2 | 1.5 | 1.8
+cov = 5 | 6
+Q: {p} fence panels, {w} m wide, {h} m tall. I'm painting both sides this time, one coat, {cov} m² per litre. Litres?
+V: answer round({p} * {w} * {h} * 2 / {cov}, 1)
+A: {dec(p*Fraction('1.8')*h*2/cov, 1)}
+R: About {dec(p*Fraction('1.8')*h*2/cov, 1)} litres.
+R: Roughly {dec(p*Fraction('1.8')*h*2/cov, 1)} L of paint.
+Q: just one side then?
+V: answer round({p} * {w} * {h} / {cov}, 1)
+A: {dec(p*Fraction('1.8')*h/cov, 1)}
+R: About {dec(p*Fraction('1.8')*h/cov, 1)} litres.
+
+=== tiles-around-bath
+l = 1.5 | 1.7 | 1.8
+h = 3..6
+t = 10 | 15 | 20
+Q: A row of tiles round the top of the bath, it's {l} m long, and I want {h:w} rows high. Tiles {t} cm square. How many?
+V: answer ceiling({l} m / {t} cm) * {h}
+A: {ceil(l*100/t)*h}
+R: {ceil(l*100/t)*h} tiles.
+R: You'll need {ceil(l*100/t)*h}.
+
+=== room-in-square-feet
+l = 3..6
+w = 2.5..4.5 / 0.5
+Q: Landlord's ad wants the bedroom size in square feet. It's {l} by {w} metres.
+V: answer round({l} m * {w} m / 1 ft^2)
+A: {dec(l*w/Fraction('0.09290304'), 0)}
+R: About {dec(l*w/Fraction('0.09290304'), 0)} square feet.
+R: Roughly {dec(l*w/Fraction('0.09290304'), 0)} sq ft.
+
+=== shelf-load
+s = 20..40
+k = 0.3..0.8 / 0.1
+n = 30..60
+Q: The shelf is rated for {s} kg. My cookbooks are about {k} kg each and I have {n}. Too much?
+V: answer (load: {n} * {k} kg, ok: {n} * {k} kg <= {s} kg)
+A: (load: {n*k} kg, ok: {'true' if n*k <= s else 'false'})
+R: They weigh {n*k} kg, so {'the shelf is fine' if n*k <= s else 'that is too much for one shelf'}.
+R: {'Fine' if n*k <= s else 'Too heavy'}: {n*k} kg of books.
+
+=== broom-handle-cut
+L = 120..150 / 5
+w = 100..115
+Q: Broom handle is {L} cm, I want it {w} cm for my gran. Cut off how much?
+V: answer {L} cm - {w} cm
+A: {L - w} cm
+R: Cut off {L - w} cm.
+R: Saw {L - w} cm off.
+
+=== dowel-pegs
+d = 90 | 100 | 120
+p = 7 | 8 | 9 | 11
+if d % p != 0
+Q: Making pegs from a {d} cm dowel, {p} cm each. How many pegs and how much is wasted?
+V: answer (pegs: {d} cm div {p} cm, waste: {d} cm mod {p} cm)
+A: (pegs: {d // p}, waste: {d % p} cm)
+R: {d // p} pegs, {d % p} cm wasted.
+R: You get {d // p} pegs with {d % p} cm left.
+
+=== pond-liner
+l = 2..4
+w = 1.5..3 / 0.5
+d = 0.5 | 0.6 | 0.8
+Q: Pond liner size rule is length plus twice the depth, by width plus twice the depth. Pond's {l} m by {w} m and {d} m deep. What size liner?
+V: answer (length: {l} m + 2 * {d} m, width: {w} m + 2 * {d} m)
+A: (length: {l + 2*d} m, width: {w + 2*d} m)
+R: A liner {l + 2*d} m by {w + 2*d} m.
+R: Get one {l + 2*d} by {w + 2*d} metres.
+
+=== pond-litres
+l = 2..4
+w = 1.5..3 / 0.5
+d = 0.5 | 0.6 | 0.8
+Q: If the pond is a box, {l} m long, {w} m wide, {d} m deep, roughly how many litres when full?
+V: answer {l} m * {w} m * {d} m in L
+A: {l*w*d*1000} L
+R: About {l*w*d*1000} litres.
+R: Roughly {l*w*d*1000} L.
+
+=== bulbs-per-box
+b = 2 | 3 | 4
+r = 5 | 6
+k = 1..3
+Q: Each lamp takes {b:w} bulbs, there are {r:w} lamps in the house, and I want {k:w} spare. Bulbs?
+V: answer {b} * {r} + {k}
+A: {b*r + k}
+R: {b*r + k} bulbs.
+R: Get {b*r + k}, spares included.
+
+=== pet-weight-food-change
+c = 10 | 15 | 20
+f = 300..500 / 20
+if f * (100 - c) % 100 == 0
+Q: The vet wants Rex's food cut by {c}%. He's on {f} g a day right now. What's the new amount?
+V: answer {f} g * (100% - {c}%)
+A: {f*(100 - c)/100} g
+R: {f*(100 - c)/100} g a day.
+R: Drop him to {f*(100 - c)/100} g.
+
+=== cat-litter-weeks
+b = 10 | 15 | 20
+u = 1.5..3 / 0.5
+Q: We go through about {u} kg of cat litter a week. How many weeks is a {b} kg bag?
+V: answer floor({b} / {u})
+A: {floor(b/u)}
+R: About {floor(b/u)} weeks.
+R: {floor(b/u)} weeks per bag.
+
+=== christmas-ham-glaze
+w = 3..7
+m = 20 | 25 | 30
+if w * m % 15 == 0
+Q: Ham is {w:w} kilos and it wants {m} minutes per kilo. How long?
+V: answer {w} * {m} min in h
+A: {Fraction(w*m, 60)} h
+R: That's {Fraction(w*m, 60)} hours.
+R: {Fraction(w*m, 60)} h in the oven.
+Q: and the glaze goes on for the last 20 minutes, so how long before I glaze?
+V: answer {w} * {m} min - 20 min
+A: {w*m - 20} min
+R: Glaze it after {w*m - 20} minutes.
+R: {w*m - 20} min in, then glaze.
+
+=== mulled-wine
+b = 2..6
+g = 150 | 175 | 200
+Q: {b:c} bottles of red, 75 cl each, plus a litre of orange juice for the mulled wine. Glasses are {g} ml. How many glasses?
+V: answer floor(({b} * 75 cL + 1 L) / {g} mL)
+A: {floor(Fraction(b*750 + 1000, g))}
+R: About {floor(Fraction(b*750 + 1000, g))} glasses.
+R: {floor(Fraction(b*750 + 1000, g))} warm glasses.
+Q: and without the juice?
+V: answer floor({b} * 75 cL / {g} mL)
+A: {floor(Fraction(b*750, g))}
+R: Then {floor(Fraction(b*750, g))} glasses.
+
+=== bags-of-potatoes
+n = 8..20
+g = 200 | 250
+b = 2.5 | 5
+Q: Mash for {n}, {g} g potatoes a head, {b} kg bags. How many bags?
+V: answer ceiling({n} * {g} g / {b} kg)
+A: {ceil(Fraction(n*g, int(b*1000)))}
+R: {ceil(Fraction(n*g, int(b*1000)))} bag{ceil(Fraction(n*g, int(b*1000))):s}.
+R: Buy {ceil(Fraction(n*g, int(b*1000)))} bag{ceil(Fraction(n*g, int(b*1000))):s}.
+Q: oh and {n + 4} now, cousins are coming
+V: answer ceiling({n + 4} * {g} g / {b} kg)
+A: {ceil(Fraction((n + 4)*g, int(b*1000)))}
+R: Then {ceil(Fraction((n + 4)*g, int(b*1000)))} bag{ceil(Fraction((n + 4)*g, int(b*1000))):s}.
+
+=== loo-paint-quick
+w = 1.2..1.8 / 0.1
+l = 1.5..2.2 / 0.1
+h = 2.3 | 2.4
+Q: Tiny downstairs loo, {w} by {l} m, {h} m walls. Ignore the door. Wall area?
+V: answer 2 * ({w} m + {l} m) * {h} m
+A: {2*(w + l)*h} m^2
+R: {2*(w + l)*h} m² of wall.
+R: About {2*(w + l)*h} square metres.
+Q: a 1 L tester pot does 10 m², one coat, is it enough?
+V: answer 2 * ({w} m + {l} m) * {h} m <= 10 m^2
+A: {'true' if 2*(w + l)*h <= 10 else 'false'}
+R: {'Yes, one pot covers it.' if 2*(w + l)*h <= 10 else 'No, one pot will not cover it.'}
+
+=== vegetable-box-split
+k = 6..12
+p = 2 | 3 | 4
+if k % p == 0
+Q: The veg box has {k} kg of stuff and we split it between {p:w} households. Each gets?
+V: answer {k} kg / {p}
+A: {Fraction(k, p)} kg
+R: {Fraction(k, p)} kg each.
+R: Each household gets {Fraction(k, p)} kg.
+
+=== chopping-board-fit
+b = 40..55
+d = 45..60
+if b != d
+Q: Is a {b} cm chopping board going to fit in my dishwasher? The rack is {d} cm deep.
+V: answer {b} cm <= {d} cm
+A: {'true' if b <= d else 'false'}
+R: {'Yes, it fits.' if b <= d else 'No, it is too long for the rack.'}
+R: {'It goes in.' if b <= d else 'It sticks out, so hand-wash that one.'}
+Q: by how much?
+V: answer abs({d} cm - {b} cm)
+A: {abs(d - b)} cm
+R: {'There is ' + str(d - b) + ' cm of room.' if b < d else 'It is ' + str(b - d) + ' cm too long.'}
+
+=== bunk-ceiling
+c = 230..260 / 5
+b = 150..170 / 5
+Q: Top bunk mattress sits at {b} cm, ceiling's {c}. How much head room does the kid get?
+V: answer {c} cm - {b} cm
+A: {c - b} cm
+R: {c - b} cm of head room.
+R: About {c - b} cm above the mattress.
+
+=== duvet-size-inches
+w = 200 | 230 | 260
+l = 200 | 220
+Q: My duvet is {w} x {l} cm. The American website lists covers in inches. What size do I look for?
+V: answer (width: round({w} cm / 1 inch), length: round({l} cm / 1 inch))
+A: (width: {dec(w/Fraction('2.54'), 0)}, length: {dec(l/Fraction('2.54'), 0)})
+R: About {dec(w/Fraction('2.54'), 0)} by {dec(l/Fraction('2.54'), 0)} inches.
+R: Look for {dec(w/Fraction('2.54'), 0)} x {dec(l/Fraction('2.54'), 0)} inches.
+
+=== sourdough-hydration
+f = 400..600 / 50
+h = 65..80 / 5
+Q: Sourdough at {h}% hydration with {f} g of flour, so how much water?
+V: answer {h}% * {f} g
+A: {f*h/100} g
+R: {f*h/100} g of water.
+R: Use {f*h/100} g.
+
+=== salt-brine
+w = 2..5
+s = 5 | 6 | 8
+Q: brine for the turkey, {s} percent salt by weight, {w} litres of water so {w} kg. salt in grams?
+V: answer {s}% * {w} kg in g
+A: {s*w*10} g
+R: {s*w*10} g of salt.
+R: Dissolve {s*w*10} g.
+
+=== cheesecake-ratio
+c = 400..900 / 100
+r = 2 | 3
+if c % r == 0
+Q: My cheesecake rule is {r:w} parts cream cheese to one part biscuit base. Using {c} g cream cheese, how much biscuit?
+V: answer {c} g / {r}
+A: {Fraction(c, r)} g
+R: {Fraction(c, r)} g of biscuits.
+R: Crush {Fraction(c, r)} g.
+
+=== cordial-dilution
+w = 7..10
+g = 250 | 300
+Q: The squash bottle says one part cordial to {w} parts water. For a {g} ml glass how much cordial?
+V: answer round({g} mL / (1 + {w}) / 1 mL, 1)
+A: {dec(Fraction(g, 1 + w), 1)}
+R: About {dec(Fraction(g, 1 + w), 1)} mL of cordial.
+R: Roughly {dec(Fraction(g, 1 + w), 1)} ml, top up with water.
+
+=== flapjack-per-tray-cost
+b = 2.50..4.50 / 0.10
+n = 12 | 16 | 20
+Q: Each tray of flapjack costs me {b:2} in oats, butter and syrup and I cut it into {n}. What do I need to charge per piece just to break even?
+V: answer round({b} / {n}, 2)
+A: {dec(b/n, 2)}
+R: At least {dec(b/n, 2):2} a piece.
+R: Charge {dec(b/n, 2):2} to break even.
+
+=== kids-quilt-batting
+w = 100..140 / 10
+l = 120..160 / 10
+e = 5 | 10
+Q: Batting for a cot quilt {w} by {l} cm, plus {e} cm extra on every side. What size do I cut?
+V: answer (width: {w} cm + 2 * {e} cm, length: {l} cm + 2 * {e} cm)
+A: (width: {w + 2*e} cm, length: {l + 2*e} cm)
+R: Cut it {w + 2*e} by {l + 2*e} cm.
+R: {w + 2*e} x {l + 2*e} cm.
+
+=== beanie-yarn-grams
+h = 3..6
+g = 60..100 / 10
+Q: A beanie uses about {g} grams. I'm knitting {h:w} for the shelter. Grams of yarn?
+V: answer {h} * {g} g
+A: {h*g} g
+R: {h*g} g of yarn.
+R: About {h*g} grams for {h:w} hats.
+Q: and in 100 g balls
+V: answer ceiling({h} * {g} / 100)
+A: {ceil(Fraction(h*g, 100))}
+R: {ceil(Fraction(h*g, 100))} balls.
+
+=== towel-loads
+t = 12..30
+k = 6 | 8
+Q: Holiday let changeover: {t} towels and each load fits {k}. Loads?
+V: answer ceiling({t} / {k})
+A: {ceil(Fraction(t, k))}
+R: {ceil(Fraction(t, k))} loads.
+R: Run {ceil(Fraction(t, k))} washes.
+
+=== drying-rack
+r = 10..16
+s = 2..4
+n = 30..60
+if n - r * s > 1
+Q: Our airer has {r} rungs and fits about {s:w} items a rung. I've got {n} items out of the machine. How many won't fit?
+V: answer max({n} - {r} * {s}, 0)
+A: {max(n - r*s, 0)}
+R: {max(n - r*s, 0)} items won't fit.
+R: {max(n - r*s, 0)} need somewhere else to dry.
+
+=== bbq-charcoal
+n = 8..30
+c = 0.5 | 0.75
+b = 3 | 5
+Q: Rule of thumb from my uncle: {c} kg of charcoal per person. {n} coming. Bags are {b} kg.
+V: answer ceiling({n} * {c} / {b})
+A: {ceil(n*c/b)}
+R: {ceil(n*c/b)} bag{ceil(n*c/b):s} of charcoal.
+R: Bring {ceil(n*c/b)} bag{ceil(n*c/b):s}.
+
+=== burger-patties
+m = 1..3 / 0.5
+p = 120 | 150 | 180
+Q: Got {m} kg of mince, making {p} g patties. How many burgers?
+V: answer floor({m} kg / {p} g)
+A: {floor(m*1000/p)}
+R: {floor(m*1000/p)} burgers.
+R: You can shape {floor(m*1000/p)} patties.
+
+=== cocktail-sticks
+n = 20..60
+e = 3..5
+pk = 100 | 200
+Q: canapés: {e:w} per guest, {n} guests, a cocktail stick in each, sticks come {pk} to a box. one box enough?
+V: answer (sticks: {n} * {e}, enough: {n} * {e} <= {pk})
+A: (sticks: {n*e}, enough: {'true' if n*e <= pk else 'false'})
+R: You need {n*e} sticks, so {'one box is enough' if n*e <= pk else 'one box is not enough'}.
+R: {'Yes' if n*e <= pk else 'No'}: {n*e} sticks.
+
+=== napkins-folded
+g = 20..50
+f = 3 | 4
+Q: My mum wants each place set with {f:w} folded napkins, don't ask. {g} places. How many napkins in total?
+V: answer {g} * {f}
+A: {g*f}
+R: {g*f} napkins.
+R: Fold {g*f}, good luck.
+
+=== chairs-hire
+g = 40..90
+t = 6 | 8 | 10
+c = 1.50..3.00 / 0.25
+Q: Round tables seat {t}. {g} guests. Hire's {c:2} per chair and we need one per guest, plus how many tables?
+V: answer (tables: ceiling({g} / {t}), chairs_cost: {g} * {c})
+A: (tables: {ceil(Fraction(g, t))}, chairs_cost: {g*c})
+R: {ceil(Fraction(g, t))} tables, and the chairs cost {g*c:2}.
+R: Chairs come to {g*c:2}; you need {ceil(Fraction(g, t))} tables.
+
+=== sprinkler-time
+a = 40..120 / 10
+r = 10 | 15 | 20
+if a * r % 15 == 0
+Q: Lawn is {a} m² and wants about {r} mm of water a week. How many litres is that?
+V: answer {a} m^2 * {r} mm in L
+A: {a*r} L
+R: {a*r} litres a week.
+R: Give it {a*r} L weekly.
+Q: the sprinkler does 15 L a minute
+V: answer {a} m^2 * {r} mm / (15 L / 1 min) in min
+A: {Fraction(a*r, 15)} min
+R: About {Fraction(a*r, 15)} minutes of sprinkler.
+
+=== seed-potato-weight
+r = 3..6
+n = 8..12
+g = 60 | 70 | 80
+Q: {r:c} rows of {n} seed potatoes, each about {g} g. What weight of seed potatoes do I buy?
+V: answer {r} * {n} * {g} g in kg
+A: {r*n*g/1000} kg
+R: {r*n*g/1000} kg.
+R: About {r*n*g/1000} kg of seed potatoes.
+
+=== hamster-bedding
+b = 30 | 50 | 60
+u = 3 | 4 | 5
+Q: Big bag of hamster bedding is {b} litres and a cage clean uses {u} L. Clean once a week. How many weeks?
+V: answer floor({b} / {u})
+A: {floor(Fraction(b, u))}
+R: {floor(Fraction(b, u))} weeks.
+R: About {floor(Fraction(b, u))} cleans.
+
+=== space-heater-vs-gas
+w = 1500 | 2000
+h = 3..5
+e = 0.28..0.34 / 0.02
+g = 0.80..3.00 / 0.20
+Q: Is the electric heater cheaper than the gas fire? Heater is {w} W, I'd run it {h:w} hours. The gas fire costs me about {g:2} for the same evening. Electricity {e} per kWh.
+V: let heater = {w} / 1000 * {h} * {e}
+  answer (heater: round(heater, 2), cheaper: heater < {g})
+A: (heater: {dec(w*h*e/1000, 2)}, cheaper: {'true' if w*h*e/1000 < g else 'false'})
+R: The heater costs {dec(w*h*e/1000, 2):2}, so {'yes, it is cheaper' if w*h*e/1000 < g else 'no, the gas fire is cheaper'}.
+R: {'Heater wins' if w*h*e/1000 < g else 'Gas wins'}: the heater would be {dec(w*h*e/1000, 2):2}.
+
+=== freezer-new-old
+o = 300..450 / 10
+n = 150..250 / 10
+p = 0.25..0.35 / 0.01
+Q: The old freezer used {o} kWh a year, the new one {n}. At {p} a kWh, how much a year am I saving?
+V: answer round(({o} - {n}) * {p}, 2)
+A: {dec((o - n)*p, 2)}
+R: About {dec((o - n)*p, 2):2} a year.
+R: You save {dec((o - n)*p, 2):2} yearly.
+
+=== packing-peanuts
+b = 3..8
+l = 15 | 20
+Q: Each box needs about {l} litres of packing peanuts and I have {b:w} boxes to send. A sack holds 100 L. Sacks?
+V: answer ceiling({b} * {l} / 100)
+A: {ceil(Fraction(b*l, 100))}
+R: {ceil(Fraction(b*l, 100))} sack{ceil(Fraction(b*l, 100)):s}.
+R: Just {ceil(Fraction(b*l, 100))} sack{ceil(Fraction(b*l, 100)):s}.
+
+=== wardrobe-hangers
+r = 80..150 / 10
+h = 2 | 2.5 | 3
+Q: The hanging rail is {r} cm and each shirt on its hanger takes about {h} cm. How many shirts?
+V: answer floor({r} / {h})
+A: {floor(r/h)}
+R: About {floor(r/h)} shirts.
+R: {floor(r/h)} shirts fit on the rail.
+
+=== rug-wash-cost
+a = 4..9
+p = 8..15
+Q: Rug cleaners charge {p} euros per square metre. Rug's {a} m². What do they charge?
+V: answer {a} * {p} EUR
+A: {a*p} EUR
+R: €{a*p}.
+R: They'll charge {a*p} euros.
+
+=== jelly-set
+s = 840..960 / 15
+h = 3 | 4
+Q: Jelly needs {h:w} hours in the fridge to set. I'm making it at {s:t}. When can I serve it?
+V: answer time({s//60}, {s%60}) + {h} h
+A: time({(s + 60*h)//60 % 24}, {(s + 60*h)%60})
+R: You can serve it at {(s + 60*h) % 1440:t}.
+R: Set by {(s + 60*h) % 1440:t}.
+
+=== mirror-centre
+w = 200..300 / 10
+m = 50..80 / 10
+Q: I want to hang a {m} cm wide mirror in the middle of a {w} cm wall. How far from the left edge does the mirror start?
+V: answer ({w} cm - {m} cm) / 2
+A: {Fraction(w - m, 2)} cm
+R: {Fraction(w - m, 2)} cm from the left.
+R: Start it {Fraction(w - m, 2)} cm in.
+Q: and two of them with a 20 cm gap between, centred?
+V: answer ({w} cm - 2 * {m} cm - 20 cm) / 2
+A: {Fraction(w - 2*m - 20, 2)} cm
+R: The first starts {Fraction(w - 2*m - 20, 2)} cm from the left.
+
+=== cushion-stuffing
+n = 2..6
+g = 300 | 400 | 500
+b = 1 | 2
+Q: Each cushion takes {g} g of stuffing, I'm filling {n:w}. Bags of stuffing are {b} kg. Bags?
+V: answer ceiling({n} * {g} g / {b} kg)
+A: {ceil(Fraction(n*g, b*1000))}
+R: {ceil(Fraction(n*g, b*1000))} bag{ceil(Fraction(n*g, b*1000)):s}.
+R: Get {ceil(Fraction(n*g, b*1000))} bag{ceil(Fraction(n*g, b*1000)):s}.
+
+=== fence-boards-cost
+L = 6..15
+b = 10 | 12 | 15
+p = 2.50..4.50 / 0.25
+Q: Feather-edge fence along {L} m, boards overlap so each covers {b} cm. Boards are {p:2} each. Cost of boards?
+V: answer ceiling({L} m / {b} cm) * {p}
+A: {ceil(Fraction(L*100, b))*p}
+R: £{ceil(Fraction(L*100, b))*p:2} in boards.
+R: The boards cost £{ceil(Fraction(L*100, b))*p:2}.

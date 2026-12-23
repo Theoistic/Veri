@@ -1,0 +1,2255 @@
+=== paint-room-litres
+lg = 3..6
+wd = 3..5
+ht = 2.4..2.8 / 0.1
+coats = 2..3
+cov = 10 | 12
+Q: Room's {lg} m by {wd} m with {ht} m walls, forget the doors and windows. Paint does {cov} square metres a litre and I want {coats:w} coats, how many whole litres should I buy?
+V: answer ceiling(2 * ({lg} + {wd}) * {ht} * {coats} / {cov})
+A: {ceil(2*(lg+wd)*ht*coats/cov)}
+R: Buy {ceil(2*(lg+wd)*ht*coats/cov)} litres.
+R: You'll need {ceil(2*(lg+wd)*ht*coats/cov)} litres for {coats:w} coats.
+=== paint-tins-cost
+need = 6..19
+size = 2.5 | 5
+price = 14..38
+Q: I need {need} litres of emulsion. The tins are {size} litres and {price} quid each. What's the bill, whole tins only?
+V: answer ceiling({need} / {size}) * {price}
+A: {ceil(need/size)*price}
+R: That's £{ceil(need/size)*price}.
+R: Whole tins only, so £{ceil(need/size)*price}.
+=== tiles-with-waste
+lg = 2..5
+wd = 2..4
+side = 20 | 25 | 50
+waste = 5 | 10 | 15
+also: 100
+Q: bathroom floor {lg} m x {wd} m, square tiles {side} cm a side, and I'm adding {waste} percent for breakages. How many tiles do I order?
+V: answer ceiling({lg} * {wd} / ({side} / 100 * {side} / 100) * (1 + {waste}%))
+A: {ceil(lg*wd/((side/100)*(side/100))*(1+waste/100))}
+R: Order {ceil(lg*wd/((side/100)*(side/100))*(1+waste/100))} tiles.
+R: With {waste} percent spare, that's {ceil(lg*wd/((side/100)*(side/100))*(1+waste/100))} tiles.
+=== laminate-packs
+lg = 3..7
+wd = 3..5
+pack = 1.9 | 2.2 | 2.4
+Q: Flooring comes in packs that cover {pack} square metres each. My room is {lg} metres by {wd} metres. Packs?
+V: answer ceiling({lg} * {wd} / {pack})
+A: {ceil(lg*wd/pack)}
+R: You need {ceil(lg*wd/pack)} packs.
+R: {ceil(lg*wd/pack)} packs will cover it.
+=== wallpaper-rolls-simple
+lg = 3..6
+wd = 3..5
+ht = 2.3..2.7 / 0.1
+strip = 0.52 | 0.53 | 0.68
+roll = 10 | 11 | 12
+Q: Hanging paper in a {lg} by {wd} metre room, ceiling {ht} m. Each strip is {strip} m wide and a roll is {roll} m long. How many rolls? Don't bother with pattern match or doors.
+V: let strips = ceiling(2 * ({lg} + {wd}) / {strip})
+let per = floor({roll} / {ht})
+answer ceiling(strips / per)
+A: {ceil(ceil(2*(lg+wd)/strip) / floor(roll/ht))}
+R: Get {ceil(ceil(2*(lg+wd)/strip) / floor(roll/ht))} rolls.
+R: It takes {ceil(ceil(2*(lg+wd)/strip) / floor(roll/ht))} rolls.
+=== skirting-round
+lg = 3..7
+wd = 3..5
+door = 80 | 90 | 100
+also: 100
+Q: Skirting all the way round a {lg} m by {wd} m room, minus one doorway of {door} cm. How many metres is that?
+V: answer 2 * ({lg} + {wd}) - {door} / 100
+A: {dec(2*(lg+wd) - door/100, 2)}
+R: {dec(2*(lg+wd) - door/100, 2)} metres.
+R: You'll run {dec(2*(lg+wd) - door/100, 2)} metres of skirting.
+=== skirting-lengths
+lg = 3..7
+wd = 3..5
+board = 2.4 | 3
+Q: how many {board} m lengths of skirting for a {lg} x {wd} m room, going right round with no gap for doors?
+V: answer ceiling(2 * ({lg} + {wd}) / {board})
+A: {ceil(2*(lg+wd)/board)}
+R: {ceil(2*(lg+wd)/board)} lengths.
+R: You need {ceil(2*(lg+wd)/board)} lengths of {board} m.
+=== shelves-gaps
+tall = 180..240 / 10
+n = 3..6
+thick = 2..4
+Q: My bookcase is {tall} cm tall inside and has {n:w} shelves, each {thick} cm thick. If the gaps are all the same, including the one above the top shelf and the one under the bottom shelf, how big is each gap?
+V: answer round(({tall} - {n} * {thick}) / ({n} + 1), 1)
+A: {dec((tall - n*thick)/(n+1), 1)}
+R: Each gap is {dec((tall - n*thick)/(n+1), 1)} cm.
+R: About {dec((tall - n*thick)/(n+1), 1)} cm between them all.
+=== board-offcut
+board = 240 | 300
+piece = 35..70
+Q: Got a {board} cm board and I'm sawing {piece} cm bits off it, ignoring the width of the saw. How many pieces and what's left over?
+V: answer (pieces: {board} div {piece}, offcut: {board} mod {piece})
+A: (pieces: {board//piece}, offcut: {board%piece})
+R: {board//piece} pieces and {board%piece} cm left over.
+R: You get {board//piece} pieces with {board%piece} cm spare.
+=== boards-needed
+n = 8..24
+piece = 40..90 / 5
+board = 240 | 300
+Q: shelf kit calls for {n} pieces of {piece} cm, I buy boards of {board} cm, how many boards must I get? every piece fully cut from one board, saw width ignored
+V: answer ceiling({n} / ({board} div {piece}))
+A: {ceil(n/(board//piece))}
+R: {ceil(n/(board//piece))} boards.
+R: You'll have to buy {ceil(n/(board//piece))} boards.
+=== screws-packs
+n = 40..230
+pack = 25 | 50 | 100
+price = 3..9
+Q: I'll use about {n} screws and they come in boxes of {pack} at {price} euros a box. What do I pay?
+V: answer ceiling({n} / {pack}) * {price}
+A: {ceil(n/pack)*price}
+R: {ceil(n/pack)*price} euros.
+R: That comes to €{ceil(n/pack)*price} for the boxes.
+=== curtain-fabric
+win = 120..220 / 20
+full = 2 | 2.5
+drop = 140
+Q: Window is {win} cm wide, curtains need {full} times the width in fabric, and the fabric roll is {drop} cm wide. How many whole widths of fabric do I need?
+V: answer ceiling({win} * {full} / {drop})
+A: {ceil(win*full/drop)}
+R: {ceil(win*full/drop)} widths.
+R: You'll need {ceil(win*full/drop)} widths of fabric.
+=== sofa-fits
+wall = 300..420 / 10
+sofa = 190..240 / 10
+table = 40..70 / 10
+Q: Does a {sofa} cm sofa plus a {table} cm side table fit along a {wall} cm wall?
+V: let total = {sofa} + {table}
+answer (fits: total <= {wall}, total: total, left: {wall} - total)
+A: (fits: {"true" if sofa+table <= wall else "false"}, total: {sofa+table}, left: {wall-sofa-table})
+R: {"Yes" if sofa+table <= wall else "No"}, together they take {sofa+table} cm.
+R: {"Yes" if sofa+table <= wall else "No"}, the pair is {sofa+table} cm on a {wall} cm wall.
+=== moving-boxes
+books = 120..400 / 10
+per = 25 | 30 | 40
+Q: {books} books to pack, {per} per box, how many boxes?
+V: answer ceiling({books} / {per})
+A: {ceil(books/per)}
+R: {ceil(books/per)} boxes.
+R: You'll want {ceil(books/per)} boxes.
+=== cost-of-plaster
+lg = 3..6
+ht = 2.4 | 2.5
+bag = 5..9
+Q: Skimming one wall that's {lg} m long and {ht} m high, one bag does {bag} square metres and costs £12. How much for the bags?
+V: answer ceiling({lg} * {ht} / {bag}) * 12
+A: {ceil(lg*ht/bag)*12}
+R: £{ceil(lg*ht/bag)*12} for the bags.
+R: Bags only, so £{ceil(lg*ht/bag)*12} all in.
+=== picture-middle-wall
+wall = 240..420 / 20
+pic = 40..90 / 10
+Q: wall's {wall} cm wide, my picture is {pic} cm wide. If I centre it, how far is the left edge from the corner?
+V: answer ({wall} - {pic}) / 2
+A: {(wall-pic)/2}
+R: {(wall-pic)/2} cm from the corner.
+R: Put the left edge {(wall-pic)/2} cm in.
+=== picture-nail-height
+eye = 140 | 145 | 150
+tall = 40..80 / 10
+cord = 4..9
+Q: I hang pictures so the middle is {eye} cm off the floor. This one is {tall} cm tall and the hook sits {cord} cm below the top edge. Where does the nail go, measured from the floor?
+V: answer {eye} + {tall} / 2 - {cord}
+A: {eye + tall/2 - cord}
+R: Nail at {eye + tall/2 - cord} cm.
+R: {eye + tall/2 - cord} cm up from the floor.
+=== tin-covers-wall
+lg = 4..9
+ht = 2.4 | 2.5 | 2.7
+cov = 12..20
+Q: One wall, {lg} m long and {ht} m high. A tin covers {cov} square metres. One coat only. Tins?
+V: answer ceiling({lg} * {ht} / {cov})
+A: {ceil(lg*ht/cov)}
+R: {ceil(lg*ht/cov)} tin{ceil(lg*ht/cov):s}.
+R: You'd need {ceil(lg*ht/cov)} tin{ceil(lg*ht/cov):s}, no more.
+=== cheaper-brand-paint
+need = 8..20
+sa = 2.5 | 5
+pa = 18..30
+sb = 1 | 2.5 | 5
+pb = 6..25
+if ceil(need/sa)*pa != ceil(need/sb)*pb
+Q: I need {need} litres in all. Brand A is sold in {sa} litre tins at ${pa} each, brand B in {sb} litre tins at ${pb} each. Whole tins, which brand costs less and by how much?
+V: let a = ceiling({need} / {sa}) * {pa}
+let b = ceiling({need} / {sb}) * {pb}
+answer (cheaper: if a < b then "brand A" else "brand B", by: abs(a - b))
+A: (cheaper: "{"brand A" if ceil(need/sa)*pa < ceil(need/sb)*pb else "brand B"}", by: {abs(ceil(need/sa)*pa - ceil(need/sb)*pb)})
+R: {"Brand A" if ceil(need/sa)*pa < ceil(need/sb)*pb else "Brand B"} is cheaper, by ${abs(ceil(need/sa)*pa - ceil(need/sb)*pb)}.
+R: Go with {"brand A" if ceil(need/sa)*pa < ceil(need/sb)*pb else "brand B"}, it saves you ${abs(ceil(need/sa)*pa - ceil(need/sb)*pb)}.
+=== paint-sale-tins
+n = 3..8
+price = 24..48
+off = 15 | 20 | 25 | 30
+Q: Tins are {price} pounds, {off}% off this week. I'm taking {n:w}. Total please?
+V: answer {n} * {price} * (1 - {off}%)
+A: {n*price*(1-off/100)}
+R: {n*price*(1-off/100):2} pounds for the lot.
+R: £{n*price*(1-off/100):2} in total.
+=== paint-saving
+price = 30..60
+off = 10 | 15 | 20 | 25
+Q: that primer was £{price} and it's {off}% off today. what do I save
+V: answer {off}% * {price}
+A: {off/100*price}
+R: You save £{off/100*price:2}.
+R: £{off/100*price:2} off.
+=== tile-boxes-cost
+tiles = 40..180 / 10
+box = 8 | 10 | 12
+price = 18..34
+Q: Need {tiles} tiles. Cartons hold {box} and I'm paying {price} kr a carton. What does it cost, full cartons only?
+V: answer ceiling({tiles} / {box}) * {price}
+A: {ceil(tiles/box)*price}
+R: {ceil(tiles/box)*price} kr.
+R: It comes to {ceil(tiles/box)*price} kr.
+=== tiles-across-wall
+wall = 240..420 / 10
+tile = 20 | 25 | 30
+Q: How many whole {tile} cm tiles go across a {wall} cm wall, and how much gap is left to cut?
+V: answer (whole: {wall} div {tile}, left: {wall} mod {tile})
+A: (whole: {wall//tile}, left: {wall%tile})
+R: {wall//tile} whole tiles, with {wall%tile} cm to cut.
+R: Fit {wall//tile} tiles and cut one for the remaining {wall%tile} cm.
+=== floor-cost-underlay
+lg = 3..7
+wd = 3..5
+fp = 12..30
+up = 2..5
+Q: Floorboards are {fp} a square metre and underlay is {up} a square metre. For a {lg} by {wd} metre room, what's the damage for both?
+V: answer {lg} * {wd} * ({fp} + {up})
+A: {lg*wd*(fp+up)}
+R: {lg*wd*(fp+up)} for the pair.
+R: Boards and underlay together come to {lg*wd*(fp+up)}.
+=== carpet-extra
+lg = 3..6
+wd = 3..5
+price = 9..22
+Q: Carpet at €{price} per square metre for a {lg} m x {wd} m bedroom, and the fitter says add 10% for cutting. How much will I spend?
+V: answer round({lg} * {wd} * {price} * (1 + 10%), 2)
+A: {dec(lg*wd*price*Fraction(11,10), 2)}
+R: About €{lg*wd*price*Fraction(11,10):2}.
+R: Expect to pay €{lg*wd*price*Fraction(11,10):2}.
+=== bracket-spacing
+shelf = 80..140 / 10
+n = 3..6
+Q: A {shelf} cm shelf with {n:w} brackets in a row, one at each end and the rest evenly spaced between. How far apart are the brackets?
+V: answer round({shelf} / ({n} - 1), 1)
+A: {dec(Fraction(shelf, n-1), 1)}
+R: {dec(Fraction(shelf, n-1), 1)} cm apart.
+R: Space them {dec(Fraction(shelf, n-1), 1)} cm apart.
+=== decking-boards
+width = 250..420 / 10
+board = 12 | 14 | 14.5
+Q: Decking area is {width} cm across and each board is {board} cm wide, no gaps between them. Boards for one row across?
+V: answer ceiling({width} / {board})
+A: {ceil(width/board)}
+R: {ceil(width/board)} boards.
+R: You'll need {ceil(width/board)} boards across.
+=== curtain-pole
+win = 100..200 / 10
+over = 10 | 15 | 20
+Q: Window's {win} cm wide, I want the pole to stick out {over} cm each side. Pole length?
+V: answer {win} + 2 * {over}
+A: {win + 2*over}
+R: A {win + 2*over} cm pole.
+R: {win + 2*over} cm will do it.
+=== curtain-drop
+rail = 215..245 / 5
+floor = 1 | 2 | 3
+Q: curtains hanging from a rail {rail} cm up, stopping {floor} cm above the floor. Fabric length?
+V: answer {rail} - {floor}
+A: {rail - floor}
+R: {rail - floor} cm.
+R: Cut it {rail - floor} cm long.
+=== desk-fits-alcove
+alcove = 120..180 / 5
+desk = 110..170 / 5
+Q: alcove is {alcove} cm wide. My desk is {desk} cm wide. Fit?
+V: answer (fits: {desk} <= {alcove}, left: {alcove} - {desk})
+A: (fits: {"true" if desk <= alcove else "false"}, left: {alcove - desk})
+R: {"Yes" if desk <= alcove else "No"}, the difference is {alcove - desk} cm.
+R: {"Yes" if desk <= alcove else "No"}, {alcove} against {desk} leaves {alcove - desk}.
+=== van-trips
+boxes = 100..200 / 10
+van = 25 | 30 | 40
+Q: We've got {boxes} boxes and the van takes {van} at once. How many full loads, and how many boxes go in the last bit?
+V: answer (loads: {boxes} div {van}, rest: {boxes} mod {van})
+A: (loads: {boxes//van}, rest: {boxes%van})
+R: {boxes//van} full loads and {boxes%van} boxes left for one more run.
+R: {boxes//van} loads, leaving {boxes%van} boxes.
+=== loading-time
+boxes = 30..90 / 5
+sec = 2 | 3
+Q: loading {boxes} boxes, about {sec} minutes each, how long in minutes?
+V: answer {boxes} * {sec} min
+A: {boxes*sec} min
+R: Around {boxes*sec} minutes.
+R: {boxes*sec} minutes in all.
+=== second-coat-time
+t = 480..660 / 15
+dry = 2 | 4 | 6
+Q: First coat on at {t:T}, it needs {dry:w} hours to dry. When can the second coat go on?
+V: answer time({t//60}, {t%60}) + {dry} h
+A: time({(t + dry*60)//60}, {(t + dry*60)%60})
+R: From {t + dry*60:T}.
+R: Wait until {t + dry*60:T}.
+=== painting-hours
+a = 480..600 / 30
+b = 780..1020 / 30
+Q: I started painting at {a:T} and called it a day at {b:T}. How many hours was that?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60})) in h
+A: {(b - a)/60} h
+R: {(b - a)/60} hours.
+R: You painted for {(b - a)/60} hours.
+=== wall-m2-answer
+lg = 3..8
+ht = 2 | 2.4 | 2.5
+Q: what's the area of a wall {lg} m long, {ht} m tall
+V: answer {lg} m * {ht} m
+A: {lg*ht} m^2
+R: {lg*ht} square metres.
+R: That wall is {lg*ht} m².
+=== room-perimeter
+lg = 3..9
+wd = 3..6
+Q: Distance round the edge of a {lg} by {wd} metre room?
+V: answer 2 * ({lg} m + {wd} m)
+A: {2*(lg+wd)} m
+R: {2*(lg+wd)} metres.
+R: It's {2*(lg+wd)} m round.
+=== shelf-wood-cost
+n = 2..6
+len = 60..120 / 10
+price = 3..8
+Q: shelves: {n:w} planks of {len} cm, wood is {price} euros a metre. Cost of the wood?
+V: answer {n} * {len} / 100 * {price}
+A: {n*Fraction(len,100)*price}
+R: €{n*Fraction(len,100)*price:2}.
+R: The wood will cost €{n*Fraction(len,100)*price:2}.
+=== wallpaper-cost
+rolls = 4..12
+price = 15..35
+Q: The paper I picked costs £{price} a roll and the shop says {rolls:w} rolls is enough. How much is that?
+V: answer {rolls} * {price}
+A: {rolls*price}
+R: £{rolls*price}.
+R: {rolls:w} rolls cost £{rolls*price}.
+=== paper-leftover
+rolls = 6..12
+per = 3 | 4
+strips = 14..30
+if rolls*per > strips
+Q: Each roll gives {per} strips and I'm hanging {strips} of them. I've bought {rolls} rolls, so how many strips will I have left?
+V: answer {rolls} * {per} - {strips}
+A: {rolls*per - strips}
+R: You'll have {rolls*per - strips} left over.
+R: {rolls*per - strips} spare, so you're covered.
+=== nails-per-metre
+len = 3..9
+per = 4 | 5 | 6
+Q: I put {per} nails in every metre of a {len} m batten, how many nails is that?
+V: answer {len} * {per}
+A: {len*per}
+R: {len*per} nails.
+R: You'll use {len*per} nails.
+=== screw-gap-batten
+k = 3..8
+gap = 30 | 40 | 60
+let len = k * gap
+Q: Fixing a {len} cm batten with a screw every {gap} cm, one at each end too. How many screws?
+V: answer {len} div {gap} + 1
+A: {len//gap + 1}
+R: {len//gap + 1} screws.
+R: Use {len//gap + 1} screws.
+=== bathroom-tile-area
+lg = 2..4
+ht = 1 | 1.5 | 2
+Q: tile one wall of the bathroom {lg} m wide up to {ht} m high, tiles are 25 cm squares, how many?
+V: answer ceiling({lg} * {ht} / (25 cm * 25 cm / 1 m^2))
+A: {ceil(lg*ht/(Fraction(25,100)*Fraction(25,100)))}
+R: {ceil(lg*ht/(Fraction(25,100)*Fraction(25,100)))} tiles.
+R: About {ceil(lg*ht/(Fraction(25,100)*Fraction(25,100)))} tiles for the wall.
+=== two-shops-timber
+len = 12..30
+pa = 3..6
+pb = 4..9
+if pa != pb
+Q: shop one wants {pa} dollars a metre and shop two {pb} dollars a metre for the same skirting, and I need {len} metres. Which is cheaper, how much by?
+V: let a = {len} * {pa}
+let b = {len} * {pb}
+answer (cheaper: if a < b then "shop one" else "shop two", by: abs(a - b))
+A: (cheaper: "{"shop one" if pa < pb else "shop two"}", by: {len*abs(pa - pb)})
+R: {"Shop one" if pa < pb else "Shop two"} wins by ${len*abs(pa - pb)}.
+R: {"Shop one" if pa < pb else "Shop two"} is cheaper, by ${len*abs(pa - pb)}.
+=== budget-diy
+tin = 25..60
+brush = 5..15
+tape = 3..8
+cap = 70..110
+Q: Budget is {cap} bucks. Paint {tin}, brushes {brush}, tape {tape}. Can I afford the lot and what's left?
+V: let total = {tin} + {brush} + {tape}
+answer (fits: total <= {cap}, total: total, left: {cap} - total)
+A: (fits: {"true" if tin+brush+tape <= cap else "false"}, total: {tin+brush+tape}, left: {cap-tin-brush-tape})
+R: {"Yes" if tin+brush+tape <= cap else "No"}, it adds to {tin+brush+tape} bucks.
+R: {"Yes" if tin+brush+tape <= cap else "No"}, {tin+brush+tape} bucks, leaving {cap-tin-brush-tape}.
+=== cm-to-inches-shelf
+span = 60..120 / 10
+Q: The shelf's {span} cm long, how many inches is that to two places?
+V: answer round({span} cm / 1 inch, 2)
+A: {dec(Fraction(span)/Fraction(254,100), 2)}
+R: {dec(Fraction(span)/Fraction(254,100), 2)} inches.
+R: That's about {dec(Fraction(span)/Fraction(254,100), 2)} in.
+=== sort-plank-lengths
+a = 40..120 / 5
+b = 40..120 / 5
+c = 40..120 / 5
+d = 40..120 / 5
+if len({a, b, c, d}) == 4
+Q: Planks measure {a}, {b}, {c} and {d} centimetres. Line them up shortest first for me
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sort(xs)
+A: {sorted([a, b, c, d])}
+R: Shortest first: {sorted([a, b, c, d])}.
+R: In order that is {sorted([a, b, c, d])}.
+=== longest-offcut
+a = 12..60
+b = 12..60
+c = 12..60
+Q: Three offcuts left over: {a}, {b} and {c} cm. Longest one?
+V: let xs = [{a}, {b}, {c}]
+answer max(xs)
+A: {max(a, b, c)}
+R: {max(a, b, c)} cm.
+R: The longest is {max(a, b, c)} cm.
+=== average-room-width
+a = 280..420 / 10
+b = 280..420 / 10
+c = 280..420 / 10
+Q: Three rooms are {a}, {b}, {c} cm wide. Average width, one decimal?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c, 3), 1)}
+R: {dec(Fraction(a+b+c, 3), 1)} cm on average.
+R: They average {dec(Fraction(a+b+c, 3), 1)} cm.
+=== delivery-kitchen-date
+mo = 3..9
+dy = 1..20
+wait = 8..24
+let d = date(2026, mo, dy)
+Q: Ordered the worktop on {d}, shop says {wait} days to deliver. Which date will it turn up?
+V: answer date(2026, {mo}, {dy}) + {wait} days
+A: {d + days(wait)}
+R: It should arrive on {d + days(wait)}.
+R: Around {d + days(wait)}.
+=== tiler-weekday
+mo = 3..10
+dy = 1..28
+let d = date(2026, mo, dy)
+Q: Tiler says he's coming {d}. What day of the week is that?
+V: answer weekday(date(2026, {mo}, {dy}))
+A: {weekday(d)}
+R: That's a {weekday(d)}.
+R: {weekday(d)}.
+=== days-to-deadline
+mo1 = 2..4
+dy1 = 1..28
+k = 20..90
+let d1 = date(2026, mo1, dy1)
+let d2 = d1 + days(k)
+Q: Builders start on {d1} and we're moving in on {d2}. How many days do they have?
+V: answer {d2} - {d1}
+A: {k} days
+R: They have {k} days.
+R: {k} days from start to move-in.
+=== solve-shelf-height
+n = 3..6
+x = 25..45
+extra = 8..20
+let total = n * x + extra
+Q: {n:w} shelf units stacked with a {extra} cm plinth under them come to {total} cm. How tall is each unit, if they're all the same?
+V: answer solve {n} * x + {extra} = {total} for x
+A: x = {x}
+R: Each is {x} cm tall.
+R: x = {x} cm per unit.
+=== tiles-two-colours
+a = 8..20
+let tot = 4 * a
+Q: floor pattern needs {tot} tiles and there are three times as many white ones as black. Black tiles and white tiles?
+V: answer find black, white in 0..{tot}
+  where white = 3 * black
+    and black + white = {tot}
+A: 1 solution black = {a}, white = {3*a}
+R: {a} black and {3*a} white.
+R: Black {a}, white {3*a}.
+=== painters-order
+p1 = ben | kia | omar | dev | lena | jo
+p2 = ben | kia | omar | dev | lena | jo
+p3 = ben | kia | omar | dev | lena | jo
+if len({p1, p2, p3}) == 3
+Q: {p1:c}, {p2:c} and {p3:c} painted three rooms one after another. {p1:c} wasn't first and {p3:c} finished after {p1:c}. {p2:c} wasn't last. Who went in which place?
+V: answer find {p1}, {p2}, {p3} in 1..3
+  where distinct({p1}, {p2}, {p3})
+    and {p1} != 1
+    and {p1} < {p3}
+    and {p2} != 3
+A: 1 solution {p1} = 2, {p2} = 1, {p3} = 3
+R: {p2:c} first, {p1:c} second, {p3:c} third.
+R: Order was {p2:c}, {p1:c}, {p3:c}.
+=== who-has-which-colour
+p1 = dev | lena | jo | mia | noor | raj
+p2 = dev | lena | jo | mia | noor | raj
+p3 = dev | lena | jo | mia | noor | raj
+if len({p1, p2, p3}) == 3
+Q: Flatmates {p1:c}, {p2:c} and {p3:c} each picked a different colour for their room, blue, green or yellow. {p1:c} didn't pick blue, and {p2:c} took green. Who's got what?
+V: type Colour is blue or green or yellow
+answer find {p1}, {p2}, {p3} in Colour
+  where distinct({p1}, {p2}, {p3})
+    and {p1} != blue
+    and {p2} = green
+A: 1 solution {p1} = yellow, {p2} = green, {p3} = blue
+R: {p1:c} has yellow, {p2:c} green and {p3:c} blue.
+R: Yellow is {p1:c}'s, green is {p2:c}'s, and {p3:c} gets blue.
+=== chance-two-long-screws
+long = 4..7
+all = 9..12
+Q: Pot of {all} screws, {long} of them long. Grab two without looking: chance both are long, and as a percent to one place?
+V: let chance = {long} / {all} * ({long} - 1) / ({all} - 1)
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {Fraction(long,all)*Fraction(long-1,all-1)}, percent: {dec(Fraction(long,all)*Fraction(long-1,all-1)*100, 1)})
+R: Roughly {dec(Fraction(long,all)*Fraction(long-1,all-1)*100, 1)} percent.
+R: {dec(Fraction(long,all)*Fraction(long-1,all-1)*100, 1)}%, or {Fraction(long,all)*Fraction(long-1,all-1)} as a fraction.
+=== paint-order-rooms
+n = 4..6
+Q: In how many different orders can I paint {n:w} rooms, one at a time?
+V: answer factorial({n})
+A: {factorial(n)}
+R: {factorial(n)} orders.
+R: There are {factorial(n)} ways.
+=== pick-two-rooms
+n = 5..8
+Q: have {n:w} rooms to do but only the weekend for two of them. How many different pairs could I choose?
+V: answer binomial({n}, 2)
+A: {comb(n, 2)}
+R: {comb(n, 2)} pairs.
+R: You could choose {comb(n, 2)} different pairs.
+=== weight-of-screws
+n = 4..12
+g = 150 | 250 | 400
+Q: {n:w} boxes of screws, {g} grams a box, total weight in kilos?
+V: answer {n} * {g} g in kg
+A: {n*g/1000} kg
+R: {n*g/1000} kg.
+R: It all weighs {n*g/1000} kilos.
+=== drive-to-diy-shop
+dist = 12..60 / 6
+speed = 40 | 50 | 60 | 80
+Q: B&Q's {dist} km away and I'll average {speed} km/h. How many minutes?
+V: answer {dist} km / {speed} km/h in min
+A: {Fraction(dist,speed)*60} min
+R: {Fraction(dist,speed)*60} minutes.
+R: About {Fraction(dist,speed)*60} min on the road.
+=== tradie-tip-split
+bill = 240..960 / 20
+tip = 5 | 10
+n = 2..4
+Q: Three of us... actually {n:w} of us are paying the plumber {bill}, adding a {tip}% thank-you. Each share, to the penny?
+V: answer round({bill} * (1 + {tip}%) / {n}, 2)
+A: {dec(bill*(1+Fraction(tip,100))/n, 2)}
+R: {bill*(1+Fraction(tip,100))/n:2} each.
+R: Everyone chips in {bill*(1+Fraction(tip,100))/n:2}.
+=== price-before-discount
+now = 36..120 / 6
+off = 20 | 25 | 40
+Q: curtain poles are marked {now} after {off}% off. Before the sale?
+V: answer {now} / (1 - {off}%)
+A: {now/(1-Fraction(off,100))}
+R: They cost {now/(1-Fraction(off,100)):2} before the sale.
+R: Original price: {now/(1-Fraction(off,100)):2}.
+=== tiler-finish-time
+t = 450..540 / 15
+hrs = 4..7
+mins = 15 | 30 | 45
+Q: Our tiler pitches up at {t:T} and says the job takes {hrs:w} hours and {mins} minutes. When's he done?
+V: answer time({t//60}, {t%60}) + {hrs} h + {mins} min
+A: time({(t + hrs*60 + mins)//60}, {(t + hrs*60 + mins)%60})
+R: Around {t + hrs*60 + mins:T}.
+R: He'll finish at {t + hrs*60 + mins:T}.
+=== drying-temp
+c = 8..24
+Q: paint needs 15 degrees C or more to dry well, and my garage reads {c} degC. What's that in Fahrenheit?
+V: answer {c} degC in degF
+A: {c*Fraction(9,5)+32} degF
+R: {c*Fraction(9,5)+32} degrees Fahrenheit.
+R: It's {c*Fraction(9,5)+32} degF.
+=== rug-fits
+room = 300..450 / 10
+rug = 200..300 / 10
+edge = 40..60 / 5
+Q: rug is {rug} cm and the room's {room} cm. Want {edge} cm bare floor on each side of it at least. Works or no?
+V: let free = ({room} - {rug}) / 2
+answer (fits: free >= {edge}, free: free)
+A: (fits: {"true" if Fraction(room-rug,2) >= edge else "false"}, free: {Fraction(room-rug,2)})
+R: {"Yes" if Fraction(room-rug,2) >= edge else "No"}, each side gets {Fraction(room-rug,2)} cm.
+R: {"Yes" if Fraction(room-rug,2) >= edge else "No"}, you'd have {Fraction(room-rug,2)} cm a side.
+=== picture-trio-gap
+wall = 240..300 / 10
+pic = 30..50 / 10
+also: 4
+Q: Three pictures, each {pic} cm wide, in a row on a {wall} cm wall, with the same space at both ends and between them. How wide is each space?
+V: answer ({wall} - 3 * {pic}) / 4
+A: {Fraction(wall - 3*pic, 4)}
+R: {Fraction(wall - 3*pic, 4)} cm each.
+R: Leave {Fraction(wall - 3*pic, 4)} cm in every space.
+=== hang-above-sofa
+sofa = 180..240 / 10
+pic = 60..100 / 10
+Q: pic over the sofa: sofa {sofa} wide, pic {pic} wide, same unit. When it's centred how much sofa sticks out on each side of the pic?
+V: answer ({sofa} - {pic}) / 2
+A: {Fraction(sofa - pic, 2)}
+R: {Fraction(sofa - pic, 2)} on each side.
+R: The sofa shows {Fraction(sofa - pic, 2)} either side.
+=== grout-tubs
+area = 6..30
+cov = 4 | 5 | 6
+price = 7..15
+Q: Grout, {area} square metres of wall. A tub does {cov}, costs {price}. What's it come to in whole tubs?
+V: answer ceiling({area} / {cov}) * {price}
+A: {ceil(area/cov)*price}
+R: {ceil(area/cov)*price} altogether.
+R: {ceil(area/cov)*price}.
+=== timber-metres-total
+a = 3..6
+b = 2..5
+c = 1..4
+Q: Need {a} lengths of 2.4 metres, {b} of 1.8 metres and {c} of 0.9 metres. Total timber in metres?
+V: answer {a} * 2.4 + {b} * 1.8 + {c} * 0.9
+A: {a*Fraction(24,10) + b*Fraction(18,10) + c*Fraction(9,10)}
+R: {a*Fraction(24,10) + b*Fraction(18,10) + c*Fraction(9,10)} metres.
+R: That adds up to {a*Fraction(24,10) + b*Fraction(18,10) + c*Fraction(9,10)} metres of timber.
+=== window-glass-area
+w1 = 80..140 / 10
+h1 = 100..160 / 10
+n = 2..5
+Q: {n:w} windows, each {w1} cm by {h1} cm of glass. How many square metres of glass in total?
+V: answer {n} * ({w1} cm * {h1} cm) in m^2
+A: {n*Fraction(w1*h1,10000)} m^2
+R: {n*Fraction(w1*h1,10000)} square metres.
+R: Together {n*Fraction(w1*h1,10000)} m² of glass.
+=== roller-hours-split
+rooms = 3..6
+hrs = 2..5
+Q: My brother and I split the painting equally. {rooms:w} rooms, and one person alone would need {hrs} hours for each room. Hours each?
+V: answer {rooms} * {hrs} / 2
+A: {Fraction(rooms*hrs,2)}
+R: {Fraction(rooms*hrs,2)} hours each.
+R: Each of you puts in {Fraction(rooms*hrs,2)} hours.
+=== sanding-dust
+t = 30..90 / 15
+Q: sanding the floor takes an hour and {t} minutes in total. in minutes?
+V: answer 1 h + {t} min in min
+A: {60 + t} min
+R: {60 + t} minutes.
+R: That's {60 + t} min.
+=== cupboard-doors-half
+n = 8..14
+also: 6
+Q: half a dozen of the {n} cupboard doors still need hinges, which is how many doors already done?
+V: answer {n} - 6
+A: {n - 6}
+R: {n - 6} are done.
+R: {n - 6} doors have hinges.
+=== ceiling-paint
+lg = 3..6
+wd = 3..5
+cov = 8 | 10 | 12
+Q: ceiling's {lg} by {wd}, paint covers {cov} per litre, one coat. How many litres do I buy if it only comes in whole litres?
+V: answer ceiling({lg} * {wd} / {cov})
+A: {ceil(lg*wd/cov)}
+R: {ceil(lg*wd/cov)} litres.
+R: Whole litres: {ceil(lg*wd/cov)}.
+=== wall-tiles-grid
+wall = 240..300 / 30
+high = 120..180 / 30
+tile = 30
+Q: Splashback is {wall} cm wide and {high} cm high, using {tile} cm tiles. How many tiles altogether, if it all divides evenly?
+V: answer ({wall} div {tile}) * ({high} div {tile})
+A: {(wall//tile)*(high//tile)}
+R: {(wall//tile)*(high//tile)} tiles.
+R: You'll lay {(wall//tile)*(high//tile)} tiles.
+=== tile-price-discount
+lg = 2..5
+wd = 2..4
+price = 16..40
+off = 15 | 20 | 30
+Q: Tiles cost {price} a square metre but there's {off}% off for trade. I'm doing {lg} m x {wd} m. What do I owe, to the cent?
+V: answer round({lg} * {wd} * {price} * (1 - {off}%), 2)
+A: {dec(lg*wd*price*(1-Fraction(off,100)), 2)}
+R: {lg*wd*price*(1-Fraction(off,100)):2} in all.
+R: Your bill is {lg*wd*price*(1-Fraction(off,100)):2}.
+=== floor-left-over
+packs = 5..12
+cover = 2.2 | 2.5
+area = 8..18
+if packs * cover > area
+Q: Bought {packs:w} packs of flooring, {cover} square metres each, for a {area} square metre room. How much will be left over?
+V: answer {packs} * {cover} - {area}
+A: {packs*cover - area}
+R: {packs*cover - area} square metres spare.
+R: You'll have {packs*cover - area} m² extra.
+=== plank-rows
+wd = 3..6
+plank = 12 | 14 | 19
+Q: how many rows of planks {plank} cm wide to cover a room that is {wd} m across? Rows must be whole.
+V: answer ceiling({wd} * 100 / {plank})
+A: {ceil(wd*100/plank)}
+R: {ceil(wd*100/plank)} rows.
+R: {ceil(wd*100/plank)} rows will do it.
+=== paste-sachets
+rolls = 6..20
+per = 3 | 4 | 5
+Q: One tub of paste per {per} rolls of wallpaper, and I've got {rolls} rolls. Tubs to buy?
+V: answer ceiling({rolls} / {per})
+A: {ceil(rolls/per)}
+R: {ceil(rolls/per)} tubs.
+R: Get {ceil(rolls/per)} tubs of paste.
+=== skirting-cost-total
+pieces = 6..14
+price = 4..9
+Q: {pieces:w} lengths of skirting at £{price} each?
+V: answer {pieces} * {price}
+A: {pieces*price}
+R: £{pieces*price}.
+R: That's £{pieces*price}.
+=== shelf-boards-from-long
+n = 5..12
+piece = 60 | 80 | 90
+board = 240
+Q: I'm making {n} shelves each {piece} cm long out of {board} cm boards. How many boards? Treat the saw as having no width.
+V: answer ceiling({n} / ({board} div {piece}))
+A: {ceil(n/(board//piece))}
+R: {ceil(n/(board//piece))} boards.
+R: You'll need {ceil(n/(board//piece))} boards.
+=== curtain-rings
+rail = 150..260 / 10
+gap = 10 | 12 | 15
+Q: Rings every {gap} cm on a {rail} cm rail, with one at each end. Number of rings?
+V: answer {rail} div {gap} + 1
+A: {rail//gap + 1}
+R: {rail//gap + 1} rings.
+R: Get {rail//gap + 1} rings.
+=== curtain-length-hem
+drop = 200..250 / 10
+hem = 10 | 15
+widths = 2..4
+Q: Each curtain width has to be {drop} cm long plus a {hem} cm hem, and I'm making {widths:w} widths. How many metres of fabric in total?
+V: answer ({drop} + {hem}) * {widths} / 100
+A: {Fraction((drop+hem)*widths, 100)}
+R: {Fraction((drop+hem)*widths, 100)} metres.
+R: Buy {Fraction((drop+hem)*widths, 100)} metres of fabric.
+=== sofa-through-door
+door = 76..90 / 2
+sofa = 80..95
+Q: Sofa is {sofa} cm deep at its narrowest and the door is {door} cm wide. Will it go through straight on?
+V: answer (fits: {sofa} <= {door}, difference: {door} - {sofa})
+A: (fits: {"true" if sofa <= door else "false"}, difference: {door - sofa})
+R: {"Yes, with " + str(door - sofa) + " cm to spare" if sofa <= door else "No, it is " + str(sofa - door) + " cm too wide"}.
+R: {"Yes" if sofa <= door else "No"}, {"margin " + str(door - sofa) if sofa <= door else "short by " + str(sofa - door)} cm.
+=== bed-and-wardrobe
+room = 340..420 / 10
+bed = 200 | 210
+robe = 60 | 65 | 70
+walk = 80..120 / 10
+Q: bedroom {room} cm long. Bed {bed}, wardrobe {robe} deep. I'd like {walk} cm of walking space between them. Fits?
+V: let need = {bed} + {robe} + {walk}
+answer (fits: need <= {room}, need: need)
+A: (fits: {"true" if bed+robe+walk <= room else "false"}, need: {bed+robe+walk})
+R: {"Yes" if bed+robe+walk <= room else "No"}, you need {bed+robe+walk} cm in a {room} cm room.
+R: {"Yes" if bed+robe+walk <= room else "No"}, the layout takes {bed+robe+walk} cm.
+=== books-per-shelf
+shelf = 60..90 / 10
+thick = 2..4
+n = 3..6
+Q: Each book is about {thick} cm thick and the shelves are {shelf} cm. With {n:w} shelves, how many books can I stand up, assuming they fill every shelf perfectly?
+V: answer ({shelf} div {thick}) * {n}
+A: {(shelf//thick)*n}
+R: Around {(shelf//thick)*n} books.
+R: {(shelf//thick)*n} books fit.
+=== box-weights-van
+boxes = 20..60 / 5
+kg = 12..25
+cap = 600..1000 / 100
+Q: {boxes} boxes at {kg} kg, the van can carry {cap} kg. Is it under the limit, and what's the total?
+V: let total = {boxes} * {kg}
+answer (fits: total <= {cap}, total: total)
+A: (fits: {"true" if boxes*kg <= cap else "false"}, total: {boxes*kg})
+R: {"Yes" if boxes*kg <= cap else "No"}, the load is {boxes*kg} kg.
+R: {"Yes" if boxes*kg <= cap else "No"}, {boxes*kg} kg altogether.
+=== van-hire-cost
+day = 40..90 / 10
+days = 1..3
+km = 20..120 / 10
+rate = 0.2 | 0.3 | 0.5
+Q: Hiring a van: {day} euros per day for {days:w} day{days:s}, plus {rate} euros per km, and I'll do about {km} km. Total cost?
+V: answer {day} * {days} + {km} * {rate}
+A: {day*days + km*rate}
+R: About {day*days + km*rate:2} euros.
+R: {day*days + km*rate:2} euros all told.
+=== boxes-by-room
+nk = 8..25
+nl = 8..25
+nb = 8..25
+if len({nk, nl, nb}) == 3
+let top = max(nk, nl, nb)
+let room = "kitchen" if nk == top else ("lounge" if nl == top else "bedroom")
+Q: Packed boxes: kitchen {nk}, lounge {nl}, bedroom {nb}. Which room has the most and how many is that?
+V: let boxes = {{"kitchen": {nk}, "lounge": {nl}, "bedroom": {nb} }}
+let best = max(values(boxes))
+answer (who: first([r for r in keys(boxes) where get(boxes, r) = best]), boxes: best)
+A: (who: "{room}", boxes: {top})
+R: It's the {room}, with {top} boxes.
+R: {room:c} wins on {top}.
+=== gallery-wall-margin
+n = 3..5
+fw = 30..50 / 10
+gap = 8..15
+wall = 260..340 / 10
+let total = n * fw + (n - 1) * gap
+if total < wall
+Q: Gallery wall: {n:w} frames, {fw} cm wide each, {gap} cm between neighbours, on a wall {wall} cm wide. Leaving equal space at both ends, how big is that end margin?
+V: let total = {n} * {fw} + ({n} - 1) * {gap}
+answer round(({wall} - total) / 2, 1)
+A: {dec(Fraction(wall - total, 2), 1)}
+R: {dec(Fraction(wall - total, 2), 1)} cm each end.
+R: Leave about {dec(Fraction(wall - total, 2), 1)} cm at either end.
+=== two-hooks-symmetric
+wall = 200..300 / 10
+spread = 40..80 / 10
+Q: Two hooks go either side of the wall's midpoint, {spread} cm apart. The wall is {wall} cm. How far from the left corner is the left hook?
+V: answer ({wall} - {spread}) / 2
+A: {Fraction(wall - spread, 2)}
+R: {Fraction(wall - spread, 2)} cm from the corner.
+R: Mark it {Fraction(wall - spread, 2)} cm in from the left.
+=== paint-water-mix
+litres = 4..10
+Q: Thinning {litres} litres of emulsion with 10% water for the first coat. How much liquid in the bucket then?
+V: answer {litres} * (1 + 10%)
+A: {litres*Fraction(11,10)}
+R: {litres*Fraction(11,10)} litres.
+R: About {litres*Fraction(11,10)} litres once it's thinned.
+=== tin-leftover
+size = 2.5 | 5
+used = 1.1..2.4 / 0.1
+Q: opened a {size} litre tin, used {used} litres on the hallway. Left?
+V: answer {size} - {used}
+A: {size - used}
+R: {size - used} litres left.
+R: {size - used} litres remain in the tin.
+=== grout-cure-date
+mo = 3..10
+dy = 1..24
+cure = 2 | 3 | 5
+let d = date(2026, mo, dy)
+Q: Grouted on {d}. It needs {cure:w} days before it gets wet. What date is it safe?
+V: answer date(2026, {mo}, {dy}) + {cure} days
+A: {d + days(cure)}
+R: Safe from {d + days(cure)}.
+R: Wait until {d + days(cure)}.
+=== delivery-weekday
+mo = 3..10
+dy = 1..20
+wait = 6..18
+let d = date(2026, mo, dy) + days(wait)
+Q: What weekday does the sofa arrive if it's due {wait} days after {d - days(wait)}?
+V: answer weekday(date(2026, {mo}, {dy}) + {wait} days)
+A: {weekday(d)}
+R: It lands on a {weekday(d)}.
+R: {weekday(d):c}.
+=== board-price-per-metre
+price = 4..11
+cm = 150..270 / 30
+Q: Pine's {price} dollars per metre. I want a {cm} centimetre length. Price?
+V: answer {price} * {cm} / 100
+A: {price*Fraction(cm,100)}
+R: ${price*Fraction(cm,100):2}.
+R: That piece is ${price*Fraction(cm,100):2}.
+=== flooring-compare
+area = 12..25
+pa = 18..32
+pb = 14..40
+if pa != pb
+Q: Floor of {area} square metres. Oak effect is £{pa} per m², vinyl is £{pb} per m². Which one's the cheaper and what's the difference?
+V: let a = {area} * {pa}
+let b = {area} * {pb}
+answer (cheaper: if a < b then "oak effect" else "vinyl", by: abs(a - b))
+A: (cheaper: "{"oak effect" if pa < pb else "vinyl"}", by: {area*abs(pa - pb)})
+R: {"Oak effect" if pa < pb else "Vinyl"} is cheaper by £{area*abs(pa - pb)}.
+R: Go for the {"oak effect" if pa < pb else "vinyl"}, £{area*abs(pa - pb)} less.
+=== solve-tin-count
+tins = 3..9
+price = 18..32
+brush = 6..15
+let total = tins * price + brush
+Q: paid {total} for some tins at {price} each and one brush at {brush}, how many tins did i get
+V: answer solve {price} * x + {brush} = {total} for x
+A: x = {tins}
+R: You got {tins} tins.
+R: x = {tins}.
+=== chance-cracked-tile
+n = 12..30
+bad = 2..5
+Q: Box with {n} tiles and {bad} of them cracked. Take one at random: chance it's a cracked one, in percent to one decimal?
+V: let chance = {bad} / {n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {Fraction(bad, n)}, percent: {dec(Fraction(bad, n)*100, 1)})
+R: {dec(Fraction(bad, n)*100, 1)} percent.
+R: About {dec(Fraction(bad, n)*100, 1)}%.
+=== recoat-quarter-past-nine
+wait = 3 | 4 | 5 | 6
+also: 9, 15
+Q: Started on the door at quarter past nine in the morning and the label says wait {wait:w} hours between coats. What time can I go again?
+V: answer time(9, 15) + {wait} h
+A: time({9 + wait}, 15)
+R: From {555 + wait*60:T}.
+R: {555 + wait*60:T}.
+=== board-feet
+lg = 2..4
+Q: A {lg} metre plank, how long in feet to one decimal?
+V: answer round({lg} m / 1 ft, 1)
+A: {dec(Fraction(lg)/Fraction(3048,10000), 1)}
+R: About {dec(Fraction(lg)/Fraction(3048,10000), 1)} feet.
+R: {dec(Fraction(lg)/Fraction(3048,10000), 1)} ft.
+=== tins-ml-to-litres
+n = 3..12
+vol = 250 | 500 | 750
+Q: {n:w} small testers, {vol} ml each. Total in litres?
+V: answer {n} * {vol} mL in L
+A: {Fraction(n*vol, 1000)} L
+R: {Fraction(n*vol, 1000)} litres.
+R: That's {Fraction(n*vol, 1000)} L altogether.
+=== flatmates-paint-split
+cost = 60..180 / 10
+n = 3..5
+Q: We're {n:w} in the flat, the paint and brushes came to {cost} euros. Everyone pays the same: what's each person's bit, rounded to the cent?
+V: answer round({cost} / {n}, 2)
+A: {dec(Fraction(cost, n), 2)}
+R: {Fraction(cost, n):2} euros each.
+R: Everyone owes €{Fraction(cost, n):2}.
+=== returned-tins
+paid = 120..240 / 10
+back = 2 | 3
+price = 18 | 22 | 25
+Q: I paid {paid} at the DIY store and then took {back:w} unopened tins back at {price} each. Net spend?
+V: answer {paid} - {back} * {price}
+A: {paid - back*price}
+R: {paid - back*price} net.
+R: You're down {paid - back*price} after the return.
+=== deposit-then-balance
+quote = 2400..9000 / 300
+dep = 20 | 25 | 30
+Q: Quote for the kitchen is {quote}, they want {dep}% up front.
+V: answer {dep}% * {quote}
+A: {Fraction(dep,100)*quote}
+R: Deposit: {Fraction(dep,100)*quote:2}.
+R: {Fraction(dep,100)*quote:2} to pay now.
+Q: and what's left to pay after that?
+V: answer {quote} - {dep}% * {quote}
+A: {quote - Fraction(dep,100)*quote}
+R: {quote - Fraction(dep,100)*quote:2} remains.
+=== labour-and-materials
+hrs = 3..8
+rate = 22..40
+mats = 40..150 / 10
+Q: plasterer charges {rate} an hour, was here {hrs:w} hours, materials {mats} extra. What's the invoice?
+V: answer {hrs} * {rate} + {mats}
+A: {hrs*rate + mats}
+R: {hrs*rate + mats} in total.
+R: Invoice comes to {hrs*rate + mats}.
+=== job-days
+hours = 30..60 / 6
+people = 2 | 3
+day = 6 | 8
+Q: Painting job is {hours} person-hours. {people:w} of us work {day}-hour days. How many days, rounding up?
+V: answer ceiling({hours} / ({people} * {day}))
+A: {ceil(Fraction(hours, people*day))}
+R: {ceil(Fraction(hours, people*day))} days.
+R: Plan on {ceil(Fraction(hours, people*day))} days.
+=== curtain-pairs-fabric
+win = 2..5
+per = 3 | 4
+Q: {win:w} windows and each pair of curtains takes {per} metres of fabric. Metres in all?
+V: answer {win} * {per}
+A: {win*per}
+R: {win*per} metres.
+R: Buy {win*per} metres.
+=== stud-count
+wall = 300..600 / 60
+gap = 40 | 60
+Q: studs every {gap} cm along a {wall} cm partition wall, including the two ends. How many studs?
+V: answer {wall} div {gap} + 1
+A: {wall//gap + 1}
+R: {wall//gap + 1} studs.
+R: You'll want {wall//gap + 1} studs.
+=== plasterboard-sheets
+lg = 3..8
+ht = 2.4
+sheet = 2.88
+Q: Boarding a wall {lg} m by {ht} m with sheets of {sheet} square metres each. Number of sheets?
+V: answer ceiling({lg} * {ht} / {sheet})
+A: {ceil(lg*Fraction(24,10)/Fraction(288,100))}
+R: {ceil(lg*Fraction(24,10)/Fraction(288,100))} sheets.
+R: Order {ceil(lg*Fraction(24,10)/Fraction(288,100))} sheets.
+=== bookcase-timber
+tall = 160..200 / 10
+wide = 60..90 / 10
+n = 4..6
+Q: Bookcase: two uprights {tall} cm and {n:w} shelves of {wide} cm each. How many cm of wood, all in?
+V: answer 2 * {tall} + {n} * {wide}
+A: {2*tall + n*wide}
+R: {2*tall + n*wide} cm.
+R: You need {2*tall + n*wide} cm of wood.
+=== mirror-centre
+tall = 60..120 / 10
+bot = 90..110 / 5
+Q: bottom edge of the mirror will be {bot} cm off the floor, and the mirror is {tall} cm tall. Where is its middle, measured up from the floor?
+V: answer {bot} + {tall} / 2
+A: {bot + Fraction(tall, 2)}
+R: {bot + Fraction(tall, 2)} cm up.
+R: Its middle sits {bot + Fraction(tall, 2)} cm above the floor.
+=== door-paint-area
+hi = 2 | 2.1
+wi = 0.8 | 0.9
+doors = 3..7
+Q: Painting both faces of {doors:w} doors, each {hi} m by {wi} m. Total area to cover?
+V: answer {doors} * 2 * ({hi} m * {wi} m)
+A: {doors*2*hi*wi} m^2
+R: {doors*2*hi*wi} square metres.
+R: {doors*2*hi*wi} m² altogether.
+=== sum-wall-areas
+a = 8..20
+b = 8..20
+c = 6..15
+d = 6..15
+Q: Walls in the lounge: {a}, {b}, {c} and {d} square metres. Whole lot?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: {a+b+c+d} square metres.
+R: They add up to {a+b+c+d} m².
+=== count-big-rooms
+a = 8..30
+b = 8..30
+c = 8..30
+d = 8..30
+e = 8..30
+cut = 14..20
+Q: Rooms measure {a}, {b}, {c}, {d} and {e} square metres. How many are bigger than {cut}?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > {cut}
+A: {sum(1 for v in (a,b,c,d,e) if v > cut)}
+R: {sum(1 for v in (a,b,c,d,e) if v > cut)} of them.
+R: Over {cut}, you have {sum(1 for v in (a,b,c,d,e) if v > cut)} room{sum(1 for v in (a,b,c,d,e) if v > cut):s}.
+=== average-quote
+a = 2000..5000 / 100
+b = 2000..5000 / 100
+c = 2000..5000 / 100
+Q: Quotes for the bathroom came in at {a}, {b} and {c}. Average, to one decimal?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c, 3), 1)}
+R: {dec(Fraction(a+b+c, 3), 1)} on average.
+R: The average is {dec(Fraction(a+b+c, 3), 1)}.
+=== cheapest-quote
+a = 2000..5000 / 100
+b = 2000..5000 / 100
+c = 2000..5000 / 100
+Q: three builders say {a}, {b}, {c}. lowest price?
+V: let xs = [{a}, {b}, {c}]
+answer min(xs)
+A: {min(a, b, c)}
+R: {min(a, b, c)}.
+R: The lowest is {min(a, b, c)}.
+=== timber-yard-drive
+km = 20..80 / 10
+speed = 40 | 50 | 60
+Q: The timber yard is {km} km along the ring road and I can do {speed} km/h. Minutes there?
+V: answer {km} km / {speed} km/h in min
+A: {Fraction(km, speed)*60} min
+R: {Fraction(km, speed)*60} minutes.
+R: Allow {Fraction(km, speed)*60} min.
+=== two-rooms-litres
+a = 5..12
+b = 4..10
+Q: Bedroom takes {a} litres, the box room {b}. Together?
+V: answer {a} + {b}
+A: {a + b}
+R: {a + b} litres.
+R: Together they take {a + b} litres.
+=== spindles-share
+n = 30..90
+k = 4..8
+Q: We have {n} spindles to put on {k} flights of stairs, the same on every flight. How many each and how many are left?
+V: answer (each: {n} div {k}, left: {n} mod {k})
+A: (each: {n//k}, left: {n%k})
+R: {n//k} per flight and {n%k} left over.
+R: Put {n//k} on each flight, leaving {n%k} spare.
+=== roll-area
+lg = 10 | 10.05 | 12
+wi = 0.52 | 0.53 | 0.68
+Q: Wallpaper roll {lg} m long, {wi} m wide. Area of paper on it?
+V: answer {lg} m * {wi} m
+A: {lg*wi} m^2
+R: {lg*wi} square metres.
+R: One roll covers {lg*wi} m².
+=== stair-riser
+rise = 250..290 / 10
+steps = 12 | 13 | 14
+Q: Floor to floor the height is {rise} cm and I'm building {steps:w} steps, all equal. How high is every step, one decimal place?
+V: answer round({rise} / {steps}, 1)
+A: {dec(Fraction(rise, steps), 1)}
+R: {dec(Fraction(rise, steps), 1)} cm each.
+R: Each step comes to {dec(Fraction(rise, steps), 1)} cm.
+=== two-doors-sale
+price = 60..150 / 10
+off = 20 | 25 | 30
+Q: Interior doors, £{price} each, with {off}% off, buying two. What do the pair cost?
+V: answer 2 * {price} * (1 - {off}%)
+A: {2*price*(1-Fraction(off,100))}
+R: £{2*price*(1-Fraction(off,100)):2} for both.
+R: The two come to £{2*price*(1-Fraction(off,100)):2}.
+=== paint-used-up
+size = 5 | 10
+used = 40 | 60 | 75
+Q: Tin of {size} litres, I've gone through {used}% of it. How much is still in there?
+V: answer {size} * (1 - {used}%)
+A: {size*(1-Fraction(used,100))}
+R: {size*(1-Fraction(used,100))} litres still in there.
+R: {size*(1-Fraction(used,100))} litres to go.
+=== price-plus-vat
+price = 40..200 / 10
+Q: radiator valve is listed ex-VAT at {price}, and VAT is 20%. What do I actually pay?
+V: answer {price} * (1 + 20%)
+A: {price*Fraction(12,10)}
+R: {price*Fraction(12,10):2} with VAT.
+R: You'll pay {price*Fraction(12,10):2}.
+=== sandpaper-sheets
+rooms = 3..6
+per = 4..9
+pack = 10 | 25
+Q: sanding {rooms:w} rooms and each takes {per} sheets, packs of {pack}. How many packs?
+V: answer ceiling({rooms} * {per} / {pack})
+A: {ceil(Fraction(rooms*per, pack))}
+R: {ceil(Fraction(rooms*per, pack))} pack{ceil(Fraction(rooms*per, pack)):s}.
+R: Get {ceil(Fraction(rooms*per, pack))} pack{ceil(Fraction(rooms*per, pack)):s}.
+=== hinge-screws
+doors = 4..9
+hinges = 2 | 3
+screws = 6 | 8
+Q: Each of the {doors} doors has {hinges:w} hinges and each hinge takes {screws} screws. Screws for the lot?
+V: answer {doors} * {hinges} * {screws}
+A: {doors*hinges*screws}
+R: {doors*hinges*screws} screws.
+R: You'll go through {doors*hinges*screws} screws.
+=== paint-weight
+litres = 5..20
+dens = 1.3 | 1.4 | 1.5
+Q: How heavy is {litres} litres of paint at {dens} kg a litre?
+V: answer {litres} * {dens}
+A: {litres*dens}
+R: {litres*dens} kg.
+R: About {litres*dens} kilos.
+=== adhesive-bags
+area = 8..40 / 2
+cov = 4 | 5
+price = 12..22
+Q: Adhesive covers {cov} square metres a bag at {price} a bag and the floor is {area} square metres. Cost of the bags?
+V: answer ceiling({area} / {cov}) * {price}
+A: {ceil(Fraction(area, cov))*price}
+R: {ceil(Fraction(area, cov))*price}.
+R: That's {ceil(Fraction(area, cov))*price} for adhesive.
+=== l-shaped-room
+a = 4..6
+b = 3..5
+c = 2..3
+d = 2..3
+Q: L-shaped lounge: one part is {a} m by {b} m, the other part sticks out {c} m by {d} m. Floor area?
+V: answer {a} m * {b} m + {c} m * {d} m
+A: {a*b + c*d} m^2
+R: {a*b + c*d} square metres.
+R: The floor's {a*b + c*d} m².
+=== planks-per-row
+room = 3..7
+plank = 1.2 | 1.3 | 2
+Q: Each plank is {plank} m long, the room {room} m. How many planks does one row need if I may cut the last one?
+V: answer ceiling({room} / {plank})
+A: {ceil(room/plank)}
+R: {ceil(room/plank)} planks per row.
+R: {ceil(room/plank)} planks.
+=== saturday-shift
+a = 480..540 / 15
+b = 990..1080 / 15
+lunch = 30 | 45 | 60
+Q: Started the loft job at {a:T}, finished {b:T}, with a {lunch} minute lunch in the middle. How many hours and minutes of actual work?
+V: let gap = time({b//60}, {b%60}) - time({a//60}, {a%60}) - {lunch} min
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(b - a - lunch)//60}, minutes: {(b - a - lunch)%60} min)
+R: {(b - a - lunch)//60} hours {(b - a - lunch)%60} minutes of work.
+R: You did {(b - a - lunch)//60} h {(b - a - lunch)%60} min.
+=== finish-loft
+t = 480..600 / 15
+hrs = 2..5
+mins = 10 | 20 | 40
+Q: I'll begin boarding the loft at {t:T}. It's a {hrs} hour {mins} minute job. What time do I finish?
+V: answer time({t//60}, {t%60}) + {hrs} h + {mins} min
+A: time({(t + hrs*60 + mins)//60}, {(t + hrs*60 + mins)%60})
+R: You'd finish at {t + hrs*60 + mins:T}.
+R: {t + hrs*60 + mins:T}.
+=== cure-date-concrete
+mo = 4..9
+dy = 1..25
+days_n = 7 | 14 | 28
+let d = date(2026, mo, dy)
+Q: poured the path base on {d}, takes {days_n} days to cure, ready date?
+V: answer date(2026, {mo}, {dy}) + {days_n} days
+A: {d + days(days_n)}
+R: {d + days(days_n)}.
+R: Ready on {d + days(days_n)}.
+=== moving-in-weekday
+mo = 5..11
+dy = 1..28
+let d = date(2026, mo, dy)
+Q: Keys on {d}: which day of the week?
+V: answer weekday(date(2026, {mo}, {dy}))
+A: {weekday(d)}
+R: {weekday(d):c}.
+R: It falls on a {weekday(d)}.
+=== days-until-move
+mo = 2..5
+dy = 1..28
+k = 20..100
+let d1 = date(2026, mo, dy)
+let d2 = d1 + days(k)
+Q: It's {d1} today and we get the keys on {d2}. How long to wait, in days?
+V: answer {d2} - {d1}
+A: {k} days
+R: {k} days to go.
+R: Another {k} days.
+=== who-painted-more
+p1 = ana | tom | raj | sue | mia | omar
+p2 = ana | tom | raj | sue | mia | omar
+a = 3..9
+b = 3..9
+if p1 != p2 and a != b
+Q: {p1:c} did {a} walls of the house and {p2:c} did {b}. Who did more, and how many walls did that person do?
+V: let score = {{"{p1}": {a}, "{p2}": {b} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{p1 if a > b else p2}", score: {max(a, b)})
+R: {(p1 if a > b else p2):c} did more, with {max(a, b)} walls.
+R: It was {(p1 if a > b else p2):c}, on {max(a, b)}.
+=== tin-and-brush
+k = 5..14
+let tot = 3 * k
+Q: A tin of paint costs twice what a brush does, and the pair come to {tot} euros. Price of each?
+V: answer find brush, tin in 0..{tot}
+  where tin = 2 * brush
+    and tin + brush = {tot}
+A: 1 solution brush = {k}, tin = {2*k}
+R: A brush is {k} euros and a tin is {2*k}.
+R: Brush {k}, tin {2*k}.
+=== square-patio-side
+x = 3..9
+let fence = 4 * x
+also: 4
+Q: I've {fence} metres of edging going round a square patio. How long's one side?
+V: answer solve 4 * x = {fence} for x
+A: x = {x}
+R: Each side is {x} metres.
+R: x = {x} m.
+=== chance-brass-screw
+brass = 3..6
+n = 9..14
+Q: There are {n} screws in the jar, {brass} are brass. I pick one without peeking, chance it's brass?
+V: let chance = {brass} / {n}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {Fraction(brass, n)}, percent: {dec(Fraction(brass, n)*100, 1)})
+R: {dec(Fraction(brass, n)*100, 1)} percent.
+R: About {dec(Fraction(brass, n)*100, 1)}%, or {Fraction(brass, n)}.
+=== pick-two-samples
+n = 5..9
+Q: Paint shop has {n:w} colour samples on the board and I'm taking two home. How many different pairs?
+V: answer binomial({n}, 2)
+A: {comb(n, 2)}
+R: {comb(n, 2)} pairs.
+R: {comb(n, 2)} different pairs are possible.
+=== mortar-ratio
+tot = 20..60 / 5
+a = 1
+b = 3 | 4 | 5
+Q: Mortar mix is {a} part cement to {b} parts sand, and I'm making {tot} kg of it. How much sand?
+V: answer {tot} * {b} / ({a} + {b})
+A: {Fraction(tot*b, a+b)}
+R: {Fraction(tot*b, a+b)} kg of sand.
+R: Use {Fraction(tot*b, a+b)} kg sand.
+=== floor-temp
+c = 18..30
+Q: The underfloor heating's set to {c} degC, what's that in degF?
+V: answer {c} degC in degF
+A: {c*Fraction(9,5)+32} degF
+R: {c*Fraction(9,5)+32} degF.
+R: That's {c*Fraction(9,5)+32} degrees Fahrenheit.
+=== cost-per-square
+total = 300..900 / 50
+area = 12..30
+Q: flooring job came to £{total} for {area} m². Per square metre to the penny?
+V: answer round({total} / {area}, 2)
+A: {dec(Fraction(total, area), 2)}
+R: £{Fraction(total, area):2} per m².
+R: About £{Fraction(total, area):2} a square metre.
+=== percent-painted
+done = 12..30
+tot = 40..70
+Q: The whole house has {tot} square metres of wall and {done} are done so far. What percent have I finished, one decimal?
+V: answer round({done} / {tot} * 100, 1)
+A: {dec(Fraction(done, tot)*100, 1)}
+R: {dec(Fraction(done, tot)*100, 1)} percent.
+R: You're {dec(Fraction(done, tot)*100, 1)}% there.
+=== fence-posts
+run = 12..40 / 4
+gap = 2 | 3 | 4
+Q: posts every {gap} m along {run} m of side fence, one at each end?
+V: answer {run} div {gap} + 1
+A: {run//gap + 1}
+R: {run//gap + 1} posts.
+R: You'll want {run//gap + 1} posts.
+=== kid-tins-walls
+walls = 3..6
+per = 2..4
+Q: Dad is painting {walls} walls and every single wall eats {per} tins. How many tins is it?
+V: answer {walls} * {per}
+A: {walls*per}
+R: {walls*per} tins!
+R: It's {walls*per} tins altogether.
+=== esl-two-layers
+wi = 4..7
+hi = 2.3 | 2.5 | 2.6
+cov = 10 | 12
+Q: Please I want paint one wall, wide {wi} metre, high {hi} metre. Two layers. One tin is {cov} square metre. How many tin I buy? Only complete tin.
+V: answer ceiling({wi} * {hi} * 2 / {cov})
+A: {ceil(wi*hi*2/cov)}
+R: Buy {ceil(wi*hi*2/cov)} tins.
+R: You need {ceil(wi*hi*2/cov)} tins.
+=== roller-pace
+area = 30..70
+rate = 6 | 8 | 10
+Q: I roll about {rate} square metres an hour and there's {area} of wall. Hours of rolling, one decimal?
+V: answer round({area} / {rate}, 1)
+A: {dec(Fraction(area, rate), 1)}
+R: About {dec(Fraction(area, rate), 1)} hours.
+R: {dec(Fraction(area, rate), 1)} hours of work.
+=== cash-discount-quote
+hrs = 8..20
+rate = 28..45
+Q: Joiner quoted {hrs} hours at £{rate}, and he'll knock 10% off for cash. What do I hand over?
+V: answer {hrs} * {rate} * (1 - 10%)
+A: {hrs*rate*Fraction(9,10)}
+R: £{hrs*rate*Fraction(9,10):2}.
+R: Cash price is £{hrs*rate*Fraction(9,10):2}.
+=== border-tiles
+lg = 2..4
+wd = 2..3
+tile = 15 | 20 | 25
+Q: Running a border of {tile} cm tiles all the way round a {lg} by {wd} m splashback area. How many tiles, rounding up?
+V: answer ceiling(2 * ({lg} + {wd}) * 100 / {tile})
+A: {ceil(2*(lg+wd)*100/tile)}
+R: {ceil(2*(lg+wd)*100/tile)} tiles.
+R: You'll need {ceil(2*(lg+wd)*100/tile)}.
+=== tile-unit-price
+n = 40..150 / 5
+each = 1.2 | 1.45 | 1.8 | 2.1
+Q: {n} tiles at {each} each, what's that come to?
+V: answer {n} * {each}
+A: {n*each}
+R: {n*each:2} for the tiles.
+R: The tiles cost {n*each:2}.
+=== floor-grid-tiles
+lg = 300 | 360 | 420
+wd = 240 | 300
+tile = 30 | 60
+Q: Floor is {lg} cm by {wd} cm and the tiles are {tile} cm squares which fit exactly. How many?
+V: answer ({lg} div {tile}) * ({wd} div {tile})
+A: {(lg//tile)*(wd//tile)}
+R: {(lg//tile)*(wd//tile)} tiles.
+R: {(lg//tile)*(wd//tile)} tiles fit exactly.
+=== extra-area-flooring
+area = 14..40
+extra = 5 | 10 | 15
+Q: My floor measures {area} square metres. Add {extra}% as spare and tell me how many square metres to buy.
+V: answer {area} * (1 + {extra}%)
+A: {area*(1+Fraction(extra,100))}
+R: {area*(1+Fraction(extra,100))} square metres.
+R: Order {area*(1+Fraction(extra,100))} m².
+=== laminate-packs-cost
+packs = 4..10
+price = 22..38
+Q: {packs:w} packs of laminate at £{price} a pack, how much?
+V: answer {packs} * {price}
+A: {packs*price}
+R: £{packs*price}.
+R: That's £{packs*price}.
+=== underlay-rolls
+area = 20..70 / 5
+roll = 15
+Q: Underlay rolls cover {roll} m² each and I need to do {area} m². How many rolls?
+V: answer ceiling({area} / {roll})
+A: {ceil(Fraction(area, roll))}
+R: {ceil(Fraction(area, roll))} rolls.
+R: Get {ceil(Fraction(area, roll))} rolls.
+=== two-rooms-floor
+a = 8..16
+b = 6..12
+Q: Hall is {a} square metres and the study is {b}. Both get new boards. How many square metres?
+V: answer {a} + {b}
+A: {a + b}
+R: {a + b} square metres.
+R: {a + b} m² in all.
+=== drops-per-roll
+roll = 10 | 10.5 | 12
+ht = 2.3..2.7 / 0.1
+Q: Roll is {roll} m, wall's {ht} m high, how many full-height drops out of one roll?
+V: answer floor({roll} / {ht})
+A: {floor(roll/ht)}
+R: {floor(roll/ht)} drops.
+R: One roll gives {floor(roll/ht)} drops.
+=== wallpaper-bill-discount
+rolls = 5..12
+price = 16..32
+off = 10 | 15 | 20
+Q: {rolls:w} rolls of wallpaper at {price} apiece, and the shop's doing {off}% off everything. Final bill?
+V: answer {rolls} * {price} * (1 - {off}%)
+A: {rolls*price*(1-Fraction(off,100))}
+R: {rolls*price*(1-Fraction(off,100)):2}.
+R: You'll pay {rolls*price*(1-Fraction(off,100)):2}.
+=== skirting-two-rooms
+a = 12..20
+b = 10..18
+Q: skirting in the front room needs {a} metres and the back room {b}. Total length?
+V: answer {a} + {b}
+A: {a + b}
+R: {a + b} metres.
+R: {a + b} m.
+=== skirting-paint-area
+len = 10..24
+high = 0.1 | 0.12 | 0.15
+Q: {len} m of skirting, {high} m tall. What area of paint is that?
+V: answer {len} m * {high} m
+A: {len*high} m^2
+R: {len*high} square metres.
+R: Only {len*high} m² to cover.
+=== shelf-gaps-six-foot
+tall = 180..210 / 10
+n = 4..6
+thick = 2 | 3
+Q: Unit is {tall} cm inside. I'm fitting {n:w} shelves {thick} cm thick, all the gaps equal, top and bottom gap too. Size of a gap to one decimal?
+V: answer round(({tall} - {n} * {thick}) / ({n} + 1), 1)
+A: {dec(Fraction(tall - n*thick, n+1), 1)}
+R: {dec(Fraction(tall - n*thick, n+1), 1)} cm.
+R: Each gap works out at {dec(Fraction(tall - n*thick, n+1), 1)} cm.
+=== shelf-total-length
+n = 4..9
+len = 60..100 / 10
+Q: {n:w} shelves, {len} cm each, laid end to end it's how many metres?
+V: answer {n} * {len} / 100
+A: {Fraction(n*len, 100)}
+R: {Fraction(n*len, 100)} metres.
+R: {Fraction(n*len, 100)} m of shelf.
+=== books-fit-shelf
+shelf = 70..100 / 10
+books = 20..40
+thick = 2.5 | 3
+Q: Do {books} books, {thick} cm thick each, fit on one {shelf} cm shelf? Add the room left or missing too.
+V: let need = {books} * {thick}
+answer (fits: need <= {shelf}, need: need, left: {shelf} - need)
+A: (fits: {"true" if books*thick <= shelf else "false"}, need: {books*thick}, left: {shelf - books*thick})
+R: {"Yes" if books*thick <= shelf else "No"}, they need {books*thick} cm.
+R: {"Yes" if books*thick <= shelf else "No"}, the pile is {books*thick} cm.
+=== pieces-from-three-metres
+piece = 35..80 / 5
+Q: Sawing a 3 metre length (300 cm) into {piece} cm bits. How many bits, and what's the leftover?
+V: answer (pieces: 300 div {piece}, offcut: 300 mod {piece})
+A: (pieces: {300//piece}, offcut: {300%piece})
+R: {300//piece} bits with {300%piece} cm left.
+R: You get {300//piece} pieces and an offcut of {300%piece} cm.
+=== offcut-after-pieces
+n = 3..5
+piece = 45..65 / 5
+board = 240
+Q: Take {n:w} pieces of {piece} cm off a {board} cm board. How long is the remaining board?
+V: answer {board} - {n} * {piece}
+A: {board - n*piece}
+R: {board - n*piece} cm.
+R: You're left with {board - n*piece} cm.
+=== split-board-equal
+board = 240 | 180 | 300
+parts = 3 | 4 | 5 | 6
+Q: cutting a {board} cm board into {parts:w} equal parts. Each part in cm?
+V: answer {board} / {parts}
+A: {Fraction(board, parts)}
+R: {Fraction(board, parts)} cm each.
+R: Each piece is {Fraction(board, parts)} cm.
+=== brackets-screws
+shelves = 2..6
+br = 2 | 3
+scr = 4
+Q: {shelves:w} shelves, {br} brackets per shelf, {scr} screws per bracket. Screws in total?
+V: answer {shelves} * {br} * {scr}
+A: {shelves*br*scr}
+R: {shelves*br*scr} screws.
+R: Total screws: {shelves*br*scr}.
+=== packs-spare-screws
+need = 55..190 / 5
+pack = 40 | 50 | 100
+Q: I need {need} screws, packs of {pack}. After buying the fewest packs, how many screws will be spare?
+V: answer ceiling({need} / {pack}) * {pack} - {need}
+A: {ceil(Fraction(need, pack))*pack - need}
+R: {ceil(Fraction(need, pack))*pack - need} spare.
+R: You'd have {ceil(Fraction(need, pack))*pack - need} left over.
+=== fabric-money
+metres = 3.5..8 / 0.5
+price = 6..14
+Q: curtain material is {price} a metre, {metres} metres. Cost?
+V: answer {metres} * {price}
+A: {metres*price}
+R: {metres*price:2}.
+R: It comes to {metres*price:2}.
+=== table-fits-room
+room = 300..420 / 10
+table = 150..200 / 10
+chairs = 50 | 60
+Q: My dining room is {room} cm wide. Table {table} cm long and I need {chairs} cm for chairs at each end. Does the table fit?
+V: let need = {table} + 2 * {chairs}
+answer (fits: need <= {room}, need: need)
+A: (fits: {"true" if table + 2*chairs <= room else "false"}, need: {table + 2*chairs})
+R: {"Yes" if table + 2*chairs <= room else "No"}, it needs {table + 2*chairs} cm.
+R: {"Yes" if table + 2*chairs <= room else "No"}, with chairs you're looking at {table + 2*chairs} cm.
+=== chairs-round-table
+len = 160..240 / 20
+seat = 50 | 60
+Q: How many chairs along both long sides of a {len} cm table if each person needs {seat} cm?
+V: answer 2 * ({len} div {seat})
+A: {2*(len//seat)}
+R: {2*(len//seat)} chairs.
+R: Room for {2*(len//seat)}.
+=== armchairs-along-wall
+wall = 300..450 / 10
+chair = 80..100 / 10
+Q: wall {wall} cm, armchairs {chair} cm. How many fit in a row and how much wall is left over?
+V: answer (chairs: {wall} div {chair}, left: {wall} mod {chair})
+A: (chairs: {wall//chair}, left: {wall%chair})
+R: {wall//chair} chairs, and {wall%chair} cm to spare.
+R: Fit {wall//chair}, with {wall%chair} cm of wall left.
+=== plates-in-boxes
+plates = 20..50
+per = 6 | 8 | 10
+Q: Packing {plates} plates, {per} to a box. Boxes?
+V: answer ceiling({plates} / {per})
+A: {ceil(Fraction(plates, per))}
+R: {ceil(Fraction(plates, per))} boxes.
+R: You'll want {ceil(Fraction(plates, per))} boxes.
+=== tape-rolls-boxes
+boxes = 30..90 / 5
+per = 8 | 10 | 12
+Q: One roll of tape seals around {per} boxes. I've {boxes}. How many rolls?
+V: answer ceiling({boxes} / {per})
+A: {ceil(Fraction(boxes, per))}
+R: {ceil(Fraction(boxes, per))} rolls.
+R: Get {ceil(Fraction(boxes, per))} rolls.
+=== carry-trips
+boxes = 40..100 / 10
+people = 3 | 4 | 5
+carry = 2 | 3
+Q: Moving day: {boxes} boxes and {people:w} of us, each carrying {carry} at a time. How many trips does it take, counting a last short one?
+V: answer ceiling({boxes} / ({people} * {carry}))
+A: {ceil(Fraction(boxes, people*carry))}
+R: {ceil(Fraction(boxes, people*carry))} trips.
+R: It takes {ceil(Fraction(boxes, people*carry))} trips.
+=== budget-left
+budget = 800..2000 / 100
+spent = 300..780 / 20
+Q: Budget for the bathroom is {budget}, spent {spent} so far. What remains?
+V: answer {budget} - {spent}
+A: {budget - spent}
+R: {budget - spent} left.
+R: You've {budget - spent} left to spend.
+=== paint-cost-per-area
+area = 20..60
+price = 0.6 | 0.85 | 1.2
+Q: {area} square metres of wall and the paint works out at {price} per square metre. Cost?
+V: answer {area} * {price}
+A: {area*price}
+R: {area*price:2}.
+R: That'll be {area*price:2}.
+=== wall-centre
+wall = 240..440 / 20
+Q: How far along the wall, from either corner, is the middle of a wall that's {wall} cm long?
+V: answer {wall} / 2
+A: {Fraction(wall, 2)}
+R: {Fraction(wall, 2)} cm.
+R: The middle is at {Fraction(wall, 2)} cm.
+=== two-nails-level
+mid = 200..300 / 20
+apart = 60..100 / 10
+Q: Two nails, {apart} cm apart, centred on a spot {mid} cm from the left corner. Where does the right-hand nail go, measured from that corner?
+V: answer {mid} + {apart} / 2
+A: {mid + Fraction(apart, 2)}
+R: {mid + Fraction(apart, 2)} cm from the corner.
+R: At {mid + Fraction(apart, 2)} cm.
+=== dozen-tins-used
+used = 4..9
+also: 12
+Q: We got a dozen tins of white for the whole flat and so far {used:w} are empty. How many are still sealed?
+V: answer 12 - {used}
+A: {12 - used}
+R: {12 - used} still sealed.
+R: {12 - used} tins left.
+=== half-walls-left
+area = 40..90 / 2
+also: 2
+Q: house walls come to {area} square metres and I've done half. What's left?
+V: answer {area} / 2
+A: {Fraction(area, 2)}
+R: {Fraction(area, 2)} square metres.
+R: {Fraction(area, 2)} m² to go.
+=== third-of-budget
+budget = 900..3000 / 300
+also: 3
+Q: A third of the {budget} refit budget goes on the bathroom tiles and fittings. What's that third?
+V: answer {budget} / 3
+A: {Fraction(budget, 3)}
+R: {Fraction(budget, 3):2}.
+R: The bathroom gets {Fraction(budget, 3):2}.
+=== couple-hours-dry
+t = 540..720 / 20
+Q: Sealant needs two hours to go off and I started on the window frame at {t:T}. When is it ready?
+V: answer time({t//60}, {t%60}) + 2 h
+A: time({(t + 120)//60}, {(t + 120)%60})
+R: At {t + 120:T}.
+R: Ready from {t + 120:T}.
+=== quarter-past-eight-start
+extra = 30 | 45
+also: 8, 15, 4
+Q: We began stripping paper at quarter past eight and worked four hours and {extra} minutes. What time did we stop?
+V: answer time(8, 15) + 4 h + {extra} min
+A: time({(8*60 + 15 + 240 + extra)//60}, {(8*60 + 15 + 240 + extra)%60})
+R: You stopped at {8*60 + 15 + 240 + extra:T}.
+R: {8*60 + 15 + 240 + extra:T}.
+=== paint-then-discount
+tins = 4..9
+price = 22..40
+off = 10 | 15 | 20
+Q: Need {tins:w} tins at {price} dollars each.
+V: answer {tins} * {price}
+A: {tins*price}
+R: {tins*price} dollars.
+R: That's ${tins*price}.
+Q: Any difference if there's {off}% off?
+V: answer {tins} * {price} * (1 - {off}%)
+A: {tins*price*(1-Fraction(off,100))}
+R: With the discount you'd pay ${tins*price*(1-Fraction(off,100)):2}.
+=== tiles-then-spare
+lg = 2..4
+wd = 2..4
+tile = 20 | 25 | 50
+also: 10000
+Q: How many {tile} cm tiles for a {lg} m by {wd} m floor?
+V: answer ceiling({lg} * {wd} * 10000 / ({tile} * {tile}))
+A: {ceil(Fraction(lg*wd*10000, tile*tile))}
+R: {ceil(Fraction(lg*wd*10000, tile*tile))} tiles.
+R: You'd lay {ceil(Fraction(lg*wd*10000, tile*tile))} tiles.
+Q: and with 10 percent extra for breakages?
+V: answer ceiling({lg} * {wd} * 10000 / ({tile} * {tile}) * (1 + 10%))
+A: {ceil(Fraction(lg*wd*10000, tile*tile)*Fraction(11,10))}
+R: Then {ceil(Fraction(lg*wd*10000, tile*tile)*Fraction(11,10))} tiles.
+=== shelf-follow
+len = 90..120 / 10
+n = 3..5
+Q: Ok so {n:w} shelves of {len} cm. Wood needed in cm?
+V: answer {n} * {len}
+A: {n*len}
+R: {n*len} cm.
+R: {n*len} cm of wood.
+Q: Boards are 240 cm. How many do I need for that?
+V: answer ceiling({n} / (240 div {len}))
+A: {ceil(Fraction(n, 240//len))}
+R: {ceil(Fraction(n, 240//len))} boards.
+=== boxes-and-extra
+boxes = 40..80 / 5
+per = 12..20
+Q: {boxes} boxes of kit with {per} things in each. Total things?
+V: answer {boxes} * {per}
+A: {boxes*per}
+R: {boxes*per} things.
+R: {boxes*per} things in all.
+Q: What if I add 5 more boxes?
+V: answer ({boxes} + 5) * {per}
+A: {(boxes + 5)*per}
+R: Then {(boxes + 5)*per} things.
+=== curtain-follow
+metres = 6..14
+price = 7..16
+Q: I'm after {metres} metres of curtain cloth at £{price} a metre. How much?
+V: answer {metres} * {price}
+A: {metres*price}
+R: £{metres*price}.
+R: £{metres*price}, please.
+Q: Lining at 4 pounds a metre on top, same length?
+V: answer {metres} * ({price} + 4)
+A: {metres*(price + 4)}
+R: £{metres*(price + 4)} for both.
+=== long-story-flat
+lg = 4..6
+wd = 3..5
+ht = 2.4..2.6 / 0.1
+cov = 10 | 11 | 12
+tin = 4..8
+price = 20..30
+if ceil(2*(lg+wd)*ht/cov/tin) > 0
+Q: So we've just got the keys to our first flat, and the lounge walls are {lg} m by {wd} m, {ht} m high, no windows because the previous owners boarded them. One coat is enough, a litre does {cov} square metres, and the shop sells it in {tin} litre tins at {price} euros. What do I spend, whole tins only?
+V: answer ceiling(2 * ({lg} + {wd}) * {ht} / {cov} / {tin}) * {price}
+A: {ceil(2*(lg+wd)*ht/cov/tin)*price}
+R: You'd spend {ceil(2*(lg+wd)*ht/cov/tin)*price} euros.
+R: {ceil(2*(lg+wd)*ht/cov/tin)*price} euros on tins.
+=== shortest-plank
+a = 30..90
+b = 30..90
+c = 30..90
+d = 30..90
+Q: Which is the smallest of these planks (cm): {a}, {b}, {c}, {d}?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer min(xs)
+A: {min(a, b, c, d)}
+R: {min(a, b, c, d)} cm.
+R: The smallest is {min(a, b, c, d)} cm.
+=== sorted-prices
+a = 10..60
+b = 10..60
+c = 10..60
+if len({a, b, c}) == 3
+Q: Paint brands cost {a}, {b} and {c}. Put them from cheapest up.
+V: let xs = [{a}, {b}, {c}]
+answer sort(xs)
+A: {sorted([a, b, c])}
+R: {sorted([a, b, c])}.
+R: Cheapest first: {sorted([a, b, c])}.
+=== floor-planks-count
+rows = 12..30
+per = 6..10
+Q: the floor has {rows} rows with {per} planks in every one, how many planks is that
+V: answer {rows} * {per}
+A: {rows*per}
+R: {rows*per} planks.
+R: That's {rows*per}.
+=== fit-fridge
+gap = 58..66
+fridge = 55..65
+Q: There's a {gap} cm gap between the units and the fridge is {fridge} cm wide, I'd like to know yes or no and the margin.
+V: answer (fits: {fridge} <= {gap}, margin: {gap} - {fridge})
+A: (fits: {"true" if fridge <= gap else "false"}, margin: {gap - fridge})
+R: {"Yes, with " + str(gap - fridge) + " cm to spare" if fridge <= gap else "No, it is " + str(fridge - gap) + " cm too wide"}.
+R: {"Yes" if fridge <= gap else "No"}, {"margin " + str(gap - fridge) if fridge <= gap else "short by " + str(fridge - gap)} cm.
+=== kitchen-worktop-area
+lg = 240..360 / 30
+dp = 60
+Q: Worktop {lg} cm by {dp} cm. Area in square metres?
+V: answer {lg} cm * {dp} cm in m^2
+A: {Fraction(lg*dp, 10000)} m^2
+R: {Fraction(lg*dp, 10000)} square metres.
+R: {Fraction(lg*dp, 10000)} m².
+=== quote-comparison-three
+a = 1800..3500 / 100
+b = 1800..3500 / 100
+c = 1800..3500 / 100
+if len({a, b, c}) == 3
+Q: quotes for the extension: Hamid says {a}, Ruth says {b}, Joe says {c}. Who is cheapest?
+V: let q = {{"Hamid": {a}, "Ruth": {b}, "Joe": {c} }}
+let best = min(values(q))
+answer (who: first([p for p in keys(q) where get(q, p) = best]), price: best)
+A: (who: "{"Hamid" if a == min(a, b, c) else ("Ruth" if b == min(a, b, c) else "Joe")}", price: {min(a, b, c)})
+R: {"Hamid" if a == min(a, b, c) else ("Ruth" if b == min(a, b, c) else "Joe")} at {min(a, b, c)}.
+R: {"Hamid" if a == min(a, b, c) else ("Ruth" if b == min(a, b, c) else "Joe")} is lowest, {min(a, b, c)}.
+=== lamp-cable-metres
+rooms = 3..6
+per = 4..8
+Q: Rewiring: {rooms} rooms and about {per} metres of cable in each. Cable in all?
+V: answer {rooms} * {per}
+A: {rooms*per}
+R: {rooms*per} metres.
+R: {rooms*per} m.
+=== window-sill-paint-hours
+win = 4..9
+mins = 10 | 15 | 20
+Q: It takes me {mins} minutes to paint one window sill and there are {win:w} of them. How long in minutes?
+V: answer {win} * {mins} min
+A: {win*mins} min
+R: {win*mins} minutes.
+R: About {win*mins} min.
+=== diy-trip-time-back
+a = 540..720 / 30
+shop = 60 | 90 | 120
+drive = 20 | 30 | 40
+Q: Leaving at {a:T}, driving {drive} minutes to the hardware store, an hour and... sorry, {shop} minutes inside, and {drive} minutes home. What time am I back?
+V: answer time({a//60}, {a%60}) + {drive} min + {shop} min + {drive} min
+A: time({(a + 2*drive + shop)//60}, {(a + 2*drive + shop)%60})
+R: Back at {a + 2*drive + shop:T}.
+R: {a + 2*drive + shop:T}.
+=== bunk-bed-height
+ceil_h = 240..260 / 5
+bed = 170..190 / 5
+sit = 85..100 / 5
+Q: Ceiling's {ceil_h} cm high, bunk top is {bed} cm up, and I want {sit} cm clear above the top bunk. Will it do?
+V: answer (fits: {bed} + {sit} <= {ceil_h}, headroom: {ceil_h} - {bed})
+A: (fits: {"true" if bed + sit <= ceil_h else "false"}, headroom: {ceil_h - bed})
+R: {"Yes" if bed + sit <= ceil_h else "No"}, there's {ceil_h - bed} cm above the bunk.
+R: {"Yes" if bed + sit <= ceil_h else "No"}, headroom of {ceil_h - bed} cm.
+=== tile-cartons-leftover
+tiles = 55..120
+per = 6 | 8 | 10
+Q: I'm buying tiles in cartons of {per}. For a job that takes {tiles} tiles, how many cartons and how many tiles are left unused?
+V: let cartons = ceiling({tiles} / {per})
+answer (cartons: cartons, spare: cartons * {per} - {tiles})
+A: (cartons: {ceil(Fraction(tiles, per))}, spare: {ceil(Fraction(tiles, per))*per - tiles})
+R: {ceil(Fraction(tiles, per))} cartons, {ceil(Fraction(tiles, per))*per - tiles} spare tiles.
+R: Buy {ceil(Fraction(tiles, per))} cartons and you'll have {ceil(Fraction(tiles, per))*per - tiles} tiles over.
+=== moving-total-weight
+a = 8..20
+b = 8..20
+c = 8..20
+d = 8..20
+Q: Box weights in kg: {a}, {b}, {c}, {d}. Total weight, and which one is heaviest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (total: sum(xs), heaviest: max(xs))
+A: (total: {a+b+c+d}, heaviest: {max(a, b, c, d)})
+R: Total {a+b+c+d} kg, heaviest {max(a, b, c, d)} kg.
+R: {a+b+c+d} kg altogether, with the heaviest at {max(a, b, c, d)} kg.
+=== picture-hook-two-wire
+wall = 200..400 / 20
+pic = 50..90 / 10
+cord = 4..8
+Q: Picture {pic} cm wide, hung from a wire so it sits {cord} cm below the nail. Nail goes in the exact middle of a {wall} cm wall. Distance from the corner to the nail, and to the picture's left edge?
+V: answer (nail: {wall} / 2, edge: ({wall} - {pic}) / 2)
+A: (nail: {Fraction(wall, 2)}, edge: {Fraction(wall - pic, 2)})
+R: Nail at {Fraction(wall, 2)} cm and the left edge at {Fraction(wall - pic, 2)} cm.
+R: {Fraction(wall, 2)} cm to the nail, {Fraction(wall - pic, 2)} cm to the edge.
+=== hallway-three-coats
+lg = 5..9
+ht = 2.4 | 2.6
+coats = 3
+cov = 11 | 13
+Q: Hallway: two long walls only, each {lg} m by {ht} m. {coats:w} coats, {cov} m² per litre. Litres, rounded up?
+V: answer ceiling(2 * {lg} * {ht} * {coats} / {cov})
+A: {ceil(2*lg*ht*coats/cov)}
+R: {ceil(2*lg*ht*coats/cov)} litres.
+R: Get {ceil(2*lg*ht*coats/cov)} litres.
+=== feature-wall-tin
+wi = 3..5
+ht = 2.4 | 2.5
+cov = 12 | 15
+Q: just the feature wall this weekend, it's {wi} m wide and {ht} m high, two coats, tin does {cov} square metres. one tin enough? tell me yes or no and the area it needs
+V: let need = {wi} * {ht} * 2
+answer (fits: need <= {cov}, need: need)
+A: (fits: {"true" if wi*ht*2 <= cov else "false"}, need: {wi*ht*2})
+R: {"Yes" if wi*ht*2 <= cov else "No"}, the two coats need {wi*ht*2} square metres.
+R: {"Yes" if wi*ht*2 <= cov else "No"}, {wi*ht*2} m² of coverage is needed.
+=== paint-brush-roller-set
+tin = 24..45
+roller = 6..12
+brush = 3..9
+n = 2..5
+Q: What would {n:w} tins, a roller and a brush set me back if the tins are {tin} each, roller {roller}, brush {brush}?
+V: answer {n} * {tin} + {roller} + {brush}
+A: {n*tin + roller + brush}
+R: {n*tin + roller + brush} all in.
+R: It adds up to {n*tin + roller + brush}.
+=== wallpaper-three-walls
+a = 3..5
+b = 3..5
+c = 2..4
+ht = 2.4 | 2.5
+strip = 0.53
+roll = 10
+Q: Papering three walls of {a} m, {b} m and {c} m, {ht} m high, with strips {strip} m wide and rolls {roll} m long. Rolls to order? Count a strip as whole and ignore any pattern.
+V: let strips = ceiling(({a} + {b} + {c}) / {strip})
+let per = floor({roll} / {ht})
+answer ceiling(strips / per)
+A: {ceil(ceil((a+b+c)/strip) / floor(roll/ht))}
+R: {ceil(ceil((a+b+c)/strip) / floor(roll/ht))} rolls.
+R: Order {ceil(ceil((a+b+c)/strip) / floor(roll/ht))} rolls.
+=== roll-price-paste
+rolls = 5..11
+price = 12..30
+paste = 4..8
+Q: My wallpaper is {price} a roll and I need {rolls:w} rolls plus a {paste} tub of paste. How much altogether?
+V: answer {rolls} * {price} + {paste}
+A: {rolls*price + paste}
+R: {rolls*price + paste} altogether.
+R: Total: {rolls*price + paste}.
+=== wallpaper-strips-width
+wall = 300..420 / 10
+strip = 52 | 53 | 68
+Q: how many strips of {strip} cm paper across a wall {wall} cm wide, a bit overlapping the corner is fine
+V: answer ceiling({wall} / {strip})
+A: {ceil(Fraction(wall, strip))}
+R: {ceil(Fraction(wall, strip))} strips.
+R: You need {ceil(Fraction(wall, strip))} strips.
+=== tile-waste-fifteen
+area = 6..24
+tile = 0.09 | 0.16 | 0.36
+Q: I have {area} m² to tile and one tile is {tile} m². With a 15 percent allowance for cuts, how many tiles should I get?
+V: answer ceiling({area} / {tile} * (1 + 15%))
+A: {ceil(Fraction(area)/Fraction(tile)*Fraction(115,100))}
+R: {ceil(Fraction(area)/Fraction(tile)*Fraction(115,100))} tiles.
+R: About {ceil(Fraction(area)/Fraction(tile)*Fraction(115,100))} tiles including the spares.
+=== tile-fit-whole-wall
+wall = 150..360 / 30
+tile = 25 | 30 | 40
+Q: whole tiles along a wall of {wall} cm, tile {tile} cm. how many, and the gap?
+V: answer (whole: {wall} div {tile}, gap: {wall} mod {tile})
+A: (whole: {wall//tile}, gap: {wall%tile})
+R: {wall//tile} whole tiles and a {wall%tile} cm gap.
+R: {wall//tile} fit, leaving {wall%tile} cm.
+=== tile-boxes-rooms
+a = 6..15
+b = 4..10
+cover = 1.5 | 2
+Q: Two rooms to tile, {a} and {b} square metres. Each box does {cover} square metres. How many boxes between them if I buy for each room separately?
+V: answer ceiling({a} / {cover}) + ceiling({b} / {cover})
+A: {ceil(Fraction(a)/Fraction(cover)) + ceil(Fraction(b)/Fraction(cover))}
+R: {ceil(Fraction(a)/Fraction(cover)) + ceil(Fraction(b)/Fraction(cover))} boxes.
+R: You need {ceil(Fraction(a)/Fraction(cover)) + ceil(Fraction(b)/Fraction(cover))} boxes between them.
+=== wood-floor-price
+lg = 4..8
+wd = 3..5
+price = 25..55
+Q: Hardwood floor at {price} euro a square metre in a room {lg} by {wd}. Cost?
+V: answer {lg} * {wd} * {price}
+A: {lg*wd*price}
+R: {lg*wd*price} euro.
+R: It'd cost €{lg*wd*price}.
+=== floor-packs-and-left
+area = 12..30
+cover = 2.0 | 2.4
+Q: Packs hold {cover} m², floor is {area} m². Packs I must buy, and how many m² will I have extra?
+V: let packs = ceiling({area} / {cover})
+answer (packs: packs, extra: packs * {cover} - {area})
+A: (packs: {ceil(Fraction(area)/Fraction(cover))}, extra: {ceil(Fraction(area)/Fraction(cover))*Fraction(cover) - area})
+R: {ceil(Fraction(area)/Fraction(cover))} packs, which leaves {ceil(Fraction(area)/Fraction(cover))*Fraction(cover) - area} m² extra.
+R: Buy {ceil(Fraction(area)/Fraction(cover))} packs and keep {ceil(Fraction(area)/Fraction(cover))*Fraction(cover) - area} m² spare.
+=== skirting-whole-house
+a = 14..20
+b = 12..18
+c = 10..16
+Q: Perimeters: lounge {a} m, bedroom {b} m, kitchen {c} m. Total skirting if I do all three?
+V: answer {a} + {b} + {c}
+A: {a + b + c}
+R: {a + b + c} metres.
+R: {a + b + c} m of skirting.
+=== skirting-lengths-cost
+len = 12..30
+board = 2.4 | 3
+price = 5..12
+Q: need {len} m of skirting. {board} m boards at {price} a board, how much?
+V: answer ceiling({len} / {board}) * {price}
+A: {ceil(Fraction(len)/Fraction(board))*price}
+R: {ceil(Fraction(len)/Fraction(board))*price}.
+R: That's {ceil(Fraction(len)/Fraction(board))*price} for the boards.
+=== skirting-no-door-no-cupboard
+lg = 3..6
+wd = 3..5
+door = 0.8 | 0.9
+Q: Running skirting round a room {lg} m long and {wd} m wide, but not across the door which is {door} m. Metres of skirting?
+V: answer 2 * ({lg} + {wd}) - {door}
+A: {2*(lg+wd) - door}
+R: {2*(lg+wd) - door} metres.
+R: {2*(lg+wd) - door} m of it.
+=== shelf-three-evenly
+tall = 120..180 / 10
+thick = 2 | 3
+also: 4
+Q: Mounting three shelves up a {tall} cm wall, each {thick} cm thick. Equal gaps above, below and between. What's a gap, nearest tenth?
+V: answer round(({tall} - 3 * {thick}) / 4, 1)
+A: {dec(Fraction(tall - 3*thick, 4), 1)}
+R: {dec(Fraction(tall - 3*thick, 4), 1)} cm.
+R: Each gap is about {dec(Fraction(tall - 3*thick, 4), 1)} cm.
+=== shelf-load-limit
+books = 15..40
+kg = 0.4..0.9 / 0.1
+limit = 15..25
+Q: {books} paperbacks at {kg} kg each on a shelf that holds {limit} kg. Okay or not, and how heavy?
+V: let w = {books} * {kg}
+answer (fits: w <= {limit}, weight: w)
+A: (fits: {"true" if books*kg <= limit else "false"}, weight: {books*kg})
+R: {"Yes" if books*kg <= limit else "No"}, they weigh {books*kg} kg.
+R: {"Yes" if books*kg <= limit else "No"}, the load is {books*kg} kg.
+=== cut-list-total
+a = 2..5
+b = 2..5
+la = 60..120 / 10
+lb = 30..50 / 10
+Q: Cutting list: {a} bits at {la} cm and {b} bits at {lb} cm. Total length I need, in cm?
+V: answer {a} * {la} + {b} * {lb}
+A: {a*la + b*lb}
+R: {a*la + b*lb} cm.
+R: {a*la + b*lb} cm of timber.
+=== board-waste
+board = 244
+piece = 55..95 / 10
+Q: {board} cm sheet, pieces of {piece} cm, how many pieces come out and how much is wasted?
+V: answer (pieces: {board} div {piece}, waste: {board} mod {piece})
+A: (pieces: {board//piece}, waste: {board%piece})
+R: {board//piece} pieces, {board%piece} cm wasted.
+R: You get {board//piece} and waste {board%piece} cm.
+=== screw-box-cost-compare
+n = 150..400 / 50
+pa = 3..6
+pb = 5..9
+ba = 50
+bb = 100
+if ceil(Fraction(n, ba))*pa != ceil(Fraction(n, bb))*pb
+Q: I need {n} screws. Boxes of {ba} are {pa} each, boxes of {bb} are {pb} each. Which size is cheaper to buy and by how much?
+V: let a = ceiling({n} / {ba}) * {pa}
+let b = ceiling({n} / {bb}) * {pb}
+answer (cheaper: if a < b then "small boxes" else "big boxes", by: abs(a - b))
+A: (cheaper: "{"small boxes" if ceil(Fraction(n, ba))*pa < ceil(Fraction(n, bb))*pb else "big boxes"}", by: {abs(ceil(Fraction(n, ba))*pa - ceil(Fraction(n, bb))*pb)})
+R: The {"small boxes" if ceil(Fraction(n, ba))*pa < ceil(Fraction(n, bb))*pb else "big boxes"} win, by {abs(ceil(Fraction(n, ba))*pa - ceil(Fraction(n, bb))*pb)}.
+R: {"Small boxes" if ceil(Fraction(n, ba))*pa < ceil(Fraction(n, bb))*pb else "Big boxes"} are cheaper, by {abs(ceil(Fraction(n, ba))*pa - ceil(Fraction(n, bb))*pb)}.
+=== wall-plugs
+holes = 12..40
+pack = 20 | 25
+Q: {holes} holes to drill, each needs a plug, packs of {pack}. How many packs?
+V: answer ceiling({holes} / {pack})
+A: {ceil(Fraction(holes, pack))}
+R: {ceil(Fraction(holes, pack))} pack{ceil(Fraction(holes, pack)):s}.
+R: Get {ceil(Fraction(holes, pack))} pack{ceil(Fraction(holes, pack)):s}.
+=== curtain-width-fullness
+win = 140..260 / 20
+f = 1.5 | 2 | 2.5
+Q: window {win} cm, fullness {f}. How wide should the curtain be when flat, in cm?
+V: answer {win} * {f}
+A: {win*f}
+R: {win*f} cm.
+R: Make it {win*f} cm wide.
+=== curtain-rod-both-sides
+win = 120..200 / 10
+side = 15 | 20 | 25
+Q: I want the rod to go {side} cm past each side of a {win} cm window. How long a rod do I buy?
+V: answer {win} + 2 * {side}
+A: {win + 2*side}
+R: {win + 2*side} cm.
+R: A rod of {win + 2*side} cm.
+=== sofa-corner-wall
+wall = 360..480 / 20
+sofa = 220..260 / 10
+chair = 80..100 / 10
+Q: wall of {wall} cm, a corner sofa at {sofa} and an armchair at {chair}. Do they both go along it? How much is left?
+V: let total = {sofa} + {chair}
+answer (fits: total <= {wall}, left: {wall} - total)
+A: (fits: {"true" if sofa + chair <= wall else "false"}, left: {wall - sofa - chair})
+R: {"Yes" if sofa + chair <= wall else "No"}, which leaves {wall - sofa - chair} cm.
+R: {"Yes" if sofa + chair <= wall else "No"}, remaining gap is {wall - sofa - chair} cm.
+=== bed-diag-height
+ceil_h = 230..260 / 10
+wardrobe = 200..250 / 10
+Q: ceiling {ceil_h} cm, wardrobe {wardrobe} cm tall. Can I stand it up in the room?
+V: answer (fits: {wardrobe} <= {ceil_h}, space: {ceil_h} - {wardrobe})
+A: (fits: {"true" if wardrobe <= ceil_h else "false"}, space: {ceil_h - wardrobe})
+R: {"Yes" if wardrobe <= ceil_h else "No"}, the space above is {ceil_h - wardrobe} cm.
+R: {"Yes" if wardrobe <= ceil_h else "No"}, difference of {ceil_h - wardrobe} cm.
+=== packing-books-boxes
+books = 80..300 / 10
+per = 25 | 30 | 35
+Q: Books to pack: {books}. Each box takes {per}. Number of full boxes and how many books are left over for a last smaller box?
+V: answer (full: {books} div {per}, last: {books} mod {per})
+A: (full: {books//per}, last: {books%per})
+R: {books//per} full boxes and {books%per} books in the last one.
+R: {books//per} boxes of {per}, then {books%per} books left.
+=== removal-cost-hours
+hrs = 3..8
+rate = 45..80 / 5
+men = 2 | 3
+Q: Removal firm charges {rate} per man per hour. {men:w} men for {hrs} hours. Total?
+V: answer {men} * {hrs} * {rate}
+A: {men*hrs*rate}
+R: {men*hrs*rate}.
+R: It comes to {men*hrs*rate}.
+=== box-stack-height
+boxes = 4..7
+high = 30..45 / 5
+ceil_h = 230 | 250
+Q: Stacking {boxes:w} boxes, each {high} cm high, in a room with a {ceil_h} cm ceiling. Does the stack clear it and how much space is above?
+V: answer (fits: {boxes} * {high} < {ceil_h}, space: {ceil_h} - {boxes} * {high})
+A: (fits: {"true" if boxes*high < ceil_h else "false"}, space: {ceil_h - boxes*high})
+R: {"Yes" if boxes*high < ceil_h else "No"}, the space left is {ceil_h - boxes*high} cm.
+R: {"Yes" if boxes*high < ceil_h else "No"}, difference {ceil_h - boxes*high} cm.
+=== material-cost-list
+a = 20..80
+b = 20..80
+c = 20..80
+d = 20..80
+Q: Receipts for the renovation: {a}, {b}, {c}, {d}. Total spend and the biggest single one?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (total: sum(xs), biggest: max(xs))
+A: (total: {a+b+c+d}, biggest: {max(a, b, c, d)})
+R: In all {a+b+c+d}, with the biggest at {max(a, b, c, d)}.
+R: Total {a+b+c+d}; the biggest receipt is {max(a, b, c, d)}.
+=== material-vs-labour
+mats = 300..900 / 50
+hours = 10..30
+rate = 20..40
+if mats != hours*rate
+Q: Materials are {mats}, labour is {hours} hours at {rate}. Which part is the bigger one, and by how much?
+V: let l = {hours} * {rate}
+answer (bigger: if {mats} > l then "materials" else "labour", by: abs({mats} - l))
+A: (bigger: "{"materials" if mats > hours*rate else "labour"}", by: {abs(mats - hours*rate)})
+R: {"Materials" if mats > hours*rate else "Labour"} is bigger, by {abs(mats - hours*rate)}.
+R: {"Materials" if mats > hours*rate else "Labour"} costs more, by {abs(mats - hours*rate)}.
+=== frame-centre-above-bed
+bed = 140 | 150 | 160 | 180
+frame = 60..100 / 10
+Q: Frame of {frame} cm over a bed that's {bed} cm wide, centred. How much bed shows to each side of it?
+V: answer ({bed} - {frame}) / 2
+A: {Fraction(bed - frame, 2)}
+R: {Fraction(bed - frame, 2)} cm each side.
+R: About {Fraction(bed - frame, 2)} cm on each side.
+=== frames-in-a-row
+n = 3 | 4 | 5
+fw = 20..40 / 5
+gap = 5..10
+Q: Frames in a row, {n:w} of them, {fw} cm wide with {gap} cm between each. Overall width, in cm?
+V: answer {n} * {fw} + ({n} - 1) * {gap}
+A: {n*fw + (n-1)*gap}
+R: {n*fw + (n-1)*gap} cm.
+R: The row is {n*fw + (n-1)*gap} cm wide.
+=== hook-below-top
+top = 190..210 / 5
+drop = 30..50 / 5
+Q: Top of the picture will be {top} cm off the floor and the nail goes {drop} cm under the top edge. How high is the nail?
+V: answer {top} - {drop}
+A: {top - drop}
+R: {top - drop} cm.
+R: Put the nail at {top - drop} cm.
+=== mirror-eye-height
+eye = 150..170 / 5
+tall = 80..120 / 10
+Q: The mirror should be centred on my eye level, {eye} cm up. It's {tall} cm tall. Bottom edge height?
+V: answer {eye} - {tall} / 2
+A: {eye - Fraction(tall, 2)}
+R: {eye - Fraction(tall, 2)} cm.
+R: The bottom sits at {eye - Fraction(tall, 2)} cm.
+=== stairs-paint-spindles
+spindles = 24..48 / 2
+mins = 3 | 4 | 5
+Q: Gloss on {spindles} spindles, about {mins} minutes a spindle, in hours and minutes how long?
+V: let gap = {spindles} * {mins} min
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(spindles*mins)//60}, minutes: {(spindles*mins)%60} min)
+R: {(spindles*mins)//60} hours {(spindles*mins)%60} minutes.
+R: About {(spindles*mins)//60} h {(spindles*mins)%60} min of brushwork.
+=== wallpaper-and-border-metres
+lg = 3..6
+wd = 3..5
+Q: Border strip runs once round a {lg} m x {wd} m room. How many metres of strip?
+V: answer 2 * ({lg} m + {wd} m)
+A: {2*(lg+wd)} m
+R: {2*(lg+wd)} m of it.
+R: You need {2*(lg+wd)} metres.
+=== sale-sofa-cushion
+price = 300..800 / 50
+off = 10 | 20 | 25 | 30
+Q: Sofa tag says {price} but it's {off} percent off in the sale. How much do I keep in my pocket compared with the tag?
+V: answer {off}% * {price}
+A: {Fraction(off,100)*price}
+R: {Fraction(off,100)*price:2} saved.
+R: You save {Fraction(off,100)*price:2}.
+=== room-fits-wardrobes
+wall = 280..400 / 20
+robe = 90..120 / 10
+Q: Wall's {wall} cm long, wardrobes are {robe} cm wide. How many fit side by side?
+V: answer {wall} div {robe}
+A: {wall//robe}
+R: {wall//robe} wardrobes.
+R: Room for {wall//robe}.
+=== grout-line-weekday
+mo = 3..9
+dy = 2..26
+let d = date(2026, mo, dy)
+Q: The tilers start on {d}. Their first day is what weekday?
+V: answer weekday(date(2026, {mo}, {dy}))
+A: {weekday(d)}
+R: {weekday(d):c}.
+R: They begin on a {weekday(d)}.
+=== skip-hire-days
+mo = 4..9
+dy = 1..14
+k = 7 | 10 | 14
+let d = date(2026, mo, dy)
+Q: Skip came on {d} and we keep it {k} days. Date to collect?
+V: answer date(2026, {mo}, {dy}) + {k} days
+A: {d + days(k)}
+R: Collection on {d + days(k)}.
+R: {d + days(k)}.
+=== tile-spacers
+tiles = 40..120 / 10
+per = 4
+Q: spacers, {per} per tile, {tiles} tiles, assume each spacer is used once. count?
+V: answer {tiles} * {per}
+A: {tiles*per}
+R: {tiles*per} spacers.
+R: You need {tiles*per}.
+=== paint-per-room-avg
+a = 6..14
+b = 6..14
+c = 6..14
+d = 6..14
+Q: Litres by room: {a}, {b}, {c}, {d}. What's the mean to one decimal?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a+b+c+d, 4), 1)}
+R: {dec(Fraction(a+b+c+d, 4), 1)} litres.
+R: Around {dec(Fraction(a+b+c+d, 4), 1)} litres a room.
+=== wall-price-per-m2-change
+total = 150..400 / 10
+area = 20..50 / 2
+Q: Spent {total} on plaster for {area} square metres, how much is that a square metre, two decimals?
+V: answer round({total} / {area}, 2)
+A: {dec(Fraction(total, area), 2)}
+R: {Fraction(total, area):2} per m².
+R: About {Fraction(total, area):2} a square metre.
+=== chairs-in-van
+chairs = 18..40 / 2
+row = 4 | 6
+Q: loading {chairs} chairs in stacks of {row}. Stacks needed?
+V: answer ceiling({chairs} / {row})
+A: {ceil(Fraction(chairs, row))}
+R: {ceil(Fraction(chairs, row))} stacks.
+R: {ceil(Fraction(chairs, row))} stacks will do.
+=== drill-speed-wall
+holes = 8..20
+sec = 30 | 45 | 90
+Q: Each hole in the brick takes {sec} seconds to drill and I've got {holes:w} to do. How many minutes?
+V: answer {holes} * {sec} s in min
+A: {Fraction(holes*sec, 60)} min
+R: {Fraction(holes*sec, 60)} minutes.
+R: That's {Fraction(holes*sec, 60)} min of drilling.
+=== lamp-and-shade-fit
+shelf = 25..35
+lamp = 20..38
+if lamp != shelf
+Q: Shelf depth {shelf} cm, lamp base is {lamp} cm. Does it sit on the shelf, and by how much does it overhang or have spare?
+V: answer (fits: {lamp} <= {shelf}, spare: {shelf} - {lamp})
+A: (fits: {"true" if lamp <= shelf else "false"}, spare: {shelf - lamp})
+R: {"Yes" if lamp <= shelf else "No"}, the difference is {shelf - lamp} cm.
+R: {"Yes" if lamp <= shelf else "No"}, spare is {shelf - lamp} cm.

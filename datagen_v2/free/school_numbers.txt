@@ -1,0 +1,2880 @@
+=== times-check
+a = 6..9
+b = 6..9
+d = 1..3
+who = daughter | son | lad | little girl
+let wrong = a*b - d
+Q: My {who} says {a} x {b} is {wrong}, is that right?
+V: answer {a} * {b}
+A: {a*b}
+R: Not quite, it's {a*b}.
+R: Close, but {a} times {b} is {a*b}.
+Q: and {a} x {b+1}?
+V: answer {a} * {b+1}
+A: {a*(b+1)}
+R: That one's {a*(b+1)}.
+
+=== half-of-odd
+n = 31..199 / 2
+Q: half of {n}? he wants it as a decimal
+V: answer {n} / 2
+A: {n/2}
+R: Half of {n} is {n/2}.
+R: {n/2}, as a decimal.
+
+=== third-of-class
+n = 8..12
+let kids = 3 * n
+also: 3
+Q: There are {kids} children in Year 4 and a third of them walk to school. How many don't?
+V: answer {kids} - {kids} / 3
+A: {kids*2/3}
+R: {kids*2/3} of them don't walk.
+R: That leaves {kids*2/3} who come some other way.
+
+=== take-away-words
+a = 120..480
+b = 35..110
+Q: what do you get if you take {b:w} away from {a}
+V: answer {a} - {b}
+A: {a-b}
+R: You get {a-b}.
+R: {a} take away {b} leaves {a-b}.
+Q: now take {b:w} away again
+V: answer {a} - {b} - {b}
+A: {a - 2*b}
+R: Now you're at {a - 2*b}.
+
+=== squared-plus
+n = 11..25
+k = 3..9
+also: 3
+Q: {n} squared, then add {k}. What's that?
+V: answer {n}^2 + {k}
+A: {n*n + k}
+R: That comes to {n*n + k}.
+R: {n*n + k}.
+Q: what if it was cubed instead
+V: answer {n}^3 + {k}
+A: {n**3 + k}
+R: Then it's {n**3 + k:,}.
+
+=== over-sum
+a = 6..24
+b = 2..8
+if (a * 10) % b == 0
+Q: Homework question: {a*10} over {b}. My calculator's flat, can you do it?
+V: answer {a*10} / {b}
+A: {a*10//b}
+R: {a*10} over {b} is {a*10//b}.
+R: No calculator needed, it's {a*10//b}.
+
+=== quarter-of-pizza-slices
+n = 3..6
+p = Mum | Dad | Gran
+also: 8, 4
+Q: {p} cut {n} pizzas into eight slices each and we ate a quarter of all the slices. How many slices are still there?
+V: answer {n} * 8 - 1/4 * {n} * 8
+A: {n*8*3/4}
+R: {n*8*3/4} slices are left.
+R: There are still {n*8*3/4} slices.
+
+=== which-fraction-bigger
+a = 2..7
+b = 3..9
+c = 2..7
+d = 3..9
+if a < b and c < d and a*d != b*c and gcd(a, b) == 1 and gcd(c, d) == 1 and b != d
+Q: Which is bigger, {a}/{b} or {c}/{d}?
+V: answer if {a}/{b} > {c}/{d} then "{a}/{b}" else "{c}/{d}"
+A: "{str(a) + '/' + str(b) if a/b > c/d else str(c) + '/' + str(d)}"
+R: {str(a) + '/' + str(b) if a/b > c/d else str(c) + '/' + str(d)} is the bigger one.
+R: The bigger is {str(a) + '/' + str(b) if a/b > c/d else str(c) + '/' + str(d)}.
+
+=== fraction-add-cake
+a = 1..3
+b = 4 | 5 | 6 | 8
+who = my brother | Tia | the dog
+if a < b
+also: 3
+Q: I ate {a}/{b} of a cake and {who} ate a third of the whole cake. How much of it is gone?
+V: answer {a}/{b} + 1/3
+A: {a/b + 1/3}
+R: {a/b + 1/3} of the cake is gone.
+R: Together that's {a/b + 1/3} of it.
+Q: so how much is left?
+V: answer 1 - {a}/{b} - 1/3
+A: {1 - a/b - 1/3}
+R: {1 - a/b - 1/3} of the cake is left.
+
+=== percent-of-number
+p = 5..45 / 5
+n = 40..400 / 20
+Q: {p}% of {n}, please
+V: answer {p}% * {n}
+A: {p*n/100}
+R: {p}% of {n} is {p*n/100}.
+R: That's {p*n/100}.
+Q: and {p*2}%?
+V: answer {p*2}% * {n}
+A: {p*2*n/100}
+R: {p*2}% of {n} is {p*2*n/100}.
+
+=== percent-what-share
+a = 3..45
+t = 50 | 60 | 80 | 40 | 25
+if a < t
+Q: I got {a} out of {t} on my spelling test. What percentage is that?
+V: answer round({a} / {t} * 100, 1)
+A: {dec(a*100/t, 1)}
+R: That's {dec(a*100/t, 1)}%.
+R: {dec(a*100/t, 1)} percent.
+Q: what would I have needed for 90%?
+V: answer 90% * {t}
+A: {90*t/100}
+R: You'd need {90*t/100} out of {t}.
+
+=== percent-back-to-whole
+p = 10..40 / 5
+w = 20..90 / 5
+let part = p * w / 100
+if part == int(part)
+Q: {part} is {p}% of what number?
+V: symbol x
+answer solve {p}% * x = {part} for x
+A: x = {w}
+R: It's {w}: {p}% of that is {part}.
+R: The number is {w}.
+
+=== mean-of-scores
+a = 4..10
+b = 4..10
+c = 4..10
+d = 4..10
+e = 4..10
+name = Jake | Amira | my niece | Ollie
+Q: {name:c} scored {a}, {b}, {c}, {d} and {e} in five quizzes. What's the average?
+V: let scores = [{a}, {b}, {c}, {d}, {e}]
+answer mean(scores)
+A: {(a+b+c+d+e)/5}
+R: The average is {(a+b+c+d+e)/5}.
+R: {(a+b+c+d+e)/5} on average.
+Q: and if the lowest one gets dropped?
+V: let scores = [{a}, {b}, {c}, {d}, {e}]
+answer (sum(scores) - min(scores)) / (length(scores) - 1)
+A: {(a+b+c+d+e - min(a, b, c, d, e))/4}
+R: Then the average is {(a+b+c+d+e - min(a, b, c, d, e))/4}.
+
+=== median-of-heights
+a = 120..150
+b = 120..150
+c = 120..150
+d = 120..150
+e = 120..150
+if len({a, b, c, d, e}) == 5
+also: 3
+Q: we measured five kids in cm: {a}, {b}, {c}, {d}, {e}. teacher wants the median
+V: answer get(sort([{a}, {b}, {c}, {d}, {e}]), 3)
+A: {sorted([a, b, c, d, e])[2]}
+R: The median is {sorted([a, b, c, d, e])[2]} cm.
+R: {sorted([a, b, c, d, e])[2]} cm, the middle one.
+Q: and the range?
+V: let hs = [{a}, {b}, {c}, {d}, {e}]
+answer max(hs) - min(hs)
+A: {max(a, b, c, d, e) - min(a, b, c, d, e)}
+R: The range is {max(a, b, c, d, e) - min(a, b, c, d, e)} cm.
+
+=== round-to-hundred
+n = 1012..9988
+Q: Round {n:,} to the nearest hundred.
+V: answer round({n} / 100) * 100
+A: {(n + 50) // 100 * 100}
+R: {(n + 50) // 100 * 100:,}.
+R: To the nearest hundred, {(n + 50) // 100 * 100:,}.
+Q: and to the nearest thousand?
+V: answer round({n} / 1000) * 1000
+A: {(n + 500) // 1000 * 1000}
+R: To the nearest thousand, {(n + 500) // 1000 * 1000:,}.
+
+=== is-it-prime
+n = 51..199 / 2
+Q: is {n} a prime number? we're arguing about it at the dinner table
+V: answer is_prime({n})
+A: {all(n % k for k in range(2, isqrt(n) + 1))}
+R: {"Yes, " + str(n) + " is prime." if all(n % k for k in range(2, isqrt(n) + 1)) else "No, " + str(n) + " isn't prime."}
+Q: what are its factors then?
+V: answer factors({n})
+A: {[k for k in range(1, n + 1) if n % k == 0]}
+R: Its factors are {and_list([str(k) for k in range(1, n + 1) if n % k == 0])}.
+
+=== primes-between
+a = 20..70 / 10
+Q: How many prime numbers are there between {a} and {a+30}?
+V: answer count n in {a}..{a+30} where is_prime(n)
+A: {len([n for n in range(a, a+31) if n > 1 and all(n % k for k in range(2, isqrt(n) + 1))])}
+R: There are {len([n for n in range(a, a+31) if n > 1 and all(n % k for k in range(2, isqrt(n) + 1))])} of them.
+R: {len([n for n in range(a, a+31) if n > 1 and all(n % k for k in range(2, isqrt(n) + 1))])} primes in that stretch.
+Q: list them
+V: answer [n for n in {a}..{a+30} where is_prime(n)]
+A: {[n for n in range(a, a+31) if n > 1 and all(n % k for k in range(2, isqrt(n) + 1))]}
+R: Here they are: {and_list([str(n) for n in range(a, a+31) if n > 1 and all(n % k for k in range(2, isqrt(n) + 1))])}.
+
+=== factor-pairs-count
+n = 24 | 36 | 48 | 60 | 72 | 84 | 90 | 96 | 100 | 120
+Q: How many factors does {n} have? Mine keeps saying a different number every time she counts.
+V: answer length(factors({n}))
+A: {len([k for k in range(1, n + 1) if n % k == 0])}
+R: {n} has {len([k for k in range(1, n + 1) if n % k == 0])} factors.
+R: It's {len([k for k in range(1, n + 1) if n % k == 0])}, counting {n} itself.
+
+=== prime-factor-tree
+n = 36 | 60 | 84 | 90 | 126 | 150 | 180 | 210 | 252 | 300 | 420
+Q: need {n} as a product of primes for a factor tree
+V: answer prime_factors({n})
+A: {[p for p in range(2, n + 1) for _ in range(30) if n % p**(_+1) == 0 and all(p % q for q in range(2, p))]}
+R: {n} breaks down to {" x ".join(str(p) for p in range(2, n + 1) for _ in range(30) if n % p**(_+1) == 0 and all(p % q for q in range(2, p)))}.
+R: The primes are {and_list([str(p) for p in range(2, n + 1) for _ in range(30) if n % p**(_+1) == 0 and all(p % q for q in range(2, p))])}.
+
+=== hcf-two
+k = 2..9
+a = 2..9
+b = 2..9
+if gcd(a, b) == 1 and a != b
+Q: Highest common factor of {k*a} and {k*b}?
+V: answer gcd({k*a}, {k*b})
+A: {k}
+R: The highest common factor is {k}.
+R: {k}.
+Q: lowest common multiple of them too?
+V: answer lcm({k*a}, {k*b})
+A: {k*a*b}
+R: The lowest common multiple is {k*a*b}.
+
+=== lcm-buses
+a = 6 | 8 | 10 | 12 | 15 | 20
+b = 9 | 14 | 18 | 25 | 30
+s = 7 | 8 | 9
+Q: One bus leaves every {a} minutes and the other every {b} minutes. They both leave at {s} o'clock. After how many minutes do they leave together again?
+V: answer lcm({a}, {b})
+A: {a*b//gcd(a, b)}
+R: They line up again after {a*b//gcd(a, b)} minutes.
+R: {a*b//gcd(a, b)} minutes later.
+Q: what time is that on the clock?
+V: answer time({s}, 0) + lcm({a}, {b}) * 1 min
+A: time({(s*60 + a*b//gcd(a, b)) // 60}, {(s*60 + a*b//gcd(a, b)) % 60})
+R: They leave together again at {s*60 + a*b//gcd(a, b):t}.
+
+=== multiples-under
+k = 3..9
+top = 50..150 / 10
+Q: how many multiples of {k:w} are there below {top}
+V: answer count n in 1..{top} where n mod {k} = 0 and n < {top}
+A: {(top - 1) // k}
+R: There are {(top - 1) // k} of them.
+R: {(top - 1) // k} multiples of {k} below {top}.
+
+=== remainder-sweets
+n = 40..95
+k = 3..8
+if n % k != 0
+Q: {n} sweets shared out equally between {k:w} kids, how many are left over for me?
+V: answer {n} mod {k}
+A: {n - k*(n//k)}
+R: You get the {n % k} left over.
+R: {n % k} left for you.
+Q: and how many does each kid get?
+V: answer {n} div {k}
+A: {n//k}
+R: Each kid gets {n//k}.
+
+=== remainder-division-sum
+a = 100..999
+b = 3..9
+if a % b != 0
+Q: {a} divided by {b}, with a remainder please, it's long division
+V: answer (whole: {a} div {b}, remainder: {a} mod {b})
+A: (whole: {a//b}, remainder: {a%b})
+R: {a} ÷ {b} is {a//b} remainder {a%b}.
+R: {a//b} r {a%b}.
+
+=== power-of-two
+n = 5..20
+Q: what's two to the power of {n:w}?
+V: answer 2^{n}
+A: {2**n}
+R: 2 to the power {n} is {2**n:,}.
+R: That's {2**n:,}.
+Q: and {n+1}?
+V: answer 2^{n+1}
+A: {2**(n+1)}
+R: 2 to the {n+1} is {2**(n+1):,}, double the last one.
+
+=== cube-number
+n = 3..15
+also: 3
+Q: What's {n} cubed? Need it for maths.
+V: answer {n}^3
+A: {n*n*n}
+R: {n} cubed is {n*n*n:,}.
+R: {n*n*n:,}.
+
+=== square-root-perfect
+n = 11..40
+Q: My son needs the square root of {n*n} and swears it's not on the times table.
+V: answer sqrt({n*n})
+A: {n}
+R: It's {n}, since {n} x {n} is {n*n}.
+R: The square root of {n*n} is {n}.
+Q: and the square root of {n*n*4}?
+V: answer sqrt({n*n*4})
+A: {2*n}
+R: That's {2*n}.
+
+=== square-root-not-perfect
+n = 2..99
+let lo = isqrt(n)
+if isqrt(n)**2 != n
+Q: Between which two whole numbers is the square root of {n}?
+V: let r = floor(sqrt({n}))
+answer (below: r, above: r + 1)
+A: (below: {lo}, above: {lo+1})
+R: It's between {lo} and {lo+1}.
+R: Somewhere between {lo} and {lo+1}.
+
+=== square-root-estimate
+n = 2..99
+if isqrt(n)**2 != n
+Q: roughly what's the square root of {n}? a couple of decimals is plenty
+V: answer estimate sqrt({n}) to 2 digits
+A: ≈ {floor(isqrt(n * 10**8) / 10**2) / 100}
+R: About {floor(isqrt(n * 10**8) / 10**2) / 100}.
+R: Roughly {floor(isqrt(n * 10**8) / 10**2) / 100}.
+
+=== power-of-ten-big
+n = 3..9
+k = 2..9
+Q: How do you write {k} times ten to the {n:w} as an ordinary number?
+V: answer {k} * 10^{n}
+A: {k * 10**n}
+R: It's {k * 10**n:,}.
+R: {k * 10**n:,}, a {k} with {n:w} zeros.
+
+=== ratio-share-money
+a = 1..4
+b = 2..5
+u = 5..30
+cur = £ | $ | €
+who = Sam | Lily | Kofi
+if gcd(a, b) == 1 and a != b
+Q: Gran gave {cur}{(a+b)*u} to me and {who} to split in the ratio {a}:{b}, I'm the {a}. How much do I get?
+V: answer {(a+b)*u} * {a} / ({a} + {b})
+A: {a*u}
+R: You get {cur}{a*u}.
+R: Your share is {cur}{a*u}.
+Q: and {who}?
+V: answer {(a+b)*u} * {b} / ({a} + {b})
+A: {b*u}
+R: {who} gets {cur}{b*u}.
+
+=== ratio-simplify
+a = 2..9
+b = 2..9
+k = 2..12
+if gcd(a, b) == 1 and a != b
+Q: simplify the ratio {a*k}:{b*k}
+V: let g = gcd({a*k}, {b*k})
+answer [{a*k} / g, {b*k} / g]
+A: [{a}, {b}]
+R: It simplifies to {a}:{b}.
+R: {a}:{b}.
+
+=== ratio-recipe-scale
+f = 150..300 / 25
+s = 2..6
+n = 3..10
+if (f * n * 10) % s == 0 and (f * (n + 2) * 10) % s == 0
+if n != s
+Q: The pancake recipe is for {s:w} people and uses {f} g of flour. I'm cooking for {n}. How much flour?
+V: answer {f} g / {s} * {n}
+A: {f*n/s} g
+R: You'll want {f*n/s} g of flour.
+R: About {f*n/s} grams, then.
+Q: and if there's {n+2} of us?
+V: answer {f} g / {s} * {n+2}
+A: {f*(n+2)/s} g
+R: Then {f*(n+2)/s} g of flour.
+
+=== ratio-boys-girls
+b = 2..5
+g = 2..5
+k = 3..7
+if b != g and gcd(b, g) == 1
+Q: In our class the ratio of boys to girls is {b} to {g}, and there are {k*g} girls. So how many kids in total?
+V: let boys = {k*g} / {g} * {b}
+answer boys + {k*g}
+A: {k*(b+g)}
+R: There are {k*(b+g)} children in the class.
+R: {k*(b+g)} altogether.
+
+=== next-term-arith
+a = 3..20
+d = 3..12
+Q: {a}, {a+d}, {a+2*d}, {a+3*d}... what comes next?
+V: let d = {a+d} - {a}
+answer (next: {a+3*d} + d, step: d)
+A: (next: {a+4*d}, step: {d})
+R: Next is {a+4*d}, it goes up by {d} each time.
+R: {a+4*d}.
+Q: and the 20th term?
+V: answer {a} + (20 - 1) * ({a+d} - {a})
+A: {a + 19*d}
+R: The 20th term is {a + 19*d}.
+
+=== nth-term-rule
+a = 3..15
+d = 2..9
+if a > d
+Q: Find the nth term rule of {a}, {a+d}, {a+2*d}, {a+3*d}, {a+4*d}
+V: symbol n
+let step = {a+d} - {a}
+answer step * n + ({a} - step)
+A: {d} * n + {a - d}
+R: The rule is {d}n + {a-d}.
+R: nth term = {d}n + {a-d}.
+
+=== next-term-geom
+a = 2..5
+r = 2 | 3
+Q: what's the next number: {a}, {a*r}, {a*r*r}, {a*r**3}
+V: let ratio = {a*r} / {a}
+answer (next: {a*r**3} * ratio, ratio: ratio)
+A: (next: {a*r**4}, ratio: {r})
+R: {a*r**4}, it's multiplied by {r} each time.
+R: Next comes {a*r**4}.
+
+=== next-term-squares
+k = 1..6
+Q: {k*k}, {(k+1)**2}, {(k+2)**2}, {(k+3)**2}, ?
+V: let last = sqrt({(k+3)**2})
+answer (last + 1)^2
+A: {(k+4)**2}
+R: {(k+4)**2}, they're the square numbers.
+R: The next one is {(k+4)**2}.
+
+=== think-of-a-number-double
+add = 3..15
+res = 20..60
+if (res - add) % 2 == 0
+Q: I think of a number, double it and add {add:w}. I get {res}. What was my number?
+V: symbol x
+answer solve 2 * x + {add} = {res} for x
+A: x = {(res - add)/2}
+R: Your number was {(res - add)/2}.
+R: You started with {(res - add)/2}.
+Q: and if I'd got {res+10}?
+V: symbol x
+answer solve 2 * x + {add} = {res+10} for x
+A: x = {(res + 10 - add)/2}
+R: Then your number was {(res + 10 - add)/2}.
+
+=== think-of-a-number-take
+m = 3..6
+t = 2..12
+x = 4..20
+let res = m * x - t
+Q: my teacher thought of a number, multiplied it by {m}, then took away {t}, and said the answer was {res}. Whats the number she thought of
+V: symbol n
+answer solve {m} * n - {t} = {res} for n
+A: n = {x}
+R: She thought of {x}.
+R: The number was {x}.
+
+=== think-halve-then-add
+x = 10..80 / 2
+a = 4..20
+Q: Lisa thinks of a number. She halves it, then adds {a}, and ends up with {x//2 + a}. What did she start with?
+V: symbol x
+answer solve x / 2 + {a} = {x//2 + a} for x
+A: x = {x}
+R: Lisa started with {x}.
+R: {x}.
+
+=== equation-symbols
+a = 2..9
+b = 1..30
+x = -5..12
+let c = a * x + b
+Q: solve {a}x + {b} = {c}
+V: symbol x
+answer solve {a} * x + {b} = {c} for x
+A: x = {x}
+R: x = {x}.
+R: x is {x}.
+Q: now check it by putting it back in
+V: answer {a} * {x} + {b} = {c}
+A: true
+R: It checks out: both sides come to {c}.
+
+=== equation-both-sides
+a = 5..9
+c = 2..4
+x = 1..10
+b = 1..20
+let d = a * x + b - c * x
+Q: Can you check this one: {a}x + {b} = {c}x + {d}. I got x = {x+1}.
+V: symbol x
+answer solve {a} * x + {b} = {c} * x + {d} for x
+A: x = {x}
+R: Not quite, it's x = {x}.
+R: x comes out as {x}, so one off.
+
+=== two-unknowns-sum-diff
+s = 30..90
+d = 2..20
+if (s + d) % 2 == 0 and d < s
+Q: Two numbers add up to {s} and one is {d} more than the other. What are they?
+V: symbol x, y
+answer solve [x + y = {s}, x - y = {d}] for [x, y]
+A: x = {(s+d)/2}, y = {(s-d)/2}
+R: They are {(s+d)/2} and {(s-d)/2}.
+R: {(s+d)/2} and {(s-d)/2}.
+Q: what do they multiply to?
+V: answer {(s+d)//2} * {(s-d)//2}
+A: {((s+d)//2) * ((s-d)//2)}
+R: They multiply to {((s+d)//2) * ((s-d)//2):,}.
+
+=== two-unknowns-tickets
+a = 3..8
+c = 9..15
+na = 5..20
+nc = 2..12
+let t = na + nc
+let m = na * c + nc * a
+Q: The school play sold {t} tickets, adults at £{c} and children at £{a}, and took £{m}. How many adult tickets were sold?
+V: answer find adults, kids in 0..{t}
+where adults + kids = {t}
+and {c} * adults + {a} * kids = {m}
+A: 1 solution adults = {na}, kids = {nc}
+R: {na} adult tickets were sold.
+R: {na} adults, and the other {nc} were children.
+
+=== rectangle-area-room
+l = 30..60
+w = 25..45
+if w < l
+Q: our bedroom is {l/10} m by {w/10} m, what's the floor area?
+V: answer {l/10} m * {w/10} m
+A: {l*w/100} m^2
+R: That's {l*w/100} square metres.
+R: The floor is {l*w/100} m².
+Q: and how much skirting board to go all round?
+V: answer 2 * ({l/10} m + {w/10} m)
+A: {(l+w)/5} m
+R: You'd need {(l+w)/5} m of skirting.
+
+=== perimeter-garden-fence
+a = 6..20
+b = 4..15
+g = 1 | 2
+Q: Fencing a garden {a} m long and {b} m wide but leaving a {g:w} metre gap for the gate, how much fence do I buy?
+V: answer 2 * ({a} m + {b} m) - {g} m
+A: {2*(a+b) - g} m
+R: You need {2*(a+b) - g} m of fence.
+R: {2*(a+b) - g} metres.
+
+=== square-from-perimeter
+s = 3..25
+also: 4
+Q: A square has a perimeter of {4*s} cm. What's its area?
+V: let side = {4*s} cm / 4
+answer side * side
+A: {s*s} cm^2
+R: The area is {s*s} cm².
+R: Each side is a quarter of {4*s}, so the area is {s*s} square centimetres.
+
+=== triangle-area
+b = 4..20
+h = 3..15
+Q: triangle, base {b} cm, height {h} cm, area?
+V: answer {b} cm * {h} cm / 2
+A: {b*h/2} cm^2
+R: The area is {b*h/2} cm².
+R: {b*h/2} square centimetres.
+Q: and if the base doubles?
+V: answer 2 * {b} cm * {h} cm / 2
+A: {b*h} cm^2
+R: Then the area doubles too, to {b*h} cm².
+
+=== l-shape-area
+a = 8..14
+b = 6..10
+c = 2..5
+d = 2..5
+if c < a and d < b
+Q: I've got an L-shaped patio, it's {a} by {b} metres with a {c} by {d} metre corner missing. How many square metres of slabs?
+V: answer {a} m * {b} m - {c} m * {d} m
+A: {a*b - c*d} m^2
+R: You'll need {a*b - c*d} m² of slabs.
+R: {a*b - c*d} square metres.
+
+=== cuboid-volume
+l = 10..40
+w = 10..30
+h = 5..25
+Q: Volume of a box {l} cm long, {w} cm wide and {h} cm tall?
+V: answer {l} cm * {w} cm * {h} cm
+A: {l*w*h} cm^3
+R: {l*w*h:,} cm³.
+R: The volume is {l*w*h:,} cubic centimetres.
+Q: how many litres is that
+V: answer {l} cm * {w} cm * {h} cm in L
+A: {l*w*h/1000} L
+R: That's {l*w*h/1000} litres.
+
+=== fish-tank-litres
+l = 40..120 / 10
+w = 25..50 / 5
+h = 25..50 / 5
+Q: My fish tank is {l} by {w} by {h} centimetres. How many litres of water to fill it?
+V: answer {l} cm * {w} cm * {h} cm in L
+A: {l*w*h/1000} L
+R: It holds {l*w*h/1000} litres.
+R: About {l*w*h/1000} L to fill it.
+Q: how much does that much water weigh, in kg? a litre is a kilo right
+V: answer {l} * {w} * {h} / 1000
+A: {l*w*h/1000}
+R: Yes, so about {l*w*h/1000} kg of water.
+
+=== cube-volume-edge
+s = 2..12
+also: 3, 6
+Q: a cube has edges of {s:w} centimetres, whats the volume and the surface area
+V: let e = {s} cm
+answer (volume: e^3, surface: 6 * e^2)
+A: (volume: {s**3} cm^3, surface: {6*s*s} cm^2)
+R: Volume {s**3} cm³, surface area {6*s*s} cm².
+R: It's {s**3} cm³ inside and {6*s*s} cm² on the outside.
+
+=== triangle-third-angle
+a = 30..80
+b = 30..80
+if a + b < 170
+also: 180
+Q: Two angles of a triangle are {a}° and {b}°. What's the third?
+V: answer 180 - {a} - {b}
+A: {180 - a - b}
+R: The third angle is {180 - a - b}°.
+R: {180 - a - b} degrees.
+
+=== isosceles-base-angles
+t = 20..100 / 2
+also: 180
+Q: An isosceles triangle has a top angle of {t} degrees. What are the two base angles?
+V: answer (180 - {t}) / 2
+A: {(180 - t)/2}
+R: Each base angle is {(180 - t)/2}°.
+R: They're both {(180 - t)/2} degrees.
+
+=== angles-on-line
+a = 20..160
+also: 180
+Q: angles on a straight line, one is {a}, what's the other
+V: answer 180 - {a}
+A: {180 - a}
+R: The other is {180 - a}°.
+R: {180 - a} degrees.
+
+=== polygon-interior-sum
+n = 5..12
+also: 180
+Q: What do the inside angles of a shape with {n:w} sides add up to?
+V: answer ({n} - 2) * 180
+A: {(n-2)*180}
+R: They add up to {(n-2)*180:,}°.
+R: {(n-2)*180:,} degrees in total.
+Q: so each one, if it's regular?
+V: answer ({n} - 2) * 180 / {n}
+A: {(n-2)*180/n}
+R: Each angle is {(n-2)*180/n}°.
+
+=== pythagoras-hyp
+a = 3 | 5 | 6 | 8 | 9 | 12 | 7
+k = 1 | 2 | 3
+let pa = {3: (3, 4), 5: (5, 12), 6: (6, 8), 8: (8, 15), 9: (9, 12), 12: (12, 16), 7: (7, 24)}[a]
+let x = pa[0] * k
+let y = pa[1] * k
+Q: Right-angled triangle, the two short sides are {x} cm and {y} cm. How long is the long side?
+V: answer sqrt({x}^2 + {y}^2)
+A: {isqrt(x*x + y*y)}
+R: The long side is {isqrt(x*x + y*y)} cm.
+R: {isqrt(x*x + y*y)} cm.
+Q: and the perimeter of the triangle?
+V: answer {x} + {y} + sqrt({x}^2 + {y}^2)
+A: {x + y + isqrt(x*x + y*y)}
+R: The perimeter is {x + y + isqrt(x*x + y*y)} cm.
+
+=== ladder-wall
+l = 4..8
+f = 1..3
+Q: A {l} metre ladder leans on a wall with its foot {f} metres out. How high up the wall does it reach, to one decimal?
+V: answer estimate sqrt({l}^2 - {f}^2) to 1 digits
+A: ≈ {floor(isqrt((l*l - f*f) * 100) / 1) / 10}
+R: It reaches about {floor(isqrt((l*l - f*f) * 100) / 1) / 10} m up the wall.
+R: Roughly {floor(isqrt((l*l - f*f) * 100) / 1) / 10} metres.
+
+=== circle-area-estimate
+r = 2..15
+let pie = 31415926535897932384626 / 10**22
+Q: area of a circle with radius {r} cm?
+V: answer estimate pi * {r}^2 to 2 digits
+A: ≈ {floor(pie * r * r * 100) / 100}
+R: About {floor(pie * r * r * 100) / 100} cm².
+R: Roughly {floor(pie * r * r * 100) / 100} square centimetres.
+Q: and exactly?
+V: answer pi * {r}^2
+A: {r*r} * pi
+R: Exactly {r*r}π cm².
+
+=== circle-circumference-wheel
+d = 40..70
+let pie = 31415926535897932384626 / 10**22
+Q: How far does my bike go in one turn of the wheel if the wheel is {d} cm across?
+V: answer estimate pi * {d} to 1 digits
+A: ≈ {floor(pie * d * 10) / 10}
+R: About {floor(pie * d * 10) / 10} cm per turn.
+R: Roughly {floor(pie * d * 10) / 10} cm each time it goes round.
+
+=== circle-pi-314
+r = 2..20
+Q: We're told to use 3.14 for pi. Circle with a radius of {r} m, what's the area?
+V: answer 3.14 * {r}^2
+A: {Fraction(314, 100) * r * r}
+R: With 3.14 that's {Fraction(314, 100) * r * r} m².
+R: {Fraction(314, 100) * r * r} square metres.
+Q: what about the distance round it?
+V: answer 2 * 3.14 * {r}
+A: {2 * Fraction(314, 100) * r}
+R: The circumference is {2 * Fraction(314, 100) * r} m.
+
+=== circle-diameter-from-circ
+c = 20..120 / 2
+let pie = 31415926535897932384626 / 10**22
+Q: a round table has a circumference of {c} inches. how wide is it across, roughly?
+V: answer estimate {c} / pi to 1 digits
+A: ≈ {floor(c / pie * 10) / 10}
+R: It's about {floor(c / pie * 10) / 10} inches across.
+R: Roughly {floor(c / pie * 10) / 10} inches.
+
+=== semicircle-area
+d = 4..20 / 2
+let pie = 31415926535897932384626 / 10**22
+Q: I need the area of a semicircle with a diameter of {d} cm, for a flower bed drawing.
+V: let r = {d} / 2
+answer estimate pi * r^2 / 2 to 2 digits
+A: ≈ {floor(pie * d * d / 8 * 100) / 100}
+R: About {floor(pie * d * d / 8 * 100) / 100} cm².
+R: That's roughly {floor(pie * d * d / 8 * 100) / 100} square centimetres.
+
+=== digit-sum
+n = 1000..99999
+Q: What do the digits of {n} add up to?
+V: answer sum(digits({n}))
+A: {sum(int(c) for c in str(n))}
+R: They add up to {sum(int(c) for c in str(n))}.
+R: {sum(int(c) for c in str(n))}.
+Q: and multiplied together?
+V: answer product(digits({n}))
+A: {prod(int(c) for c in str(n))}
+R: Multiplied, the digits give {prod(int(c) for c in str(n)):,}.
+
+=== digit-place-value
+n = 100000..999999
+p = hundreds | thousands | tens
+let k = {"tens": 1, "hundreds": 2, "thousands": 3}[p]
+also: 1, 2, 3
+Q: In the number {n:,}, which digit is in the {p} place?
+V: answer ({n} div 10^{k}) mod 10
+A: {n // 10**k % 10}
+R: The {p} digit is {n // 10**k % 10}.
+R: It's {n // 10**k % 10}.
+
+=== divisible-by-three-check
+n = 1000..9999
+Q: is {n} in the three times table? my lad says you add the digits up
+V: answer {n} mod 3 = 0
+A: {sum(int(c) for c in str(n)) % 3 == 0}
+R: {"Yes, it is." if n % 3 == 0 else "No, it isn't."}
+R: {"It is, " + str(n) + " divides by 3 exactly." if n % 3 == 0 else "It's not, " + str(n) + " leaves a remainder."}
+
+=== count-digit-numbers
+d = 3 | 4 | 5
+Q: how many {d}-digit numbers are there altogether
+V: answer 10^{d} - 10^({d} - 1)
+A: {9 * 10**(d-1)}
+R: There are {9 * 10**(d-1):,} of them.
+R: {9 * 10**(d-1):,}.
+
+=== million-seconds
+n = 1 | 2 | 5 | 10
+Q: How many days is {n} million seconds? Ballpark is fine but give me the number.
+V: answer round({n} * 1000000 / (24 * 3600), 1)
+A: {dec(n * 10**6 / 86400, 1)}
+R: About {dec(n * 10**6 / 86400, 1)} days.
+R: Roughly {dec(n * 10**6 / 86400, 1)} days.
+
+=== billion-written
+n = 2..9
+w = billion | million
+let z = 9 if w == "billion" else 6
+also: 9, 6
+Q: how many zeros in {n:w} {w}?
+V: answer length(digits({n} * 10^{z})) - 1
+A: {z}
+R: There are {z} zeros.
+R: {words(z):c}, if you write it out in full.
+
+=== big-multiply
+a = 1200..9800 / 100
+b = 300..900 / 50
+Q: {a:,} times {b}, I need it for the school fundraiser
+V: answer {a} * {b}
+A: {a*b}
+R: That's {a*b:,}.
+R: {a:,} x {b} = {a*b:,}.
+
+=== unit-fraction-money
+f = 3 | 4 | 5 | 8
+w = third | quarter | fifth | eighth
+u = 3..15
+cur = $ | £ | €
+if {"third": 3, "quarter": 4, "fifth": 5, "eighth": 8}[w] == f
+also: 3, 4, 5, 8
+Q: I spent a {w} of my {cur}{f*u} birthday money on a game. How much have I got left?
+V: answer {f*u} - {f*u} / {f}
+A: {f*u - u}
+R: You've got {cur}{f*u - u} left.
+R: {cur}{f*u - u} still in your pocket.
+Q: and how much did the game cost?
+V: answer {f*u} / {f}
+A: {u}
+R: The game cost {cur}{u}.
+
+=== two-fifths-of
+u = 4..30
+also: 5
+Q: What's two fifths of {5*u}?
+V: answer 2/5 * {5*u}
+A: {2*u}
+R: Two fifths of {5*u} is {2*u}.
+R: {2*u}.
+
+=== three-quarters-of-hour
+h = 1 | 2 | 3
+let m = 60 * h
+also: 4, 3
+Q: three quarters of {"an hour" if h == 1 else words(h) + " hours"} in minutes?
+V: answer 3/4 * {h} h in min
+A: {m * 3 / 4} min
+R: That's {m*3//4} minutes.
+R: {m*3//4} minutes.
+
+=== percent-increase-price
+p = 20..90
+r = 5..25 / 5
+Q: A pair of trainers was £{p} and the price went up {r}%. What do they cost now?
+V: answer {p} * (1 + {r}%)
+A: {p + p*r/100}
+R: They cost £{p * (100 + r) / 100:2} now.
+R: Now £{p * (100 + r) / 100:2}.
+Q: how much more is that than before?
+V: answer {r}% * {p}
+A: {p*r/100}
+R: £{p*r/100:2} more than before.
+
+=== percent-decrease-sale
+p = 30..200 / 5
+r = 10 | 15 | 20 | 25 | 30 | 40 | 50
+Q: {r}% off a coat that's {p} euros — what do I actually pay?
+V: answer {p} - {r}% * {p}
+A: {p * (100 - r) / 100}
+R: You pay {p * (100 - r) / 100:2} euros.
+R: {p * (100 - r) / 100:2} euros after the discount.
+Q: how much did I save?
+V: answer {r}% * {p}
+A: {p * r / 100}
+R: You saved {p * r / 100:2} euros.
+
+=== percent-change-what
+a = 40..80
+b = 40..120
+if a != b and (b - a) * 100 % a == 0
+Q: My reading score went from {a} to {b}. What's that as a percentage change?
+V: answer ({b} - {a}) / {a} * 100
+A: {(b - a) * 100 / a}
+R: {"Up" if b > a else "Down"} {abs((b - a) * 100 / a)}%.
+R: That's a change of {(b - a) * 100 / a}%.
+
+=== original-price-before-sale
+r = 10 | 20 | 25 | 40 | 50
+o = 20..120 / 4
+let n = o * (100 - r) / 100
+if n == int(n)
+Q: I paid £{n} for a jumper in a {r}% off sale. What was the full price?
+V: symbol x
+answer solve x - {r}% * x = {n} for x
+A: x = {o}
+R: The full price was £{o}.
+R: It was £{o} before the sale.
+Q: how much did I save then?
+V: symbol x
+let full = solution(solve x - {r}% * x = {n} for x)
+answer full - {n}
+A: {o - n}
+R: You saved £{o - n:2}.
+
+=== percent-of-class-absent
+t = 20..32
+a = 2..8
+Q: {a:w} kids off sick out of {t} in my class today, is that more than 20 percent?
+V: answer (share: round({a} / {t} * 100, 1), over: {a} / {t} > 20%)
+A: (share: {dec(a*100/t, 1)}, over: {a*5 > t})
+R: {"Yes" if a*5 > t else "No"}, it's {dec(a*100/t, 1)}%.
+R: {a} out of {t} is {dec(a*100/t, 1)}%, so {'yes, over' if a*5 > t else 'no, under'} 20%.
+
+=== round-decimal-places
+n = 1000..99999
+d = 1 | 2
+Q: What's {n/1000} rounded to {d:w} decimal place{d:s}?
+V: answer round({n/1000}, {d})
+A: {dec(n/1000, d)}
+R: {dec(n/1000, d)}.
+R: It rounds to {dec(n/1000, d)}.
+
+=== round-to-ten
+n = 11..999
+if n % 10 != 0
+Q: rounding {n} to the nearest 10 please, my little one is doing it on a worksheet
+V: answer round({n} / 10) * 10
+A: {(n + 5) // 10 * 10}
+R: {(n + 5) // 10 * 10}.
+R: To the nearest ten, it's {(n + 5) // 10 * 10}.
+Q: and to the nearest hundred?
+V: answer round({n} / 100) * 100
+A: {(n + 50) // 100 * 100}
+R: To the nearest hundred, {(n + 50) // 100 * 100}.
+
+=== round-to-thousand-population
+n = 10000..999999
+town = Ashby | Brookfield | our town | the village
+Q: The sign says {town} has {n:,} people. Rounded to the nearest thousand?
+V: answer round({n} / 1000) * 1000
+A: {(n + 500) // 1000 * 1000}
+R: About {(n + 500) // 1000 * 1000:,} people.
+R: {(n + 500) // 1000 * 1000:,} to the nearest thousand.
+
+=== estimate-by-rounding
+a = 21..98
+b = 21..98
+Q: My son's sheet says estimate {a} x {b} by rounding each to the nearest ten first. What does he get, and what's the real answer?
+V: let est = round({a} / 10) * 10 * (round({b} / 10) * 10)
+answer (rounded: est, exact: {a} * {b})
+A: (rounded: {((a + 5)//10*10) * ((b + 5)//10*10)}, exact: {a*b})
+R: The estimate is {((a + 5)//10*10) * ((b + 5)//10*10):,} and the real answer is {a*b:,}.
+R: He should get {((a + 5)//10*10) * ((b + 5)//10*10):,}; exactly, it's {a*b:,}.
+
+=== mean-pocket-money
+a = 3..10
+b = 3..10
+c = 3..10
+d = 3..10
+cur = £ | $ | €
+also: 4
+also: 52
+Q: four of us get {cur}{a}, {cur}{b}, {cur}{c} and {cur}{d} a week. what's the average pocket money
+V: answer ({a} + {b} + {c} + {d}) / 4
+A: {(a+b+c+d)/4}
+R: The average is {cur}{(a+b+c+d)/4:2}.
+R: {cur}{(a+b+c+d)/4:2} a week on average.
+Q: how much do we get between us in a year?
+V: answer ({a} + {b} + {c} + {d}) * 52
+A: {(a+b+c+d)*52}
+R: {cur}{(a+b+c+d)*52:,} a year between you.
+
+=== mean-missing-score
+a = 50..90
+b = 50..90
+c = 50..90
+m = 60..85
+let need = 4 * m - a - b - c
+if 0 <= need <= 100
+also: 4
+Q: I got {a}, {b} and {c} on my first three tests. What do I need on the fourth to average {m}?
+V: symbol x
+answer solve ({a} + {b} + {c} + x) / 4 = {m} for x
+A: x = {need}
+R: You need {need} on the fourth test.
+R: A {need} would get you an average of {m}.
+Q: and to average {m+5}?
+V: symbol x
+answer solve ({a} + {b} + {c} + x) / 4 = {m+5} for x
+A: x = {need + 20}
+R: You'd need {need + 20}{" — more than full marks, sadly" if need + 20 > 100 else ""}.
+
+=== median-even-list
+a = 1..30
+b = 1..30
+c = 1..30
+d = 1..30
+e = 1..30
+f = 1..30
+also: 3, 4
+Q: median of {a}, {b}, {c}, {d}, {e}, {f}? there's six so I'm stuck
+V: let s = sort([{a}, {b}, {c}, {d}, {e}, {f}])
+answer (get(s, 3) + get(s, 4)) / 2
+A: {(sorted([a, b, c, d, e, f])[2] + sorted([a, b, c, d, e, f])[3]) / 2}
+R: The median is {(sorted([a, b, c, d, e, f])[2] + sorted([a, b, c, d, e, f])[3]) / 2}, halfway between the middle two.
+R: {(sorted([a, b, c, d, e, f])[2] + sorted([a, b, c, d, e, f])[3]) / 2}.
+
+=== mode-of-list
+a = 1..6
+b = 1..6
+let xs = [a, b, a, 3, b, a, 6, 2]
+if b not in (2, 3, 6)
+if a != b
+Q: Dice throws in class: {a}, {b}, {a}, 3, {b}, {a}, 6, 2. Which number came up most?
+V: let throws = [{a}, {b}, {a}, 3, {b}, {a}, 6, 2]
+answer first([t for t in throws where length([u for u in throws where u = t]) = max([length([u for u in throws where u = v]) for v in throws])])
+A: {max(xs, key=xs.count)}
+R: {max(xs, key=xs.count)} came up most.
+R: The mode is {max(xs, key=xs.count)}.
+
+=== range-temperatures
+a = -5..8
+b = -5..8
+c = -5..8
+d = -5..8
+e = -5..8
+Q: Temperatures this week were {a}, {b}, {c}, {d} and {e} degrees. What's the range?
+V: let temps = [{a}, {b}, {c}, {d}, {e}]
+answer max(temps) - min(temps)
+A: {max(a, b, c, d, e) - min(a, b, c, d, e)}
+R: The range is {max(a, b, c, d, e) - min(a, b, c, d, e)} degree{max(a, b, c, d, e) - min(a, b, c, d, e):s}.
+R: {max(a, b, c, d, e) - min(a, b, c, d, e)} degree{max(a, b, c, d, e) - min(a, b, c, d, e):s} between coldest and warmest.
+
+=== mean-of-heights-follow
+a = 140..170
+b = 140..170
+c = 140..170
+who = me, my sister and my brother | the three of us | my three kids
+also: 3
+if (a + b + c) % 3 != 0
+Q: Heights are {a}, {b} and {c} cm for {who}. Average height?
+V: answer round(({a} + {b} + {c}) / 3, 1)
+A: {dec((a+b+c)/3, 1)}
+R: The average is {dec((a+b+c)/3, 1)} cm.
+R: {dec((a+b+c)/3, 1)} cm on average.
+Q: round it to a whole cm
+V: answer round(({a} + {b} + {c}) / 3)
+A: {dec((a+b+c)/3, 0)}
+R: About {dec((a+b+c)/3, 0)} cm.
+
+=== bodmas-check
+a = 2..9
+b = 2..9
+c = 2..9
+Q: Is {a} + {b} x {c} equal to {(a+b)*c}? That's what my homework sheet's answer key says and I don't believe it.
+V: answer {a} + {b} * {c}
+A: {a + b*c}
+R: You're right to doubt it: it's {a + b*c}, because the times comes first.
+R: It's {a + b*c}; the key added first.
+Q: so where would the brackets go to get {(a+b)*c}?
+V: answer ({a} + {b}) * {c}
+A: {(a+b)*c}
+R: Around the {a} + {b}: ({a} + {b}) × {c} is {(a+b)*c}.
+
+=== bodmas-brackets
+a = 10..40
+b = 2..6
+c = 2..9
+d = 1..9
+Q: work out ({a} - {b}) x {c} + {d}
+V: answer ({a} - {b}) * {c} + {d}
+A: {(a-b)*c + d}
+R: {(a-b)*c + d}.
+R: That comes out at {(a-b)*c + d}.
+
+=== negative-temperature
+t = -12..-1
+r = 5..15
+Q: It was {t} degrees at dawn and warmed up by {r:w} degrees by lunch. What was it at lunchtime?
+V: answer {t} + {r}
+A: {t + r}
+R: It was {t + r} degrees at lunch.
+R: {t + r}°.
+Q: and if it then dropped {r+3} degrees overnight?
+V: answer {t} + {r} - {r+3}
+A: {t - 3}
+R: It would be down to {t - 3} degrees.
+
+=== negative-subtract
+a = 3..15
+b = 4..20
+Q: what's minus {a} take away {b}
+V: answer -{a} - {b}
+A: {-a - b}
+R: It's {-a-b}.
+R: Minus {a} take away {b} is {-a-b}.
+
+=== negative-times
+a = 2..12
+b = 2..12
+Q: Does negative times negative really make a positive? Like -{a} times -{b}?
+V: answer -{a} * -{b}
+A: {a*b}
+R: Yes, -{a} x -{b} is {a*b}.
+R: It really does: {a*b}.
+Q: sure? feels wrong
+V: answer -{a} * -{b} = {a} * {b}
+A: true
+R: Sure: two minuses cancel, so it's the same as {a} × {b}.
+
+=== simplify-fraction
+a = 1..9
+b = 2..11
+k = 2..9
+if a < b and gcd(a, b) == 1
+Q: Simplify {a*k}/{b*k}.
+V: let g = gcd({a*k}, {b*k})
+answer (top: {a*k} / g, bottom: {b*k} / g)
+A: (top: {a}, bottom: {b})
+R: {a*k}/{b*k} simplifies to {a}/{b}.
+R: {a}/{b}.
+
+=== fraction-to-decimal
+a = 1..19
+b = 2 | 4 | 5 | 8 | 20 | 25
+if a < b and gcd(a, b) == 1
+Q: How do I write {a}/{b} as a decimal?
+V: answer {a} / {b} * 1.0
+A: {a/b}
+R: {a}/{b} is {a/b}.
+R: As a decimal, {a/b}.
+
+=== fraction-to-percent
+a = 1..9
+b = 2 | 4 | 5 | 10 | 20 | 25 | 50
+if a < b
+Q: {a}/{b} as a percentage
+V: answer {a} / {b} * 100
+A: {a*100/b}
+R: {a}/{b} is {a*100/b}%.
+R: That's {a*100/b} percent.
+Q: and as a decimal?
+V: answer {a} / {b}
+A: {a/b}
+R: As a decimal, {a/b}.
+
+=== mixed-to-improper
+w = 1..9
+n = 1..7
+d = 2..9
+if n < d and gcd(n, d) == 1
+Q: Turn {w} and {n}/{d} into an improper fraction for me
+V: answer (top: {w} * {d} + {n}, bottom: {d})
+A: (top: {w*d + n}, bottom: {d})
+R: {w} {n}/{d} is {w*d + n}/{d}.
+R: It's {w*d + n}/{d}.
+
+=== improper-to-mixed
+n = 10..60
+d = 3..9
+if n % d != 0
+Q: {n}/{d} as a mixed number?
+V: answer (whole: {n} div {d}, left: {n} mod {d})
+A: (whole: {n//d}, left: {n % d})
+R: It's {n//d} and {n % d}/{d}.
+R: {n//d} {n % d}/{d}.
+
+=== fraction-of-fraction
+a = 1..3
+b = 2..5
+c = 1..4
+d = 2..6
+if a < b and c < d and '/' in vnum(a * c / (b * d))
+Q: What's {a}/{b} of {c}/{d}?
+V: answer {a}/{b} * {c}/{d}
+A: {Fraction(a, b) * Fraction(c, d)}
+R: {a}/{b} of {c}/{d} is {Fraction(a, b) * Fraction(c, d)}.
+R: {Fraction(a, b) * Fraction(c, d)}.
+
+=== divide-fractions
+a = 1..5
+b = 2..8
+c = 1..5
+d = 2..8
+if a < b and c < d and gcd(a, b) == 1 and gcd(c, d) == 1 and '/' in vnum(a * d / (b * c)) and '/' in vnum(a * c / (b * d))
+Q: my homework says {a}/{b} divided by {c}/{d}, I flipped the wrong one I think. What's the actual answer?
+V: answer ({a}/{b}) / ({c}/{d})
+A: {Fraction(a, b) / Fraction(c, d)}
+R: The answer is {Fraction(a, b) / Fraction(c, d)}.
+R: It comes to {Fraction(a, b) / Fraction(c, d)}; flip the second one and multiply.
+Q: and if I multiply them instead?
+V: answer {a}/{b} * {c}/{d}
+A: {Fraction(a, b) * Fraction(c, d)}
+R: Multiplied, it's {Fraction(a, b) * Fraction(c, d)}.
+
+=== order-fractions
+a = 1..5
+b = 6..9
+c = 1..3
+d = 4..5
+e = 1..2
+f = 2..3
+if len({Fraction(a, b), Fraction(c, d), Fraction(e, f)}) == 3 and e < f
+Q: Put these in order, smallest first: {a}/{b}, {c}/{d}, {e}/{f}
+V: answer sort([{a}/{b}, {c}/{d}, {e}/{f}])
+A: {sorted([Fraction(a, b), Fraction(c, d), Fraction(e, f)])}
+R: Smallest first: {and_list([str(p) + "/" + str(q) for p, q in sorted([(a, b), (c, d), (e, f)], key=lambda t: Fraction(t[0], t[1]))])}.
+R: In order: {", ".join(str(p) + "/" + str(q) for p, q in sorted([(a, b), (c, d), (e, f)], key=lambda t: Fraction(t[0], t[1])))}.
+
+=== compare-decimals
+a = 2..9
+b = 10..99
+let x = a + Fraction(b, 100)
+let y = a + Fraction(b // 10 + 1, 10)
+if y != x
+Q: My girl thinks {x} is bigger than {y} because it has more digits. Which one is bigger really?
+V: answer max({x}, {y})
+A: {max(x, y)}
+R: {max(x, y)} is the bigger one.
+R: {max(x, y)} is bigger; more digits doesn't mean bigger.
+
+=== decimal-times
+a = 11..99
+b = 2..9
+Q: {a/10} times {b/10}?
+V: answer {a/10} * {b/10}
+A: {a*b/100}
+R: {a/10} x {b/10} = {a*b/100}.
+R: {a*b/100}.
+
+=== minibuses-round-up
+k = 40..95
+s = 12 | 14 | 16
+Q: {k} pupils going on the trip and each minibus seats {s}. How many minibuses do we need to book?
+V: answer ceiling({k} / {s})
+A: {-(-k // s)}
+R: You need {-(-k // s)} minibuses.
+R: Book {-(-k // s)}, the last one won't be full.
+Q: how many empty seats will there be?
+V: answer ceiling({k} / {s}) * {s} - {k}
+A: {-(-k // s) * s - k}
+R: There'll be {-(-k // s) * s - k} empty seats.
+
+=== egg-boxes-full
+e = 30..100
+also: 6
+Q: we collected {e} eggs from the hens, they go in boxes of six. how many full boxes?
+V: answer (full: {e} div 6, over: {e} mod 6)
+A: (full: {e // 6}, over: {e % 6})
+R: That's {e // 6} full boxes.
+R: {e // 6} boxes, with {e % 6} eggs over.
+
+=== age-difference
+a = 6..14
+b = 30..48
+who = Mum | Dad | Auntie Jo
+if b - 2 * a > 0
+Q: I'm {a:w} and {who} is {b}. How old will I be when {who} is twice my age?
+V: symbol y
+answer solve {b} + (y - {a}) = 2 * y for y
+A: y = {b - a}
+R: You'll be {b - a}.
+R: When you're {b - a}, {who} will be exactly double.
+
+=== age-sum-two
+d = 2..8
+s = 14..40
+if (s - d) % 2 == 0 and s > d + 4
+Q: My two kids' ages add up to {s} and one is {d} years older than the other. How old is the younger one?
+V: answer find older, younger in 0..{s}
+where older + younger = {s}
+and older - younger = {d}
+A: 1 solution older = {(s+d)//2}, younger = {(s-d)//2}
+R: The younger one is {(s-d)//2}.
+R: {(s-d)//2}, and the older one is {(s+d)//2}.
+
+=== consecutive-sum
+n = 10..60
+Q: Three numbers in a row add up to {3*n+3}. What are they?
+V: let x = first([n for n in 0..{3*n+3} where n + (n + 1) + (n + 2) = {3*n+3}])
+answer [x, x + 1, x + 2]
+A: [{n}, {n+1}, {n+2}]
+R: They're {n}, {n+1} and {n+2}.
+R: {n}, {n+1}, {n+2}.
+Q: what about four in a row adding to {4*n+6}?
+V: let x = first([k for k in 0..{4*n+6} where k + (k + 1) + (k + 2) + (k + 3) = {4*n+6}])
+answer [x, x + 1, x + 2, x + 3]
+A: [{n}, {n+1}, {n+2}, {n+3}]
+R: Then they're {n}, {n+1}, {n+2} and {n+3}.
+
+=== how-many-more
+a = 45..150
+b = 20..44
+who = Ella | Mo | Riya | Theo
+Q: {who} has read {b} pages and the book has {a+b}. How many pages to go?
+V: answer {a+b} - {b}
+A: {a}
+R: {a} pages to go.
+R: {who} has {a} pages left.
+Q: if {who} reads {b//4 + 5} a night, how many nights to finish?
+V: answer ceiling({a} / {b//4 + 5})
+A: {-(-a // (b//4 + 5))}
+R: {-(-a // (b//4 + 5))} more nights.
+
+=== times-table-gaps
+k = 3..12
+n = 2..12
+Q: {k} times what makes {k*n}?
+V: symbol x
+answer solve {k} * x = {k*n} for x
+A: x = {n}
+R: {k} x {n} = {k*n}, so it's {n}.
+R: {n}.
+
+=== division-check
+a = 3..9
+b = 11..30
+d = 1..2
+Q: did my son get this right: {a*b} ÷ {a} = {b+d}
+V: answer {a*b} / {a}
+A: {b}
+R: Not quite, it's {b}.
+R: Nearly, {a*b} ÷ {a} is {b}.
+
+=== addition-check-right
+a = 120..980
+b = 120..980
+Q: He's written {a} + {b} = {a+b}. Is that correct?
+V: answer {a} + {b} = {a+b}
+A: true
+R: Yes, that's correct.
+R: Spot on, well done him.
+
+=== subtraction-borrow-check
+a = 401..909
+b = 115..398
+let wrong = a - b + 10
+if a % 10 < b % 10
+Q: Is {a} − {b} = {wrong}? She did it in columns.
+V: answer {a} - {b}
+A: {a - b}
+R: No, it's {a - b}; looks like a slip when borrowing.
+R: It should be {a - b}.
+
+=== cm-to-m
+c = 105..980
+Q: {c} cm in metres?
+V: answer {c} cm in m
+A: {c/100} m
+R: {c/100} m.
+R: That's {c/100} metres.
+Q: and in millimetres?
+V: answer {c} cm in mm
+A: {c*10} mm
+R: {c*10:,} mm.
+
+=== grams-kilos-sum
+a = 250..950 / 50
+b = 1..3
+Q: Add {b} kg and {a} g, answer in kg
+V: answer {b} kg + {a} g in kg
+A: {b + a/1000} kg
+R: {b + a/1000} kg.
+R: That makes {b + a/1000} kilograms.
+
+=== litres-to-ml-glasses
+l = 1..3
+g = 150 | 200 | 250
+if l * 1000 % g == 0
+Q: how many {g} ml glasses can I fill from {l:w} litre{l:s} of squash?
+V: answer {l} L / {g} mL
+A: {l*1000/g}
+R: You can fill {l*1000//g} glasses{"" if l*1000 % g == 0 else ", with a bit left"}.
+R: {l*1000/g} glasses' worth.
+
+=== time-tables-minutes
+h = 1..4
+m = 5..55 / 5
+Q: how many minutes is {h} hours {m} minutes
+V: answer {h} h + {m} min in min
+A: {h*60 + m} min
+R: {h*60 + m} minutes.
+R: That's {h*60 + m} minutes.
+
+=== seconds-in-day
+d = 1 | 2 | 3 | 7 | 12 | 14
+Q: How many seconds are there in {"a day" if d == 1 else words(d) + " days"}? My son reckons it's over a million, is he right?
+V: answer {d} * 24 * 3600
+A: {d*86400}
+R: {'No' if d*86400 < 10**6 else 'Yes'}: there are {d*86400:,} seconds in that.
+R: {d*86400:,}, so {"not quite a million" if d*86400 < 10**6 else "yes, over a million"}.
+Q: and in a whole year?
+V: answer 365 * 24 * 3600
+A: {365*86400}
+R: {365*86400:,} seconds in a year.
+
+=== coins-two-kinds
+n = 10..30
+a = 2..25
+let b = n - a
+if b > 0
+also: 20
+Q: My piggy bank has only 10p and 20p coins, {n} coins in all, worth £{(10*a + 20*b)/100:2}. How many 20p coins?
+V: answer find tens, twenties in 0..{n}
+where tens + twenties = {n}
+and 10 * tens + 20 * twenties = {(10*a + 20*b)/100} * 100
+A: 1 solution tens = {a}, twenties = {b}
+R: There are {b} twenty-pence coins.
+R: {b} of them are 20p, the other {a} are 10p.
+
+=== farm-legs
+h = 10..30
+c = 3..20
+let s = h - c
+if s > 0
+also: 4
+Q: A farm has hens and sheep. I counted {h} heads and {2*c + 4*s} legs. How many sheep?
+V: answer find hens, sheep in 0..{h}
+where hens + sheep = {h}
+and 2 * hens + 4 * sheep = {2*c + 4*s}
+A: 1 solution hens = {c}, sheep = {s}
+R: There are {s} sheep.
+R: {s} sheep and {c} hens.
+Q: sure? I make it more sheep than that
+V: answer 2 * {c} + 4 * {s} = {2*c + 4*s}
+A: true
+R: I'm sure: {c} hens and {s} sheep give exactly {2*c + 4*s} legs.
+
+=== pens-pencils-price
+p = 30..90 / 5
+q = 15..60 / 5
+a = 2..5
+b = 2..5
+if a * q != b * p and a != b
+Q: {a} pens and {b} pencils cost {a*p + b*q}p. {b} pens and {a} pencils cost {b*p + a*q}p. How much is one pen?
+V: symbol pen, pencil
+answer solve [{a} * pen + {b} * pencil = {a*p + b*q}, {b} * pen + {a} * pencil = {b*p + a*q}] for [pen, pencil]
+A: pen = {p}, pencil = {q}
+R: A pen costs {p}p.
+R: {p}p for a pen, and a pencil is {q}p.
+
+=== bigger-number-twice
+s = 12..60 / 3
+if s // 3 * 2 >= 0
+Q: one number is double another and together they make {s}. what are the two numbers
+V: symbol x
+let small = solution(solve x + 2 * x = {s} for x)
+answer [small, 2 * small]
+A: [{s//3}, {2*s//3}]
+R: The numbers are {s//3} and {2*s//3}.
+R: {s//3} and {2*s//3}.
+
+=== vat-on-price
+p = 20..400 / 5
+Q: How much is £{p} plus VAT at 20%?
+V: answer {p} * (1 + 20%)
+A: {p * 6 / 5}
+R: £{p * 6 / 5:2} with VAT.
+R: That's £{p * 6 / 5:2}.
+Q: how much of that is the VAT itself?
+V: answer 20% * {p}
+A: {p/5}
+R: The VAT is £{p/5:2}.
+
+=== tip-on-bill
+b = 30..120
+t = 10 | 12 | 15 | 18 | 20
+n = 2..6
+Q: dinner bill was ${b}, we're tipping {t}% and splitting it between {n:w}. what does each person put in?
+V: answer round({b} * (1 + {t}%) / {n}, 2)
+A: {dec(b * (100 + t) / 100 / n, 2)}
+R: Each person puts in ${dec(b * (100 + t) / 100 / n, 2):2}.
+R: ${dec(b * (100 + t) / 100 / n, 2):2} each.
+Q: and the total with tip?
+V: answer {b} * (1 + {t}%)
+A: {b * (100 + t) / 100}
+R: The total is ${b * (100 + t) / 100:2}.
+
+=== savings-interest
+p = 100..2000 / 50
+r = 2..5
+also: 3
+Q: If I leave £{p} in the bank at {r}% a year, how much is there after one year?
+V: answer {p} * (1 + {r}%)
+A: {p * (100 + r) / 100}
+R: You'd have £{p * (100 + r) / 100:2}.
+R: £{p * (100 + r) / 100:2} after a year.
+Q: and after three years if it compounds?
+V: answer round({p} * (1 + {r}%)^3, 2)
+A: {dec(p * Fraction(100 + r, 100)**3, 2)}
+R: About £{dec(p * Fraction(100 + r, 100)**3, 2):2} after three years.
+
+=== percent-of-percent
+a = 10..50 / 10
+b = 10..50 / 10
+p = 100..500 / 50
+Q: A shop takes {a}% off and then another {b}% off the new price. If it started at {p} quid, what's it now?
+V: answer {p} * (1 - {a}%) * (1 - {b}%)
+A: {p * (100 - a) * (100 - b) / 10000}
+R: It's {p * (100 - a) * (100 - b) / 10000:2} quid now.
+R: Now {p * (100 - a) * (100 - b) / 10000:2} quid.
+Q: is that the same as {a+b}% off?
+V: answer {p} * (1 - {a}%) * (1 - {b}%) = {p} * (1 - {a+b}%)
+A: false
+R: No, it isn't the same; the second discount comes off a smaller price.
+
+=== cylinder-volume
+r = 3..10
+h = 8..25
+let pie = 31415926535897932384626 / 10**22
+Q: A tin can has a radius of {r} cm and is {h} cm tall. How much does it hold, in cubic centimetres?
+V: answer estimate pi * {r}^2 * {h} to 1 digits
+A: ≈ {floor(pie * r * r * h * 10) / 10}
+R: About {floor(pie * r * r * h * 10) / 10} cm³.
+R: Roughly {floor(pie * r * r * h * 10) / 10} cubic centimetres.
+Q: how many litres is that?
+V: answer estimate pi * {r}^2 * {h} / 1000 to 2 digits
+A: ≈ {floor(pie * r * r * h / 10) / 100}
+R: About {floor(pie * r * r * h / 10) / 100} litres.
+
+=== paint-tins-wall
+l = 3..8
+h = 2..3
+c = 5 | 10 | 12
+Q: Wall's {l} m long and {h} m high, a tin covers {c} square metres and we're doing two coats. How many tins?
+V: answer ceiling(2 * {l} * {h} / {c})
+A: {-(-2*l*h // c)}
+R: You'll need {-(-2*l*h // c)} tin{"" if -(-2*l*h // c) == 1 else "s"}.
+R: Buy {-(-2*l*h // c)}.
+
+=== tiles-floor
+l = 2..5
+w = 2..4
+t = 25 | 50
+Q: how many {t} cm square tiles to cover a {l} m by {w} m floor
+V: answer ({l} m / {t} cm) * ({w} m / {t} cm)
+A: {(l*100//t) * (w*100//t)}
+R: You need {(l*100//t) * (w*100//t)} tiles.
+R: {(l*100//t) * (w*100//t)} tiles, no cutting needed.
+
+=== speed-walk-school
+d = 1..4
+m = 15..60 / 5
+if (d * 60) % m == 0
+Q: I walk {d} km to school and it takes me {m} minutes. How fast is that in km/h?
+V: answer {d} km / {m} min in km/h
+A: {d*60/m} km/h
+R: That's {d*60/m} km/h.
+R: You're walking at {d*60/m} km/h.
+
+=== time-from-speed
+d = 30..240 / 10
+s = 40 | 50 | 60 | 80
+Q: if we drive {d} miles at {s} mph how long does it take, in minutes?
+V: answer {d} mi / ({s} mi / 1 h) in min
+A: {d*60/s} min
+R: It takes {d*60/s} minutes.
+R: {d*60/s} minutes.
+
+=== dice-probability
+k = 1..5
+also: 6
+Q: chance of rolling more than {k} on one dice?
+V: answer (count n in 1..6 where n > {k}) / 6
+A: {Fraction(6 - k, 6)}
+R: The chance is {Fraction(6 - k, 6)}.
+R: It's {Fraction(6 - k, 6)}.
+
+=== probability-bag
+r = 2..8
+b = 2..8
+g = 1..6
+Q: a bag has {r} red, {b} blue and {g} green marbles. what is the probability of picking a blue one?
+V: answer {b} / ({r} + {b} + {g})
+A: {Fraction(b, r + b + g)}
+R: The probability is {Fraction(b, r + b + g)}.
+R: It's {Fraction(b, r + b + g)}.
+
+=== penny-doubling
+d = 10..30
+Q: If you get 1p on day one and it doubles every day, how much do you get on day {d}, in pounds?
+V: answer 2^({d} - 1) / 100
+A: {Fraction(2**(d-1), 100)}
+R: On day {d} you'd get £{Fraction(2**(d-1), 100):,}.
+R: £{Fraction(2**(d-1), 100):,} that day alone.
+Q: and how much altogether up to that day?
+V: answer (2^{d} - 1) / 100
+A: {Fraction(2**d - 1, 100)}
+R: £{Fraction(2**d - 1, 100):,} in total.
+
+=== halving-until
+n = 100..1000
+also: 20
+Q: How many times can I halve {n} before it goes below 1?
+V: answer first([k for k in 1..20 where {n} / 2^k < 1])
+A: {n.bit_length()}
+R: {n.bit_length()} times.
+R: After {n.bit_length()} halvings it drops below 1.
+
+=== number-bonds-hundred
+a = 11..89
+Q: what goes with {a} to make a hundred
+V: answer 100 - {a}
+A: {100 - a}
+R: {100 - a}.
+R: {a} and {100 - a} make 100.
+
+=== times-ten-hundred
+x = 11..999
+k = 10 | 100 | 1000
+Q: {x/10} x {k}?
+V: answer {x/10} * {k}
+A: {x*k/10}
+R: {x*k/10:,}.
+R: Move the digits along: {x*k/10:,}.
+
+=== divide-by-hundred
+x = 5..9999
+Q: what is {x} divided by a hundred
+V: answer {x} / 100
+A: {x/100}
+R: {x/100}.
+R: It's {x/100}.
+
+=== change-from-note
+a = 1..8
+b = 10..95 / 5
+c = 1..4
+d = 10..95 / 5
+note = 10 | 20
+if a + b/100 + c + d/100 < note
+Q: My daughter bought a comic for £{a + b/100:2} and a drink for £{c + d/100:2}, paid with a £{note} note. What change should she get?
+V: answer {note} - {a + b/100} - {c + d/100}
+A: {note - a - b/100 - c - d/100}
+R: She should get £{note - a - b/100 - c - d/100:2} back.
+R: £{note - a - b/100 - c - d/100:2} change.
+Q: if she pays with a £{note + 10} note instead?
+V: answer {note + 10} - {a + b/100} - {c + d/100}
+A: {note + 10 - a - b/100 - c - d/100}
+R: Then £{note + 10 - a - b/100 - c - d/100:2} change.
+
+=== triangular-number
+n = 5..30
+Q: What's the {n:o} triangular number?
+V: answer sum(1..{n})
+A: {n*(n+1)//2}
+R: The {n:o} triangular number is {n*(n+1)//2}.
+R: It's {n*(n+1)//2}.
+Q: and the {n+1:o} one?
+V: answer sum(1..{n+1})
+A: {(n+1)*(n+2)//2}
+R: The next is {(n+1)*(n+2)//2}.
+
+=== handshakes
+n = 4..30
+Q: {n} people at a party and everyone shakes hands with everyone else once. How many handshakes?
+V: answer binomial({n}, 2)
+A: {n*(n-1)//2}
+R: {n*(n-1)//2} handshakes.
+R: That's {n*(n-1)//2} handshakes in all.
+Q: what if {n+1} people?
+V: answer binomial({n+1}, 2)
+A: {(n+1)*n//2}
+R: Then {(n+1)*n//2} handshakes.
+
+=== arrangements-letters
+w = MATHS | SUM | LUNCH | PENCIL | PLUS | ANGLE | FRIDAY | BRICK
+Q: in how many different orders can you put the letters of {w}? no letter comes twice in it
+V: answer factorial(length("{w}"))
+A: {factorial(len(w))}
+R: {factorial(len(w)):,} different orders.
+R: There are {factorial(len(w)):,} ways.
+
+=== squares-between
+a = 10..200
+b = 300..1000
+Q: how many square numbers are there between {a} and {b}?
+V: answer count n in 1..{b} where n^2 >= {a} and n^2 <= {b}
+A: {isqrt(b) - isqrt(a - 1)}
+R: There are {isqrt(b) - isqrt(a - 1)} of them.
+R: {isqrt(b) - isqrt(a - 1)} square numbers in that range.
+
+=== sum-of-evens
+n = 10..100 / 10
+Q: add up all the even numbers from 2 to {2*n}
+V: answer sum([k for k in 1..{2*n} where k mod 2 = 0])
+A: {n*(n+1)}
+R: They add up to {n*(n+1):,}.
+R: {n*(n+1):,}.
+
+=== palindrome-check
+a = 1..9
+b = 0..9
+c = 0..9
+let n = int(f"{a}{b}{c}{b}{a}") if c % 2 == 0 else int(f"{a}{b}{c}{(b+1)%10}{a}")
+Q: Is {n} a palindrome? Same backwards as forwards I mean.
+V: answer reverse(digits({n})) = digits({n})
+A: {str(n) == str(n)[::-1]}
+R: {"Yes, it reads the same both ways." if str(n) == str(n)[::-1] else "No, backwards it's different."}
+
+=== standard-form-big
+m = 11..99
+e = 4..9
+Q: Write {m * 10**(e-1):,} in standard form
+V: let n = {m * 10**(e-1)}
+let power = length(digits(n)) - 1
+answer (front: n / 10^power, power: power)
+A: (front: {m/10}, power: {e})
+R: It's {m/10} times ten to the power {e}.
+R: {m/10} × ten to the {e}.
+
+=== standard-form-small
+m = 11..99
+e = 2..6
+also: 20
+Q: 0.{"0" * (e-1)}{m} in standard form?
+V: let x = {Fraction(m, 10**(e+1))}
+let p = first([k for k in 1..20 where x * 10^k >= 1])
+answer (front: x * 10^p, power: -p)
+A: (front: {m/10}, power: -{e})
+R: It's {m/10} times ten to the power -{e}.
+R: {m/10} × ten to the minus {e}.
+
+=== distance-to-moon
+d = 384400 | 384000
+s = 60 | 70 | 100
+Q: the moon is about {d:,} km away. driving nonstop at {s} km/h, how many days would it take?
+V: answer round({d} / {s} / 24, 1)
+A: {dec(d / s / 24, 1)}
+R: About {dec(d / s / 24, 1)} days.
+R: Roughly {dec(d / s / 24, 1)} days of driving.
+
+=== million-in-thousands
+n = 2..9
+Q: how many thousands are there in {n:w} million
+V: answer {n} * 1000000 / 1000
+A: {n * 1000}
+R: {n * 1000:,} thousands.
+R: There are {n * 1000:,}.
+
+=== two-thirds-of-money
+u = 5..40
+cur = pounds | dollars | euros
+also: 3
+Q: Two thirds of {3*u} {cur}, how much is that?
+V: answer 2/3 * {3*u}
+A: {2*u}
+R: That's {2*u} {cur}.
+R: {2*u} {cur}.
+
+=== minutes-as-hours
+m = 15..300 / 15
+Q: {m} minutes is how many hours, as a decimal?
+V: answer {m} min in h
+A: {m/60} h
+R: {m/60} hours.
+R: That's {m/60} h.
+
+=== days-into-weeks
+d = 30..200
+if d % 7 != 0
+Q: {d} days — how many weeks and days is that?
+V: answer (weeks: {d} div 7, days: {d} mod 7)
+A: (weeks: {d//7}, days: {d%7})
+R: {d//7} weeks and {d%7} day{d%7:s}.
+R: That's {d//7} weeks, {d%7} day{d%7:s}.
+Q: and how many hours?
+V: answer {d} * 24
+A: {d*24}
+R: {d*24:,} hours.
+
+=== reverse-vat
+p = 12..300 / 6
+let q = p * 6 / 5
+Q: The receipt says £{q:2} including 20% VAT. What was the price before VAT?
+V: symbol x
+answer solve x * (1 + 20%) = {q} for x
+A: x = {p}
+R: Before VAT it was £{p:2}.
+R: £{p:2} without the VAT.
+
+=== map-scale
+s = 25000 | 50000 | 10000
+c = 2..15
+Q: On a 1 to {s:,} map two villages are {c} cm apart. How far is that really, in km?
+V: answer {c} cm * {s} in km
+A: {c*s/100000} km
+R: That's {c*s/100000} km in real life.
+R: {c*s/100000} kilometres.
+
+=== fibonacci-next
+a = 1..5
+b = 2..8
+Q: {a}, {b}, {a+b}, {a+2*b}, {2*a+3*b}, … each one is the two before added. what are the next two?
+V: let x = {a+2*b} + {2*a+3*b}
+answer [x, {2*a+3*b} + x]
+A: [{3*a+5*b}, {5*a+8*b}]
+R: Next come {3*a+5*b} and {5*a+8*b}.
+R: {3*a+5*b}, then {5*a+8*b}.
+
+=== countdown-sequence
+a = 80..150
+d = 3..9
+Q: The sequence goes {a}, {a-d}, {a-2*d}, … What's the first number in it that's below zero?
+V: let step = {a} - {a-d}
+answer first([{a} - k * step for k in 1..{a} where {a} - k * step < 0])
+A: {a - (a // d + 1) * d}
+R: The first one below zero is {a - (a // d + 1) * d}.
+R: It hits {a - (a // d + 1) * d}.
+
+=== sum-first-odds
+n = 5..50
+Q: What do the first {n} odd numbers add up to?
+V: answer sum([2 * k - 1 for k in 1..{n}])
+A: {n*n}
+R: They add up to {n*n}.
+R: {n*n}, it's always a square number.
+
+=== cube-root
+n = 2..12
+also: 3
+Q: cube root of {n**3}
+V: answer {n**3}^(1/3)
+A: {n}
+R: It's {n}.
+R: The cube root of {n**3:,} is {n}.
+
+=== decimal-squared
+x = 11..39
+Q: {x/10} squared? I keep getting it wrong
+V: answer {x/10}^2
+A: {x*x/100}
+R: {x/10} squared is {x*x/100}.
+R: It's {x*x/100}.
+
+=== power-compare
+a = 2 | 3
+p = 8..14
+b = 5 | 10
+q = 3..6
+if a**p != b**q
+Q: which is bigger, {a} to the power {p} or {b} to the power {q}?
+V: answer if {a}^{p} > {b}^{q} then "{a}^{p}" else "{b}^{q}"
+A: "{f"{a}^{p}" if a**p > b**q else f"{b}^{q}"}"
+R: {f"{a} to the {p}" if a**p > b**q else f"{b} to the {q}"} is bigger.
+
+=== ribbon-hcf
+a = 2..7
+b = 2..7
+k = 6..15
+if gcd(a, b) == 1 and a != b
+Q: I've got two ribbons, {a*k} cm and {b*k} cm. I want to cut both into pieces all the same length, as long as possible, with nothing wasted. How long is each piece?
+V: answer gcd({a*k}, {b*k})
+A: {k}
+R: Each piece is {k} cm.
+R: Cut them into {k} cm pieces.
+Q: and how many pieces will I get?
+V: let piece = gcd({a*k}, {b*k})
+answer ({a*k} + {b*k}) / piece
+A: {a + b}
+R: You'll get {a+b} pieces.
+
+=== smallest-divisible
+n = 5..12
+also: 3000
+Q: smallest number that 1 to {n} all go into?
+V: answer first([j * {n} for j in 1..3000 where length([k for k in 1..{n} where j * {n} mod k != 0]) = 0])
+A: {lcm(*range(1, n + 1))}
+R: It's {lcm(*range(1, n + 1)):,}.
+R: {lcm(*range(1, n + 1)):,} is the smallest.
+
+=== weekday-after-days
+d = 10..400
+day = Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+Q: today's a {day}. what day will it be in {d} days?
+V: let days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+let start = first([k for k in 1..7 where get(days, k) = "{day}"])
+answer get(days, (start - 1 + {d}) mod 7 + 1)
+A: "{["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][(["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].index(day) + d) % 7]}"
+R: It'll be a {["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][(["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].index(day) + d) % 7]}.
+
+=== count-sevens
+d = 3 | 5 | 7 | 9
+t = 100 | 200 | 500
+Q: Writing out every number from 1 to {t}, how many times do I write the digit {d}?
+V: answer sum([length([x for x in digits(n) where x = {d}]) for n in 1..{t}])
+A: {sum(str(n).count(str(d)) for n in range(1, t + 1))}
+R: You'd write it {sum(str(n).count(str(d)) for n in range(1, t + 1))} times.
+R: {sum(str(n).count(str(d)) for n in range(1, t + 1))} times.
+
+=== two-digit-puzzle
+t = 1..8
+u = 1..9
+if t < u
+also: 99
+Q: I'm a two-digit number. My digits add up to {t+u}, and if you swap them I get {9*(u-t)} bigger. What number am I?
+V: answer find n in 10..99
+where sum(digits(n)) = {t+u}
+and (n mod 10) * 10 + n div 10 - n = {9*(u-t)}
+A: 1 solution n = {10*t + u}
+R: It's {10*t + u}.
+R: The number is {10*t + u}.
+
+=== clock-hands-angle
+h = 1..11
+also: 360
+Q: what's the angle between the hands of a clock at {h} o'clock exactly?
+V: let a = {h} * 360 / 12
+answer min(a, 360 - a)
+A: {min(30*h, 360 - 30*h)}
+R: {min(30*h, 360 - 30*h)} degrees.
+R: The angle is {min(30*h, 360 - 30*h)}°.
+
+=== quadrilateral-missing
+a = 60..120
+b = 60..120
+c = 60..120
+if 30 < 360 - a - b - c < 180
+also: 360
+also: 90
+Q: Three angles in a four-sided shape are {a}°, {b}° and {c}°. What's the fourth?
+V: answer 360 - {a} - {b} - {c}
+A: {360 - a - b - c}
+R: The fourth angle is {360 - a - b - c}°.
+R: {360 - a - b - c} degrees.
+Q: is that angle acute or obtuse?
+V: answer if 360 - {a} - {b} - {c} < 90 then "acute" else "obtuse"
+A: "{"acute" if 360 - a - b - c < 90 else "obtuse"}"
+R: It's {"acute" if 360 - a - b - c < 90 else "obtuse"}.
+
+=== polygon-from-exterior
+n = 5 | 6 | 8 | 9 | 10 | 12 | 15 | 18 | 20
+let e = 360 // n
+also: 360
+Q: A regular polygon has exterior angles of {e} degrees. How many sides has it got?
+V: answer 360 / {e}
+A: {n}
+R: It has {n} sides.
+R: {n} sides.
+
+=== is-it-right-angled
+a = 3..12
+b = 4..15
+c = 5..20
+if a < b < c and (a*a + b*b == c*c or a*a + b*b in (c*c - 1, c*c + 1, c*c + c))
+Q: are sides {a}, {b} and {c} a right-angled triangle?
+V: answer {a}^2 + {b}^2 = {c}^2
+A: {a*a + b*b == c*c}
+R: {"Yes, it's a right-angled triangle." if a*a + b*b == c*c else "No, it isn't right-angled."}
+R: {"Yes." if a*a + b*b == c*c else "No, it's just off."}
+
+=== trapezium-area
+a = 4..15
+b = 6..20
+h = 3..12
+if a < b
+Q: Trapezium with parallel sides of {a} cm and {b} cm, {h} cm apart. Area please.
+V: answer ({a} cm + {b} cm) / 2 * {h} cm
+A: {(a+b)*h/2} cm^2
+R: The area is {(a+b)*h/2} cm².
+R: {(a+b)*h/2} square centimetres.
+Q: in square metres?
+V: answer ({a} cm + {b} cm) / 2 * {h} cm in m^2
+A: {(a+b)*h/20000} m^2
+R: That's {(a+b)*h/20000} m².
+
+=== parallelogram-area
+b = 5..20
+h = 3..15
+s = 4..20
+if s > h
+Q: a parallelogram has a base of {b} m and a slanted side of {s} m, and it's {h} m high. what's the area?
+V: answer {b} m * {h} m
+A: {b*h} m^2
+R: The area is {b*h} m²; the slanted side doesn't matter.
+R: {b*h} square metres.
+
+=== radius-from-area
+a = 50..500 / 10
+let pie = 31415926535897932384626 / 10**22
+Q: A round rug has an area of {a} square feet. What's its radius, to one decimal place?
+V: answer estimate sqrt({a} / pi) to 1 digits
+A: ≈ {floor(isqrt(floor(a / pie * 10**12)) / 10**5) / 10}
+R: The radius is about {floor(isqrt(floor(a / pie * 10**12)) / 10**5) / 10} feet.
+R: Roughly {floor(isqrt(floor(a / pie * 10**12)) / 10**5) / 10} ft.
+
+=== sphere-volume
+r = 2..12
+let pie = 31415926535897932384626 / 10**22
+also: 4, 3
+Q: How much air is in a ball with a radius of {r} cm? Volume of a sphere I mean.
+V: answer estimate 4/3 * pi * {r}^3 to 1 digits
+A: ≈ {floor(Fraction(4, 3) * pie * r**3 * 10) / 10}
+R: About {floor(Fraction(4, 3) * pie * r**3 * 10) / 10} cm³.
+R: Roughly {floor(Fraction(4, 3) * pie * r**3 * 10) / 10} cubic centimetres.
+
+=== rectangle-side-from-area
+w = 3..15
+l = 4..25
+Q: A rectangle has an area of {w*l} cm² and one side is {w} cm. What's the perimeter?
+V: let other = {w*l} / {w}
+answer 2 * ({w} + other)
+A: {2*(w+l)}
+R: The perimeter is {2*(w+l)} cm.
+R: {2*(w+l)} cm all the way round.
+
+=== hours-alive
+y = 8..15
+Q: roughly how many hours old am I if I'm {y:w}? ignore leap years
+V: answer {y} * 365 * 24
+A: {y * 8760}
+R: About {y * 8760:,} hours.
+R: Roughly {y * 8760:,} hours old.
+Q: what about minutes then
+V: answer {y} * 365 * 24 * 60
+A: {y * 525600}
+R: About {y * 525600:,} minutes.
+
+=== think-three-steps
+a = 2..9
+m = 2..5
+s = 1..10
+x = 3..15
+let res = (x + a) * m - s
+Q: Think of a number, add {a}, multiply by {m:w}, take away {s}. My friend ended with {res}. What did she think of?
+V: symbol x
+answer solve (x + {a}) * {m} - {s} = {res} for x
+A: x = {x}
+R: She thought of {x}.
+R: It was {x}.
+
+=== equation-brackets
+a = 2..6
+b = 1..9
+x = 3..15
+Q: {a}(x − {b}) = {a*(x-b)}, find x
+V: symbol x
+answer solve {a} * (x - {b}) = {a*(x-b)} for x
+A: x = {x}
+R: x = {x}.
+R: x is {x}.
+
+=== equation-fraction
+d = 2..6
+b = 1..9
+x = 2..12
+Q: x over {d}, plus {b}, gives {x + b}. what's x?
+V: symbol x
+answer solve x / {d} + {b} = {x + b} for x
+A: x = {d*x}
+R: x = {d*x}.
+R: x is {d*x}.
+
+=== simultaneous-two
+a = 2..4
+b = 2..5
+x = 1..9
+y = 1..9
+if a != b
+Q: Solve: {a}x + {b}y = {a*x + b*y} and x + y = {x + y}
+V: symbol x, y
+answer solve [{a} * x + {b} * y = {a*x + b*y}, x + y = {x + y}] for [x, y]
+A: x = {x}, y = {y}
+R: x = {x} and y = {y}.
+R: x is {x}, y is {y}.
+
+=== inequality-largest
+a = 3..9
+b = 1..15
+c = 40..120
+Q: What's the biggest whole number n where {a}n + {b} is less than {c}?
+V: answer max([n for n in 0..{c} where {a} * n + {b} < {c}])
+A: {(c - b - 1) // a}
+R: n = {(c - b - 1) // a}.
+R: The biggest is {(c - b - 1) // a}.
+Q: and the smallest where it's more than {c}?
+V: answer first([n for n in 0..{c} where {a} * n + {b} > {c}])
+A: {(c - b) // a + 1}
+R: That's n = {(c - b) // a + 1}.
+
+=== number-line-midpoint
+a = -20..30
+b = 31..150
+Q: What number is exactly halfway between {a} and {b}?
+V: answer ({a} + {b}) / 2
+A: {(a+b)/2}
+R: Halfway is {(a+b)/2}.
+R: {(a+b)/2}.
+
+=== mean-of-decimals
+a = 22..48
+b = 22..48
+c = 22..48
+d = 22..48
+also: 4
+Q: my long jump goes were {a/10} m, {b/10} m, {c/10} m and {d/10} m. what's my average jump
+V: answer ({a/10} m + {b/10} m + {c/10} m + {d/10} m) / 4
+A: {(a+b+c+d)/40} m
+R: Your average jump is {(a+b+c+d)/40} m.
+R: {(a+b+c+d)/40} metres on average.
+Q: and what was my best?
+V: answer max([{a/10}, {b/10}, {c/10}, {d/10}])
+A: {max(a, b, c, d)/10}
+R: Your best was {max(a, b, c, d)/10} m.
+
+=== percent-of-day
+h = 6..12
+Q: if I sleep {h:w} hours a night, what percent of the day am I asleep?
+V: answer round({h} / 24 * 100, 1)
+A: {dec(h * 100 / 24, 1)}
+R: About {dec(h * 100 / 24, 1)}% of the day.
+R: {dec(h * 100 / 24, 1)}%.
+Q: and in a year how many hours is that
+V: answer {h} * 365
+A: {h * 365}
+R: {h * 365:,} hours a year asleep.
+
+=== fraction-homework-check
+a = 1..4
+b = 3..9
+c = 1..4
+d = 3..9
+if a < b and c < d and b != d and '/' in vnum(a / b + c / d)
+Q: Is {a}/{b} + {c}/{d} = {a+c}/{b+d}? That's what my son wrote.
+V: answer (right: {a}/{b} + {c}/{d} = {a+c}/{b+d}, sum: {a}/{b} + {c}/{d})
+A: (right: {Fraction(a, b) + Fraction(c, d) == Fraction(a + c, b + d)}, sum: {Fraction(a, b) + Fraction(c, d)})
+R: No, you can't add the bottoms; it's {Fraction(a, b) + Fraction(c, d)}.
+R: Not right, the real answer is {Fraction(a, b) + Fraction(c, d)}.
+
+=== percent-homework-check
+p = 10..40 / 5
+n = 60..300 / 20
+d = 1..5
+Q: daughter says {p}% of {n} is {p*n/100 + d}. right or wrong?
+V: answer {p}% * {n}
+A: {p*n/100}
+R: Wrong, it's {p*n/100}.
+R: Not quite: {p}% of {n} is {p*n/100}.
+
+=== area-homework-check
+l = 5..15
+w = 3..12
+if 2 * (l + w) != l * w
+Q: Homework: rectangle {l} cm by {w} cm, he's put the area as {2*(l+w)} cm². Hmm?
+V: answer {l} cm * {w} cm
+A: {l*w} cm^2
+R: That's the perimeter he's worked out; the area is {l*w} cm².
+R: The area is {l*w} cm², not {2*(l+w)}.
+
+=== fifth-of-weight
+u = 2..20
+thing = flour | sand | potatoes | rice
+also: 5
+Q: we've got {5*u} kg of {thing} and need a fifth of it. how many kilos is that?
+V: answer {5*u} kg / 5
+A: {u} kg
+R: A fifth is {u} kg.
+R: {u} kilos.
+
+=== eighth-of-cake-people
+n = 2..5
+also: 8
+Q: {n:w} cakes cut into eighths, how many pieces?
+V: answer {n} * 8
+A: {8*n}
+R: {8*n} pieces.
+R: That gives {8*n} slices.
+
+=== term-to-term-rule
+a = 1..6
+m = 2 | 3
+c = 1..4
+let t2 = a * m + c
+let t3 = t2 * m + c
+let t4 = t3 * m + c
+Q: Start at {a}, multiply by {m} and add {c}, again and again. What's the fifth number?
+V: let t2 = {a} * {m} + {c}
+let t3 = t2 * {m} + {c}
+let t4 = t3 * {m} + {c}
+answer t4 * {m} + {c}
+A: {t4 * m + c}
+R: The fifth number is {t4*m + c}.
+R: {t4*m + c}.
+
+=== order-negatives
+a = -15..-1
+b = -15..15
+c = -15..15
+d = -15..15
+if len({a, b, c, d}) == 4
+Q: Put {a}, {b}, {c}, {d} from lowest to highest
+V: answer sort([{a}, {b}, {c}, {d}])
+A: {sorted([a, b, c, d])}
+R: Lowest to highest: {", ".join(str(x) for x in sorted([a, b, c, d]))}.
+R: {", ".join(str(x) for x in sorted([a, b, c, d]))}.
+
+=== powers-bidmas
+a = 2..5
+b = 2..9
+c = 2..4
+Q: is {b} + {a}² × {c} = {(b + a*a)*c}?
+V: answer {b} + {a}^2 * {c}
+A: {b + a*a*c}
+R: No, it's {b + a*a*c}: the square first, then times, then add.
+R: It comes to {b + a*a*c}.
+
+=== sig-figs
+n = 10000..999999
+Q: round {n:,} to two significant figures
+V: let p = 10^(length(digits({n})) - 2)
+answer round({n} / p) * p
+A: {dec(Fraction(n, 10**(len(str(n)) - 2)), 0) * 10**(len(str(n)) - 2)}
+R: {dec(Fraction(n, 10**(len(str(n)) - 2)), 0) * 10**(len(str(n)) - 2):,}.
+R: To two significant figures, {dec(Fraction(n, 10**(len(str(n)) - 2)), 0) * 10**(len(str(n)) - 2):,}.
+
+=== nine-rule
+n = 1000..99999
+Q: quick trick question, does {n} divide by 9?
+V: answer {n} mod 9 = 0
+A: {sum(int(c) for c in str(n)) % 9 == 0}
+R: {"Yes, it does." if n % 9 == 0 else "No, it doesn't."}
+R: {"It does, exactly." if n % 9 == 0 else "Nope, there's a remainder."}
+Q: what's the remainder then
+V: answer {n} mod 9
+A: {n % 9}
+R: The remainder is {n % 9}.
+
+=== odd-or-even-product
+a = 11..99
+b = 11..99
+Q: is {a} times {b} odd or even? don't need the answer, just odd or even
+V: answer if ({a} * {b}) mod 2 = 0 then "even" else "odd"
+A: "{"even" if a*b % 2 == 0 else "odd"}"
+R: It's {"even" if a*b % 2 == 0 else "odd"}.
+R: {"Even" if a*b % 2 == 0 else "Odd"}.
+
+=== dozen-times
+d = 2..9
+p = 3 | 4 | 5 | 6
+Q: {d:w} dozen cupcakes for the bake sale, {p} sprinkles on each. how many sprinkles is that?
+V: answer {d} * 12 * {p}
+A: {d*12*p}
+R: That's {d*12*p} sprinkles.
+R: {d*12*p} sprinkles, have fun.
+Q: and how many cupcakes is it actually
+V: answer {d} * 12
+A: {d*12}
+R: {d*12} cupcakes.
+
+=== hundreds-squares-grid
+r = 4..12
+c = 4..12
+s = 3..20
+Q: My grid has {r} rows and {c} columns and I've coloured {s} squares. How many are still white?
+V: answer {r} * {c} - {s}
+A: {r*c - s}
+R: {r*c - s} are still white.
+R: {r*c - s} white squares left.
+
+=== sum-said-in-words
+a = 21..99
+b = 21..99
+c = 2..9
+Q: Add {a:w} and {b:w}, then multiply the lot by {c:w}.
+V: answer ({a} + {b}) * {c}
+A: {(a+b)*c}
+R: That gives {(a+b)*c}.
+R: {(a+b)*c}.
+
+=== product-then-subtract
+a = 12..25
+b = 3..9
+c = 5..50
+if a * b > c
+Q: {a} lots of {b}, minus {c}?
+V: answer {a} * {b} - {c}
+A: {a*b - c}
+R: {a*b - c}.
+R: That makes {a*b - c}.
+
+=== quotient-words
+b = 3..12
+q = 5..40
+Q: How many {b}s go into {b*q}?
+V: answer {b*q} / {b}
+A: {q}
+R: {q} of them.
+R: {b} goes into {b*q} exactly {q} times.
+
+=== increase-by-fraction
+n = 4..30
+w = third | quarter
+let d = 3 if w == "third" else 4
+also: 3, 4
+Q: Our class had {n*d} books and the library added a {w} as many again. How many books now?
+V: answer {n*d} + {n*d} / {d}
+A: {n*d + n}
+R: Now there are {n*d + n} books.
+R: {n*d + n} books.
+
+=== double-then-half
+n = 10..500
+Q: Mum asked me: double {n:,}, then halve it, then add {n:,} — what do I end up with?
+V: answer {n} * 2 / 2 + {n}
+A: {2*n}
+R: You end up with {2*n:,}.
+R: {2*n:,}, the doubling and halving cancel out.
+
+=== square-of-sum-vs
+a = 2..9
+b = 2..9
+Q: is ({a} + {b})² the same as {a}² + {b}²?
+V: answer (left: ({a} + {b})^2, right: {a}^2 + {b}^2)
+A: (left: {(a+b)**2}, right: {a*a + b*b})
+R: No: ({a} + {b})² is {(a+b)**2} but {a}² + {b}² is {a*a + b*b}.
+R: Not the same, {(a+b)**2} against {a*a + b*b}.
+
+=== perimeter-triangle
+a = 3..20
+b = 3..20
+c = 3..20
+if a + b > c and b + c > a and a + c > b
+Q: triangle with sides {a}, {b} and {c} cm, perimeter?
+V: answer {a} cm + {b} cm + {c} cm
+A: {a+b+c} cm
+R: The perimeter is {a+b+c} cm.
+R: {a+b+c} cm.
+
+=== cube-boxes-fit
+s = 2 | 3 | 4 | 5
+l = 2..6
+w = 2..6
+h = 2..6
+Q: How many {s} cm cubes fit in a box {s*l} by {s*w} by {s*h} cm?
+V: answer ({s*l} / {s}) * ({s*w} / {s}) * ({s*h} / {s})
+A: {l*w*h}
+R: {l*w*h} cubes fit.
+R: Exactly {l*w*h}.
+
+=== pool-volume
+l = 8..25
+w = 4..10
+d = 10..20
+Q: The paddling pool at the leisure centre is {l} m long, {w} m wide and {d/10} m deep. How many litres to fill it?
+V: answer {l} m * {w} m * {d/10} m in L
+A: {l*w*d*100} L
+R: It takes {l*w*d*100:,} litres.
+R: {l*w*d*100:,} L of water.
+Q: how many cubic metres is that?
+V: answer {l} m * {w} m * {d/10} m
+A: {l*w*d/10} m^3
+R: {l*w*d/10} m³.
+
+=== pythagoras-short-side
+k = 1..4
+p = 0..3
+let t = [(3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25)][p]
+let a = t[0] * k
+let c = t[2] * k
+Q: The longest side of a right triangle is {c} m and one of the other sides is {a} m. How long is the third side?
+V: answer sqrt({c}^2 - {a}^2)
+A: {t[1] * k}
+R: The third side is {t[1] * k} m.
+R: {t[1] * k} metres.
+
+=== diagonal-of-screen
+w = 30..80
+h = 20..50
+if h < w
+Q: My telly is {w} inches wide and {h} inches tall. How long is the diagonal, to one decimal?
+V: answer estimate sqrt({w}^2 + {h}^2) to 1 digits
+A: ≈ {floor(isqrt((w*w + h*h) * 100)) / 10}
+R: About {floor(isqrt((w*w + h*h) * 100)) / 10} inches.
+R: The diagonal is roughly {floor(isqrt((w*w + h*h) * 100)) / 10} inches.
+
+=== circle-garden-edging
+r = 2..8
+let pie = 31415926535897932384626 / 10**22
+Q: I'm putting edging round a circular flower bed, {r} metres from the middle to the edge. How many metres of edging, roughly?
+V: answer estimate 2 * pi * {r} to 1 digits
+A: ≈ {floor(2 * pie * r * 10) / 10}
+R: About {floor(2 * pie * r * 10) / 10} metres of edging.
+R: Roughly {floor(2 * pie * r * 10) / 10} m.
+
+=== pizza-compare-sizes
+a = 8..12
+b = 13..18
+Q: is one {b} inch pizza more pizza than two {a} inch ones?
+V: let big = ({b} / 2)^2
+let small = 2 * ({a} / 2)^2
+answer big > small
+A: {b*b > 2*a*a}
+R: {"Yes, the one big pizza is more." if b*b > 2*a*a else "No, the two smaller ones are more."}
+R: {"The big one wins." if b*b > 2*a*a else "Two small ones win."}
+
+=== stickers-share-left
+s = 50..200
+k = 3..7
+who = my twins | the kids | my three nephews | the cousins
+Q: I bought a pack of {s} stickers to share equally between {k} children and I keep whatever's left. How many each, and how many for me?
+V: answer (each: {s} div {k}, mine: {s} mod {k})
+A: (each: {s//k}, mine: {s%k})
+R: {s//k} each, and {s%k} for you.
+R: Each child gets {s//k}; you keep {s%k}.
+Q: what if there were one more child?
+V: answer (each: {s} div ({k} + 1), mine: {s} mod ({k} + 1))
+A: (each: {s//(k+1)}, mine: {s%(k+1)})
+R: Then it's {s//(k+1)} each and {s%(k+1)} for you.
+
+=== average-goals-season
+g = 15..60
+m = 10..30
+if g <= 3 * m
+Q: Our team scored {g} goals in {m} matches this season. How many goals a match is that?
+V: answer round({g} / {m}, 2)
+A: {dec(g/m, 2)}
+R: About {dec(g/m, 2)} goals a match.
+R: {dec(g/m, 2)} per game.
+Q: and if we score {m//2} more in the next {m//5} games?
+V: answer round(({g} + {m//2}) / ({m} + {m//5}), 2)
+A: {dec((g + m//2)/(m + m//5), 2)}
+R: Then it'd be {dec((g + m//2)/(m + m//5), 2)} a match.
+
+=== mean-changes-new-score
+n = 4..9
+m = 50..80
+x = 30..100
+Q: The average of {n} test scores is {m}. If one more test of {x} is added, what's the new average?
+V: answer round(({n} * {m} + {x}) / ({n} + 1), 2)
+A: {dec((n*m + x)/(n + 1), 2)}
+R: The new average is {dec((n*m + x)/(n + 1), 2)}.
+R: It becomes {dec((n*m + x)/(n + 1), 2)}.
+
+=== median-with-words
+a = 2..20
+b = 2..20
+c = 2..20
+d = 2..20
+e = 2..20
+f = 2..20
+g = 2..20
+also: 4
+Q: Number of pets owned by seven families on our road: {a}, {b}, {c}, {d}, {e}, {f}, {g}. What's the median? (Yes, someone has loads of fish.)
+V: answer get(sort([{a}, {b}, {c}, {d}, {e}, {f}, {g}]), 4)
+A: {sorted([a, b, c, d, e, f, g])[3]}
+R: The median is {sorted([a, b, c, d, e, f, g])[3]}.
+R: {sorted([a, b, c, d, e, f, g])[3]} pets.
+Q: and the mean?
+V: answer round(({a} + {b} + {c} + {d} + {e} + {f} + {g}) / 7, 2)
+A: {dec((a+b+c+d+e+f+g)/7, 2)}
+R: The mean is {dec((a+b+c+d+e+f+g)/7, 2)}.
+
+=== percent-fewer
+a = 100..500 / 10
+p = 10..50 / 10
+if a * p % 100 == 0
+Q: Last year {a} kids joined the reading club. This year it's {p}% fewer. How many joined this year?
+V: answer {a} * (1 - {p}%)
+A: {a * (100 - p) / 100}
+R: {a * (100 - p) / 100} joined this year.
+R: This year it's {a * (100 - p) / 100}.
+
+=== percent-more-than
+a = 20..80
+b = 25..120
+if b > a and (b - a) * 100 % a == 0
+Q: I have {a} cards and my brother has {b}. What percentage more does he have than me?
+V: answer ({b} - {a}) / {a} * 100
+A: {(b - a) * 100 / a}
+R: He has {(b - a) * 100 / a}% more.
+R: {(b - a) * 100 / a}% more than you.
+Q: and what percentage less do I have than him?
+V: answer round(({b} - {a}) / {b} * 100, 1)
+A: {dec((b - a) * 100 / b, 1)}
+R: You have {dec((b - a) * 100 / b, 1)}% less.
+
+=== ratio-three-way
+a = 1..4
+b = 1..4
+c = 1..4
+u = 5..20
+Q: £{(a+b+c)*u} is split between three kids in the ratio {a}:{b}:{c}. How much does each get?
+V: let part = {(a+b+c)*u} / ({a} + {b} + {c})
+answer [{a} * part, {b} * part, {c} * part]
+A: [{a*u}, {b*u}, {c*u}]
+R: They get £{a*u}, £{b*u} and £{c*u}.
+R: £{a*u}, £{b*u} and £{c*u}.
+
+=== ratio-paint-mix
+b = 1..3
+w = 2..5
+t = 2..10
+if b < w
+Q: Mix {b} part blue to {w} parts white. If I want {t*(b+w)} litres of paint, how much white do I need?
+V: answer {t*(b+w)} L * {w} / ({b} + {w})
+A: {t*w} L
+R: You need {t*w} litres of white.
+R: {t*w} L of white.
+
+=== which-number-not-prime
+a = 41..97
+b = 41..97
+c = 41..97
+if [x > 1 and all(x % k for k in range(2, isqrt(x) + 1)) for x in (a, b, c)].count(False) == 1 and len({a, b, c}) == 3
+Q: One of {a}, {b} and {c} isn't prime. Which one?
+V: answer [n for n in [{a}, {b}, {c}] where not is_prime(n)]
+A: {[x for x in (a, b, c) if not all(x % k for k in range(2, isqrt(x) + 1))]}
+R: {[x for x in (a, b, c) if not all(x % k for k in range(2, isqrt(x) + 1))][0]} isn't prime.
+R: It's {[x for x in (a, b, c) if not all(x % k for k in range(2, isqrt(x) + 1))][0]}.
+
+=== next-prime-after
+n = 20..500
+also: 100
+Q: what's the next prime after {n}?
+V: answer first([k for k in {n}..{n} + 100 where k > {n} and is_prime(k)])
+A: {[k for k in range(n + 1, n + 101) if all(k % j for j in range(2, isqrt(k) + 1))][0]}
+R: The next prime is {[k for k in range(n + 1, n + 101) if all(k % j for j in range(2, isqrt(k) + 1))][0]}.
+R: {[k for k in range(n + 1, n + 101) if all(k % j for j in range(2, isqrt(k) + 1))][0]}.
+
+=== common-multiple-list
+a = 3..8
+b = 4..12
+if a < b and a * b // gcd(a, b) <= 60
+Q: List the common multiples of {a} and {b} up to 100
+V: answer [n for n in 1..100 where n mod {a} = 0 and n mod {b} = 0]
+A: {[n for n in range(1, 101) if n % a == 0 and n % b == 0]}
+R: They are {and_list([str(n) for n in range(1, 101) if n % a == 0 and n % b == 0])}.
+R: {and_list([str(n) for n in range(1, 101) if n % a == 0 and n % b == 0])}.
+
+=== perfect-square-check
+n = 50..999
+if isqrt(n)**2 == n or n % 3 == 0
+Q: is {n} a square number
+V: answer some k in 1..{n}: k * k = {n}
+A: {isqrt(n)**2 == n}
+R: {"Yes, it's a square number." if isqrt(n)**2 == n else "No, it isn't a square number."}
+R: {"Yes, it is." if isqrt(n)**2 == n else "No."}
+
+=== roots-sum
+a = 2..10
+b = 2..10
+Q: square root of {a*a} plus square root of {b*b}?
+V: answer sqrt({a*a}) + sqrt({b*b})
+A: {a + b}
+R: {a + b}.
+R: The two roots add up to {a + b}.
+
+=== powers-of-ten-negative
+k = 1..4
+Q: what is 10 to the minus {k:w} as a decimal
+V: answer 10^(-{k})
+A: {Fraction(1, 10**k)}
+R: It's {Fraction(1, 10**k)}.
+R: {Fraction(1, 10**k)}.
+
+=== big-number-add
+a = 100000..9999999
+b = 100000..9999999
+Q: {a:,} + {b:,}, I got a different answer twice
+V: answer {a} + {b}
+A: {a + b}
+R: It's {a + b:,}.
+R: {a + b:,}.
+
+=== long-multiplication-check
+a = 23..99
+b = 23..99
+d = 10 | 100 | 90
+Q: Long multiplication: {a} × {b}. Mine came to {a*b + d}, which I'm fairly sure is wrong.
+V: answer {a} * {b}
+A: {a*b}
+R: You're right, it's {a*b:,}.
+R: {a} × {b} = {a*b:,}.
+
+=== short-division-decimal
+a = 11..99
+b = 2 | 4 | 5 | 8
+if a % b != 0
+Q: {a} ÷ {b} as a decimal, not with a remainder
+V: answer {a} / {b}
+A: {a/b}
+R: {a/b}.
+R: It's {a/b}.
+
+=== decimal-divide
+a = 12..96 / 4
+b = 2 | 4 | 5
+if (a * 100) % b == 0 and a % b == 0
+Q: what's {a/10} divided by {b/10}
+V: answer {a/10} / {b/10}
+A: {Fraction(a, b)}
+R: {Fraction(a, b)}.
+R: That comes out at {Fraction(a, b)}.
+
+=== pocket-money-save
+w = 3..10
+g = 30..150 / 5
+s = 0..20
+if g > s
+Q: I get £{w} a week and I've saved £{s} already. The Lego set is £{g}. How many weeks until I can buy it?
+V: answer ceiling(({g} - {s}) / {w})
+A: {-(-(g - s) // w)}
+R: {-(-(g - s) // w)} weeks.
+R: In {-(-(g - s) // w)} weeks you'll have enough.
+
+=== book-pages-days
+p = 150..600
+d = 7..30
+Q: My book has {p} pages and I want to finish it in {d} days. How many pages a day?
+V: answer ceiling({p} / {d})
+A: {-(-p // d)}
+R: {-(-p // d)} pages a day will do it.
+R: Read {-(-p // d)} a day.
+Q: what if I read {(-(-p // d)) + 5} a day?
+V: answer ceiling({p} / {(-(-p // d)) + 5})
+A: {-(-p // ((-(-p // d)) + 5))}
+R: Then you'd finish in {-(-p // ((-(-p // d)) + 5))} days.
+
+=== temperature-difference
+a = -12..-1
+b = 5..30
+c1 = Moscow | Oslo | Helsinki | the freezer
+Q: It's {a}°C in {c1} and {b}°C here. How big is the difference?
+V: answer {b} - {a}
+A: {b - a}
+R: It's {b - a} degrees warmer here.
+R: A {b - a}-degree difference.
+
+=== average-temperature-negatives
+a = -8..6
+b = -8..6
+c = -8..6
+d = -8..6
+e = -8..6
+f = -8..6
+g = -8..6
+Q: Week of temperatures: {a}, {b}, {c}, {d}, {e}, {f}, {g}. Mean temperature?
+V: answer round(({a} + {b} + {c} + {d} + {e} + {f} + {g}) / 7, 1)
+A: {dec((a+b+c+d+e+f+g)/7, 1)}
+R: The mean is {dec((a+b+c+d+e+f+g)/7, 1)}°.
+R: About {dec((a+b+c+d+e+f+g)/7, 1)} degrees.
+
+=== range-and-mean-ages
+a = 5..15
+b = 5..15
+c = 5..15
+d = 30..50
+Q: The ages in our house are {a}, {b}, {c} and {d}. Mean and range?
+V: let ages = [{a}, {b}, {c}, {d}]
+answer (mean: mean(ages), range: max(ages) - min(ages))
+A: (mean: {(a+b+c+d)/4}, range: {d - min(a, b, c)})
+R: The mean age is {(a+b+c+d)/4} and the range is {d - min(a, b, c)}.
+R: Mean {(a+b+c+d)/4}, range {d - min(a, b, c)}.
+
+=== cuboid-surface-wrap
+l = 10..40
+w = 10..30
+h = 5..20
+Q: How much wrapping paper to cover a box {l} by {w} by {h} cm exactly, no overlap?
+V: answer 2 * ({l} * {w} + {l} * {h} + {w} * {h})
+A: {2*(l*w + l*h + w*h)}
+R: {2*(l*w + l*h + w*h):,} cm² of paper.
+R: You'd need {2*(l*w + l*h + w*h):,} square centimetres.
+
+=== room-carpet-cost
+l = 3..6
+w = 3..5
+p = 12..40
+Q: carpet's £{p} a square metre and the room is {l} by {w} metres, how much for the carpet
+V: answer {l} * {w} * {p}
+A: {l*w*p}
+R: £{l*w*p} for the carpet.
+R: That'll be £{l*w*p}.
+Q: and if they knock {p//4} off per square metre?
+V: answer {l} * {w} * ({p} - {p//4})
+A: {l*w*(p - p//4)}
+R: Then it's £{l*w*(p - p//4)}.
+
+=== exterior-angle-triangle
+a = 30..80
+b = 30..80
+Q: The two inside angles opposite an exterior angle are {a}° and {b}°. How big is the exterior angle?
+V: answer {a} + {b}
+A: {a + b}
+R: The exterior angle is {a+b}°.
+R: {a+b} degrees, the two opposite angles added.
+
+=== angles-round-point
+a = 50..150
+b = 50..150
+if a + b < 300
+also: 360
+Q: angles round a point, I know two of them are {a} and {b}, the last one?
+V: answer 360 - {a} - {b}
+A: {360 - a - b}
+R: The last one is {360 - a - b}°.
+R: {360 - a - b} degrees.
+
+=== reflex-angle
+a = 20..170
+also: 360
+also: 180
+Q: if an angle is {a}°, what's the reflex angle that goes with it?
+V: answer 360 - {a}
+A: {360 - a}
+R: The reflex angle is {360 - a}°.
+R: {360 - a} degrees.
+Q: and the angle that makes a straight line with it?
+V: answer 180 - {a}
+A: {180 - a}
+R: That one's {180 - a}°.
+
+=== hexagon-angle-each
+n = 6 | 8 | 10
+let nm = {6: "hexagon", 8: "octagon", 10: "decagon"}[n]
+also: 180, 6, 8, 10
+Q: Each angle inside a regular {nm}?
+V: answer ({n} - 2) * 180 / {n}
+A: {(n - 2) * 180 / n}
+R: Each one is {(n-2)*180/n}°.
+R: {(n-2)*180/n} degrees.
+
+=== chat-what-is-prime
+n = 11..60
+Q: what even is a prime number
+R: A whole number above 1 that only 1 and itself divide into, like 2, 3, 5 and 7.
+R: A number with exactly two factors, 1 and itself: 2, 3, 5, 7, 11 and on.
+Q: is {n} one?
+V: answer is_prime({n})
+A: {all(n % k for k in range(2, isqrt(n) + 1))}
+R: {"Yes, " + str(n) + " is prime." if all(n % k for k in range(2, isqrt(n) + 1)) else "No, " + str(n) + " isn't."}
+
+=== chat-mean-median
+a = 2..30
+b = 2..30
+c = 2..30
+d = 2..30
+e = 60..120
+also: 3
+Q: whats the difference between mean and median, my teacher explained it but I forgot
+R: The mean is everything added and shared out equally; the median is the middle one once they're in order.
+R: Mean: add them up and divide by how many. Median: line them up and take the middle.
+Q: ok so for {a}, {b}, {c}, {d}, {e} which is bigger
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer (mean: mean(xs), median: get(sort(xs), 3))
+A: (mean: {(a+b+c+d+e)/5}, median: {sorted([a, b, c, d, e])[2]})
+R: The mean is {(a+b+c+d+e)/5} and the median is {sorted([a, b, c, d, e])[2]}; the {e} pulls the mean up.
+
+=== tables-chant
+k = 6..12
+Q: say the {k} times table up to 12 times
+V: answer [{k} * n for n in 1..12]
+A: {[k*n for n in range(1, 13)]}
+R: {", ".join(str(k*n) for n in range(1, 13))}.
+R: Here goes: {", ".join(str(k*n) for n in range(1, 13))}.
+
+=== missing-number-box
+a = 12..60
+c = 70..200
+Q: {a} + ☐ = {c}, what goes in the box?
+V: answer {c} - {a}
+A: {c - a}
+R: {c - a} goes in the box.
+R: It's {c - a}.
+Q: and {a} × ☐ = {a*5}?
+V: answer {a*5} / {a}
+A: 5
+R: That box is 5.
+
+=== inverse-multiply
+a = 3..12
+b = 3..12
+Q: what times {a} gives {a*b}
+V: answer {a*b} / {a}
+A: {b}
+R: {b}.
+R: {b}, because {b} × {a} = {a*b}.
+
+=== fraction-of-length
+n = 20..60 / 5
+w = half | quarter | three quarters
+let f = {"half": Fraction(1, 2), "quarter": Fraction(1, 4), "three quarters": Fraction(3, 4)}[w]
+also: 4, 3
+Q: A plank is {4*n} cm long and I cut off {"a " if w != "three quarters" else ""}{w}. How long is the bit that's left?
+V: answer {4*n} cm - {f} * {4*n} cm
+A: {4*n*(1 - f)} cm
+R: The bit left is {4*n*(1 - f)} cm.
+R: {4*n*(1 - f)} cm left.
+Q: in metres?
+V: answer {4*n} cm - {f} * {4*n} cm in m
+A: {4*n*(1 - f)/100} m
+R: {4*n*(1 - f)/100} m.
+
+=== percent-test-improvement
+a = 40..70
+b = 50..95
+t = 50 | 80 | 100
+if a < b <= t
+Q: First test {a} out of {t}, second test {b} out of {t}. By how many percentage points did I improve?
+V: answer ({b} - {a}) / {t} * 100
+A: {(b - a) * 100 / t}
+R: You went up {(b - a) * 100 / t} percentage points.
+R: {(b - a) * 100 / t} points better.
+
+=== sum-of-ages-family
+m = 30..45
+k1 = 3..12
+k2 = 3..12
+if m - k1 - k2 > 0
+Q: Dad is {m}, the kids are {k1} and {k2}. In how many years will the kids' ages add up to Dad's?
+V: symbol y
+answer solve {k1} + y + {k2} + y = {m} + y for y
+A: y = {m - k1 - k2}
+R: In {m - k1 - k2} years.
+R: {m - k1 - k2} years from now.
+
+=== three-numbers-mean-known
+m = 10..40
+a = 5..30
+b = 5..30
+also: 3
+if 3 * m - a - b > 0
+Q: The mean of three numbers is {m}. Two of them are {a} and {b}. What's the third?
+V: answer 3 * {m} - {a} - {b}
+A: {3*m - a - b}
+R: The third is {3*m - a - b}.
+R: It's {3*m - a - b}.
+Q: check it: what's the mean of {a}, {b} and that?
+V: answer ({a} + {b} + (3 * {m} - {a} - {b})) / 3
+A: {m}
+R: The mean comes back to {m}, so it's right.
+
+=== power-of-two-bits
+n = 1000..100000
+also: 20
+Q: what's the biggest power of 2 that's not more than {n:,}?
+V: answer max([2^k for k in 0..20 where 2^k <= {n}])
+A: {2**(n.bit_length() - 1)}
+R: It's {2**(n.bit_length() - 1):,}.
+R: {2**(n.bit_length() - 1):,}.
+
+=== mixed-sum-fractions
+a = 1..3
+b = 1..3
+also: 4, 3
+Q: {a} and a half plus {b} and three quarters?
+V: answer {a} + 1/2 + {b} + 3/4
+A: {a + b + Fraction(5, 4)}
+R: That's {a + b + Fraction(5, 4)}.
+R: Together, {a + b + Fraction(5, 4)}.

@@ -1,0 +1,2550 @@
+=== dt-how-long
+d = 120..480 / 30
+v = 60..110 / 10
+who = Maren | my dad | Kofi
+if d * 60 % v == 0
+Q: {who} is driving {d} km at {v} km/h the whole way, how many minutes will that take?
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: It will take {d*60/v} minutes.
+R: About {d*60/v} minutes on the road.
+=== dt-arrive
+h = 6..14
+m = 0..55 / 5
+d = 150..450 / 50
+v = 50..100 / 10
+if d * 60 % v == 0
+Q: leaving at {h*60+m:t}, {d} km, {v} km/h, when do I get there?
+V: let trip = {d} km / {v} km/h
+answer time({h}, {m}) + trip
+A: time({floor((h*60+m+d*60/v)/60)}, {(h*60+m+d*60/v) % 60})
+R: You get there at {h*60+m+d*60/v:t}.
+R: Arrival around {h*60+m+d*60/v:t}.
+=== dt-far-in-time
+v = 60..110 / 10
+t = 1.5..5 / 0.5
+Q: Cruising at {v} km/h for {t} hours, how far will I have got?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: You will have covered {v*t} km.
+R: About {v*t} km down the road.
+=== dt-bike-far
+v = 12..24 / 2
+m = 30..90 / 15
+who = our Lena | Tomas | my brother
+Q: {who} cycles at a steady {v} km/h, {m} minutes in the saddle, distance?
+V: answer ({v} km/h * {m} min) in km
+A: {v*m/60} km
+R: That is {v*m/60} km.
+R: Roughly {v*m/60} km on the bike.
+=== dt-walk-time
+d = 1..4 / 0.5
+v = 4..6
+who = my gran | little Sofia | I
+if d * 60 % v == 0
+Q: it's {d} km to the shops and {who} walks about {v} km/h. minutes?
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: {d*60/v} minutes on foot.
+R: Allow {d*60/v} minutes for the walk.
+=== dt-avg-speed
+d = 120..420 / 30
+t = 2..6 / 0.5
+if d % t == 0
+Q: We did {d} km in {t} hours. What was our average speed?
+V: answer round({d} km / {t} h / 1 km/h, 1)
+A: {dec(d/t, 1)}
+R: You averaged {d/t} km/h.
+R: Average speed was {d/t} km/h.
+=== dt-avg-trip
+d1 = 60..180 / 20
+t1 = 1..2.5 / 0.5
+d2 = 80..200 / 20
+t2 = 1..3 / 0.5
+let tot = d1 + d2
+let tt = t1 + t2
+Q: Morning leg {d1} km in {t1} h, afternoon {d2} km in {t2} h. Average speed for the whole day?
+V: let dist = {d1} km + {d2} km
+let time_all = {t1} h + {t2} h
+answer round(dist / time_all / 1 km/h, 1)
+A: {dec(tot/tt, 1)}
+R: Over the whole day you averaged {dec(tot/tt, 1)} km/h.
+R: {dec(tot/tt, 1)} km/h on average, all in.
+=== dt-leave-by
+h = 9..18
+m = 0..45 / 15
+d = 150..360 / 30
+v = 60..90 / 10
+if d * 60 % v == 0
+let t0 = h * 60 + m
+let go = t0 - d * 60 / v
+Q: I must be in the office by {t0:T}. The drive is {d} km at {v} km/h. When do I have to set off?
+V: let trip = {d} km / {v} km/h
+answer time({h}, {m}) - trip
+A: time({floor(go/60)}, {go % 60})
+R: Set off at {go:t} at the latest.
+R: Leave by {go:t}.
+=== dt-stop-arrive
+h = 7..11
+m = 0..45 / 15
+d = 120..300 / 30
+v = 60..100 / 20
+b = 15..45 / 15
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v + b
+Q: Left at {h*60+m:t} with a {b}-minute coffee stop on the way, {d} km at {v} km/h otherwise. What time do we pull in?
+V: let trip = {d} km / {v} km/h
+answer time({h}, {m}) + trip + {b} min
+A: time({floor(arr/60)}, {arr % 60})
+R: You pull in at {arr:t}.
+R: Around {arr:t}, coffee included.
+=== dt-delay
+h = 8..15
+m = 0..50 / 10
+d = 150..400 / 50
+v = 50..100 / 10
+x = 10..50 / 5
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v + x
+if arr < 1440
+Q: Planned to be in at {h*60+m+d*60/v:t}, then roadworks cost us {x} minutes. New arrival time?
+V: answer time({floor((h*60+m+d*60/v)/60)}, {(h*60+m+d*60/v) % 60}) + {x} min
+A: time({floor(arr/60)}, {arr % 60})
+R: You will now arrive at {arr:t}.
+R: {arr:t} instead, I am afraid.
+=== dt-legs-km
+a = 35..90 / 5
+b = 40..120 / 10
+c = 20..80 / 5
+Q: Three legs today: {a} km, {b} km and {c} km. Total distance?
+V: answer {a} km + {b} km + {c} km
+A: {a+b+c} km
+R: {a+b+c} km altogether.
+R: The day comes to {a+b+c} km.
+=== dt-to-go
+tot = 300..900 / 50
+done = 80..280 / 20
+if done < tot
+Q: Whole trip is {tot} km and the satnav says we have done {done}. How much is still ahead?
+V: answer {tot} km - {done} km
+A: {tot-done} km
+R: {tot-done} km still to go.
+R: You have {tot-done} km left.
+=== dt-to-go-time
+tot = 240..600 / 60
+done = 60..180 / 60
+v = 60..120 / 30
+if (tot - done) * 60 % v == 0
+Q: {tot} km in total, {done} behind us, steady {v} km/h from here on. How many minutes left?
+V: answer ({tot} km - {done} km) / {v} km/h in min
+A: {(tot-done)*60/v} min
+R: About {(tot-done)*60/v} minutes to go.
+R: {(tot-done)*60/v} minutes left on the clock.
+=== dt-faster-later
+also: 30
+d = 120..300 / 60
+v1 = 60..90 / 30
+v2 = 100..120 / 20
+t1 = 8..9
+Q: Two cars, same {d} km route. One leaves at {t1}:00 sharp at {v1} km/h, the other leaves half an hour later at {v2} km/h. Which gets there first and by how many minutes?
+V: let a = time({t1}, 0) + {d} km / {v1} km/h
+let b = time({t1}, 30) + {d} km / {v2} km/h
+answer (first: if a < b then "slow car" else "fast car", by: abs(a - b) in min)
+A: (first: "{'slow car' if t1*60 + d*60/v1 < t1*60 + 30 + d*60/v2 else 'fast car'}", by: {abs(d*60/v1 - 30 - d*60/v2)} min)
+R: The {'slow car' if t1*60 + d*60/v1 < t1*60 + 30 + d*60/v2 else 'fast car'} arrives first, {abs(d*60/v1 - 30 - d*60/v2)} minutes ahead.
+R: First in is the {'slow car' if t1*60 + d*60/v1 < t1*60 + 30 + d*60/v2 else 'fast car'}, by {abs(d*60/v1 - 30 - d*60/v2)} minutes.
+=== dt-hours-mins
+h1 = 7..12
+m1 = 0..55 / 5
+h2 = 14..19
+m2 = 0..55 / 5
+let gap = (h2 * 60 + m2) - (h1 * 60 + m1)
+if gap % 60 != 0
+Q: Train pulled out at {h1*60+m1:t} and we rolled in at {h2*60+m2:t}. How long were we on it, in hours and minutes?
+V: let gap = time({h2}, {m2}) - time({h1}, {m1})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {floor(gap/60)}, minutes: {gap % 60} min)
+R: The journey took {floor(gap/60):w} hours and {gap % 60} minutes.
+R: {floor(gap/60)} h {gap % 60} min on the train.
+=== dt-overnight
+h1 = 21..23
+m1 = 0..45 / 15
+h2 = 5..8
+m2 = 0..45 / 15
+also: 24
+let hrs = ((h2 * 60 + m2) - (h1 * 60 + m1) + 1440) / 60
+Q: Night ferry sails {h1*60+m1:t} and docks {h2*60+m2:t} the next morning. How many hours is that?
+V: answer (time({h2}, {m2}) - time({h1}, {m1}) + 24 h) in h
+A: {hrs} h
+R: The crossing takes {hrs} hours.
+R: {hrs} hours aboard.
+=== dt-connection
+h = 13..16
+m = 0..40 / 10
+x = 10..50 / 5
+k = 5..30 / 5
+let arr = h * 60 + m + x
+let conn = h * 60 + m + k
+Q: My train is due {h*60+m:t} but is running {x} minutes late. The connecting one leaves at {conn:t}. Do I make it?
+V: let arr = time({h}, {m}) + {x} min
+answer (makes_it: arr <= time({floor(conn/60)}, {conn % 60}), arrives: arr)
+A: (makes_it: {'true' if arr <= conn else 'false'}, arrives: time({floor(arr/60)}, {arr % 60}))
+R: {"Yes" if arr <= conn else "No"}, you get in at {arr:t} and the connection goes at {conn:t}.
+R: {"Yes, just" if arr <= conn else "No, sadly"}: arrival {arr:t}, connection {conn:t}.
+=== dt-meet-time
+v1 = 4..6
+v2 = 3..5
+t = 1..3 / 0.5
+let d = (v1 + v2) * t
+Q: Ines and Paolo start {d} km apart and walk towards each other, she at {v1} km/h, he at {v2} km/h. In how many hours do they meet?
+V: answer {d} km / ({v1} km/h + {v2} km/h) in h
+A: {t} h
+R: They meet after {t} hours.
+R: {t} hours, then they bump into each other.
+=== dt-meet-where
+v1 = 60..90 / 10
+v2 = 50..80 / 10
+t = 1.5..3 / 0.5
+let d = (v1 + v2) * t
+Q: Two lorries leave towns {d} km apart at the same moment and drive at each other, {v1} and {v2} km/h. How far from the first town do they pass?
+V: let meet = {d} km / ({v1} km/h + {v2} km/h)
+answer {v1} km/h * meet
+A: {v1*t} km
+R: They pass {v1*t} km from the first town.
+R: {v1*t} km out of the first town.
+=== dt-half-past
+also: 30
+h = 6..10
+v = 70..110 / 10
+t = 2..4
+Q: set off at half past {h:w}, drive {t} hours at {v} km/h. how far, and what time is it then?
+V: let t0 = time({h}, 30) + {t} h
+answer (dist: {v} km/h * {t} h, at: t0)
+A: (dist: {v*t} km, at: time({h+t}, 30))
+R: You cover {v*t} km and it is {h*60+30+t*60:t} by then.
+R: {v*t} km, arriving at {h*60+30+t*60:t}.
+=== dt-quarter-to
+also: 15
+h = 8..12
+d = 90..270 / 30
+v = 60..90 / 30
+if d * 60 % v == 0
+let arr = h * 60 - 15 + d * 60 / v
+Q: We said quarter to {h:w}. Leaving then, {d} km at {v} km/h, what time are we there?
+V: let trip = {d} km / {v} km/h
+answer time({h}, 0) - 15 min + trip
+A: time({floor(arr/60)}, {arr % 60})
+R: You are there at {arr:t}.
+R: {arr:t}, give or take.
+=== dt-couple-hours
+v = 70..100 / 10
+Q: if I drive a couple of hours at {v} km/h, how far do I get
+V: answer {v} km/h * 2 h
+A: {v*2} km
+R: You get {v*2} km.
+R: About {v*2} km further on.
+=== dt-halfway
+d = 180..640 / 20
+Q: Total drive is {d} km, where is the halfway mark?
+V: answer {d} km / 2
+A: {d/2} km
+R: Halfway is at {d/2} km.
+R: The midpoint sits {d/2} km in.
+=== dt-miles
+v = 45..70 / 5
+t = 2..6
+Q: cruise control says {v} mph and the trip will last {t:w} hours. How many miles?
+V: answer {v} mi/h * {t} h
+A: {v*t} mi
+R: That makes {v*t} miles.
+R: You will cover {v*t} miles.
+=== dt-run-pace
+d = 5..21 / 1
+m = 28..120
+if m >= 4 * d and m <= 8 * d
+Q: Ran {d} km this morning in {m} min. Pace per km in minutes, to one decimal?
+V: answer round({m} / {d}, 1)
+A: {dec(m/d, 1)}
+R: Your pace was {dec(m/d, 1)} minutes per km.
+R: {dec(m/d, 1)} min every kilometre.
+=== dt-cycle-days
+d = 60..110 / 10
+n = 3..9
+Q: Bike tour: {d} km a day, {n:w} days of riding. What distance is that in all?
+V: answer {n} * {d} km
+A: {n*d} km
+R: {n*d} km over the whole tour.
+R: You will ride {n*d} km in total.
+=== dt-there-back
+also: 2
+d = 35..190 / 5
+Q: the garden centre is {d} km away. there and back, how many km do I drive?
+V: answer 2 * {d} km
+A: {2*d} km
+R: {2*d} km for the round trip.
+R: You will drive {2*d} km all told.
+=== dt-out-back-time
+d = 120..240 / 60
+v1 = 60..120 / 20
+v2 = 40..120 / 20
+if (d * 60 / v1 + d * 60 / v2) % 1 == 0
+Q: Out to my sister's, {d} km at {v1} km/h, back the same road but slower at {v2} km/h because of the rain. Minutes on the road altogether?
+V: answer ({d} km / {v1} km/h + {d} km / {v2} km/h) in min
+A: {d*60/v1 + d*60/v2} min
+R: {d*60/v1 + d*60/v2} minutes in total.
+R: You are driving for {d*60/v1 + d*60/v2} minutes there and back.
+=== dt-bus-walk
+w = 5..15
+b = 20..50 / 5
+w2 = 3..10
+Q: Door to door: {w} minutes' walk to the stop, {b} on the bus, then {w2} more on foot. How long all in?
+V: answer {w} min + {b} min + {w2} min
+A: {w+b+w2} min
+R: {w+b+w2} minutes door to door.
+R: Plan for {w+b+w2} minutes.
+=== dt-lunch-leg
+h = 6..9
+m = 0..45 / 15
+a = 2..4
+l = 30..60 / 15
+b = 1..3
+let arr = h * 60 + m + a * 60 + l + b * 60
+Q: Pulled off at {h*60+m:T}, drove {a} h, had a {l} minute lunch and drove another {b} h. What time did we finish?
+V: answer time({h}, {m}) + {a} h + {l} min + {b} h
+A: time({floor(arr/60)}, {arr % 60})
+R: You finished at {arr:T}.
+R: {arr:T} on the dot.
+=== dt-train-speed
+d = 60..180 / 20
+m = 30..60 / 15
+Q: The regional does {d} km in {m} minutes. What is that in km/h?
+V: answer round({d} km / {m} min / 1 km/h, 1)
+A: {dec(d*60/m, 1)}
+R: It runs at {dec(d*60/m, 1)} km/h.
+R: {dec(d*60/m, 1)} km/h, so quite brisk.
+=== dt-which-quicker
+d = 6..14 / 2
+v1 = 12..20 / 4
+v2 = 24..36 / 12
+if (d * 60 / v1) % 1 == 0 and (d * 60 / v2) % 1 == 0
+let a = d * 60 / v1
+let b = d * 60 / v2
+Q: School is {d} km off. The bike goes {v1} km/h, the bus {v2} km/h. Which is quicker and by how many minutes?
+V: let bike = {d} km / {v1} km/h
+let bus = {d} km / {v2} km/h
+answer (quicker: if bike < bus then "bike" else "bus", by: abs(bike - bus) in min)
+A: (quicker: "{'bike' if a < b else 'bus'}", by: {abs(a-b)} min)
+R: The {'bike' if a < b else 'bus'} wins by {abs(a-b)} minutes.
+R: Take the {'bike' if a < b else 'bus'}, it is {abs(a-b)} minutes faster.
+=== dt-catch-up
+v1 = 50..70 / 10
+v2 = 80..100 / 10
+h = 1..2
+if v1 * h % (v2 - v1) == 0
+let t = v1 * h / (v2 - v1)
+Q: A coach leaves at {v1} km/h and a car sets off {h} hour{h:s} later doing {v2} km/h on the same road. How many hours until the car draws level?
+V: answer {v1} km/h * {h} h / ({v2} km/h - {v1} km/h) in h
+A: {t} h
+R: The car draws level after {t} hours.
+R: {t} hours of driving for the car.
+=== dt-late-or-not
+h = 9..16
+m = 0..45 / 15
+d = 90..270 / 30
+v = 60..90 / 30
+x = 5..40 / 5
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+let appt = arr + x - 20
+Q: Meeting at {appt:t}. I leave at {h*60+m:t} and need {d} km at {v} km/h. Am I late?
+V: let arr = time({h}, {m}) + {d} km / {v} km/h
+answer (late: arr > time({floor(appt/60)}, {appt % 60}), arrival: arr)
+A: (late: {'true' if arr > appt else 'false'}, arrival: time({floor(arr/60)}, {arr % 60}))
+R: {"Yes" if arr > appt else "No"}, you get there at {arr:t} and the meeting is at {appt:t}.
+R: {"Yes, I am afraid" if arr > appt else "No, fine"}: arrival {arr:t}, meeting {appt:t}.
+=== dt-spare
+h = 9..16
+m = 0..45 / 15
+d = 90..270 / 30
+v = 60..90 / 30
+s = 10..40 / 10
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+let appt = arr + s
+Q: need to be at the clinic for {appt:T}, setting off {h*60+m:T}, {d} km, {v} km/h. How many minutes in hand?
+V: let arr = time({h}, {m}) + {d} km / {v} km/h
+answer (time({floor(appt/60)}, {appt % 60}) - arr) in min
+A: {s} min
+R: You have {s} minutes to spare.
+R: {s} minutes in hand.
+=== dt-two-days
+a = 280..520 / 20
+b = 190..460 / 30
+tot = 800..1200 / 100
+if a + b < tot
+Q: Planning {tot} km over three days. Days one and two are {a} km and {b} km. What does day three need to be?
+V: answer {tot} km - ({a} km + {b} km)
+A: {tot-a-b} km
+R: Day three is {tot-a-b} km.
+R: You need {tot-a-b} km on the last day.
+=== dt-percent-done
+also: 100
+a = 90..360 / 30
+b = 450..600 / 150
+if a < b
+Q: {a} of {b} km driven so far. What percentage of the way is that?
+V: answer round({a} / {b} * 100, 1)
+A: {dec(a/b*100, 1)}
+R: You are {dec(a/b*100, 1)} percent of the way.
+R: {dec(a/b*100, 1)} percent done.
+=== dt-hours-gone
+tot = 5..9
+done = 2..4
+Q: Granddad says the drive is {tot} hours long and we've been going {done}. How much longer?
+V: answer {tot} h - {done} h
+A: {tot-done} h
+R: Another {tot-done} hours.
+R: {tot-done} hours to go.
+=== dt-kid-yet
+d = 30..150 / 10
+v = 60..100 / 20
+if d * 60 % v == 0
+Q: Dad, are we nearly there?? The sign says {d} km and you are going {v} km/h so how many minutes is that
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: About {d*60/v} minutes, nearly there!
+R: {d*60/v} more minutes, sweetheart.
+=== dt-van-town
+h = 6..9
+m = 0..45 / 15
+d = 20..45 / 5
+v = 30..50 / 10
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+Q: Van does {v} km/h average through town, job's {d} km across it, I clock off the yard {h*60+m:t}. On site when?
+V: let trip = {d} km / {v} km/h
+answer time({h}, {m}) + trip
+A: time({floor(arr/60)}, {arr % 60})
+R: You will be on site at {arr:t}.
+R: On site around {arr:t}.
+=== dt-learner-train
+t = 2..5
+v = 90..160 / 10
+Q: I take the train for {t} hours. The train speed is {v} kilometer for hour. How many kilometer I travel?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: You travel {v*t} kilometres.
+R: {v*t} km in {t} hours.
+=== dt-thinking-aloud
+h = 6..9
+a = 2..4
+b = 20..50 / 10
+c = 1..2
+let arr = h * 60 + a * 60 + b + c * 60
+Q: ok so if I leave at {h}:00, drive {a} hours, stop {b} minutes for food, then drive {c} more, I am where by what time?
+V: answer time({h}, 0) + {a} h + {b} min + {c} h
+A: time({floor(arr/60)}, {arr % 60})
+R: You are there by {arr:t}.
+R: {arr:t}, if nothing goes wrong.
+=== dt-quarter-past
+h = 7..12
+t = 2..5
+v = 80..100 / 10
+also: 15
+Q: Left home at quarter past {h:w} and drove for {t:w} hours at {v} km/h. Distance covered?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: {v*t} km.
+R: You covered {v*t} km.
+=== dt-hill-legs
+d = 6..18 / 6
+v1 = 10..15 / 5
+v2 = 20..30 / 10
+let tt = d / v1 + d / v2
+Q: Cycling {d} km uphill at {v1} km/h, then the same {d} km back down at {v2} km/h. What was my average speed for the lot?
+V: let total = 2 * {d} km
+let time_all = {d} km / {v1} km/h + {d} km / {v2} km/h
+answer round(total / time_all / 1 km/h, 1)
+A: {dec(2*d/tt, 1)}
+R: Your average speed was {dec(2*d/tt, 1)} km/h.
+R: {dec(2*d/tt, 1)} km/h overall.
+=== dt-marathon-finish
+h = 8..10
+m = 0..30 / 15
+d = 10..21 / 1
+p = 5..7
+let fin = h * 60 + m + d * p
+Q: The fun run is {d} km. Starts at {h*60+m:t}, I plod at {p} minutes per km. When do I cross the line?
+V: answer time({h}, {m}) + {d} * {p} min
+A: time({floor(fin/60)}, {fin % 60})
+R: You cross the line at {fin:t}.
+R: Finish time is about {fin:t}.
+=== dt-walk-week
+also: 2
+m = 12..35
+n = 3..5
+Q: Walking to the office is {m} minutes each way and I go in {n:w} days a week. Minutes of walking per week?
+V: answer 2 * {m} min * {n}
+A: {2*m*n} min
+R: {2*m*n} minutes of walking a week.
+R: That is {2*m*n} minutes weekly.
+=== dt-two-speeds
+d1 = 40..120 / 20
+v1 = 40..80 / 20
+d2 = 60..180 / 60
+v2 = 90..120 / 30
+if (d1 * 60 / v1 + d2 * 60 / v2) % 1 == 0
+Q: The first {d1} km are a slow country road at {v1} km/h, then {d2} km of motorway at {v2} km/h. Total minutes?
+V: answer ({d1} km / {v1} km/h + {d2} km / {v2} km/h) in min
+A: {d1*60/v1 + d2*60/v2} min
+R: {d1*60/v1 + d2*60/v2} minutes for the whole thing.
+R: It adds up to {d1*60/v1 + d2*60/v2} minutes.
+=== dt-faster-followup
+d = 120..360 / 60
+v = 60..90 / 30
+w = 20..30 / 10
+if d * 60 % v == 0 and d * 60 % (v + w) == 0
+Q: Roughly how many minutes is {d} km at {v} km/h?
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: About {d*60/v} minutes.
+R: {d*60/v} minutes.
+Q: And if I do {w} km/h more?
+V: answer {d} km / ({v} km/h + {w} km/h) in min
+A: {d*60/(v+w)} min
+R: Then it takes {d*60/(v+w)} minutes.
+R: {d*60/(v+w)} minutes at the higher speed.
+=== dt-later-followup
+h = 7..10
+d = 120..240 / 60
+v = 60..80 / 20
+x = 15..45 / 15
+if d * 60 % v == 0
+let arr = h * 60 + d * 60 / v
+let arr2 = arr + x
+Q: Leaving at {h}:00, {d} km, {v} km/h. When do I arrive?
+V: answer time({h}, 0) + {d} km / {v} km/h
+A: time({floor(arr/60)}, {arr % 60})
+R: You arrive at {arr:t}.
+R: Arrival at {arr:t}.
+Q: Same thing but I get away {x} minutes late?
+V: answer time({h}, 0) + {x} min + {d} km / {v} km/h
+A: time({floor(arr2/60)}, {arr2 % 60})
+R: Then it is {arr2:t}.
+R: {arr2:t}, {x} minutes later.
+=== dt-catch-pace
+d = 120..300 / 60
+t = 2..4
+x = 20..40 / 20
+if d % (t - 1) == 0
+let need = d / (t - x / 60)
+Q: Have {d} km to go and set off {x} min after planned, but I still want to get in {t} hours after the planned departure. What speed do I need?
+V: answer round({d} km / ({t} h - {x} min) / 1 km/h, 1)
+A: {dec(need, 1)}
+R: You need {dec(need, 1)} km/h.
+R: Drive at about {dec(need, 1)} km/h.
+=== dt-flight
+h = 6..15
+m = 0..50 / 10
+a = 1..4
+b = 5..55 / 5
+let arr = h * 60 + m + a * 60 + b
+Q: flight {h*60+m:t} takes {a} h {b} min, same time zone, landing time?
+V: answer time({h}, {m}) + {a} h + {b} min
+A: time({floor(arr/60)}, {arr % 60})
+R: It lands at {arr:t}.
+R: Touchdown {arr:t}.
+=== dt-after-midnight
+h = 21..22
+m = 0..45 / 15
+a = 4..6
+Q: The night bus pulls out at {h*60+m:t} and the ride is {a} hours. When does it get in?
+V: answer time({h}, {m}) + {a} h
+A: time({floor(((h*60+m+a*60) % 1440)/60)}, {(h*60+m+a*60) % 60})
+R: It gets in at {(h*60+m+a*60) % 1440:t}.
+R: {(h*60+m+a*60) % 1440:t} in the small hours.
+=== dt-half-past-walk
+h = 7..9
+w = 15..40 / 5
+let arr = h * 60 + 30 + w
+also: 30
+Q: School starts at nine and I leave at half past {h:w}. If the walk is {w} minutes, when do I get to the gate?
+V: answer time({h}, 30) + {w} min
+A: time({floor(arr/60)}, {arr % 60})
+R: You reach the gate at {arr:t}.
+R: At {arr:t}.
+=== dt-quarter-to-bike
+h = 8..11
+m = 20..50 / 10
+let arr = h * 60 - 15 + m
+also: 15
+Q: She hopped on her bike at a quarter to {h:w} and pedalled for {m} minutes. What time did she stop?
+V: answer time({h}, 0) - 15 min + {m} min
+A: time({floor(arr/60)}, {arr % 60})
+R: She stopped at {arr:t}.
+R: Around {arr:t}.
+=== dt-quarter-past-train
+h = 6..11
+d = 90..270 / 30
+v = 90..180 / 30
+if d * 60 % v == 0
+let arr = h * 60 + 15 + d * 60 / v
+also: 15
+Q: the train goes at quarter past {h:w}, it does {v} km/h and my stop is {d} km down the line. arrival?
+V: let ride = {d} km / {v} km/h
+answer time({h}, 15) + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: You arrive at {arr:t}.
+R: Arrival is {arr:t}.
+=== dt-half-an-hour
+d = 12..48 / 12
+v = 24..48 / 12
+if d % v == 0 or d * 2 % v == 0
+also: 30
+Q: Does half an hour on a scooter at {v} km/h get me {d} km?
+V: answer (reaches: {v} km/h * 30 min >= {d} km, covers: {v} km/h * 30 min)
+A: (reaches: {'true' if v/2 >= d else 'false'}, covers: {v/2} km)
+R: {"Yes" if v/2 >= d else "No"}, in half an hour you cover {v/2} km.
+R: {"Yes, easily" if v/2 >= d else "No, not quite"}: that is {v/2} km.
+=== dt-bike-to-work
+d = 5..15
+v = 12..20 / 4
+if d * 60 % v == 0
+Q: By bike it's {d} km to work and I manage {v} km/h. How long does it take me, in minutes?
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: {d*60/v} minutes by bike.
+R: It takes you {d*60/v} minutes.
+=== dt-walk-park
+d = 2..6 / 0.5
+also: 5
+Q: We walk about 5 km/h. The park is {d} km away. How long is that on foot?
+V: answer {d} km / 5 km/h in min
+A: {d*12} min
+R: About {d*12} minutes on foot.
+R: {d*12} minutes, if you keep up the pace.
+=== dt-hike-day
+v = 3..5
+t = 5..8
+Q: Hiking {t:w} hours with a steady pace of {v} km/h, how many kilometres in the day?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: {v*t} km over the day.
+R: You will walk {v*t} km.
+=== dt-hike-rest
+d = 12..24 / 4
+v = 3..4
+r = 10..30 / 10
+if d * 60 % v == 0
+let tot = d * 60 / v + r
+Q: A {d} km trail at {v} km/h plus a rest of {r} minutes. How many minutes from start to finish?
+V: answer {d} km / {v} km/h + {r} min in min
+A: {tot} min
+R: {tot} minutes from start to finish.
+R: Count on {tot} minutes.
+=== dt-sailing
+d = 20..60 / 10
+v = 4..8 / 2
+if d % v == 0
+Q: We are sailing {d} km along the coast at a mean speed of {v} km/h, how many hours until we anchor?
+V: answer {d} km / {v} km/h in h
+A: {d/v} h
+R: You anchor after {d/v} hours.
+R: {d/v} hours at sea.
+=== dt-bus-late
+h = 7..9
+m = 0..40 / 10
+x = 5..25 / 5
+Q: The bus should be here at {h*60+m:t} and the app says it is {x} min late. Time it will really turn up?
+V: answer time({h}, {m}) + {x} min
+A: time({floor((h*60+m+x)/60)}, {(h*60+m+x) % 60})
+R: It should come at {h*60+m+x:t}.
+R: {h*60+m+x:t}, if the app is right.
+=== dt-taxi-fare-time
+d = 8..30 / 2
+v = 24..48 / 12
+if d * 60 % v == 0
+Q: taxi into town is {d} km and cabbies average {v} km/h in traffic, minutes?
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: About {d*60/v} minutes in the cab.
+R: {d*60/v} minutes.
+=== dt-tractor
+d = 6..18 / 3
+v = 6..12 / 3
+if d % v == 0
+Q: My tractor crawls at {v} km/h and the far field is {d} km. Hours to get there, as a decimal if needed?
+V: answer {d} km / {v} km/h in h
+A: {d/v} h
+R: It takes {d/v} hours.
+R: {d/v} hours by tractor.
+=== dt-return-time
+h = 15..18
+m = 0..45 / 15
+d = 60..180 / 60
+v = 60..90 / 30
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+Q: We turn round at {h*60+m:t} and have {d} km back at {v} km/h. Home at what time?
+V: let ride = {d} km / {v} km/h
+answer time({h}, {m}) + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: You are home at {arr:t}.
+R: Home by {arr:t}.
+=== dt-remaining-after-stop
+tot = 400..800 / 100
+a = 120..260 / 20
+b = 60..120 / 20
+v = 80..100 / 20
+if a + b < tot and (tot - a - b) * 60 % v == 0
+Q: Journey is {tot} km. We have done {a} km, stopped for fuel, then did {b} km more. At {v} km/h how many minutes remain?
+V: let left = {tot} km - {a} km - {b} km
+answer left / {v} km/h in min
+A: {(tot-a-b)*60/v} min
+R: {(tot-a-b)*60/v} minutes remain.
+R: About {(tot-a-b)*60/v} minutes more.
+=== dt-leave-by-quarter
+h = 9..12
+d = 60..180 / 60
+v = 60..90 / 30
+if d * 60 % v == 0
+let go = h * 60 + 15 - d * 60 / v
+also: 15
+Q: Table booked for quarter past {h:w}. The restaurant is {d} km away, I drive {v} km/h. Time to leave the house?
+V: let ride = {d} km / {v} km/h
+answer time({h}, 15) - ride
+A: time({floor(go/60)}, {go % 60})
+R: Leave at {go:t}.
+R: Out of the door by {go:t}.
+=== dt-leave-by-half
+h = 10..12
+x = 20..60 / 20
+d = 40..120 / 40
+v = 40..80 / 40
+if d * 60 % v == 0
+let go = h * 60 + 30 - d * 60 / v - x
+also: 30
+Q: I want to land at half past {h:w}. There is a {x} minute wait for the lift to the car park and then {d} km at {v} km/h. When must I leave?
+V: let ride = {d} km / {v} km/h
+answer time({h}, 30) - ride - {x} min
+A: time({floor(go/60)}, {go % 60})
+R: You must leave at {go:t}.
+R: Set off at {go:t}.
+=== dt-time-taken-words
+d = 100..400 / 50
+v = 50..100 / 50
+if d % v == 0
+Q: {d} km at {v} km/h, hours?
+V: answer {d} km / {v} km/h in h
+A: {d/v} h
+R: {d/v} hours.
+R: That is {d/v} hours.
+=== dt-speed-ask
+d = 150..450 / 50
+t = 2..5
+if d % t == 0
+Q: Home is {d} km away and my husband says he can do it in {t} hours flat. How fast would he have to drive?
+V: answer round({d} km / {t} h / 1 km/h, 1)
+A: {dec(d/t, 1)}
+R: He would have to average {dec(d/t, 1)} km/h.
+R: {dec(d/t, 1)} km/h.
+=== dt-lap-run
+d = 400..1000 / 200
+n = 4..10
+Q: {n:c} laps of a {d} m track is how far in metres?
+V: answer {n} * {d} m
+A: {n*d} m
+R: {n*d} metres.
+R: That is {n*d} m in all.
+=== dt-lap-km
+d = 400..400
+n = 5..15
+Q: The track is {d} m round; I did {n} laps. Kilometres run?
+V: answer ({n} * {d} m) in km
+A: {n*d/1000} km
+R: You ran {n*d/1000} km.
+R: {n*d/1000} km in total.
+=== dt-shuttle-wait
+h = 6..12
+m = 0..45 / 15
+w = 10..30 / 10
+r = 15..40 / 5
+let arr = h * 60 + m + w + r
+Q: Got to the platform at {h*60+m:t}, waited {w} minutes for the shuttle and rode it {r} more. What time did I arrive?
+V: answer time({h}, {m}) + {w} min + {r} min
+A: time({floor(arr/60)}, {arr % 60})
+R: You arrived at {arr:t}.
+R: {arr:t}.
+=== dt-metro
+n = 6..14
+m = 2..3
+Q: Metro stops are {m} minutes apart. How many minutes to ride {n} stops?
+V: answer {n} * {m} min
+A: {n*m} min
+R: {n*m} minutes.
+R: Riding {n} stops takes {n*m} minutes.
+=== dt-stops-count
+n = 3..8
+m = 5..15 / 5
+d = 180..360 / 60
+v = 60..90 / 30
+if d * 60 % v == 0
+let tot = d * 60 / v + n * m
+Q: Coach does {d} km at {v} km/h and makes {n:w} stops of {m} minutes each. Total journey time in minutes?
+V: answer {d} km / {v} km/h + {n} * {m} min in min
+A: {tot} min
+R: {tot} minutes in total.
+R: The coach takes {tot} minutes, stops included.
+=== dt-bike-half-and-half
+a = 10..30 / 5
+b = 5..20 / 5
+Q: first {a} km on the cycle path then {b} km on the road, how many km did I ride?
+V: answer {a} km + {b} km
+A: {a+b} km
+R: {a+b} km altogether.
+R: You rode {a+b} km.
+=== dt-remaining-minutes
+tot = 90..150 / 10
+gone = 20..80 / 10
+Q: The video call app says the commute is {tot} minutes, {gone} are gone. Left?
+V: answer {tot} min - {gone} min
+A: {tot-gone} min
+R: {tot-gone} minutes left.
+R: Still {tot-gone} minutes.
+=== dt-ferry-then-drive
+h = 6..10
+m = 0..40 / 20
+f = 45..120 / 15
+d = 60..150 / 30
+v = 60..90 / 30
+if d * 60 % v == 0
+let arr = h * 60 + m + f + d * 60 / v
+Q: Ferry leaves {h*60+m:T}, crossing takes {f} minutes, and afterwards it is {d} km by car at {v} km/h to the hotel. Check-in time I can manage at the earliest?
+V: let drive = {d} km / {v} km/h
+answer time({h}, {m}) + {f} min + drive
+A: time({floor(arr/60)}, {arr % 60})
+R: Earliest is {arr:T}.
+R: You can check in from {arr:T}.
+=== dt-sunday-drive
+v = 40..80 / 10
+t = 1..4
+who = grandpa | Mum | the old man next door
+Q: {who} potters along at {v} km/h for {t} hour{t:s}. How far?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: {v*t} km.
+R: Not far: {v*t} km.
+=== dt-train-meet
+d = 240..480 / 120
+v1 = 80..120 / 20
+v2 = 80..120 / 20
+if d % (v1 + v2) == 0
+let t = d / (v1 + v2)
+Q: Express from the north and local from the south, {d} km of track apart, {v1} and {v2} km/h towards each other. Meeting after how many hours?
+V: answer {d} km / ({v1} km/h + {v2} km/h) in h
+A: {t} h
+R: They meet after {t} hours.
+R: {t} hours.
+=== dt-cyclists-apart
+v1 = 18..26 / 2
+v2 = 14..22 / 2
+t = 2..4
+Q: Two cyclists leave a cafe in opposite directions, {v1} and {v2} km/h. How far apart after {t} hours?
+V: answer ({v1} km/h + {v2} km/h) * {t} h
+A: {(v1+v2)*t} km
+R: They are {(v1+v2)*t} km apart.
+R: {(v1+v2)*t} km between them.
+=== dt-same-direction-gap
+v1 = 70..90 / 10
+v2 = 50..60 / 10
+t = 2..5
+Q: Two lorries drive the same way, one at {v1} km/h and one at {v2} km/h. After {t} hours, how many km is the gap?
+V: answer ({v1} km/h - {v2} km/h) * {t} h
+A: {(v1-v2)*t} km
+R: The gap is {(v1-v2)*t} km.
+R: {(v1-v2)*t} km separate them.
+=== dt-bus-vs-train-late
+h = 8..12
+m = 0..45 / 15
+a = 90..150 / 15
+b = 60..120 / 15
+if a != 15 + b
+also: 15
+Q: Bus: leaves {h*60+m:t}, takes {a} min. Train: leaves {h*60+m+15:t}, takes {b} min. Which gets in first?
+V: let bus = time({h}, {m}) + {a} min
+let train = time({h}, {m}) + 15 min + {b} min
+answer (first: if bus < train then "bus" else "train")
+A: (first: "{'bus' if a < 15 + b else 'train'}")
+R: The {'bus' if a < 15 + b else 'train'} gets in first.
+R: {'Bus' if a < 15 + b else 'Train'} wins.
+=== dt-pickup-kids
+h = 14..16
+d = 6..24 / 6
+v = 24..36 / 12
+if d * 60 % v == 0
+let go = h * 60 + 30 - d * 60 / v
+also: 30
+Q: School kids come out at {h*60+30:T} and the school is {d} km from us. Driving {v} km/h in the school run traffic, when should I set off to be there exactly then?
+V: let ride = {d} km / {v} km/h
+answer time({h}, 30) - ride
+A: time({floor(go/60)}, {go % 60})
+R: Set off at {go:t}.
+R: You should leave at {go:t}.
+=== dt-snail-bus
+d = 3..9
+m = 40..70 / 10
+Q: bus took {m} min for only {d} km, how slow is that in km/h, one decimal
+V: answer round({d} km / {m} min / 1 km/h, 1)
+A: {dec(d*60/m, 1)}
+R: That is only {dec(d*60/m, 1)} km/h.
+R: {dec(d*60/m, 1)} km/h, which is slow.
+=== dt-roadtrip-three-days
+a = 3..6
+b = 4..7
+c = 2..5
+v = 70..90 / 10
+Q: Road trip with three days of driving: {a} h, {b} h and {c} h, always about {v} km/h. Total km?
+V: answer {v} km/h * ({a} h + {b} h + {c} h)
+A: {v*(a+b+c)} km
+R: Roughly {v*(a+b+c)} km.
+R: The three days come to {v*(a+b+c)} km.
+=== dt-time-first-leg
+d = 120..300 / 60
+v = 60..100 / 20
+t = 3..6
+if d * 60 % v == 0 and d / v < t
+let r = t - d / v
+Q: I have {t} hours in all for the drive and the first part, {d} km, goes at {v} km/h. How many minutes of time are left for the rest?
+V: answer ({t} h - {d} km / {v} km/h) in min
+A: {r*60} min
+R: You have {r*60} minutes left for the rest.
+R: {r*60} minutes remain.
+=== dt-ahead-of-schedule
+h = 10..13
+m = 0..45 / 15
+x = 10..30 / 10
+y = 40..90 / 10
+Q: Satnav predicted {h*60+m:t} for the arrival but we are {x} minutes ahead of it. What does it say now, in time of arrival?
+V: answer time({h}, {m}) - {x} min
+A: time({floor((h*60+m-x)/60)}, {(h*60+m-x) % 60})
+R: Now it says {h*60+m-x:t}.
+R: {h*60+m-x:t}, you are early.
+=== dt-snow-delay
+h = 7..9
+d = 90..180 / 30
+v = 90 ..120 / 30
+x = 30..60 / 30
+if d * 60 % v == 0
+let arr = h * 60 + d * 60 / v + x
+Q: Snow, so I'll need {x} extra minutes on top of the usual {d} km at {v} km/h. Out the door at {h}:00. In at?
+V: let usual = {d} km / {v} km/h
+answer time({h}, 0) + usual + {x} min
+A: time({floor(arr/60)}, {arr % 60})
+R: You will be in at {arr:t}.
+R: {arr:t}.
+=== dt-double-speed
+d = 60..180 / 30
+v = 30..60 / 30
+if d * 60 % v == 0
+also: 2
+Q: How long do {d} km take at {v} km/h, and what is it if I could double the speed?
+V: answer (slow: {d} km / {v} km/h in min, fast: {d} km / (2 * {v} km/h) in min)
+A: (slow: {d*60/v} min, fast: {d*30/v} min)
+R: {d*60/v} minutes now, {d*30/v} minutes at double the speed.
+R: Slow is {d*60/v} minutes and fast is {d*30/v} minutes.
+=== dt-ride-share
+d = 90..240 / 30
+n = 3..5
+c = 12..30 / 6
+also: 100
+Q: {n} of us share a ride of {d} km, driver wants {c} cents a km. What does each pay in euros?
+V: answer round({d} * {c} / 100 / {n}, 2)
+A: {dec(d*c/100/n, 2)}
+R: Each pays {dec(d*c/100/n, 2)} euros.
+R: {dec(d*c/100/n, 2)} euros a head.
+=== dt-eta-hours-min
+h = 7..11
+m = 0..45 / 15
+d = 150..330 / 30
+v = 60..90 / 30
+if d * 60 % v == 0 and (d * 60 / v) % 60 != 0
+let gap = d * 60 / v
+Q: Planned departure {h*60+m:t}. Journey: {d} km, {v} km/h. How many hours and minutes will the drive take?
+V: let gap = {d} km / {v} km/h in min
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {floor(gap/60)}, minutes: {gap % 60} min)
+R: The drive takes {floor(gap/60)} hours and {gap % 60} minutes.
+R: {floor(gap/60)} h {gap % 60} min.
+=== dt-walk-then-train
+w = 8..20 / 4
+t = 25..50 / 5
+h = 7..9
+let arr = h * 60 + w + t
+Q: Walking to the station takes {w} min, the train {t} min. I step out at {h}:00. When am I there?
+V: answer time({h}, 0) + {w} min + {t} min
+A: time({floor(arr/60)}, {arr % 60})
+R: You are there by {arr:t}.
+R: {arr:t}.
+=== dt-bike-to-meet
+d = 8..24 / 4
+v1 = 12..18 / 6
+v2 = 6..12 / 6
+if d * 60 % (v1 + v2) == 0
+Q: Tilly and Ben live {d} km apart and both cycle towards each other at once, at {v1} and {v2} km/h. How many minutes till they meet?
+V: answer {d} km / ({v1} km/h + {v2} km/h) in min
+A: {d*60/(v1+v2)} min
+R: They meet in {d*60/(v1+v2)} minutes.
+R: {d*60/(v1+v2)} minutes.
+=== dt-how-far-minutes
+v = 30..60 / 30
+m = 20..50 / 10
+Q: What distance does a train doing {v} km/h cover in {m} minutes?
+V: answer ({v} km/h * {m} min) in km
+A: {v*m/60} km
+R: {v*m/60} km.
+R: It covers {v*m/60} km.
+=== dt-evening-return
+h = 16..18
+d = 100..250 / 50
+v = 50..100 / 50
+if d * 60 % v == 0
+let arr = h * 60 + d * 60 / v
+Q: Boss lets us go at {h-12}:00 pm sharp, {d} km to get home at {v} km/h, so what time do I walk in?
+V: answer time({h}, 0) + {d} km / {v} km/h
+A: time({floor(arr/60)}, {arr % 60})
+R: You walk in at {arr:T}.
+R: {arr:T}.
+=== dt-minutes-between
+h1 = 6..10
+m1 = 0..55 / 5
+h2 = 11..15
+m2 = 0..55 / 5
+let gap = (h2 * 60 + m2) - (h1 * 60 + m1)
+Q: How many minutes between the {h1*60+m1:t} departure and the {h2*60+m2:t} one?
+V: answer (time({h2}, {m2}) - time({h1}, {m1})) in min
+A: {gap} min
+R: {gap} minutes apart.
+R: There are {gap} minutes between them.
+=== dt-days-trip
+tot = 900..2400 / 100
+d = 300..500 / 100
+Q: Cycling {tot} km coast to coast, can do {d} km a day. How many days must I allow?
+V: answer ceiling({tot} / {d})
+A: {ceil(tot/d)}
+R: Allow {ceil(tot/d)} days.
+R: {ceil(tot/d)} days at least.
+=== dt-ferry-trips
+cars = 90..260 / 10
+cap = 30..50 / 10
+Q: ferry holds {cap} cars, {cars} waiting. crossings needed?
+V: answer ceiling({cars} / {cap})
+A: {ceil(cars/cap)}
+R: {ceil(cars/cap)} crossings.
+R: It will need {ceil(cars/cap)} crossings.
+=== dt-pace-to-speed
+p = 4..8
+also: 60
+Q: If I run at {p} minutes per kilometre, what is that in km/h?
+V: answer round(60 / {p}, 1)
+A: {dec(60/p, 1)}
+R: {dec(60/p, 1)} km/h.
+R: You are running at {dec(60/p, 1)} km/h.
+=== dt-full-stretches
+d = 520..900 / 20
+n = 120..180 / 30
+Q: Drive of {d} km. I rest after each complete {n} km stretch. How many complete stretches does it have?
+V: answer {d} div {n}
+A: {floor(d/n)}
+R: {floor(d/n)} complete stretches.
+R: It holds {floor(d/n)} full stretches.
+=== dt-left-over-km
+d = 520..900 / 20
+n = 120..180 / 30
+Q: {d} km split into pieces of {n} km, how many whole pieces, and how many km are left after them?
+V: answer (pieces: {d} div {n}, left: {d} mod {n})
+A: (pieces: {floor(d/n)}, left: {d % n})
+R: {floor(d/n)} whole pieces and {d % n} km left over.
+R: You get {floor(d/n)} pieces with {d % n} km remaining.
+=== dt-run-vs-walk
+d = 4..10
+v1 = 10..12 / 2
+v2 = 4..5
+if d * 60 % v1 == 0 and d * 60 % v2 == 0
+let a = d * 60 / v1
+let b = d * 60 / v2
+Q: {d} km, running at {v1} km/h or walking at {v2} km/h: how many more minutes does the walk take?
+V: answer ({d} km / {v2} km/h - {d} km / {v1} km/h) in min
+A: {b-a} min
+R: The walk takes {b-a} minutes longer.
+R: {b-a} minutes more on foot.
+=== dt-time-saved
+d = 120..360 / 60
+v1 = 60..90 / 30
+v2 = 100..120 / 20
+if d * 60 % v1 == 0 and d * 60 % v2 == 0
+let s = d * 60 / v1 - d * 60 / v2
+Q: Taking the motorway at {v2} km/h instead of the old road at {v1} km/h on a {d} km trip, how many minutes do I save?
+V: answer ({d} km / {v1} km/h - {d} km / {v2} km/h) in min
+A: {s} min
+R: You save {s} minutes.
+R: The motorway is {s} minutes quicker.
+=== dt-arrive-early
+h = 8..12
+m = 0..45 / 15
+d = 100..250 / 50
+v = 50..100 / 50
+x = 10..40 / 10
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+let appt = arr + x
+Q: I am meant to be at the venue at {appt:t}. Leaving {h*60+m:t} with {d} km to cover at {v} km/h, will I be early, and by how much?
+V: let arr = time({h}, {m}) + {d} km / {v} km/h
+answer (early: arr < time({floor(appt/60)}, {appt % 60}), by: (time({floor(appt/60)}, {appt % 60}) - arr) in min)
+A: (early: true, by: {x} min)
+R: Yes, {x} minutes early.
+R: Yes, you will be there {x} minutes early.
+=== dt-slow-roadworks
+d = 60..120 / 20
+v = 60..90 / 30
+r = 5..20 / 5
+if d * 60 % v == 0
+Q: The drive is normally {d} km at {v} km/h, but today there is a {r} minute jam. How long will it take?
+V: answer {d} km / {v} km/h + {r} min in min
+A: {d*60/v + r} min
+R: Today it takes {d*60/v + r} minutes.
+R: {d*60/v + r} minutes.
+=== dt-lorry-driver-break
+a = 3..4
+b = 1..2
+bk = 30..45 / 15
+Q: A lorry driver drives {a} hours, takes a {bk} minute break, then drives {b} more hour{b:s}. What is the total time from first to last?
+V: answer ({a} h + {b} h + {bk} min) in min
+A: {(a+b)*60+bk} min
+R: {(a+b)*60+bk} minutes in total.
+R: From start to finish it is {(a+b)*60+bk} minutes.
+=== dt-late-minutes-slider
+h = 8..10
+m = 0..45 / 15
+x = 5..35 / 5
+y = 10..40 / 10
+Q: bus was due {h*60+m:T}, showed up {x} min late, then the ride was {y} min. what time did it drop me?
+V: answer time({h}, {m}) + {x} min + {y} min
+A: time({floor((h*60+m+x+y)/60)}, {(h*60+m+x+y) % 60})
+R: It dropped you at {h*60+m+x+y:T}.
+R: {h*60+m+x+y:T}.
+=== dt-three-legs-avg
+a = 40..80 / 20
+b = 60..120 / 30
+c = 30..90 / 30
+v = 60..90 / 30
+if (a + b + c) * 2 % v == 0
+Q: Our three legs were {a} km, {b} km and {c} km and we kept {v} km/h throughout. Total drive time in hours?
+V: answer ({a} km + {b} km + {c} km) / {v} km/h in h
+A: {(a+b+c)/v} h
+R: {(a+b+c)/v} hours of driving.
+R: It comes to {(a+b+c)/v} hours.
+=== dt-km-per-hour-word
+v = 60..100 / 10
+also: 3
+Q: {v:c} km an hour, for three hours. Distance?
+V: answer {v} km/h * 3 h
+A: {v*3} km
+R: {v*3} km.
+R: You would cover {v*3} km.
+=== dt-granny-walk
+d = 600..1800 / 300
+v = 3..5
+Q: Gran walks to the post office, which is {d} metres from her front door, at {v} km/h. How many minutes should I expect her to be?
+V: answer {d} m / {v} km/h in min
+A: {d*60/(v*1000)} min
+R: She should take about {d*60/(v*1000)} minutes.
+R: Expect {d*60/(v*1000)} minutes.
+=== dt-scooter-commute
+d = 4..12
+v = 12..24 / 6
+if d * 60 % v == 0
+Q: Electric scooter, top speed {v} km/h, commute {d} km. Minutes door to door if I never slow down?
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: {d*60/v} minutes.
+R: You will be there in {d*60/v} minutes.
+=== dt-hike-out-back
+d = 6..15 / 3
+v = 3..5
+if d * 120 % v == 0
+Q: Out to the lake and back along the same path, {d} km each way, we do {v} km/h. How many minutes in total?
+V: answer 2 * {d} km / {v} km/h in min
+A: {2*d*60/v} min
+R: {2*d*60/v} minutes for the round trip.
+R: Count on {2*d*60/v} minutes.
+=== dt-ten-to
+h = 9..12
+d = 30..90 / 30
+v = 60..90 / 30
+if d * 60 % v == 0
+let arr = h * 60 - 10 + d * 60 / v
+Q: We'll set out at ten to {h:w}, {d} km, {v} km/h, and I want the arrival time.
+V: let ride = {d} km / {v} km/h
+answer time({h}, 0) - 10 min + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: You will arrive at {arr:t}.
+R: {arr:t}.
+=== dt-twenty-past
+h = 6..11
+t = 2..4
+v = 70..100 / 10
+Q: Twenty past {h:w} we set off, and then it's {v} km/h for {t} hours. What time is it when we stop, and how far did we go?
+V: let stop = time({h}, 20) + {t} h
+answer (stop: stop, dist: {v} km/h * {t} h)
+A: (stop: time({h+t}, 20), dist: {v*t} km)
+R: You stop at {(h+t)*60+20:t} after {v*t} km.
+R: {v*t} km, ending at {(h+t)*60+20:t}.
+=== dt-twenty-five-to
+h = 9..12
+m = 20..45 / 5
+also: 25
+Q: Meet at twenty five to {h:w}? I am {m} minutes from there. What time do I need to leave?
+V: answer time({h}, 0) - 25 min - {m} min
+A: time({floor((h*60-25-m)/60)}, {(h*60-25-m) % 60})
+R: Leave at {h*60-25-m:t}.
+R: You need to go at {h*60-25-m:t}.
+=== dt-three-quarters
+also: 4
+d = 80..240 / 40
+Q: Three quarters of the {d} km drive done. How many km is that, and how many to go?
+V: answer (done: 3 / 4 * {d} km, left: {d} km - 3 / 4 * {d} km)
+A: (done: {d*3/4} km, left: {d/4} km)
+R: {d*3/4} km done, {d/4} km to go.
+R: You have done {d*3/4} km and have {d/4} km left.
+=== dt-a-third-gone
+d = 90..360 / 90
+also: 3
+Q: A third of the way there already on a {d} km trip. Km driven?
+V: answer {d} km / 3
+A: {d/3} km
+R: {d/3} km so far.
+R: You have driven {d/3} km.
+=== dt-hour-and-half
+v = 60..100 / 20
+also: 1.5
+Q: Say an hour and a half at {v} km/h, what would I cover?
+V: answer {v} km/h * 1.5 h
+A: {v*3/2} km
+R: {v*3/2} km.
+R: About {v*3/2} km.
+=== dt-two-and-quarter
+v = 60..100 / 20
+also: 2.25
+Q: Two and a quarter hours at {v} km/h?
+V: answer {v} km/h * 2.25 h
+A: {v*9/4} km
+R: {v*9/4} km.
+R: That would be {v*9/4} km.
+=== dt-leg-by-leg-left
+tot = 480..900 / 60
+a = 90..150 / 30
+b = 100..190 / 30
+c = 60..120 / 30
+if a + b + c < tot
+Q: Aim to do {tot} km this weekend. Friday {a}, Saturday {b}, Sunday morning {c}. What is left for Sunday afternoon?
+V: answer {tot} km - ({a} km + {b} km + {c} km)
+A: {tot-a-b-c} km
+R: {tot-a-b-c} km on Sunday afternoon.
+R: You still need {tot-a-b-c} km.
+=== dt-bike-pace-hours
+d = 40..100 / 20
+v = 16..25 / 3
+Q: Group ride is {d} km, our average is {v} km/h. Hours on the bike, to one decimal?
+V: answer round({d} km / {v} km/h / 1 h, 1)
+A: {dec(d/v, 1)}
+R: About {dec(d/v, 1)} hours.
+R: {dec(d/v, 1)} hours in the saddle.
+=== dt-trains-time-diff
+a = 55..95 / 5
+b = 40..80 / 5
+if b < a
+Q: Slow train takes {a} minutes, fast train takes {b}. How many minutes does the fast one save?
+V: answer {a} min - {b} min
+A: {(a-b)} min
+R: It saves {(a-b)} minutes.
+R: {(a-b)} minutes less.
+=== dt-first-bus
+h = 5..6
+m = 0..30 / 30
+f = 10..20 / 5
+n = 3..6
+let t = h * 60 + m + n * f
+Q: First bus at {h*60+m:t}, then one every {f} minutes. What time does the {n:o} bus after the first one leave?
+V: answer time({h}, {m}) + {n} * {f} min
+A: time({floor(t/60)}, {t % 60})
+R: It goes at {t:t}.
+R: That bus leaves at {t:t}.
+=== dt-late-afternoon-leg
+h = 13..15
+m = 0..45 / 15
+d = 50..150 / 50
+v = 50..100 / 50
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+Q: After the lunch stop we left at {h*60+m:T} and had {d} km at {v} km/h. What time did the last leg finish?
+V: let ride = {d} km / {v} km/h
+answer time({h}, {m}) + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: The last leg finished at {arr:T}.
+R: {arr:T}.
+=== dt-race-time
+d = 10..42
+p = 4..6
+Q: A {d} km race and I want to hold {p} minutes per km. Finish time in minutes?
+V: answer {d} * {p} min
+A: {d*p} min
+R: {d*p} minutes.
+R: You would finish in {d*p} minutes.
+=== dt-metres-per-minute
+v = 60..90 / 10
+m = 5..20 / 5
+Q: I walk {v} metres every minute. How far in {m} minutes?
+V: answer {v} m * {m}
+A: {v*m} m
+R: {v*m} metres.
+R: You walk {v*m} metres.
+=== dt-metres-to-station
+d = 400..900 / 100
+v = 60..100 / 20
+if d % v == 0
+Q: My station is {d} m away and I walk {v} m a minute. How many minutes do I need?
+V: answer {d} / {v}
+A: {d/v}
+R: {d/v} minutes.
+R: You need {d/v} minutes.
+=== dt-driver-swap
+d = 300..600 / 100
+v = 80..100 / 20
+n = 2..4
+if d * 60 % v == 0
+Q: {n:c} of us share the {d} km drive equally at {v} km/h. How many minutes does each person drive?
+V: answer {d} km / {v} km/h / {n} in min
+A: {d*60/v/n} min
+R: Each drives {d*60/v/n} minutes.
+R: {d*60/v/n} minutes each.
+=== dt-split-driving
+d = 360..720 / 120
+n = 2..4
+Q: share {d} km between {n} drivers evenly, km each?
+V: answer {d} km / {n}
+A: {d/n} km
+R: {d/n} km each.
+R: Each driver does {d/n} km.
+=== dt-leg-list-total
+a = 40..90 / 10
+b = 55..120 / 5
+c = 30..70 / 10
+d = 80..140 / 10
+Q: Stage lengths on the tour were {a}, {b}, {c} and {d} km. Whole distance?
+V: let legs = [{a}, {b}, {c}, {d}]
+answer sum(legs)
+A: {a+b+c+d}
+R: {a+b+c+d} km.
+R: The tour was {a+b+c+d} km long.
+=== dt-leg-list-longest
+a = 40..90 / 10
+b = 55..120 / 5
+c = 30..70 / 10
+d = 80..140 / 10
+if len({a, b, c, d}) == 4
+Q: of the legs {a} km, {b} km, {c} km and {d} km, which was the longest one in km?
+V: let legs = [{a}, {b}, {c}, {d}]
+answer max(legs)
+A: {max(a, b, c, d)}
+R: The longest leg was {max(a, b, c, d)} km.
+R: {max(a, b, c, d)} km was the longest.
+=== dt-leg-list-average
+a = 40..90 / 10
+b = 55..120 / 5
+c = 30..70 / 10
+d = 80..140 / 10
+Q: Four stages today: {a}, {b}, {c}, {d} km. Average stage length, one decimal?
+V: let legs = [{a}, {b}, {c}, {d}]
+answer round(mean(legs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: The average stage was {dec((a+b+c+d)/4, 1)} km.
+R: {dec((a+b+c+d)/4, 1)} km per stage.
+=== dt-leg-list-count
+a = 40..90 / 10
+b = 55..120 / 5
+c = 30..70 / 10
+d = 80..140 / 10
+e = 20..110 / 10
+let k = 70
+Q: Five days of riding: {a}, {b}, {c}, {d}, {e} km. On how many days did I do more than {k} km?
+V: let legs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in legs where x > {k}
+A: {sum(1 for x in (a,b,c,d,e) if x > k)}
+R: On {sum(1 for x in (a,b,c,d,e) if x > k)} of the days.
+R: {sum(1 for x in (a,b,c,d,e) if x > k)} days were over {k} km.
+=== dt-solve-speed
+v = 60..100 / 10
+t = 2..5
+let d = v * t
+Q: We covered {d} km in {t} hours at one constant speed. Find the speed.
+V: answer solve x * {t} = {d} for x
+A: x = {v}
+R: The speed was {v} km/h.
+R: {v} km/h all the way.
+=== dt-solve-time
+v = 60..100 / 10
+t = 2..5
+let d = v * t
+Q: how many hours does {d} km take going {v} km/h (solve it as an equation)
+V: answer solve {v} * x = {d} for x
+A: x = {t}
+R: It takes {t} hours.
+R: {t} hours.
+=== dt-solve-head-start
+v = 4..8
+h = 2..4
+let d = v * h
+Q: Dina walked {h} hours at the same steady speed and got {d} km along the path. What was her speed in km/h?
+V: answer solve x * {h} = {d} for x
+A: x = {v}
+R: She walked at {v} km/h.
+R: {v} km/h.
+=== dt-two-unknowns-trip
+a = 60..120 / 20
+b = 40..100 / 20
+let tot = a + b
+let diff = a - b
+if a > b
+Q: Two cyclists rode {tot} km between them and the faster one rode {diff} km more than the slower. How many km did each ride?
+V: answer find fast, slow in 0..{tot}
+  where fast + slow = {tot}
+    and fast - slow = {diff}
+A: 1 solution fast = {max(a,b)}, slow = {min(a,b)}
+R: The faster rode {max(a,b)} km and the slower {min(a,b)} km.
+R: {max(a,b)} km and {min(a,b)} km.
+=== dt-weekday-arrive
+d = 2..5
+y = 2026
+m = 3..9
+dd = 3..25
+let start = date(y, m, dd)
+let end = start + days(d)
+Q: I set out on {start} and the journey is {d:w} days long. Which day of the week do I arrive?
+V: answer weekday(date({y}, {m}, {dd}) + {d} days)
+A: {weekday(end)}
+R: You arrive on a {weekday(end):c}.
+R: It will be a {weekday(end):c}.
+=== dt-days-until-trip
+a = 3..6
+b = 8..28
+let start = date(2026, a, b)
+let end = date(2026, a + 3, b)
+Q: Flight out is {start} and the way back is {end}. How many days is that apart?
+V: answer date(2026, {a+3}, {b}) - date(2026, {a}, {b})
+A: {(end - start).days} days
+R: You are away {(end - start).days} days.
+R: {(end - start).days} days away.
+=== dt-return-date
+m = 4..8
+dd = 2..20
+n = 9..20
+let start = date(2026, m, dd)
+let back = start + days(n)
+Q: Leaving on {start}, back after {n} days. Date of return?
+V: answer date(2026, {m}, {dd}) + {n} days
+A: {back}
+R: You come back on {back}.
+R: Back on {back}.
+=== dt-pit-stop-sum
+a = 12..25
+b = 8..20
+c = 15..30
+Q: Today's stops took {a}, {b} and {c} minutes. All together, how many minutes of stopping?
+V: answer {a} min + {b} min + {c} min
+A: {a+b+c} min
+R: {a+b+c} minutes of stops.
+R: You stopped for {a+b+c} minutes.
+=== dt-moving-time
+h1 = 7..8
+m1 = 0..30 / 30
+h2 = 15..17
+m2 = 0..45 / 15
+s = 45..90 / 15
+let gap = (h2 * 60 + m2) - (h1 * 60 + m1)
+Q: Left at {h1*60+m1:t}, arrived at {h2*60+m2:t}, and stopped {s} minutes in all along the way. How many minutes were we actually moving?
+V: let gap = time({h2}, {m2}) - time({h1}, {m1})
+answer (gap - {s} min) in min
+A: {gap - s} min
+R: You were moving for {gap - s} minutes.
+R: {gap - s} minutes on the move.
+=== dt-sat-nav-says
+h = 9..16
+m = 0..50 / 10
+t = 35..140 / 5
+let arr = h * 60 + m + t
+Q: it's {h*60+m:T} now and the satnav says {t} minutes remaining. arrival time?
+V: answer time({h}, {m}) + {t} min
+A: time({floor(arr/60)}, {arr % 60})
+R: You get there at {arr:T}.
+R: {arr:T}.
+=== dt-left-late-new-speed
+d = 120..240 / 120
+v = 60..80 / 20
+x = 30..60 / 30
+t = 2..4
+if d * 60 % v == 0
+Q: Journey of {d} km should take {t} hours. I start {x} minutes late. How many km/h do I need to hold to still make it on time? One decimal.
+V: answer round({d} km / ({t} h - {x} min) / 1 km/h, 1)
+A: {dec(d/(t - x/60), 1)}
+R: You would need {dec(d/(t - x/60), 1)} km/h.
+R: About {dec(d/(t - x/60), 1)} km/h.
+=== dt-minutes-in-words
+d = 15..45 / 15
+v = 15..45 / 15
+also: 20
+Q: Twenty minutes at {v} km/h, how many km?
+V: answer ({v} km/h * 20 min) in km
+A: {v*20/60} km
+R: {v*20/60} km.
+R: That is {v*20/60} km.
+=== dt-quarter-hour-walk
+v = 4..6
+also: 15
+Q: how far do I get in a quarter of an hour at {v} km/h?
+V: answer {v} km/h * 15 min in km
+A: {v*15/60} km
+R: {v*15/60} km.
+R: You get {v*15/60} km.
+=== dt-hall-to-hall
+a = 8..16
+b = 12..30
+c = 5..12
+Q: Hostel to museum {a} min on foot, museum to the river {b} min, river back to the hostel {c} min. How long is the walk?
+V: answer {a} min + {b} min + {c} min
+A: {a+b+c} min
+R: {a+b+c} minutes.
+R: The loop takes {a+b+c} minutes.
+=== dt-route-compare
+d1 = 80..110 / 10
+v1 = 50..70 / 10
+d2 = 120..160 / 10
+v2 = 90..110 / 10
+if d1 * 60 % v1 == 0 and d2 * 60 % v2 == 0 and d1 * v2 != d2 * v1
+let a = d1 * 60 / v1
+let b = d2 * 60 / v2
+Q: Scenic route: {d1} km at {v1} km/h. Motorway: {d2} km at {v2} km/h. Quicker one and the gap in minutes?
+V: let scenic = {d1} km / {v1} km/h
+let motorway = {d2} km / {v2} km/h
+answer (quicker: if scenic < motorway then "scenic" else "motorway", gap: abs(scenic - motorway) in min)
+A: (quicker: "{'scenic' if a < b else 'motorway'}", gap: {abs(a-b)} min)
+R: The {'scenic' if a < b else 'motorway'} route is quicker, by {abs(a-b)} minutes.
+R: {'Scenic' if a < b else 'Motorway'} wins by {abs(a-b)} minutes.
+=== dt-fits-in-time
+d = 400..640 / 40
+v = 80..100 / 10
+t = 5..7
+if d != v * t and d % v == 0
+let need = d / v
+Q: Can I do {d} km at {v} km/h inside {t} hours, and how long would it take exactly?
+V: let need = {d} km / {v} km/h
+answer (fits: need <= {t} h, hours: need in h)
+A: (fits: {'true' if d/v <= t else 'false'}, hours: {d/v} h)
+R: {"Yes" if d/v <= t else "No"}, it takes {d/v} hours.
+R: {"Yes, comfortably" if d/v <= t else "No, not quite"}: {d/v} hours.
+=== dt-mph-to-kmh
+v = 30..70 / 10
+Q: The sign in England says {v} mph. What is that in km/h, to the nearest tenth?
+V: answer round({v} mi/h / 1 km/h, 1)
+A: {dec(v*1.609344, 1)}
+R: That is about {dec(v*1.609344, 1)} km/h.
+R: {dec(v*1.609344, 1)} km/h.
+=== dt-miles-to-km
+d = 12..90 / 6
+Q: our trip is {d} miles, in km that is roughly?
+V: answer round({d} mi / 1 km, 1)
+A: {dec(d*1.609344, 1)}
+R: About {dec(d*1.609344, 1)} km.
+R: {dec(d*1.609344, 1)} kilometres.
+=== dt-km-to-miles
+d = 50..400 / 25
+Q: Satnav shows {d} km but my dad thinks in miles. How many miles to one decimal?
+V: answer round({d} km / 1 mi, 1)
+A: {dec(d/1.609344, 1)}
+R: That is {dec(d/1.609344, 1)} miles.
+R: Roughly {dec(d/1.609344, 1)} miles.
+=== dt-ten-past
+h = 6..12
+d = 90..210 / 30
+v = 60..90 / 30
+if d * 60 % v == 0
+let arr = h * 60 + 10 + d * 60 / v
+also: 10
+Q: Bus pulls out at ten past {h:w} and travels {d} km at {v} km/h, what is the time on arrival?
+V: let ride = {d} km / {v} km/h
+answer time({h}, 10) + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: It arrives at {arr:t}.
+R: Arrival: {arr:t}.
+=== dt-twenty-to
+h = 9..12
+t = 2..3
+v = 60..90 / 30
+also: 20
+Q: Left at twenty to {h:w}, drove {t:w} hours at {v} km/h. Where do I stand and what time is it now?
+V: let now = time({h}, 0) - 20 min + {t} h
+answer (now: now, km: {v} km/h * {t} h)
+A: (now: time({h+t-1}, 40), km: {v*t} km)
+R: It is {(h+t)*60-20:t} and you have done {v*t} km.
+R: {v*t} km done, time now {(h+t)*60-20:t}.
+=== dt-before-the-bell
+h = 7..8
+w = 10..25 / 5
+also: 30
+Q: School bell goes at {h*60+30:t}. If the walk takes {w} minutes, what time do I leave home at the latest?
+V: answer time({h}, 30) - {w} min
+A: time({floor((h*60+30-w)/60)}, {(h*60+30-w) % 60})
+R: Leave by {h*60+30-w:t}.
+R: At the latest {h*60+30-w:t}.
+=== dt-forgot-time
+h = 12..17
+m = 0..45 / 15
+d = 60..150 / 30
+v = 60..90 / 30
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+Q: Remind me, if I go at {h*60+m:T} and the road is {d} km at {v} km/h, when does it end?
+V: let ride = {d} km / {v} km/h
+answer time({h}, {m}) + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: It ends at {arr:T}.
+R: Around {arr:T}.
+=== dt-time-and-speed-words
+v = 60..100 / 10
+t = 2..6
+Q: Cruising for {t:w} hours at {v:w} kilometres an hour. Kilometres?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: You cover {v*t:w} kilometres.
+R: You manage {v*t} km.
+=== dt-two-days-avg
+d1 = 300..500 / 100
+t1 = 4..6
+d2 = 200..400 / 100
+t2 = 3..5
+Q: Day one was {d1} km in {t1} hours, day two {d2} km in {t2} hours. Average speed over both days, to one decimal?
+V: let dist = {d1} km + {d2} km
+let hrs = {t1} h + {t2} h
+answer round(dist / hrs / 1 km/h, 1)
+A: {dec((d1+d2)/(t1+t2), 1)}
+R: You averaged {dec((d1+d2)/(t1+t2), 1)} km/h over both days.
+R: {dec((d1+d2)/(t1+t2), 1)} km/h.
+=== dt-split-cost-km
+d = 100..400 / 100
+also: 2
+Q: the family ride is {d} km, half of it done before lunch. How many km before lunch?
+V: answer {d} km / 2
+A: {d/2} km
+R: {d/2} km before lunch.
+R: Half is {d/2} km.
+=== dt-remaining-time-percent
+t = 4..8
+p = 25..75 / 25
+Q: The trip is {t} hours and we are {p} percent through it. How many hours have we been travelling?
+V: answer {p}% * {t} h
+A: {p*t/100} h
+R: {p*t/100} hours so far.
+R: You have been travelling {p*t/100} hours.
+=== dt-extra-stop-delay
+h = 8..12
+m = 0..45 / 15
+a = 2..4
+x = 20..40 / 10
+Q: first plan: {h*60+m:t} start, {a} hours' drive. second plan adds one {x}-minute break, when does that end?
+V: answer time({h}, {m}) + {a} h + {x} min
+A: time({floor((h*60+m+a*60+x)/60)}, {(h*60+m+a*60+x) % 60})
+R: The second plan ends at {h*60+m+a*60+x:t}.
+R: {h*60+m+a*60+x:t}.
+=== dt-car-after-bike
+d = 6..18 / 6
+v1 = 12..18 / 6
+v2 = 36..54 / 18
+if d * 60 % v1 == 0 and d * 60 % v2 == 0
+Q: To the market it's {d} km. By bike at {v1} km/h or by car at {v2} km/h. How many minutes are saved by the car?
+V: answer ({d} km / {v1} km/h - {d} km / {v2} km/h) in min
+A: {d*60/v1 - d*60/v2} min
+R: The car saves {d*60/v1 - d*60/v2} minutes.
+R: {d*60/v1 - d*60/v2} minutes quicker by car.
+=== dt-bike-distance-hm
+v = 15..24 / 3
+h = 1..2
+m = 20..40 / 20
+Q: Pedalling {h} h {m} min at {v} km/h, what distance?
+V: answer {v} km/h * ({h} h + {m} min) in km
+A: {v*(h + m/60)} km
+R: {v*(h + m/60)} km.
+R: That is {v*(h + m/60)} km.
+=== dt-time-at-checkpoint
+h = 7..9
+m = 0..45 / 15
+d = 40..100 / 20
+v = 40..80 / 20
+if d * 60 % v == 0
+let cp = h * 60 + m + d * 60 / v
+Q: Checkpoint is {d} km into the race. Start {h*60+m:t}, field averages {v} km/h. When do the first riders reach it?
+V: let ride = {d} km / {v} km/h
+answer time({h}, {m}) + ride
+A: time({floor(cp/60)}, {cp % 60})
+R: They reach it at {cp:t}.
+R: {cp:t}.
+=== dt-bus-count-km
+d = 12..30 / 6
+s = 2..3
+Q: Bus stops every {s} km on a {d} km line. How many stops after the start, counting the last one?
+V: answer {d} div {s}
+A: {floor(d/s)}
+R: {floor(d/s)} stops.
+R: There are {floor(d/s)} stops after the start.
+=== dt-short-km-h
+v = 60..120 / 10
+t = 2..5
+Q: {v} km/h, {t} h, km?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: {v*t} km.
+R: That comes to {v*t} km.
+=== dt-short-when
+h = 6..16
+m = 0..50 / 10
+t = 1..4
+Q: start {h*60+m:t}, drive {t} hours, finish?
+V: answer time({h}, {m}) + {t} h
+A: time({floor((h*60+m+t*60)/60)}, {(h*60+m+t*60) % 60})
+R: You finish at {h*60+m+t*60:t}.
+R: {h*60+m+t*60:t}.
+=== dt-polite-ask
+d = 80..260 / 20
+v = 40..100 / 20
+if d * 60 % v == 0
+Q: Excuse me, could you tell me how many minutes it takes to go {d} km when the speed is {v} km/h? Thank you.
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: Of course, it takes {d*60/v} minutes.
+R: {d*60/v} minutes, you are welcome.
+=== dt-teen-bus
+h = 14..16
+m = 0..45 / 15
+x = 5..20 / 5
+Q: omg the bus is {x} mins late again, it was meant to come at {h*60+m:T}, so when's it actually coming
+V: answer time({h}, {m}) + {x} min
+A: time({floor((h*60+m+x)/60)}, {(h*60+m+x) % 60})
+R: It should now come at {h*60+m+x:T}.
+R: {h*60+m+x:T}.
+=== dt-grandfather-clock
+h = 9..11
+a = 3..5
+b = 2..3
+l = 1..2
+Q: Back in my day we drove from {h} in the morning for {a} hours, ate for {l} hour{l:s}, and then drove {b} more. What time did we get in?
+V: answer time({h}, 0) + {a} h + {l} h + {b} h
+A: time({h+a+b+l}, 0)
+R: You got in at {(h+a+b+l)*60:t}.
+R: By {(h+a+b+l)*60:t}.
+=== dt-pedestrian-light
+d = 150..450 / 150
+v = 3..6 / 3
+Q: Crossing the long causeway of {d} metres at {v} km/h, how many minutes does it take?
+V: answer {d} m / {v} km/h in min
+A: {d*60/(v*1000)} min
+R: It takes {d*60/(v*1000)} minutes.
+R: About {d*60/(v*1000)} minutes.
+=== dt-seconds-walk
+d = 120..480 / 60
+also: 60
+Q: How many minutes to walk {d} metres at 60 metres a minute?
+V: answer {d} m / 60 m/min in min
+A: {d/60} min
+R: {d/60} minutes.
+R: It takes {d/60} minutes.
+=== dt-late-for-train
+h = 7..9
+m = 0..45 / 15
+w = 10..30 / 5
+Q: My train goes at {h*60+m:t}. The station is a {w} minute walk from home. Latest departure from the front door?
+V: answer time({h}, {m}) - {w} min
+A: time({floor((h*60+m-w)/60)}, {(h*60+m-w) % 60})
+R: Leave by {h*60+m-w:t}.
+R: At the latest {h*60+m-w:t}.
+=== dt-double-leg
+a = 20..60 / 10
+b = 80..140 / 20
+Q: Going: {a} km. Return by a longer road: {b} km. Total mileage for the day, and how much longer was the way back?
+V: answer (total: {a} km + {b} km, longer_by: {b} km - {a} km)
+A: (total: {a+b} km, longer_by: {b-a} km)
+R: {a+b} km in all, and the way back was {b-a} km longer.
+R: Total {a+b} km; the return was {b-a} km longer.
+=== dt-arrival-both-ways
+h = 8..10
+d = 60..180 / 60
+v1 = 60..90 / 30
+v2 = 90..120 / 30
+if d * 60 % v1 == 0 and d * 60 % v2 == 0
+let a1 = h * 60 + d * 60 / v1
+let a2 = h * 60 + d * 60 / v2
+Q: Setting off at {h}:00, {d} km. At {v1} km/h I get in when, and at {v2} km/h when?
+V: answer (slow: time({h}, 0) + {d} km / {v1} km/h, fast: time({h}, 0) + {d} km / {v2} km/h)
+A: (slow: time({floor(a1/60)}, {a1 % 60}), fast: time({floor(a2/60)}, {a2 % 60}))
+R: At {v1} km/h you arrive at {a1:t} and at {v2} km/h at {a2:t}.
+R: {a1:t} for the slower pace, {a2:t} for the faster.
+=== dt-stop-wait-total
+h = 6..9
+a = 90..150 / 30
+w = 30..60 / 30
+b = 60..120 / 30
+Q: We start at {h}:00. First driving block {a} minutes, a {w}-minute stop, second block {b} minutes. End time?
+V: answer time({h}, 0) + {a} min + {w} min + {b} min
+A: time({floor((h*60+a+w+b)/60)}, {(h*60+a+w+b) % 60})
+R: You end at {h*60+a+w+b:t}.
+R: {h*60+a+w+b:t}.
+=== dt-brisk-walk
+d = 3..9
+v = 5..6
+if d * 60 % v == 0
+Q: Is it really {d} km from here to the lighthouse? If I stride at {v} km/h, the trip would be how many minutes?
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: About {d*60/v} minutes.
+R: {d*60/v} minutes at that pace.
+=== dt-leave-earlier
+h = 8..11
+m = 0..45 / 15
+x = 15..45 / 15
+d = 100..200 / 50
+v = 50..100 / 50
+if d * 60 % v == 0
+let arr = h * 60 + m - x + d * 60 / v
+Q: I usually leave at {h*60+m:t}; today I go {x} minutes earlier. The road is {d} km at {v} km/h. When will I get there?
+V: let ride = {d} km / {v} km/h
+answer time({h}, {m}) - {x} min + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: You will be there at {arr:t}.
+R: {arr:t}.
+=== dt-ride-with-friend
+v1 = 4..6
+v2 = 3..5
+t = 2..4
+Q: Karim and Sven set off together along the same trail, Karim at {v1} km/h and Sven at {v2} km/h. After {t:w} hours how far ahead is Karim?
+V: answer ({v1} km/h - {v2} km/h) * {t} h
+A: {(v1-v2)*t} km
+R: Karim is {(v1-v2)*t} km ahead.
+R: {(v1-v2)*t} km ahead of Sven.
+=== dt-overtake
+v1 = 70..80 / 10
+v2 = 90..110 / 10
+g = 100..300 / 100
+let gap = g
+if g * 60 % (v2 - v1) == 0
+Q: Car B is {g} m behind car A on a straight road, A doing {v1} km/h and B doing {v2} km/h. How many seconds until B draws level?
+V: answer {g} m / ({v2} km/h - {v1} km/h) in s
+A: {g*3.6/(v2-v1)} s
+R: B draws level after {g*3.6/(v2-v1)} seconds.
+R: {g*3.6/(v2-v1)} seconds.
+=== dt-end-of-day-miles
+v = 45..65 / 5
+a = 2..4
+b = 1..3
+Q: Morning {a} hours, afternoon {b} hour{b:s}, speed about {v} mph. Miles for the day?
+V: answer {v} mi/h * ({a} h + {b} h)
+A: {v*(a+b)} mi
+R: About {v*(a+b)} miles.
+R: {v*(a+b)} miles for the day.
+=== dt-wait-for-friend
+h = 10..15
+m = 0..45 / 15
+d = 40..100 / 20
+v = 20..40 / 20
+w = 10..30 / 10
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+Q: Rosa cycles {d} km to our place at {v} km/h, starting {h*60+m:t}. I will have the kettle on {w} minutes before she turns up. When do I put it on?
+V: let ride = {d} km / {v} km/h
+answer time({h}, {m}) + ride - {w} min
+A: time({floor((arr-w)/60)}, {(arr-w) % 60})
+R: Put it on at {arr-w:t}.
+R: {arr-w:t}.
+=== dt-bus-wait-total
+w = 5..15
+r = 25..55 / 5
+n = 2..4
+Q: {n:w} buses to get to work today, each ride {r} min with a {w} min wait before each. What is the total?
+V: answer {n} * ({w} min + {r} min)
+A: {n*(w+r)} min
+R: {n*(w+r)} minutes in total.
+R: It adds up to {n*(w+r)} minutes.
+=== dt-minibus-seats
+p = 30..90 / 10
+s = 12..16 / 2
+Q: A minibus seats {s}. We have {p} people to move. How many runs does it need?
+V: answer ceiling({p} / {s})
+A: {ceil(p/s)}
+R: {ceil(p/s)} runs.
+R: It needs {ceil(p/s)} runs.
+=== dt-minibus-time
+p = 30..60 / 10
+s = 12..15 / 3
+t = 20..40 / 10
+also: 1
+Q: The shuttle takes {s} people and each run, one way, takes {t} minutes, then it returns empty in the same time. For {p} people how many minutes until the last group has arrived? Count only the trips needed, not the empty return after the last.
+V: let runs = ceiling({p} / {s})
+answer (runs * {t} min + (runs - 1) * {t} min)
+A: {ceil(p/s)*t + (ceil(p/s)-1)*t} min
+R: {ceil(p/s)*t + (ceil(p/s)-1)*t} minutes.
+R: The last group arrives after {ceil(p/s)*t + (ceil(p/s)-1)*t} minutes.
+=== dt-walk-both-ways
+d = 800..2400 / 400
+v = 4..6
+also: 2
+Q: {d} metres to the bus stop, I walk at {v} km/h. How many minutes there and back?
+V: answer 2 * {d} m / {v} km/h in min
+A: {2*d*60/(v*1000)} min
+R: {2*d*60/(v*1000)} minutes.
+R: There and back takes {2*d*60/(v*1000)} minutes.
+=== dt-late-start-gap
+a = 30..60 / 15
+v = 60..90 / 10
+Q: Sam drives off at {v} km/h and Dee follows {a} minutes later on the same road. How many km ahead is Sam by the time Dee leaves?
+V: answer {v} km/h * {a} min in km
+A: {v*a/60} km
+R: Sam is {v*a/60} km ahead.
+R: {v*a/60} km up the road.
+=== dt-lorry-fleet-trip
+n = 3..6
+d = 120..300 / 60
+also: 2
+Q: Each of our {n} trucks does {d} km out and the same back. Fleet kilometres for the job?
+V: answer {n} * 2 * {d} km
+A: {n*2*d} km
+R: {n*2*d} km for the fleet.
+R: The trucks do {n*2*d} km between them.
+=== dt-trail-markers
+d = 18..42 / 6
+s = 2..3
+also: 1
+Q: Markers stand every {s} km along {d} km of trail, and there is one at the very start. How many markers in all, if there is one at the end as well?
+V: answer {d} div {s} + 1
+A: {floor(d/s) + 1}
+R: {floor(d/s) + 1} markers.
+R: You will find {floor(d/s) + 1} markers.
+=== dt-age-of-trip
+a = 14..30
+Q: We are {a} minutes into a trip that takes {a*3} minutes. How many minutes left?
+V: answer {a*3} min - {a} min
+A: {a*2} min
+R: {a*2} minutes left.
+R: Still {a*2} minutes.
+=== dt-leave-by-ferry
+h = 11..16
+f = 40..90 / 10
+d = 20..60 / 20
+v = 40..60 / 20
+if d * 60 % v == 0
+let go = h * 60 - f - d * 60 / v
+Q: Ferry sails at {h*60:T}. I have to be in the queue {f} minutes before, and the port is {d} km away, {v} km/h. Latest time to start driving?
+V: let ride = {d} km / {v} km/h
+answer time({h}, 0) - {f} min - ride
+A: time({floor(go/60)}, {go % 60})
+R: Start driving by {go:T}.
+R: {go:T} at the latest.
+=== dt-no-time-for-lunch
+h = 8..9
+d = 240..360 / 60
+v = 60..90 / 30
+t = 5..7
+if d * 60 % v == 0
+let arr = h * 60 + d * 60 / v
+Q: To cover {d} km at {v} km/h from {h}:00, will I be in before {h+t}:00 and what time exactly?
+V: let arr = time({h}, 0) + {d} km / {v} km/h
+answer (before: arr < time({h+t}, 0), arrival: arr)
+A: (before: {'true' if arr < (h+t)*60 else 'false'}, arrival: time({floor(arr/60)}, {arr % 60}))
+R: {"Yes" if arr < (h+t)*60 else "No"}, you will arrive at {arr:t}.
+R: {"Yes" if arr < (h+t)*60 else "No"}: arrival {arr:t}.
+=== dt-quarter-of-way
+d = 80..320 / 80
+also: 4
+Q: We've driven a quarter of the way on a {d} km trip. How many km to go?
+V: answer {d} km - {d} km / 4
+A: {d*3/4} km
+R: {d*3/4} km to go.
+R: You still have {d*3/4} km.
+=== dt-half-the-time
+t = 2..8 / 2
+v = 60..100 / 20
+also: 2
+Q: Half of our {t}-hour drive is done and we've been doing {v} km/h. How many km so far?
+V: answer {v} km/h * ({t} h / 2)
+A: {v*t/2} km
+R: {v*t/2} km so far.
+R: You have done {v*t/2} km.
+=== dt-quarter-hour-bus
+h = 7..9
+n = 2..5
+also: 15
+Q: Buses run every quarter of an hour from {h*60:t}. What time does the {n:o} one after the first leave?
+V: answer time({h}, 0) + {n} * 15 min
+A: time({floor((h*60+n*15)/60)}, {(h*60+n*15) % 60})
+R: It leaves at {h*60+n*15:t}.
+R: At {h*60+n*15:t}.
+=== dt-half-hour-service
+h = 6..8
+n = 3..7
+also: 30
+Q: A train every half hour starting at {h*60:t}. When is the {n:o} train after that first one?
+V: answer time({h}, 0) + {n} * 30 min
+A: time({floor((h*60+n*30)/60)}, {(h*60+n*30) % 60})
+R: It goes at {h*60+n*30:t}.
+R: {h*60+n*30:t}.
+=== dt-eta-percent
+t = 60..180 / 30
+p = 20..80 / 20
+Q: The app says {p}% of the journey is done after {t} min. Total journey then?
+V: answer {t} min / {p}% in min
+A: {t*100/p} min
+R: The whole journey is {t*100/p} minutes.
+R: {t*100/p} minutes in all.
+=== dt-enough-daylight
+d = 60..140 / 20
+v = 10..20 / 5
+l = 4..8
+if d != v * l and d % v == 0
+Q: Daylight lasts {l} more hours and I have {d} km to pedal at {v} km/h. Do I get there before dark, and how long does it take?
+V: let need = {d} km / {v} km/h
+answer (fits: need <= {l} h, hours: need in h)
+A: (fits: {'true' if d/v <= l else 'false'}, hours: {dec(d/v, 2)} h)
+R: {"Yes" if d/v <= l else "No"}, the ride takes {dec(d/v, 2)} hours.
+R: {"Yes, just about" if d/v <= l else "No, not in time"}: {dec(d/v, 2)} hours of riding.
+=== dt-enough-battery
+d = 40..120 / 20
+r = 80..200 / 20
+Q: The e-bike claims {r} km on a charge and I want to ride {d} km. Is it enough, and how many km would be spare?
+V: answer (fits: {d} <= {r}, spare: {r} - {d})
+A: (fits: {'true' if d <= r else 'false'}, spare: {r-d})
+R: {"Yes" if d <= r else "No"}, {"you have" if d <= r else "you are short by"} {abs(r-d)} km {"to spare" if d <= r else ""}.
+R: {"Yes" if d <= r else "No"}, you are {abs(r-d)} km {"to the good" if d <= r else "short"}.
+=== dt-picnic-ride
+h = 9..11
+a = 20..50 / 10
+b = 60..90 / 15
+Q: Pedal {a} minutes to the lake, picnic for {b} minutes, then pedal the same {a} back. We start at {h}:00. When are we home?
+V: answer time({h}, 0) + {a} min + {b} min + {a} min
+A: time({floor((h*60+2*a+b)/60)}, {(h*60+2*a+b) % 60})
+R: Home at {h*60+2*a+b:t}.
+R: You are home by {h*60+2*a+b:t}.
+=== dt-train-schedule-eta
+h = 6..13
+m = 0..55 / 5
+a = 2..4
+b = 5..55 / 5
+Q: the train leaves {h*60+m:t} and runs {a} hours {b} minutes. arrival?
+V: answer time({h}, {m}) + {a} h + {b} min
+A: time({floor((h*60+m+a*60+b)/60)}, {(h*60+m+a*60+b) % 60})
+R: Arrival is {h*60+m+a*60+b:t}.
+R: It gets in at {h*60+m+a*60+b:t}.
+=== dt-cycle-commute-km
+d = 6..14
+n = 4..5
+also: 2
+Q: A {d} km ride to work and the same home again, {n} days a week. Weekly kilometres?
+V: answer {n} * 2 * {d} km
+A: {n*2*d} km
+R: {n*2*d} km a week.
+R: You ride {n*2*d} km every week.
+=== dt-hungry-passenger
+h = 9..11
+m = 0..45 / 15
+x = 90..150 / 30
+Q: Lunch stop {x} minutes after the {h*60+m:t} start, right? What time will it be then?
+V: answer time({h}, {m}) + {x} min
+A: time({floor((h*60+m+x)/60)}, {(h*60+m+x) % 60})
+R: It will be {h*60+m+x:t}.
+R: Lunchtime at {h*60+m+x:t}.
+=== dt-minutes-late-train
+h = 10..16
+m = 0..45 / 15
+x = 6..28 / 2
+k = 3..12 / 3
+also: 30
+Q: The {h*60+m-30:t} train was {k} minutes late and the {h*60+m:t} was {x} minutes late. When did each really come in, as a pair?
+V: answer (first: time({h}, {m}) - 30 min + {k} min, second: time({h}, {m}) + {x} min)
+A: (first: time({floor((h*60+m-30+k)/60)}, {(h*60+m-30+k) % 60}), second: time({floor((h*60+m+x)/60)}, {(h*60+m+x) % 60}))
+R: {h*60+m-30+k:t} and {h*60+m+x:t}.
+R: The first at {h*60+m-30+k:t}, the second at {h*60+m+x:t}.
+=== dt-speed-from-minutes
+d = 5..30 / 5
+m = 20..60 / 5
+if d * 60 >= 10 * m and d * 60 <= 30 * m
+Q: I biked {d} km in {m} minutes. My speed in km/h, one decimal please.
+V: answer round({d} km / {m} min / 1 km/h, 1)
+A: {dec(d*60/m, 1)}
+R: You rode at {dec(d*60/m, 1)} km/h.
+R: {dec(d*60/m, 1)} km/h.
+=== dt-roundabout-km
+a = 12..30
+b = 12..30
+c = 12..30
+Q: Day trips of {a}, {b} and {c} km. Sum?
+V: answer {a} km + {b} km + {c} km
+A: {a+b+c} km
+R: {a+b+c} km.
+R: The sum is {a+b+c} km.
+=== dt-kmh-in-words
+d = 90..270 / 30
+t = 2..3
+if d % t == 0
+Q: How fast is that, {d} kilometres in {t:w} hours?
+V: answer round({d} km / {t} h / 1 km/h, 1)
+A: {dec(d/t, 1)}
+R: {dec(d/t, 1)} km/h.
+R: That is {dec(d/t, 1)} kilometres an hour.
+=== dt-stop-every-hour
+t = 4..8
+b = 5..15 / 5
+also: 1
+Q: A {t}-hour drive with a {b}-minute stop at the end of every hour except the last one. How many minutes of stops are there in total?
+V: answer ({t} - 1) * {b} min
+A: {(t-1)*b} min
+R: {(t-1)*b} minutes of stops.
+R: {(t-1)*b} minutes altogether.
+=== dt-stops-with-drive
+t = 3..6
+b = 10..20 / 5
+h = 7..9
+also: 2
+Q: Leave at {h}:00. Drive {t} hours, plus a {b}-minute stop after each of the first two hours. Arrival?
+V: answer time({h}, 0) + {t} h + 2 * {b} min
+A: time({floor((h*60+t*60+2*b)/60)}, {(h*60+t*60+2*b) % 60})
+R: You arrive at {h*60+t*60+2*b:t}.
+R: {h*60+t*60+2*b:t}.
+=== dt-bike-vs-walk-times
+d = 3..9
+v1 = 15..18 / 3
+v2 = 3..6 / 3
+if d * 60 % v1 == 0 and d * 60 % v2 == 0
+let a = d * 60 / v1
+let b = d * 60 / v2
+Q: How long in minutes does {d} km take on a bike at {v1} km/h, and on foot at {v2} km/h?
+V: answer (bike: {d} km / {v1} km/h in min, foot: {d} km / {v2} km/h in min)
+A: (bike: {a} min, foot: {b} min)
+R: {a} minutes by bike and {b} minutes on foot.
+R: Bike: {a} minutes. Foot: {b} minutes.
+=== dt-trip-and-detour
+d = 120..300 / 60
+x = 10..40 / 10
+v = 60..90 / 30
+if (d + x) * 60 % v == 0
+Q: A diversion adds {x} km to the {d} km trip. At {v} km/h, how many minutes does the whole thing now take?
+V: answer ({d} km + {x} km) / {v} km/h in min
+A: {(d+x)*60/v} min
+R: {(d+x)*60/v} minutes with the diversion.
+R: Now it takes {(d+x)*60/v} minutes.
+=== dt-detour-extra-time
+d = 120..300 / 60
+x = 10..40 / 10
+v = 60..90 / 30
+if x * 60 % v == 0
+Q: Same {d} km route but a diversion adds {x} km and I drive {v} km/h. How many extra minutes does the diversion cost?
+V: answer {x} km / {v} km/h in min
+A: {x*60/v} min
+R: It costs {x*60/v} extra minutes.
+R: {x*60/v} more minutes.
+=== dt-last-train-mins
+h = 22..23
+m = 0..45 / 15
+k = 8..30 / 2
+Q: Last train at {h*60+m:t}, and it takes me {k} minutes to run to the station from the pub. When do I have to leave the pub?
+V: answer time({h}, {m}) - {k} min
+A: time({floor((h*60+m-k)/60)}, {(h*60+m-k) % 60})
+R: Leave by {h*60+m-k:t}.
+R: By {h*60+m-k:t} at the latest.
+=== dt-cargo-ship
+d = 300..900 / 100
+v = 15..30 / 5
+if d % v == 0
+Q: A freighter does {v} km/h and the port is {d} km off. How many hours of steaming?
+V: answer {d} km / {v} km/h in h
+A: {d/v} h
+R: {d/v} hours.
+R: About {d/v} hours of steaming.
+=== dt-hot-air
+v = 8..20 / 4
+t = 1..3
+Q: The balloon drifts at {v} km/h for {t} hour{t:s}. How far from the field?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: {v*t} km from the field.
+R: It drifts {v*t} km.
+=== dt-horse-ride
+v = 6..10 / 2
+a = 2..4
+b = 1..2
+Q: On horseback at {v} km/h I rode {a} hours and, after a rest, {b} hour{b:s} more. Distance on the horse?
+V: answer {v} km/h * ({a} h + {b} h)
+A: {v*(a+b)} km
+R: {v*(a+b)} km.
+R: You rode {v*(a+b)} km.
+=== dt-airport-transfer
+h = 5..9
+d = 30..90 / 30
+v = 30..60 / 30
+w = 120..180 / 30
+if d * 60 % v == 0
+if h * 60 - w - d * 60 / v > 0
+let go = h * 60 - w - d * 60 / v
+Q: Flight at {h*60:t}, check in {w} minutes before, airport {d} km away and the bus averages {v} km/h. When is the bus I need to catch? Give me the latest time it can leave.
+V: let ride = {d} km / {v} km/h
+answer time({h}, 0) - {w} min - ride
+A: time({floor(go/60)}, {go % 60})
+R: The latest it can leave is {go:t}.
+R: {go:t}.
+=== dt-dad-speed-follow
+d = 150..300 / 50
+v = 50..100 / 50
+w = 90..120 / 30
+if d * 60 % v == 0 and d * 60 % w == 0
+let arr = 9 * 60 + d * 60 / v
+Q: We set off at 9:00 sharp. {d} km at {v} km/h, what time will we arrive?
+V: answer time(9, 0) + {d} km / {v} km/h
+A: time({floor(arr/60)}, {arr % 60})
+R: You will arrive at {arr:t}.
+R: At {arr:t}.
+Q: and the way back is the same distance but I will drive {w} km/h. How long is that in minutes?
+V: answer {d} km / {w} km/h in min
+A: {d*60/w} min
+R: The way back takes {d*60/w} minutes.
+R: {d*60/w} minutes.
+=== dt-how-far-follow
+v = 60..100 / 20
+t = 2..4
+also: 1
+Q: How far is {t:w} hours at {v} km/h?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: {v*t} km.
+R: You cover {v*t} km.
+Q: What if I stop for one of those hours?
+V: answer {v} km/h * ({t} h - 1 h)
+A: {v*(t-1)} km
+R: Then it is {v*(t-1)} km.
+R: {v*(t-1)} km of driving.
+=== dt-bike-follow
+v = 12..24 / 6
+t = 2..4
+if v * t * 60 % 60 == 0
+also: 30
+Q: Cycling at {v} km/h, how many kilometres do I cover in {t} hours?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: {v*t} km.
+R: You cover {v*t} km.
+Q: and in just half an hour of it?
+V: answer {v} km/h * 30 min in km
+A: {v/2} km
+R: {v/2} km in half an hour.
+R: Half an hour gives {v/2} km.
+=== dt-average-follow
+d = 180..360 / 60
+t = 3..6
+if d % t == 0 and (d + 60) * t % d == 0
+also: 60
+Q: {d} km over {t} hours, mean speed?
+V: answer round({d} km / {t} h / 1 km/h, 1)
+A: {dec(d/t, 1)}
+R: {dec(d/t, 1)} km/h.
+R: You averaged {dec(d/t, 1)} km/h.
+Q: so how long would {d+60} km take at that speed, in hours?
+V: answer ({d} km + 60 km) / ({d} km / {t} h) in h
+A: {(d+60)*t/d} h
+R: It would take {dec((d+60)*t/d, 2)} hours.
+R: About {dec((d+60)*t/d, 2)} hours.
+=== dt-sister-meets
+d = 90..270 / 90
+v1 = 50..70 / 10
+v2 = 40..60 / 10
+if d * 60 % (v1 + v2) == 0
+Q: My sister and I drive towards each other from towns {d} km apart, at {v1} and {v2} km/h. How many minutes until we meet?
+V: answer {d} km / ({v1} km/h + {v2} km/h) in min
+A: {d*60/(v1+v2)} min
+R: You meet in {d*60/(v1+v2)} minutes.
+R: {d*60/(v1+v2)} minutes.
+=== dt-sister-meets-time
+h = 9..14
+m = 0..45 / 15
+d = 90..270 / 90
+v1 = 50..70 / 10
+v2 = 40..60 / 10
+if d * 60 % (v1 + v2) == 0
+let at = h * 60 + m + d * 60 / (v1 + v2)
+Q: Cars start at {h*60+m:t} from two towns {d} km apart, driving at each other at {v1} and {v2} km/h. What time do they pass?
+V: answer time({h}, {m}) + {d} km / ({v1} km/h + {v2} km/h)
+A: time({floor(at/60)}, {at % 60})
+R: They pass at {at:t}.
+R: {at:t}.
+=== dt-bike-meet-point
+d = 20..60 / 20
+v1 = 10..20 / 10
+v2 = 10..20 / 10
+if d * v1 % (v1 + v2) == 0
+Q: Two friends {d} km apart ride towards each other, {v1} km/h and {v2} km/h. How far from the first friend is the meeting point?
+V: let tm = {d} km / ({v1} km/h + {v2} km/h)
+answer {v1} km/h * tm
+A: {v1*d/(v1+v2)} km
+R: The meeting point is {v1*d/(v1+v2)} km from the first friend.
+R: {v1*d/(v1+v2)} km from the first friend.
+=== dt-hike-lunch-time
+h = 8..9
+v = 3..5
+a = 2..3
+Q: Starting out at {h}:00, we walk {a} hours at {v} km/h, then eat. How far in and what time do we eat?
+V: answer (km: {v} km/h * {a} h, at: time({h}, 0) + {a} h)
+A: (km: {v*a} km, at: time({h+a}, 0))
+R: You eat at {(h+a)*60:t} after {v*a} km.
+R: After {v*a} km, at {(h+a)*60:t}.
+=== dt-cycle-late-start
+h = 9..11
+m = 0..45 / 15
+x = 10..30 / 10
+d = 20..40 / 10
+v = 10..20 / 10
+if d * 60 % v == 0
+let arr = h * 60 + m + x + d * 60 / v
+Q: Planned cycle start {h*60+m:t}, but a flat tyre cost {x} minutes. Then {d} km at {v} km/h. When do I get in?
+V: let ride = {d} km / {v} km/h
+answer time({h}, {m}) + {x} min + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: You get in at {arr:t}.
+R: {arr:t}.
+=== dt-bus-minutes-late-total
+a = 3..9
+b = 5..12
+c = 2..8
+Q: My bus was {a}, {b} and {c} minutes late on three days. How many minutes of waiting did I lose?
+V: answer {a} min + {b} min + {c} min
+A: {a+b+c} min
+R: You lost {a+b+c} minutes.
+R: {a+b+c} minutes in total.
+=== dt-metro-time-gap
+h1 = 7..9
+m1 = 5..55 / 10
+d = 12..35
+Q: Metro left {h1*60+m1:t} and arrived {d} minutes later. What time did it arrive?
+V: answer time({h1}, {m1}) + {d} min
+A: time({floor((h1*60+m1+d)/60)}, {(h1*60+m1+d) % 60})
+R: It arrived at {h1*60+m1+d:t}.
+R: {h1*60+m1+d:t}.
+=== dt-rest-days
+tot = 600..1200 / 200
+d = 150..300 / 50
+if tot % d == 0
+Q: A tour of {tot} km at {d} km a day. How many riding days?
+V: answer {tot} div {d}
+A: {floor(tot/d)}
+R: {floor(tot/d)} riding days.
+R: It takes {floor(tot/d)} days.
+=== dt-leftover-day
+tot = 650..1250 / 100
+d = 200..300 / 50
+Q: {tot} km to ride at {d} km a day; days of full {d} km and the km left for the last short day?
+V: answer (full_days: {tot} div {d}, last_day: {tot} mod {d})
+A: (full_days: {floor(tot/d)}, last_day: {tot % d})
+R: {floor(tot/d)} full days, then {tot % d} km on the last day.
+R: {floor(tot/d)} days of {d} km and a final {tot % d} km.
+=== dt-run-to-clock
+h = 6..7
+m = 0..45 / 15
+d = 5..12
+p = 5..7
+let fin = h * 60 + m + d * p
+Q: Out the door {h*60+m:t} for a {d} km run at {p} min/km. When do I stop the watch?
+V: answer time({h}, {m}) + {d} * {p} min
+A: time({floor(fin/60)}, {fin % 60})
+R: You stop it at {fin:t}.
+R: {fin:t}.
+=== dt-pilgrim
+d = 12..30 / 6
+v = 3..4
+a = 2..3
+Q: We have {d} km of pilgrim path to walk and we do {v} km/h. If we go for {a} hours before the first rest, how many km are still ahead after that?
+V: answer {d} km - {v} km/h * {a} h
+A: {d - v*a} km
+R: {d - v*a} km still ahead.
+R: You will have {d - v*a} km to go.
+=== dt-sleeper-train
+h = 21..22
+m = 0..30 / 30
+a = 7..9
+b = 5..40 / 5
+Q: The sleeper leaves {h*60+m:T} and runs {a} h {b} min. What is the arrival time?
+V: answer time({h}, {m}) + {a} h + {b} min
+A: time({floor(((h*60+m+a*60+b) % 1440)/60)}, {(h*60+m+a*60+b) % 60})
+R: It arrives at {(h*60+m+a*60+b) % 1440:T}.
+R: {(h*60+m+a*60+b) % 1440:T} the next day.
+=== dt-cabin-tow
+v = 60..80 / 10
+t = 3..5
+Q: Pulling the caravan I only manage {v} km/h. Fine, so {t:w} hours of that gets me how far?
+V: answer {v} km/h * {t} h
+A: {v*t} km
+R: {v*t} km.
+R: You would get {v*t} km.
+=== dt-rain-slow
+d = 100..200 / 50
+v1 = 80..100 / 20
+v2 = 60..80 / 20
+if d * 60 % v1 == 0 and d * 60 % v2 == 0
+Q: It's {d} km home. Dry roads I'd do {v1} km/h, in this rain only {v2} km/h. How many minutes does the rain add?
+V: answer ({d} km / {v2} km/h - {d} km / {v1} km/h) in min
+A: {d*60/v2 - d*60/v1} min
+R: The rain adds {d*60/v2 - d*60/v1} minutes.
+R: {d*60/v2 - d*60/v1} extra minutes.
+=== dt-pit-radio
+h = 12..16
+m = 0..45 / 15
+d = 30..120 / 30
+v = 60..90 / 30
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+Q: Radio said {d} km to the ferry port; it is {h*60+m:T} and the van does {v} km/h. When do we make the port?
+V: let ride = {d} km / {v} km/h
+answer time({h}, {m}) + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: You make the port at {arr:T}.
+R: {arr:T}.
+=== dt-lap-time-cycle
+d = 5..15
+m = 12..30 / 3
+if d * 60 >= 15 * m and d * 60 <= 35 * m
+Q: One loop of the park is {d} km and I pedal it in {m} minutes. What is my speed in km/h to one decimal place?
+V: answer round({d} km / {m} min / 1 km/h, 1)
+A: {dec(d*60/m, 1)}
+R: About {dec(d*60/m, 1)} km/h.
+R: You are doing {dec(d*60/m, 1)} km/h.
+=== dt-nine-to-five-bus
+h = 7..9
+m = 0..30 / 30
+n = 4..8
+also: 4
+Q: My bus ride is {n} stops and it leaves the depot at {h*60+m:t}; every stop adds 4 minutes to the clock. What time do I get off at the last stop?
+V: answer time({h}, {m}) + {n} * 4 min
+A: time({floor((h*60+m+n*4)/60)}, {(h*60+m+n*4) % 60})
+R: You get off at {h*60+m+n*4:t}.
+R: {h*60+m+n*4:t}.
+=== dt-return-leg-speed
+d = 60..180 / 60
+v = 60..90 / 30
+t = 3..5
+if (t - d / v) > 0 and d % (t - d // v) == 0
+Q: Out and back is a {d} km trip each way, and I have {t} hours for all of it. The way out was at {v} km/h. How fast must I come back to use exactly the rest of the time? One decimal.
+V: answer round({d} km / ({t} h - {d} km / {v} km/h) / 1 km/h, 1)
+A: {dec(d / (t - d/v), 1)}
+R: You must come back at {dec(d / (t - d/v), 1)} km/h.
+R: {dec(d / (t - d/v), 1)} km/h on the way back.
+=== dt-twins-bikes
+a = 14..24 / 2
+b = 10..20 / 2
+t = 2..4
+if a != b
+Q: Twins cycle for {t} hours, Mia at {a} km/h and Noor at {b} km/h. How many more km does the faster one cover?
+V: answer abs({a} km/h - {b} km/h) * {t} h
+A: {abs(a-b)*t} km
+R: She covers {abs(a-b)*t} km more.
+R: {abs(a-b)*t} km more.
+=== dt-seat-belt-time
+h = 14..17
+m = 0..45 / 15
+d = 25..75 / 25
+v = 25..50 / 25
+if d * 60 % v == 0
+let arr = h * 60 + m + d * 60 / v
+Q: Taxi leaves {h*60+m:T}, {d} km across the city at {v} km/h. Pick-up time at the other end?
+V: let ride = {d} km / {v} km/h
+answer time({h}, {m}) + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: Pick-up is at {arr:T}.
+R: {arr:T}.
+=== dt-half-past-return
+h = 15..18
+d = 60..120 / 60
+v = 60..90 / 30
+if d * 60 % v == 0
+let arr = h * 60 + 30 + d * 60 / v
+Q: We leave the beach at {h*60+30:T}. {d} km home at {v} km/h. Home at what time?
+V: let ride = {d} km / {v} km/h
+answer time({h}, 30) + ride
+A: time({floor(arr/60)}, {arr % 60})
+R: You are home at {arr:T}.
+R: {arr:T}.
+=== dt-last-orders-walk
+h = 20..22
+m = 0..45 / 15
+w = 15..40 / 5
+Q: Dinner's at {h*60+m:T} and I'm {w} minutes' walk away. Time to leave?
+V: answer time({h}, {m}) - {w} min
+A: time({floor((h*60+m-w)/60)}, {(h*60+m-w) % 60})
+R: Leave at {h*60+m-w:T}.
+R: Out by {h*60+m-w:T}.
+=== dt-two-hikes
+a = 8..16 / 2
+b = 6..14 / 2
+va = 3..4
+vb = 3..4
+if a * 60 % va == 0 and b * 60 % vb == 0
+Q: Morning hike {a} km at {va} km/h, afternoon hike {b} km at {vb} km/h. Minutes walked in total?
+V: answer ({a} km / {va} km/h + {b} km / {vb} km/h) in min
+A: {a*60/va + b*60/vb} min
+R: {a*60/va + b*60/vb} minutes of walking.
+R: You walked {a*60/va + b*60/vb} minutes.
+=== dt-cab-wait
+h = 17..22
+m = 0..45 / 15
+x = 5..20 / 5
+y = 15..40 / 5
+Q: ordered a cab for {h*60+m:T}, it came {x} min late, ride took {y} min, when did I arrive
+V: answer time({h}, {m}) + {x} min + {y} min
+A: time({floor((h*60+m+x+y)/60)}, {(h*60+m+x+y) % 60})
+R: You arrived at {h*60+m+x+y:T}.
+R: {h*60+m+x+y:T}.
+=== dt-pace-groups
+d = 16..32 / 8
+v = 8..12 / 2
+if d * 60 % v == 0
+Q: We jog {d} km at {v} km/h. How long, in hours and minutes?
+V: let gap = {d} km / {v} km/h in min
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {floor(d*60/v/60)}, minutes: {(d*60/v) % 60} min)
+R: {floor(d*60/v/60)} hours and {(d*60/v) % 60} minutes.
+R: It takes {floor(d*60/v/60)} h {(d*60/v) % 60} min.
+=== dt-far-half
+d = 200..600 / 100
+done = 120..360 / 40
+if done < d
+also: 2
+Q: Total {d} km, we have done {done} km; are we past halfway?
+V: answer (past_half: {done} km > {d} km / 2, done: {done} km)
+A: (past_half: {'true' if done > d/2 else 'false'}, done: {done} km)
+R: {"Yes" if done > d/2 else "No"}, you have done {done} km of the {d}.
+R: {"Yes" if done > d/2 else "No"}: {done} km down.
+=== dt-hostel-night
+h = 17..19
+a = 30..60 / 10
+b = 1..3
+Q: Walked in at {h}:00 from the trailhead, {a} minutes plus {b} hour{b:s} on a second path. When did I reach the hostel?
+V: answer time({h}, 0) + {a} min + {b} h
+A: time({floor((h*60+a+b*60)/60)}, {(h*60+a+b*60) % 60})
+R: You reached it at {h*60+a+b*60:t}.
+R: {h*60+a+b*60:t}.
+=== dt-finish-line
+d = 21..42 / 21
+t = 100..240 / 20
+Q: {d} km in {t} minutes: average minutes per km, one decimal?
+V: answer round({t} / {d}, 1)
+A: {dec(t/d, 1)}
+R: {dec(t/d, 1)} minutes per km.
+R: Your average was {dec(t/d, 1)} minutes a kilometre.

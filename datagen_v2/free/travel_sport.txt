@@ -1,0 +1,2920 @@
+=== motorway-stint
+v = 80..120 / 4
+h = 1..4
+m = 15 | 30 | 45
+Q: If I hold about {v} km/h on the motorway for {h:w} hours and {m} minutes, how far do I get?
+V: answer {v} km/h * ({h} h + {m} min) in km
+A: {v*(h*60 + m)/60} km
+R: You'd cover {v*(h*60 + m)/60} km.
+R: About {v*(h*60 + m)/60} km at that pace.
+Q: and if traffic drops me to {v - 20} for the whole thing?
+V: answer {v - 20} km/h * ({h} h + {m} min) in km
+A: {(v - 20)*(h*60 + m)/60} km
+R: Then it's {(v - 20)*(h*60 + m)/60} km.
+
+=== train-ride-minutes
+d = 60..420 / 15
+v = 60 | 75 | 90 | 100 | 120 | 150
+if d * 60 % v == 0
+Q: The train does {d} km at an average of {v} km/h. How long is the ride, in minutes?
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: The ride takes {d*60/v} minutes.
+R: {d*60/v} minutes on the train.
+Q: and if we sit outside a station for fifteen minutes on the way?
+V: answer {d} km / {v} km/h + 15 min in min
+A: {d*60/v + 15} min
+R: Then it takes {d*60/v + 15} minutes.
+
+=== parkrun-speed
+d = 5 | 8 | 10 | 21
+m = 20..130
+if 4 * d < m < 8 * d
+Q: ran {d} k in {m} minutes this morning, what's that in km per hour?
+V: answer round({d} km / {m} min / 1 km/h, 1)
+A: {dec(d*60/m, 1)}
+R: That's about {dec(d*60/m, 1)} km/h.
+R: Roughly {dec(d*60/m, 1)} km an hour, nice work.
+Q: and my pace per km?
+V: answer round({m} / {d}, 2)
+A: {dec(Fraction(m, d), 2)}
+R: About {dec(Fraction(m, d), 2)} minutes per km.
+
+=== ferry-arrival
+a = 360..1020 / 5
+h = 1..5
+m = 5..55 / 5
+m2 = 10..40 / 5
+Q: Our ferry sails at {a:t} and the crossing is {h} h {m} min. What time do we land?
+V: answer time({a//60}, {a%60}) + {h} h + {m} min
+A: time({(a + h*60 + m)//60 % 24}, {(a + h*60 + m)%60})
+R: You land at {(a + h*60 + m):t}.
+R: Docking at {(a + h*60 + m):t}.
+Q: and it's running {m2} minutes late
+V: answer time({a//60}, {a%60}) + {h} h + {m} min + {m2} min
+A: time({(a + h*60 + m + m2)//60 % 24}, {(a + h*60 + m + m2)%60})
+R: Then you'll land at {(a + h*60 + m + m2):t}.
+
+=== airport-latest-leave
+b = 600..1320 / 5
+h = 1..3
+m = 5..55 / 5
+s = 20..60 / 10
+Q: Need to be at the airport by {b:T}. The drive is {h} h {m} min and I want {s} minutes spare for parking. When do I leave?
+V: answer time({b//60}, {b%60}) - {h} h - {m} min - {s} min
+A: time({(b - h*60 - m - s)//60}, {(b - h*60 - m - s)%60})
+R: Leave by {b - h*60 - m - s:t} at the latest.
+R: Head off at {b - h*60 - m - s:t} and you'll have your spare {s} minutes.
+Q: make that {s + 30} minutes spare, security is slow there
+V: answer time({b//60}, {b%60}) - {h} h - {m} min - {s + 30} min
+A: time({(b - h*60 - m - s - 30)//60}, {(b - h*60 - m - s - 30)%60})
+R: Then leave by {b - h*60 - m - s - 30:t}.
+
+=== bike-commute-week
+d = 3.5..15 / 0.5
+n = 2..5
+w = 4..12
+Q: I cycle {d} km each way to work, {n:w} days a week. How many km is that a week?
+V: answer {d} km * 2 * {n}
+A: {d*2*n} km
+R: That's {d*2*n} km a week on the bike.
+R: {d*2*n} km every week, both ways.
+Q: and over a {w}-week stretch?
+V: answer {d} km * 2 * {n} * {w}
+A: {d*2*n*w} km
+R: {d*2*n*w} km over the {w} weeks.
+
+=== stops-on-the-way
+d = 180..600 / 20
+v = 80 | 90 | 100 | 120
+k = 1..3
+s = 15..30 / 5
+if d * 60 % v == 0 and (d*60//v + k*s) % 3 == 0
+Q: Planning a {d} km trip. I usually average {v} on the road and we'll stop {k:w} times for about {s} minutes each. How long altogether, in hours?
+V: answer {d} km / {v} km/h + {k} * {s} min in h
+A: {(d*60/v + k*s)/60} h
+R: Plan on {(d*60/v + k*s)/60} hours door to door.
+R: About {(d*60/v + k*s)/60} hours, stops included.
+
+=== late-night-sat-nav
+a = 1260..1395 / 5
+h = 1..4
+m = 5..55 / 5
+Q: leaving at {a:T}, the sat nav says {h} hour{h:s} {m} minutes. when do we get in?
+V: answer time({a//60}, {a%60}) + {h} h + {m} min
+A: time({(a + h*60 + m)//60 % 24}, {(a + h*60 + m)%60})
+R: You'll get in around {(a + h*60 + m) % 1440:t}.
+R: About {(a + h*60 + m) % 1440:t}, so a late one.
+
+=== night-bus-length
+a = 1260..1410 / 15
+b = 300..540 / 15
+Q: The night bus leaves at {a:t} and gets in at {b:t} the next morning. How many hours is that on the bus?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60}) + 24 h) in h
+A: {(b - a + 1440)/60} h
+R: That's {(b - a + 1440)/60} hours on the bus.
+R: {(b - a + 1440)/60} hours, bring a pillow.
+
+=== catch-the-train-mph
+d = 5..40
+m = 10..60
+if d * 60 % m == 0 and 20 <= d * 60 // m <= 65
+Q: I have {m} minutes to do {d} miles to make my train. What speed do I need to average, in mph?
+V: answer {d} mi / {m} min in mph
+A: {d*60/m} mph
+R: You need to average {d*60/m} mph.
+R: {d*60/m} mph the whole way, so no dawdling.
+
+=== walk-to-station
+d = 1..5
+v = 4 | 5 | 6
+t = 420..1140 / 5
+if d * 60 % v == 0
+Q: It's a {d} km walk to the station and I do about {v} km/h. The train's at {t:t}. What's the latest I can set off?
+V: answer time({t//60}, {t%60}) - {d} km / {v} km/h
+A: time({(t - d*60//v)//60}, {(t - d*60//v)%60})
+R: Set off by {t - d*60//v:t} at the latest.
+R: Out the door by {t - d*60//v:t} and you'll make it.
+
+=== pool-lengths
+k = 1 | 1.5 | 2 | 2.5 | 3
+L = 25 | 50
+Q: pool's {L} m long and I want to swim {k} km. how many lengths is that
+V: answer {k} km / {L} m
+A: {k*1000/L}
+R: That's {k*1000/L} lengths.
+R: {k*1000/L} lengths of the {L} m pool.
+
+=== track-laps-miles
+d = 1..6
+Q: How many laps of a standard 400 m track would make {d:w} mile{d:s}?
+V: answer round({d} mi / 400 m, 1)
+A: {dec(d*Fraction('1609.344')/400, 1)}
+R: About {dec(d*Fraction('1609.344')/400, 1)} laps.
+R: Roughly {dec(d*Fraction('1609.344')/400, 1)} laps of the track.
+
+=== two-leg-drive
+d1 = 40..200 / 10
+v1 = 100 | 110 | 120
+d2 = 10..60 / 5
+v2 = 40 | 50 | 60
+if d1 * 60 % v1 == 0 and d2 * 60 % v2 == 0
+Q: First {d1} km is motorway at about {v1}, then {d2} km of country lanes at {v2}. Total driving time in minutes?
+V: answer {d1} km / {v1} km/h + {d2} km / {v2} km/h in min
+A: {d1*60/v1 + d2*60/v2} min
+R: About {d1*60/v1 + d2*60/v2} minutes of driving.
+R: {d1*60/v1 + d2*60/v2} minutes all told.
+
+=== round-trip-average
+pr = 0..6
+d = 30..200 / 10
+let v1 = [60, 60, 40, 30, 80, 50, 90][pr]
+let v2 = [40, 90, 60, 60, 120, 75, 60][pr]
+Q: Drove to my mum's at {v1} km/h and came back at {v2}, same {d} km road both ways. What was my average speed for the whole round trip?
+V: let there = {d} km / {v1} km/h
+   let back = {d} km / {v2} km/h
+   answer 2 * {d} km / (there + back) in km/h
+A: {2*v1*v2/(v1 + v2)} km/h
+R: Your average was {2*v1*v2/(v1 + v2)} km/h.
+R: {2*v1*v2/(v1 + v2)} km/h over the round trip.
+Q: not {(v1 + v2)/2}?
+V: answer 2 * {d} km / ({d} km / {v1} km/h + {d} km / {v2} km/h) in km/h
+A: {2*v1*v2/(v1 + v2)} km/h
+R: No, it's {2*v1*v2/(v1 + v2)} km/h: you spend longer on the slow leg, so it counts for more.
+
+=== speed-sign-mph
+s = 20..70 / 5
+Q: road sign says {s} mph, what's that in km/h roughly
+V: answer round({s} mph / 1 km/h, 1)
+A: {dec(s*Fraction('1.609344'), 1)}
+R: About {dec(s*Fraction('1.609344'), 1)} km/h.
+R: Roughly {dec(s*Fraction('1.609344'), 1)} km/h.
+
+=== marathon-pace-goal
+h = 3 | 4 | 5
+m = 15..45 / 15
+also: 42.195
+Q: I'm aiming to finish my first marathon in {h} hours {m} minutes. What pace per km is that, in minutes?
+V: answer round(({h} h + {m} min) / 42.195 km / 1 min/km, 2)
+A: {dec((h*60 + m)/Fraction('42.195'), 2)}
+R: You'd need about {dec((h*60 + m)/Fraction('42.195'), 2)} min per km.
+R: Roughly {dec((h*60 + m)/Fraction('42.195'), 2)} minutes a km.
+
+=== brother-head-start
+m = 10..40 / 5
+v1 = 15 | 18 | 20 | 24
+v2 = 40 | 45 | 50 | 60
+if (v1 * m) % (v2 - v1) == 0
+Q: My brother set off on his bike {m} minutes before me, doing about {v1} km/h. I follow in the car at {v2} km/h. How long until I catch him?
+V: let lead = {v1} km/h * {m} min
+   answer lead / ({v2} km/h - {v1} km/h) in min
+A: {v1*m/(v2 - v1)} min
+R: You'll catch him after {v1*m/(v2 - v1)} minutes.
+R: {v1*m/(v2 - v1)} minutes of driving and you're level.
+
+=== towns-meet
+d = 20..90 / 5
+v1 = 4 | 5 | 6
+v2 = 12 | 15 | 18 | 20
+if d * 60 % (v1 + v2) == 0 and v1 * d * 10 % (v1 + v2) == 0
+Q: Two villages {d} km apart. I walk from one at {v1} km/h and my mate cycles from the other at {v2} km/h, both leaving together. How many minutes until we meet?
+V: answer {d} km / ({v1} km/h + {v2} km/h) in min
+A: {d*60/(v1 + v2)} min
+R: You meet after {d*60/(v1 + v2)} minutes.
+R: {d*60/(v1 + v2)} minutes and you bump into each other.
+Q: how far will I have walked by then?
+V: answer {v1} km/h * ({d} km / ({v1} km/h + {v2} km/h)) in km
+A: {v1*d/(v1 + v2)} km
+R: You'll have walked {v1*d/(v1 + v2)} km.
+
+=== litres-for-trip
+c = 4.5..9.5 / 0.5
+d = 100..900 / 10
+Q: car does {c} litres per 100 km. trip is {d} km. how many litres do I need
+V: answer {c} L / 100 km * {d} km in L
+A: {c*d/100} L
+R: You'll need about {c*d/100} litres.
+R: {c*d/100} litres should do it.
+Q: and what's that at 1.85 a litre?
+V: answer round({c} * {d} / 100 * 1.85, 2)
+A: {dec(c*d/100*Fraction('1.85'), 2)}
+R: About {dec(c*d/100*Fraction('1.85'), 2):2} in fuel.
+
+=== coast-fuel-bill
+d = 120..480 / 10
+c = 5..9 / 0.5
+p = 1.45..2.10 / 0.05
+cur = € | £ | $
+Q: {d} km to the coast, my car uses about {c} L per 100 km and diesel is {cur}{p:2} a litre. What's the fuel going to cost me one way?
+V: answer round({c} * {d} / 100 * {p}, 2)
+A: {dec(c*d*p/100, 2)}
+R: About {cur}{dec(c*d*p/100, 2):2} one way.
+R: Roughly {cur}{dec(c*d*p/100, 2):2} in fuel to get there.
+Q: there and back?
+V: answer round({c} * {d} / 100 * {p} * 2, 2)
+A: {dec(c*d*p/50, 2)}
+R: {cur}{dec(c*d*p/50, 2):2} for the round trip.
+
+=== truck-gallons
+g = 14..30
+d = 150..900 / 10
+Q: My truck gets {g} mpg and I've got {d} miles ahead of me. How many gallons will I burn?
+V: answer round({d} / {g}, 1)
+A: {dec(d/g, 1)}
+R: About {dec(d/g, 1)} gallons.
+R: Roughly {dec(d/g, 1)} gallons for the {d} miles.
+Q: gas is $3.60 a gallon round here, so what am I spending?
+V: answer round({d} / {g} * 3.60, 2)
+A: {dec(Fraction(d, g)*Fraction('3.6'), 2)}
+R: About ${dec(Fraction(d, g)*Fraction('3.6'), 2):2}.
+
+=== quarter-tank-range
+T = 40..70 / 5
+c = 5..9 / 0.5
+Q: Tank holds {T} litres and the gauge is on a quarter. Car uses about {c} L per 100 km. How far before it's empty, roughly?
+V: answer round(0.25 * {T} L / ({c} L / 100 km) / 1 km)
+A: {floor(T*25/c + Fraction(1, 2))}
+R: Roughly {floor(T*25/c + Fraction(1, 2))} km before it runs dry.
+R: About {floor(T*25/c + Fraction(1, 2))} km, I'd fill up before then.
+
+=== festival-petrol-split
+n = 3..5
+f = 48..140
+k = 10..30
+Q: {words(n):c} of us drove to the festival. Petrol came to {f:2} and parking was {k:2} for the weekend. Split evenly, what does each of us owe?
+V: answer round(({f} + {k}) / {n}, 2)
+A: {dec((f + k)/n, 2)}
+R: Each of you owes {dec((f + k)/n, 2):2}.
+R: {dec((f + k)/n, 2):2} a head.
+Q: the driver says she shouldn't pay for parking, so the rest split that
+V: answer (driver: round({f} / {n}, 2), others: round({f} / {n} + {k} / ({n} - 1), 2))
+A: (driver: {dec(f/n, 2)}, others: {dec(f/n + k/(n - 1), 2)})
+R: Then the driver pays {dec(f/n, 2):2} and everyone else {dec(f/n + k/(n - 1), 2):2}.
+
+=== ev-weekly-charge
+e = 14..22
+p = 0.18..0.40 / 0.01
+d = 80..400 / 10
+also: 52
+Q: Our electric car uses around {e} kWh per 100 km and we pay {p:2} per kWh at home. If I drive {d} km a week, what does charging cost a week?
+V: answer round({e} / 100 * {d} * {p}, 2)
+A: {dec(e*d*p/100, 2)}
+R: About {dec(e*d*p/100, 2):2} a week.
+R: Charging comes to roughly {dec(e*d*p/100, 2):2} weekly.
+Q: and over a year?
+V: answer round({e} / 100 * {d} * {p} * 52, 2)
+A: {dec(e*d*p/100*52, 2)}
+R: Around {dec(e*d*p/100*52, 2):2} a year.
+
+=== fill-ups-on-route
+r = 450..800 / 50
+d = 900..2600 / 100
+if d % r != 0
+Q: I get about {r} km on a full tank and the drive is {d} km. Starting full, how many times do I have to stop for fuel?
+V: answer ceiling({d} / {r}) - 1
+A: {ceil(d/r) - 1}
+R: You'll need to fill up {ceil(d/r) - 1} time{ceil(d/r) - 1:s} on the way.
+R: {ceil(d/r) - 1} fuel stop{ceil(d/r) - 1:s}, if you leave with a full tank.
+
+=== how-many-litres-bought
+e = 20..90 / 5
+p = 1.39..2.19 / 0.01
+Q: Put {e} euros of petrol in at {p:2} a litre — how many litres is that?
+V: answer round({e} / {p}, 2)
+A: {dec(e/p, 2)}
+R: That's about {dec(e/p, 2)} litres.
+R: {dec(e/p, 2)} litres for your {e} euros.
+
+=== fill-up-dearer
+T = 40..75 / 5
+p1 = 1.40..1.70 / 0.01
+r = 0.05..0.35 / 0.01
+let p2 = p1 + r
+Q: Filling my {T} litre tank used to be {p1:2} a litre, now it's {p2:2}. How much more does a full tank cost me now?
+V: answer {T} * ({p2} - {p1})
+A: {T*r}
+R: {T*r:2} more per full tank.
+R: A full tank costs you {T*r:2} more than before.
+Q: so what's a full tank now?
+V: answer {T} * {p2}
+A: {T*p2}
+R: A full tank is {T*p2:2} now.
+
+=== tank-left-after-drive
+s = 30..60 / 5
+d = 100..450 / 10
+c = 5..8 / 0.5
+if s * 100 > c * d + 500
+Q: Left home with {s} litres in the tank, then drove {d} km. The car does {c} litres per 100 km. How much fuel is left?
+V: answer {s} L - {c} L / 100 km * {d} km in L
+A: {s - c*d/100} L
+R: You've got about {s - c*d/100} litres left.
+R: {s - c*d/100} litres still in the tank.
+Q: how much further will that get me?
+V: answer round(({s} L - {c} L / 100 km * {d} km) / ({c} L / 100 km) / 1 km)
+A: {floor((s - c*d/100)*100/c + Fraction(1, 2))}
+R: About {floor((s - c*d/100)*100/c + Fraction(1, 2))} km more.
+
+=== gas-bill-commute
+d = 8..40
+g = 22..40
+p = 2.90..4.80 / 0.10
+n = 5 | 10 | 20
+Q: commute is {d} miles each way, car gets {g} mpg, gas is ${p:2} a gallon. what's my gas spend over {n} workdays
+V: answer round({d} * 2 * {n} / {g} * {p}, 2)
+A: {dec(d*2*n*p/g, 2)}
+R: About ${dec(d*2*n*p/g, 2):2} over {n} workdays.
+R: Roughly ${dec(d*2*n*p/g, 2):2} in gas.
+Q: what if I swapped to a car that gets {g + 10} mpg?
+V: answer round({d} * 2 * {n} / {g + 10} * {p}, 2)
+A: {dec(d*2*n*p/(g + 10), 2)}
+R: That'd drop to ${dec(d*2*n*p/(g + 10), 2):2}.
+
+=== brim-to-brim
+d = 350..900 / 10
+L = 25..65
+if 4 <= L * 100 / d <= 10
+Q: Brimmed the tank, drove {d} km, brimmed it again and it took {L} litres. So what's the car doing per 100 km?
+V: answer round({L} / {d} * 100, 1)
+A: {dec(L*100/d, 1)}
+R: About {dec(L*100/d, 1)} litres per 100 km.
+R: You're running at roughly {dec(L*100/d, 1)} L/100 km.
+
+=== taxi-fare-km
+b = 3..6
+k = 1.20..2.80 / 0.10
+d = 3..25
+t = 2..5
+cur = £ | € | $
+Q: The taxi charges {cur}{b:2} to start plus {cur}{k:2} per km. It's {d} km to the hotel. Fare?
+V: answer {b} + {k} * {d}
+A: {b + k*d}
+R: The fare comes to {cur}{b + k*d:2}.
+R: About {cur}{b + k*d:2} to the hotel.
+Q: and if we tip {t:w} on top?
+V: answer {b} + {k} * {d} + {t}
+A: {b + k*d + t}
+R: {cur}{b + k*d + t:2} with the tip.
+
+=== tolls-and-fuel-split
+f = 60..180
+t = 12..48
+n = 2..5
+Q: Fuel {f:2}, tolls {t:2}, {n:w} of us in the car. per person?
+V: answer round(({f} + {t}) / {n}, 2)
+A: {dec((f + t)/n, 2)}
+R: {dec((f + t)/n, 2):2} each.
+R: That's {dec((f + t)/n, 2):2} per person.
+
+=== stride-steps
+s = 60..85
+k = 1..10
+Q: My stride is about {s} cm. Roughly how many steps is {k:w} km?
+V: answer round({k} km / {s} cm)
+A: {floor(k*100000/s + Fraction(1, 2))}
+R: Around {floor(k*100000/s + Fraction(1, 2))} steps.
+R: Roughly {floor(k*100000/s + Fraction(1, 2))} steps for {k:w} km.
+Q: sure? feels like more
+V: answer round({k} km / {s} cm)
+A: {floor(k*100000/s + Fraction(1, 2))}
+R: Yes, {floor(k*100000/s + Fraction(1, 2))} steps at {s} cm a stride.
+
+=== steps-still-to-go
+g = 8000 | 10000 | 12000 | 15000
+d = 2500..9500 / 50
+t = 1080..1290 / 15
+if d < g
+Q: it's {t:T} and my watch says {d} steps. goal is {g}. how many more do I need before bed?
+V: answer {g} - {d}
+A: {g - d}
+R: {g - d} more steps to hit your goal.
+R: You need another {g - d} steps, time for a walk.
+
+=== weekly-step-average
+t = 35000..110000 / 7
+Q: Phone says I did {t} steps this past week. What's that per day on average?
+V: answer round({t} / 7)
+A: {floor(t/7 + Fraction(1, 2))}
+R: About {floor(t/7 + Fraction(1, 2))} steps a day.
+R: That's an average of {floor(t/7 + Fraction(1, 2))} a day.
+
+=== steps-in-km
+n = 4000..20000 / 100
+s = 0.65..0.85 / 0.01
+Q: If each of my steps is {s} m, how many km did I walk with {n} steps today?
+V: answer {n} * {s} m in km
+A: {n*s/1000} km
+R: You walked {n*s/1000} km.
+R: That's {n*s/1000} km on foot today.
+Q: how many steps would make 10 km?
+V: answer ceiling(10 km / {s} m)
+A: {ceil(10000/s)}
+R: About {ceil(10000/s)} steps.
+
+=== tenk-from-pace
+p = 4.5..7.5 / 0.25
+Q: If I can hold {p} minutes per km, how long would a 10k take me?
+V: answer {p} min/km * 10 km
+A: {p*10} min
+R: About {p*10} minutes.
+R: {p*10} minutes for the 10k at that pace.
+Q: and a half marathon, 21.1 km?
+V: answer round({p} * 21.1)
+A: {floor(p*Fraction('21.1') + 1/2)}
+R: About {floor(p*Fraction('21.1') + 1/2)} minutes for the half.
+
+=== pace-min-sec
+d = 3 | 4 | 5 | 6 | 8 | 10
+m = 15..70
+sec = 5..55 / 5
+if 4 * d < m < 8 * d and (m*60 + sec) % d == 0
+Q: Just did {d} km in {m} min {sec} sec, what was my pace per km?
+V: let per = ({m} min + {sec} s) / {d}
+   answer (minutes: per div 1 min, seconds: per mod 1 min in s)
+A: (minutes: {(m*60 + sec)//d//60}, seconds: {(m*60 + sec)//d%60} s)
+R: You averaged {(m*60 + sec)//d//60} minutes {(m*60 + sec)//d%60} seconds per km.
+R: {(m*60 + sec)//d//60} min {(m*60 + sec)//d%60} s a km, well run.
+
+=== cafe-stop-moving-speed
+d = 30..90 / 5
+h = 2..4
+m = 15..45 / 15
+b = 15..45 / 15
+if (d * 60) % (h*60 + m - b) == 0
+Q: Rode {d} km today. Total time out was {h} h {m} min, but that includes a {b} minute cafe stop with cake. What was my moving average?
+V: answer {d} km / ({h} h + {m} min - {b} min) in km/h
+A: {d*60/(h*60 + m - b)} km/h
+R: Your moving average was {d*60/(h*60 + m - b)} km/h.
+R: {d*60/(h*60 + m - b)} km/h while the wheels were turning.
+Q: and if you count the cafe stop?
+V: answer round({d} km / ({h} h + {m} min) / 1 km/h, 1)
+A: {dec(Fraction(d*60, h*60 + m), 1)}
+R: Then it's about {dec(Fraction(d*60, h*60 + m), 1)} km/h overall.
+
+=== steps-per-minute
+r = 90..130 / 5
+n = 2000..6000 / 500
+if n % r == 0
+Q: I walk at about {r} steps a minute. How long to rack up {n} steps?
+V: answer {n} / {r} * 1 min
+A: {n/r} min
+R: About {n/r} minutes.
+R: {n/r} minutes of brisk walking.
+Q: and to get to 10000?
+V: answer ceiling(10000 / {r}) * 1 min
+A: {ceil(Fraction(10000, r))} min
+R: About {ceil(Fraction(10000, r))} minutes.
+
+=== plan-adds-each-week
+a = 3..10
+k = 1 | 2 | 0.5 | 1.5
+w = 4..12
+Q: Running {a} km a week right now. Plan is to add {k} km every week. How far will I be running in week {w}, counting this as week one?
+V: answer {a} km + ({w} - 1) * {k} km
+A: {a + (w - 1)*k} km
+R: In week {w} you'll be at {a + (w - 1)*k} km.
+R: {a + (w - 1)*k} km a week by then.
+Q: and how much over all those weeks together?
+V: answer sum([{a} km + n * {k} km for n in 0..{w} - 1])
+A: {sum(a + i*k for i in range(w))} km
+R: {sum(a + i*k for i in range(w))} km in total over the {w} weeks.
+
+=== long-run-ten-percent
+a = 6..14
+w = 2..5
+Q: my long run is {a} km and I'm adding 10% each week. how long is it after {w:w} weeks?
+V: answer round({a} * (1 + 10%)^{w}, 1)
+A: {dec(a*Fraction(11, 10)**w, 1)}
+R: About {dec(a*Fraction(11, 10)**w, 1)} km.
+R: Your long run will be roughly {dec(a*Fraction(11, 10)**w, 1)} km.
+Q: too much? what if I only add 5%?
+V: answer round({a} * (1 + 5%)^{w}, 1)
+A: {dec(a*Fraction(21, 20)**w, 1)}
+R: Then about {dec(a*Fraction(21, 20)**w, 1)} km.
+
+=== book-days-left
+P = 220..680 / 10
+p = 20..200
+r = 10..40 / 5
+Q: My book's {P} pages and I'm on page {p}. I manage about {r} pages a night. How many more nights till I finish?
+V: answer ceiling(({P} - {p}) / {r})
+A: {ceil((P - p)/r)}
+R: {ceil((P - p)/r)} more nights.
+R: About {ceil((P - p)/r)} nights and you're done.
+Q: what if I push it to {r + 10} a night?
+V: answer ceiling(({P} - {p}) / {r + 10})
+A: {ceil((P - p)/(r + 10))}
+R: Then it's {ceil((P - p)/(r + 10))} nights.
+
+=== reading-challenge
+b = 20..60 / 2
+d = 1..10
+m = 1..11
+also: 12
+if d < b
+Q: I set myself {b} books for the year. It's the end of month {m} and I've read {d}. How many a month do I need for the rest of the year?
+V: answer round(({b} - {d}) / (12 - {m}), 1)
+A: {dec((b - d)/(12 - m), 1)}
+R: About {dec((b - d)/(12 - m), 1)} books a month from here.
+R: You need roughly {dec((b - d)/(12 - m), 1)} a month to make it.
+
+=== school-trip-minibuses
+n = 25..60
+a = 3..8
+s = 12 | 14 | 16 | 17
+Q: School trip: {n} kids plus {a} teachers and helpers. The minibuses seat {s} each. How many minibuses do we need to book?
+V: answer ceiling(({n} + {a}) / {s})
+A: {ceil((n + a)/s)}
+R: You need {ceil((n + a)/s)} minibuses.
+R: Book {ceil((n + a)/s)} of them to fit everyone.
+Q: and how many seats will be spare?
+V: answer ceiling(({n} + {a}) / {s}) * {s} - ({n} + {a})
+A: {ceil((n + a)/s)*s - n - a}
+R: That leaves {ceil((n + a)/s)*s - n - a} spare seat{ceil((n + a)/s)*s - n - a:s}.
+
+=== away-match-cars
+n = 9..30
+s = 4 | 5 | 7
+Q: {n} of us going to the away game and each car fits {s:w}, driver included. how many cars
+V: answer ceiling({n} / {s})
+A: {ceil(n/s)}
+R: {ceil(n/s)} cars.
+R: You'll need {ceil(n/s)} cars for the {n} of you.
+Q: and how many empty seats will we have?
+V: answer ceiling({n} / {s}) * {s} - {n}
+A: {ceil(Fraction(n, s))*s - n}
+R: {ceil(Fraction(n, s))*s - n} empty seat{ceil(Fraction(n, s))*s - n:s}.
+
+=== coach-empty-seats
+s = 49 | 53 | 57 | 70
+k = 2..4
+n = 80..200
+if n <= k * s
+Q: We've booked {k:w} coaches that hold {s} people each, and {n} are coming on the trip. How many empty seats will there be?
+V: answer {k} * {s} - {n}
+A: {k*s - n}
+R: There'll be {k*s - n} empty seat{k*s - n:s}.
+R: {k*s - n} seat{k*s - n:s} going spare.
+
+=== minibus-hire-split
+h = 65..140 / 5
+d = 2..7
+f = 40..160
+n = 6..15
+Q: Hired a minibus for the stag do. {h} quid a day for {d:w} days, plus {f} quid of diesel. There are {n} of us. What does everyone chip in?
+V: answer round(({h} * {d} + {f}) / {n}, 2)
+A: {dec((h*d + f)/n, 2)}
+R: Everyone chips in £{dec((h*d + f)/n, 2):2}.
+R: £{dec((h*d + f)/n, 2):2} each covers it.
+
+=== cabin-per-night-each
+p = 120..480 / 10
+k = 2..7
+n = 3..8
+Q: Cabin is {p} euros a night and we're staying {k:w} nights. {words(n):c} friends sharing. What does it work out per person for the whole stay?
+V: answer round({p} * {k} / {n}, 2)
+A: {dec(p*k/n, 2)}
+R: €{dec(p*k/n, 2):2} each for the stay.
+R: That's €{dec(p*k/n, 2):2} per person.
+Q: and per person per night?
+V: answer round({p} / {n}, 2)
+A: {dec(p/n, 2)}
+R: €{dec(p/n, 2):2} each a night.
+
+=== bag-weight-room
+a = 20 | 23 | 25 | 32
+c = 2.5..5 / 0.5
+w = 8..16 / 0.5
+if c + w < a
+Q: Allowance is {a} kg. The case weighs {c} kg empty and I've packed {w} kg of stuff so far. How much more can I squeeze in?
+V: answer {a} kg - {c} kg - {w} kg
+A: {a - c - w} kg
+R: You've got {a - c - w} kg left to play with.
+R: {a - c - w} kg more and you're at the limit.
+Q: what's that in pounds?
+V: answer round(({a} kg - {c} kg - {w} kg) / 1 lb, 1)
+A: {dec((a - c - w)/Fraction('0.45359237'), 1)}
+R: About {dec((a - c - w)/Fraction('0.45359237'), 1)} lb.
+
+=== excess-baggage-fee
+l = 20 | 23
+x = 1..8
+f = 8..15
+let w = l + x
+y = 1..7
+if y < x
+cur = € | £ | $
+Q: My bag came out at {w} kg at check-in, the limit is {l}, and they charge {cur}{f} for every kilo over. What's the damage?
+V: answer ({w} - {l}) * {f}
+A: {x*f}
+R: That'll be {cur}{x*f:2}.
+R: {cur}{x*f:2} for the extra weight.
+Q: what if I shift {y} kg into my hand luggage?
+V: answer ({w} - {y} - {l}) * {f}
+A: {(x - y)*f}
+R: Then it's {cur}{(x - y)*f:2}.
+
+=== suitcase-pounds
+lb = 52..64
+Q: Bathroom scale says my suitcase is {lb} lb. Airline limit is 23 kg. How far over am I?
+V: answer round(({lb} lb - 23 kg) / 1 kg, 2)
+A: {dec(lb*Fraction('0.45359237') - 23, 2)}
+R: About {dec(lb*Fraction('0.45359237') - 23, 2)} kg over.
+R: You're roughly {dec(lb*Fraction('0.45359237') - 23, 2)} kg over the limit.
+Q: so what does the case weigh in kg?
+V: answer round({lb} lb / 1 kg, 2)
+A: {dec(lb*Fraction('0.45359237'), 2)}
+R: About {dec(lb*Fraction('0.45359237'), 2)} kg.
+
+=== family-luggage-total
+n = 2..5
+w = 15..23
+k = 1..4
+c = 5..10
+Q: {n:w} big cases at about {w} kg each and {k:w} carry-on{k:s} at {c} kg. total weight for the family?
+V: answer {n} * {w} kg + {k} * {c} kg
+A: {n*w + k*c} kg
+R: About {n*w + k*c} kg altogether.
+R: {n*w + k*c} kg for the whole family.
+
+=== map-cm-to-km
+s = 25000 | 50000 | 100000
+c = 2..18
+Q: On a 1:{s} map the two villages are {c} cm apart. What's the real distance?
+V: answer {c} cm * {s} in km
+A: {c*s/100000} km
+R: They're {c*s/100000} km apart.
+R: {c*s/100000} km on the ground.
+Q: what if it was a 1:{s*2} map instead?
+V: answer {c} cm * {s*2} in km
+A: {c*s*2/100000} km
+R: Then they'd be {c*s*2/100000} km apart.
+
+=== route-on-map
+s = 25000 | 50000
+k = 2..15
+Q: The hike is {k} km. If I wanted to draw it on a 1:{s} map, how long would the line be in cm?
+V: answer {k} km / {s} in cm
+A: {k*100000/s} cm
+R: It'd be {k*100000/s} cm on the map.
+R: A {k*100000/s} cm line.
+
+=== map-legend-walk
+c = 3..14
+r = 2 | 4
+v = 4 | 5
+if c * 60 % (r * v) == 0
+Q: The map's legend says {r} cm is one km. Our route measures {c} cm and we walk about {v} km/h. How long will it take, in minutes?
+V: let real = {c} cm / {r} cm * 1 km
+   answer real / {v} km/h in min
+A: {c*60/(r*v)} min
+R: About {c*60/(r*v)} minutes on foot.
+R: {c*60/(r*v)} minutes of walking.
+
+=== league-points-tally
+w = 3..20
+d = 0..10
+l = 0..12
+Q: Our Sunday league side has won {w}, drawn {d} and lost {l}. It's three points for a win and one for a draw. How many points have we got?
+V: answer 3 * {w} + {d}
+A: {3*w + d}
+R: You've got {3*w + d} points.
+R: {3*w + d} points on the board.
+Q: and if wins were only worth two?
+V: answer 2 * {w} + {d}
+A: {2*w + d}
+R: Then it'd be {2*w + d} points.
+
+=== chase-the-leaders
+a = 20..50
+gap = 4..15
+g = 3..8
+let b = a + gap
+Q: We're on {a} points, the leaders have {b}, and there are {g} games left. Win is three points. What's the most we could finish on?
+V: answer {a} + 3 * {g}
+A: {a + 3*g}
+R: The most you can finish on is {a + 3*g} points.
+R: Win every game and you end on {a + 3*g}.
+Q: and could that beat them if they lose all theirs?
+V: answer {a} + 3 * {g} > {b}
+A: {"true" if a + 3*g > b else "false"}
+R: {"Yes" if a + 3*g > b else "No"}: {a + 3*g} against their {b}.
+R: {"It would" if a + 3*g > b else "Not quite"}, {a + 3*g} to their {b}.
+
+=== season-win-rate
+p = 12..40
+w = 2..35
+if p - w > 1
+Q: Won {w} out of {p} games this season, what's our win percentage?
+V: answer round({w} / {p} * 100, 1)
+A: {dec(w*100/p, 1)}
+R: About {dec(w*100/p, 1)}%.
+R: You've won roughly {dec(w*100/p, 1)}% of your games.
+Q: so how many didn't we win?
+V: answer {p} - {w}
+A: {p - w}
+R: {p - w} games without a win.
+
+=== wins-in-a-row-for-rate
+p = 10..40
+w = 3..30
+r = 50 | 60 | 70 | 75
+also: 200
+if w < p and w * 100 < r * p
+Q: Club's won {w} of {p} so far. How many wins in a row would get us up to a {r}% win rate?
+V: answer min([k for k in 0..200 where ({w} + k) / ({p} + k) >= {r}%])
+A: {min(k for k in range(201) if (w + k)*100 >= r*(p + k))}
+R: You'd need {min(k for k in range(201) if (w + k)*100 >= r*(p + k))} straight wins.
+R: {min(k for k in range(201) if (w + k)*100 >= r*(p + k))} wins on the trot gets you to {r}%.
+
+=== striker-goals-per-game
+g = 4..40
+m = 10..38
+if g <= m
+who = our striker | my son | the new signing | Maya
+Q: {who:c} has {g} goals in {m} matches. how many is that per game?
+V: answer round({g} / {m}, 2)
+A: {dec(g/m, 2)}
+R: That's {dec(g/m, 2)} goals a game.
+R: About {dec(g/m, 2)} per match, not bad at all.
+Q: at that rate how many in a 38 game season?
+V: answer round({g} / {m} * 38)
+A: {floor(Fraction(g*38, m) + Fraction(1, 2))}
+R: About {floor(Fraction(g*38, m) + Fraction(1, 2))} goals.
+
+=== beat-the-record
+g = 15..30
+x = 2..10
+m = 3..8
+let r = g + x
+Q: The club record for goals in a season is {r}. Our top scorer's on {g} with {m} games to go. How many a game does she need on average to beat it?
+V: answer round(({r} + 1 - {g}) / {m}, 2)
+A: {dec((r + 1 - g)/m, 2)}
+R: She needs about {dec((r + 1 - g)/m, 2)} goals a game.
+R: Roughly {dec((r + 1 - g)/m, 2)} per match to break the record.
+
+=== golf-last-round
+a = 68..82
+b = 68..82
+c = 68..82
+t = 70..80
+also: 4
+if 60 < 4 * t - a - b - c < 90
+Q: I've shot {a}, {b} and {c} in the first three rounds. What do I need in the fourth to average {t}?
+V: answer 4 * {t} - ({a} + {b} + {c})
+A: {4*t - a - b - c}
+R: You need a {4*t - a - b - c} in the last round.
+R: Shoot {4*t - a - b - c} and you average exactly {t}.
+
+=== three-dart-average
+d = 15..60 / 3
+s = 300..1500
+if 20 < s * 3 / d < 100
+Q: Darts night. I threw {d} darts and scored {s} in total. What's my three-dart average?
+V: answer round({s} / {d} * 3, 2)
+A: {dec(s*3/d, 2)}
+R: Your three-dart average is {dec(s*3/d, 2)}.
+R: {dec(s*3/d, 2)} per three darts.
+
+=== bowling-average
+a = 95..220
+b = 95..220
+c = 95..220
+also: 3
+Q: bowling scores tonight were {a}, {b} and {c}, what's my average
+V: answer round(({a} + {b} + {c}) / 3, 1)
+A: {dec((a + b + c)/3, 1)}
+R: Your average is {dec((a + b + c)/3, 1)}.
+R: About {dec((a + b + c)/3, 1)} a game.
+Q: if I bowl a 200 next, what's the average of the four?
+V: answer round(({a} + {b} + {c} + 200) / 4, 1)
+A: {dec(Fraction(a + b + c + 200, 4), 1)}
+R: It'd go to {dec(Fraction(a + b + c + 200, 4), 1)}.
+
+=== knockout-matches
+n = 8 | 16 | 32 | 64 | 128
+Q: Knockout tennis tournament with {n} players. How many matches get played to find the winner?
+V: answer {n} - 1
+A: {n - 1}
+R: {n - 1} matches.
+R: It takes {n - 1} matches, since everyone but the winner loses once.
+Q: and how many rounds is that?
+V: answer find r in 1..10 where 2^r = {n}
+A: r = {[k for k in range(1, 11) if 2**k == n][0]}
+R: That's {[k for k in range(1, 11) if 2**k == n][0]} rounds.
+
+=== league-fixtures
+n = 6..20
+k = 1 | 2
+let how = ["once", "twice"][k - 1]
+Q: {n} teams in the league and everyone plays everyone else {how}. How many fixtures is that in a season?
+V: answer binomial({n}, 2) * {k}
+A: {n*(n - 1)//2*k}
+R: That's {n*(n - 1)//2*k} fixtures.
+R: {n*(n - 1)//2*k} games in the season.
+Q: and how many does each team play?
+V: answer ({n} - 1) * {k}
+A: {(n - 1)*k}
+R: Each team plays {(n - 1)*k} games.
+
+=== squat-volume
+s = 3..6
+r = 5..12
+w = 40..140 / 2.5
+Q: did {s:w} sets of {r} squats at {w} kg. total weight moved?
+V: answer {s} * {r} * {w} kg
+A: {s*r*w} kg
+R: You moved {s*r*w} kg in total.
+R: {s*r*w} kg, your legs will feel it tomorrow.
+Q: next week I'll go up 5 kg, same sets and reps. total then?
+V: answer {s} * {r} * ({w} kg + 5 kg)
+A: {s*r*(w + 5)} kg
+R: {s*r*(w + 5)} kg next week.
+
+=== race-laps-left
+L = 20..70
+d = 5..40
+t = 70..110
+if d < L and (L - d) * t % 3 == 0
+Q: Race is {L} laps and I've done {d}. If I keep lapping at {t} seconds, how many minutes have I got left out there?
+V: answer ({L} - {d}) * {t} s in min
+A: {(L - d)*t/60} min
+R: About {(L - d)*t/60} minutes to go.
+R: {(L - d)*t/60} minutes left at that pace.
+
+=== basketball-points
+t = 2..14
+h = 0..8
+f = 0..10
+also: 3
+who = Jaylen | my daughter | our point guard | Sam
+Q: {who:c} hit {t} two-pointers, {h} threes and {f} free throw{f:s} tonight. How many points is that?
+V: answer 2 * {t} + 3 * {h} + {f}
+A: {2*t + 3*h + f}
+R: That's {2*t + 3*h + f} points.
+R: {2*t + 3*h + f} points, what a night.
+Q: how many of those came from threes?
+V: answer 3 * {h}
+A: {3*h}
+R: {3*h} from beyond the arc.
+
+=== required-run-rate
+T = 140..320
+s = 40..250
+o = 5..20
+if s < T
+Q: chasing {T}, we're on {s} with {o} overs left. what run rate do we need?
+V: answer round(({T} - {s}) / {o}, 2)
+A: {dec((T - s)/o, 2)}
+R: You need {dec((T - s)/o, 2)} an over.
+R: A run rate of {dec((T - s)/o, 2)} gets you there.
+
+=== time-saved-faster
+d = 30..240 / 10
+v1 = 80 | 90 | 100
+x = 10 | 20 | 30
+let v2 = v1 + x
+if (d * 60 * 10) % v1 == 0 and (d * 60 * 10) % v2 == 0
+Q: is it even worth doing {v2} instead of {v1} on a {d} km stretch? how many minutes does it actually save
+V: answer {d} km / {v1} km/h - {d} km / {v2} km/h in min
+A: {d*60/v1 - d*60/v2} min
+R: It saves you {d*60/v1 - d*60/v2} minutes.
+R: Just {d*60/v1 - d*60/v2} minutes, for what that's worth.
+
+=== sprint-in-kmh
+t = 9.6..14.0 / 0.1
+Q: My son ran the 100 m in {t} seconds at sports day. How fast is that in km/h?
+V: answer round(100 m / {t} s / 1 km/h, 1)
+A: {dec(360/t, 1)}
+R: About {dec(360/t, 1)} km/h.
+R: That's roughly {dec(360/t, 1)} km/h, quick lad.
+Q: and in metres per second?
+V: answer round(100 / {t}, 2)
+A: {dec(100/t, 2)}
+R: About {dec(100/t, 2)} m/s.
+
+=== rowing-split
+mm = 1..2
+ss = 10..55 / 5
+d = 1000 | 2000 | 5000
+let s = mm*60 + ss
+if (d * s / 500) % 6 == 0 and 95 <= s <= 150
+Q: On the rowing machine I'm holding a {mm}:{ss} split per 500 m. How long for {d} m at that, in minutes?
+V: answer {d} m / 500 m * ({mm} min + {ss} s) in min
+A: {d*s/500/60} min
+R: About {d*s/500/60} minutes.
+R: {d*s/500/60} minutes for the {d} m.
+
+=== swim-per-100
+m = 12..45
+sec = 5..55 / 5
+d = 400 | 750 | 1000 | 1500 | 1900
+if (m*60 + sec) * 100 % d == 0
+Q: Swam {d} m in {m} minutes {sec} seconds. What's that per 100 m, in seconds?
+V: answer ({m} min + {sec} s) / {d} m * 100 m in s
+A: {(m*60 + sec)*100/d} s
+R: {(m*60 + sec)*100/d} seconds per 100 m.
+R: You're swimming {(m*60 + sec)*100/d} s per 100.
+
+=== redeye-flight-local
+a = 1260..1410 / 15
+h = 6..9
+m = 15..45 / 15
+o1 = 0 | 1 | 2
+o2 = -5 | -4 | -6
+dd = 1..28
+let arr = a + h*60 + m - o1*60 + o2*60
+Q: My flight leaves at {a:t} local time on {date(2026, 9, dd)}, our clocks are UTC+{o1}. It's {h} h {m} min to a place on UTC{o2}. What's the local time there when we land?
+V: let dep = moment({date(2026, 9, dd)}, time({a//60}, {a%60}), offset({o1}))
+   answer at_offset(dep + {h} h + {m} min, offset({o2}))
+A: moment({date(2026, 9, dd) + timedelta(days=arr//1440)}, time({arr%1440//60}, {arr%60}), offset({o2}))
+R: You land at {arr % 1440:t} local time.
+R: Touchdown at {arr % 1440:t} their time.
+
+=== railcard-third-off
+p = 18..150
+n = 1..4
+also: 3
+Q: Return ticket is {p} pounds. With my railcard it's a third off. What do I pay for {n:w} of them?
+V: answer round({n} * {p} * (1 - 1/3), 2)
+A: {dec(n*p*2/3, 2)}
+R: You'd pay £{dec(n*p*2/3, 2):2}.
+R: £{dec(n*p*2/3, 2):2} with the railcard.
+Q: so what does the railcard save me?
+V: answer round({n} * {p} / 3, 2)
+A: {dec(Fraction(n*p, 3), 2)}
+R: It saves you £{dec(Fraction(n*p, 3), 2):2}.
+
+=== car-park-hours
+r = 1.50..4.00 / 0.10
+a = 480..720 / 15
+h = 2..9
+Q: Car park charges {r:2} an hour. I parked at {a:T} and I'll be back {h:w} hours later. What do I owe?
+V: answer {r} * {h}
+A: {r*h}
+R: {r*h:2} for the {h:w} hours.
+R: You'll owe {r*h:2}.
+
+=== bus-pass-or-singles
+s = 1.80..3.50 / 0.10
+w = 15..60
+Q: A single bus fare is {s:2} and the weekly pass is {w:2}. How many single rides a week before the pass is cheaper?
+V: answer floor({w} / {s}) + 1
+A: {floor(w/s) + 1}
+R: Once you're doing {floor(w/s) + 1} rides a week, the pass wins.
+R: From {floor(w/s) + 1} rides a week, get the pass.
+
+=== rental-car-cost
+d = 2..10
+r = 25..80
+k = 0.10..0.35 / 0.05
+km = 200..1500 / 50
+f = 50 | 100 | 200 | 300
+if km > f
+Q: Rental is {r} euros a day plus {k:2} for every km over {f} km in total. We'll have it {d:w} days and drive about {km} km. What will it cost?
+V: answer {r} * {d} + {k} * ({km} - {f})
+A: {r*d + k*(km - f)}
+R: About €{r*d + k*(km - f):2}.
+R: Roughly €{r*d + k*(km - f):2} for the hire.
+
+=== flights-for-family
+p = 45..380
+b = 25..60
+a = 2 | 3 | 4 | 5
+c = 2..5
+Q: flights are {p} each and we're {a:w} adults and {c:w} kids, same price for kids sadly, plus {c + a - 2} checked bags at {b} a bag. total?
+V: answer ({a} + {c}) * {p} + ({c} + {a} - 2) * {b}
+A: {(a + c)*p + (a + c - 2)*b}
+R: That's {(a + c)*p + (a + c - 2)*b:2} all in.
+R: {(a + c)*p + (a + c - 2)*b:2} for flights and bags together.
+
+=== cost-per-mile
+f = 1200..3500 / 50
+ins = 400..1100 / 50
+o = 200..900 / 50
+m = 5000..15000 / 500
+Q: Last year: {f} on fuel, {ins} insurance, {o} on servicing and tax. Drove {m} miles. What did each mile cost me?
+V: answer round(({f} + {ins} + {o}) / {m}, 2)
+A: {dec((f + ins + o)/m, 2)}
+R: About {dec((f + ins + o)/m, 2):2} a mile.
+R: Each mile cost you roughly {dec((f + ins + o)/m, 2):2}.
+Q: and per km?
+V: answer round(({f} + {ins} + {o}) / ({m} mi / 1 km), 2)
+A: {dec((f + ins + o)/(m*Fraction('1.609344')), 2)}
+R: About {dec((f + ins + o)/(m*Fraction('1.609344')), 2):2} a km.
+
+=== hill-walk-naismith
+d = 8..25
+up = 200..1500 / 100
+also: 5, 600
+Q: Planning a hill walk: {d} km with {up} m of climbing. Going by an hour for every 5 km plus an hour for every 600 m up, how long should we allow?
+V: answer round(({d} / 5 + {up} / 600) * 60)
+A: {floor((d*12 + up/10) + Fraction(1, 2))}
+R: Allow about {floor((d*12 + up/10) + Fraction(1, 2))} minutes.
+R: Roughly {floor((d*12 + up/10) + Fraction(1, 2))} minutes, plus your sandwich stop.
+Q: if we set off at nine, when are we back?
+V: answer time(9, 0) + round(({d} / 5 + {up} / 600) * 60) * 1 min
+A: time({(540 + floor(d*12 + up/10 + Fraction(1, 2)))//60}, {(540 + floor(d*12 + up/10 + Fraction(1, 2)))%60})
+R: Back around {540 + floor(d*12 + up/10 + Fraction(1, 2)):t}.
+
+=== goal-difference
+f = 20..70
+a = 15..60
+x = 1..9
+Q: We've scored {f} and let in {a}. The team above us has the same points but a goal difference of {f - a + x}. How many goals behind them are we on difference?
+V: answer ({f - a + x}) - ({f} - {a})
+A: {x}
+R: You're {x} behind on goal difference.
+R: {x} goal{x:s} adrift of them.
+
+=== plank-doubling
+s = 15..40 / 5
+w = 2..5
+if s * 2**w % 6 == 0
+Q: I can hold a plank for {s} seconds. If I double it every week, how long will I be holding it after {w:w} weeks, in minutes?
+V: answer {s} s * 2^{w} in min
+A: {s*2**w/60} min
+R: You'd be at {s*2**w/60} minutes.
+R: {s*2**w/60} minutes, if your arms agree.
+
+=== pushups-month-total
+a = 5..20
+k = 1..3
+d = 10..30
+Q: Starting a push-up challenge: {a} on day one and {k} more each day after that. How many push-ups will I have done in total by the end of day {d}?
+V: answer sum([{a} + n * {k} for n in 0..{d} - 1])
+A: {d*a + k*d*(d - 1)//2}
+R: {d*a + k*d*(d - 1)//2} push-ups in total.
+R: You'll have banged out {d*a + k*d*(d - 1)//2} of them.
+Q: and on that last day alone?
+V: answer {a} + ({d} - 1) * {k}
+A: {a + (d - 1)*k}
+R: {a + (d - 1)*k} on day {d}.
+
+=== gym-session-reps
+e = 3..6
+s = 3 | 4 | 5
+r = 8..15
+g = 2..5
+Q: My routine is {e:w} exercises, {s:w} sets each, {r} reps a set. How many reps in a session?
+V: answer {e} * {s} * {r}
+A: {e*s*r}
+R: {e*s*r} reps a session.
+R: That comes to {e*s*r} reps.
+Q: and a week if I go {g:w} times?
+V: answer {e} * {s} * {r} * {g}
+A: {e*s*r*g}
+R: {e*s*r*g} reps a week.
+
+=== bench-progress
+a = 40..80 / 2.5
+k = 2.5 | 5
+t = 80..140 / 5
+if t > a
+Q: Benching {a} kg now and adding {k} kg a fortnight. How many fortnights until I hit {t} kg?
+V: answer ceiling(({t} - {a}) / {k})
+A: {ceil((t - a)/k)}
+R: {ceil((t - a)/k)} fortnights.
+R: About {ceil((t - a)/k)} fortnights to reach {t} kg.
+Q: so how many weeks is that?
+V: answer ceiling(({t} - {a}) / {k}) * 2
+A: {ceil((t - a)/k)*2}
+R: {ceil((t - a)/k)*2} weeks.
+
+=== weekly-mileage-plan
+a = 15..30
+p = 5 | 10
+w = 3..6
+also: 100
+Q: Doing {a} miles a week at the moment. My coach wants me to go up {p}% each week for {w:w} weeks. What's my weekly mileage at the end?
+V: answer round({a} * (1 + {p}%)^{w}, 1)
+A: {dec(a*(1 + Fraction(p, 100))**w, 1)}
+R: About {dec(a*(1 + Fraction(p, 100))**w, 1)} miles a week.
+R: You'll be up to roughly {dec(a*(1 + Fraction(p, 100))**w, 1)} miles weekly.
+
+=== swim-lengths-week
+L = 25 | 33 | 50
+n = 20..80 / 2
+d = 2..5
+Q: I swim {n} lengths of a {L} m pool, {d:w} mornings a week. How many km is that a week?
+V: answer {n} * {L} m * {d} in km
+A: {n*L*d/1000} km
+R: {n*L*d/1000} km a week.
+R: You swim {n*L*d/1000} km every week.
+Q: how many lengths a week is that?
+V: answer {n} * {d}
+A: {n*d}
+R: {n*d} lengths a week.
+
+=== group-stage-games
+g = 4 | 6 | 8
+t = 4 | 5 | 6
+Q: Our tournament has {g:w} groups of {t:w}, everyone in a group plays each other once. How many group games altogether?
+V: answer {g} * binomial({t}, 2)
+A: {g*t*(t - 1)//2}
+R: {g*t*(t - 1)//2} group games.
+R: That's {g*t*(t - 1)//2} games before the knockouts.
+Q: top two from each group go through. How many in the knockouts?
+V: answer {g} * 2
+A: {g*2}
+R: {g*2} teams in the knockouts.
+
+=== cup-rounds-from-entrants
+n = 16 | 32 | 64 | 128 | 256
+Q: {n} teams enter the cup, straight knockout. How many rounds until the final, counting the final?
+V: answer find r in 1..12 where 2^r = {n}
+A: r = {n.bit_length() - 1}
+R: {n.bit_length() - 1} rounds, final included.
+R: It takes {n.bit_length() - 1} rounds.
+
+=== points-per-game-compare
+a = 20..60
+ga = 10..25
+b = 20..60
+gb = 10..25
+t1 = Rovers | City | the Lions
+t2 = United | Athletic | the Bears
+if a <= 3 * ga and b <= 3 * gb
+Q: {t1:c} have {a} points from {ga} games, {t2} have {b} from {gb}. Points per game for each?
+V: answer (first: round({a} / {ga}, 2), second: round({b} / {gb}, 2))
+A: (first: {dec(a/ga, 2)}, second: {dec(b/gb, 2)})
+R: {t1:c} average {dec(a/ga, 2)} a game, {t2} {dec(b/gb, 2)}.
+R: {dec(a/ga, 2)} for {t1}, {dec(b/gb, 2)} for {t2}.
+
+=== free-throw-rate
+m = 20..90
+x = 5..60
+if x < m
+Q: Made {x} of {m} free throws in practice. What percentage is that?
+V: answer round({x} / {m} * 100, 1)
+A: {dec(x*100/m, 1)}
+R: {dec(x*100/m, 1)}% from the line.
+R: That's about {dec(x*100/m, 1)}%.
+Q: so how many did I miss?
+V: answer {m} - {x}
+A: {m - x}
+R: You missed {m - x}.
+
+=== quiz-league-last-week
+a = 30..48
+b = 30..48
+c = 30..48
+d = 30..48
+t = 38..45
+if 0 < 5 * t - a - b - c - d <= 50
+Q: Pub quiz league scores so far: {a}, {b}, {c}, {d}. To average {t} over the five weeks, what do we need next week?
+V: answer 5 * {t} - ({a} + {b} + {c} + {d})
+A: {5*t - a - b - c - d}
+R: You need {5*t - a - b - c - d} next week.
+R: Score {5*t - a - b - c - d} and the average lands on {t}.
+
+=== tour-days-needed
+d = 300..1600 / 50
+k = 60..140 / 10
+r = 3..5
+Q: Thinking of cycling a {d} km route. Realistically I manage {k} km a day with bags on. How many days should I plan for?
+V: answer ceiling({d} / {k})
+A: {ceil(d/k)}
+R: Plan for {ceil(d/k)} days.
+R: {ceil(d/k)} days of riding.
+Q: plus a rest day every {r:w} riding days
+V: answer ceiling({d} / {k}) + (ceiling({d} / {k}) - 1) div {r}
+A: {ceil(d/k) + (ceil(d/k) - 1)//r}
+R: Then it's {ceil(d/k) + (ceil(d/k) - 1)//r} days all together.
+
+=== even-daily-ride
+d = 180..900 / 10
+n = 3..9
+Q: I've got {n:w} days to ride {d} km. If I split it evenly, how far is that each day?
+V: answer round({d} / {n}, 1)
+A: {dec(d/n, 1)}
+R: About {dec(d/n, 1)} km a day.
+R: {dec(d/n, 1)} km each day keeps it even.
+
+=== daylight-spare
+s = 480..660 / 15
+d = 10..24
+v = 3 | 4 | 5
+e = 990..1170 / 15
+if s + d * 60 / v < e and d * 60 % v == 0
+Q: We set off up the trail at {s:t}, it's {d} km and we walk about {v} km/h. Sunset is {e:t}. How much daylight will we have to spare when we finish?
+V: answer time({e//60}, {e%60}) - (time({s//60}, {s%60}) + {d} km / {v} km/h)
+A: {e - s - d*60//v} min
+R: About {e - s - d*60//v} minutes of daylight left.
+R: You'll finish with {e - s - d*60//v} minutes before sunset.
+
+=== train-hours-a-year
+m = 25..75 / 5
+n = 3..5
+w = 40..48
+if (m * n * w) % 3 == 0
+Q: Train's {m} minutes each way, I go in {n:w} days a week, about {w} weeks a year. How many hours a year am I sitting on that train?
+V: answer {m} min * 2 * {n} * {w} in h
+A: {m*2*n*w/60} h
+R: About {m*2*n*w/60} hours a year.
+R: {m*2*n*w/60} hours on the train every year, podcasts recommended.
+
+=== season-ticket-worth-it
+s = 2400..5800 / 100
+r = 14..38
+n = 3..5
+w = 44..48
+Q: annual season ticket {s} or {r} a day for a return, I travel {n:w} days a week for about {w} weeks. which is cheaper and by how much
+V: let daily = {r} * {n} * {w}
+   answer (daily: daily, saving: abs(daily - {s}))
+A: (daily: {r*n*w}, saving: {abs(r*n*w - s)})
+R: Day returns would be {r*n*w:2}, so {"the season ticket" if r*n*w > s else "paying daily"} saves you {abs(r*n*w - s):2}.
+R: {"Season ticket" if r*n*w > s else "Paying daily"} wins by {abs(r*n*w - s):2} (daily comes to {r*n*w:2}).
+
+=== kid-steps-question
+m = 2..20
+Q: my daughter asks: if she takes 2 steps every second, how many steps does she do in {m:w} minutes?
+V: answer 2 * ({m} min / 1 s)
+A: {2*m*60}
+R: {2*m*60} steps.
+R: She'd take {2*m*60} steps, busy feet.
+
+=== even-split-finish
+st = 480..600 / 15
+hh = 1..2
+hm = 10..55 / 5
+if 50 <= hh*60 + hm <= 140
+Q: Gun went at {st:t}, and I went through halfway in {hh}:{hm}. Same again for the second half, what time would I finish?
+V: answer time({st//60}, {st%60}) + 2 * ({hh} h + {hm} min)
+A: time({(st + 2*(hh*60 + hm))//60}, {(st + 2*(hh*60 + hm))%60})
+R: You'd cross the line at {st + 2*(hh*60 + hm):t}.
+R: An even split brings you in at {st + 2*(hh*60 + hm):t}.
+
+=== ultra-checkpoints
+k = 5 | 8 | 10 | 12
+d = 40..160
+if d % k == 0
+Q: There's an aid station every {k} km on the {d} km ultra, with the last one at the finish. How many do I pass before the finish line?
+V: answer {d} / {k} - 1
+A: {d//k - 1}
+R: You pass {d//k - 1} aid stations before the finish.
+R: {d//k - 1} of them out on the course.
+
+=== relay-leg-length
+d = 20..100 / 2
+n = 4..10
+Q: {d} km charity relay split evenly between {n:w} runners. How long is each leg?
+V: answer round({d} / {n}, 2)
+A: {dec(d/n, 2)}
+R: Each leg is about {dec(d/n, 2)} km.
+R: {dec(d/n, 2)} km a runner.
+
+=== ski-runs-in-a-day
+a = 510..570 / 15
+b = 960..1020 / 15
+u = 5..12
+dn = 4..10
+q = 3..15
+Q: Lift's {u} minutes up and I ski down in about {dn}. Lifts run {a:t} to {b:t}. How many runs can I squeeze in?
+V: answer floor((time({b//60}, {b%60}) - time({a//60}, {a%60})) / ({u} min + {dn} min))
+A: {(b - a)//(u + dn)}
+R: About {(b - a)//(u + dn)} runs.
+R: {(b - a)//(u + dn)} runs if you don't stop for lunch.
+Q: and if there's usually a {q} minute queue each time?
+V: answer floor((time({b//60}, {b%60}) - time({a//60}, {a%60})) / ({u} min + {dn} min + {q} min))
+A: {(b - a)//(u + dn + q)}
+R: Then more like {(b - a)//(u + dn + q)} runs.
+
+=== kayak-upstream
+v = 6..10
+c = 1..4
+d = 4..20
+if (d * 60) % (v - c) == 0 and (d * 60) % (v + c) == 0
+Q: I paddle at {v} km/h in still water. The river's flowing at {c} km/h. How long to go {d} km upstream, in minutes?
+V: answer {d} km / ({v} km/h - {c} km/h) in min
+A: {d*60/(v - c)} min
+R: About {d*60/(v - c)} minutes upstream.
+R: {d*60/(v - c)} minutes against the current.
+Q: and coming back down?
+V: answer {d} km / ({v} km/h + {c} km/h) in min
+A: {d*60/(v + c)} min
+R: {d*60/(v + c)} minutes back with the flow.
+
+=== next-bus-wait
+a = 360..420 / 5
+k = 10 | 12 | 15 | 20 | 30
+t = 450..1200
+Q: Buses go every {k} minutes, first one at {a:t}. I get to the stop at {t:t}. How long do I wait?
+V: answer ({k} min - (time({t//60}, {t%60}) - time({a//60}, {a%60})) mod {k} min) mod {k} min
+A: {(k - (t - a) % k) % k} min
+R: You'll wait {(k - (t - a) % k) % k} minutes.
+R: {(k - (t - a) % k) % k} minutes till the next one.
+
+=== change-at-junction
+a = 400..1100 / 5
+l1 = 35..120 / 5
+w = 8..40
+l2 = 20..90 / 5
+Q: First train leaves {a:t} and takes {l1} min, then I've got a {w} minute wait for the connection, which is another {l2} min. When do I arrive?
+V: answer time({a//60}, {a%60}) + {l1} min + {w} min + {l2} min
+A: time({(a + l1 + w + l2)//60}, {(a + l1 + w + l2)%60})
+R: You arrive at {a + l1 + w + l2:t}.
+R: {a + l1 + w + l2:t}, if the connection runs on time.
+
+=== delayed-then-taxi
+t = 960..1300 / 5
+k = 10..55 / 5
+x = 10..30 / 5
+Q: My train was due in at {t:t} but it's running {k} minutes late, then it's a {x} minute taxi home. When will I get in?
+V: answer time({t//60}, {t%60}) + {k} min + {x} min
+A: time({(t + k + x)//60}, {(t + k + x)%60})
+R: You'll get home at about {t + k + x:t}.
+R: Home by {t + k + x:t}.
+
+=== drive-breaks-rule
+h = 5..13
+Q: Driving rule for the lorry is a 45 minute break after every 4.5 hours behind the wheel. If I've {h} hours of driving, how many breaks do I need?
+V: answer ceiling({h} / 4.5) - 1
+A: {ceil(h/Fraction('4.5')) - 1}
+R: {ceil(h/Fraction('4.5')) - 1} break{ceil(h/Fraction('4.5')) - 1:s}.
+R: You'll need {ceil(h/Fraction('4.5')) - 1} break{ceil(h/Fraction('4.5')) - 1:s} of 45 minutes.
+
+=== tennis-games-won
+a = 6 | 7
+b = 0..4
+c = 3..5
+d = 6 | 7
+e = 6 | 7
+f = 0..5
+Q: Won my match {a}-{b}, {c}-{d}, {e}-{f}. How many games did I win across the three sets?
+V: answer {a} + {c} + {e}
+A: {a + c + e}
+R: You won {a + c + e} games.
+R: {a + c + e} games to your name.
+Q: and how many did he win?
+V: answer {b} + {d} + {f}
+A: {b + d + f}
+R: He won {b + d + f}.
+
+=== fantasy-points
+g = 0..3
+s = 0..2
+c = 0 | 1
+Q: Fantasy rules: 5 points a goal, 3 an assist, 4 for a clean sheet, plus 2 just for playing. My defender played, scored {g}, had {s} assist{s:s} and {"kept" if c else "didn't keep"} a clean sheet. Points?
+V: answer 2 + 5 * {g} + 3 * {s} + 4 * {c}
+A: {2 + 5*g + 3*s + 4*c}
+R: {2 + 5*g + 3*s + 4*c} points for your defender.
+R: That's {2 + 5*g + 3*s + 4*c} points this week.
+
+=== archery-end-total
+n = 6 | 12 | 36
+a = 6.5..9.5 / 0.5
+Q: I shot {n} arrows and my average was {a}. What's my total score?
+V: answer {n} * {a}
+A: {n*a}
+R: Your total is {n*a}.
+R: {n*a} points from {n} arrows.
+
+=== high-jump-target
+now = 140..175
+k = 1 | 2 | 3
+t = 160..200 / 5
+if t > now
+Q: Jumping {now} cm at the moment and I seem to add about {k} cm a month. How many months to clear {t}?
+V: answer ceiling(({t} - {now}) / {k})
+A: {ceil((t - now)/k)}
+R: About {ceil((t - now)/k)} months.
+R: Roughly {ceil((t - now)/k)} months to clear {t} cm.
+
+=== darts-501-left
+a = 40..140
+b = 40..140
+c = 26..180
+d = 26..140
+if a + b + c + d < 501
+Q: 501 down. First four visits were {a}, {b}, {c} and {d}. What have I got left?
+V: answer 501 - ({a} + {b} + {c} + {d})
+A: {501 - a - b - c - d}
+R: You're on {501 - a - b - c - d}.
+R: {501 - a - b - c - d} left to check out.
+
+=== batting-average
+r = 120..900
+o = 4..25
+if 10 <= r / o <= 70
+Q: She's made {r} runs this summer and been out {o} times. Batting average?
+V: answer round({r} / {o}, 2)
+A: {dec(r/o, 2)}
+R: Her average is {dec(r/o, 2)}.
+R: {dec(r/o, 2)}, a fine summer.
+
+=== golf-over-par
+a = 70..92
+b = 70..92
+c = 70..92
+p = 70 | 71 | 72
+also: 3
+if a + b + c > 3 * p
+Q: Par's {p}. My three rounds were {a}, {b} and {c}. How many over par am I in total?
+V: answer ({a} + {b} + {c}) - 3 * {p}
+A: {a + b + c - 3*p}
+R: You're {a + b + c - 3*p} over par.
+R: {a + b + c - 3*p} over for the three rounds.
+
+=== prize-pot-split
+p = 300..2000 / 50
+w = 50 | 60 | 70
+s = 20 | 25 | 30
+let t = 100 - w - s
+if t >= 10
+Q: Tournament prize pot is {p}. Winner gets {w}%, runner-up {s}%, the rest goes to third. How much does third get?
+V: answer (100% - {w}% - {s}%) * {p}
+A: {p*t/100}
+R: Third place gets {p*t/100:2}.
+R: {p*t/100:2} for coming third.
+
+=== kit-per-player
+s = 18..45
+k = 12..25
+f = 50..300 / 10
+Q: New kit: shirts are {s} each for {k} players plus a {f} setup charge for the badge printing. What should each player put in?
+V: answer round(({s} * {k} + {f}) / {k}, 2)
+A: {dec(s + f/k, 2)}
+R: Each player should put in {dec(s + f/k, 2):2}.
+R: {dec(s + f/k, 2):2} a head.
+
+=== pitch-laps-for-km
+l = 90..110
+w = 55..75
+k = 2 | 3 | 5
+Q: Pitch is {l} m by {w} m. How many laps round the edge would make {k} km?
+V: answer round({k} km / (2 * ({l} m + {w} m)), 1)
+A: {dec(k*1000/(2*(l + w)), 1)}
+R: About {dec(k*1000/(2*(l + w)), 1)} laps.
+R: Roughly {dec(k*1000/(2*(l + w)), 1)} laps of the pitch.
+
+=== lap-time-kmh
+L = 3.2..6.0 / 0.1
+t = 80..130
+Q: The circuit is {L} km and the fastest lap was {t} seconds. Average speed in km/h?
+V: answer round({L} km / {t} s / 1 km/h, 1)
+A: {dec(L*3600/t, 1)}
+R: About {dec(L*3600/t, 1)} km/h.
+R: {dec(L*3600/t, 1)} km/h average round that lap.
+Q: and in mph?
+V: answer round({L} km / {t} s / 1 mph, 1)
+A: {dec(L*3600/t/Fraction('1.609344'), 1)}
+R: About {dec(L*3600/t/Fraction('1.609344'), 1)} mph.
+
+=== breakaway-caught
+g = 30..120 / 10
+v1 = 42..46
+v2 = 47..52
+if (g * v1) % ((v2 - v1) * 6) == 0
+Q: The breakaway is {g} seconds up the road, riding at {v1} km/h. The bunch is chasing at {v2}. How long until they're caught, in minutes?
+V: let gap = {v1} km/h * {g} s
+   answer gap / ({v2} km/h - {v1} km/h) in min
+A: {g*v1/(v2 - v1)/60} min
+R: They'll be caught in about {g*v1/(v2 - v1)/60} minutes.
+R: {g*v1/(v2 - v1)/60} minutes and it's all back together.
+
+=== swim-set-time
+n = 4..12
+d = 50 | 100 | 200
+p = 45..200 / 5
+r = 10..30 / 5
+if p > d * 0.6 and p < d * 2 and (n * (p + r)) % 6 == 0
+Q: Tonight's set: {n} x {d} m, each one in about {p} seconds with {r} seconds rest after. How long does the set take, in minutes?
+V: answer {n} * ({p} s + {r} s) in min
+A: {n*(p + r)/60} min
+R: About {n*(p + r)/60} minutes.
+R: {n*(p + r)/60} minutes in the water.
+
+=== intervals-workout
+n = 6..12
+w = 20..60 / 10
+r = 30..120 / 15
+wu = 5 | 10
+if (n*w + (n - 1)*r) % 6 == 0
+Q: Interval session: {n} sprints of {w} seconds each with {r} seconds walking between, plus {wu} minutes warm-up. How long is it all up in minutes?
+V: answer {n} * {w} s + ({n} - 1) * {r} s + {wu} min in min
+A: {(n*w + (n - 1)*r)/60 + wu} min
+R: About {(n*w + (n - 1)*r)/60 + wu} minutes.
+R: {(n*w + (n - 1)*r)/60 + wu} minutes start to finish.
+
+=== stairs-steps
+f = 3..12
+s = 14..22
+t = 2..6
+Q: I climb {f:w} flights of stairs to my desk, {s} steps each, {t:w} times a day. How many steps up is that a day?
+V: answer {f} * {s} * {t}
+A: {f*s*t}
+R: {f*s*t} steps a day on the stairs.
+R: That's {f*s*t} steps, nice.
+
+=== pages-by-deadline
+P = 180..600 / 10
+p = 10..150
+d1 = 1..10
+d2 = 15..30
+Q: Book club meets on {date(2026, 11, d2)} and it's {date(2026, 11, d1)} today. The book is {P} pages and I'm on page {p}. How many pages a day do I need, starting today, with nothing left to read on the day itself?
+V: answer ceiling(({P} - {p}) / ({date(2026, 11, d2)} - {date(2026, 11, d1)}) * 1 day)
+A: {ceil((P - p)/(d2 - d1))}
+R: About {ceil((P - p)/(d2 - d1))} pages a day.
+R: {ceil((P - p)/(d2 - d1))} pages a day gets you there.
+
+=== course-progress
+t = 20..80
+d = 3..70
+if d < t
+Q: online course has {t} lessons, I've finished {d}. what percent through am I
+V: answer round({d} / {t} * 100, 1)
+A: {dec(d*100/t, 1)}
+R: You're {dec(d*100/t, 1)}% through.
+R: About {dec(d*100/t, 1)}% done, keep going.
+Q: and how many lessons to go?
+V: answer {t} - {d}
+A: {t - d}
+R: {t - d} lesson{t - d:s} left.
+
+=== c25k-weeks-left
+w = 2..8
+d = 1..3
+Q: Doing a nine-week couch to 5k plan, three runs a week. I've just finished run {d} of week {w}. How many runs are left?
+V: answer 9 * 3 - (({w} - 1) * 3 + {d})
+A: {27 - (w - 1)*3 - d}
+R: {27 - (w - 1)*3 - d} runs to go.
+R: Just {27 - (w - 1)*3 - d} runs left till the end of the plan.
+
+=== month-walk-challenge
+g = 50 | 100 | 150
+k = 8..20
+dd = 15..60
+also: 30
+if dd < g
+Q: Signed up to walk {g} km in a 30 day month. It's the end of day {k} and I've done {dd} km. How many km a day for the rest of the month?
+V: answer round(({g} - {dd}) / (30 - {k}), 2)
+A: {dec((g - dd)/(30 - k), 2)}
+R: About {dec((g - dd)/(30 - k), 2)} km a day.
+R: {dec((g - dd)/(30 - k), 2)} km a day from here.
+
+=== virtual-end-to-end
+also: 1400
+k = 40..150 / 10
+Q: Doing Land's End to John o'Groats on the exercise bike, about 1400 km. If I log {k} km a week, how many weeks will it take?
+V: answer ceiling(1400 / {k})
+A: {ceil(Fraction(1400, k))}
+R: {ceil(Fraction(1400, k))} weeks.
+R: About {ceil(Fraction(1400, k))} weeks of pedalling.
+
+=== stair-everest
+f = 2.8..3.5 / 0.1
+Q: To climb the height of Everest, 8849 m, on my stairs, how many floors would that be if a floor is {f} m?
+V: answer ceiling(8849 m / {f} m)
+A: {ceil(8849/f)}
+R: {ceil(8849/f)} floors.
+R: That's {ceil(8849/f)} floors, take water.
+
+=== distance-left-percent
+d = 80..400 / 10
+x = 10..90
+if x < d
+Q: We're {x} km into a {d} km drive. How far through are we as a percentage?
+V: answer round({x} / {d} * 100, 1)
+A: {dec(x*100/d, 1)}
+R: You're {dec(x*100/d, 1)}% of the way there.
+R: About {dec(x*100/d, 1)}% done.
+Q: and how many km left?
+V: answer {d} - {x}
+A: {d - x}
+R: {d - x} km to go.
+
+=== are-we-there-yet
+d = 30..200 / 5
+v = 60 | 80 | 90 | 100
+t = 600..1020 / 5
+if d * 60 % v == 0
+Q: The kids keep asking. It's {t:t}, sat nav shows {d} km to go and we're averaging about {v}. What time will we get there?
+V: answer time({t//60}, {t%60}) + {d} km / {v} km/h
+A: time({(t + d*60//v)//60}, {(t + d*60//v)%60})
+R: Around {t + d*60//v:t}.
+R: Tell them {t + d*60//v:t}.
+Q: we'll need a fifteen minute toilet stop though
+V: answer time({t//60}, {t%60}) + {d} km / {v} km/h + 15 min
+A: time({(t + d*60//v + 15)//60}, {(t + d*60//v + 15)%60})
+R: Then about {t + d*60//v + 15:t}.
+
+=== cyclist-week-climbing
+r = 2..6
+c = 200..1200 / 50
+Q: I did {r:w} rides this week with about {c} m of climbing each. Total climbing in km?
+V: answer {r} * {c} m in km
+A: {r*c/1000} km
+R: {r*c/1000} km of climbing this week.
+R: You climbed {r*c/1000} km in total.
+
+=== headwind-groundspeed
+a = 750..900 / 10
+w = 40..150 / 10
+d = 1500..4500 / 100
+if (d * 60) % (a - w) == 0
+Q: Plane cruises at {a} km/h but there's a {w} km/h headwind. The leg is {d} km. Flight time in minutes?
+V: answer {d} km / ({a} km/h - {w} km/h) in min
+A: {d*60/(a - w)} min
+R: About {d*60/(a - w)} minutes.
+R: {d*60/(a - w)} minutes with that headwind.
+Q: and coming back with it behind us?
+V: answer round({d} km / ({a} km/h + {w} km/h) / 1 min)
+A: {floor(Fraction(d*60, a + w) + Fraction(1, 2))}
+R: About {floor(Fraction(d*60, a + w) + Fraction(1, 2))} minutes.
+
+=== hotel-and-fuel-per-night
+h = 70..180
+n = 2..5
+f = 60..200
+k = 2..4
+Q: Road trip budget: {n:w} nights at {h} a night, fuel about {f}. {words(k):c} of us. What's each person's share?
+V: answer round(({h} * {n} + {f}) / {k}, 2)
+A: {dec((h*n + f)/k, 2)}
+R: Each share is {dec((h*n + f)/k, 2):2}.
+R: {dec((h*n + f)/k, 2):2} per person.
+
+=== uneven-trip-split
+h = 200..600 / 10
+f = 60..160
+Q: Three of us shared the holiday flat at {h}, but only two of us came in the car, and petrol was {f}. What does the one who took the train owe?
+V: answer round({h} / 3, 2)
+A: {dec(h/3, 2)}
+R: The train traveller owes {dec(h/3, 2):2}, just a third of the flat.
+R: {dec(h/3, 2):2}, since the petrol isn't theirs.
+Q: and each of the drivers?
+V: answer round({h} / 3 + {f} / 2, 2)
+A: {dec(h/3 + f/2, 2)}
+R: Each of the two in the car owes {dec(h/3 + f/2, 2):2}.
+
+=== seats-per-carriage
+c = 4..12
+s = 56..80
+b = 20..95
+Q: Train's got {c} carriages with {s} seats each, and {b}% of seats are booked. How many seats are free?
+V: answer {c} * {s} - round({b}% * {c} * {s})
+A: {c*s - floor(b*c*s/100 + Fraction(1, 2))}
+R: About {c*s - floor(b*c*s/100 + Fraction(1, 2))} seats free.
+R: {c*s - floor(b*c*s/100 + Fraction(1, 2))} free seats on the train.
+
+=== boat-trip-crossings
+n = 40..250
+c = 12 | 20 | 24 | 30
+Q: Our boat takes {c} passengers at a time. {n} people are waiting on the jetty. How many crossings to get everyone over?
+V: answer ceiling({n} / {c})
+A: {ceil(n/c)}
+R: {ceil(n/c)} crossings.
+R: It'll take {ceil(n/c)} trips across.
+Q: each round trip takes 20 minutes, and the boat has to end up back here. how long is that altogether?
+V: answer ceiling({n} / {c}) * 20 min
+A: {ceil(Fraction(n, c))*20} min
+R: About {ceil(Fraction(n, c))*20} minutes.
+
+=== terse-speed
+d = 100..600 / 10
+h = 2..6
+if (d * 10) % h == 0
+Q: {d} km {h} hrs avg speed?
+V: answer {d} km / {h} h
+A: {d/h} km/h
+R: {d/h} km/h.
+R: You averaged {d/h} km/h.
+Q: in mph?
+V: answer round({d} km / {h} h / 1 mph, 1)
+A: {dec(Fraction(d, h)/Fraction('1.609344'), 1)}
+R: About {dec(Fraction(d, h)/Fraction('1.609344'), 1)} mph.
+
+=== terse-time
+d = 50..500 / 10
+v = 50 | 60 | 80 | 100
+if d * 60 % v == 0
+Q: {d} km at {v}, how long
+V: answer {d} km / {v} km/h in min
+A: {d*60/v} min
+R: {d*60/v} minutes.
+R: About {d*60/v} minutes.
+
+=== second-language-bus
+a = 420..1080 / 5
+n = 4..15
+s = 2..5
+Q: Please, the bus is going at {a:t} and makes {n} stops, always {s} minutes from one to the next, also to the first one. At what hour it arrives at the last stop?
+V: answer time({a//60}, {a%60}) + {n} * {s} min
+A: time({(a + n*s)//60}, {(a + n*s)%60})
+R: It gets to the last stop at {a + n*s:t}.
+R: At {a + n*s:t}.
+
+=== run-on-school-run
+d = 2..6
+v = 15 | 20 | 24 | 30
+t = 480..525 / 5
+if d * 60 % v == 0
+Q: so the school bell goes at {t:t} and it's {d} km from ours and I reckon with traffic we do about {v} km/h on average and I also need five minutes to get the little one out of the car seat so what's the latest we can leave the house
+V: answer time({t//60}, {t%60}) - {d} km / {v} km/h - 5 min
+A: time({(t - d*60//v - 5)//60}, {(t - d*60//v - 5)%60})
+R: Leave by {t - d*60//v - 5:t}.
+R: {t - d*60//v - 5:t} at the latest, car seat included.
+
+=== thinking-aloud-cyclist
+a = 18..30
+b = 18..30
+c = 18..30
+Q: Hmm, three rides this week: {a} km/h average on Monday, {b} on Wednesday, {c} on Saturday, each ride about an hour. So overall I averaged what, roughly?
+V: answer round(({a} + {b} + {c}) / 3, 1)
+A: {dec((a + b + c)/3, 1)}
+R: Roughly {dec((a + b + c)/3, 1)} km/h.
+R: About {dec((a + b + c)/3, 1)} km/h across the three rides.
+
+=== tradesman-van-miles
+j = 3..8
+d = 5..25
+w = 5 | 6
+r = 25 | 30 | 45
+Q: Van does about {j} jobs a day, round trip average {d} miles each, {w} days a week. Mileage for the week?
+V: answer {j} * {d} * {w}
+A: {j*d*w}
+R: {j*d*w} miles a week.
+R: About {j*d*w} miles on the van.
+Q: claim back {r} pence a mile, so what's that in pounds?
+V: answer {j} * {d} * {w} * {r} / 100
+A: {j*d*w*r/100}
+R: £{j*d*w*r/100:2} for the week.
+
+=== kid-race-question
+a = 3..9
+b = 10..20
+Q: I ran round the playground {a:w} times and my friend ran round {b} times. How many more did she do?
+V: answer {b} - {a}
+A: {b - a}
+R: She did {b - a} more.
+R: {b - a} more laps than you, time for a rematch.
+
+=== sat-nav-detour
+d = 80..300 / 10
+x = 10..40
+v = 60 | 80 | 90
+if (d + x) * 60 % v == 0 and d * 60 % v == 0
+Q: The detour adds {x} km to our {d} km route. At {v} km/h, how much later will we get there?
+V: answer {x} km / {v} km/h in min
+A: {x*60/v} min
+R: About {x*60/v} minutes later.
+R: The detour costs you {x*60/v} minutes.
+
+=== metro-stations-time
+n = 4..18
+s = 2 | 3
+w = 5..12
+Q: Ten past eight now. I'm {n} stops from work on the metro, about {s} minutes a stop, and the walk at the other end is {w} min. When am I at my desk?
+V: answer time(8, 10) + {n} * {s} min + {w} min
+A: time({(490 + n*s + w)//60}, {(490 + n*s + w)%60})
+R: At your desk by {490 + n*s + w:t}.
+R: About {490 + n*s + w:t}.
+
+=== moped-fuel-range
+t = 4..8
+c = 2 | 2.5
+Q: moped tank is {t} litres and it uses {c} L every 100 km, how far on a full tank
+V: answer {t} L / ({c} L / 100 km) in km
+A: {t*100/c} km
+R: About {t*100/c} km on a full tank.
+R: {t*100/c} km before you need more.
+
+=== hiking-group-pace
+v = 3 | 3.5 | 4 | 4.5
+d = 6..20
+b = 15..45 / 15
+s = 510..600 / 15
+if d * 60 % v == 0
+Q: Walking group goes at {v} km/h. Today's route is {d} km and we stop for {b} minutes for lunch. Starting {s:t}, when do we finish?
+V: answer time({s//60}, {s%60}) + {d} km / {v} km/h + {b} min
+A: time({(s + d*60/v + b)//60}, {(s + d*60/v + b)%60})
+R: You'll finish around {s + d*60/v + b:t}.
+R: Back by {s + d*60/v + b:t}, lunch included.
+
+=== treadmill-mph-pace
+s = 5..10 / 0.5
+Q: Treadmill's set to {s} mph. What's that as minutes per mile?
+V: answer round(60 / {s}, 2)
+A: {dec(60/s, 2)}
+R: About {dec(60/s, 2)} minutes a mile.
+R: {dec(60/s, 2)} min per mile at that setting.
+
+=== bike-share-ride
+u = 0.50..1.50 / 0.25
+m = 0.10..0.30 / 0.05
+t = 8..45
+k = 3..5
+cur = £ | € | $
+Q: Hire bikes cost {cur}{u:2} to unlock and {cur}{m:2} a minute. My ride to work is about {t} minutes. Cost each way?
+V: answer {u} + {m} * {t}
+A: {u + m*t}
+R: About {cur}{u + m*t:2} each way.
+R: {cur}{u + m*t:2} a ride.
+Q: and over a {k}-day week, both ways?
+V: answer ({u} + {m} * {t}) * 2 * {k}
+A: {(u + m*t)*2*k}
+R: {cur}{(u + m*t)*2*k:2} for the week.
+
+=== scooter-battery-left
+r = 25..60 / 5
+p = 15..90 / 5
+Q: My e-scooter does {r} km on a full charge and the battery says {p}%. How far can I still go?
+V: answer {p}% * {r} km
+A: {p*r/100} km
+R: About {p*r/100} km left.
+R: {p*r/100} km before it's flat.
+
+=== car-or-train
+d = 15..60
+v = 40 | 50 | 60
+pk = 5..20 / 5
+t1 = 25..70 / 5
+w = 5..20 / 5
+if d * 60 % v == 0 and d*60//v + pk != t1 + w
+Q: Car: {d} km at about {v} km/h, then {pk} minutes to find parking. Train: {t1} minutes plus a {w} minute walk. Which is quicker, and by how much?
+V: let car = {d} km / {v} km/h + {pk} min
+   let train = {t1} min + {w} min
+   answer (car: car in min, train: train, difference: abs(car - train) in min)
+A: (car: {d*60//v + pk} min, train: {t1 + w} min, difference: {abs(d*60//v + pk - t1 - w)} min)
+R: The {'train' if d*60//v + pk > t1 + w else 'car'} wins by {abs(d*60//v + pk - t1 - w)} minutes: {d*60//v + pk} by car against {t1 + w} by train.
+R: {'Train' if d*60//v + pk > t1 + w else 'Car'}, by {abs(d*60//v + pk - t1 - w)} minutes ({d*60//v + pk} car, {t1 + w} train).
+
+=== tight-connection
+a = 600..1200 / 5
+g = 40..150 / 5
+m = 30 | 45 | 60
+if g > m
+Q: We land at {a:t}. Connecting flight leaves at {a + g:t}. Minimum connection time there is {m} minutes. How much slack have we got?
+V: answer time({(a + g)//60}, {(a + g)%60}) - time({a//60}, {a%60}) - {m} min
+A: {g - m} min
+R: You've got {g - m} minutes of slack.
+R: {g - m} minutes spare over the minimum.
+
+=== ferry-car-booking
+c = 60..180
+n = 1..5
+p = 15..45
+Q: Ferry booking: car with driver {c}, each extra passenger {p}. We are the driver plus {n:w}. Total?
+V: answer {c} + {n} * {p}
+A: {c + n*p}
+R: {c + n*p:2} in total.
+R: That's {c + n*p:2} for the car and everyone in it.
+
+=== average-speed-camera
+d = 3..15
+m = 2..12
+L = 50 | 60 | 80 | 100
+if d * 60 % m == 0 and L - 20 <= d * 60 / m <= L + 30
+Q: The average speed cameras are {d} km apart and I went between them in {m} minutes. Limit's {L}. What was my average?
+V: answer {d} km / {m} min in km/h
+A: {d*60/m} km/h
+R: Your average was {d*60/m} km/h{", over the limit" if d*60/m > L else ", within the limit"}.
+R: {d*60/m} km/h between the cameras.
+
+=== tour-stage-average
+d = 140..230
+h = 3..5
+m = 5..55 / 5
+if (d * 600) % (h*60 + m) == 0 and 38 <= d * 60 / (h*60 + m) <= 50
+Q: Stage was {d} km and the winner did it in {h} h {m} min. Average speed?
+V: answer {d} km / ({h} h + {m} min) in km/h
+A: {d*60/(h*60 + m)} km/h
+R: {d*60/(h*60 + m)} km/h.
+R: The winner averaged {d*60/(h*60 + m)} km/h.
+
+=== channel-swim-hours
+v = 2.5..4.5 / 0.5
+also: 33.8
+Q: If someone swims at a steady {v} km/h, how many hours would the 33.8 km across the Channel take, ignoring tides?
+V: answer round(33.8 km / {v} km/h / 1 h, 1)
+A: {dec(Fraction('33.8')/v, 1)}
+R: About {dec(Fraction('33.8')/v, 1)} hours.
+R: Roughly {dec(Fraction('33.8')/v, 1)} hours in the water.
+
+=== pb-percent-faster
+a = 45..65
+b = 40..64
+sb = 10..55 / 5
+if a - 6 <= b < a
+Q: Old 10k best was {a} minutes, ran {b}:{sb} on Sunday. How many percent did I take off my time?
+V: answer round(({a} min - ({b} min + {sb} s)) / {a} min * 100, 1)
+A: {dec((a*60 - b*60 - sb)*100/(a*60), 1)}
+R: About {dec((a*60 - b*60 - sb)*100/(a*60), 1)}% off your old best, well done.
+R: {dec((a*60 - b*60 - sb)*100/(a*60), 1)}% less time than your old best.
+
+=== heart-rate-zone
+age = 25..65
+p = 60 | 70 | 80
+Q: Going by 220 minus my age for max heart rate, what's {p}% of max if I'm {age}?
+V: answer round({p}% * (220 - {age}))
+A: {floor(p*(220 - age)/100 + Fraction(1, 2))}
+R: About {floor(p*(220 - age)/100 + Fraction(1, 2))} beats a minute.
+R: Aim for roughly {floor(p*(220 - age)/100 + Fraction(1, 2))} bpm.
+Q: and my max then?
+V: answer 220 - {age}
+A: {220 - age}
+R: Your max is {220 - age}.
+
+=== hike-water-bottles
+r = 400..800 / 50
+h = 3..9
+b = 500 | 750 | 1000
+Q: Rule of thumb for us is {r} ml of water an hour. The hike's {h:w} hours. How many {b} ml bottles each?
+V: answer ceiling({r} mL * {h} / {b} mL)
+A: {ceil(r*h/b)}
+R: {ceil(r*h/b)} bottles each.
+R: Pack {ceil(r*h/b)} bottles per person.
+
+=== points-per-game-needed
+now = 20..50
+t = 40..80
+g = 4..12
+if now < t <= now + 3 * g
+Q: Coach reckons {t} points keeps us up. We've {now} with {g} games left. How many points a game is that?
+V: answer round(({t} - {now}) / {g}, 2)
+A: {dec((t - now)/g, 2)}
+R: About {dec((t - now)/g, 2)} points a game.
+R: You need roughly {dec((t - now)/g, 2)} per game.
+
+=== penalties-scored
+t = 8..40
+s = 4..38
+if s <= t
+Q: Our keeper has faced {t} penalties and {s} went in. What percentage did she save?
+V: answer round(({t} - {s}) / {t} * 100, 1)
+A: {dec((t - s)*100/t, 1)}
+R: She saved {dec((t - s)*100/t, 1)}%.
+R: A save rate of {dec((t - s)*100/t, 1)}%.
+
+=== kmh-to-mph
+k = 30..130 / 10
+Q: rental car speedo is in km/h and I'm used to mph. {k} km/h is how many mph?
+V: answer round({k} km/h / 1 mph, 1)
+A: {dec(k/Fraction('1.609344'), 1)}
+R: About {dec(k/Fraction('1.609344'), 1)} mph.
+R: {k} km/h is roughly {dec(k/Fraction('1.609344'), 1)} mph.
+
+=== basketball-five-games
+a = 8..35
+b = 8..35
+c = 8..35
+d = 8..35
+e = 8..35
+also: 5
+Q: Points over the last five games: {a}, {b}, {c}, {d}, {e}. What's that per game?
+V: answer sum([{a}, {b}, {c}, {d}, {e}]) / 5
+A: {(a + b + c + d + e)/5}
+R: {(a + b + c + d + e)/5} points a game.
+R: An average of {(a + b + c + d + e)/5}.
+
+=== bowling-handicap
+avg = 110..190
+Q: League handicap is 90% of the difference between 200 and your average. Mine's {avg}. What's my handicap?
+V: answer floor(90% * (200 - {avg}))
+A: {floor(90*(200 - avg)/100)}
+R: Your handicap is {floor(90*(200 - avg)/100)}.
+R: {floor(90*(200 - avg)/100)} pins a game.
+
+=== courts-schedule
+n = 6..12
+c = 2..4
+m = 20 | 30 | 40 | 45
+if (ceil(Fraction(n*(n - 1)//2, c))*m) % 3 == 0
+Q: Round robin badminton, {n} players, each match {m} minutes, and we've got {c:w} courts. How many hours to get all the matches played?
+V: answer ceiling(binomial({n}, 2) / {c}) * {m} min in h
+A: {ceil(Fraction(n*(n - 1)//2, c))*m/60} h
+R: About {ceil(Fraction(n*(n - 1)//2, c))*m/60} hours.
+R: {ceil(Fraction(n*(n - 1)//2, c))*m/60} hours of badminton.
+
+=== skipping-total
+r = 80..140 / 10
+m = 5..20
+d = 5..30
+Q: I skip about {r} times a minute, {m} minutes a day. After {d} days how many skips is that?
+V: answer {r} * {m} * {d}
+A: {r*m*d}
+R: {r*m*d} skips.
+R: That's {r*m*d} skips over the {d} days.
+
+=== yoga-minutes-left
+g = 150 | 180 | 200 | 240
+a = 20..60 / 5
+b = 20..60 / 5
+c = 20..60 / 5
+if a + b + c < g
+Q: Goal is {g} minutes of yoga a week. Done {a}, {b} and {c} so far. How much left?
+V: answer {g} - ({a} + {b} + {c})
+A: {g - a - b - c}
+R: {g - a - b - c} minutes left this week.
+R: Another {g - a - b - c} minutes and you've hit it.
+
+=== running-streak-days
+m1 = 1..6
+d1 = 1..28
+m2 = 7..12
+d2 = 1..28
+Q: I started a running streak on {date(2026, m1, d1)} and haven't missed a day. If I keep going till {date(2026, m2, d2)}, how many days will the streak be?
+V: answer {date(2026, m2, d2)} - {date(2026, m1, d1)} + 1 day
+A: {(date(2026, m2, d2) - date(2026, m1, d1)).days + 1} days
+R: {(date(2026, m2, d2) - date(2026, m1, d1)).days + 1} days, counting both ends.
+R: A {(date(2026, m2, d2) - date(2026, m1, d1)).days + 1}-day streak.
+
+=== saving-for-a-bike
+p = 300..1500 / 50
+h = 50..300 / 10
+s = 15..60 / 5
+if h < p
+Q: The bike I want is {p}. I've got {h} saved and I put away {s} a week. How many weeks until I can buy it?
+V: answer ceiling(({p} - {h}) / {s})
+A: {ceil((p - h)/s)}
+R: {ceil((p - h)/s)} weeks.
+R: About {ceil((p - h)/s)} weeks of saving.
+
+=== language-lessons-goal
+t = 100..300 / 10
+d = 10..90
+w = 1..5
+also: 7
+if d < t
+Q: The app has {t} lessons in the course. I've done {d}, and I do {w:w} a day. In how many weeks will I finish?
+V: answer ceiling(({t} - {d}) / ({w} * 7))
+A: {ceil((t - d)/(w*7))}
+R: About {ceil((t - d)/(w*7))} weeks.
+R: {ceil((t - d)/(w*7))} weeks to the end of the course.
+
+=== jigsaw-evenings
+n = 500 | 1000 | 1500 | 2000
+d = 50..400 / 10
+e = 60..180 / 10
+if d < n
+Q: Jigsaw is {n} pieces, {d} in place already. We manage about {e} pieces an evening. Evenings left?
+V: answer ceiling(({n} - {d}) / {e})
+A: {ceil((n - d)/e)}
+R: {ceil((n - d)/e)} more evenings.
+R: About {ceil((n - d)/e)} evenings to finish it.
+
+=== marathon-clock-finish
+st = 540..600 / 5
+p = 4.5..7 / 0.25
+Q: Marathon starts at {st:t}. If I hold {p} min per km for the 42.2 km, what time do I finish? Roughly is fine.
+V: answer time({st//60}, {st%60}) + round({p} * 42.2) * 1 min
+A: time({(st + floor(p*Fraction('42.2') + Fraction(1, 2)))//60}, {(st + floor(p*Fraction('42.2') + Fraction(1, 2)))%60})
+R: Around {st + floor(p*Fraction('42.2') + Fraction(1, 2)):t}.
+R: You'd finish at about {st + floor(p*Fraction('42.2') + Fraction(1, 2)):t}.
+
+=== byes-in-the-draw
+n = 10..60
+if n & (n - 1) != 0
+Q: {n} entries for the club singles. To make the first round work we give byes so the next round is a clean power of two. How many byes?
+V: answer min([2^k for k in 0..10 where 2^k >= {n}]) - {n}
+A: {(1 << (n - 1).bit_length()) - n}
+R: You need {(1 << (n - 1).bit_length()) - n} byes.
+R: {(1 << (n - 1).bit_length()) - n} players get a bye.
+
+=== balls-to-overs
+b = 20..119
+also: 6
+Q: How many overs is {b} balls? Cricket, six to an over.
+V: answer (overs: {b} div 6, balls: {b} mod 6)
+A: (overs: {b//6}, balls: {b%6})
+R: That's {b//6} overs and {b%6} balls.
+R: {b//6} full overs plus {b%6} ball{b%6:s}.
+
+=== rugby-score
+t = 0..6
+c = 0..6
+p = 0..5
+if c <= t
+Q: In rugby a try is 5, a conversion 2, a penalty 3. We got {t} tries, converted {c} of them and kicked {p} penalt{'y' if p == 1 else 'ies'}. Final score?
+V: answer 5 * {t} + 2 * {c} + 3 * {p}
+A: {5*t + 2*c + 3*p}
+R: {5*t + 2*c + 3*p} points.
+R: You finished on {5*t + 2*c + 3*p}.
+Q: how much of that came from kicks?
+V: answer 2 * {c} + 3 * {p}
+A: {2*c + 3*p}
+R: {2*c + 3*p} points from the boot.
+
+=== tries-and-kicks-find
+s = 20..45
+also: 9
+if len([1 for a in range(10) for b in range(10) if 5*a + 3*b == s and a > 0 and b > 0]) == 1
+Q: Our team scored {s} points using only tries worth 5 and penalties worth 3, at least one of each. How many of each was it?
+V: answer find tries, penalties in 1..9 where 5 * tries + 3 * penalties = {s}
+A: tries = {[a for a in range(1, 10) for b in range(1, 10) if 5*a + 3*b == s][0]}, penalties = {[b for a in range(1, 10) for b in range(1, 10) if 5*a + 3*b == s][0]}
+R: {[a for a in range(1, 10) for b in range(1, 10) if 5*a + 3*b == s][0]} tries and {[b for a in range(1, 10) for b in range(1, 10) if 5*a + 3*b == s][0]} penalties.
+R: It was {[a for a in range(1, 10) for b in range(1, 10) if 5*a + 3*b == s][0]} tries and {[b for a in range(1, 10) for b in range(1, 10) if 5*a + 3*b == s][0]} penalties.
+
+=== velodrome-laps
+k = 1 | 3 | 4 | 10 | 20
+Q: Track at the velodrome is 250 m. How many laps for a {k} km ride?
+V: answer {k} km / 250 m
+A: {k*4}
+R: {k*4} laps.
+R: That's {k*4} laps of the track.
+Q: and at 40 km/h how long would it take?
+V: answer {k} km / 40 km/h in min
+A: {k*60/40} min
+R: {k*60/40} minutes at 40.
+
+=== sprinter-ms
+v = 7..12 / 0.5
+Q: The coach clocked her at {v} metres per second in the sprint. What's that in km/h?
+V: answer {v} m/s in km/h
+A: {v*Fraction(18, 5)} km/h
+R: {v*Fraction(18, 5)} km/h.
+R: That's {v*Fraction(18, 5)} km/h, properly quick.
+
+=== pace-per-mile-distance
+p = 7..13
+d = 3..15
+if p * d % 3 == 0
+Q: At {p} minutes a mile, how long is a {d} mile walk-run, in hours?
+V: answer {p} min * {d} in h
+A: {p*d/60} h
+R: About {p*d/60} hours.
+R: {p*d/60} hours at that pace.
+
+=== trains-meet-clock
+d = 120..480 / 20
+v1 = 80 | 100 | 120
+v2 = 70 | 90 | 140
+t = 480..900 / 15
+if d * 60 % (v1 + v2) == 0
+Q: Two trains leave at {t:t}, one from each end of a {d} km line, one doing {v1} km/h and the other {v2}. What time do they pass each other?
+V: answer time({t//60}, {t%60}) + {d} km / ({v1} km/h + {v2} km/h)
+A: time({(t + d*60//(v1 + v2))//60}, {(t + d*60//(v1 + v2))%60})
+R: They pass at {t + d*60//(v1 + v2):t}.
+R: Around {t + d*60//(v1 + v2):t}.
+
+=== catch-up-clock
+a = 480..600 / 5
+lag = 10..30 / 5
+v1 = 10 | 12 | 15
+v2 = 20 | 24 | 30
+if (v1 * lag) % (v2 - v1) == 0
+Q: Dad set off on his bike at {a:t} doing {v1} km/h. I left {lag} minutes later at {v2} km/h on the same road. What time do I catch him?
+V: let lead = {v1} km/h * {lag} min
+   let t = lead / ({v2} km/h - {v1} km/h)
+   answer time({a//60}, {a%60}) + {lag} min + t
+A: time({(a + lag + v1*lag//(v2 - v1))//60}, {(a + lag + v1*lag//(v2 - v1))%60})
+R: You catch him at {a + lag + v1*lag//(v2 - v1):t}.
+R: At {a + lag + v1*lag//(v2 - v1):t} you'll be side by side.
+
+=== mixed-cars-fit
+n = 9..40
+let sol = [(x, y) for x in range(9) for y in range(7) if 5*x + 7*y == n]
+also: 8
+if len(sol) == 1 and min(sol[0]) > 0
+Q: {n} of us going, and we've got cars that seat 5 and cars that seat 7. Every car has to go full. How many of each?
+V: answer find fives, sevens in 0..8 where 5 * fives + 7 * sevens = {n}
+A: fives = {sol[0][0]}, sevens = {sol[0][1]}
+R: {sol[0][0]} five-seater{sol[0][0]:s} and {sol[0][1]} seven-seater{sol[0][1]:s}.
+R: You need {sol[0][0]} of the 5-seat cars and {sol[0][1]} of the 7-seaters.
+
+=== map-inches-miles
+s = 1 | 2 | 4
+c = 2..14 / 0.5
+Q: Old road atlas, {s:w} inch{"es" if s > 1 else ""} to the mile. The road I want measures {c} inches. How many miles?
+V: answer {c} / {s}
+A: {c/s}
+R: That's {c/s} miles.
+R: About {c/s} miles of road.
+
+=== fuel-cost-per-km
+p = 1.40..2.10 / 0.05
+c = 4.5..9 / 0.5
+Q: Petrol at {p:2} a litre and the car does {c} litres per 100 km. What does each km cost me, in cents?
+V: answer round({p} * {c} / 100 * 100, 1)
+A: {dec(p*c, 1)}
+R: About {dec(p*c, 1)} cents a km.
+R: Each km costs roughly {dec(p*c, 1)} cents.
+
+=== shared-taxi-airport
+f = 40..120
+n = 2..4
+t = 10 | 15
+Q: Taxi to the airport is {f} plus we always tip {t}%. Split {n:w} ways, what's each?
+V: answer round({f} * (1 + {t}%) / {n}, 2)
+A: {dec(f*(100 + t)/100/n, 2)}
+R: {dec(f*(100 + t)/100/n, 2):2} each.
+R: Each of you pays {dec(f*(100 + t)/100/n, 2):2}, tip included.
+
+=== phone-glance-distance
+v = 30..120 / 10
+s = 2..5
+Q: If I'm doing {v} km/h and look at my phone for {s:w} seconds, how many metres do I travel blind?
+V: answer round({v} km/h * {s} s / 1 m, 1)
+A: {dec(Fraction(v*1000*s, 3600), 1)}
+R: About {dec(Fraction(v*1000*s, 3600), 1)} metres.
+R: Roughly {dec(Fraction(v*1000*s, 3600), 1)} m without looking, which is a lot.
+
+=== layover-hours
+a = 1080..1380 / 15
+b = 360..720 / 15
+Q: We land at {a:t} and the onward flight isn't till {b:t} the next morning. How long is the layover?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60}) + 24 h) in h
+A: {(b - a + 1440)/60} h
+R: That's a {(b - a + 1440)/60} hour layover.
+R: {(b - a + 1440)/60} hours, worth booking a hotel.
+
+=== knots-passage
+d = 20..120 / 5
+k = 5 | 6 | 8 | 10
+if (d * 100) % k == 0
+Q: Passage to the island is {d} nautical miles and the boat makes about {k} knots. How long's the sail, in hours?
+V: answer {d} nmi / {k} kn in h
+A: {d/k} h
+R: About {d/k} hours under sail.
+R: {d/k} hours if the wind holds.
+
+=== driver-swaps
+h = 6..14
+k = 90 | 120 | 150
+if (h * 60) % k != 0
+Q: Two of us sharing a {h} hour drive, swapping every {k} minutes. How many swaps will there be?
+V: answer floor({h} h / {k} min)
+A: {(h*60)//k}
+R: {(h*60)//k} swaps.
+R: You'll change drivers {(h*60)//k} times.
+
+=== gondola-per-hour
+p = 6 | 8 | 10
+s = 12..30 / 3
+if 3600 % s == 0
+Q: Gondola cabins hold {p} people and one leaves every {s} seconds. How many people can it carry in an hour?
+V: answer {p} * (1 h / {s} s)
+A: {p*3600//s}
+R: Up to {p*3600//s} people an hour.
+R: {p*3600//s} an hour if every cabin's full.
+
+=== mileage-claim-km
+d = 20..400
+r = 0.25..0.45 / 0.01
+Q: I drove {d} km for work this month and they pay {r:2} a km. What can I claim?
+V: answer {d} * {r}
+A: {d*r}
+R: You can claim {d*r:2}.
+R: {d*r:2} for the month.
+
+=== carpool-saving
+d = 15..50
+c = 0.10..0.25 / 0.01
+n = 2..4
+Q: Commute's {d} km each way, costs me about {c:2} a km to drive. If {n:w} of us carpool and split the cost, how much do I save a day?
+V: answer round({d} * 2 * {c} - {d} * 2 * {c} / {n}, 2)
+A: {dec(d*2*c*(n - 1)/n, 2)}
+R: You save about {dec(d*2*c*(n - 1)/n, 2):2} a day.
+R: {dec(d*2*c*(n - 1)/n, 2):2} a day back in your pocket.
+
+=== parking-blocks
+r = 0.50..1.20 / 0.10
+a = 480..1080 / 5
+m = 35..200
+Q: Parking app charges {r:2} per started 15 minutes. Parked at {a:t}, leaving after {m} minutes. Cost?
+V: answer ceiling({m} / 15) * {r}
+A: {ceil(Fraction(m, 15))*r}
+R: That's {ceil(Fraction(m, 15))*r:2}.
+R: You'll pay {ceil(Fraction(m, 15))*r:2}.
+
+=== express-skips-stops
+n = 3..10
+s = 2..4
+t = 40..90
+Q: The stopping train takes {t} minutes. The express skips {n} of the stops and saves about {s} minutes for each one. How long does the express take?
+V: answer {t} - {n} * {s}
+A: {t - n*s}
+R: The express takes {t - n*s} minutes.
+R: {t - n*s} minutes on the express.
+
+=== goal-every-minutes
+m = 8..35
+g = 3..30
+also: 90
+if g <= m
+Q: He's played {m} full matches of 90 minutes and scored {g}. So he scores every how many minutes?
+V: answer round({m} * 90 / {g}, 1)
+A: {dec(m*90/g, 1)}
+R: A goal every {dec(m*90/g, 1)} minutes.
+R: Every {dec(m*90/g, 1)} minutes on average.
+
+=== form-guide-points
+s = WWDLW | DDWLL | WLWWD | LLDWW | WWWDL | DLDWD | WDWDW
+also: 3
+Q: Form over the last five: {s}. Win is three, draw one. How many points from those games?
+V: let wins = count c in "{s}" where c = "W"
+   let draws = count c in "{s}" where c = "D"
+   answer 3 * wins + draws
+A: {3*s.count("W") + s.count("D")}
+R: {3*s.count("W") + s.count("D")} points from the five.
+R: That run gave {3*s.count("W") + s.count("D")} points.
+
+=== century-ride-finish
+v = 12..18
+s = 30..90 / 15
+a = 360..480 / 15
+if 6000 % v == 0
+Q: Doing a 100 mile ride, I reckon {v} mph rolling and {s} minutes of stops in total. Start at {a:t}, when am I done?
+V: answer time({a//60}, {a%60}) + 100 mi / {v} mph + {s} min
+A: time({(a + 6000//v + s)//60}, {(a + 6000//v + s)%60})
+R: You'd finish around {a + 6000//v + s:t}.
+R: Done by {a + 6000//v + s:t}.
+
+=== triathlon-total
+sw = 20..45
+t1 = 2..6
+b = 60..110
+t2 = 1..4
+r = 40..70
+Q: Sprint tri splits: swim {sw} min, T1 {t1}, bike {b}, T2 {t2}, run {r}. Total in hours and minutes?
+V: let total = {sw} min + {t1} min + {b} min + {t2} min + {r} min
+   answer (hours: total div 1 h, minutes: total mod 1 h in min)
+A: (hours: {(sw + t1 + b + t2 + r)//60}, minutes: {(sw + t1 + b + t2 + r)%60} min)
+R: {(sw + t1 + b + t2 + r)//60} hours {(sw + t1 + b + t2 + r)%60} minutes.
+R: You finished in {(sw + t1 + b + t2 + r)//60} h {(sw + t1 + b + t2 + r)%60} min.
+
+=== economy-rate
+r = 15..70
+o = 4 | 6 | 8 | 10
+Q: Bowled {o:w} overs and went for {r}. Economy?
+V: answer round({r} / {o}, 2)
+A: {dec(r/o, 2)}
+R: An economy of {dec(r/o, 2)}.
+R: {dec(r/o, 2)} runs an over.
+
+=== first-serve-percent
+t = 40..120
+x = 20..100
+if x < t
+Q: tennis stats from my match: {x} first serves in out of {t}. percentage?
+V: answer round({x} / {t} * 100, 1)
+A: {dec(x*100/t, 1)}
+R: {dec(x*100/t, 1)}% of first serves in.
+R: About {dec(x*100/t, 1)}%.
+
+=== furlongs-mph
+f = 5 | 6 | 7 | 8 | 10 | 12
+t = 58..160
+also: 8
+if 30 <= f * 3600 / (8 * t) <= 42
+Q: The horse ran {f} furlongs in {t} seconds. Eight furlongs to a mile. How fast in mph?
+V: answer round({f} / 8 * 1 mi / {t} s / 1 mph, 1)
+A: {dec(Fraction(f*3600, 8*t), 1)}
+R: About {dec(Fraction(f*3600, 8*t), 1)} mph.
+R: Roughly {dec(Fraction(f*3600, 8*t), 1)} mph down the straight.
+
+=== medal-points
+g = 0..12
+s = 0..12
+b = 0..12
+Q: For our school sports day table we give 3 points for gold, 2 for silver, 1 for bronze. Our house won {g} golds, {s} silvers and {b} bronzes. Total?
+V: answer 3 * {g} + 2 * {s} + {b}
+A: {3*g + 2*s + b}
+R: {3*g + 2*s + b} points for your house.
+R: Your house is on {3*g + 2*s + b}.
+
+=== games-left-double-round
+n = 10..20
+p = 5..30
+if p < 2 * (n - 1)
+Q: {n} teams in the league, home and away against everyone. Our team has played {p}. How many games have we got left?
+V: answer 2 * ({n} - 1) - {p}
+A: {2*(n - 1) - p}
+R: {2*(n - 1) - p} games left.
+R: Still {2*(n - 1) - p} to play.
+
+=== ski-vertical
+v = 250..900 / 50
+r = 4..15
+Q: Each run is about {v} m of descent and I did {r} runs today. Total vertical in km?
+V: answer {v} m * {r} in km
+A: {v*r/1000} km
+R: {v*r/1000} km of vertical.
+R: You skied {v*r/1000} km down today.
+Q: and in metres?
+V: answer {v} * {r}
+A: {v*r}
+R: {v*r} m.
+
+=== situps-target-week
+a = 15..40
+k = 3 | 5
+t = 50..100 / 5
+if t > a
+Q: I can do {a} sit-ups now and I'm adding {k} each week. In which week do I reach {t}, if this is week 0?
+V: answer ceiling(({t} - {a}) / {k})
+A: {ceil((t - a)/k)}
+R: Week {ceil((t - a)/k)}.
+R: You hit {t} in week {ceil((t - a)/k)}.
+
+=== deadlift-month-tonnage
+w = 60..180 / 5
+s = 3..5
+r = 3..6
+k = 5 | 10
+Q: Deadlifts once a week, {s} sets of {r}. Week one at {w} kg, then {k} kg more each week. Total weight lifted over four weeks?
+V: answer sum([({w} kg + (n - 1) * {k} kg) * {s} * {r} for n in 1..4])
+A: {sum((w + i*k)*s*r for i in range(4))} kg
+R: {sum((w + i*k)*s*r for i in range(4))} kg over the four weeks.
+R: You'll lift {sum((w + i*k)*s*r for i in range(4))} kg in total.
+
+=== half-marathon-pace
+h = 1 | 2
+m = 30..55 / 5
+also: 21.0975
+if 80 <= h*60 + m <= 150
+Q: Want to break {h}:{m} for the half marathon, that's 21.0975 km. What pace do I need, minutes per km?
+V: answer round(({h} h + {m} min) / 21.0975 km / 1 min/km, 2)
+A: {dec((h*60 + m)/Fraction('21.0975'), 2)}
+R: Faster than {dec((h*60 + m)/Fraction('21.0975'), 2)} min per km.
+R: About {dec((h*60 + m)/Fraction('21.0975'), 2)} minutes a km or quicker.
+
+=== reading-speed-time
+p = 20..60
+r = 150..450 / 10
+Q: I read about {p} pages an hour. The book has {r} pages left. How many hours of reading is that?
+V: answer round({r} / {p}, 1)
+A: {dec(r/p, 1)}
+R: About {dec(r/p, 1)} hours.
+R: Roughly {dec(r/p, 1)} hours to the end.
+
+=== audiobook-faster
+h = 6..20
+m = 5..55 / 5
+sp = 1.25 | 1.5 | 2
+if ((h*60 + m) * 100) % (sp * 100) == 0
+Q: Audiobook is {h} h {m} min long. If I listen at {sp} times speed, how long will it actually take me, in minutes?
+V: answer ({h} h + {m} min) / {sp} in min
+A: {(h*60 + m)/sp} min
+R: About {(h*60 + m)/sp} minutes.
+R: {(h*60 + m)/sp} minutes at {sp}x.
+
+=== podcast-catch-up
+e = 10..40
+l = 30..70 / 5
+d = 30..90 / 5
+Q: {e} episodes of my running podcast to catch up on, each about {l} minutes. I listen on runs, around {d} minutes a day. How many days to catch up?
+V: answer ceiling({e} * {l} / {d})
+A: {ceil(Fraction(e*l, d))}
+R: {ceil(Fraction(e*l, d))} days.
+R: About {ceil(Fraction(e*l, d))} days of running.
+
+=== step-goal-rest-of-month
+g = 200000 | 250000 | 300000
+dd = 10..25
+s = 80000..220000 / 1000
+also: 30
+if s < g
+Q: Our office challenge is {g} steps in a 30 day month. Day {dd} done, I'm on {s}. What do I need a day for the rest?
+V: answer ceiling(({g} - {s}) / (30 - {dd}))
+A: {ceil(Fraction(g - s, 30 - dd))}
+R: {ceil(Fraction(g - s, 30 - dd))} steps a day.
+R: About {ceil(Fraction(g - s, 30 - dd))} a day from here.
+
+=== holiday-jar
+p = 600..3000 / 100
+h = 50..500 / 10
+m = 2..12
+Q: Trip costs {p}. We've {h} in the jar and {m} months to go. How much a month do we need to put in?
+V: answer round(({p} - {h}) / {m}, 2)
+A: {dec((p - h)/m, 2)}
+R: About {dec((p - h)/m, 2):2} a month.
+R: {dec((p - h)/m, 2):2} each month gets you there.
+
+=== greens-in-regulation
+g = 4..16
+Q: I hit {g} of the 18 greens in regulation. What percentage is that?
+V: answer round({g} / 18 * 100, 1)
+A: {dec(g*100/18, 1)}
+R: {dec(g*100/18, 1)}% of greens.
+R: About {dec(g*100/18, 1)}%.
+
+=== bus-standing-room
+s = 30..45
+st = 20..60
+p = 40..100
+if s < p <= s + st
+Q: Bus has {s} seats and room for {st} standing. If {p} people get on, how many have to stand?
+V: answer {p} - {s}
+A: {p - s}
+R: {min(p - s, st)} people standing.
+R: {min(p - s, st)} will be on their feet.
+
+=== dog-walk-week
+m = 20..60 / 5
+n = 1..3
+if (m * n * 7) % 6 == 0 and (m * n * 365) % 6 == 0
+Q: I walk the dog {n:w} time{n:s} a day, about {m} minutes each go. How many hours a week is that?
+V: answer {m} min * {n} * 7 in h
+A: {m*n*7/60} h
+R: {m*n*7/60} hours a week with the dog.
+R: About {m*n*7/60} hours of walkies a week.
+Q: and in a year?
+V: answer {m} min * {n} * 365 in h
+A: {m*n*365/60} h
+R: {m*n*365/60} hours a year.
+
+=== school-walk-steps
+d = 0.8..2.5 / 0.1
+s = 55..70
+Q: It's {d} km to school and my step is about {s} cm. How many steps there and back?
+V: answer round(2 * {d} km / {s} cm)
+A: {floor(2*d*100000/s + Fraction(1, 2))}
+R: About {floor(2*d*100000/s + Fraction(1, 2))} steps.
+R: Roughly {floor(2*d*100000/s + Fraction(1, 2))} steps for the round trip.
+Q: and over a five-day week?
+V: answer round(2 * {d} km / {s} cm) * 5
+A: {floor(2*d*100000/s + Fraction(1, 2))*5}
+R: {floor(2*d*100000/s + Fraction(1, 2))*5} steps in the week.
+
+=== cycle-or-bus
+d = 3..12
+v = 15 | 18 | 20
+b = 15..40 / 5
+w = 5..15 / 5
+if d * 60 % v == 0 and d*60//v != b + w
+Q: Bus to work is {b} minutes plus {w} minutes walking at either end altogether. Cycling it's {d} km at maybe {v} km/h. Which gets me there sooner?
+V: let bike = {d} km / {v} km/h in min
+   let bus = {b} min + {w} min
+   answer (bike: bike, bus: bus)
+A: (bike: {d*60//v} min, bus: {b + w} min)
+R: {"The bike" if d*60//v < b + w else "The bus"}. Cycling takes {d*60//v} minutes and the bus {b + w}.
+R: Cycling takes {d*60//v} min and the bus {b + w}, so {"the bike" if d*60//v < b + w else "the bus"} wins.
+Q: how many minutes a week does that save, going both ways five days?
+V: answer abs({d} km / {v} km/h - ({b} min + {w} min)) * 2 * 5 in min
+A: {abs(d*60//v - b - w)*10} min
+R: {abs(d*60//v - b - w)*10} minutes a week.
+
+=== sail-in-km
+k = 5..12
+h = 2..8
+Q: We kept up {k} knots for {h:w} hours. How far is that in km?
+V: answer {k} kn * {h} h in km
+A: {k*h*Fraction('1.852')} km
+R: {k*h*Fraction('1.852')} km.
+R: You covered {k*h*Fraction('1.852')} km.
+
+=== day-hike-total
+a = 8..15
+b = 8..15
+c = 8..15
+d = 5..12
+Q: Our four-day hike has legs of {a}, {b}, {c} and {d} km. How far altogether, and what's the average a day?
+V: let total = {a} + {b} + {c} + {d}
+   answer (total: total, average: total / 4)
+A: (total: {a + b + c + d}, average: {(a + b + c + d)/4})
+R: {a + b + c + d} km in total, {(a + b + c + d)/4} km a day on average.
+R: {a + b + c + d} km, so {(a + b + c + d)/4} a day.
+
+=== timezone-drive
+a = 480..900 / 15
+h = 3..9
+m = 15..45 / 15
+Q: We leave at {a:t} and drive {h} h {m} min, but we cross into a time zone one hour behind. What time do the clocks say when we arrive?
+V: answer time({a//60}, {a%60}) + {h} h + {m} min - 1 h
+A: time({(a + h*60 + m - 60)//60}, {(a + h*60 + m - 60)%60})
+R: The local clock will say {a + h*60 + m - 60:t}.
+R: {a + h*60 + m - 60:t} local time.
+
+=== liquids-bag
+n = 2..9
+m = 50 | 75 | 100
+if n * m < 1000
+Q: Hand luggage liquids limit is 1 litre in total. I've got {n:w} bottles of {m} ml. Am I under, and by how much?
+V: answer 1 L - {n} * {m} mL in mL
+A: {1000 - n*m} mL
+R: You're under by {1000 - n*m} ml.
+R: {1000 - n*m} ml to spare.
+
+=== club-run-lift-share
+n = 7..22
+c = 3 | 4
+p = 15..40
+Q: Running club is driving out to a trail race, {n} runners. Cars take {c:w} runners plus the driver, and drivers aren't running. How many drivers do we need?
+V: answer ceiling({n} / {c})
+A: {ceil(Fraction(n, c))}
+R: {ceil(Fraction(n, c))} drivers.
+R: You'll need {ceil(Fraction(n, c))} people driving.
+Q: and if petrol is {p} per car, what does each runner pay?
+V: answer round(ceiling({n} / {c}) * {p} / {n}, 2)
+A: {dec(ceil(Fraction(n, c))*p/n, 2)}
+R: {dec(ceil(Fraction(n, c))*p/n, 2):2} per runner.
+
+=== spin-class-calories
+c = 8..14
+m = 30 | 45 | 60
+n = 2..5
+Q: Bike says I burn about {c} calories a minute in spin. Classes are {m} minutes and I go {n:w} times a week. Weekly total?
+V: answer {c} * {m} * {n}
+A: {c*m*n}
+R: About {c*m*n} calories a week.
+R: {c*m*n} calories across your classes.
+
+=== win-loss-ratio-to-percent
+w = 5..30
+l = 2..25
+d = 0..8
+Q: Season so far: {w} wins, {d} draws, {l} losses. What percentage of games have we won?
+V: answer round({w} / ({w} + {d} + {l}) * 100, 1)
+A: {dec(w*100/(w + d + l), 1)}
+R: {dec(w*100/(w + d + l), 1)}% won.
+R: You've won about {dec(w*100/(w + d + l), 1)}% of them.
+Q: and lost?
+V: answer round({l} / ({w} + {d} + {l}) * 100, 1)
+A: {dec(l*100/(w + d + l), 1)}
+R: {dec(l*100/(w + d + l), 1)}% lost.
+
+=== lap-times-average
+a = 62..80
+b = 62..80
+c = 62..80
+d = 62..80
+also: 4
+Q: Lap times at the kart track: {a}, {b}, {c}, {d} seconds. Average lap, and how far off my best was the worst?
+V: let laps = [{a}, {b}, {c}, {d}]
+   answer (average: sum(laps) / 4, spread: max(laps) - min(laps))
+A: (average: {(a + b + c + d)/4}, spread: {max(a, b, c, d) - min(a, b, c, d)})
+R: Average {(a + b + c + d)/4} s, worst was {max(a, b, c, d) - min(a, b, c, d)} s off your best.
+R: {(a + b + c + d)/4} seconds a lap on average, with {max(a, b, c, d) - min(a, b, c, d)} s between best and worst.
+
+=== cross-country-scoring
+a = 1..15
+b = 2..20
+c = 3..25
+e = 4..30
+if a < b < c < e
+Q: Cross-country scoring: add up the finishing places of your first four runners, lowest wins. Ours came {a:o}, {b:o}, {c:o} and {e:o}. Team score?
+V: answer {a} + {b} + {c} + {e}
+A: {a + b + c + e}
+R: Your team scores {a + b + c + e}.
+R: {a + b + c + e} points, and lower is better.
+
+=== train-hours-weekend
+a = 420..660 / 15
+b = 960..1260 / 15
+Q: Left on the {a:t} train, got home on the {b:t}. Same day. How many hours was I away?
+V: answer (time({b//60}, {b%60}) - time({a//60}, {a%60})) in h
+A: {(b - a)/60} h
+R: {(b - a)/60} hours away.
+R: You were gone {(b - a)/60} hours.
+
+=== pace-band-splits
+p = 5..7 / 0.25
+k = 5 | 10 | 15 | 21
+k2 = 25 | 30 | 35 | 40
+Q: Making a pace band. At {p} min/km, what should my watch say at {k} km, in minutes?
+V: answer {p} min/km * {k} km
+A: {p*k} min
+R: {p*k} minutes at {k} km.
+R: Aim to see {p*k} minutes at the {k} km marker.
+Q: and at the {k2} km mark?
+V: answer {p} min/km * {k2} km
+A: {p*k2} min
+R: {p*k2} minutes there.
+
+=== coach-tickets-group
+n = 10..40
+p = 12..45
+d = 10 | 15 | 20
+also: 10
+Q: Coach tickets are {p} each, and groups of 10 or more get {d}% off. We're {n}. Total?
+V: answer {n} * {p} * (100% - {d}%)
+A: {n*p*(100 - d)/100}
+R: {n*p*(100 - d)/100:2} for the group.
+R: The {n} of you pay {n*p*(100 - d)/100:2}.
+Q: per person then?
+V: answer {p} * (100% - {d}%)
+A: {p*(100 - d)/100}
+R: {p*(100 - d)/100:2} each.
+
+=== ironman-bike-time
+v = 26..36
+also: 180
+if 180 * 60 % v == 0 and 18000 % v == 0
+Q: Ironman bike leg is 180 km. If I average {v} km/h, how long am I on the bike?
+V: answer 180 km / {v} km/h in min
+A: {180*60//v} min
+R: {180*60//v} minutes on the bike.
+R: About {180*60//v} minutes in the saddle.
+Q: in hours?
+V: answer 180 km / {v} km/h in h
+A: {Fraction(180, v)} h
+R: That's {Fraction(180, v)} hours.
+
+=== grandad-drive-stops
+d = 200..500 / 20
+v = 70 | 80 | 90
+e = 60 | 90 | 120
+b = 15 | 20 | 30
+a = 480..600 / 15
+if d * 60 % v == 0 and (d * 60 // v) % e != 0
+Q: Grandad's driving to us, {d} km. He goes about {v} km/h and insists on a {b} minute break every {e} minutes of driving. Setting off at {a:t}, when does he get here?
+V: let drive = {d} km / {v} km/h
+   let breaks = floor(drive / {e} min)
+   answer time({a//60}, {a%60}) + drive + breaks * {b} min
+A: time({(a + d*60//v + (d*60//v)//e*b)//60}, {(a + d*60//v + (d*60//v)//e*b)%60})
+R: He'll arrive about {a + d*60//v + (d*60//v)//e*b:t}.
+R: Expect him around {a + d*60//v + (d*60//v)//e*b:t}.
+
+=== weekly-km-goal-left
+g = 20..60 / 5
+a = 3..12
+b = 3..12
+c = 0..10
+if a + b + c < g
+Q: weekly target {g} km. mon {a}, wed {b}, fri {c}. what's left for the weekend
+V: answer {g} - ({a} + {b} + {c})
+A: {g - a - b - c}
+R: {g - a - b - c} km left for the weekend.
+R: You need {g - a - b - c} km more.
+Q: split over saturday and sunday?
+V: answer ({g} - ({a} + {b} + {c})) / 2
+A: {(g - a - b - c)/2}
+R: {(g - a - b - c)/2} km each day.
+
+=== ten-pin-strikes-rate
+f = 30..100
+s = 3..40
+if s <= f
+Q: Over the last few weeks I've bowled {f} frames and got {s} strikes. What's my strike rate?
+V: answer round({s} / {f} * 100, 1)
+A: {dec(s*100/f, 1)}
+R: {dec(s*100/f, 1)}% strikes.
+R: You strike in about {dec(s*100/f, 1)}% of frames.
+
+=== football-minutes
+m = 10..38
+s = 2..10
+x = 10..40 / 5
+also: 90
+if s <= m
+Q: He started all {m} league games, but got subbed off {s} times, each time about {x} minutes before the end. Minutes played?
+V: answer {m} * 90 - {s} * {x}
+A: {m*90 - s*x}
+R: {m*90 - s*x} minutes.
+R: He's played {m*90 - s*x} minutes this season.
+
+=== season-ticket-per-game
+p = 250..900 / 10
+g = 19 | 23
+k = 1..5
+Q: My season ticket was {p} for {g} home games. What's that per match?
+V: answer round({p} / {g}, 2)
+A: {dec(p/g, 2)}
+R: About {dec(p/g, 2):2} a game.
+R: {dec(p/g, 2):2} per match.
+Q: I missed {k:w}. So what did each one I went to cost?
+V: answer round({p} / ({g} - {k}), 2)
+A: {dec(p/(g - k), 2)}
+R: {dec(p/(g - k), 2):2} per game you actually saw.
+
+=== strava-elevation-goal
+g = 5000 | 8000 | 10000
+d = 500..4000 / 100
+r = 200..800 / 50
+if d < g
+Q: My climbing goal for the month is {g} m. I'm on {d}. If my rides average {r} m of climbing, how many more rides?
+V: answer ceiling(({g} - {d}) / {r})
+A: {ceil(Fraction(g - d, r))}
+R: {ceil(Fraction(g - d, r))} more rides.
+R: About {ceil(Fraction(g - d, r))} rides to hit {g} m.
+
+=== how-far-is-it
+v = 40..120 / 10
+m = 15..90 / 15
+Q: Took us {m} minutes at about {v} km/h, so how far away does she live?
+V: answer {v} km/h * {m} min in km
+A: {v*m/60} km
+R: About {v*m/60} km away.
+R: She's roughly {v*m/60} km from you.
+
+=== swim-mile-lengths
+L = 25 | 20 | 33
+Q: How many lengths of a {L} m pool is a mile swim?
+V: answer ceiling(1 mi / {L} m)
+A: {ceil(Fraction('1609.344')/L)}
+R: {ceil(Fraction('1609.344')/L)} lengths to make a full mile.
+R: You need {ceil(Fraction('1609.344')/L)} lengths.
+
+=== train-ticket-per-km
+p = 15..120
+d = 60..500 / 10
+Q: Paid {p} for a {d} km train ride, what's that per km in cents
+V: answer round({p} / {d} * 100, 1)
+A: {dec(p*100/d, 1)}
+R: About {dec(p*100/d, 1)} cents a km.
+R: {dec(p*100/d, 1)} cents per km.
+
+=== snooker-points-left
+r = 1..15
+also: 8, 27
+Q: Snooker: {r} red{r:s} left on the table. Each red can be followed by the black for 8 a go, and the colours at the end are worth 27. Most points still available?
+V: answer {r} * 8 + 27
+A: {r*8 + 27}
+R: {r*8 + 27} points still on.
+R: Up to {r*8 + 27} points left.
+
+=== weekly-swim-plan-growth
+a = 800..2000 / 100
+k = 100 | 200 | 250
+w = 4..10
+Q: I'm swimming {a} m a session and want to add {k} m every week. What will a session be in week {w}, counting now as week one?
+V: answer {a} m + ({w} - 1) * {k} m
+A: {a + (w - 1)*k} m
+R: {a + (w - 1)*k} m a session by week {w}.
+R: Week {w}: {a + (w - 1)*k} m.
+
+=== morning-routine-commute
+w = 360..450 / 5
+g = 30..75 / 5
+c = 20..60 / 5
+t = 510..570 / 5
+if t > w + g + c
+Q: Alarm at {w:t}, I need {g} minutes to get ready and the commute's {c} minutes. What time do I get to work?
+V: answer time({w//60}, {w%60}) + {g} min + {c} min
+A: time({(w + g + c)//60}, {(w + g + c)%60})
+R: You get in at {w + g + c:t}.
+R: At work by {w + g + c:t}.
+Q: I need to be in by {t:t}, can I snooze?
+V: answer time({t//60}, {t%60}) - (time({w//60}, {w%60}) + {g} min + {c} min)
+A: {t - w - g - c} min
+R: You've got {t - w - g - c} minutes of snooze.
+
+=== sprint-triathlon-run-pace
+d = 5
+m = 20..35
+s = 5..55 / 5
+Q: Did the {d} km run in my triathlon in {m} min {s} sec. Pace per km in seconds?
+V: answer ({m} min + {s} s) / {d} km * 1 km in s
+A: {(m*60 + s)/d} s
+R: {(m*60 + s)/d} seconds per km.
+R: You ran {(m*60 + s)/d} s a km.
+
+=== climbing-wall-ride
+f = 12..35
+n = 3..5
+t = 8..14
+Q: Uber to the climbing wall was {f} and day passes are {t} each. {words(n):c} of us went. What did it cost each of us all in?
+V: answer round({f} / {n} + {t}, 2)
+A: {dec(Fraction(f, n) + t, 2)}
+R: {dec(Fraction(f, n) + t, 2):2} each.
+R: About {dec(Fraction(f, n) + t, 2):2} per person, ride and pass.
+
+=== hours-of-training-month
+a = 3..7
+b = 30..90 / 15
+Q: I train {a:w} days a week, {b} minutes a time. Over four weeks how many hours is that?
+V: answer {a} * {b} min * 4 in h
+A: {a*b*4/60} h
+R: {a*b*4/60} hours of training.
+R: That's {a*b*4/60} hours over the four weeks.
+
+=== cable-car-groups
+n = 20..90
+c = 4 | 6 | 8
+t = 5..12
+Q: School group of {n} at the cable car. Each car takes {c} and the round trip is {t} minutes, with just one car running. How long till everyone's been up and back down, in minutes?
+V: answer ceiling({n} / {c}) * {t} min
+A: {ceil(Fraction(n, c))*t} min
+R: About {ceil(Fraction(n, c))*t} minutes.
+R: {ceil(Fraction(n, c))*t} minutes for the whole group.

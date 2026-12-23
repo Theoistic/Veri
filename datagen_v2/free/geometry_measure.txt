@@ -1,0 +1,2214 @@
+=== lawn-area
+l = 6..18
+w = 4..12
+if l > w
+Q: Our back garden is {l} m long and {w} m wide, how much grass is that?
+V: answer {l} m * {w} m
+A: {l*w} m^2
+R: That is {l*w} square metres of lawn.
+R: You have {l*w} m^2 of grass.
+=== fence-round
+l = 8..25
+w = 5..14
+if l > w
+Q: how much fencing to go all the way round a {l} by {w} metre paddock
+V: answer 2 * ({l} m + {w} m)
+A: {2*(l+w)} m
+R: You need {2*(l+w)} metres of fencing.
+R: It is {2*(l+w)} m all the way round.
+=== card-triangle
+b = 2..9
+h = 3..11
+Q: My daughter cut a triangle from card, base {b:w} cm and height {h} cm. Area?
+V: answer {b} * {h} / 2
+A: {b*h/2}
+R: The triangle covers {b*h/2} square centimetres.
+R: Its area is {b*h/2} cm squared.
+=== flooring-square
+s = 3..9
+Q: Square room, {s} m each side. Flooring needed in m^2?
+V: answer {s} m * {s} m
+A: {s*s} m^2
+R: You need {s*s} square metres of flooring.
+R: {s*s} m^2 will cover it.
+=== ribbon-frame
+s = 12..40 / 2
+also: 4
+Q: I want to glue ribbon round a square photo frame with sides of {s} cm. How long a piece?
+V: answer 4 * {s} cm
+A: {4*s} cm
+R: Cut {4*s} cm of ribbon.
+R: A piece {4*s} cm long will do.
+=== l-room
+a = 5..9
+b = 3..5
+c = 3..6
+d = 2..4
+Q: L-shaped living room: one part is {a} m by {b} m, the other {c} m by {d} m. Total floor?
+V: answer {a} * {b} + {c} * {d}
+A: {a*b+c*d}
+R: The floor is {a*b+c*d} square metres in all.
+R: Altogether that is {a*b+c*d} square metres of floor.
+=== shoebox
+l = 25..40
+w = 15..22
+h = 10..16
+Q: A shoebox measures {l} x {w} x {h} cm. What volume does it hold?
+V: answer {l} cm * {w} cm * {h} cm
+A: {l*w*h} cm^3
+R: It holds {l*w*h} cubic centimetres.
+R: The volume is {l*w*h} cm^3.
+=== pizza-area
+r = 4..9
+Q: Pizza with a radius of {r} inches, pi is 3.14, how much pizza is there in square inches?
+V: answer round(3.14 * {r}^2, 2)
+A: {dec(3.14*r*r,2)}
+R: There are {dec(3.14*r*r,2)} square inches of pizza.
+R: About {dec(3.14*r*r,2)} sq in.
+=== bike-wheel
+d = 20..28
+Q: bike wheel diameter {d} inches, pi = 3.14, how far does it roll in one turn?
+V: answer round(3.14 * {d}, 2)
+A: {dec(3.14*d,2)}
+R: One turn takes it {dec(3.14*d,2)} inches.
+R: It rolls {dec(3.14*d,2)} inches per turn.
+=== ladder-wall
+k = 1..2
+Q: The ladder's foot is {4*k} m from the wall and it reaches {3*k} m up. How long is the ladder?
+V: answer sqrt({4*k}^2 + {3*k}^2)
+A: {5*k}
+R: The ladder is {5*k} m long.
+R: It must be {5*k} metres.
+=== tv-diagonal
+w = 60..120 / 10
+h = 34..68 / 2
+let c = floor((w*w+h*h)**0.5*100)/100
+Q: A telly is {w} cm wide and {h} cm tall. Roughly how long is the diagonal? Two decimals is fine.
+V: answer estimate sqrt({w}^2 + {h}^2) to 2 digits
+A: ≈ {c}
+R: The diagonal is about {c} cm.
+R: Roughly {c} cm corner to corner.
+=== third-angle
+a = 35..80
+b = 40..75
+if a + b < 150
+also: 180
+Q: Two angles of a triangle are {a} degrees and {b} degrees. What is the third?
+V: answer 180 - {a} - {b}
+A: {180-a-b}
+R: The third angle is {180-a-b} degrees.
+R: It is {180-a-b}°.
+=== straight-line
+a = 25..155 / 5
+Q: angles on a straight line add up to 180. one is {a}, what's the other
+V: answer 180 - {a}
+A: {180-a}
+R: The other angle is {180-a} degrees.
+R: It is {180-a}°.
+=== isosceles-top
+t = 20..100 / 2
+also: 180, 2
+Q: In an isosceles triangle the top angle is {t} degrees. How big are the two equal base angles?
+V: answer (180 - {t}) / 2
+A: {(180-t)/2}
+R: Each base angle is {(180-t)/2} degrees.
+R: They are {(180-t)/2}° each.
+=== missing-side
+p = 30..60
+a = 8..14
+b = 7..13
+Q: The perimeter of my triangle is {p} cm, two sides are {a} and {b} cm. Third side?
+V: answer {p} - {a} - {b}
+A: {p-a-b}
+R: The third side is {p-a-b} cm.
+R: It measures {p-a-b} centimetres.
+=== width-from-area
+w = 4..9
+l = 7..15
+let area = l * w
+Q: Our rectangular patio is {area} square metres and {l} m long. What is its width?
+V: answer {area} / {l}
+A: {w}
+R: It is {w} metres wide.
+R: The width is {w} m.
+=== map-scale
+cm = 3..14
+k = 2..20
+Q: On the map, 1 cm stands for {k} km. Two towns are {cm} cm apart on it. How far apart really?
+V: answer {cm} * {k}
+A: {cm*k}
+R: They are {cm*k} km apart.
+R: The real distance is {cm*k} kilometres.
+=== plan-scale
+s = 20..100 / 10
+m = 2..9
+Q: Architect's plan is 1:{s}. A wall is {m} cm long on the paper, what is it in cm in real life?
+V: answer {m} * {s}
+A: {m*s}
+R: In real life the wall is {m*s} cm long.
+R: {m*s} cm.
+=== tiles-fit
+fl = 3..8
+tl = 10 | 20 | 25 | 50
+let n = (fl*100//tl)**2
+also: 100
+Q: floor {fl} m square, tiles {tl} cm square, how many tiles to cover it
+V: answer ({fl} * 100 div {tl}) * ({fl} * 100 div {tl})
+A: {n}
+R: You need {n} tiles.
+R: It takes {n} tiles to cover the floor.
+=== boxes-in-crate
+cl = 60..120 / 10
+bl = 10..30 / 10
+Q: How many {bl} cm cubes fit along one edge of a crate that's {cl} cm long?
+V: answer {cl} div {bl}
+A: {cl//bl}
+R: {cl//bl} cubes fit along that edge.
+R: You can line up {cl//bl} of them.
+=== double-side
+s = 3..12
+also: 4, 2
+Q: A square has sides of {s} cm. If I double the sides, how many times bigger is the area, and what is the new area?
+V: answer (times: 4, area: ({s} * 2) * ({s} * 2))
+A: (times: 4, area: {4*s*s})
+R: The area grows {4} times, to {4*s*s} square cm.
+R: It grows fourfold, to {4*s*s} cm squared.
+=== paint-wall
+w = 3..7
+h = 2..3
+p = 4..9
+Q: Wall is {w} m wide, {h} m high. Paint costs {p} a square metre. What will the paint cost?
+V: answer {w} * {h} * {p}
+A: {w*h*p}
+R: The paint will cost {w*h*p}.
+R: You are looking at {w*h*p} for paint.
+Q: And what would two coats cost in all?
+V: answer 2 * {w} * {h} * {p}
+A: {2*w*h*p}
+R: Two coats come to {2*w*h*p}.
+=== turf-order
+l = 8..15
+w = 5..9
+p = 3..7
+if l > w
+Q: Turf is £{p} per square metre and the lawn is {l} m by {w} m. What do I pay?
+V: answer {l} * {w} * {p}
+A: {l*w*p}
+R: You pay £{l*w*p}.
+R: That comes to £{l*w*p} for the turf.
+=== carpet-roll
+l = 4..7
+w = 3..5
+p = 12..30
+Q: How much will it cost to carpet my {l} m x {w} m bedroom at {p} euros per square metre
+V: answer {l} * {w} * {p}
+A: {l*w*p}
+R: The carpet will cost {l*w*p} euros.
+R: {l*w*p} euros for the whole bedroom.
+=== triangle-garden
+b = 6..16
+h = 4..12
+Q: Triangular flower bed, base {b} m, height {h} m, how many square metres to dig?
+V: answer {b} * {h} / 2
+A: {b*h/2}
+R: You dig {b*h/2} square metres.
+R: The bed is {b*h/2} m squared.
+=== circle-table
+d = 80..160 / 10
+Q: Round table with a diameter of {d} cm. Pi is 3.14. What's the distance round the edge?
+V: answer round(3.14 * {d}, 2)
+A: {dec(3.14*d,2)}
+R: The edge is {dec(3.14*d,2)} cm all round.
+R: Round the edge it is {dec(3.14*d,2)} cm.
+=== pond-area
+r = 2..6
+Q: A pond has radius {r:w} metres. With pi as 3.14 what area does the water cover?
+V: answer round(3.14 * {r}^2, 2)
+A: {dec(3.14*r*r,2)}
+R: The water covers {dec(3.14*r*r,2)} square metres.
+R: About {dec(3.14*r*r,2)} m squared.
+=== pi-estimate
+r = 3..10
+Q: use 3 for pi, circle of radius {r}, rough area?
+V: answer 3 * {r}^2
+A: {3*r*r}
+R: Roughly {3*r*r}.
+R: The rough area is {3*r*r}.
+=== fish-tank
+l = 50..100 / 10
+w = 25..40 / 5
+h = 30..50 / 5
+also: 1000
+Q: Fish tank {l} cm long, {w} cm wide and {h} cm tall. How many litres if 1000 cubic cm is a litre?
+V: answer {l} * {w} * {h} / 1000
+A: {l*w*h/1000}
+R: The tank holds {l*w*h/1000} litres.
+R: {l*w*h/1000} litres when it is full.
+=== sandbox
+l = 2..4
+w = 1..3
+d = 0.2..0.5 / 0.1
+if l > w
+Q: I'm building a sandpit, {l} m by {w} m, sand {d} m deep. How many cubic metres of sand do I need?
+V: answer {l} * {w} * {d}
+A: {l*w*d}
+R: You need {l*w*d} cubic metres of sand.
+R: Order {l*w*d} m cubed.
+=== cube-edge
+s = 3..9
+Q: Cube with edge {s}. Volume?
+V: answer {s} * {s} * {s}
+A: {s**3}
+R: The volume is {s**3}.
+R: {s**3} cubic units.
+=== cube-faces
+s = 4..12
+also: 6
+Q: How much wrapping paper to cover a cube-shaped gift with edge {s} cm? Six faces, no overlap.
+V: answer 6 * {s}^2
+A: {6*s*s}
+R: You need {6*s*s} square centimetres of paper.
+R: {6*s*s} cm squared will do it.
+=== area-side-round
+a = 7..15
+b = 5..12
+if a > b
+Q: Rectangle has area {a*b} cm^2 and one side {a} cm. What's the other side, and the perimeter?
+V: answer (side: {a*b} / {a}, way_round: 2 * ({a*b} / {a} + {a}))
+A: (side: {b}, way_round: {2*(a+b)})
+R: The other side is {b} cm and the way round is {2*(a+b)} cm.
+R: {b} cm for the side, and {2*(a+b)} cm round.
+=== swimming-lane
+l = 25..50 / 25
+w = 8..15
+Q: Pool is {l} m by {w} m. I swam round its edge once. How many metres did I swim?
+V: answer 2 * ({l} + {w})
+A: {2*(l+w)}
+R: You swam {2*(l+w)} metres.
+R: That was {2*(l+w)} m round the edge.
+=== fold-paper
+a = 21..30
+b = 15..21
+if a > b
+Q: Sheet of paper {a} cm by {b} cm. Area in square cm please
+V: answer {a} * {b}
+A: {a*b}
+R: It is {a*b} square centimetres.
+R: The sheet has {a*b} cm squared.
+=== stamp-grid
+a = 12..30
+also: 100
+Q: how many {a} cm squares can I cut from a strip 1 m long
+V: answer 100 div {a}
+A: {100//a}
+R: You can cut {100//a} squares.
+R: {100//a} fit along the strip.
+=== crate-stack
+bl = 3..6
+bw = 2..4
+bh = 2..3
+cl = 12..30
+cw = 8..16
+ch = 6..12
+if cl >= bl and cw >= bw and ch >= bh
+Q: Little blocks are {bl} x {bw} x {bh} cm. A tin is {cl} x {cw} x {ch} cm inside. Counting by volume only, how many whole blocks (rounding down) would fill it?
+V: answer ({cl} * {cw} * {ch}) div ({bl} * {bw} * {bh})
+A: {(cl*cw*ch)//(bl*bw*bh)}
+R: By volume, {(cl*cw*ch)//(bl*bw*bh)} blocks would fill it.
+R: About {(cl*cw*ch)//(bl*bw*bh)} blocks.
+=== half-side
+s = 6..20 / 2
+also: 4
+Q: What happens to the way round of a square of side {s} m when each side is halved? Give the new perimeter.
+V: answer 4 * ({s} / 2)
+A: {4*(s/2)}
+R: The new perimeter is {4*(s/2)} metres.
+R: It drops to {4*(s/2)} m.
+=== triple-side
+s = 2..7
+also: 3
+Q: Sides tripled on a square of side {s} cm. New area?
+V: answer ({s} * 3)^2
+A: {(3*s)**2}
+R: The new area is {(3*s)**2} cm squared.
+R: {(3*s)**2} square centimetres.
+=== height-doubled
+l = 3..8
+w = 2..5
+h = 2..6
+also: 2
+Q: A box is {l}, {w} and {h} cm. Make it twice as tall: volume now?
+V: answer {l} * {w} * {h} * 2
+A: {l*w*h*2}
+R: The volume is now {l*w*h*2} cubic centimetres.
+R: {l*w*h*2} cubic cm.
+=== tin-can
+r = 3..6
+h = 8..14
+Q: Soup tin, radius {r} cm, {h} cm tall, pi 3.14. How much soup does it hold in cubic cm?
+V: answer round(3.14 * {r}^2 * {h}, 2)
+A: {dec(3.14*r*r*h,2)}
+R: The tin holds {dec(3.14*r*r*h,2)} cubic centimetres.
+R: Around {dec(3.14*r*r*h,2)} cm cubed of soup.
+=== bucket-trip
+v = 8..20
+t = 100..400 / 20
+Q: My bucket holds {v} litres and the water butt holds {t} litres. How many bucketfuls fill the butt, counting a partly full last one?
+V: answer ceiling({t} / {v})
+A: {ceil(t/v)}
+R: You need {ceil(t/v)} bucketfuls.
+R: {ceil(t/v)} trips with the bucket.
+=== rug-in-room
+rl = 2..3
+rw = 1..2
+l = 4..6
+w = 3..5
+if l > w
+Q: Room is {l} by {w} m and the rug is {rl} by {rw} m. How much bare floor is left showing?
+V: answer {l} * {w} - {rl} * {rw}
+A: {l*w-rl*rw}
+R: {l*w-rl*rw} square metres of floor are left bare.
+R: You will still see {l*w-rl*rw} square metres of floor.
+=== window-glass
+w = 60..120 / 10
+h = 90..150 / 10
+p = 30..80 / 10
+also: 10000
+Q: Window pane's {w} cm by {h} cm, glazier charges {p} dollars per square metre. Total? (10000 square cm is a square metre)
+V: answer round({w} * {h} / 10000 * {p}, 2)
+A: {dec(w*h/10000*p,2)}
+R: It will cost {dec(w*h/10000*p,2)} dollars.
+R: The glazier will charge {dec(w*h/10000*p,2)} dollars.
+=== wall-bricks
+w = 3..6
+h = 2..3
+bl = 20..30 / 5
+also: 100
+Q: A wall {w} m long and {h} m high is built from bricks each {bl} cm long and 10 cm high. How many bricks in a layer along the wall, how many layers?
+V: answer (along: {w} * 100 div {bl}, layers: {h} * 100 div 10)
+A: (along: {w*100//bl}, layers: {h*10})
+R: {w*100//bl} bricks along and {h*10} layers.
+R: Each layer takes {w*100//bl} bricks, and there are {h*10} layers.
+=== scale-model
+k = 10 | 20 | 25 | 50
+m = 2..8
+also: 100
+Q: Our model car is 1/{k} scale. The real car's {m} metres long. How long is the model in cm?
+V: answer {m} * 100 / {k}
+A: {m*100/k}
+R: The model is {m*100/k} cm long.
+R: {m*100/k} centimetres.
+=== real-from-map
+sc = 25000 | 50000
+cm = 2..12
+also: 100
+Q: Walking map 1:{sc:,}. Path measures {cm} cm on it, what's that in real metres?
+V: answer {cm} * {sc} / 100
+A: {cm*sc/100}
+R: The path is {cm*sc/100} metres long.
+R: {cm*sc/100} m on the ground.
+=== trail-time
+cm = 4..15
+k = 2..5
+v = 3..5
+if (cm*k) % v == 0
+Q: Trail is {cm} cm on a map where 1 cm is {k} km. I hike {v} km/h. How long will it take, in hours?
+V: answer {cm} * {k} km / {v} km/h in h
+A: {cm*k//v} h
+R: It will take {cm*k/v} hours.
+R: About {cm*k/v} h of hiking.
+=== map-back
+d = 20..90 / 5
+k = 5 | 10 | 20
+Q: Two villages are {d} km apart. The map says 1 cm is {k} km. How many cm between them on the map?
+V: answer {d} / {k}
+A: {d/k}
+R: They are {d/k} cm apart on the map.
+R: {d/k} cm on paper.
+=== triangle-angle-ratio
+a = 40..70 / 10
+also: 180, 2
+Q: Triangle's angles: one's {a}, another is twice that. And the third?
+V: answer 180 - {a} - 2 * {a}
+A: {180-3*a}
+R: The third angle is {180-3*a} degrees.
+R: That leaves {180-3*a}°.
+=== right-angle-corner
+a = 20..70
+also: 90
+Q: What do I add to {a} degrees to get a right angle?
+V: answer 90 - {a}
+A: {90-a}
+R: You add {90-a} degrees.
+R: The missing part is {90-a}°.
+=== full-turn
+a = 100..290 / 10
+Q: A dial's turned {a} degrees. How many more degrees to complete a full circle of 360?
+V: answer 360 - {a}
+A: {360-a}
+R: {360-a} degrees more.
+R: You still need {360-a}° to go.
+=== parallelogram
+b = 6..15
+h = 3..9
+Q: Slanted parallelogram tile: base {b} cm, straight-up height {h} cm. Area?
+V: answer {b} * {h}
+A: {b*h}
+R: The tile's area is {b*h} square centimetres.
+R: {b*h} cm squared.
+=== trapezium
+a = 4..8
+b = 9..14
+h = 3..6
+Q: Garden bed shaped like a trapezium: parallel sides {a} m and {b} m, {h} m apart. How big is it?
+V: answer ({a} + {b}) * {h} / 2
+A: {(a+b)*h/2}
+R: It is {(a+b)*h/2} square metres.
+R: The bed covers {(a+b)*h/2} m squared.
+=== shelf-boards
+n = 3..8
+l = 60..120 / 10
+also: 100
+Q: Joe needs {n:w} planks each {l} cm. How many metres of timber is that altogether?
+V: answer {n} * {l} / 100
+A: {n*l/100}
+R: Joe needs {n*l/100} metres of timber.
+R: {n*l/100} m in total.
+=== picture-border
+w = 30..50
+h = 20..30
+b = 2..4
+also: 2
+Q: Frame glass is {w} by {h} cm and the wooden border is {b} cm wide on every side. What is the outer width and height?
+V: answer (width: {w} + 2 * {b}, height: {h} + 2 * {b})
+A: (width: {w+2*b}, height: {h+2*b})
+R: The outer frame is {w+2*b} cm wide and {h+2*b} cm high.
+R: {w+2*b} cm by {h+2*b} cm.
+=== path-around
+l = 8..14
+w = 5..9
+p = 1..2
+also: 2
+Q: A path {p} m wide is laid right around a {l} by {w} m lawn, outside it. What's the area of the path?
+V: answer ({l} + 2 * {p}) * ({w} + 2 * {p}) - {l} * {w}
+A: {(l+2*p)*(w+2*p)-l*w}
+R: The path covers {(l+2*p)*(w+2*p)-l*w} square metres.
+R: {(l+2*p)*(w+2*p)-l*w} m squared of path.
+=== quarter-room
+l = 4..8
+w = 4..6
+also: 4
+Q: Tiling only a quarter of a {l} m by {w} m bathroom floor, how many square metres is that?
+V: answer {l} * {w} / 4
+A: {l*w/4}
+R: A quarter of the floor is {l*w/4} square metres.
+R: {l*w/4} m squared.
+=== half-triangle
+b = 10..30 / 2
+h = 6..16 / 2
+Q: sail: base {b} ft, height {h} ft. square feet of cloth?
+V: answer {b} * {h} / 2
+A: {b*h/2}
+R: You need {b*h/2} square feet of cloth.
+R: {b*h/2} sq ft.
+=== bigger-box
+a = 2..5
+also: 2, 3
+Q: A cube-shaped crate has edge {a} m. A second crate has edges twice as long. By how much does the volume of the big one exceed the small?
+V: answer ({a} * 2)^3 - {a}^3
+A: {(2*a)**3-a**3}
+R: The big crate holds {(2*a)**3-a**3} cubic metres more.
+R: It is {(2*a)**3-a**3} m cubed bigger.
+=== dbl-cube
+a = 2..6
+also: 2, 3
+Q: If every edge of a cube of side {a} doubles, how many times more volume is there?
+V: answer (({a} * 2)^3) / {a}^3
+A: 8
+R: The volume becomes 8 times bigger.
+R: Eight times as much.
+=== dbl-circle
+r = 3..9
+also: 2
+Q: Radius {r} circle then radius doubled, pi 3.14, how much extra area is the bigger circle?
+V: answer round(3.14 * ({r} * 2)^2 - 3.14 * {r}^2, 2)
+A: {dec(3.14*(2*r)**2-3.14*r*r,2)}
+R: The bigger circle has {dec(3.14*(2*r)**2-3.14*r*r,2)} more area.
+R: {dec(3.14*(2*r)**2-3.14*r*r,2)} extra square units.
+=== pizza-vs
+a = 8..12
+b = 14..18
+also: 2
+Q: I'm choosing between a {a} inch pizza and a {b} inch one, both round, and the sizes are diameters. Take pi as 3.14. Which has more pizza and by how many square inches?
+V: answer (bigger: if 3.14 * ({a} / 2)^2 > 3.14 * ({b} / 2)^2 then "the {a} inch" else "the {b} inch", by: round(abs(3.14 * ({a} / 2)^2 - 3.14 * ({b} / 2)^2), 2))
+A: (bigger: "the {b} inch", by: {dec(3.14*(b/2)**2-3.14*(a/2)**2,2)})
+R: The {b} inch has more, by {dec(3.14*(b/2)**2-3.14*(a/2)**2,2)} square inches.
+R: Go for the {b} inch, it has {dec(3.14*(b/2)**2-3.14*(a/2)**2,2)} square inches extra.
+=== rect-compare
+a = 12..20
+b = 6..10
+c = 8..14
+d = 8..14
+if a * b != c * d
+Q: Which is larger, a {a} x {b} m plot or a {c} x {d} m plot, and by how many square metres?
+V: answer (larger: if {a} * {b} > {c} * {d} then "the {a} by {b}" else "the {c} by {d}", by: abs({a} * {b} - {c} * {d}))
+A: (larger: "{'the %d by %d' % (a,b) if a*b>c*d else 'the %d by %d' % (c,d)}", by: {abs(a*b-c*d)})
+R: {"The %d by %d" % (a,b) if a*b>c*d else "The %d by %d" % (c,d)} is larger by {abs(a*b-c*d)} square metres.
+R: {abs(a*b-c*d)} square metres bigger is {"the %d by %d" % (a,b) if a*b>c*d else "the %d by %d" % (c,d)}.
+=== fits-shelf
+l = 30..60
+w = 20..40
+sl = 40..70
+sw = 25..35
+Q: Will a box {l} cm long and {w} cm deep go on a shelf that's {sl} cm by {sw} cm?
+V: answer (fits: {l} <= {sl} and {w} <= {sw})
+A: (fits: {"true" if l<=sl and w<=sw else "false"})
+R: {"Yes" if l<=sl and w<=sw else "No"}, it {"fits" if l<=sl and w<=sw else "does not fit"} on the shelf.
+R: {"Yes" if l<=sl and w<=sw else "No"}, {"it goes on" if l<=sl and w<=sw else "it will not go on"} that shelf.
+=== skirting-board
+l = 4..7
+w = 3..5
+d = 1
+let p = 2 * (l + w)
+also: 2
+Q: Fitting skirting along all four walls of a {l} m by {w} m room, but there's a {d} m doorway with none. How many metres of board?
+V: answer 2 * ({l} + {w}) - {d}
+A: {p-d}
+R: You need {p-d} metres of skirting board.
+R: Buy {p-d} m.
+=== kid-rectangle
+l = 4..12
+w = 2..9
+if l > w
+Q: my teacher says rectangle is {l} long {w} short, what is area
+V: answer {l} * {w}
+A: {l*w}
+R: The area is {l*w}.
+R: Multiply them and you get {l*w}.
+=== esl-perimeter
+a = 5..15
+b = 3..9
+also: 2
+Q: I have a table with one side {a} dm and other side {b} dm. How much is all four sides together?
+V: answer 2 * ({a} + {b})
+A: {2*(a+b)}
+R: All four sides together are {2*(a+b)} dm.
+R: {2*(a+b)} decimetres in total.
+=== joiner-volume
+l = 180..240 / 10
+w = 40..60 / 10
+t = 2..5
+Q: Plank sizes: {l} long, {w} wide, {t} thick, all in cm. Cubic cm of wood in one?
+V: answer {l} * {w} * {t}
+A: {l*w*t}
+R: One plank has {l*w*t} cubic centimetres of wood.
+R: {l*w*t} cubic cm.
+=== sheep-pen
+n = 2..6
+also: 4
+Q: The farmer put up a pen. Each of its {n:w} equal square sections is 4 m by 4 m. Total area?
+V: answer {n} * 4 * 4
+A: {16*n}
+R: The pen covers {16*n} square metres.
+R: {16*n} m squared in all.
+=== bath-fill
+l = 150..170 / 5
+w = 65..75 / 5
+d = 30..40 / 5
+also: 1000
+Q: Bath: {l} cm x {w} cm and the water {d} cm deep. How many litres of water (1000 cm^3 = 1 litre)?
+V: answer {l} * {w} * {d} / 1000
+A: {l*w*d/1000}
+R: The bath holds {l*w*d/1000} litres of water.
+R: That is {l*w*d/1000} litres.
+=== grid-squares
+n = 4..9
+Q: How many little squares in a {n} by {n} grid
+V: answer {n} * {n}
+A: {n*n}
+R: There are {n*n} squares.
+R: {n*n} in all.
+=== big-square-count
+big = 60..120 / 20
+small = 10 | 20
+let k = (big//small)**2
+Q: A square tile {big} cm on a side is to be cut into smaller squares of {small} cm. How many pieces will it give?
+V: answer ({big} div {small}) * ({big} div {small})
+A: {k}
+R: It gives {k} small squares.
+R: You get {k} pieces.
+=== bunting
+l = 6..12
+s = 15..30 / 5
+also: 100
+Q: A flag of the bunting is {s} cm wide. Rope is {l} m long. How many flags fit with no gaps between?
+V: answer {l} * 100 div {s}
+A: {l*100//s}
+R: {l*100//s} flags fit on the rope.
+R: You can hang {l*100//s} flags.
+=== bag-of-rice
+l = 20..30
+w = 12..18
+h = 8..12
+Q: How many 1000 cm^3 bags of rice would fill a cupboard {l}cm x {w}cm x {h}cm, going just by volume?
+V: answer ({l} * {w} * {h}) div 1000
+A: {(l*w*h)//1000}
+R: By volume {(l*w*h)//1000} bags would fill it.
+R: Roughly {(l*w*h)//1000} bags.
+=== gold-triangle
+a = 50..80 / 10
+b = 50..80 / 10
+let c = 180 - a - b
+if c > 10
+also: 180
+Q: A triangle with angles of {a}° and {b}°. The remaining one?
+V: answer 180 - {a} - {b}
+A: {c}
+R: The remaining angle is {c}°.
+R: {c} degrees.
+=== exterior
+a = 50..120 / 5
+also: 180
+Q: One angle on a straight line is {a}. I want the angle next to it. And what about the angle opposite it?
+V: answer (next: 180 - {a}, opposite: {a})
+A: (next: {180-a}, opposite: {a})
+R: The next angle is {180-a} degrees and the opposite one is {a} degrees.
+R: {180-a} degrees next to it, {a} degrees opposite.
+=== quad-angles
+a = 70..110 / 5
+b = 80..100 / 5
+c = 70..110 / 5
+Q: Four-sided shape, angles add to 360. Three of them are {a}, {b} and {c}. Last one?
+V: answer 360 - {a} - {b} - {c}
+A: {360-a-b-c}
+R: The last angle is {360-a-b-c} degrees.
+R: It must be {360-a-b-c}°.
+=== roof-pitch
+a = 25..45 / 5
+also: 180, 2
+Q: Roof truss has a base angle of {a} degrees at each end, so what's the angle at the peak?
+V: answer 180 - 2 * {a}
+A: {180-2*a}
+R: The peak angle is {180-2*a} degrees.
+R: {180-2*a}° at the top.
+=== ramp-rise
+h = 0.1..0.5 / 0.1
+Q: Wheelchair ramp climbs {h} m and the horizontal run is 12 times that. How long is the run, in metres?
+V: answer {h} * 12
+A: {h*12}
+R: The run is {h*12} metres.
+R: It needs {h*12} m of run.
+=== diagonal-brace
+k = 2..5
+Q: To brace a gate frame, a diagonal goes across a rectangle. With sides {3*k} and {4*k} feet, how long is the brace?
+V: answer sqrt({3*k}^2 + {4*k}^2)
+A: {5*k}
+R: The brace is {5*k} feet.
+R: {5*k} ft long.
+=== flagpole
+k = 1..5
+Q: guy wire from top of flagpole {12*k} m high to a spot {5*k} m from its base, wire length?
+V: answer sqrt({12*k}^2 + {5*k}^2)
+A: {13*k}
+R: The wire is {13*k} m long.
+R: You need {13*k} metres of wire.
+=== leg-from-hyp
+k = 1..4
+Q: Hypotenuse of right triangle is {5*k}, one short side is {3*k}. What is the other short side?
+V: answer sqrt({5*k}^2 - {3*k}^2)
+A: {4*k}
+R: The other short side is {4*k}.
+R: It is {4*k}.
+=== shortcut-field
+k = 20..60 / 10
+Q: Walking round a field costs {3*k/10} m east then {4*k/10} m north. Cutting straight across, how many metres is it?
+V: answer sqrt({3*k/10}^2 + {4*k/10}^2)
+A: {5*k/10}
+R: The straight path is {5*k/10} metres.
+R: Cut across for {5*k/10} m.
+=== screen-size
+w = 16
+h = 9
+k = 3..8
+Q: My monitor is {16*k} cm wide and {9*k} cm tall, so what's the area in sq cm?
+V: answer {16*k} * {9*k}
+A: {144*k*k}
+R: The screen area is {144*k*k} square centimetres.
+R: {144*k*k} cm squared.
+=== picnic-cloth
+s = 1..2 / 0.5
+Q: A square cloth is {s} m a side. Area in square metres, please.
+V: answer {s} * {s}
+A: {s*s}
+R: The cloth is {s*s} square metres.
+R: {s*s} square metres in all.
+=== vol-pool
+l = 8..12
+w = 4..6
+d = 1.2..2.0 / 0.2
+Q: Garden pool, {l} m by {w} m, filled to {d} m deep. How many cubic metres of water?
+V: answer {l} * {w} * {d}
+A: {l*w*d}
+R: The pool holds {l*w*d} cubic metres.
+R: {l*w*d} m cubed of water.
+=== fill-time
+l = 4..6
+w = 3..4
+d = 1..2
+r = 2..6
+if (l*w*d) % r == 0
+Q: A tank of {l} m by {w} m by {d} m is filled by a hose at {r} cubic metres an hour. How many hours until full?
+V: answer {l} * {w} * {d} / {r}
+A: {l*w*d/r}
+R: It takes {l*w*d/r} hours.
+R: Full after {l*w*d/r} h.
+=== cost-by-area
+a = 20..60
+p = 15..45
+Q: Cleaning firm charges {p} kr per square metre. My shop floor is {a} square metres. Price?
+V: answer {a} * {p}
+A: {a*p}
+R: It will cost {a*p} kr.
+R: The cleaning costs {a*p} kr.
+=== triangle-roof
+b = 6..10
+h = 2..4
+p = 8..15
+Q: Gable end is a triangle, {b} m base and {h} m high. Cladding is {p} quid a square metre. Cost?
+V: answer {b} * {h} / 2 * {p}
+A: {b*h/2*p}
+R: The cladding will cost {b*h/2*p} quid.
+R: {b*h/2*p} quid for the gable.
+=== round-garden
+r = 3..8
+Q: What's the area of a circular flowerbed with a radius of {r} m? Use pi = 3.14.
+V: answer round(3.14 * {r}^2, 2)
+A: {dec(3.14*r*r,2)}
+R: The flowerbed is {dec(3.14*r*r,2)} square metres.
+R: {dec(3.14*r*r,2)} m squared.
+=== radius-diam
+d = 10..40 / 2
+Q: A coin is {d} mm across. Pi = 3.14. What's its circumference?
+V: answer round(3.14 * {d}, 2)
+A: {dec(3.14*d,2)}
+R: The circumference is {dec(3.14*d,2)} mm.
+R: About {dec(3.14*d,2)} mm round.
+=== half-circle
+r = 4..12
+also: 2
+Q: Semicircular window with a radius of {r} dm. Pi 3.14. What area of glass?
+V: answer round(3.14 * {r}^2 / 2, 2)
+A: {dec(3.14*r*r/2,2)}
+R: The glass area is {dec(3.14*r*r/2,2)} square decimetres.
+R: {dec(3.14*r*r/2,2)} dm squared.
+=== wheel-turns
+d = 60..70
+k = 2..5
+Q: A wheel of diameter {d} cm rolls along. With pi as 3.14, how far does it go in {k:w} turns?
+V: answer round(3.14 * {d} * {k}, 2)
+A: {dec(3.14*d*k,2)}
+R: It goes {dec(3.14*d*k,2)} cm.
+R: In {k:w} turns it rolls {dec(3.14*d*k,2)} cm.
+=== coaster-set
+r = 4..6
+n = 4 | 6 | 8
+Q: {n} round coasters of radius {r} cm: all together how much table do they cover, pi 3.14?
+V: answer round({n} * 3.14 * {r}^2, 2)
+A: {dec(n*3.14*r*r,2)}
+R: They cover {dec(n*3.14*r*r,2)} square centimetres.
+R: {dec(n*3.14*r*r,2)} cm squared together.
+=== fraction-of-field
+l = 40..90 / 10
+w = 20..50 / 10
+f = 2 | 4 | 5
+Q: A field is {l} m by {w} m. It is split into {f} equal strips and one strip is sown with wheat. What area is that?
+V: answer {l} * {w} / {f}
+A: {l*w/f}
+R: The wheat takes {l*w/f} square metres.
+R: {l*w/f} m squared.
+=== hundred-cm
+m = 2..9
+also: 10000
+Q: how many square cm is {m} square metres
+V: answer {m} * 10000
+A: {m*10000}
+R: That is {m*10000} square centimetres.
+R: {m*10000} square cm.
+=== km-hectares
+l = 200..900 / 100
+w = 100..400 / 100
+also: 10000
+Q: Farm is {l} m long and {w} m wide. How many hectares if one hectare is 10000 square metres?
+V: answer {l} * {w} / 10000
+A: {l*w/10000}
+R: The farm is {l*w/10000} hectares.
+R: That is {l*w/10000} ha.
+=== sail-two
+b = 2..5
+h = 3..8
+also: 2
+Q: How much cloth for two identical triangular sails, base {b} m and height {h} m each?
+V: answer 2 * {b} * {h} / 2
+A: {b*h}
+R: You need {b*h} square metres for the pair.
+R: {b*h} m squared for both.
+=== sticker-sheet
+w = 24..30
+h = 18..24
+sw = 3..6
+sh = 3..6
+Q: Sticker sheet is {w} cm wide and {h} cm tall; each sticker is {sw} by {sh} cm. How many whole stickers fit in rows and columns, all the same way round?
+V: answer ({w} div {sw}) * ({h} div {sh})
+A: {(w//sw)*(h//sh)}
+R: The sheet holds {(w//sw)*(h//sh)} stickers.
+R: {(w//sw)*(h//sh)} of them fit.
+=== skip-the-bit
+l = 12..30
+w = 6..14
+if l > w
+also: 2
+Q: Quick one: {l}m by {w}m yard, how many metres of wall around the edge?
+V: answer 2 * ({l} + {w})
+A: {2*(l+w)}
+R: There are {2*(l+w)} metres of wall.
+R: {2*(l+w)} m around the edge.
+=== yard-two
+l = 12..30
+w = 6..14
+if l > w
+also: 2
+Q: Hi, I run a car park that is {l} metres by {w}. I need the surface area for a quote, and also the length of kerb along all four sides.
+V: answer (area: {l} * {w}, kerb: 2 * ({l} + {w}))
+A: (area: {l*w}, kerb: {2*(l+w)})
+R: The area is {l*w} square metres and the kerb is {2*(l+w)} metres.
+R: You get {l*w} square metres of surface and {2*(l+w)} m of kerb.
+=== half-baked
+b = 8..20 / 2
+h = 5..9
+Q: Half a sandwich is a triangle, one edge {b} cm, height {h} cm. Area of the triangle?
+V: answer {b} * {h} / 2
+A: {b*h/2}
+R: The triangle has an area of {b*h/2} square centimetres.
+R: {b*h/2} cm squared.
+=== three-sides
+a = 6..12
+b = 7..13
+c = 8..14
+if a + b > c and a + c > b and b + c > a
+Q: Triangular paddock with sides {a} m, {b} m and {c} m. Walking its whole boundary, how far is that?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: The boundary is {a+b+c} metres.
+R: You walk {a+b+c} m.
+=== equilateral
+s = 4..15
+also: 3
+Q: Equilateral triangle sign with sides of {s:w} dm. What's the way round it?
+V: answer 3 * {s}
+A: {3*s}
+R: The way round is {3*s} dm.
+R: {3*s} decimetres.
+=== regular-hex
+s = 5..20
+also: 6
+Q: Hexagon with six equal edges of {s} cm. Perimeter?
+V: answer 6 * {s}
+A: {6*s}
+R: The perimeter is {6*s} cm.
+R: {6*s} cm all round.
+=== side-from-perimeter
+p = 24..80 / 4
+also: 4
+Q: My square veg patch needs {p} m of edging to go round it. How long is each side?
+V: answer {p} / 4
+A: {p/4}
+R: Each side is {p/4} metres.
+R: {p/4} m a side.
+=== rect-unknown
+l = 8..20
+w = 4..9
+if l > w
+also: 2
+Q: A rectangular lawn has a way round of {2*(l+w)} m and is {l} m long. Find its width.
+V: answer {2*(l+w)} / 2 - {l}
+A: {w}
+R: The lawn is {w} m wide.
+R: Its width is {w} metres.
+=== missing-width
+l = 6..15
+w = 3..8
+let a = l * w
+Q: area of a rectangle is {a}, width {w}. how long?
+V: answer {a} / {w}
+A: {l}
+R: It is {l} long.
+R: The length is {l}.
+=== two-unknown-rect
+w = 3..9
+let l = 2 * w
+also: 100, 2
+Q: A rectangular plot is twice as long as it is wide, and the way round is {2*(l+w)} m. How long and how wide?
+V: answer find len, wid in 1..100
+  where len = 2 * wid
+    and 2 * (len + wid) = {2*(l+w)}
+A: 1 solution len = {l}, wid = {w}
+R: The plot is {l} m long and {w} m wide.
+R: {w} m wide and {l} m long.
+=== area-guess
+a = 5..12
+b = 3..8
+also: 2
+Q: Rectangle is {a} wide and {b} high. Is the area bigger than the way round?
+V: answer (bigger: {a} * {b} > 2 * ({a} + {b}))
+A: (bigger: {"true" if a*b>2*(a+b) else "false"})
+R: {"Yes" if a*b>2*(a+b) else "No"}, the area is {"bigger" if a*b>2*(a+b) else "not bigger"} than the way round.
+R: {"Yes" if a*b>2*(a+b) else "No"}, going by the numbers.
+=== sum-angles
+n = 3 | 4 | 5 | 6
+also: 180, 2
+Q: Angles inside a polygon with {n} sides add to 180 times two fewer than the sides. What's the total for {n}?
+V: answer 180 * ({n} - 2)
+A: {180*(n-2)}
+R: The angles add to {180*(n-2)} degrees.
+R: {180*(n-2)}°.
+=== clock-angle
+h = 1..11
+Q: At {h} o'clock the hands of a clock are some angle apart. Each hour mark is 30 degrees. How many degrees between the hands?
+V: answer {h} * 30
+A: {30*h}
+R: They are {30*h} degrees apart.
+R: {30*h}°.
+=== quarter-turn
+n = 2..7
+Q: A robot turns {n:w} quarter turns clockwise. How many degrees is that in all, if a quarter turn is 90?
+V: answer {n} * 90
+A: {n*90}
+R: That is {n*90} degrees.
+R: {n*90}° altogether.
+=== fit-fence-posts
+l = 20..60 / 5
+g = 2..5
+also: 1
+Q: Posts go every {g} metres along a straight fence {l} m long, with a post at both ends. How many posts?
+V: answer {l} div {g} + 1
+A: {l//g+1}
+R: You need {l//g+1} posts.
+R: {l//g+1} posts altogether.
+=== trees-around
+l = 12..30 / 2
+w = 8..16 / 2
+g = 2
+also: 2
+Q: Plant a tree every {g} metres round a {l} m by {w} m orchard edge. How many trees?
+V: answer 2 * ({l} + {w}) div {g}
+A: {2*(l+w)//g}
+R: You need {2*(l+w)//g} trees.
+R: {2*(l+w)//g} trees all the way round.
+=== tiles-priced
+l = 3..5
+w = 2..4
+t = 20 | 25 | 50
+p = 1.20..2.40 / 0.20
+also: 100
+Q: bathroom {l} m by {w} m, tiles are {t} cm squares at {p} each. what will the tiles cost
+V: answer round(({l} * 100 div {t}) * ({w} * 100 div {t}) * {p}, 2)
+A: {dec(((l*100)//t)*((w*100)//t)*p,2)}
+R: The tiles will cost {dec(((l*100)//t)*((w*100)//t)*p,2)}.
+R: Expect {dec(((l*100)//t)*((w*100)//t)*p,2)} for the tiles.
+=== paving
+s = 30 | 40 | 50
+l = 2..4
+w = 2..3
+also: 100
+if (l*100) % s == 0 and (w*100) % s == 0
+Q: patio {l} x {w} metres, slabs are {s} cm square. Slabs needed? Everything divides evenly.
+V: answer ({l} * 100 / {s}) * ({w} * 100 / {s})
+A: {(l*100//s)*(w*100//s)}
+R: You need {(l*100//s)*(w*100//s)} slabs.
+R: {(l*100//s)*(w*100//s)} slabs.
+=== sheets-per-wall
+wl = 4 | 6 | 8
+ww = 2..3
+sl = 2
+sw = 1
+Q: How many boards of {sl} m by {sw} m does it take to cover a wall {wl} m wide and {ww} m high?
+V: answer ({wl} * {ww}) / ({sl} * {sw})
+A: {wl*ww//(sl*sw)}
+R: It takes {wl*ww//(sl*sw)} boards.
+R: You will use {wl*ww//(sl*sw)} boards.
+=== enough-paint
+w = 4..8
+h = 2..3
+c = 6..14
+Q: One tin of paint covers {c} square metres. I have one tin and a wall {w} m by {h} m. Is that enough for one coat?
+V: answer (enough: {w} * {h} <= {c}, wall: {w} * {h})
+A: (enough: {"true" if w*h<=c else "false"}, wall: {w*h})
+R: {"Yes" if w*h<=c else "No"}, the wall is {w*h} square metres.
+R: {"Yes" if w*h<=c else "No"}, the wall comes to {w*h} square metres.
+=== tins-needed
+w = 5..9
+h = 2..3
+c = 5..9
+let a = w * h
+Q: Wall {w} m wide, {h} m high, and each tin covers {c} m². How many tins do I have to buy?
+V: answer ceiling({w} * {h} / {c})
+A: {ceil(a/c)}
+R: You have to buy {ceil(a/c)} tins.
+R: {ceil(a/c)} tins.
+=== lawn-seed
+l = 10..20
+w = 6..12
+g = 30..50 / 5
+Q: Seed is spread at {g} grams per square metre. For my {l} by {w} metre lawn how many grams?
+V: answer {l} * {w} * {g}
+A: {l*w*g}
+R: You need {l*w*g} grams of seed.
+R: {l*w*g} g.
+=== kg-seed
+l = 10..20
+w = 6..12
+g = 30..50 / 5
+Q: And how many kilos is that for a {l} x {w} m lawn at {g} g per square metre?
+V: answer {l} * {w} * {g} g in kg
+A: {l*w*g/1000} kg
+R: That is {l*w*g/1000} kilos of seed.
+R: {l*w*g/1000} kg.
+=== concrete-slab
+l = 3..6
+w = 2..4
+t = 10..20 / 5
+also: 100
+Q: Concrete slab {l} m x {w} m, {t} cm thick. Cubic metres of concrete? (100 cm in a metre)
+V: answer {l} * {w} * {t} / 100
+A: {l*w*t/100}
+R: You need {l*w*t/100} cubic metres.
+R: {l*w*t/100} m cubed of concrete.
+=== soil-bags
+l = 2..4
+w = 1..2
+d = 20..30 / 10
+b = 40..60 / 10
+also: 100, 1000
+Q: bed {l} m x {w} m, soil {d} cm deep, bags hold {b} litres. 1 cubic metre = 1000 litres. How many bags (whole bags)?
+V: answer ceiling({l} * {w} * {d} / 100 * 1000 / {b})
+A: {ceil(l*w*d/100*1000/b)}
+R: You need {ceil(l*w*d/100*1000/b)} bags.
+R: Buy {ceil(l*w*d/100*1000/b)} bags of soil.
+=== litre-cube
+s = 10
+k = 2..5
+Q: Cube-shaped water tank {k} dm on each side. How many litres? 1 cubic dm is a litre.
+V: answer {k} * {k} * {k}
+A: {k**3}
+R: It holds {k**3} litres.
+R: {k**3} litres.
+=== how-many-small-cubes
+a = 2..6
+b = 1..3
+also: 3
+Q: How many cubes of side {b} cm fit in a cube of side {a*b} cm?
+V: answer ({a*b} div {b}) * ({a*b} div {b}) * ({a*b} div {b})
+A: {a**3}
+R: {a**3} cubes fit.
+R: It takes {a**3} small cubes to fill it.
+=== double-both
+l = 3..9
+w = 2..7
+also: 2
+Q: If I double both length and width of a {l} by {w} room, what's the new floor area?
+V: answer ({l} * 2) * ({w} * 2)
+A: {4*l*w}
+R: The new floor area is {4*l*w}.
+R: It would be {4*l*w}.
+=== double-ratio
+l = 3..9
+w = 2..7
+also: 2
+Q: I double both sides of a {l} by {w} rectangle. By how many square units is the new area bigger than the old one?
+V: answer ({l} * 2) * ({w} * 2) - {l} * {w}
+A: {3*l*w}
+R: It is {3*l*w} square units bigger.
+R: The new area is {3*l*w} square units larger.
+=== dbl-perimeter
+l = 3..9
+w = 2..7
+also: 2
+Q: Perimeter of a {l} by {w} rectangle, then of one with both sides doubled?
+V: answer (before: 2 * ({l} + {w}), after: 2 * ({l} * 2 + {w} * 2))
+A: (before: {2*(l+w)}, after: {4*(l+w)})
+R: It goes from {2*(l+w)} to {4*(l+w)}.
+R: Before {2*(l+w)}, after {4*(l+w)}.
+=== dbl-height-cyl
+r = 2..5
+h = 4..9
+also: 2
+Q: A can has radius {r} and height {h}. Another has the same radius and double the height. How much more volume, using 3.14 for pi?
+V: answer round(3.14 * {r}^2 * ({h} * 2) - 3.14 * {r}^2 * {h}, 2)
+A: {dec(3.14*r*r*h,2)}
+R: The tall one holds {dec(3.14*r*r*h,2)} more.
+R: {dec(3.14*r*r*h,2)} extra.
+=== scale-poster
+w = 20..40
+f = 2..5
+Q: Print a poster {f:w} times as big in each direction as one that is {w} cm wide. How wide does it get?
+V: answer {w} * {f}
+A: {w*f}
+R: It gets {w*f} cm wide.
+R: The poster is {w*f} cm wide.
+=== floor-plan
+a = 4..9
+b = 3..6
+s = 50
+also: 100
+Q: On a plan drawn at 1:{s}, a room is {a} cm by {b} cm. What are the real sides in metres? Give both.
+V: answer (long: {a} * {s} / 100, short: {b} * {s} / 100)
+A: (long: {a*s/100}, short: {b*s/100})
+R: The room is {a*s/100} m by {b*s/100} m.
+R: {a*s/100} metres long and {b*s/100} metres wide.
+=== plan-area
+a = 4..9
+b = 3..6
+Q: Floor plan says 1 cm is 1 m. The living room is drawn {a} cm by {b} cm. Real area?
+V: answer {a} * {b}
+A: {a*b}
+R: The real room is {a*b} square metres.
+R: {a*b} m squared.
+=== ruler-map
+k = 2 | 5 | 10
+d = 3..9
+Q: how long is {d} cm on a map that shows 1 cm as {k} km, in km
+V: answer {d} * {k}
+A: {d*k}
+R: It is {d*k} km.
+R: {d*k} kilometres.
+=== road-scale
+cm = 3..12
+if (cm*8*60) % 80 == 0
+Q: The route on our road map measures {cm:w} centimetres, and the scale bar says 1 cm = 8 km. At 80 km/h, how long does the drive take in minutes?
+V: answer {cm} * 8 km / 80 km/h in min
+A: {cm*8*60/80} min
+R: The drive takes {cm*8*60/80} minutes.
+R: About {cm*8*60/80} minutes.
+=== stairs-height
+n = 10..16
+r = 17..19
+also: 100
+Q: The staircase has {n} steps and each rises {r} cm, how high is the climb in metres?
+V: answer {n} * {r} / 100
+A: {n*r/100}
+R: The stairs rise {n*r/100} metres.
+R: {n*r/100} m up.
+=== door-fit
+h = 190..210 / 5
+w = 70..100 / 10
+dh = 195..215 / 5
+dw = 75..95 / 10
+Q: Fridge is {h} cm high and {w} cm wide; the door opening is {dh} high, {dw} wide, also in cm. Does it go through upright?
+V: answer (fits: {h} <= {dh} and {w} <= {dw})
+A: (fits: {"true" if h<=dh and w<=dw else "false"})
+R: {"Yes" if h<=dh and w<=dw else "No"}, it {"goes through" if h<=dh and w<=dw else "does not go through"}.
+R: {"Yes" if h<=dh and w<=dw else "No"}, upright it {"fits" if h<=dh and w<=dw else "will not fit"}.
+=== book-stack
+n = 8..30
+t = 2..4
+Q: {n} books, each {t} cm thick, are stacked flat. How tall is the pile in cm?
+V: answer {n} * {t}
+A: {n*t}
+R: The pile is {n*t} cm tall.
+R: {n*t} cm high.
+=== matchbox
+l = 4..6
+w = 3..4
+h = 1..2
+n = 10..30
+Q: Each matchbox is {l} x {w} x {h} cm. Packing {n} of them, what's the total volume, cm^3?
+V: answer {n} * {l} * {w} * {h}
+A: {n*l*w*h}
+R: Together they take {n*l*w*h} cubic cm.
+R: {n*l*w*h} cubic centimetres altogether.
+=== chalk-court
+l = 12..28
+w = 6..15
+if l > w
+also: 2
+Q: Gym teacher here. Chalking the outline of a {l} m x {w} m court tomorrow, so I'll need the full distance of line.
+V: answer 2 * ({l} + {w})
+A: {2*(l+w)}
+R: The chalk line runs {2*(l+w)} metres.
+R: You will chalk {2*(l+w)} metres of line.
+=== sticker-a4
+w = 4..9
+Q: Square sticker, {w:w} cm edge. Area please
+V: answer {w} * {w}
+A: {w*w}
+R: The sticker is {w*w} square centimetres.
+R: {w*w} cm squared.
+=== garage-floor
+l = 5..7
+w = 3..4
+c = 18..32
+Q: The garage floor is {l} m x {w} m and epoxy coating is {c} euros per m². Total?
+V: answer {l} * {w} * {c}
+A: {l*w*c}
+R: The coating will cost {l*w*c} euros.
+R: {l*w*c} euros in all.
+=== triple-length
+l = 2..6
+w = 2..5
+also: 3
+Q: Making a rectangle {l} by {w} three times longer, same width. New area, please.
+V: answer ({l} * 3) * {w}
+A: {3*l*w}
+R: The new area is {3*l*w}.
+R: You end up with {3*l*w}.
+=== sofa-gap
+rl = 5..7
+rw = 4..5
+sl = 2
+sw = 1
+Q: Living room {rl} m x {rw} m, sofa on the floor takes {sl} m x {sw} m. How much floor space remains for walking?
+V: answer {rl} * {rw} - {sl} * {sw}
+A: {rl*rw-sl*sw}
+R: {rl*rw-sl*sw} square metres remain.
+R: You have {rl*rw-sl*sw} square metres of space left.
+=== notebook-page
+h = 20..30
+w = 14..21
+n = 40..100 / 20
+Q: One page of the notebook is {h} cm by {w} cm, and there are {n} pages. Counting one side per page, how much writing area is that?
+V: answer {h} * {w} * {n}
+A: {h*w*n}
+R: There are {h*w*n} square centimetres to write on.
+R: {h*w*n} cm squared of paper.
+=== rain-on-roof
+l = 8..12
+w = 5..8
+r = 10..30 / 5
+Q: Rain fell {r} mm on a roof of {l} m by {w} m. Litres collected, if each square metre gets as many litres as there are mm of rain?
+V: answer {l} * {w} * {r}
+A: {l*w*r}
+R: The roof collected {l*w*r} litres.
+R: {l*w*r} litres of rain.
+=== sector-cake
+d = 20..30 / 2
+also: 2, 8
+Q: A round cake with a {d} cm diameter is cut into eight equal slices. What is the area of one slice with pi = 3.14?
+V: answer round(3.14 * ({d} / 2)^2 / 8, 2)
+A: {dec(3.14*(d/2)**2/8,2)}
+R: One slice has an area of {dec(3.14*(d/2)**2/8,2)} cm squared.
+R: Each slice is {dec(3.14*(d/2)**2/8,2)} square centimetres.
+=== ring-fence
+r = 5..12
+also: 2
+Q: Horse ring, radius {r} m. How much fence to enclose it? pi=3.14
+V: answer round(2 * 3.14 * {r}, 2)
+A: {dec(2*3.14*r,2)}
+R: You need {dec(2*3.14*r,2)} metres of fence.
+R: {dec(2*3.14*r,2)} m.
+=== donut-ring
+R = 6..10
+r = 2..4
+Q: Round pond radius {R} m has an island in the middle with radius {r} m. With 3.14 for pi, how big is the water surface, ring shaped?
+V: answer round(3.14 * ({R}^2 - {r}^2), 2)
+A: {dec(3.14*(R*R-r*r),2)}
+R: The water surface is {dec(3.14*(R*R-r*r),2)} square metres.
+R: {dec(3.14*(R*R-r*r),2)} m squared.
+=== fits-circle
+d = 10..30
+s = 8..28
+Q: Will a round {d} cm cake tin fit on a square {s} cm plate? Just compare the widths.
+V: answer (fits: {d} <= {s})
+A: (fits: {"true" if d<=s else "false"})
+R: {"Yes" if d<=s else "No"}, the tin {"fits" if d<=s else "is too wide"}.
+R: {"Yes" if d<=s else "No"}, going by width.
+=== cylinder-cost
+r = 4..8
+h = 10..20
+also: 2
+Q: Paint for the side of a cylindrical tank (no top): radius {r} dm and {h} dm high, pi 3.14. How many square dm?
+V: answer round(2 * 3.14 * {r} * {h}, 2)
+A: {dec(2*3.14*r*h,2)}
+R: The side is {dec(2*3.14*r*h,2)} square decimetres.
+R: {dec(2*3.14*r*h,2)} dm squared of paint area.
+=== ladder-height
+k = 1..2
+Q: Safe ladder is {5*k} m long, foot {3*k} m out. How high up the wall does it reach?
+V: answer sqrt({5*k}^2 - {3*k}^2)
+A: {4*k}
+R: It reaches {4*k} metres up the wall.
+R: {4*k} m high.
+=== triple-345
+k = 2..9
+Q: right triangle sides {3*k} and {4*k}; hyp?
+V: answer sqrt({3*k}^2 + {4*k}^2)
+A: {5*k}
+R: The hypotenuse is {5*k}.
+R: It is {5*k}.
+=== 5-12-13
+k = 1..5
+Q: Right-angled triangle, legs {5*k} cm and {12*k} cm. What's the length of the longest side?
+V: answer sqrt({5*k}^2 + {12*k}^2)
+A: {13*k}
+R: The longest side is {13*k} cm.
+R: {13*k} centimetres.
+=== 8-15-17
+k = 1..3
+Q: Corner of a field is a perfect right angle, with fences {8*k} m and {15*k} m long. A cable runs between the ends, how long?
+V: answer sqrt({8*k}^2 + {15*k}^2)
+A: {17*k}
+R: The cable is {17*k} m long.
+R: You need {17*k} metres of cable.
+=== sq-diag
+s = 3..12
+let c = floor((2*s*s)**0.5*100)/100
+Q: The diagonal of a square with side {s}: how long, to two decimals?
+V: answer estimate sqrt({s}^2 + {s}^2) to 2 digits
+A: ≈ {c}
+R: The diagonal is about {c}.
+R: Roughly {c}.
+=== sq-root-side
+a = 16 | 25 | 36 | 49 | 64 | 81 | 100 | 121 | 144
+Q: A square plot has an area of {a} square metres. How long is one side?
+V: answer sqrt({a})
+A: {int(a**0.5)}
+R: Each side is {int(a**0.5)} metres.
+R: {int(a**0.5)} m a side.
+=== sq-root-fence
+a = 16 | 25 | 36 | 49 | 64 | 81 | 100 | 121 | 144
+also: 4
+Q: A square field covers {a} m². Fencing round it, how many metres?
+V: answer 4 * sqrt({a})
+A: {4*int(a**0.5)}
+R: You need {4*int(a**0.5)} m of fence.
+R: {4*int(a**0.5)} metres.
+=== two-triangles
+b = 4..10
+h = 3..8
+also: 2
+Q: Two triangles, both with base {b} and height {h}. Total area for both?
+V: answer 2 * ({b} * {h} / 2)
+A: {b*h}
+R: Both together are {b*h}.
+R: {b*h} in total.
+=== kite
+d1 = 10..30 / 2
+d2 = 6..18 / 2
+Q: A kite has diagonals of {d1} cm and {d2} cm, and its area is half the product of them. Area?
+V: answer {d1} * {d2} / 2
+A: {d1*d2/2}
+R: The kite's area is {d1*d2/2} square centimetres.
+R: {d1*d2/2} cm squared.
+=== rhombus-tile
+d1 = 10..20 / 2
+d2 = 8..14 / 2
+n = 6..12
+Q: {n:w} diamond tiles, each with diagonals of {d1} and {d2} cm. Total tile area (area of a diamond is half the diagonals multiplied)?
+V: answer {n} * {d1} * {d2} / 2
+A: {n*d1*d2/2}
+R: The tiles cover {n*d1*d2/2} square centimetres altogether.
+R: {n*d1*d2/2} cm squared in total.
+=== wedge
+a = 40..80 / 10
+b = 40..80 / 10
+also: 180, 90
+Q: In a triangle there's a {a} degree angle and a {b} degree angle. Is it acute, i.e. is the third angle under 90?
+V: answer (acute: 180 - {a} - {b} < 90, third: 180 - {a} - {b})
+A: (acute: {"true" if 180-a-b<90 else "false"}, third: {180-a-b})
+R: {"Yes" if 180-a-b<90 else "No"}, the third angle is {180-a-b} degrees.
+R: {"Yes" if 180-a-b<90 else "No"}, as the third angle comes to {180-a-b}°.
+=== kite-angles
+a = 100..140 / 10
+also: 180
+Q: Two angles of a parallelogram: one is {a}. What are the other three?
+V: answer (adjacent: 180 - {a}, opposite: {a})
+A: (adjacent: {180-a}, opposite: {a})
+R: Two are {180-a} degrees and the opposite one is {a} degrees.
+R: The adjacent angles are {180-a} degrees, the opposite angle is {a} degrees.
+=== vert-opposite
+a = 35..145 / 5
+also: 180
+Q: Two straight roads cross. One angle between them is {a} degrees; what is the angle directly opposite and what are the other two?
+V: answer (opposite: {a}, others: 180 - {a})
+A: (opposite: {a}, others: {180-a})
+R: Opposite is {a} degrees, and the other two are {180-a} degrees each.
+R: {a} degrees opposite, {180-a} degrees for each of the others.
+=== three-in-a-row
+a = 30..60 / 5
+b = 40..70 / 5
+also: 180
+Q: Three angles on a straight line: {a}°, {b}° and one unknown. Fill in the unknown.
+V: answer 180 - {a} - {b}
+A: {180-a-b}
+R: The unknown angle is {180-a-b}°.
+R: {180-a-b} degrees.
+=== pizza-slices-angle
+n = 6 | 8 | 10 | 12
+also: 360
+Q: A pizza has {n:w} slices, all the same. What angle is each slice at the centre?
+V: answer 360 / {n}
+A: {360/n}
+R: Each slice is {360/n} degrees.
+R: {360/n}° at the centre.
+=== 3-slices
+n = 4 | 5 | 8 | 9
+also: 3, 360
+Q: Pie chart split in {n} equal slices, and I shaded three of them. How many degrees is the shaded part?
+V: answer 3 * 360 / {n}
+A: {3*360/n}
+R: Those three cover {3*360/n} degrees.
+R: {3*360/n}°.
+=== hex-angle
+n = 5 | 6 | 8
+also: 180, 2
+Q: Each inside angle of a regular polygon with {n} sides is 180 times ({n} minus two), divided by {n}. What is it for this shape?
+V: answer 180 * ({n} - 2) / {n}
+A: {180*(n-2)//n}
+R: Each angle is {180*(n-2)//n} degrees.
+R: {180*(n-2)//n}°.
+=== scale-height
+h = 150..190 / 5
+k = 10
+Q: A statue is {h} cm tall and my model is 1:{k}. Model height?
+V: answer {h} / {k}
+A: {h/k}
+R: The model is {h/k} cm tall.
+R: {h/k} cm.
+=== scale-length-model
+m = 15..60
+k = 100
+also: 100
+Q: model ship is {m} cm long on a scale of 1 to {k}. What is the real ship's length in metres?
+V: answer {m} * {k} / 100
+A: {m}
+R: The real ship is {m} metres long.
+R: {m} m.
+=== scale-two
+l = 3..8
+w = 2..6
+k = 20 | 50 | 100
+also: 100
+Q: Drawing a {l} cm by {w} cm room at 1:{k}. How many square metres is the real one?
+V: answer ({l} * {k} / 100) * ({w} * {k} / 100)
+A: {l*k*w*k/10000}
+R: The real room is {l*k*w*k/10000} square metres.
+R: {l*k*w*k/10000} m squared.
+=== map-area
+k = 2 | 5
+a = 3..8
+b = 2..6
+Q: The map shows a lake {a} cm by {b} cm (it's rectangular), and 1 cm is {k} km. Actual area in square km?
+V: answer ({a} * {k}) * ({b} * {k})
+A: {a*k*b*k}
+R: The lake is {a*k*b*k} square kilometres.
+R: {a*k*b*k} km squared.
+=== zoom
+w = 6..12
+f = 2..4
+Q: Photocopier enlarges lengths by a factor of {f}. Original is {w} cm wide and {w+3} cm tall. How big is the copy's area?
+V: answer ({w} * {f}) * ({w+3} * {f})
+A: {w*f*(w+3)*f}
+R: The copy has an area of {w*f*(w+3)*f} cm squared.
+R: {w*f*(w+3)*f} square centimetres.
+=== ice-cubes
+a = 2..4
+b = 10..20
+Q: How many ice cubes of {a} cm edge would fill a cube-shaped freezer box of {b*a} cm edge?
+V: answer ({b*a} div {a}) * ({b*a} div {a}) * ({b*a} div {a})
+A: {b**3}
+R: {b**3} ice cubes fill the box.
+R: It takes {b**3}.
+=== one-dozen
+w = 2..5
+also: 12
+Q: I've got a dozen square tiles, side {w} cm each. What area do they cover?
+V: answer 12 * {w} * {w}
+A: {12*w*w}
+R: A dozen tiles cover {12*w*w} square centimetres.
+R: {12*w*w} cm squared.
+=== quarter-hour-lawn
+r = 5 | 10 | 20 | 25
+Q: I mow {r:w} square metres a minute. The lawn is a quarter of a hectare, 2500 m². How many minutes?
+V: answer 2500 / {r}
+A: {2500/r}
+R: It takes {2500/r} minutes.
+R: {2500/r} minutes of mowing.
+=== half-and-half
+l = 10..24 / 2
+w = 6..14 / 2
+Q: Half of the {l} m x {w} m terrace gets decking. What's the decking area?
+V: answer {l} * {w} / 2
+A: {l*w/2}
+R: The decking covers {l*w/2} square metres.
+R: {l*w/2} m squared.
+=== half-vol
+l = 4..8
+w = 2..6
+h = 2..4
+Q: Water fills a {l} x {w} x {h} metre tank to half its height. Volume of water?
+V: answer {l} * {w} * {h} / 2
+A: {l*w*h/2}
+R: There are {l*w*h/2} cubic metres of water.
+R: {l*w*h/2} m cubed.
+=== cuboid-surface
+l = 3..8
+w = 2..6
+h = 2..5
+also: 2
+Q: How many square cm of cardboard make a closed box {l} x {w} x {h} cm, six faces?
+V: answer 2 * ({l} * {w} + {l} * {h} + {w} * {h})
+A: {2*(l*w+l*h+w*h)}
+R: You need {2*(l*w+l*h+w*h)} square centimetres of cardboard.
+R: {2*(l*w+l*h+w*h)} cm squared.
+=== open-box
+l = 20..40 / 5
+w = 15..30 / 5
+h = 10..20 / 5
+also: 2
+Q: A rubbish skip with no lid is {l} dm by {w} dm by {h} dm. Painting inside and out aside, how many square dm of sheet metal for its base and four sides?
+V: answer {l} * {w} + 2 * ({l} * {h} + {w} * {h})
+A: {l*w+2*(l*h+w*h)}
+R: It takes {l*w+2*(l*h+w*h)} square decimetres.
+R: {l*w+2*(l*h+w*h)} dm squared of metal.
+=== volume-gap
+l = 4..8
+w = 3..5
+h = 2..4
+n = 3..6
+also: 1
+Q: My crate is {l} x {w} x {h} ft; {n:w} identical 1 ft cubes are in it. How many cubic feet are empty?
+V: answer {l} * {w} * {h} - {n} * 1 * 1 * 1
+A: {l*w*h-n}
+R: {l*w*h-n} cubic feet are empty.
+R: There remain {l*w*h-n} cubic feet free.
+=== room-volume
+l = 3..5
+w = 3..4
+h = 2.4..3.0 / 0.2
+Q: Room: {l} m by {w} m, ceiling {h} m. Air volume?
+V: answer {l} * {w} * {h}
+A: {l*w*h}
+R: The air volume is {l*w*h} cubic metres.
+R: {l*w*h} m cubed of air.
+=== wall-minus-window
+w = 4..7
+h = 2..3
+ww = 1
+wh = 1
+Q: A wall is {w} m by {h} m and has a window {ww} m by {wh} m. Paintable area?
+V: answer {w} * {h} - {ww} * {wh}
+A: {w*h-ww*wh}
+R: You can paint {w*h-ww*wh} square metres.
+R: {w*h-ww*wh} m squared to paint.
+=== four-walls
+l = 4..6
+w = 3..4
+h = 2..3
+also: 2
+Q: Room's {l} x {w} m on the floor, walls {h} m high; ignoring doors and windows, all four walls come to what area?
+V: answer 2 * ({l} + {w}) * {h}
+A: {2*(l+w)*h}
+R: The walls add up to {2*(l+w)*h} square metres.
+R: {2*(l+w)*h} m squared of wall.
+=== homework-rect
+a = 7..19
+b = 4..11
+if a > b
+also: 2
+Q: HW q3: a rectangle measures {a} cm by {b} cm. (a) find its area (b) find its perimeter
+V: answer (area: {a} * {b}, perimeter: 2 * ({a} + {b}))
+A: (area: {a*b}, perimeter: {2*(a+b)})
+R: The area is {a*b} square centimetres and the perimeter is {2*(a+b)} cm.
+R: (a) {a*b} cm squared, (b) {2*(a+b)} cm.
+=== quarter-pie
+r = 5..10
+also: 4
+Q: I need the area of a quarter circle, radius {r:w}, using 3.14
+V: answer round(3.14 * {r}^2 / 4, 2)
+A: {dec(3.14*r*r/4,2)}
+R: The quarter circle has an area of {dec(3.14*r*r/4,2)}.
+R: It comes to {dec(3.14*r*r/4,2)}.
+=== race-track
+l = 80..120 / 10
+r = 20..40 / 10
+also: 2
+Q: Running track: two straights of {l} m plus two bends that together make one full circle of radius {r} m. One lap with pi as 3.14?
+V: answer round(2 * {l} + 2 * 3.14 * {r}, 2)
+A: {dec(2*l+2*3.14*r,2)}
+R: One lap is {dec(2*l+2*3.14*r,2)} metres.
+R: {dec(2*l+2*3.14*r,2)} m round.
+=== sail-triangle-cost
+b = 3..6
+h = 4..8
+p = 20..40
+also: 2
+Q: Dacron costs {p} bucks a square metre and my sail is a triangle {b} m along the bottom and {h} m up. How much?
+V: answer {b} * {h} / 2 * {p}
+A: {b*h/2*p}
+R: The cloth will set you back {b*h/2*p} bucks.
+R: {b*h/2*p} bucks.
+=== floor-fit-boards
+l = 3..6
+bw = 10 | 20 | 25
+also: 100
+Q: floorboards {bw} cm wide. room is {l} m across. how many boards side by side
+V: answer {l} * 100 div {bw}
+A: {l*100//bw}
+R: {l*100//bw} boards side by side.
+R: You need {l*100//bw} boards across.
+=== cutting-rope
+l = 20..60 / 5
+p = 4 | 5
+Q: A rope of {l} m, to be cut into pieces of {p} m. How many whole pieces and how much rope is left?
+V: answer (pieces: {l} div {p}, left: {l} mod {p})
+A: (pieces: {l//p}, left: {l%p})
+R: You get {l//p} pieces with {l%p} m left over.
+R: {l//p} pieces, and {l%p} m remains.
+=== curtain
+w = 120..200 / 10
+f = 2
+also: 100
+Q: Window is {w} cm wide. Curtains need to be {f} times the width for a nice fold. Fabric width needed in metres?
+V: answer {w} * {f} / 100
+A: {w*f/100}
+R: You need {w*f/100} metres of fabric width.
+R: {w*f/100} m wide fabric.
+=== wallpaper
+w = 3..6
+h = 2..3
+r = 5..6
+Q: Wallpaper rolls each cover {r} square metres; wall is {w} m by {h} m. How many rolls, whole ones?
+V: answer ceiling({w} * {h} / {r})
+A: {ceil(w*h/r)}
+R: You need {ceil(w*h/r)} rolls.
+R: {ceil(w*h/r)} rolls of wallpaper.
+=== box-number
+a = 40..60 / 10
+b = 20..30 / 10
+c = 10..20 / 5
+also: 1000
+Q: Carton {a} x {b} x {c} cm. If I need the volume in litres, how many litres (1000 cm^3 each)?
+V: answer {a} * {b} * {c} / 1000
+A: {a*b*c/1000}
+R: The carton holds {a*b*c/1000} litres.
+R: {a*b*c/1000} litres.
+=== layers
+l = 12..24
+w = 10..20
+h = 15..30
+n = 2..4
+Q: How many layers of {n:w} cm thick blocks stack in a space {h} cm high?
+V: answer {h} div {n}
+A: {h//n}
+R: {h//n} layers will stack.
+R: You can fit {h//n} layers.
+=== pallet-boxes
+pl = 120
+pw = 80
+bl = 30 | 40
+bw = 20 | 40
+Q: Pallet: 120 by 80 cm. Boxes each {bl} by {bw} cm lying flat, same direction. How many on one layer?
+V: answer (120 div {bl}) * (80 div {bw})
+A: {(120//bl)*(80//bw)}
+R: {(120//bl)*(80//bw)} boxes make up one layer.
+R: One layer takes {(120//bl)*(80//bw)} boxes.
+=== lawn-circle-square
+s = 8..16 / 2
+also: 2
+Q: Circular rose bed fits snugly inside a square lawn side {s} m (the circle's diameter is {s}). Grass area outside the bed, pi = 3.14?
+V: answer round({s}^2 - 3.14 * ({s} / 2)^2, 2)
+A: {dec(s*s-3.14*(s/2)**2,2)}
+R: The grass left is {dec(s*s-3.14*(s/2)**2,2)} square metres.
+R: {dec(s*s-3.14*(s/2)**2,2)} m squared of lawn.
+=== l-shape-sub
+a = 8..12
+b = 6..10
+c = 3..5
+d = 2..4
+Q: Draw a {a} by {b} rectangle, then cut a {c} by {d} corner out of it: what area is left?
+V: answer {a} * {b} - {c} * {d}
+A: {a*b-c*d}
+R: The leftover L-shape is {a*b-c*d}.
+R: {a*b-c*d} square units are left.
+=== l-perimeter
+a = 8..12
+b = 6..10
+c = 3..5
+d = 2..4
+also: 2
+Q: L-shape made by cutting a {c} x {d} corner from a {a} x {b} rectangle. Going all around it, how far?
+V: answer 2 * ({a} + {b})
+A: {2*(a+b)}
+R: All the way around it is {2*(a+b)}.
+R: {2*(a+b)} round the outside.
+=== staircase-area
+n = 3..6
+Q: A staircase shape is made from steps: columns of height 1, 2, 3 and so on up to {n}, each one wide. Total area?
+V: answer sum([k for k in 1..{n}])
+A: {n*(n+1)//2}
+R: The area is {n*(n+1)//2} squares.
+R: {n*(n+1)//2} unit squares.
+=== squares-in-grid
+n = 3..5
+Q: How many squares of every size are there in a {n} by {n} grid?
+V: answer sum([k * k for k in 1..{n}])
+A: {n*(n+1)*(2*n+1)//6}
+R: There are {n*(n+1)*(2*n+1)//6} squares.
+R: {n*(n+1)*(2*n+1)//6} in all.
+=== paper-fold
+a = 24..40 / 4
+also: 2
+Q: A square of paper with sides {a} cm gets folded in half along a diagonal to make a triangle. What's the triangle's area?
+V: answer {a} * {a} / 2
+A: {a*a/2}
+R: The triangle's area is {a*a/2} cm squared.
+R: {a*a/2} square centimetres.
+=== fold-fence
+l = 4..9
+w = 3..6
+also: 2
+Q: Doubling up the fence: {l} by {w} m run, two layers all round. Total metres of fencing?
+V: answer 2 * (2 * ({l} + {w}))
+A: {4*(l+w)}
+R: You need {4*(l+w)} metres of fencing.
+R: {4*(l+w)} m of fence.
+=== fence-with-gate
+l = 20..40 / 5
+w = 10..20 / 5
+g = 2..4
+also: 2
+Q: We fence a {l} x {w} m paddock on all four sides but leave a {g} m gate gap. How many metres of fencing?
+V: answer 2 * ({l} + {w}) - {g}
+A: {2*(l+w)-g}
+R: You need {2*(l+w)-g} metres of fencing.
+R: {2*(l+w)-g} m.
+=== three-sides-fence
+l = 20..40 / 5
+w = 10..20 / 5
+also: 2
+Q: A dog run backs onto an existing wall along its {l} m side; fence is needed on the other three sides, with the width {w} m. Fence length?
+V: answer {l} + 2 * {w}
+A: {l+2*w}
+R: You need {l+2*w} metres.
+R: {l+2*w} m of fence.
+=== kg-per-area
+a = 40..100 / 10
+k = 2..6
+also: 10
+Q: Fertiliser: {k} kg for each 10 square metres. My plot is {a} square metres. How many kg?
+V: answer {a} / 10 * {k}
+A: {a/10*k}
+R: You need {a/10*k} kg.
+R: {a/10*k} kilos of fertiliser.
+=== hex-nut
+s = 6..12
+also: 6
+Q: How far is it round a hexagonal nut that has six sides of {s} mm?
+V: answer 6 * {s}
+A: {6*s}
+R: It is {6*s} mm round.
+R: {6*s} millimetres.
+=== pentagon-fence
+s = 3..9
+also: 5
+Q: The pentagon-shaped yard has equal sides of {s} m. Fence length for the whole boundary?
+V: answer 5 * {s}
+A: {5*s}
+R: The boundary is {5*s} metres.
+R: {5*s} m.
+=== diam-from-circ
+c = 31.4 | 62.8 | 94.2 | 125.6
+Q: Tree trunk girth is {c} cm. Pi = 3.14. What is its diameter?
+V: answer {c} / 3.14
+A: {c/3.14}
+R: The tree is {c/3.14} cm across.
+R: Its diameter is {c/3.14} cm.
+=== house-gable
+a = 4..8 / 2
+b = 2..5
+c = 3..5
+also: 2
+Q: House front: a {c} m tall rectangle {a} m wide with a triangle on top that is {b} m high. Total area?
+V: answer {a} * {c} + {a} * {b} / 2
+A: {a*c+a*b/2}
+R: Total {a*c+a*b/2} square metres.
+R: The front covers {a*c+a*b/2} m squared.
+=== t-shape
+a = 6..10
+b = 2..3
+c = 4..6
+Q: A T-shaped patio has a bar {a} m long and {b} m wide, plus a stem {c} m long and {b} m wide, below the bar and not overlapping. Area?
+V: answer {a} * {b} + {c} * {b}
+A: {a*b+c*b}
+R: The patio is {a*b+c*b} square metres.
+R: {a*b+c*b} m squared of patio.
+=== cross-shape
+a = 3..5
+also: 5
+Q: A plus sign is made of five squares, each {a} cm on a side. Find the area.
+V: answer 5 * {a} * {a}
+A: {5*a*a}
+R: The plus sign has an area of {5*a*a} square centimetres.
+R: {5*a*a} cm squared.
+=== frame-area
+a = 20..40 / 10
+b = 15..30 / 5
+t = 2..3
+also: 2
+Q: Picture {a} by {b} cm with a frame {t} cm wide around it (the picture is the hole). Area of the frame itself?
+V: answer ({a} + 2 * {t}) * ({b} + 2 * {t}) - {a} * {b}
+A: {(a+2*t)*(b+2*t)-a*b}
+R: The frame itself is {(a+2*t)*(b+2*t)-a*b} cm squared.
+R: {(a+2*t)*(b+2*t)-a*b} square centimetres.
+=== plot-sum
+n = 4 | 5 | 6
+also: 10000
+Q: Each of the {n:w} fields is a 100 m by 50 m rectangle. All fields together in hectares (10000 m² is a hectare)?
+V: answer {n} * 100 * 50 / 10000
+A: {n*100*50/10000}
+R: Together they come to {n*100*50/10000} hectares.
+R: {n*100*50/10000} ha.
+=== pond-liner
+l = 3..5
+w = 2..3
+d = 1
+also: 2
+Q: pond {l} m long, {w} m wide and {d} m deep, flat liner needs {l+2*d}m by {w+2*d}m; what is the liner's area
+V: answer ({l} + 2 * {d}) * ({w} + 2 * {d})
+A: {(l+2*d)*(w+2*d)}
+R: The liner is {(l+2*d)*(w+2*d)} square metres.
+R: {(l+2*d)*(w+2*d)} m squared.
+=== solve-side
+x = 3..12
+also: 4
+Q: One side of a square is x. Its perimeter is {4*x}. What is x?
+V: answer solve 4 * x = {4*x} for x
+A: x = {x}
+R: Then x is {x}.
+R: x = {x}.
+=== rect-eq
+w = 3..9
+let l = w + 3
+also: 2, 3
+Q: Garden's length is 3 more than its width, perimeter {2*(l+w)} m. Width?
+V: answer solve 2 * (x + (x + 3)) = {2*(l+w)} for x
+A: x = {w}
+R: The width is {w} metres.
+R: {w} m wide.
+=== wheel-rev
+d = 50..70 / 10
+k = 100 | 200 | 300
+also: 100
+Q: How many turns does a wheel of {d} cm circumference make over {k} m? Use whole turns, divide it out.
+V: answer {k} * 100 div {d}
+A: {k*100//d}
+R: It makes {k*100//d} turns.
+R: {k*100//d} full turns.
+=== triangle-trip
+k = 1..4
+Q: Walking the sides of a right triangle with legs of {3*k} km and {4*k} km, then back via the straight hypotenuse. How far in all?
+V: answer {3*k} + {4*k} + sqrt({3*k}^2 + {4*k}^2)
+A: {12*k}
+R: You walk {12*k} km in all.
+R: {12*k} km.
+=== cheaper-paving
+l = 4..6
+w = 3..5
+p1 = 18..30
+p2 = 20..34
+if p1 != p2
+Q: Two quotes to pave my {l} x {w} m yard: shop A charges {p1} per square metre, shop B {p2}. Which is cheaper and by how much?
+V: let a = {l} * {w} * {p1}
+  let b = {l} * {w} * {p2}
+  answer (cheaper: if a < b then "shop A" else "shop B", by: abs(a - b))
+A: (cheaper: "{'shop A' if p1<p2 else 'shop B'}", by: {abs(p1-p2)*l*w})
+R: {"Shop A" if p1<p2 else "Shop B"} is cheaper, by {abs(p1-p2)*l*w}.
+R: Go with {"shop A" if p1<p2 else "shop B"}; it saves {abs(p1-p2)*l*w}.
+=== pizza-deal
+a = 20..24
+b = 30..36
+pa = 8..12
+pb = 14..20
+also: 2
+Q: Round pizza {a} cm costs {pa} euros, the {b} cm one costs {pb} euros. Pi 3.14 if you need it. Which gives more pizza per euro?
+V: let ea = 3.14 * ({a} / 2)^2 / {pa}
+  let eb = 3.14 * ({b} / 2)^2 / {pb}
+  answer (better: if ea > eb then "the {a} cm" else "the {b} cm")
+A: (better: "{'the %d cm' % a if (a*a/pa) > (b*b/pb) else 'the %d cm' % b}")
+R: {"The %d cm" % a if (a*a/pa) > (b*b/pb) else "The %d cm" % b} gives more pizza for the money.
+R: Buy {"the %d cm" % a if (a*a/pa) > (b*b/pb) else "the %d cm" % b}, it is better value.
+=== tank-enough
+l = 2..4
+w = 1..2
+h = 1..2
+v = 3..9
+Q: Water tank is {l} m x {w} m x {h} m, and I have {v} cubic metres of water. Will it all go in, and what space is left over?
+V: let cap = {l} * {w} * {h}
+  answer (fits: {v} <= cap, left: cap - {v}, capacity: cap)
+A: (fits: {"true" if v<=l*w*h else "false"}, left: {l*w*h-v}, capacity: {l*w*h})
+R: {"Yes" if v<=l*w*h else "No"}, the tank holds {l*w*h} cubic metres in all, {"leaving %s spare" % (l*w*h-v) if v<=l*w*h else "so %s will not fit" % (v-l*w*h)}.
+R: {"Yes" if v<=l*w*h else "No"}, its capacity is {l*w*h} cubic metres and {"%s is left over" % (l*w*h-v) if v<=l*w*h else "%s too much" % (v-l*w*h)}.
+=== grandpa-patio
+l = 3..5
+w = 2..4
+also: 1
+Q: Grandad's patio was {l} yards long and {w} yards wide, what's the area?
+V: answer {l} * {w}
+A: {l*w}
+R: It is {l*w} square yards.
+R: The patio is {l*w} square yards.
+Q: And if the patio were one yard longer?
+V: answer ({l} + 1) * {w}
+A: {(l+1)*w}
+R: Then it is {(l+1)*w} square yards.
+=== room-fit-then
+l = 4..6
+w = 3..5
+c = 12..25
+also: 2
+Q: Carpet at {c} pounds a square metre for a {l} by {w} m room. Cost?
+V: answer {l} * {w} * {c}
+A: {l*w*c}
+R: It will cost £{l*w*c}.
+R: £{l*w*c} for the carpet.
+Q: how much if the room were twice as long?
+V: answer {l} * 2 * {w} * {c}
+A: {2*l*w*c}
+R: Then it would cost £{2*l*w*c}.
+=== circle-two-ways
+r = 3..9
+also: 2
+Q: radius {r}: circumference and area? 3.14 for pi
+V: answer (circumference: round(2 * 3.14 * {r}, 2), area: round(3.14 * {r}^2, 2))
+A: (circumference: {dec(2*3.14*r,2)}, area: {dec(3.14*r*r,2)})
+R: The circumference is {dec(2*3.14*r,2)} and the area is {dec(3.14*r*r,2)}.
+R: {dec(2*3.14*r,2)} round the edge, {dec(3.14*r*r,2)} inside.
+=== tri-given-area
+a = 24..60 / 6
+b = 6..12
+also: 2
+if (2*a) % b == 0
+Q: A triangle's area is {a} cm² and its base is {b} cm. What is its height?
+V: answer 2 * {a} / {b}
+A: {2*a/b}
+R: The height is {2*a/b} cm.
+R: {2*a/b} centimetres tall.
+=== little-fits
+bl = 5..8
+bw = 4..6
+cl = 40..60 / 10
+cw = 20..30 / 10
+Q: How many {bl} x {bw} cm cards fit flat in a {cl} x {cw} cm tray, by area only?
+V: answer ({cl} * {cw}) div ({bl} * {bw})
+A: {(cl*cw)//(bl*bw)}
+R: By area, {(cl*cw)//(bl*bw)} cards fit.
+R: About {(cl*cw)//(bl*bw)} cards.
+=== map-small
+cm = 6..16
+Q: Tourist map: scale bar says 1 cm = 100 m. I measure {cm} cm from hotel to beach. Metres to walk?
+V: answer {cm} * 100
+A: {cm*100}
+R: You walk {cm*100} metres.
+R: It is {cm*100} m to the beach.
+=== map-km-time
+cm = 5..20
+v = 4 | 5 | 6
+if (cm*2*60) % v == 0
+also: 2
+Q: Scale 1 cm : 2 km. Two stations are {cm} cm apart on the map; I walk at {v} km/h. How many minutes is the walk?
+V: answer {cm} * 2 km / {v} km/h in min
+A: {cm*2*60/v} min
+R: The walk takes {cm*2*60/v} minutes.
+R: About {cm*2*60/v} minutes.
+=== side-quadruple
+a = 2..5
+also: 2, 3
+Q: What do you get if you double the side of a cube with edge {a}? Volume of the new cube.
+V: answer ({a} * 2)^3
+A: {(2*a)**3}
+R: The new volume is {(2*a)**3}.
+R: {(2*a)**3} cubic units.
+=== dbl-radius
+r = 2..8
+also: 2
+Q: If I double the radius of a circle with radius {r}, what is the new circumference with pi 3.14?
+V: answer round(2 * 3.14 * ({r} * 2), 2)
+A: {dec(2*3.14*2*r,2)}
+R: The new circumference is {dec(2*3.14*2*r,2)}.
+R: {dec(2*3.14*2*r,2)} round the edge.
+=== half-everything
+l = 8..20 / 2
+w = 6..14 / 2
+also: 2
+Q: Rectangular rug is {l} x {w} dm; half the length and half the width makes what area?
+V: answer ({l} / 2) * ({w} / 2)
+A: {l/2*w/2}
+R: The smaller rug has an area of {l/2*w/2} dm squared.
+R: {l/2*w/2} square decimetres.
+=== two-or-three
+l = 4..7
+w = 3..5
+also: 3
+Q: Tripling both the length {l} and the width {w}. How many times bigger is the area?
+V: answer (({l} * 3) * ({w} * 3)) / ({l} * {w})
+A: 9
+R: The area is 9 times bigger.
+R: Nine times as big.
+=== sand-truck
+l = 3..5
+w = 2..3
+h = 1..2
+v = 2..4
+Q: Truck bed is {l} m x {w} m, sand heaped {h} m high; one tipper trip of {v:w} cubic metres. How many trips to fill the bed, with a part trip counted as a whole?
+V: answer ceiling({l} * {w} * {h} / {v})
+A: {ceil(l*w*h/v)}
+R: It takes {ceil(l*w*h/v)} trips.
+R: {ceil(l*w*h/v)} trips of sand.
+=== window-ratio
+w = 2..4
+h = 1..2
+n = 3..8
+Q: Each window is {w} m wide by {h} m tall. The whole house has {n} of them. Total glass in m²?
+V: answer {n} * {w} * {h}
+A: {n*w*h}
+R: There is {n*w*h} square metres of glass.
+R: {n*w*h} m squared.
+=== sundial
+h = 1..3
+k = 1..4
+Q: A pole {h} m tall casts a shadow {k} times its height. How long is the shadow in metres?
+V: answer {h} * {k}
+A: {h*k}
+R: The shadow is {h*k} metres.
+R: {h*k} m long.
+=== rectangle-ratio
+w = 4..9
+k = 2..3
+also: 2
+Q: Ribbon the shape of a rectangle, {w} cm wide and {k} times as long as wide. How much ribbon goes right round?
+V: answer 2 * ({w} + {w} * {k})
+A: {2*(w+w*k)}
+R: You need {2*(w+w*k)} cm of ribbon.
+R: {2*(w+w*k)} cm.
+=== label-wrap
+r = 3..5
+h = 8..12
+also: 2
+Q: Label wraps once round a can with radius {r} cm and goes {h} cm up it. Label area (3.14 for pi)?
+V: answer round(2 * 3.14 * {r} * {h}, 2)
+A: {dec(2*3.14*r*h,2)}
+R: The label is {dec(2*3.14*r*h,2)} cm squared.
+R: {dec(2*3.14*r*h,2)} square centimetres.
+=== unit-cubes
+l = 3..6
+w = 2..4
+h = 2..4
+Q: number of unit cubes in a block {l} long, {w} wide and {h} high
+V: answer {l} * {w} * {h}
+A: {l*w*h}
+R: The block has {l*w*h} unit cubes.
+R: {l*w*h} cubes.
+=== skate-ramp
+b = 3..6
+h = 1..2 / 0.5
+w = 2..4
+also: 2
+Q: Wedge shaped ramp, side view a right triangle {b} m long and {h} m tall, {w} m wide. Volume of the wedge?
+V: answer {b} * {h} / 2 * {w}
+A: {b*h/2*w}
+R: The wedge holds {b*h/2*w} cubic metres.
+R: {b*h/2*w} m cubed.
+=== prism-roof
+b = 4..8
+h = 2..4
+l = 6..10
+also: 2
+Q: Tent: triangle ends with base {b} m and height {h} m, tent is {l} m long. How much air inside, cubic metres?
+V: answer {b} * {h} / 2 * {l}
+A: {b*h/2*l}
+R: The tent holds {b*h/2*l} cubic metres of air.
+R: {b*h/2*l} m cubed.
+=== grass-shrink
+l = 10..20
+w = 8..14
+f = 3 | 4
+if (l*w) % f == 0
+Q: Lawn {l} by {w}, and a {f}th of it is under a shed shadow. Area in the sun?
+V: answer {l} * {w} - {l} * {w} / {f}
+A: {l*w-l*w/f}
+R: {l*w-l*w/f} square metres are in the sun.
+R: The sunny area is {l*w-l*w/f} m squared.
+=== time-paint
+a = 20..60 / 10
+r = 5 | 10
+Q: I paint {r} square metres an hour. Wall is {a} m². Hours?
+V: answer {a} / {r}
+A: {a/r}
+R: It takes {a/r} hours.
+R: {a/r} hours of painting.
+=== sheet-and-sew
+l = 4..8
+w = 2..4
+also: 2
+Q: Sew a hem along the edges of a tablecloth {l} m by {w} m. Hem length?
+V: answer 2 * ({l} + {w})
+A: {2*(l+w)}
+R: The hem is {2*(l+w)} metres.
+R: {2*(l+w)} m of hem.
+=== tape-box
+l = 30..50 / 5
+w = 20..30 / 5
+h = 15..25 / 5
+also: 2
+Q: I tape a parcel {l} cm long, {w} cm wide and {h} cm tall once lengthwise: over the top, down the end, under the base and up the other end. How long is that strip?
+V: answer 2 * ({l} + {h})
+A: {2*(l+h)}
+R: The strip is {2*(l+h)} cm long.
+R: {2*(l+h)} cm of tape.
+=== dog-leash
+r = 3..8
+Q: Dog's tied to a post with a {r:w} metre rope. With pi 3.14, how much ground can it reach?
+V: answer round(3.14 * {r}^2, 2)
+A: {dec(3.14*r*r,2)}
+R: The dog can cover {dec(3.14*r*r,2)} square metres.
+R: {dec(3.14*r*r,2)} m squared.
+=== tri-compare
+b1 = 6..12
+h1 = 4..9
+b2 = 5..11
+h2 = 5..10
+if b1 * h1 != b2 * h2
+also: 2
+Q: Which is the bigger triangle: base {b1} height {h1}, or base {b2} height {h2}? By how much?
+V: let a = {b1} * {h1} / 2
+  let b = {b2} * {h2} / 2
+  answer (bigger: if a > b then "the first" else "the second", by: abs(a - b))
+A: (bigger: "{'the first' if b1*h1>b2*h2 else 'the second'}", by: {abs(b1*h1-b2*h2)/2})
+R: {"The first" if b1*h1>b2*h2 else "The second"} is bigger, by {abs(b1*h1-b2*h2)/2}.
+R: {"The first" if b1*h1>b2*h2 else "The second"} wins by {abs(b1*h1-b2*h2)/2}.
+=== bed-slats
+l = 190..210 / 10
+g = 5..10
+s = 6
+Q: A bed is {l} cm long. Slats {s} cm wide go with gaps of {g} cm between them, one slat then one gap, repeating. How many slat-and-gap pairs fit, whole ones only?
+V: answer {l} div ({s} + {g})
+A: {l//(s+g)}
+R: {l//(s+g)} pairs fit.
+R: You get {l//(s+g)} slats with their gaps.
+=== angle-sunrise
+a = 10..80 / 10
+also: 90
+Q: The sun is {a} degrees above the horizon. How many degrees from straight overhead, which is 90?
+V: answer 90 - {a}
+A: {90-a}
+R: It is {90-a} degrees from overhead.
+R: {90-a}° off the vertical.
+=== rect-sum-sides
+a = 5..12
+b = 3..9
+c = 2..6
+also: 2
+Q: A yard is a {a} m by {b} m rectangle with a {c} m square corner cut away, which leaves the outline just as long. How much fence goes round it?
+V: answer 2 * ({a} + {b})
+A: {2*(a+b)}
+R: The outline is {2*(a+b)} metres.
+R: {2*(a+b)} m of fence.

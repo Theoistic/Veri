@@ -1,0 +1,2455 @@
+=== apples-by-the-kilo
+g = 300..900 / 50
+p = 3.20..7.80 / 0.20
+also: 1000
+Q: Apples are {p:2} a kilo and I've got {g} grams on the scale. Price?
+V: answer round({p} * {g} / 1000, 2)
+A: {dec(p*g/1000, 2)}
+R: That bag comes to {dec(p*g/1000, 2):2}.
+R: {dec(p*g/1000, 2):2} for the apples.
+
+=== rolls-change-from-note
+n = 3..9
+p = 0.60..1.40 / 0.10
+note = 10 | 20
+if n * p < 10
+Q: Bought {n:w} rolls at the bakery, {p:2} each, and handed over a {note} note. What do I get back?
+V: answer {note} - {n} * {p}
+A: {note - n*p}
+R: Your change is {note - n*p:2}.
+R: You get {note - n*p:2} back from the {note}.
+
+=== cheese-per-hundred
+g = 150..450 / 50
+p = 1.80..4.20 / 0.10
+also: 100
+Q: the cheese at the deli counter is {p:2} per 100 g, I asked for {g} g, how much will it be
+V: answer round({p} * {g} / 100, 2)
+A: {dec(p*g/100, 2)}
+R: {dec(p*g/100, 2):2} for the cheese.
+R: Your {g} g of cheese comes to {dec(p*g/100, 2):2}.
+
+=== one-egg-from-dozen
+p = 2.40..4.80 / 0.20
+also: 12
+Q: A dozen eggs cost {p:2} at the stall. How much is a single egg?
+V: answer round({p} / 12, 2)
+A: {dec(p/12, 2)}
+R: One egg works out at {dec(p/12, 2):2}.
+R: About {dec(p/12, 2):2} an egg.
+
+=== how-many-for-the-money
+p = 3..9
+b = 20..60
+Q: I have {b} euros and the tomatoes at the market are {p} euros a box. Boxes I can afford, and what's left?
+V: answer (boxes: {b} div {p}, left: {b} mod {p})
+A: (boxes: {b // p}, left: {b % p})
+R: You can buy {b // p} boxes and have {b % p} euros left.
+R: {b // p} boxes, with {b % p} euros to spare.
+
+=== multipack-single-price
+k = 4 | 6 | 8 | 12
+p = 2.40..7.20 / 0.40
+Q: Yoghurts, pack of {k}, {p:2} for the pack. What is one pot?
+V: answer round({p} / {k}, 2)
+A: {dec(p/k, 2)}
+R: Each pot is {dec(p/k, 2):2}.
+R: {dec(p/k, 2):2} a pot.
+
+=== bottle-deposit-refund
+n = 12..48 / 6
+d = 0.10..0.25 / 0.05
+Q: I'm taking back {n} empty bottles to the shop and the deposit is {d:2} on each one. How much money do I get?
+V: answer {n} * {d}
+A: {n*d}
+R: You get {n*d:2} back in deposits.
+R: The deposit refund is {n*d:2}.
+
+=== crate-with-deposit
+n = 2..4
+p = 9.50..14.50 / 0.50
+d = 3 | 4 | 5
+Q: {n:c} crates of beer at {p:2} each, and each crate has a {d:2} deposit on it. All in, what do I pay at the till?
+V: answer {n} * ({p} + {d})
+A: {n*(p+d)}
+R: At the till it's {n*(p+d):2}, deposits included.
+R: {n*(p+d):2} in total with the deposit.
+
+=== three-for-two-tins
+n = 6 | 9 | 12 | 15
+p = 0.80..1.90 / 0.10
+Q: Tins of beans are 3 for 2 this week, {p:2} a tin. I'm taking {n:w}. Total?
+V: answer {n} div 3 * 2 * {p}
+A: {n//3*2*p}
+R: {n//3*2*p:2} for the {n} tins.
+R: With the 3 for 2 it comes to {n//3*2*p:2}.
+
+=== basket-four-things
+a = 1.20..3.50 / 0.05
+b = 2.00..5.50 / 0.05
+c = 0.80..2.50 / 0.05
+d = 3.00..8.00 / 0.05
+Q: milk {a:2}, cheese {b:2}, butter {c:2}, a roast chicken at {d:2}. What does the whole basket come to?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: The basket comes to {a+b+c+d:2}.
+R: {a+b+c+d:2} all together.
+
+=== butcher-mince-grams
+g = 400..1200 / 100
+p = 7.00..13.00 / 0.50
+also: 1000
+Q: Butcher says mince is {p:2} per kilo. I want {g} grams. How much do I hand over?
+V: answer round({p} * {g} / 1000, 2)
+A: {dec(p*g/1000, 2)}
+R: You hand over {dec(p*g/1000, 2):2}.
+R: {dec(p*g/1000, 2):2} for the mince.
+
+=== a-couple-of-loaves
+p = 1.80..3.60 / 0.10
+q = 2.20..4.50 / 0.10
+Q: Two sourdough loaves at {p:2} each and one seeded loaf at {q:2}. Together?
+V: answer 2 * {p} + {q}
+A: {2*p + q}
+R: Together that's {2*p + q:2}.
+R: {2*p + q:2} for the three loaves.
+
+=== how-many-oranges-bag
+n = 25..60
+k = 6 | 8 | 10
+Q: need {n} oranges for the school stall, they come in bags of {k}. how many bags do i buy?
+V: answer ceiling({n} / {k})
+A: {ceil(n/k)}
+R: You need {ceil(n/k)} bags.
+R: Buy {ceil(n/k)} bags to have enough.
+
+=== pack-of-eight-sausages
+n = 20..50
+Q: Sausages come in packs of eight. We're {n} people and one each. Packs?
+V: answer ceiling({n} / 8)
+A: {ceil(n/8)}
+R: {ceil(n/8):c} packs will cover everyone.
+R: Get {ceil(n/8)} packs.
+
+=== what-is-left-of-budget
+b = 60..120 / 5
+a = 12.50..30.00 / 0.50
+c = 8.00..25.00 / 0.50
+d = 5.00..20.00 / 0.50
+Q: Weekly food budget is {b}. So far I've spent {a:2} at the butcher, {c:2} at the greengrocer and {d:2} at the baker. What remains?
+V: answer {b} - ({a} + {c} + {d})
+A: {b - (a + c + d)}
+R: You have {b - (a + c + d):2} left.
+R: {b - (a + c + d):2} of the budget remains.
+
+=== enough-money-checkout
+b = 30..50 / 5
+x = 4.50..14.00 / 0.50
+y = 6.00..15.00 / 0.50
+z = 3.00..12.00 / 0.50
+Q: Got {b} in my pocket. Cart has {x:2}, {y:2} and {z:2}. Is that enough?
+V: let total = {x} + {y} + {z}
+answer (fits: total <= {b}, total: total, left: {b} - total)
+A: (fits: {"true" if x+y+z <= b else "false"}, total: {x+y+z}, left: {b - (x+y+z)})
+R: {"Yes" if x+y+z <= b else "No"}, the total is {x+y+z:2}.
+R: {"Yes" if x+y+z <= b else "No"}: your things come to {x+y+z:2} and you have {b}.
+
+=== stall-three-for-five
+n = 6..18 / 3
+Q: stall guy says 3 tomatoes-baskets for 5 pounds. i want {n:w}, what is that
+V: answer {n} div 3 * 5
+A: {n//3*5}
+R: {n//3*5:2} pounds for {n}.
+R: That'll be {n//3*5} pounds.
+
+=== big-vs-small-jar
+a = 250 | 300 | 350
+pa = 1.80..3.40 / 0.10
+b = 700 | 800 | 900
+pb = 3.60..6.80 / 0.10
+if pa / a != pb / b and 0.8 < (pb / b) / (pa / a) < 1.25
+Q: jam, {a} g jar at {pa:2} against a {b} g jar at {pb:2}. which costs less for 100 g?
+V: answer if {pa} / {a} < {pb} / {b} then "the {a} g jar" else "the {b} g jar"
+A: "the {a if pa/a < pb/b else b} g jar"
+R: The {a if pa/a < pb/b else b} g jar is cheaper per 100 g.
+R: Take the {a if pa/a < pb/b else b} g jar.
+
+=== chicken-weight-price
+w = 1.4..2.4 / 0.1
+p = 4.50..7.50 / 0.50
+Q: Whole chicken weighs {w} kg and the sticker says {p:2} per kg. What's the cost of this one chicken?
+V: answer round({w} * {p}, 2)
+A: {dec(w*p, 2)}
+R: This chicken costs {dec(w*p, 2):2}.
+R: {dec(w*p, 2):2} for the bird.
+
+=== sale-tag-fish
+p = 10.00..28.00 / 0.50
+d = 10 | 20 | 25 | 30
+Q: Salmon fillet was {p:2}, now {d} percent off. New price?
+V: answer round({p} * (1 - {d}%), 2)
+A: {dec(p*(100-d)/100, 2)}
+R: It's now {dec(p*(100-d)/100, 2):2}.
+R: With {d}% off you pay {dec(p*(100-d)/100, 2):2}.
+
+=== peaches-and-change
+k = 2..5
+p = 2.50..4.50 / 0.50
+also: 20
+Q: A tray of peaches is {p:2}. If I buy {k:w} trays and pay with a 20, how much change?
+V: answer 20 - {k} * {p}
+A: {20 - k*p}
+R: You get {20 - k*p:2} change.
+R: {20 - k*p:2} back from your 20.
+
+=== water-six-pack-each
+p = 2.10..4.80 / 0.30
+also: 6
+Q: 6-pack of water, {p:2}. I only need to know what one bottle is.
+V: answer round({p} / 6, 2)
+A: {dec(p/6, 2)}
+R: A single bottle is {dec(p/6, 2):2}.
+R: {dec(p/6, 2):2} each.
+
+=== party-buns-cost
+n = 24..60 / 6
+p = 2.40..4.20 / 0.30
+also: 6
+Q: We're {n} guests so I need {n} buns; they sell in 6s for {p:2} a six. What will the buns cost me?
+V: answer {n} / 6 * {p}
+A: {n/6*p}
+R: The buns will cost {n/6*p:2}.
+R: {n/6*p:2} in all.
+
+=== spend-twice-this-week
+a = 40..90 / 5
+b = 35..80 / 5
+Q: Spent {a} kr on groceries Monday and {b} kr on Friday. Weekly total?
+V: answer {a} + {b}
+A: {a+b}
+R: {a+b} kr for the week.
+R: In total you spent {a+b} kr.
+
+=== kilo-of-cherries-halfkilo
+p = 6.00..14.00 / 1
+Q: Cherries {p} bucks a kilo. I'd like half a kilo, please.
+V: answer {p} / 2
+A: {p/2}
+R: Half a kilo is {p/2:2} bucks.
+R: That's {p/2:2}.
+
+=== fish-by-the-100g-and-more
+g = 120..360 / 40
+p = 2.20..4.60 / 0.20
+also: 100
+Q: Prawns are {p:2} per 100 grams. If I take {g} grams, what do I pay, and how about double that?
+V: answer round({p} * {g} / 100, 2)
+A: {dec(p*g/100, 2)}
+R: For {g} grams you pay {dec(p*g/100, 2):2}.
+Q: ok and if I take twice as much
+V: answer round(2 * {p} * {g} / 100, 2)
+A: {dec(2*p*g/100, 2)}
+R: Twice as much costs {dec(2*p*g/100, 2):2}.
+
+=== till-total-plus-bag
+x = 18.00..45.00 / 0.50
+also: 0.25
+Q: Shopping is {x:2}, and the carrier bag is 25p extra. Pay in pounds?
+V: answer {x} + 0.25
+A: {x + Fraction(1,4)}
+R: You pay {x + Fraction(1,4):2} pounds.
+R: {x + Fraction(1,4):2} with the bag.
+
+=== twelve-boxes-eighteen-each
+n = 6..14
+k = 12..24 / 2
+p = 0.30..0.90 / 0.05
+Q: {n} boxes of eggs, {k} in each, {p:2} per egg. Total cost?
+V: answer {n} * {k} * {p}
+A: {n*k*p}
+R: The total is {n*k*p:2}.
+R: {n*k*p:2} for all the eggs.
+
+=== sunday-roast-shop
+a = 9.00..15.00 / 0.50
+b = 1.20..2.80 / 0.10
+c = 1.50..3.50 / 0.10
+also: 20
+Q: Roast beef joint {a:2}, a bag of carrots {b:2}, a bag of potatoes {c:2}, and I'd pay with two tenners. What's my change?
+V: answer 20 + 20 - ({a} + {b} + {c})
+A: {40 - (a+b+c)}
+R: You'll get {40 - (a+b+c):2} in change.
+R: Your change is {40 - (a+b+c):2}.
+
+=== bread-and-the-rest
+p = 2.50..4.00 / 0.25
+n = 2..6
+also: 4
+Q: if one bread is {p:2}, and we eat {n:w} loaves a week, what does bread cost us over four weeks
+V: answer {n} * 4 * {p}
+A: {n*4*p}
+R: Over four weeks bread costs {n*4*p:2}.
+R: {n*4*p:2} a month, roughly four weeks of bread.
+
+=== grams-to-kilo-flour
+n = 3..8
+Q: recipe wants 250 g of flour and I'm making it {n:w} times. How many kilos of flour?
+V: answer 250 g * {n} in kg
+A: {Fraction(250*n,1000)} kg
+R: You need {Fraction(250*n,1000)} kg of flour.
+R: {Fraction(250*n,1000)} kilos.
+
+=== market-melon-weigh
+w = 2.2..4.8 / 0.2
+p = 1.20..2.60 / 0.10
+Q: Melon weighs {w} kilos, {p:2} euros per kilo, what's the damage?
+V: answer round({w} * {p}, 2)
+A: {dec(w*p, 2)}
+R: The melon costs {dec(w*p, 2):2} euros.
+R: {dec(w*p, 2):2} euros for it.
+
+=== price-per-slice
+n = 8 | 10 | 12 | 16
+p = 1.60..3.20 / 0.10
+Q: Cheese slices, {n} in a packet, {p:2}. Each slice?
+V: answer round({p} / {n}, 2)
+A: {dec(p/n, 2)}
+R: Each slice is {dec(p/n, 2):2}.
+R: {dec(p/n, 2):2} a slice.
+
+=== how-many-donuts
+b = 10..30
+p = 1.20..2.40 / 0.20
+Q: I'm a kid and I have {b} dollars. Donuts are {p:2} each. How many can I buy?
+V: answer floor({b} / {p})
+A: {floor(b/p)}
+R: You can buy {floor(b/p)} donuts.
+R: {floor(b/p):c} donuts.
+
+=== four-by-the-pound-plus-tip
+p = 3.50..6.50 / 0.50
+also: 1
+Q: Four pounds of potatoes at {p:2} a pound, then I give the lad a pound for carrying. All in?
+V: answer 4 * {p} + 1
+A: {4*p + 1}
+R: All in it's {4*p + 1:2}.
+R: {4*p + 1:2} including the tip for carrying.
+
+=== which-shop-cheaper-basket
+a = 3.00..6.00 / 0.20
+b = 4.00..8.00 / 0.20
+c = 2.00..5.00 / 0.20
+d = 3.20..6.20 / 0.20
+e = 4.20..8.20 / 0.20
+f = 2.20..5.20 / 0.20
+if a+b+c != d+e+f
+Q: Shop one charges {a:2}, {b:2}, {c:2} for bread, ham and juice; shop two charges {d:2}, {e:2}, {f:2} for the same. Which is cheaper in total, and by how much?
+V: let s1 = {a} + {b} + {c}
+let s2 = {d} + {e} + {f}
+answer (cheaper: if s1 < s2 then 1 else 2, by: abs(s1 - s2))
+A: (cheaper: {1 if a+b+c < d+e+f else 2}, by: {abs(a+b+c - d - e - f)})
+R: Shop {"one" if a+b+c < d+e+f else "two"} is cheaper, by {abs(a+b+c - d - e - f):2}.
+R: Go to shop {"one" if a+b+c < d+e+f else "two"}, it saves {abs(a+b+c - d - e - f):2}.
+
+=== meat-per-person
+n = 4..12
+g = 150 | 200 | 250
+Q: Barbecue for {n} people, {g} grams of meat each. How many kilos of meat do I order?
+V: answer {n} * {g} g in kg
+A: {Fraction(n*g,1000)} kg
+R: Order {Fraction(n*g,1000)} kilos of meat.
+R: {Fraction(n*g,1000)} kg should do it.
+
+=== cashier-round-up-pack
+n = 14..35
+k = 4
+Q: i need {n} tealights and the packs have {k:w}. how many packs
+V: answer ceiling({n} / 4)
+A: {ceil(n/4)}
+R: You need {ceil(n/4)} packs.
+R: {ceil(n/4)} packs.
+
+=== bottle-return-minus-new
+n = 10..30
+d = 0.15 | 0.20 | 0.25
+p = 1.50..2.50 / 0.10
+if floor(n*d/p) >= 2
+Q: Returned {n} bottles with a {d:2} deposit on each and spent that straight away on juice at {p:2} a carton. Cartons I can get, any money left?
+V: let money = {n} * {d}
+answer (cartons: money div {p}, left: money mod {p})
+A: (cartons: {floor(n*d/p)}, left: {n*d - floor(n*d/p)*p})
+R: You get {floor(n*d/p)} cartons with {n*d - floor(n*d/p)*p:2} left over.
+R: {floor(n*d/p)} cartons, and {n*d - floor(n*d/p)*p:2} still in your hand.
+
+=== half-a-dozen-eggs
+p = 0.30..0.70 / 0.05
+also: 6
+Q: Half a dozen eggs at {p:2} a piece please, what's that
+V: answer 6 * {p}
+A: {6*p}
+R: Half a dozen comes to {6*p:2}.
+R: {6*p:2}.
+
+=== two-kilos-two-prices
+a = 1.80..3.40 / 0.10
+b = 2.60..4.80 / 0.10
+Q: A kilo of onions at {a:2} and two kilos of leeks at {b:2} a kilo. Sum?
+V: answer {a} + 2 * {b}
+A: {a + 2*b}
+R: It sums to {a + 2*b:2}.
+R: {a + 2*b:2} for the lot.
+
+=== friday-fish-van
+g = 250 | 350 | 450 | 550
+p = 18 | 22 | 26 | 30
+also: 1000
+Q: the fish van sells cod for {p} per kilo, I'm after {g} grams, price please
+V: answer round({p} * {g} / 1000, 2)
+A: {dec(p*g/1000, 2)}
+R: {dec(p*g/1000, 2):2} for the cod.
+R: Your {g} grams of cod come to {dec(p*g/1000, 2):2}.
+
+=== discount-on-whole-basket
+t = 40.00..120.00 / 2.50
+d = 10 | 15 | 20
+Q: Our shopping came to {t:2} before the loyalty card took {d}% off the whole thing. What did we pay in the end?
+V: answer round({t} * (1 - {d}%), 2)
+A: {dec(t*(100-d)/100, 2)}
+R: You paid {dec(t*(100-d)/100, 2):2}.
+R: {dec(t*(100-d)/100, 2):2} after the {d}% off.
+
+=== saved-with-card
+t = 40.00..120.00 / 2.50
+d = 10 | 15 | 20
+Q: Total was {t:2}, loyalty card gives {d}% off. Saving?
+V: answer round({d}% * {t}, 2)
+A: {dec(d*t/100, 2)}
+R: You save {dec(d*t/100, 2):2}.
+R: The card saves you {dec(d*t/100, 2):2}.
+
+=== cost-before-the-sale
+p = 2.40..6.00 / 0.30
+also: 25
+Q: Cheese was reduced by a quarter and it's now {p:2}. What did it cost before?
+V: answer {p} / (1 - 25%)
+A: {p / Fraction(3,4)}
+R: It used to cost {p / Fraction(3,4):2}.
+R: Before the reduction it was {p / Fraction(3,4):2}.
+
+=== kilo-price-from-pack
+g = 250 | 400 | 500 | 750
+p = 1.50..4.50 / 0.05
+also: 1000
+Q: This pack has {g} g and costs {p:2}. I want the price per kilo to compare.
+V: answer round({p} * 1000 / {g}, 2)
+A: {dec(p*1000/g, 2)}
+R: That's {dec(p*1000/g, 2):2} per kilo.
+R: {dec(p*1000/g, 2):2} a kilo.
+
+=== change-in-coins
+p = 3.40..8.90 / 0.10
+n = 10 | 20
+if p < n
+Q: My bill at the baker's is {p:2} and all I've got is a {n}. Change from that?
+V: answer {n} - {p}
+A: {n - p}
+R: You get {n - p:2} back.
+R: {n - p:2} change.
+
+=== how-many-tickets-lol-nope
+p = 0.35..0.95 / 0.05
+b = 5 | 10 | 20
+Q: sweets are {p:2} each in the pick and mix, how many can I get for {b} euros?
+V: answer floor({b} / {p})
+A: {floor(b/p)}
+R: You get {floor(b/p)} sweets.
+R: {floor(b/p)} of them for {b}.
+
+=== party-juice-bottles
+n = 15..40
+also: 1000
+Q: We're {n} kids at the party and each drinks 300 ml; juice bottles are one litre. Bottles to buy?
+V: answer ceiling({n} * 300 / 1000)
+A: {ceil(n*300/1000)}
+R: Buy {ceil(n*300/1000)} bottles.
+R: {ceil(n*300/1000)} bottles will do it.
+
+=== grams-for-ten-pounds
+p = 4.00..12.00 / 0.50
+b = 5 | 10 | 15
+also: 1000
+Q: Parma ham is {p:2} a kilo. If I spend exactly {b} quid, how many grams do I walk away with?
+V: answer round({b} / {p} * 1000, 0)
+A: {dec(b/p*1000, 0)}
+R: You get about {dec(b/p*1000, 0)} grams.
+R: Roughly {dec(b/p*1000, 0)} g of ham.
+
+=== crisps-multipack-per-bag
+k = 6 | 10 | 12 | 20
+p = 1.80..4.80 / 0.20
+Q: crisps {k}-pack {p:2}. one bag?
+V: answer round({p} / {k}, 2)
+A: {dec(p/k, 2)}
+R: A bag is {dec(p/k, 2):2}.
+R: {dec(p/k, 2):2} a bag.
+
+=== three-for-two-on-shampoo-ish
+p = 2.40..5.40 / 0.20
+also: 9
+Q: Yoghurt drinks are on a three for two. At {p:2} each, what do I pay for nine of them?
+V: answer 9 div 3 * 2 * {p}
+A: {9//3*2*p}
+R: Nine of them cost {9//3*2*p:2}.
+R: You'd pay {9//3*2*p:2} for the nine.
+
+=== free-ones-saved-three-for-two
+n = 6 | 9 | 12
+p = 1.00..2.40 / 0.20
+also: 3
+Q: Bread rolls, buy two get the third free, {p:2} a roll. If I take {n:w}, how much do I save compared to paying full price?
+V: answer {n} div 3 * {p}
+A: {n//3*p}
+R: You save {n//3*p:2}.
+R: {n//3*p:2} off full price.
+
+=== cashier-quick
+a = 2.10..5.90 / 0.10
+b = 1.10..3.90 / 0.10
+also: 1.5
+Q: {a:2} plus {b:2} plus a pack of gum at 1.50, rung up.
+V: answer {a} + {b} + 1.5
+A: {a + b + Fraction(3,2)}
+R: Rung up it's {a + b + Fraction(3,2):2}.
+R: {a + b + Fraction(3,2):2}.
+
+=== every-melon-same
+n = 3..7
+t = 9.00..24.00 / 1.50
+Q: I bought {n:w} melons for {t:2} altogether, all the same size. What did each melon cost?
+V: answer round({t} / {n}, 2)
+A: {dec(t/n, 2)}
+R: Each melon cost {dec(t/n, 2):2}.
+R: {dec(t/n, 2):2} per melon.
+
+=== friends-split-groceries
+n = 3 | 4 | 5
+t = 36.00..96.00 / 1.20
+Q: Four of... sorry {n:w} of us shared a food shop totalling {t:2}; what does each person owe?
+V: answer round({t} / {n}, 2)
+A: {dec(t/n, 2)}
+R: Each person owes {dec(t/n, 2):2}.
+R: {dec(t/n, 2):2} each.
+
+=== price-up-ten-percent-fruit
+p = 2.00..5.00 / 0.10
+Q: Strawberries went up 10% since last week, they were {p:2} a punnet. New price?
+V: answer round({p} * (1 + 10%), 2)
+A: {dec(p*Fraction(11,10), 2)}
+R: They're now {dec(p*Fraction(11,10), 2):2} a punnet.
+R: {dec(p*Fraction(11,10), 2):2} per punnet now.
+
+=== bakery-queue-number
+n = 12..30
+p = 0.90..1.50 / 0.05
+Q: Pastries are {p:2}. We order {n:w} for the office meeting and the baker adds 5 free ones. How much do we pay?
+V: answer {n} * {p}
+A: {n*p}
+R: You pay {n*p:2}.
+R: {n*p:2} for the {n} you ordered.
+
+=== grocery-wage-hours
+p = 24.00..60.00 / 1.50
+w = 8..14
+Q: I make {w} an hour stacking shelves. How many hours do I need to work to pay for a {p:2} shop?
+V: answer ceiling({p} / {w})
+A: {ceil(p/w)}
+R: About {ceil(p/w)} hours of work.
+R: You need {ceil(p/w)} hours.
+
+=== heavy-bag-limit
+n = 3..8
+w = 450..900 / 50
+Q: {n:w} tins weighing {w} grams each go into a bag. Total weight in kilos?
+V: answer {n} * {w} g in kg
+A: {Fraction(n*w,1000)} kg
+R: The bag holds {Fraction(n*w,1000)} kg.
+R: {Fraction(n*w,1000)} kilos.
+
+=== fancy-tea-per-cup
+p = 3.20..6.80 / 0.20
+k = 40 | 80 | 100
+also: 3
+Q: Box of {k} tea bags, {p:2} a box. A cup is one bag; what does a cup cost?
+V: answer round({p} / {k}, 3)
+A: {dec(p/k, 3)}
+R: A cup costs {dec(p/k, 3)}.
+R: About {dec(p/k, 3)} per cup.
+
+=== left-after-bills-and-food
+b = 150..260 / 10
+x = 38.50..95.00 / 0.50
+y = 22.00..64.00 / 0.50
+Q: I set aside {b} for the week's food. The butcher took {x:2} and the greengrocer {y:2}. Is there still money, and how much?
+V: let spent = {x} + {y}
+answer (left: {b} - spent)
+A: (left: {b - (x+y)})
+R: Yes, {b - (x+y):2} is left.
+R: You've still got {b - (x+y):2}.
+
+=== apples-or-pears-cheaper
+a = 2.20..4.80 / 0.20
+b = 2.40..5.00 / 0.20
+if a != b
+Q: Apples {a:2} per kilo, pears {b:2} per kilo. Which is cheaper and by how much per kilo?
+V: answer (cheaper: if {a} < {b} then "apples" else "pears", by: abs({a} - {b}))
+A: (cheaper: "{"apples" if a < b else "pears"}", by: {abs(a-b)})
+R: The {"apples" if a < b else "pears"} are cheaper by {abs(a-b):2} a kilo.
+R: {"Apples" if a < b else "Pears"} win, {abs(a-b):2} less per kilo.
+
+=== sausage-pack-leftover
+n = 17..45
+k = 6 | 8 | 10
+Q: {n} sausages needed. Packs of {k}. How many packs do I need and how many sausages are left over?
+V: let packs = ceiling({n} / {k})
+answer (packs: packs, spare: packs * {k} - {n})
+A: (packs: {ceil(n/k)}, spare: {ceil(n/k)*k - n})
+R: Buy {ceil(n/k)} packs and you'll have {ceil(n/k)*k - n} spare.
+R: {ceil(n/k)} packs, with {ceil(n/k)*k - n} sausage{ceil(n/k)*k - n:s} left over.
+
+=== scales-in-ounces-ish
+g = 300..800 / 100
+p = 2.00..5.00 / 0.50
+also: 1000
+also: 100
+Q: stall owner weighs {g} g of nuts at {p:2} for each 100 grams. What do I pay?
+V: answer round({p} * {g} / 100, 2)
+A: {dec(p*g/100, 2)}
+R: The nuts are {dec(p*g/100, 2):2}.
+R: {dec(p*g/100, 2):2}.
+
+=== one-pound-fifty-each-times
+n = 5..14
+Q: pastries 1.50 each, {n:w} of them, how much
+V: answer {n} * 1.5
+A: {n * Fraction(3,2)}
+R: {n * Fraction(3,2):2} for {n} pastries.
+R: That's {n * Fraction(3,2):2}.
+
+=== twenty-note-yes-no
+a = 6.00..14.00 / 0.50
+b = 4.00..11.00 / 0.50
+also: 20
+Q: A tenner... no, I only have a twenty. Shopping is {a:2} and {b:2}. Can I pay with that one note?
+V: answer (fits: {a} + {b} <= 20, change: 20 - ({a} + {b}))
+A: (fits: {"true" if a+b <= 20 else "false"}, change: {20 - (a+b)})
+R: Yes, and you get {20 - (a+b):2} change.
+R: Yes, the shop leaves {20 - (a+b):2} change.
+
+=== kids-lunchbox-week
+p = 0.40..0.90 / 0.05
+q = 0.60..1.20 / 0.05
+also: 5
+Q: Per day a lunchbox needs a banana at {p:2} and a yoghurt at {q:2}. What do five school days cost?
+V: answer 5 * ({p} + {q})
+A: {5*(p+q)}
+R: Five school days cost {5*(p+q):2}.
+R: {5*(p+q):2} for the week.
+
+=== quarter-kilo-prices
+p = 6..18 / 2
+also: 4
+Q: Dried figs: {p:2} per kilo. A quarter kilo then?
+V: answer {p} / 4
+A: {p/4}
+R: A quarter kilo is {p/4:2}.
+R: {p/4:2}.
+
+=== extra-pack-for-guests
+n = 18..40
+k = 6
+p = 2.80..4.80 / 0.20
+also: 6
+Q: The shop sells cupcakes in boxes of six at {p:2}. For {n} guests, one each, how much will I spend at least?
+V: answer ceiling({n} / 6) * {p}
+A: {ceil(n/6)*p}
+R: You'll spend at least {ceil(n/6)*p:2}.
+R: {ceil(n/6)*p:2} for enough boxes.
+
+=== reduced-sticker-yellow
+p = 3.00..9.00 / 0.50
+Q: Yellow sticker, half price, on a {p:2} chicken pie. What do I pay?
+V: answer {p} / 2
+A: {p/2}
+R: You pay {p/2:2}.
+R: {p/2:2} for the pie.
+
+=== total-of-three-fish
+a = 4.50..9.50 / 0.50
+b = 5.50..11.50 / 0.50
+c = 3.50..8.50 / 0.50
+also: 50
+Q: Three fish on the slab at {a:2}, {b:2} and {c:2}; take the lot and hand over a fifty. What's my change?
+V: answer 50 - ({a} + {b} + {c})
+A: {50 - (a+b+c)}
+R: Change is {50 - (a+b+c):2}.
+R: You get {50 - (a+b+c):2} back.
+
+=== water-deposit-pallet
+n = 6 | 12 | 24
+p = 0.35..0.70 / 0.05
+d = 0.25
+Q: Pack of {n} bottles of water, each {p:2} plus {d:2} deposit per bottle. What does the pack cost with deposit?
+V: answer {n} * ({p} + {d})
+A: {n*(p+d)}
+R: With deposit the pack costs {n*(p+d):2}.
+R: {n*(p+d):2} including the {d:2} deposit per bottle.
+
+=== twenty-percent-off-meat
+w = 1.2..3.0 / 0.2
+p = 8.00..16.00 / 0.50
+also: 20
+Q: Ribeye {p:2} per kilo, I took {w} kilos and there's 20% off meat today. Final price?
+V: answer round({w} * {p} * (1 - 20%), 2)
+A: {dec(w*p*Fraction(4,5), 2)}
+R: Final price is {dec(w*p*Fraction(4,5), 2):2}.
+R: {dec(w*p*Fraction(4,5), 2):2} after the 20% off.
+
+=== market-haggle-lower
+p = 20..50 / 5
+also: 25
+Q: Stallholder wanted {p} for the basket of veg, but I got it down to a quarter off. What did I pay?
+V: answer {p} * (1 - 25%)
+A: {p*Fraction(3,4)}
+R: You paid {p*Fraction(3,4):2}.
+R: {p*Fraction(3,4):2} after the haggle.
+
+=== price-of-three-more
+p = 1.40..3.10 / 0.10
+n = 3..9
+Q: already put {n:w} cans in the trolley at {p:2} apiece. what's the running total
+V: answer {n} * {p}
+A: {n*p}
+R: The running total is {n*p:2}.
+R: {n*p:2} so far.
+
+=== carrots-bag-weights
+g = 600..1500 / 100
+p = 0.90..2.20 / 0.10
+also: 1000
+Q: Carrots go for {p:2} per kg at the farm shop. A bag of {g} g, so?
+V: answer round({p} * {g} / 1000, 2)
+A: {dec(p*g/1000, 2)}
+R: The bag is {dec(p*g/1000, 2):2}.
+R: {dec(p*g/1000, 2):2}.
+
+=== bakery-closing-box
+n = 5..12
+p = 0.50..1.20 / 0.10
+also: 2
+Q: At closing the baker sells everything left at half price. {n:w} muffins normally {p:2} each, how much for the box?
+V: answer {n} * {p} / 2
+A: {n*p/2}
+R: The whole box is {n*p/2:2}.
+R: {n*p/2:2} for the {n} muffins.
+
+=== list-sorted-prices
+a = 2.40..4.40 / 0.20
+b = 1.20..3.20 / 0.20
+c = 3.00..5.00 / 0.20
+d = 0.80..2.80 / 0.20
+Q: Prices at the stall are {a:2}, {b:2}, {c:2} and {d:2}. What's the dearest one on offer?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs)
+A: {max(a,b,c,d)}
+R: The dearest is {max(a,b,c,d):2}.
+R: {max(a,b,c,d):2} is the top price.
+
+=== cheapest-of-four
+a = 2.40..4.40 / 0.20
+b = 1.20..3.20 / 0.20
+c = 3.00..5.00 / 0.20
+d = 0.80..2.80 / 0.20
+Q: Four olive oils: {a:2}, {b:2}, {c:2}, {d:2}. Cheapest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer min(xs)
+A: {min(a,b,c,d)}
+R: The cheapest is {min(a,b,c,d):2}.
+R: {min(a,b,c,d):2}.
+
+=== average-price-fruit
+a = 2.40..4.40 / 0.20
+b = 1.20..3.20 / 0.20
+c = 3.00..5.00 / 0.20
+d = 0.80..2.80 / 0.20
+Q: What's the typical price of these fruit per kilo: {a:2}, {b:2}, {c:2}, {d:2}? The average, to the penny.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 2)
+A: {dec((a+b+c+d)/4, 2)}
+R: The average is {dec((a+b+c+d)/4, 2):2} a kilo.
+R: On average {dec((a+b+c+d)/4, 2):2} per kilo.
+
+=== items-over-two-pounds
+a = 1.40..3.40 / 0.20
+b = 1.20..3.20 / 0.20
+c = 1.00..3.00 / 0.20
+d = 0.80..3.80 / 0.20
+e = 1.60..2.60 / 0.20
+also: 2
+Q: Receipt shows {a:2}, {b:2}, {c:2}, {d:2}, {e:2}. How many items cost more than 2?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > 2
+A: {sum(1 for x in [a,b,c,d,e] if x > 2)}
+R: {sum(1 for x in [a,b,c,d,e] if x > 2)} items cost more than 2.
+R: {sum(1 for x in [a,b,c,d,e] if x > 2):c}.
+
+=== smart-shopper-bulk-deal
+pa = 2.40..4.20 / 0.20
+pb = 8.00..14.00 / 0.40
+also: 6, 24
+if pa / 6 != pb / 24
+Q: Lager: a 6-pack is {pa:2} or a case of 24 is {pb:2}. Better buy per can?
+V: answer if {pa} / 6 < {pb} / 24 then "the 6-pack" else "the case"
+A: "{"the 6-pack" if pa/6 < pb/24 else "the case"}"
+R: {"The 6-pack" if pa/6 < pb/24 else "The case"} is the better buy per can.
+R: Go for {"the 6-pack" if pa/6 < pb/24 else "the case"}.
+
+=== which-note-needed
+x = 7.20..24.60 / 0.30
+also: 5
+Q: groceries total {x:2}. smallest number of 5 notes I can pay with?
+V: answer ceiling({x} / 5)
+A: {ceil(x/5)}
+R: You need {ceil(x/5)} notes.
+R: {ceil(x/5):c} fivers.
+
+=== sorting-by-price
+a = 1.40..4.40 / 0.20
+b = 1.20..4.20 / 0.20
+c = 1.00..4.00 / 0.20
+d = 0.80..3.80 / 0.20
+if len({a,b,c,d}) == 4
+Q: lemons {a:2}, limes {b:2}, grapes {c:2}, kiwis {d:2} — put the prices in order, cheapest first
+V: answer sort([{a}, {b}, {c}, {d}])
+A: [{", ".join(vnum(x) for x in sorted([a,b,c,d]))}]
+R: Cheapest first: {", ".join(vnum(x) for x in sorted([a,b,c,d]))}.
+R: In order that's {", ".join(vnum(x) for x in sorted([a,b,c,d]))}.
+
+=== gram-bag-and-kilo
+g = 200 | 250 | 400 | 500
+Q: How many {g} g bags of rice make up 2 kilos?
+V: answer 2 kg / {g} g
+A: {Fraction(2000,g)}
+R: It takes {Fraction(2000,g)} bags.
+R: {Fraction(2000,g)} bags of {g} g.
+
+=== half-price-after-three
+p = 3.00..8.00 / 0.50
+also: 2
+Q: Cakes at the bakery are {p:2} each and if you take three, one of them is free. What do three cakes cost?
+V: answer 2 * {p}
+A: {2*p}
+R: Three cakes cost {2*p:2}.
+R: {2*p:2} for all three.
+
+=== nine-eggs-from-dozen
+p = 2.40..4.20 / 0.60
+also: 9, 12
+Q: Dozen eggs {p:2}, and I only need nine, paying per egg. Cost?
+V: answer round(9 * {p} / 12, 2)
+A: {dec(9*p/12, 2)}
+R: Nine eggs cost {dec(9*p/12, 2):2}.
+R: {dec(9*p/12, 2):2}.
+
+=== groceries-in-the-fridge-days
+n = 20..40
+d = 4..7
+Q: We got {n} yoghurts for the week and eat {d} a day. How many full days will they last?
+V: answer {n} div {d}
+A: {n//d}
+R: They last {n//d} full days.
+R: {n//d} days.
+
+=== soup-tins-offer-4-for-3
+n = 8 | 12 | 16
+p = 0.90..1.60 / 0.10
+also: 4, 3
+Q: Soup is 4 for 3 at the moment, {p:2} a tin. {n:c} tins, how much?
+V: answer {n} div 4 * 3 * {p}
+A: {n//4*3*p}
+R: {n:c} tins come to {n//4*3*p:2}.
+R: {n//4*3*p:2}.
+
+=== bulk-rice-money
+p = 1.20..2.40 / 0.10
+k = 5 | 10
+also: 1000
+Q: rice {p:2}/kg, a {k} kg sack. what's the sack
+V: answer {p} * {k}
+A: {p*k}
+R: The sack is {p*k:2}.
+R: {p*k:2} for the {k} kg sack.
+
+=== two-currencies-market
+n = 3..8
+p = 12..24
+also: 200
+Q: At the Sunday market cheese wheels are {p} euros each. I want {n:w}; I pay with a 200 euro note. Change?
+V: answer 200 - {n} * {p}
+A: {200 - n*p}
+R: Your change is {200 - n*p} euros.
+R: {200 - n*p} euros back.
+
+=== returned-item-refund
+a = 3.50..9.50 / 0.50
+b = 2.50..7.50 / 0.50
+Q: Brought back the spoiled yoghurt ({a:2}) and the stale bread ({b:2}). What is my refund?
+V: answer {a} + {b}
+A: {a + b}
+R: Your refund is {a + b:2}.
+R: {a + b:2} back to you.
+
+=== kilos-needed-for-pies
+n = 3..9
+Q: Each apple pie needs 700 g of apples. I'm baking {n:w} pies. How many kilos of apples should I get?
+V: answer {n} * 700 g in kg
+A: {Fraction(n*700,1000)} kg
+R: Get {Fraction(n*700,1000)} kg of apples.
+R: {Fraction(n*700,1000)} kg.
+
+=== stock-the-shelf
+n = 4..9
+k = 12 | 24
+p = 0.40..1.10 / 0.05
+Q: I run a corner shop. {n:c} cases of cola cans, {k} cans per case, each can costs me {p:2}. What did that stock cost?
+V: answer {n} * {k} * {p}
+A: {n*k*p}
+R: The stock cost {n*k*p:2}.
+R: {n*k*p:2} for all the cans.
+
+=== sell-at-markup
+c = 0.80..2.40 / 0.10
+also: 50
+Q: I buy tomatoes at {c:2} a kilo and sell them with a 50% markup. What do I charge per kilo?
+V: answer {c} * (1 + 50%)
+A: {c*Fraction(3,2)}
+R: You charge {c*Fraction(3,2):2} per kilo.
+R: {c*Fraction(3,2):2} a kilo.
+
+=== waste-bin-day
+n = 10..30
+p = 1.00..3.00 / 0.25
+Q: Threw out {n:w} stale buns at {p:2} a bun. Loss?
+V: answer {n} * {p}
+A: {n*p}
+R: You lost {n*p:2}.
+R: {n*p:2} down the bin.
+
+=== weight-of-three-kinds
+a = 450..750 / 50
+b = 200..400 / 50
+c = 100..300 / 50
+Q: In the bag: {a} g of potatoes, {b} g of onions and {c} g of mushrooms. Total in grams?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Together that's {a+b+c} grams.
+R: {a+b+c} g in total.
+
+=== fruit-stand-half-sold
+n = 24..60 / 6
+p = 0.50..1.10 / 0.10
+also: 2
+Q: Stand had {n} pears, half got sold at {p:2} each. What did I take in?
+V: answer {n} / 2 * {p}
+A: {n/2*p}
+R: You took in {n/2*p:2}.
+R: {n/2*p:2} from the sold pears.
+
+=== nuts-or-raisins
+p = 1.80..3.60 / 0.20
+q = 2.00..4.00 / 0.20
+also: 3
+if p != q
+Q: Raisins {p:2} and almonds {q:2} per 100 g. Difference for 300 grams?
+V: answer abs({p} - {q}) * 3
+A: {abs(p-q)*3}
+R: The difference is {abs(p-q)*3:2}.
+R: {abs(p-q)*3:2} for 300 g.
+
+=== lunch-meal-deal
+a = 1.20..2.60 / 0.10
+b = 1.00..2.40 / 0.10
+c = 0.60..1.40 / 0.10
+d = 3.00..3.80 / 0.10
+Q: sandwich {a:2}, crisps {b:2} and drink {c:2} separately, or the meal deal for {d:2}. which is cheaper and by how much
+V: let sep = {a} + {b} + {c}
+answer (cheaper: if sep < {d} then "separately" else "meal deal", by: abs(sep - {d}))
+A: (cheaper: "{"separately" if a+b+c < d else "meal deal"}", by: {abs(a+b+c-d)})
+R: {"Separately" if a+b+c < d else "The meal deal"} is cheaper, by {abs(a+b+c-d):2}.
+R: {"Buy separately" if a+b+c < d else "Take the meal deal"}: you save {abs(a+b+c-d):2}.
+
+=== avocados-five-for-ten
+n = 10..25 / 5
+also: 5, 10
+Q: Avocados 5 for 10 euros at the stall, and I need {n}. What will it cost?
+V: answer {n} div 5 * 10
+A: {n//5*10}
+R: {n} avocados cost {n//5*10} euros.
+R: {n//5*10} euros.
+
+=== bread-slices-sandwich
+n = 12..40
+also: 2, 20
+Q: A loaf has 20 slices and a sandwich takes two. I want {n} sandwiches, how many loaves?
+V: answer ceiling({n} * 2 / 20)
+A: {ceil(n*2/20)}
+R: You need {ceil(n*2/20)} loaves.
+R: {ceil(n*2/20)} loaves will be enough.
+
+=== cheapest-per-egg-tray
+a = 6
+p = 1.80..2.80 / 0.10
+b = 12
+q = 3.20..5.20 / 0.10
+also: 6, 12
+if p / 6 != q / 12
+Q: Six eggs {p:2}, twelve eggs {q:2}. Which costs less per egg?
+V: answer if {p} / 6 < {q} / 12 then "the six" else "the twelve"
+A: "{"the six" if p/6 < q/12 else "the twelve"}"
+R: {"The six" if p/6 < q/12 else "The twelve"} is cheaper per egg.
+R: Buy {"the six" if p/6 < q/12 else "the twelve"}.
+
+=== sausage-roll-orders
+n = 3..9
+p = 1.20..2.10 / 0.10
+q = 0.80..1.60 / 0.10
+Q: For the lads on site: {n} sausage rolls ({p:2} each) and {n} teas ({q:2} each). What's the bill?
+V: answer {n} * {p} + {n} * {q}
+A: {n*p + n*q}
+R: The bill is {n*p + n*q:2}.
+R: {n*p + n*q:2} for the lot.
+
+=== crates-into-van
+n = 80..200 / 10
+k = 12
+Q: A van takes {k} crates; there are {n} to deliver. Trips needed?
+V: answer ceiling({n} / {k})
+A: {ceil(n/k)}
+R: {ceil(n/k)} trips.
+R: The van must make {ceil(n/k)} trips.
+
+=== price-per-hundred-reverse
+p = 1.20..3.60 / 0.30
+g = 150 | 200 | 250 | 300
+also: 100
+Q: a {g} g tub of hummus is {p:2}; how much is that for each 100 g?
+V: answer round({p} * 100 / {g}, 2)
+A: {dec(p*100/g, 2)}
+R: That's {dec(p*100/g, 2):2} per 100 g.
+R: {dec(p*100/g, 2):2} for every 100 g.
+
+=== i-have-ten-spend-it
+b = 10 | 12 | 15
+p = 1.30..2.40 / 0.10
+Q: With {b} to spend and bananas at {p:2} a bunch, how many bunches and how much will I have left?
+V: let bunches = floor({b} / {p})
+answer (bunches: bunches, left: {b} - bunches * {p})
+A: (bunches: {floor(b/p)}, left: {b - floor(b/p)*p})
+R: {floor(b/p):c} bunches, and {b - floor(b/p)*p:2} left over.
+R: You buy {floor(b/p)} bunches with {b - floor(b/p)*p:2} left.
+
+=== market-total-then-tenth-off
+a = 12.00..30.00 / 0.50
+b = 8.00..20.00 / 0.50
+Q: Bought veg for {a:2} and flowers for {b:2}; the stallholder knocked a tenth off the total. What do I owe?
+V: answer ({a} + {b}) * (1 - 10%)
+A: {(a+b)*Fraction(9,10)}
+R: You owe {(a+b)*Fraction(9,10):2}.
+R: {(a+b)*Fraction(9,10):2} after the tenth off.
+
+=== drinks-deposit-return-net
+n = 6..24 / 6
+p = 0.90..1.60 / 0.10
+d = 0.25
+Q: {n:w} bottles of lemonade at {p:2} each, deposit {d:2} each. After I return all the empties, what did the lemonade really cost me?
+V: answer {n} * {p}
+A: {n*p}
+R: Once the deposit is back, it cost you {n*p:2}.
+R: {n*p:2}.
+
+=== how-long-bag-lasts
+w = 1000 | 1500 | 2000
+d = 80 | 100 | 125
+Q: A bag of {w} g of pasta and we use {d} g a day. How many full days?
+V: answer {w} div {d}
+A: {w//d}
+R: It lasts {w//d} full days.
+R: {w//d} days.
+
+=== special-offer-two-packs
+p = 2.40..4.60 / 0.20
+also: 2
+Q: Coffee {p:2} a pack, second pack half price. Cost of two packs?
+V: answer {p} + {p} / 2
+A: {p + p/2}
+R: Two packs cost {p + p/2:2}.
+R: {p + p/2:2} for the pair.
+
+=== gram-conversions-bread
+w = 400 | 500 | 800
+n = 2..6
+Q: A bakery sells {w} g loaves. Buying {n:w}, how many grams of bread is it?
+V: answer {n} * {w}
+A: {n*w}
+R: It's {n*w} grams.
+R: {n*w} g of bread.
+
+=== mixed-bag-pick
+a = 5..15
+p = 0.80..1.60 / 0.10
+Q: A friend asked me to grab {a} peppers and I know they're {p:2} each, so what should I bring cash-wise?
+V: answer {a} * {p}
+A: {a*p}
+R: Bring {a*p:2}.
+R: {a*p:2} should cover them.
+
+=== change-from-fifty
+a = 18.00..38.00 / 0.50
+also: 50
+Q: Shopping was {a:2}. I gave the cashier fifty.
+V: answer 50 - {a}
+A: {50 - a}
+R: Your change is {50 - a:2}.
+R: {50 - a:2} back.
+
+=== year-end-sale-bakery
+p = 2.00..4.50 / 0.50
+n = 4..8
+also: 20
+Q: What do {n:w} loaves cost at {p:2} each, if I get 20% off for buying more than three?
+V: answer round({n} * {p} * (1 - 20%), 2)
+A: {dec(n*p*Fraction(4,5), 2)}
+R: {dec(n*p*Fraction(4,5), 2):2} after the discount.
+R: They cost {dec(n*p*Fraction(4,5), 2):2}.
+
+=== kilo-split-between
+w = 2..6
+n = 2..4
+Q: Butcher cut a {w} kilo roast and we split it evenly among {n:w} families. Kilos per family?
+V: answer round({w} / {n}, 2)
+A: {dec(Fraction(w,n), 2)}
+R: Each family gets {dec(Fraction(w,n), 2)} kilos.
+R: {dec(Fraction(w,n), 2)} kg each.
+
+=== penny-sweets
+n = 15..40
+p = 0.05 | 0.10 | 0.15
+also: 5
+Q: At the corner shop I took {n} sweets that were {p:2} apiece and gave them a 5 note. What change should I get?
+V: answer 5 - {n} * {p}
+A: {5 - n*p}
+R: You should get {5 - n*p:2} change.
+R: {5 - n*p:2} back.
+
+=== crate-eggs-price
+n = 3..6
+p = 0.25..0.45 / 0.05
+also: 30
+Q: Trays of 30 eggs. I buy {n:w} trays at {p:2} per egg. What do I pay in total?
+V: answer {n} * 30 * {p}
+A: {n*30*p}
+R: In total you pay {n*30*p:2}.
+R: {n*30*p:2}.
+
+=== did-she-overcharge
+n = 3
+p = 2.50..4.50 / 0.50
+t = 7.00..16.00 / 0.50
+also: 3
+Q: three jars of honey at {p:2}, and the girl at the till said {t:2}. Is that right?
+V: answer (right: 3 * {p} = {t}, should_be: 3 * {p})
+A: (right: {"true" if 3*p == t else "false"}, should_be: {3*p})
+R: {"Yes" if 3*p == t else "No"}, it should come to {3*p:2}.
+R: {"Yes, that's right" if 3*p == t else "No, it should be " + str(vnum(3*p))}.
+
+=== roast-cooking-weight
+w = 1.5..3.5 / 0.5
+p = 9.00..14.00 / 0.50
+also: 6
+Q: We bought a lamb leg, {w} kg, at {p:2} a kilo. We feed six, so what does that work out to per person?
+V: answer round({w} * {p} / 6, 2)
+A: {dec(w*p/6, 2)}
+R: That works out at {dec(w*p/6, 2):2} per person.
+R: {dec(w*p/6, 2):2} each.
+
+=== three-shops-cheapest
+a = 12.00..20.00 / 0.50
+b = 12.00..20.00 / 0.50
+c = 12.00..20.00 / 0.50
+if len({a,b,c}) == 3
+Q: Same shopping list at three shops: {a:2}, {b:2}, {c:2}. What's the lowest price?
+V: answer min([{a}, {b}, {c}])
+A: {min(a,b,c)}
+R: The lowest is {min(a,b,c):2}.
+R: {min(a,b,c):2}.
+
+=== budget-days
+b = 120..300 / 20
+d = 20..40 / 5
+Q: Food money for the month is {b}, and I spend about {d} a week... how many whole weeks does it cover?
+V: answer {b} div {d}
+A: {b//d}
+R: It covers {b//d} whole weeks.
+R: {b//d} weeks.
+
+=== seven-pack-gloves
+n = 8..20
+also: 10
+Q: Hair nets come in packs of ten and we're {n} in the kitchen. Packs?
+V: answer ceiling({n} / 10)
+A: {ceil(n/10)}
+R: {ceil(n/10):c} pack{ceil(n/10):s} will do.
+R: {ceil(n/10)} pack{ceil(n/10):s}.
+
+=== cherry-box-weight
+n = 5..12
+g = 250 | 350 | 450
+Q: {n} boxes of cherries, each {g} grams. All together how many kilograms?
+V: answer {n} * {g} g in kg
+A: {Fraction(n*g,1000)} kg
+R: {Fraction(n*g,1000)} kg of cherries.
+R: That's {Fraction(n*g,1000)} kilos.
+
+=== top-up-for-free-delivery
+c = 26.00..44.50 / 0.50
+also: 50
+Q: Free delivery from 50 and my basket is {c:2}. How much more do I need to add?
+V: answer 50 - {c}
+A: {50 - c}
+R: Add {50 - c:2} more.
+R: {50 - c:2} to go.
+
+=== yes-fits-in-budget
+b = 25..45 / 5
+a = 14.00..26.00 / 0.50
+c = 4.00..16.00 / 0.50
+Q: I have {b}. Will a {a:2} roast and a {c:2} pie fit within that?
+V: let total = {a} + {c}
+answer (fits: total <= {b}, total: total)
+A: (fits: {"true" if a+c <= b else "false"}, total: {a+c})
+R: {"Yes" if a+c <= b else "No"}, together they come to {a+c:2}.
+R: {"Yes" if a+c <= b else "No"}: {a+c:2} against your {b}.
+
+=== learner-english-milk
+n = 3..8
+p = 0.90..1.60 / 0.05
+Q: Please, I buy {n:w} milk. One milk is {p:2}. How much I pay?
+V: answer {n} * {p}
+A: {n*p}
+R: You pay {n*p:2}.
+R: For {n:w} milk you pay {n*p:2}.
+
+=== tradesman-lunch-run
+n = 4..9
+p = 3.20..4.80 / 0.20
+q = 1.00..1.80 / 0.10
+also: 100
+Q: Lads want {n} bacon butties at {p:2} and {n} coffees at {q:2}, and I'm paying out of a hundred-quid float. How much float's left after?
+V: answer 100 - {n} * ({p} + {q})
+A: {100 - n*(p+q)}
+R: You've got {100 - n*(p+q):2} left in the float.
+R: {100 - n*(p+q):2} left.
+
+=== kid-sweets-shop
+n = 4..12
+p = 0.10 | 0.20 | 0.25
+b = 5
+Q: Mum gave me {b} dollars for sweets and each sweet is {p:2}. If I buy {n} sweets, how much do I have left?
+V: answer {b} - {n} * {p}
+A: {b - n*p}
+R: You have {b - n*p:2} left.
+R: {b - n*p:2} dollars left over.
+
+=== thinking-aloud-cheese
+p = 4.20..9.60 / 0.60
+also: 6
+Q: Hmm, the cheese is {p:2} for 600 g... so what's that per 100 g, I guess?
+V: answer round({p} / 6, 2)
+A: {dec(p/6, 2)}
+R: That's {dec(p/6, 2):2} per 100 g.
+R: {dec(p/6, 2):2} for each 100 g.
+
+=== long-saturday-shop
+a = 14.40..22.80 / 0.40
+b = 6.20..12.60 / 0.40
+c = 3.60..9.20 / 0.40
+n = 2..5
+also: 2
+Q: On Saturday I went to the market with my neighbour and we bought cheese for {a:2}, a big bag of apples for {b:2} and {n} tubs of olives at {c:2} each, and we decided to split the whole bill fifty-fifty between the two of us. How much is my half?
+V: answer round(({a} + {b} + {n} * {c}) / 2, 2)
+A: {dec((a + b + n*c)/2, 2)}
+R: Your half is {dec((a + b + n*c)/2, 2):2}.
+R: You each pay {dec((a + b + n*c)/2, 2):2}.
+
+=== quarter-past-bakery-open
+o = 5..7
+m = 0 | 15 | 30 | 45
+h = 8..10
+n = 0 | 10 | 20 | 40
+let g = (h*60 + n) - (o*60 + m)
+Q: Bakery puts the bread out at {o*60+m:t} and I only get there at {h*60+n:t}. How many minutes was it out before I came?
+V: answer (time({h}, {n}) - time({o}, {m})) in min
+A: {g} min
+R: It had been out for {g} minutes.
+R: {g} minutes before you came.
+
+=== money-lost-shrinkage
+n = 40..120 / 10
+p = 0.60..1.40 / 0.10
+also: 10
+Q: A tenth of my {n} bananas went brown and I couldn't sell them at {p:2} each. What did that cost me?
+V: answer {n} / 10 * {p}
+A: {n/10*p}
+R: The brown ones cost you {n/10*p:2}.
+R: {n/10*p:2} of lost sales.
+
+=== deli-slices-weight
+n = 6..14
+g = 15 | 20 | 25 | 30
+Q: Each slice of ham weighs about {g} g. {n:w} slices, how many grams is that?
+V: answer {n} * {g}
+A: {n*g}
+R: {n*g} grams.
+R: About {n*g} g of ham.
+
+=== stall-cheaper-than-supermarket
+a = 2.40..4.40 / 0.20
+b = 2.20..4.20 / 0.20
+n = 3..9
+if a != b
+Q: Supermarket tomatoes {a:2} a kilo and the market ones {b:2}. For {n:w} kilos, what's the difference in what I pay?
+V: answer abs({a} - {b}) * {n}
+A: {abs(a-b)*n}
+R: The difference is {abs(a-b)*n:2}.
+R: You'd pay {abs(a-b)*n:2} {"less" if b<a else "more"} at the market.
+
+=== coupon-off-total
+t = 22.00..64.00 / 0.50
+c = 3 | 5 | 8
+Q: shop is {t:2} minus a {c} coupon. final amount?
+V: answer {t} - {c}
+A: {t - c}
+R: Final amount is {t - c:2}.
+R: {t - c:2} once the coupon is off.
+
+=== pizza-dough-shop-list
+n = 3..8
+also: 250, 150
+Q: I'm making {n:w} pizzas and each needs 250 g of flour, 150 g of cheese. How many grams of flour and cheese in all?
+V: answer {n} * (250 + 150)
+A: {n*400}
+R: You need {n*400} grams in all.
+R: {n*400} g between flour and cheese.
+
+=== two-for-pound-fifty
+n = 6..14 / 2
+also: 2, 1.5
+Q: Mangoes at 2 for 1.50. Getting {n} of them. Pay?
+V: answer {n} div 2 * 1.5
+A: {n//2*Fraction(3,2)}
+R: You pay {n//2*Fraction(3,2):2}.
+R: {n//2*Fraction(3,2):2} for {n}.
+
+=== full-kilo-or-less
+g = 700..950 / 50
+p = 6.00..12.00 / 0.50
+also: 1000
+Q: A full kilo of sausages is {p:2}. I only take {g} g, what do I pay?
+V: answer round({p} * {g} / 1000, 2)
+A: {dec(p*g/1000, 2)}
+R: For {g} g you pay {dec(p*g/1000, 2):2}.
+R: {dec(p*g/1000, 2):2}.
+
+=== sum-up-supermarket
+a = 3
+b = 2
+p = 1.10..2.40 / 0.10
+q = 3.20..6.40 / 0.20
+Q: In the trolley: {a:w} boxes of cereal at {q:2} and {b:w} jugs of cream at {p:2}. Sum it up for me.
+V: answer {a} * {q} + {b} * {p}
+A: {a*q + b*p}
+R: It sums to {a*q + b*p:2}.
+R: {a*q + b*p:2} for the trolley.
+
+=== month-of-milk
+n = 1..3
+p = 0.90..1.40 / 0.05
+also: 30
+Q: We get through {n} litre{n:s} of milk a day at {p:2} a litre... what's milk cost for a 30-day month?
+V: answer {n} * 30 * {p}
+A: {n*30*p}
+R: Milk costs {n*30*p:2} for the month.
+R: {n*30*p:2}.
+
+=== bread-rounding-price
+p = 2.10..4.90 / 0.10
+Q: The loaf costs {p:2}, I'll round up to the next whole pound when I pay in notes. What's the rounded amount?
+V: answer ceiling({p})
+A: {ceil(p)}
+R: Rounded up that's {ceil(p)}.
+R: {ceil(p)} pounds.
+
+=== grams-left-in-bag
+w = 750 | 1000 | 1500
+u = 120..480 / 40
+Q: Pasta bag was {w} g, I've used {u} g. How much remains?
+V: answer {w} - {u}
+A: {w - u}
+R: {w - u} g remain.
+R: There's {w - u} grams left.
+
+=== piece-vs-weight
+n = 4..8
+w = 90..140 / 10
+p = 1.20..2.60 / 0.20
+also: 1000
+Q: Peaches are priced per kilo at {p:2}. {n:c} peaches weigh {w} grams each. What do I pay for the lot?
+V: answer round({n} * {w} * {p} / 1000, 2)
+A: {dec(n*w*p/1000, 2)}
+R: You pay {dec(n*w*p/1000, 2):2} for the peaches.
+R: {dec(n*w*p/1000, 2):2}.
+
+=== delivery-fee-plus-groceries
+t = 24.00..70.00 / 0.50
+f = 2.99 | 3.50 | 4.95
+Q: {t:2} in groceries and a {f:2} delivery fee. Pay?
+V: answer {t} + {f}
+A: {t + f}
+R: You pay {t + f:2}.
+R: {t + f:2} with delivery.
+
+=== buy-in-bulk-save
+p = 1.40..2.60 / 0.10
+q = 6.00..11.00 / 0.50
+also: 12
+Q: Singles are {p:2} each, a box of 12 is {q:2}. How much cheaper per item is the box?
+V: answer round({p} - {q} / 12, 2)
+A: {dec(p - q/12, 2)}
+R: The box saves {dec(p - q/12, 2):2} per item.
+R: {dec(p - q/12, 2):2} less each.
+
+=== number-in-words-bakery
+n = 5..9
+p = 1.10..2.30 / 0.10
+Q: A dozen... actually no, only {n:w} croissants, {p:2} each, give me the cost.
+V: answer {n} * {p}
+A: {n*p}
+R: The cost is {n*p:2}.
+R: {n*p:2}.
+
+=== pack-or-loose
+a = 3.40..5.40 / 0.20
+b = 0.50..0.80 / 0.05
+n = 6
+also: 6
+if a != n * b
+Q: Pack of six apples {a:2}, loose apples {b:2} each. For six, which is cheaper?
+V: answer if {a} < 6 * {b} then "the pack" else "loose"
+A: "{"the pack" if a < 6*b else "loose"}"
+R: {"The pack" if a < 6*b else "Loose"} is cheaper.
+R: Go with {"the pack" if a < 6*b else "loose ones"}.
+
+=== five-a-day-budget
+n = 5..7
+p = 0.60..1.20 / 0.10
+also: 7
+Q: I want {n} different fruits every day at around {p:2} each. What's that for a week?
+V: answer 7 * {n} * {p}
+A: {7*n*p}
+R: A week costs {7*n*p:2}.
+R: {7*n*p:2} for the week.
+
+=== return-bottles-money-left
+b = 12..30 / 2
+d = 0.15 | 0.25
+Q: I returned {b} cans and bottles; they refund {d:2} a piece. Money back?
+V: answer {b} * {d}
+A: {b*d}
+R: You get back {b*d:2}.
+R: {b*d:2}.
+
+=== tomato-sauce-jars
+n = 8..24
+k = 6
+also: 6
+Q: Tomato sauce jars come in cases of six. How many cases must I order for {n} jars?
+V: answer ceiling({n} / 6)
+A: {ceil(n/6)}
+R: Order {ceil(n/6)} cases.
+R: {ceil(n/6)} cases.
+
+=== butcher-bill-split-three
+a = 18.60..32.40 / 0.60
+also: 3
+Q: The butcher's bill is {a:2} and three of us are chipping in equally.
+V: answer round({a} / 3, 2)
+A: {dec(a/3, 2)}
+R: Each of you pays {dec(a/3, 2):2}.
+R: {dec(a/3, 2):2} each.
+
+=== which-weighs-more
+a = 1.2..2.4 / 0.2
+b = 900..2300 / 100
+also: 1000
+if a * 1000 != b
+Q: One bag is {a} kg and the other is {b} g. Which is heavier?
+V: answer if {a} * 1000 > {b} then "the first" else "the second"
+A: "{"the first" if a*1000 > b else "the second"}"
+R: {"The first" if a*1000 > b else "The second"} bag is heavier.
+R: It's {"the first" if a*1000 > b else "the second"} one.
+
+=== how-many-bananas-equation
+p = 0.20..0.60 / 0.05
+n = 6..20
+let t = n * p
+Q: I paid {t:2} for a hand of bananas at {p:2} each. How many were in it?
+V: answer solve {p} * x = {t} for x
+A: x = {n}
+R: There were {n} bananas.
+R: {n} of them.
+
+=== apples-and-pears-unknowns
+a = 2..8
+b = 2..8
+pa = 1.00 | 1.50 | 2.00
+pb = 2.00 | 2.50 | 3.00
+let t = a * pa + b * pb
+if pa != pb
+Q: Paid {t:2} for apples at {pa:2} a kilo and pears at {pb:2} a kilo, {a + b} kilos in all. How many kilos of apples did I take?
+V: answer find x, y in 0..{a + b}
+  where x + y = {a + b}
+    and {pa} * x + {pb} * y = {t}
+A: 1 solution x = {a}, y = {b}
+R: You took {a} kilos of apples.
+R: {a} kilos of apples, and {b} of pears.
+
+=== twelve-cakes-one-price
+p = 12.00..30.00 / 0.60
+also: 12, 2
+Q: The baker charged {p:2} for twelve cakes. What do two cakes cost?
+V: answer round({p} / 12 * 2, 2)
+A: {dec(p/12*2, 2)}
+R: Two cakes cost {dec(p/12*2, 2):2}.
+R: {dec(p/12*2, 2):2} for two.
+
+=== ice-cream-van
+a = 1.20..2.20 / 0.10
+n = 3..6
+also: 10
+Q: An ice cream is {a:2}. How many can I get for 10?
+V: answer 10 div {a}
+A: {floor(10/a)}
+R: You can get {floor(10/a)}.
+R: {floor(10/a)} ice creams.
+
+=== oranges-by-the-net
+p = 2.40..4.80 / 0.20
+n = 6..12
+Q: What's the price of one orange if a net of {n} costs {p:2}?
+V: answer round({p} / {n}, 2)
+A: {dec(p/n, 2)}
+R: One orange is {dec(p/n, 2):2}.
+R: {dec(p/n, 2):2} an orange.
+
+=== sale-three-percent-labels
+p = 12.00..40.00 / 0.50
+also: 15
+Q: sign says 15 percent off all cheese today, wheel is {p:2}, what will it be
+V: answer round({p} * (1 - 15%), 2)
+A: {dec(p*Fraction(85,100), 2)}
+R: It'll be {dec(p*Fraction(85,100), 2):2}.
+R: {dec(p*Fraction(85,100), 2):2} today.
+
+=== gram-per-euro
+g = 200 | 300 | 500
+p = 1.00..4.00 / 0.50
+Q: {g} g of nuts for {p:2} euros. How many grams do I get per euro?
+V: answer round({g} / {p}, 1)
+A: {dec(g/p, 1)}
+R: You get {dec(g/p, 1)} grams per euro.
+R: {dec(g/p, 1)} g for each euro.
+
+=== twenty-pound-meat-box
+w = 2..6
+p = 4.50..9.50 / 0.50
+also: 40
+Q: Meat box is {p:2} per kilo and I only want what fits {w} kilos. Do I stay under 40?
+V: answer (ok: {w} * {p} <= 40, total: {w} * {p})
+A: (ok: {"true" if w*p <= 40 else "false"}, total: {w*p})
+R: {"Yes" if w*p <= 40 else "No"}, it comes to {w*p:2}.
+R: {"Yes" if w*p <= 40 else "No"}: {w*p:2} for {w} kilos.
+
+=== cost-per-portion
+t = 12.00..36.00 / 1.20
+n = 4..8
+Q: The ingredients for our paella came to {t:2} and it fed {n:w}. What's the cost per portion?
+V: answer round({t} / {n}, 2)
+A: {dec(t/n, 2)}
+R: A portion cost {dec(t/n, 2):2}.
+R: {dec(t/n, 2):2} per portion.
+
+=== half-a-dozen-and-a-half
+p = 0.30..0.60 / 0.05
+also: 18, 6
+Q: eighteen eggs at {p:2} each, and a half dozen more of the same
+V: answer 18 * {p} + 6 * {p}
+A: {24*p}
+R: Together it's {24*p:2}.
+R: {24*p:2} for all the eggs.
+
+=== change-in-two-notes
+a = 11.40..37.60 / 0.20
+also: 40
+Q: bill {a:2}. i'll give two twenties
+V: answer 40 - {a}
+A: {40 - a}
+R: Change is {40 - a:2}.
+R: {40 - a:2} back from the forty.
+
+=== fish-and-chips-queue
+n = 3..8
+p = 5.50..9.50 / 0.50
+q = 1.00..2.00 / 0.50
+Q: {n:w} portions of fish and chips, {p:2} each, and a can of drink at {q:2} for everyone. Total?
+V: answer {n} * ({p} + {q})
+A: {n*(p+q)}
+R: Total is {n*(p+q):2}.
+R: {n*(p+q):2} for the group.
+
+=== two-markets
+a = 3.00..5.00 / 0.20
+b = 2.80..4.80 / 0.20
+n = 4..10
+if a != b
+Q: Pick one: market A sells cherries at {a:2} a punnet, market B at {b:2}. Buying {n:w}, where do I save, and how much?
+V: let ca = {n} * {a}
+let cb = {n} * {b}
+answer (cheaper: if ca < cb then "A" else "B", by: abs(ca - cb))
+A: (cheaper: "{"A" if a < b else "B"}", by: {abs(a-b)*n})
+R: Market {"A" if a < b else "B"}, saving {abs(a-b)*n:2}.
+R: Go to {"A" if a < b else "B"}; you save {abs(a-b)*n:2}.
+
+=== how-many-per-person-bread
+n = 6..14
+also: 3
+Q: Say I have 3 loaves and {n} people to feed, how many loaves is that per person, to two decimals?
+V: answer round(3 / {n}, 2)
+A: {dec(Fraction(3,n), 2)}
+R: That's {dec(Fraction(3,n), 2)} loaves each.
+R: About {dec(Fraction(3,n), 2)} per person.
+
+=== kilo-in-grams-price
+g = 125 | 250 | 375 | 625
+p = 1.60..5.60 / 0.40
+also: 1000
+Q: Truffle chocolates: {p:2} for {g} grams. And what is a kilo?
+V: answer round({p} * 1000 / {g}, 2)
+A: {dec(p*1000/g, 2)}
+R: A kilo is {dec(p*1000/g, 2):2}.
+R: {dec(p*1000/g, 2):2} per kilo.
+
+=== greengrocer-end-of-day
+n = 10..30
+p = 0.80..2.00 / 0.20
+also: 2, 3
+Q: End of the day, I sell the remaining {n} cabbages at two thirds of the usual {p:2}. What do I earn?
+V: answer round({n} * {p} * 2 / 3, 2)
+A: {dec(n*p*2/3, 2)}
+R: You earn {dec(n*p*2/3, 2):2}.
+R: {dec(n*p*2/3, 2):2} from the cabbages.
+
+=== deposit-per-bottle-total
+n = 12..36 / 6
+p = 0.80..1.30 / 0.10
+d = 0.10..0.25 / 0.05
+Q: Full price of {n} bottles including their deposit when each is {p:2} and the deposit is {d:2}?
+V: answer {n} * ({p} + {d})
+A: {n*(p+d)}
+R: The full price is {n*(p+d):2}.
+R: {n*(p+d):2} with deposits.
+
+=== bakers-dozen
+n = 2..5
+p = 0.70..1.30 / 0.10
+also: 12
+Q: The baker gives 13 for the price of 12. I buy {n:w} lots of 13 rolls, {p:2} each roll. What do I pay?
+V: answer {n} * 12 * {p}
+A: {n*12*p}
+R: You pay {n*12*p:2}.
+R: {n*12*p:2} for the lot.
+
+=== cheaper-in-bulk-how-many-needed
+n = 30..100
+k = 12
+p = 0.90..1.60 / 0.10
+also: 12
+Q: A fund-raiser sells muffins, boxes of 12 at {p:2} each muffin. We want {n} muffins. How many boxes do we buy and what is the cost?
+V: let boxes = ceiling({n} / 12)
+answer (boxes: boxes, cost: boxes * 12 * {p})
+A: (boxes: {ceil(n/12)}, cost: {ceil(n/12)*12*p})
+R: {ceil(n/12)} boxes, costing {ceil(n/12)*12*p:2}.
+R: Buy {ceil(n/12)} boxes for {ceil(n/12)*12*p:2}.
+
+=== pinch-pennies
+a = 2.30..4.60 / 0.10
+b = 1.70..3.90 / 0.10
+c = 0.90..2.90 / 0.10
+also: 10
+Q: I want to know if 10 covers {a:2}, {b:2} and {c:2}.
+V: let total = {a} + {b} + {c}
+answer (fits: total <= 10, left: 10 - total)
+A: (fits: {"true" if a+b+c <= 10 else "false"}, left: {10 - (a+b+c)})
+R: {"Yes" if a+b+c <= 10 else "No"}, the difference is {abs(10 - (a+b+c)):2}.
+R: {"Yes, with" if a+b+c <= 10 else "No, short by"} {abs(10-(a+b+c)):2}.
+
+=== weighing-both-bags
+a = 1.5..3.5 / 0.5
+b = 800..1800 / 100
+Q: Rice is {a} kg and flour is {b} g. How many kilograms do I carry in all?
+V: answer {a} kg + {b} g in kg
+A: {a + Fraction(b,1000)} kg
+R: You carry {a + Fraction(b,1000)} kg.
+R: {a + Fraction(b,1000)} kilos in all.
+
+=== ten-percent-service
+t = 30.00..90.00 / 2.50
+also: 10
+Q: Deli lunch came to {t:2}. If I add a 10% tip, what's the final?
+V: answer round({t} * (1 + 10%), 2)
+A: {dec(t*Fraction(11,10), 2)}
+R: Final is {dec(t*Fraction(11,10), 2):2}.
+R: {dec(t*Fraction(11,10), 2):2} with the tip.
+
+=== market-opening-hours
+o = 6..8
+c = 14..17
+Q: The farmers' market is open from {o*60:t} to {c*60:t}. How many hours is that?
+V: answer (time({c}, 0) - time({o}, 0)) in h
+A: {c - o} h
+R: It's open for {c - o} hours.
+R: {c - o} hours.
+
+=== sell-by-date
+d = 2..9
+also: 2026, 3, 12
+Q: Bought the chicken on 12 March 2026, it keeps for {d:w} days. What date is the last day to eat it?
+V: answer date(2026, 3, 12) + {d} days
+A: date(2026, 3, {12 + d})
+R: Eat it by {12 + d} March 2026.
+R: The last day is {12 + d} March 2026.
+
+=== bakery-weekday
+k = 1..40
+let d = date(2026, 5, 1) + days(k)
+Q: Fresh bread comes in again on {d}. Which weekday is that?
+V: answer weekday({d})
+A: {weekday(d)}
+R: That's a {weekday(d)}.
+R: {weekday(d):c}.
+
+=== coffee-beans-ounce
+g = 250 | 500 | 1000
+p = 4.50..9.00 / 0.50
+also: 18
+Q: A bag of coffee beans is {g} g and costs {p:2}, and I use 18 g per cup. How many full cups from one bag?
+V: answer {g} div 18
+A: {g // 18}
+R: You get {g // 18} cups.
+R: {g // 18} full cups.
+
+=== juice-litres-for-party
+n = 12..40
+also: 2, 200, 1000
+Q: A glass is 200 ml and the juice comes in 1 litre cartons. Everyone at our party of {n} gets two glasses. Cartons needed?
+V: answer ceiling({n} * 2 * 200 / 1000)
+A: {ceil(n*2*200/1000)}
+R: Buy {ceil(n*2*200/1000)} cartons.
+R: {ceil(n*2*200/1000)} cartons.
+
+=== beef-price-lb
+p = 4.00..9.00 / 0.50
+Q: A butcher in Texas says ${p:2} a pound. What's that in dollars per kilo, roughly?
+V: answer round({p} / (1 lb / 1 kg), 2)
+A: {dec(p / Fraction(45359237,100000000), 2)}
+R: That's about {dec(p / Fraction(45359237,100000000), 2):2} dollars per kilo.
+R: {dec(p / Fraction(45359237,100000000), 2):2} per kilo.
+
+=== multipack-saving-tins
+a = 1.20..2.40 / 0.10
+q = 3.60..7.00 / 0.20
+also: 4
+if 4 * a > q
+Q: Beans: one tin is {a:2}, but the four-pack is {q:2}. How much do I save buying the four-pack instead of four single tins?
+V: answer 4 * {a} - {q}
+A: {4*a - q}
+R: You save {4*a - q:2} with the four-pack.
+R: The four-pack is {4*a - q:2} cheaper.
+
+=== resell-profit-tins
+n = 40..100 / 10
+p = 0.60..1.40 / 0.05
+m = 0.20..0.60 / 0.05
+let s = p + m
+Q: I'm reselling {n} tins that cost me {p:2} each, at {s:2} each. What profit do I make altogether?
+V: answer {n} * ({s} - {p})
+A: {n*m}
+R: Your profit is {n*m:2}.
+R: You make {n*m:2} in all.
+
+=== too-many-eggs
+n = 30..90 / 10
+also: 12
+Q: Our hens give {n} eggs a week and we sell them by the dozen. How many full dozens, and how many eggs stay for us?
+V: answer (dozens: {n} div 12, spare: {n} mod 12)
+A: (dozens: {n//12}, spare: {n%12})
+R: {n//12} full dozens and {n%12} eggs left for you.
+R: You sell {n//12} dozens and keep {n%12}.
+
+=== friendly-baker-tip
+a = 3.20..8.60 / 0.20
+also: 10
+Q: Pastry cost {a:2}, I paid with a ten and let her keep the change as a tip. How big was the tip?
+V: answer 10 - {a}
+A: {10 - a}
+R: The tip was {10 - a:2}.
+R: {10 - a:2}.
+
+=== proportional-recipe-shop
+n = 3..8
+p = 0.30..0.70 / 0.05
+also: 3
+Q: A cake takes three eggs. If I bake {n:w} cakes, how much do I spend on eggs at {p:2} each?
+V: answer {n} * 3 * {p}
+A: {n*3*p}
+R: Eggs for the cakes cost {n*3*p:2}.
+R: {n*3*p:2}.
+
+=== rounding-nearest-ten
+t = 21..94
+also: 10
+Q: grocery total is {t}, but I only want to know it rounded to the nearest 10
+V: answer round({t} / 10, 0) * 10
+A: {dec(Fraction(t,10), 0) * 10}
+R: Rounded that's {dec(Fraction(t,10), 0) * 10}.
+R: About {dec(Fraction(t,10), 0) * 10}.
+
+=== piece-weight-total-kg
+n = 20..60
+g = 80 | 120 | 150
+Q: {n} potatoes, about {g} grams each. How many kilos is a sack of those?
+V: answer {n} * {g} g in kg
+A: {Fraction(n*g,1000)} kg
+R: A sack of them weighs about {Fraction(n*g,1000)} kg.
+R: {Fraction(n*g,1000)} kilos.
+
+=== extra-for-the-bag
+a = 2..6
+p = 0.05 | 0.10 | 0.20
+Q: {a:c} carrier bags this time; they charge {p:2} a bag. What do the bags add up to?
+V: answer {a} * {p}
+A: {a*p}
+R: The bags add up to {a*p:2}.
+R: {a*p:2} for the bags.
+
+=== half-price-last-hour
+p = 2.00..9.00 / 0.50
+n = 2..6
+also: 2
+Q: In the last hour all the cakes are half price. If I take {n:w} that are usually {p:2}, how much?
+V: answer {n} * {p} / 2
+A: {n*p/2}
+R: You pay {n*p/2:2}.
+R: {n*p/2:2} for them.
+
+=== quarter-pound-sweets
+p = 2.00..5.00 / 0.50
+also: 260, 100
+Q: Pick'n'mix is {p:2} per 100 g; I take a bit over a quarter kilo, 260 g. Cost?
+V: answer round({p} * 260 / 100, 2)
+A: {dec(p*260/100, 2)}
+R: That costs {dec(p*260/100, 2):2}.
+R: {dec(p*260/100, 2):2}.
+
+=== two-bags-of-flour
+n = 2..6
+w = 1.5 | 2 | 2.5
+p = 1.40..2.80 / 0.20
+Q: {n:w} bags of flour, {w} kg each, {p:2} a bag. How much flour in kilos and what's the cost?
+V: answer (kilos: {n} * {w}, cost: {n} * {p})
+A: (kilos: {n*w}, cost: {n*p})
+R: {n*w} kilos for {n*p:2}.
+R: You get {n*w} kilos of flour for {n*p:2}.
+
+=== apple-weight-sum
+a = 100..200 / 10
+b = 100..200 / 10
+c = 100..200 / 10
+also: 3
+Q: Apples weigh {a} g, {b} g and {c} g. What's their average weight?
+V: answer round(({a} + {b} + {c}) / 3, 1)
+A: {dec((a+b+c)/3, 1)}
+R: The average is {dec((a+b+c)/3, 1)} g.
+R: {dec((a+b+c)/3, 1)} grams on average.
+
+=== beer-and-snacks-budget
+b = 40..100 / 10
+n = 6..24 / 6
+p = 1.40..2.40 / 0.10
+Q: Budget is {b} for the match night. Beer is {p:2} a can and I want {n}. How much remains for snacks?
+V: answer {b} - {n} * {p}
+A: {b - n*p}
+R: {b - n*p:2} remains for snacks.
+R: You have {b - n*p:2} for snacks.
+
+=== steak-night-order
+n = 2..6
+p = 14.00..26.00 / 1.00
+v = 4.00..8.00 / 0.50
+Q: Steak dinner for {n:w}: {p:2} per steak and {v:2} per side of veg, one each. Total shopping?
+V: answer {n} * ({p} + {v})
+A: {n*(p+v)}
+R: The shopping comes to {n*(p+v):2}.
+R: {n*(p+v):2} in all.
+
+=== reduced-per-unit-three-pack
+p = 3.00..6.00 / 0.30
+also: 3, 2
+Q: Three-pack of avocados {p:2}, but I'd only eat two. What are two worth?
+V: answer round({p} / 3 * 2, 2)
+A: {dec(p/3*2, 2)}
+R: Two are worth {dec(p/3*2, 2):2}.
+R: {dec(p/3*2, 2):2}.
+
+=== fishmonger-two-fish
+a = 1.2..2.2 / 0.1
+b = 0.8..1.8 / 0.1
+p = 9.00..16.00 / 0.50
+Q: One fish is {a} kg and another {b} kg, both at {p:2} per kilo. What do both come to?
+V: answer round(({a} + {b}) * {p}, 2)
+A: {dec((a+b)*p, 2)}
+R: Both come to {dec((a+b)*p, 2):2}.
+R: {dec((a+b)*p, 2):2} for the pair.
+
+=== number-of-bags-greater
+w = 60 | 80 | 100 | 120
+d = 3 | 4 | 6
+Q: A box of tea bags has {w} in it and we use {d} a day. How many whole days does one box last?
+V: answer {w} div {d}
+A: {w // d}
+R: One box lasts {w // d} whole days.
+R: {w // d} days.
+
+=== sunday-brunch-eggs
+n = 4..10
+also: 2, 6
+Q: Brunch for {n:w}, two eggs each, and the eggs come by the half dozen. Boxes to buy?
+V: answer ceiling({n} * 2 / 6)
+A: {ceil(n*2/6)}
+R: Buy {ceil(n*2/6)} boxes.
+R: {ceil(n*2/6)} boxes of eggs.
+
+=== butter-block-price
+w = 250 | 500
+p = 1.80..3.60 / 0.10
+also: 1000
+Q: butter block {w} g at {p:2}. how much would 1 kg cost at that rate?
+V: answer {p} * 1000 / {w}
+A: {p*1000/w}
+R: A kilo would cost {p*1000/w:2}.
+R: {p*1000/w:2} per kilo.
+
+=== all-the-drinks
+a = 3..6
+b = 2..5
+p = 1.00..1.80 / 0.10
+q = 1.80..2.80 / 0.10
+if a*p != b*q
+Q: We got {a} colas at {p:2} and {b} orange juices at {q:2}. Which did we spend more on, and how much more?
+V: let c = {a} * {p}
+let j = {b} * {q}
+answer (more: if c > j then "cola" else "juice", by: abs(c - j))
+A: (more: "{"cola" if a*p > b*q else "juice"}", by: {abs(a*p - b*q)})
+R: More went on {"cola" if a*p > b*q else "juice"}, by {abs(a*p - b*q):2}.
+R: {"Cola" if a*p > b*q else "Juice"} cost {abs(a*p - b*q):2} more.
+
+=== mushroom-grams-tray
+n = 3..7
+g = 250
+p = 1.60..2.80 / 0.10
+also: 250
+Q: Trays of mushrooms are 250 g and {p:2} each. If I need {n} trays what's the weight in total in kilos?
+V: answer {n} * 250 g in kg
+A: {Fraction(n*250,1000)} kg
+R: That's {Fraction(n*250,1000)} kg.
+R: {Fraction(n*250,1000)} kilos of mushrooms.
+
+=== loaf-slices-left
+n = 14..24
+e = 3..9
+Q: loaf had {n} slices and we ate {e}, so how many left
+V: answer {n} - {e}
+A: {n - e}
+R: {n - e} slices are left.
+R: {n - e}.
+
+=== crowd-pie-slices
+n = 10..30
+p = 8.00..14.00 / 0.50
+k = 8
+also: 8
+Q: Each pie gives eight slices and costs {p:2}. For {n} people, one slice each, what's the minimum spend?
+V: answer ceiling({n} / 8) * {p}
+A: {ceil(n/8)*p}
+R: The minimum spend is {ceil(n/8)*p:2}.
+R: {ceil(n/8)*p:2}.
+
+=== carton-or-bottle
+a = 1.20..1.90 / 0.05
+b = 2.10..3.10 / 0.05
+also: 2
+Q: Milk: 1 litre is {a:2}, 2 litres is {b:2}. Which is cheaper per litre?
+V: answer if {a} < {b} / 2 then "one litre" else "two litres"
+A: "{"one litre" if a < b/2 else "two litres"}"
+R: {"One litre" if a < b/2 else "Two litres"} is the cheaper buy per litre.
+R: Buy the {"one litre" if a < b/2 else "two litre"} one.
+
+=== stack-shelf-boxes
+n = 6..12
+k = 24
+also: 18
+Q: Shelf needs {n} boxes with {k} tins each, and 18 tins already on it. How many tins in all?
+V: answer {n} * {k} + 18
+A: {n*k + 18}
+R: In all there are {n*k + 18} tins.
+R: {n*k + 18} tins.
+
+=== kg-price-to-gram
+p = 6..30 / 2
+also: 25, 100
+Q: Saffron-ish spice, {p:2} per 100 g; how much for 25 g?
+V: answer {p} * 25 / 100
+A: {p*25/100}
+R: 25 g costs {p*25/100:2}.
+R: {p*25/100:2}.
+
+=== family-weekly
+a = 40..90 / 5
+b = 6..12
+Q: We spend about {a} on food each week. How much does the household spend over {b} weeks?
+V: answer {a} * {b}
+A: {a*b}
+R: Over {b} weeks it's {a*b}.
+R: {a*b} in {b} weeks.
+
+=== one-banana-or-bunch
+n = 5..8
+p = 1.20..2.50 / 0.10
+also: 4, 1
+Q: A bunch of {n} bananas is {p:2}. If I only want four bananas, at the same price each, can I get them for under 1, and what do they cost?
+V: answer (cost: round({p} * 4 / {n}, 2), under: {p} * 4 / {n} < 1)
+A: (cost: {dec(p*4/n, 2)}, under: {"true" if p*4/n < 1 else "false"})
+R: {"Yes" if p*4/n < 1 else "No"}, four cost {dec(p*4/n, 2):2}.
+R: {"Yes" if p*4/n < 1 else "No"}: that's {dec(p*4/n, 2):2} for four.
+
+=== dozen-roses-market
+p = 1.20..3.00 / 0.20
+n = 12
+also: 12, 10
+Q: Market flower seller: stems at {p:2} each, I want a dozen, and I get 10% off for a dozen. Price?
+V: answer round(12 * {p} * (1 - 10%), 2)
+A: {dec(12*p*Fraction(9,10), 2)}
+R: A dozen costs {dec(12*p*Fraction(9,10), 2):2}.
+R: {dec(12*p*Fraction(9,10), 2):2}.
+
+=== sack-potatoes-sold
+w = 25
+n = 3..9
+p = 0.70..1.30 / 0.05
+also: 25
+Q: Sold {n} potato sacks of 25 kilos at {p:2} a kilo. Revenue?
+V: answer {n} * 25 * {p}
+A: {n*25*p}
+R: Revenue is {n*25*p:2}.
+R: {n*25*p:2} from the sacks.
+
+=== change-for-couple-teas
+n = 2..5
+p = 1.60..2.60 / 0.10
+also: 5
+if n * p < 5
+Q: Paid with a five for {n:w} teas at {p:2}.
+V: answer 5 - {n} * {p}
+A: {5 - n*p}
+R: Your change is {5 - n*p:2}.
+R: {5 - n*p:2} back.
+
+=== kilo-of-sugar-spoons
+n = 10..30
+Q: Each cake needs 180 g of sugar. How many kilos of sugar do I buy for {n} cakes if bags are whole kilos?
+V: answer ceiling({n} * 180 g / 1 kg)
+A: {ceil(n*180/1000)}
+R: Buy {ceil(n*180/1000)} kilos.
+R: {ceil(n*180/1000)} kg of sugar.
+
+=== three-prices-total-share
+a = 8.40..16.80 / 0.60
+b = 5.40..12.00 / 0.60
+c = 3.00..9.00 / 0.60
+also: 2
+Q: Shared basket: {a:2}, {b:2}, {c:2}. I'm putting in half. What's my half?
+V: answer round(({a} + {b} + {c}) / 2, 2)
+A: {dec((a+b+c)/2, 2)}
+R: Your half is {dec((a+b+c)/2, 2):2}.
+R: {dec((a+b+c)/2, 2):2}.
+
+=== market-weight-scales-two
+w = 1.2..3.8 / 0.2
+p = 2.00..4.00 / 0.20
+Q: Parsnips are {p:2} a kilo and the scale shows {w}. Total please, rounded to the penny.
+V: answer round({w} * {p}, 2)
+A: {dec(w*p, 2)}
+R: That's {dec(w*p, 2):2}.
+R: {dec(w*p, 2):2}.
+
+=== rest-of-money-dates
+b = 15..40
+p = 1.20..3.60 / 0.40
+Q: I'm a student with {b} for the week's fruit and I just spent {p:2} on apples. How much do I have left?
+V: answer {b} - {p}
+A: {b - p}
+R: {b - p:2} remains.
+R: You have {b - p:2} left.
+
+=== twenty-for-four-ways
+p = 2.50..5.00 / 0.50
+n = 4
+also: 4, 20
+Q: Four of my mates each want a sausage roll at {p:2}. I've a twenty on me. Can I pay for all and what's left?
+V: let total = 4 * {p}
+answer (ok: total <= 20, left: 20 - total)
+A: (ok: {"true" if 4*p <= 20 else "false"}, left: {20 - 4*p})
+R: {"Yes" if 4*p <= 20 else "No"}, you'll have {20 - 4*p:2} left.
+R: {"Yes" if 4*p <= 20 else "No"}: that leaves {20 - 4*p:2}.
+
+=== ounces-of-cheese
+g = 100..400 / 50
+p = 8.00..20.00 / 0.50
+also: 1000
+Q: Cheese at {p:2} a kilo, the lady cut {g} grams. What do I pay?
+V: answer round({p} * {g} / 1000, 2)
+A: {dec(p*g/1000, 2)}
+R: That piece costs {dec(p*g/1000, 2):2}.
+R: {dec(p*g/1000, 2):2}.
+
+=== whole-meal-prices-sorted
+a = 1.80..4.80 / 0.20
+b = 2.80..5.80 / 0.20
+c = 0.80..3.80 / 0.20
+if len({a,b,c}) == 3
+Q: Soup {a:2}, stew {b:2}, salad {c:2} on the chalkboard. How much is the cheapest minus the dearest, so I know the spread?
+V: let xs = [{a}, {b}, {c}]
+answer max(xs) - min(xs)
+A: {max(a,b,c) - min(a,b,c)}
+R: The spread is {max(a,b,c) - min(a,b,c):2}.
+R: {max(a,b,c) - min(a,b,c):2} between cheapest and dearest.
+
+=== bag-count-by-weight
+g = 2000 | 2500 | 3000
+w = 400 | 500 | 600
+Q: I've {g} grams of flour to pack into bags of {w} grams. How many full bags and how much flour is left over?
+V: answer (bags: {g} div {w}, left: {g} mod {w})
+A: (bags: {g // w}, left: {g % w})
+R: {g // w} bags with {g % w} g left over.
+R: You fill {g // w} bags, leaving {g % w} g.
+
+=== discount-per-kilo-lamb
+p = 11.00..19.00 / 0.50
+d = 10 | 20 | 30
+Q: Lamb is {p:2} a kilo, but there's {d}% off today. New price per kilo?
+V: answer round({p} * (1 - {d}%), 2)
+A: {dec(p*(100-d)/100, 2)}
+R: It's {dec(p*(100-d)/100, 2):2} a kilo now.
+R: {dec(p*(100-d)/100, 2):2} per kilo.
+
+=== fifteen-minute-queue-lunch
+a = 11..13
+also: 40
+Q: Bakery lunch queue starts at {a}:00 am sharp, and takes about 40 minutes to get through. When is my turn if I join at the end?
+V: answer time({a}, 0) + 40 min
+A: time({a}, 40)
+R: Your turn comes at {a*60+40:t} am.
+R: About {a}:40 am.
+
+=== tell-me-the-total-peppers
+a = 3..9
+p = 0.70..1.40 / 0.05
+Q: {a:c} peppers. {p:2} apiece. Total.
+V: answer {a} * {p}
+A: {a*p}
+R: The total is {a*p:2}.
+R: {a*p:2}.
+
+=== old-man-market-change
+n = 2..6
+p = 2.40..6.80 / 0.20
+also: 50
+if n * p < 50
+Q: I gave the boy a fifty-kroner note for {n:w} tubs of herring at {p:2} kr. What do I get back?
+V: answer 50 - {n} * {p}
+A: {50 - n*p}
+R: You get back {50 - n*p:2} kr.
+R: {50 - n*p:2} kr change.
+
+=== wine-case-six
+p = 7.00..16.00 / 0.50
+d = 5 | 10 | 15
+also: 6
+Q: Wine shop gives {d}% off if you take a case. A case is six bottles at {p:2} each. What do I pay for the case?
+V: answer round(6 * {p} * (1 - {d}%), 2)
+A: {dec(6*p*(100-d)/100, 2)}
+R: The case costs {dec(6*p*(100-d)/100, 2):2}.
+R: {dec(6*p*(100-d)/100, 2):2} for the six bottles.
+
+=== grocery-list-longer
+a = 2.20..4.20 / 0.20
+b = 1.40..3.40 / 0.20
+c = 0.90..2.90 / 0.20
+d = 3.60..5.60 / 0.20
+e = 4.00..7.00 / 0.20
+also: 3, 20
+Q: Pasta {a:2}, sauce {b:2}, parmesan {e:2}, salad {c:2}, wine {d:2}. I've got 20 in my purse, so is there money for ice cream at 3?
+V: let spent = {a} + {b} + {c} + {d} + {e}
+answer (can: spent + 3 <= 20, left: 20 - spent)
+A: (can: {"true" if a+b+c+d+e+3 <= 20 else "false"}, left: {20 - (a+b+c+d+e)})
+R: {"Yes" if a+b+c+d+e+3 <= 20 else "No"}, you'd have {20 - (a+b+c+d+e):2} before the ice cream.
+R: {"Yes" if a+b+c+d+e+3 <= 20 else "No"}, after the food you've got {20 - (a+b+c+d+e):2}.
+
+=== market-trader-day-takings
+n = 30..80 / 10
+p = 1.50..3.50 / 0.50
+c = 20..60 / 10
+Q: Sold {n} jars of chutney at {p:2} but paid {c} for the stall pitch. What did I clear?
+V: answer {n} * {p} - {c}
+A: {n*p - c}
+R: You cleared {n*p - c:2}.
+R: {n*p - c:2} after the pitch fee.
+
+=== twelve-or-a-kilo-eggs
+p = 2.80..4.80 / 0.20
+also: 2
+Q: Eggs: twelve for {p:2}. And a half dozen?
+V: answer {p} / 2
+A: {p/2}
+R: Half a dozen costs {p/2:2}.
+R: {p/2:2}.
+
+=== daily-bread-year
+p = 1.80..3.00 / 0.10
+also: 7
+Q: A daily loaf at {p:2}. Over a week of seven days, how much?
+V: answer 7 * {p}
+A: {7*p}
+R: A week of loaves is {7*p:2}.
+R: {7*p:2}.
+
+=== lunch-for-the-class
+n = 18..30
+p = 1.00..2.00 / 0.25
+also: 1
+Q: As the teacher I'm buying one apple for each of our {n} pupils at {p:2}, plus one for myself. All in?
+V: answer ({n} + 1) * {p}
+A: {(n+1)*p}
+R: All in it's {(n+1)*p:2}.
+R: {(n+1)*p:2} for the apples.
+
+=== best-before-savings
+p = 3.00..8.00 / 0.50
+also: 3
+Q: Short-dated yoghurt is reduced from {p:2} to a third of that. What's the new price, rounded to pennies?
+V: answer round({p} / 3, 2)
+A: {dec(p/3, 2)}
+R: The new price is {dec(p/3, 2):2}.
+R: {dec(p/3, 2):2}.
+
+=== cost-for-the-picnic
+n = 4..10
+p = 0.90..1.80 / 0.10
+q = 1.50..3.00 / 0.10
+Q: Picnic: a sandwich ({p:2}) and a juice ({q:2}) for each of {n:w} kids. What will it cost, in all?
+V: answer {n} * ({p} + {q})
+A: {n*(p+q)}
+R: It'll cost {n*(p+q):2}.
+R: {n*(p+q):2} in all.
+
+=== price-after-rise-bread
+a = 2.00..3.50 / 0.10
+r = 5 | 10 | 20
+Q: A loaf of {a:2} went up by {r}%. Cost now?
+V: answer round({a} * (1 + {r}%), 2)
+A: {dec(a*(100+r)/100, 2)}
+R: Now it costs {dec(a*(100+r)/100, 2):2}.
+R: {dec(a*(100+r)/100, 2):2}.
+
+=== weighing-tomatoes-for-sauce
+g = 800..2400 / 200
+also: 500
+Q: My sauce recipe takes {g} grams of tomatoes. The shop sells 500 g punnets. How many do I get?
+V: answer ceiling({g} / 500)
+A: {ceil(g/500)}
+R: Get {ceil(g/500)} punnets.
+R: {ceil(g/500)} punnets will cover it.
+
+=== split-with-flatmate-groceries
+a = 34.00..82.00 / 0.50
+b = 18.00..60.00 / 0.50
+also: 2
+if a != b
+Q: Flatmate and I: I spent {a:2} on shopping, she spent {b:2}. To even things out, how much should the one who spent more hand over?
+V: answer abs({a} - {b}) / 2
+A: {abs(a-b)/2}
+R: Hand over {abs(a-b)/2:2}.
+R: {abs(a-b)/2:2} to even it out.
+
+=== lbs-of-cherries-to-kg
+w = 2..6
+Q: Recipe calls for {w} lb of cherries. How many kilos is that, to one decimal?
+V: answer round({w} lb / 1 kg, 1)
+A: {dec(w*Fraction(45359237,100000000), 1)}
+R: That's about {dec(w*Fraction(45359237,100000000), 1)} kg.
+R: {dec(w*Fraction(45359237,100000000), 1)} kilos.
+
+=== lunch-number-in-words
+n = 2..9
+p = 3.00..6.00 / 0.50
+Q: A couple of us ordered {n:w} wraps at {p:2} each. What did we pay?
+V: answer {n} * {p}
+A: {n*p}
+R: You paid {n*p:2}.
+R: {n*p:2}.
+
+=== candle-shop-discount
+n = 4..9
+p = 1.20..2.80 / 0.20
+also: 25
+Q: Candles come in packs of {n} at {p:2} a candle, and the second pack is 25% cheaper. How much do two packs cost?
+V: answer {n} * {p} + {n} * {p} * (1 - 25%)
+A: {n*p + n*p*Fraction(3,4)}
+R: Two packs cost {n*p + n*p*Fraction(3,4):2}.
+R: {n*p + n*p*Fraction(3,4):2}.
+
+=== grams-to-spend-weight
+b = 3..9
+p = 4.00..12.00 / 0.50
+also: 1000
+Q: How many grams of coffee beans can I get for {b} if they cost {p:2} per kilo? Whole grams.
+V: answer floor({b} / {p} * 1000)
+A: {floor(b/p*1000)}
+R: You can get {floor(b/p*1000)} grams.
+R: {floor(b/p*1000)} g.
+
+=== nothing-but-the-numbers
+n = 3..8
+a = 2..9
+Q: {n} packs, {a} in each pack, how many altogether
+V: answer {n} * {a}
+A: {n*a}
+R: {n*a} altogether.
+R: {n*a:c} in all.
+
+=== hot-cross-buns-box
+n = 24..60 / 6
+p = 0.40..0.90 / 0.05
+Q: I'm ordering {n} hot cross buns for the church fair, and the baker says {p:2} each. What's the total, please?
+V: answer {n} * {p}
+A: {n*p}
+R: The total is {n*p:2}.
+R: {n*p:2}.
+
+=== too-expensive-check
+w = 2..5
+p = 3.00..8.00 / 0.50
+b = 15
+Q: Is {w} kilos of prawns at {p:2} a kilo too much for a budget of {b}?
+V: answer (too_much: {w} * {p} > {b}, cost: {w} * {p})
+A: (too_much: {"true" if w*p > b else "false"}, cost: {w*p})
+R: {"Yes" if w*p > b else "No"}, it costs {w*p:2}.
+R: {"Yes" if w*p > b else "No"}: {w*p:2} against {b}.
+
+=== late-night-shop
+a = 4.50..9.50 / 0.50
+b = 2.50..7.50 / 0.50
+also: 2
+Q: After 10 pm a flat 2 surcharge is added to the whole bill. Milk {a:2}, bread {b:2}; what do I pay at midnight?
+V: answer {a} + {b} + 2
+A: {a + b + 2}
+R: At midnight you pay {a + b + 2:2}.
+R: {a + b + 2:2}.
+
+=== kilos-for-guests
+n = 6..20
+g = 120 | 150 | 180
+Q: Rice for {n} guests at {g} grams each; the shop sells 1 kg bags. How many bags?
+V: answer ceiling({n} * {g} g / 1 kg)
+A: {ceil(n*g/1000)}
+R: You need {ceil(n*g/1000)} bags.
+R: {ceil(n*g/1000)} bags of rice.
+
+=== change-ten-quid-sweets
+p = 0.80..3.60 / 0.20
+also: 10
+Q: Offer: sweets {p:2}; hand over a tenner; change?
+V: answer 10 - {p}
+A: {10 - p}
+R: Your change is {10 - p:2}.
+R: {10 - p:2}.
+
+=== buy-two-get-one-half
+p = 3.00..7.00 / 0.50
+also: 2
+Q: Cheese pots: buy two, get the third at half price. Price for three pots at {p:2} each?
+V: answer 2 * {p} + {p} / 2
+A: {2*p + p/2}
+R: Three pots cost {2*p + p/2:2}.
+R: {2*p + p/2:2}.
+
+=== how-much-money-per-kilo-cheaper
+a = 4.20..8.20 / 0.20
+b = 3.80..7.80 / 0.20
+if a != b
+also: 3
+Q: Local butcher charges {a:2} per kilo for pork and the supermarket {b:2}. For three kilos, how much do I save at the cheaper one?
+V: answer abs({a} - {b}) * 3
+A: {abs(a-b)*3}
+R: You save {abs(a-b)*3:2}.
+R: {abs(a-b)*3:2} by going to the {"supermarket" if b < a else "butcher"}.
+
+=== end-of-month-stock
+n = 5..14
+m = 24
+also: 24
+Q: {n:c} cases left, {m} bottles in each. Count of bottles?
+V: answer {n} * 24
+A: {n*24}
+R: There are {n*24} bottles.
+R: {n*24}.
+
+=== squash-and-sprouts
+a = 2..6
+p = 0.60..1.40 / 0.10
+b = 1..4
+q = 1.50..3.50 / 0.10
+Q: Squash at {p:2} each, I'm taking {a:w}, and {b:w} bag{b:s} of sprouts at {q:2} a bag. Cost of both?
+V: answer {a} * {p} + {b} * {q}
+A: {a*p + b*q}
+R: Both come to {a*p + b*q:2}.
+R: {a*p + b*q:2} for the squash and sprouts.

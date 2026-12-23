@@ -1,0 +1,2481 @@
+=== pts-basic
+w = 4..15
+d = 1..8
+l = 1..8
+Q: We've won {w}, drawn {d} and lost {l}. 3 for a win, 1 for a draw, so how many points is that?
+V: answer 3 * {w} + {d}
+A: {3*w + d}
+R: That's {3*w + d} points.
+R: You're on {3*w + d} points.
+
+=== pts-words
+w = 3..14
+d = 1..9
+Q: our lasses have {w:w} wins and {d:w} draws, three points a win and one a draw. what's the tally?
+V: answer 3 * {w} + {d}
+A: {3*w + d}
+R: Your tally is {3*w + d} points.
+R: {3*w + d} points so far.
+
+=== pts-ahead
+wa = 5..14
+da = 1..7
+wb = 5..14
+db = 1..7
+if 3*wa + da != 3*wb + db
+Q: Rovers: {wa} wins, {da} draws. United: {wb} wins, {db} draws. Win = 3 points, draw = 1. Who's ahead and by how much?
+V: let a = 3 * {wa} + {da}
+let b = 3 * {wb} + {db}
+answer (ahead: if a > b then "Rovers" else "United", by: abs(a - b))
+A: (ahead: {'"Rovers"' if 3*wa+da > 3*wb+db else '"United"'}, by: {abs(3*wa+da - 3*wb - db)})
+R: {"Rovers" if 3*wa+da > 3*wb+db else "United"} lead by {abs(3*wa+da - 3*wb - db)} points.
+R: It's {"Rovers" if 3*wa+da > 3*wb+db else "United"}, {abs(3*wa+da - 3*wb - db)} points clear.
+
+=== pts-played
+w = 5..12
+d = 2..6
+l = 2..9
+Q: Wins {w}, draws {d}, defeats {l}: how many games have we played, and what's our points total at 3 a win and 1 a draw?
+V: answer (played: {w} + {d} + {l}, points: 3 * {w} + {d})
+A: (played: {w+d+l}, points: {3*w+d})
+R: {w+d+l} games played and {3*w+d} points.
+R: After {w+d+l} matches you've got {3*w+d} points.
+
+=== pts-season-left
+t = 30..46
+w = 8..16
+d = 3..8
+l = 3..10
+if w + d + l < t - 3
+Q: Season is {t} games. Won {w}, drawn {d}, lost {l}. Points so far, with 3 for a win and 1 for a draw?
+V: answer 3 * {w} + {d}
+A: {3*w + d}
+R: {3*w + d} points so far.
+R: You've picked up {3*w + d} points.
+Q: And how many games are left?
+V: answer {t} - ({w} + {d} + {l})
+A: {t - w - d - l}
+R: There are {t - w - d - l} games left.
+
+=== pts-max-left
+g = 3..8
+p = 40..60
+Q: {g:w} games to go and we're on {p} points, all wins would be 3 points each. What's the most we can finish on?
+V: answer {p} + 3 * {g}
+A: {p + 3*g}
+R: The most you can reach is {p + 3*g} points.
+R: {p + 3*g} points if you win them all.
+
+=== pts-target-wins
+p = 30..52
+t = 60..75
+if t - p > 6
+Q: need {t} points to be safe, got {p}. how many wins is that, 3 points each, at least?
+V: answer ceiling(({t} - {p}) / 3)
+A: {ceil(Fraction(t - p, 3))}
+R: You need at least {ceil(Fraction(t - p, 3))} wins.
+R: {ceil(Fraction(t - p, 3))} wins at the least.
+
+=== pts-draws-only
+p = 28..44
+t = 50..60
+Q: Dad's club is on {p} points and needs {t} to stay up. If they only draw from here, 1 point each, how many draws?
+V: answer {t} - {p}
+A: {t - p}
+R: They'd need {t - p} draws.
+R: {t - p} draws, and nothing but draws.
+
+=== pts-old-new
+w = 6..14
+d = 2..7
+Q: Back when a win was 2 points we'd have {w} wins and {d} draws, now it's 3 for a win. How much do the new rules give us, the old ones, and the difference?
+V: let new = 3 * {w} + {d}
+let old = 2 * {w} + {d}
+answer (new: new, old: old, more: new - old)
+A: (new: {3*w+d}, old: {2*w+d}, more: {w})
+R: Under the new rules it's {3*w+d} points, under the old {2*w+d}, so {w} more.
+R: {3*w+d} now against {2*w+d} then: {w} extra points.
+
+=== pts-top-three
+a = 20..40
+b = 20..40
+c = 20..40
+if len({a, b, c}) == 3
+let nm = "Lions" if a > max(b, c) else ("Tigers" if b > c else "Wolves")
+Q: Points: Lions {a}, Tigers {b}, Wolves {c}. Which club tops the table and with how many?
+V: let score = {{"Lions": {a}, "Tigers": {b}, "Wolves": {c} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{nm}", score: {max(a, b, c)})
+R: {nm} are top on {max(a, b, c)} points.
+R: Top spot goes to {nm}, {max(a, b, c)} points.
+
+=== pts-per-game
+w = 6..16
+d = 2..8
+g = 22..30
+if w + d < g
+Q: After {g} games, {w} wins and {d} draws, what's our points per game to 2 decimals? Win 3, draw 1.
+V: answer round((3 * {w} + {d}) / {g}, 2)
+A: {dec(Fraction(3*w + d, g), 2)}
+R: That's {dec(Fraction(3*w + d, g), 2)} points a game.
+R: About {dec(Fraction(3*w + d, g), 2)} per match.
+
+=== pts-catch-up
+p = 24..40
+s = 41..50
+Q: The side above us has {s} and they're done for the year. We're on {p}. If we only win from now on, 3 points each, how many wins to at least match them?
+V: answer ceiling(({s} - {p}) / 3)
+A: {ceil(Fraction(s - p, 3))}
+R: {ceil(Fraction(s - p, 3))} wins would do it.
+R: You'd need {ceil(Fraction(s - p, 3))} wins.
+
+=== pts-unbeaten
+n = 10..16
+w = 5..9
+Q: Unbeaten in {n} and {w} of those were wins, the rest draws. Points from the run, 3 and 1?
+V: answer 3 * {w} + ({n} - {w})
+A: {3*w + n - w}
+R: The run is worth {3*w + n - w} points.
+R: {3*w + n - w} points from the unbeaten run.
+
+=== pts-can-catch
+p = 52..62
+g = 2..4
+L = 62..72
+Q: Leaders finished on {L}. We have {g} games left and {p} points; a win is 3. Can we still reach them, level counts?
+V: answer (fits: {p} + 3 * {g} >= {L}, best: {p} + 3 * {g})
+A: (fits: {"true" if p + 3*g >= L else "false"}, best: {p + 3*g})
+R: {"Yes" if p + 3*g >= L else "No"}, your best is {p + 3*g} against their {L}.
+R: {"Yes, it's possible" if p + 3*g >= L else "No, it's out of reach"}: {p + 3*g} is the maximum.
+
+=== pts-wins-from-points
+w = 5..13
+d = 3..9
+Q: They're on {3*w + d} points and have drawn {d} games. Wins give 3, draws 1, so how many have they won?
+V: answer ({3*w + d} - {d}) / 3
+A: {w}
+R: They've won {w} games.
+R: {w} wins.
+
+=== pts-two-for-win
+w = 5..12
+d = 2..7
+Q: Handball league, 2 points a win and 1 a draw. We've {w} wins and {d} draws, total?
+V: answer 2 * {w} + {d}
+A: {2*w + d}
+R: {2*w + d} points.
+R: You have {2*w + d} points.
+
+=== pts-bonus
+w = 4..10
+d = 1..5
+b = 3..9
+Q: In our rugby table a win is worth 4 and a draw 2, plus {b} bonus points; we've won {w} and drawn {d}. What's the total?
+V: answer 4 * {w} + 2 * {d} + {b}
+A: {4*w + 2*d + b}
+R: You're on {4*w + 2*d + b} points.
+R: That makes {4*w + 2*d + b} in total.
+
+=== pts-home-away
+hw = 5..10
+hd = 1..5
+aw = 2..7
+ad = 1..5
+Q: Home record {hw} wins {hd} draws, away {aw} wins {ad} draws. Points for each, and in all? 3 a win, 1 a draw.
+V: let h = 3 * {hw} + {hd}
+let a = 3 * {aw} + {ad}
+answer (home: h, away: a, total: h + a)
+A: (home: {3*hw+hd}, away: {3*aw+ad}, total: {3*hw+hd+3*aw+ad})
+R: {3*hw+hd} at home, {3*aw+ad} away, {3*hw+hd+3*aw+ad} in all.
+R: Home gave {3*hw+hd}, away {3*aw+ad}: {3*hw+hd+3*aw+ad} together.
+
+=== pts-percent-of-max
+g = 20..34
+w = 8..18
+d = 2..6
+if w + d <= g
+also: 100
+Q: What share of the possible points have we taken? {g} played, {w} wins, {d} draws, 3 for a win, 1 for a draw, as a percent to one decimal.
+V: answer round((3 * {w} + {d}) / (3 * {g}) * 100, 1)
+A: {dec(Fraction(3*w + d, 3*g) * 100, 1)}
+R: You've taken {dec(Fraction(3*w + d, 3*g) * 100, 1)}% of the points available.
+R: {dec(Fraction(3*w + d, 3*g) * 100, 1)} percent of the maximum.
+
+=== goals-diff
+f = 28..70
+a = 15..60
+Q: Goals for {f}, goals against {a}. What's the goal difference?
+V: answer {f} - {a}
+A: {f - a}
+R: The goal difference is {f - a}.
+R: {f - a} goals.
+
+=== goals-avg
+g = 24..60
+m = 12..30
+Q: our striker bagged {g} goals in {m} matches, what's that per match to one decimal?
+V: answer round({g} / {m}, 1)
+A: {dec(Fraction(g, m), 1)}
+R: About {dec(Fraction(g, m), 1)} goals a match.
+R: That works out at {dec(Fraction(g, m), 1)} per game.
+
+=== goals-for-against-avg
+f = 30..60
+a = 20..50
+m = 20..30
+Q: In {m} games we've scored {f} and let in {a}. Average scored and conceded per game, 2 decimals?
+V: answer (scored: round({f} / {m}, 2), conceded: round({a} / {m}, 2))
+A: (scored: {dec(Fraction(f, m), 2)}, conceded: {dec(Fraction(a, m), 2)})
+R: You score {dec(Fraction(f, m), 2)} and concede {dec(Fraction(a, m), 2)} per game.
+R: {dec(Fraction(f, m), 2)} for, {dec(Fraction(a, m), 2)} against, per match.
+
+=== goals-need-avg
+n = 8..14
+t = 2..3
+k = 1..5
+let m = n - 1
+let s = t * n - k
+Q: I want my side to average {t} goals over {n} matches. After {m} we've got {s} in total. How many do we need in the last one?
+V: answer {t} * {n} - {s}
+A: {k}
+R: You need {k} in the final match.
+R: {k} goals in the last one.
+
+=== goals-last-two
+n = 10..20
+t = 2..3
+k = 2..6
+let s = t * (n + 2) - k
+Q: {s} goals in {n} games so far. To finish on {t} a game after {n+2} games, how many must come in the last two together?
+V: answer {t} * ({n} + 2) - {s}
+A: {k}
+R: They need {k} goals across the last two games.
+R: {k} between them.
+
+=== goals-sum-four
+a = 0..5
+b = 0..5
+c = 1..5
+d = 0..5
+Q: Goals we scored in the last four: {a}, {b}, {c}, {d}. How many altogether?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a + b + c + d}
+R: {a + b + c + d} goals in all.
+R: Altogether that's {a + b + c + d}.
+
+=== goals-top-scorer
+a = 6..20
+b = 6..20
+c = 6..20
+if len({a, b, c}) == 3
+let nm = "Tom" if a > max(b, c) else ("Ana" if b > c else "Raj")
+Q: Golden boot race: Tom has {a}, Ana has {b}, Raj has {c}. Who's leading and on how many?
+V: let score = {{"Tom": {a}, "Ana": {b}, "Raj": {c} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{nm}", score: {max(a, b, c)})
+R: {nm} leads with {max(a, b, c)}.
+R: It's {nm}, on {max(a, b, c)} goals.
+
+=== goals-season-rate
+g = 12..30
+m = 14..28
+Q: He's got {g} in {m} games. Same rate over a 38-game season, how many goals, one decimal?
+V: answer round({g} / {m} * 38, 1)
+A: {dec(Fraction(g, m) * 38, 1)}
+R: Roughly {dec(Fraction(g, m) * 38, 1)} goals over the season.
+R: {dec(Fraction(g, m) * 38, 1)} goals at that pace.
+
+=== goals-more-than-last
+a = 40..60
+b = 61..85
+Q: Last season we scored {a} all year and this season we're already on {b}. How many more is that?
+V: answer {b} - {a}
+A: {b - a}
+R: That's {b - a} more than last year.
+R: {b - a} more goals.
+
+=== goals-twos-ones
+k = 3..9
+j = 3..9
+Q: He scored twice in each of {k:w} games and once in each of {j:w} others. How many goals in those games?
+V: answer 2 * {k} + 1 * {j}
+A: {2*k + j}
+R: He got {2*k + j} goals in those games.
+R: {2*k + j} in total.
+
+=== goals-shootout
+a = 2..5
+b = 2..5
+if a != b
+Q: Penalty shootout, five kicks each: Spain put away {a}, Italy {b}. Who goes through and by how many?
+V: answer (through: if {a} > {b} then "Spain" else "Italy", by: abs({a} - {b}))
+A: (through: {'"Spain"' if a > b else '"Italy"'}, by: {abs(a - b)})
+R: {"Spain" if a > b else "Italy"} go through, by {abs(a - b)}.
+R: {"Spain" if a > b else "Italy"} win it by {abs(a - b)} kick{abs(a-b):s}.
+
+=== goals-two-legs
+a = 0..4
+b = 0..3
+c = 0..3
+d = 0..4
+if a + c != b + d
+Q: First leg we scored {a} and conceded {b}. Second leg we scored {c} and conceded {d}. No away goals rule. Totals, and are we through?
+V: answer (scored: {a} + {c}, conceded: {b} + {d}, through: {a} + {c} > {b} + {d})
+A: (scored: {a + c}, conceded: {b + d}, through: {"true" if a + c > b + d else "false"})
+R: {"Yes" if a + c > b + d else "No"}, {a + c} scored against {b + d} conceded.
+R: {a + c} to {b + d} on aggregate, so {"you go through" if a + c > b + d else "you're out"}.
+
+=== goals-share
+s = 8..20
+t = 40..70
+also: 100
+Q: She hit {s} of the {t} goals the whole team scored. What percent is hers, to one decimal?
+V: answer round({s} / {t} * 100, 1)
+A: {dec(Fraction(s, t) * 100, 1)}
+R: She scored {dec(Fraction(s, t) * 100, 1)}% of the team's goals.
+R: {dec(Fraction(s, t) * 100, 1)} percent.
+
+=== goals-minutes-each
+g = 10..30
+m = 12..24
+Q: Over {m} full 90-minute matches, {g} goals scored: roughly how many minutes between goals, to one decimal?
+V: answer round(90 * {m} / {g}, 1)
+A: {dec(Fraction(90 * m, g), 1)}
+R: About one goal every {dec(Fraction(90 * m, g), 1)} minutes.
+R: {dec(Fraction(90 * m, g), 1)} minutes per goal.
+
+=== goals-diff-to-pass
+d = 5..15
+e = 16..25
+Q: Our goal difference is +{d} and the club above is on +{e}. How many more goals should we net to draw level with them?
+V: answer {e} - {d}
+A: {e - d}
+R: You need {e - d} more goals to be level.
+R: {e - d} goals.
+
+=== goals-match-total
+a = 0..6
+b = 0..5
+Q: Ended {a}-{b}, how many goals in the game?
+V: answer {a} + {b}
+A: {a + b}
+R: {a + b} goals in the match.
+R: There were {a + b} goals.
+
+=== need-bowl-total
+a = 120..190
+b = 120..190
+c = 110..200
+let t = a + b + c
+Q: Two games of bowling gave me {a} and {b}. I'd love {t} over the three. What do I need in the last game?
+V: answer {t} - ({a} + {b})
+A: {c}
+R: You need {c} in the last game.
+R: {c} pins.
+
+=== need-bowl-avg
+a = 130..190
+b = 130..190
+c = 120..210
+let t = Fraction(a + b + c, 3)
+if (a + b + c) % 3 == 0
+Q: 3-game series. Got {a} and {b}. Wanting a {t} average, what must the third be?
+V: answer 3 * {t} - {a} - {b}
+A: {c}
+R: A {c} in the third game would do it.
+R: You'd have to bowl {c}.
+
+=== need-golf-last
+s = 78..92
+m = 2..5
+let t = s + m
+Q: Seventeen holes down and I'm on {s} strokes. My card must end at {t} at the very most. How many can I take on the 18th?
+V: answer {t} - {s}
+A: {m}
+R: You can take at most {m} strokes on the last hole.
+R: {m} strokes, no more.
+
+=== need-quiz-avg
+a = 22..38
+b = 22..38
+c = 22..38
+d = 18..40
+let t = Fraction(a + b + c + d, 4)
+if (a + b + c + d) % 4 == 0
+Q: Quiz league scores so far: {a}, {b}, {c}. To average {t} over four nights, how many on the last night?
+V: answer 4 * {t} - ({a} + {b} + {c})
+A: {d}
+R: You'd need {d} on the fourth night.
+R: {d} points.
+
+=== need-relay-time
+a = 52.0..58.0 / 0.1
+b = 52.0..58.0 / 0.1
+c = 52.0..58.0 / 0.1
+d = 52.0..58.0 / 0.1
+let t = a + b + c + d
+Q: Four-leg relay, the first three of us swam {a}, {b} and {c} seconds. The team wants {t} seconds in all, so what's my leg got to be?
+V: answer {t} - ({a} + {b} + {c})
+A: {d}
+R: Your leg has to be {d} seconds.
+R: You need to swim {d} seconds.
+
+=== need-cricket-rate
+t = 220..320
+g = 5..15
+c = 30..120
+let r = t - c
+if c <= 11 * g
+if c % g != 0
+Q: Chasing {t}, we're {r} for the loss of a few wickets and there are {g} overs left. What run rate do we need, to 2 decimals?
+V: answer round(({t} - {r}) / {g}, 2)
+A: {dec(Fraction(t - r, g), 2)}
+R: You need {dec(Fraction(t - r, g), 2)} runs an over.
+R: A run rate of {dec(Fraction(t - r, g), 2)}.
+
+=== need-points-avg
+g = 5..8
+t = 18..26
+s = 60..100
+let k = g * t - s
+if 10 <= k <= 40
+Q: Wanting {t} points per game over {g} games, and I've got {s} in the bank after the first {g-1}. What's the last game need to be?
+V: answer {t} * {g} - {s}
+A: {k}
+R: {k} points in the final game.
+R: You need {k} in the last one.
+
+=== need-goal-target
+t = 80..100
+g = 3..6
+c = 4..16
+let s = t - c
+if c <= 3 * g
+if c % g != 0
+Q: The club wants {t} goals this season, it has {s} with {g:w} matches left. How many per game is that, one decimal?
+V: answer round(({t} - {s}) / {g}, 1)
+A: {dec(Fraction(t - s, g), 1)}
+R: About {dec(Fraction(t - s, g), 1)} goals per match.
+R: They need {dec(Fraction(t - s, g), 1)} a game.
+
+=== need-dart-checkout
+s = 40..170
+Q: darts, 501 start. I've thrown {s} so far this leg, what do I have left?
+V: answer 501 - {s}
+A: {501 - s}
+R: You have {501 - s} left.
+R: {501 - s} to go.
+
+=== darts-three-darts
+a = 20..60
+b = 10..60
+c = 5..60
+Q: Three darts: {a}, {b} and {c}. Score for the turn, and what's left from 501?
+V: let turn = {a} + {b} + {c}
+answer (turn: turn, left: 501 - turn)
+A: (turn: {a + b + c}, left: {501 - a - b - c})
+R: That's {a + b + c} for the turn, leaving {501 - a - b - c}.
+R: The turn scored {a + b + c} and you're down to {501 - a - b - c}.
+
+=== darts-avg-three
+a = 60..140
+b = 60..140
+c = 60..140
+Q: First three visits were {a}, {b}, {c}. What's my three-dart average so far, to one decimal?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a + b + c, 3), 1)}
+R: Your average is {dec(Fraction(a + b + c, 3), 1)}.
+R: {dec(Fraction(a + b + c, 3), 1)} a visit.
+
+=== darts-treble
+n = 3..9
+Q: He hit treble 20 {n:w} times tonight. Each treble 20 is worth 60. Points from those alone?
+V: answer 60 * {n}
+A: {60 * n}
+R: {60 * n} points from the trebles.
+R: That's {60 * n}.
+
+=== darts-legs-needed
+a = 1..3
+b = 0..2
+also: 3
+Q: Best of five legs: I've won {a}, he's won {b}. Did I win the match?
+V: answer {a} >= 3
+A: {"true" if a >= 3 else "false"}
+R: {"Yes" if a >= 3 else "No"}, the score is {a}-{b}.
+R: {"Yes, you won it" if a >= 3 else "No, not yet"}: {a} legs to {b}.
+
+=== golf-over-par
+s = 68..86
+p = 70..72
+if s != p
+Q: shot {s} on a par-{p} course, how far over or under is that?
+V: answer {s} - {p}
+A: {s - p}
+R: That's {s - p} against par.
+R: You finished {s - p} to par.
+
+=== golf-nine-holes
+a = 36..52
+b = 36..52
+p = 70..72
+Q: Out in {a}, back in {b}. Par for the course is {p}. How did I do, strokes in total and compared with par?
+V: answer (total: {a} + {b}, to_par: {a} + {b} - {p})
+A: (total: {a + b}, to_par: {a + b - p})
+R: {a + b} strokes, which is {a + b - p} relative to par.
+R: Total {a + b}, so {a + b - p} to par.
+
+=== golf-avg-round
+a = 78..95
+b = 78..95
+c = 78..95
+Q: Last three rounds: {a}, {b}, {c}. What's the average round, rounded to one place?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a + b + c, 3), 1)}
+R: You average {dec(Fraction(a + b + c, 3), 1)} strokes.
+R: {dec(Fraction(a + b + c, 3), 1)} per round.
+
+=== golf-best-worst
+a = 72..96
+b = 72..96
+c = 72..96
+d = 72..96
+Q: Scores this month {a}, {b}, {c}, {d}. Best and worst?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (best: min(xs), worst: max(xs))
+A: (best: {min(a, b, c, d)}, worst: {max(a, b, c, d)})
+R: Best was {min(a, b, c, d)} and worst {max(a, b, c, d)}.
+R: Your low is {min(a, b, c, d)}, your high {max(a, b, c, d)}.
+
+=== golf-hole-par
+n = 3..5
+Q: It's a par-{n} hole and I needed {n+2} shots. Over by how many? And what do they call that?
+V: answer {n+2} - {n}
+A: 2
+R: You were 2 over par, a double bogey.
+R: Two over, a double bogey.
+
+=== golf-cards-compare
+a = 70..90
+b = 70..90
+if abs(a - b) > 1
+Q: Maya got {a} and Joon got {b} in golf. Lowest wins. Who won and by how many strokes?
+V: answer (who: if {a} < {b} then "Maya" else "Joon", by: abs({a} - {b}))
+A: (who: {'"Maya"' if a < b else '"Joon"'}, by: {abs(a - b)})
+R: {"Maya" if a < b else "Joon"} won by {abs(a - b)} strokes.
+R: {"Maya" if a < b else "Joon"}, ahead by {abs(a - b)}.
+
+=== golf-balls-lost
+r = 4..10
+b = 1..3
+Q: I lose about {b} balls a round, {r} rounds this summer. How many gone?
+V: answer {b} * {r}
+A: {b * r}
+R: About {b * r} balls.
+R: {b * r} balls lost over the summer.
+
+=== quiz-total-rounds
+a = 6..10
+b = 5..10
+c = 4..10
+d = 6..10
+Q: Quiz night, four rounds. We scored {a}, {b}, {c} and {d}. Total?
+V: answer {a} + {b} + {c} + {d}
+A: {a + b + c + d}
+R: Your total is {a + b + c + d}.
+R: {a + b + c + d} points.
+
+=== quiz-points-per-answer
+r = 18..32
+n = 2..3
+Q: {r} right answers at {n} points a piece, any wrong ones lose nothing. Points?
+V: answer {r} * {n}
+A: {r * n}
+R: {r * n} points.
+R: That comes to {r * n}.
+
+=== quiz-wrong-lose
+r = 15..28
+w = 3..9
+Q: Right answers earn 2 and wrong ones cost 1. We got {r} right and {w} wrong, what's our score?
+V: answer 2 * {r} - 1 * {w}
+A: {2*r - w}
+R: You scored {2*r - w}.
+R: {2*r - w} points.
+
+=== quiz-winner-teams
+a = 41..70
+b = 41..70
+c = 41..70
+if len({a, b, c}) == 3
+let nm = "Brainiacs" if a > max(b, c) else ("Quizzards" if b > c else "Know-Alls")
+Q: Final scores: Brainiacs {a}, Quizzards {b}, Know-Alls {c}. Who won, and with how many?
+V: let score = {{"Brainiacs": {a}, "Quizzards": {b}, "Know-Alls": {c} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{nm}", score: {max(a, b, c)})
+R: {nm} won with {max(a, b, c)}.
+R: The winners were {nm}, on {max(a, b, c)}.
+
+=== quiz-per-round-avg
+t = 48..96
+r = 4..8
+if t % r == 0
+Q: {t} points across {r:w} rounds, same each round. What's one round worth?
+V: answer {t} / {r}
+A: {t // r}
+R: {t // r} points a round.
+R: Each round gave {t // r}.
+
+=== quiz-team-share
+p = 4..8
+t = 20..40
+let T = p * t
+Q: There are {p:w} on our table and we scored {T} together, evenly. How many did each of us contribute?
+V: answer {T} / {p}
+A: {t}
+R: Each of you contributed {t} points.
+R: {t} each.
+
+=== quiz-need-win
+a = 55..75
+b = 40..70
+if a > b
+Q: Leaders on {a}, we're on {b}, last round max is 20 points. Can we still win it if they score nothing?
+V: answer (fits: {b} + 20 > {a}, best: {b} + 20)
+A: (fits: {"true" if b + 20 > a else "false"}, best: {b + 20})
+R: {"Yes" if b + 20 > a else "No"}, the most you can reach is {b + 20}.
+R: {"Yes, you could" if b + 20 > a else "No, you can't"}: {b + 20} is your ceiling against their {a}.
+
+=== win-rate-basic
+w = 12..40
+g = 45..80
+also: 100
+Q: Won {w} out of {g}. Win rate as a percent, one decimal?
+V: answer round({w} / {g} * 100, 1)
+A: {dec(Fraction(w, g) * 100, 1)}
+R: That's a win rate of {dec(Fraction(w, g) * 100, 1)}%.
+R: {dec(Fraction(w, g) * 100, 1)} percent.
+
+=== win-rate-two-players
+wa = 20..35
+ga = 40..60
+wb = 20..35
+gb = 40..60
+if Fraction(wa, ga) != Fraction(wb, gb)
+also: 100
+Q: Nadia has won {wa} of her {ga} matches and Omar {wb} of his {gb}. Who has the better record, going by percent?
+V: let a = {wa} / {ga}
+let b = {wb} / {gb}
+answer (better: if a > b then "Nadia" else "Omar", percent: round(max(a, b) * 100, 1))
+A: (better: {'"Nadia"' if Fraction(wa, ga) > Fraction(wb, gb) else '"Omar"'}, percent: {dec(max(Fraction(wa, ga), Fraction(wb, gb)) * 100, 1)})
+R: {"Nadia" if Fraction(wa, ga) > Fraction(wb, gb) else "Omar"} does, with {dec(max(Fraction(wa, ga), Fraction(wb, gb)) * 100, 1)}%.
+R: It's {"Nadia" if Fraction(wa, ga) > Fraction(wb, gb) else "Omar"} at {dec(max(Fraction(wa, ga), Fraction(wb, gb)) * 100, 1)}% wins.
+
+=== win-rate-after-streak
+w = 14..30
+g = 30..50
+k = 3..6
+also: 100
+Q: so I'm {w} wins from {g} games and I'm about to win my next {k:w} in a row. What will my win percentage be then, one decimal?
+V: answer round(({w} + {k}) / ({g} + {k}) * 100, 1)
+A: {dec(Fraction(w + k, g + k) * 100, 1)}
+R: You'd be on {dec(Fraction(w + k, g + k) * 100, 1)}%.
+R: {dec(Fraction(w + k, g + k) * 100, 1)} percent after the streak.
+
+=== win-count-from-rate
+n = 40..100 / 20
+p = 55..75 / 5
+Q: We play {n} games a year and win {p}% of them. How many wins is that?
+V: answer {p}% * {n}
+A: {Fraction(p, 100) * n}
+R: That's {Fraction(p, 100) * n} wins.
+R: About {Fraction(p, 100) * n} wins a year.
+
+=== win-lost-from-rate
+n = 20..60 / 10
+p = 60..80 / 10
+Q: Last year the club won {p}% of its {n} fixtures. No draws in this sport, so how many did it lose?
+V: answer {n} - {p}% * {n}
+A: {n - Fraction(p, 100) * n}
+R: It lost {n - Fraction(p, 100) * n} of them.
+R: {n - Fraction(p, 100) * n} defeats.
+
+=== win-career-line
+g = 80..140
+w = 40..70
+d = 10..25
+if w + d < g
+also: 100
+Q: Career so far: {g} matches, {w} wins, {d} draws, the rest lost. How many losses, and what share are wins, in percent with one decimal?
+V: answer (lost: {g} - {w} - {d}, rate: round({w} / {g} * 100, 1))
+A: (lost: {g - w - d}, rate: {dec(Fraction(w, g) * 100, 1)})
+R: {g - w - d} losses, and {dec(Fraction(w, g) * 100, 1)}% wins.
+R: You lost {g - w - d}; your win share is {dec(Fraction(w, g) * 100, 1)}%.
+
+=== win-first-serve
+a = 30..60
+b = 40..80
+if a < b
+also: 100
+Q: First serve went in {a} times out of {b} today, that's what percent?
+V: answer round({a} / {b} * 100, 1)
+A: {dec(Fraction(a, b) * 100, 1)}
+R: {dec(Fraction(a, b) * 100, 1)}% of first serves went in.
+R: Today's first-serve rate: {dec(Fraction(a, b) * 100, 1)} percent.
+
+=== win-free-throws
+m = 12..19
+a = 20..25
+also: 100
+Q: made {m} of {a} free throws, shooting percentage? one decimal please
+V: answer round({m} / {a} * 100, 1)
+A: {dec(Fraction(m, a) * 100, 1)}
+R: You shot {dec(Fraction(m, a) * 100, 1)}%.
+R: {dec(Fraction(m, a) * 100, 1)} percent from the line.
+
+=== win-ratio-pattern
+k = 3..9
+Q: Our coach says we win 5 of every 8 games. Over {k * 8} games, how many wins should that be?
+V: answer {k * 8} / 8 * 5
+A: {k * 5}
+R: You'd expect {k * 5} wins.
+R: {k * 5} wins in {k * 8} games.
+
+=== win-two-in-row
+k = 3..7
+m = 8..10
+if gcd(k, m) == 1
+also: 100
+Q: We win {k} games in every {m} on average. How likely is a win in both of the next two, as a fraction and in percent to one decimal?
+V: let chance = {k} / {m} * {k} / {m}
+answer (chance: chance, percent: round(chance * 100, 1))
+A: (chance: {Fraction(k, m) ** 2}, percent: {dec(Fraction(k, m) ** 2 * 100, 1)})
+R: It's {Fraction(k, m) ** 2}, or {dec(Fraction(k, m) ** 2 * 100, 1)}%.
+R: {dec(Fraction(k, m) ** 2 * 100, 1)} percent, which is {Fraction(k, m) ** 2}.
+
+=== win-at-least-one
+q = 2..4
+Q: The odds of beating them are about 1 in {q:w} each match. Three matches this season, what's the chance of at least one win? Give it as a number to two decimals.
+V: answer round(1 - (1 - 1 / {q})^3, 2)
+A: {dec(1 - (1 - Fraction(1, q)) ** 3, 2)}
+R: The chance is about {dec(1 - (1 - Fraction(1, q)) ** 3, 2)}.
+R: {dec(1 - (1 - Fraction(1, q)) ** 3, 2)} that you win at least once.
+
+=== sets-games-total
+a1 = 6..7
+b1 = 2..4
+a2 = 3..5
+b2 = 6..7
+a3 = 6..7
+b3 = 3..5
+Q: Tennis match, sets went {a1}-{b1}, {a2}-{b2}, {a3}-{b3}, my score first. How many games did I win and how many did she?
+V: answer (mine: {a1} + {a2} + {a3}, hers: {b1} + {b2} + {b3})
+A: (mine: {a1 + a2 + a3}, hers: {b1 + b2 + b3})
+R: You won {a1 + a2 + a3} games and she won {b1 + b2 + b3}.
+R: {a1 + a2 + a3} for you, {b1 + b2 + b3} for her.
+
+=== sets-won-lost
+b = 0..2
+Q: Volleyball, first to three sets. She took the match 3-{b}. Total sets played?
+V: answer 3 + {b}
+A: {3 + b}
+R: {3 + b} sets were played.
+R: The match went {3 + b} sets.
+
+=== sets-best-of
+n = 3 | 5 | 7
+Q: In a best-of-{n} match, how many sets does a player need to win to take it?
+V: answer {n} div 2 + 1
+A: {n // 2 + 1}
+R: A player needs {n // 2 + 1} sets.
+R: {n // 2 + 1} to win the match.
+
+=== laps-total-distance
+n = 8..30
+len = 250..400 / 50
+Q: he ran {n:w} laps of a {len} metre track. How far is that in kilometres?
+V: answer {len} m * {n} in km
+A: {Fraction(len * n, 1000)} km
+R: He covered {Fraction(len * n, 1000)} km.
+R: That's {Fraction(len * n, 1000)} kilometres.
+
+=== laps-needed
+d = 3000..10000 / 1000
+Q: 400 m track. How many full laps do I have to do to run at least {d} metres?
+V: answer ceiling({d} / 400)
+A: {ceil(Fraction(d, 400))}
+R: {ceil(Fraction(d, 400))} laps.
+R: You need {ceil(Fraction(d, 400))} laps.
+
+=== laps-per-lap-time
+t = 25..40
+n = 6..10
+Q: {n} laps in {t} minutes, steady pace. How long is each lap in minutes, to 2 decimals?
+V: answer round({t} / {n}, 2)
+A: {dec(Fraction(t, n), 2)}
+R: Each lap takes {dec(Fraction(t, n), 2)} minutes.
+R: About {dec(Fraction(t, n), 2)} min a lap.
+
+=== laps-left
+t = 50..78
+d = 10..45
+also: 100
+Q: Race is {t} laps and the leader's finished {d}. Remaining, and how much is done in percent, one decimal?
+V: answer (left: {t} - {d}, done: round({d} / {t} * 100, 1))
+A: (left: {t - d}, done: {dec(Fraction(d, t) * 100, 1)})
+R: {t - d} laps to go, and {dec(Fraction(d, t) * 100, 1)}% done.
+R: {dec(Fraction(d, t) * 100, 1)}% is behind them, {t - d} laps remain.
+
+=== laps-pool-lengths
+d = 500..2000 / 100
+Q: Pool's 25 m long. I want to swim {d} metres, how many lengths?
+V: answer {d} div 25
+A: {d // 25}
+R: {d // 25} lengths.
+R: You'll swim {d // 25} lengths.
+
+=== laps-speed
+t = 55..80
+Q: Did a 400 m lap in {t} seconds. Speed in km/h, one decimal?
+V: answer round(400 m / {t} s / 1 km/h, 1)
+A: {dec(Fraction(400, t) * Fraction(36, 10), 1)}
+R: That's {dec(Fraction(400, t) * Fraction(36, 10), 1)} km/h.
+R: You ran at {dec(Fraction(400, t) * Fraction(36, 10), 1)} kilometres an hour.
+
+
+=== avg-points-list
+a = 10..30
+b = 10..30
+c = 10..30
+d = 10..30
+e = 10..30
+Q: Points in my last five games: {a}, {b}, {c}, {d}, {e}. Average per game to one decimal?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer round(mean(xs), 1)
+A: {dec(Fraction(a + b + c + d + e, 5), 1)}
+R: You average {dec(Fraction(a + b + c + d + e, 5), 1)} a game.
+R: {dec(Fraction(a + b + c + d + e, 5), 1)} points per game.
+
+=== avg-above-ten
+a = 4..20
+b = 4..20
+c = 4..20
+d = 4..20
+e = 4..20
+f = 4..20
+Q: {a}, {b}, {c}, {d}, {e}, {f}: points scored in six matches. In how many did I get more than 10?
+V: let xs = [{a}, {b}, {c}, {d}, {e}, {f}]
+answer count x in xs where x > 10
+A: {sum(1 for x in [a, b, c, d, e, f] if x > 10)}
+R: In {sum(1 for x in [a, b, c, d, e, f] if x > 10)} of them.
+R: Out of the six, {sum(1 for x in [a, b, c, d, e, f] if x > 10)}.
+
+=== avg-total-from-rate
+r = 12..28
+g = 20..40
+Q: She's averaging {r} points a game over {g} games. How many points in all?
+V: answer {r} * {g}
+A: {r * g}
+R: {r * g} points in total.
+R: That's {r * g} points.
+
+=== avg-career-seasons
+r = 14..25
+s = 6..12
+g = 60..82
+Q: Career scoring average of {r} points per game, {s:w} seasons of {g} games each. Total career points?
+V: answer {r} * {s} * {g}
+A: {r * s * g}
+R: About {r * s * g} points over the career.
+R: {r * s * g} points.
+
+=== avg-attendance
+a = 12000..24000 / 100
+b = 12000..24000 / 100
+c = 12000..24000 / 100
+Q: Crowds at the first three home games were {a:,}, {b:,} and {c:,}. Average gate, rounded to a whole number?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 0)
+A: {dec(Fraction(a + b + c, 3), 0)}
+R: The average attendance is {dec(Fraction(a + b + c, 3), 0)}.
+R: About {dec(Fraction(a + b + c, 3), 0)} per game.
+
+=== avg-difference-years
+a = 14..22 / 0.5
+b = 14..22 / 0.5
+if a < b
+Q: Last year he averaged {a} points a game and this year {b}. By how much has it gone up?
+V: answer {b} - {a}
+A: {b - a}
+R: It's up by {b - a} points a game.
+R: He's improved by {b - a}.
+
+=== avg-per-minute
+p = 14..30
+m = 20..36
+Q: He's scored {p} points in {m} minutes on court. Points per minute, 2 decimals?
+V: answer round({p} / {m}, 2)
+A: {dec(Fraction(p, m), 2)}
+R: {dec(Fraction(p, m), 2)} points a minute.
+R: About {dec(Fraction(p, m), 2)} per minute.
+
+=== avg-rebounds
+r = 120..260
+g = 20..40
+Q: pulled down {r} rebounds in {g} matches... per match?
+V: answer round({r} / {g}, 1)
+A: {dec(Fraction(r, g), 1)}
+R: About {dec(Fraction(r, g), 1)} rebounds a game.
+R: {dec(Fraction(r, g), 1)} per match.
+
+=== avg-runs-innings
+r = 180..640
+i = 6..12
+Q: A cricketer made {r} runs in {i:w} innings, none not out. What's his batting average to 2 decimals?
+V: answer round({r} / {i}, 2)
+A: {dec(Fraction(r, i), 2)}
+R: His average is {dec(Fraction(r, i), 2)}.
+R: {dec(Fraction(r, i), 2)} runs an innings.
+
+=== avg-goals-both-teams
+a = 40..65
+b = 40..65
+g = 30..38
+Q: Over {g} games the home side scored {a} and the visitors {b}. How many goals per game in total, one decimal?
+V: answer round(({a} + {b}) / {g}, 1)
+A: {dec(Fraction(a + b, g), 1)}
+R: {dec(Fraction(a + b, g), 1)} goals a game.
+R: About {dec(Fraction(a + b, g), 1)} per match.
+
+=== tour-knockout-matches
+n = 16 | 32 | 64 | 128
+also: 1
+Q: Straight knockout draw of {n} players, loser goes home. How many matches are played from start to finish?
+V: answer {n} - 1
+A: {n - 1}
+R: {n - 1} matches in all.
+R: The whole draw takes {n - 1} matches.
+
+=== tour-first-round
+n = 16 | 32 | 64
+Q: {n} teams in the cup, paired off in round one. How many ties is that?
+V: answer {n} div 2
+A: {n // 2}
+R: {n // 2} ties in the first round.
+R: There are {n // 2} matches.
+
+=== tour-roundrobin
+n = 4..12
+Q: We're {n:w} clubs in the league and each pair meets once. How many fixtures altogether?
+V: answer binomial({n}, 2)
+A: {comb(n, 2)}
+R: {comb(n, 2)} fixtures.
+R: That makes {comb(n, 2)} matches in total.
+
+=== tour-home-away
+n = 6..12
+Q: Everyone plays everyone home and away, {n} teams. Total games over the season?
+V: answer 2 * binomial({n}, 2)
+A: {2 * comb(n, 2)}
+R: {2 * comb(n, 2)} games in the season.
+R: Altogether {2 * comb(n, 2)}.
+
+=== tour-groups
+g = 2..4
+k = 4..5
+Q: Group stage: {g:w} groups of {k} teams, each team plays every other in its group once. How many group matches overall?
+V: answer {g} * binomial({k}, 2)
+A: {g * comb(k, 2)}
+R: {g * comb(k, 2)} group matches.
+R: Overall that's {g * comb(k, 2)} games.
+
+=== tour-games-each
+n = 8..16
+also: 1
+Q: Round-robin chess, {n} players, one game against each opponent. How many games does one player have?
+V: answer {n} - 1
+A: {n - 1}
+R: Each player plays {n - 1} games.
+R: {n - 1} games each.
+
+=== tour-teams-left
+n = 32 | 64 | 128
+r = 2..4
+Q: {n} start in the draw and half go out every round. After {r:w} rounds, how many remain?
+V: answer {n} / 2^{r}
+A: {n // 2**r}
+R: {n // 2**r} players are left.
+R: {n // 2**r} remain after round {r}.
+
+=== tour-handshakes
+n = 5..11
+Q: After the game both sides line up and each of our {n} players shakes hands with each of their {n}. How many handshakes?
+V: answer {n} * {n}
+A: {n * n}
+R: {n * n} handshakes.
+R: That's {n * n}.
+
+=== tour-podium
+n = 6..10
+also: 3
+Q: {n} runners in the final. How many different ways can gold, silver and bronze go out?
+V: answer binomial({n}, 3) * factorial(3)
+A: {comb(n, 3) * 6}
+R: {comb(n, 3) * 6} different podiums.
+R: There are {comb(n, 3) * 6} ways.
+
+=== tour-squad
+t = 6..16
+s = 18..26
+Q: {t:w} sides in the tournament and each brings a squad of {s}. How many players are there in total?
+V: answer {t} * {s}
+A: {t * s}
+R: {t * s} players in all.
+R: Total of {t * s}.
+
+=== tour-pick-team
+n = 8..14
+k = 4..6
+Q: Coach picks {k} of {n} swimmers for the relay, order does not matter. In how many ways?
+V: answer binomial({n}, {k})
+A: {comb(n, k)}
+R: There are {comb(n, k)} ways.
+R: {comb(n, k)} possible squads.
+
+=== tour-matches-per-day
+n = 8..14
+d = 2..4
+Q: {n} teams, everyone meets everyone once, and the venue handles {d} matches a day. How many days do we need?
+V: answer ceiling(binomial({n}, 2) / {d})
+A: {ceil(Fraction(comb(n, 2), d))}
+R: You'd need {ceil(Fraction(comb(n, 2), d))} days.
+R: {ceil(Fraction(comb(n, 2), d))} days of play.
+
+=== rec-sprint-gap
+a = 9.80..10.40 / 0.01
+g = 0.10..0.60 / 0.01
+let b = a - g
+Q: my 100 m best is {a} seconds and the record is {b}. how far off am I?
+V: answer {a} - {b}
+A: {g}
+R: You're {g} seconds off the record.
+R: {g} seconds slower.
+
+=== rec-marathon-gap
+h = 3..5
+m = 5..55 / 5
+Q: The men's world record for the marathon is 2 hours 1 minute, and my best time is {h} hours {m} minutes. How much slower am I, in hours and minutes?
+V: let gap = time({h}, {m}) - time(2, 1)
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(h*60 + m - 121) // 60}, minutes: {(h*60 + m - 121) % 60} min)
+R: You're {(h*60 + m - 121) // 60} hours and {(h*60 + m - 121) % 60} minutes slower.
+R: {(h*60 + m - 121) // 60} h {(h*60 + m - 121) % 60} min behind the record.
+
+=== rec-new-record
+o = 9.50..10.20 / 0.01
+d = 0.02..0.20 / 0.01
+Q: Old 100 m record stood at {o} seconds. Somebody just went {d} faster. What's the new record time?
+V: answer {o} - {d}
+A: {o - d}
+R: The new record is {o - d} seconds.
+R: {o - d} s.
+
+=== rec-who-faster
+a = 118..140
+b = 118..140
+if a != b
+Q: Lena ran the 800 in {a} seconds, Mia in {b}. Who was quicker, and by how many seconds?
+V: answer (faster: if {a} < {b} then "Lena" else "Mia", by: abs({a} - {b}))
+A: (faster: {'"Lena"' if a < b else '"Mia"'}, by: {abs(a - b)})
+R: {"Lena" if a < b else "Mia"} was quicker by {abs(a - b)} seconds.
+R: It was {"Lena" if a < b else "Mia"}, {abs(a - b)} seconds ahead.
+
+=== rec-high-jump
+a = 2.45..2.45 / 0.01
+b = 2.00..2.25 / 0.01
+Q: World record high jump is {a} m. Our school champion cleared {b} m. How many centimetres short is that?
+V: answer ({a} m - {b} m) in cm
+A: {(a - b) * 100} cm
+R: She's {(a - b) * 100} cm short of it.
+R: {(a - b) * 100} centimetres below the record.
+
+=== rec-lap-times-avg
+a = 61.0..66.0 / 0.1
+b = 61.0..66.0 / 0.1
+c = 61.0..66.0 / 0.1
+Q: Practice laps: {a}, {b}, {c} seconds. Fastest lap, and the average of the three to 2 decimals?
+V: let xs = [{a}, {b}, {c}]
+answer (fastest: min(xs), average: round(mean(xs), 2))
+A: (fastest: {min(a, b, c)}, average: {dec((a + b + c) / 3, 2)})
+R: Fastest was {min(a, b, c)} seconds and the average {dec((a + b + c) / 3, 2)}.
+R: {min(a, b, c)} s best, {dec((a + b + c) / 3, 2)} s on average.
+
+=== rec-spread
+a = 54.0..60.0 / 0.1
+b = 54.0..60.0 / 0.1
+c = 54.0..60.0 / 0.1
+d = 54.0..60.0 / 0.1
+if len({a, b, c, d}) == 4
+Q: swim times {a}, {b}, {c} and {d}. gap between quickest and slowest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs) - min(xs)
+A: {max(a, b, c, d) - min(a, b, c, d)}
+R: {max(a, b, c, d) - min(a, b, c, d)} seconds between best and worst.
+R: The gap is {max(a, b, c, d) - min(a, b, c, d)} seconds.
+
+=== rec-pace
+d = 5 | 8 | 10 | 12 | 15
+t = 25..75
+Q: I ran {d} km in {t} minutes. Pace per kilometre, in minutes, 2 decimals?
+V: answer round({t} / {d}, 2)
+A: {dec(Fraction(t, d), 2)}
+R: That's {dec(Fraction(t, d), 2)} minutes per km.
+R: Your pace was {dec(Fraction(t, d), 2)} min/km.
+
+=== rec-avg-speed-marathon
+h = 3 | 3.5 | 4 | 4.5 | 5
+Q: Marathon is 42.2 km. If I take {h} hours, what speed is that in km/h, one decimal?
+V: answer round(42.2 km / {h} h / 1 km/h, 1)
+A: {dec(Fraction(422, 10) / Fraction(h), 1)}
+R: About {dec(Fraction(422, 10) / Fraction(h), 1)} km/h.
+R: You'd average {dec(Fraction(422, 10) / Fraction(h), 1)} kilometres an hour.
+
+=== rec-two-stages
+a = 3..5
+b = 10..50
+c = 3..5
+d = 5..55
+Q: Cycling stage one took {a} h {b} min and stage two {c} h {d} min. Total riding time in minutes?
+V: answer ({a} h + {b} min + {c} h + {d} min) in min
+A: {a*60 + b + c*60 + d} min
+R: {a*60 + b + c*60 + d} minutes in all.
+R: Together that's {a*60 + b + c*60 + d} minutes.
+
+
+=== rec-finish-clock
+h = 7..11
+m = 0..45 / 15
+k = 62..130
+Q: The half marathon starts at {h*60+m:t} am and the winner takes {k} minutes. What time does she finish?
+V: answer time({h}, {m}) + {k} min
+A: time({(h*60 + m + k) // 60}, {(h*60 + m + k) % 60})
+R: She finishes at {(h*60 + m + k):t}.
+R: Around {(h*60 + m + k):t}.
+
+=== rec-years-stood
+y = 1968..2005
+Q: His long jump mark from {y} is still the record, as of 2026. For how many years has it stood?
+V: answer 2026 - {y}
+A: {2026 - y}
+R: It has stood for {2026 - y} years.
+R: {2026 - y} years and counting.
+
+=== rec-record-speed
+t = 9.58 | 9.69 | 9.72 | 9.84
+Q: A 100 m sprint in {t} seconds, speed in km/h, 1 decimal?
+V: answer round(100 m / {t} s / 1 km/h, 1)
+A: {dec(Fraction(100) / Fraction(str(t)) * Fraction(36, 10), 1)}
+R: That's {dec(Fraction(100) / Fraction(str(t)) * Fraction(36, 10), 1)} km/h.
+R: About {dec(Fraction(100) / Fraction(str(t)) * Fraction(36, 10), 1)} kilometres an hour.
+
+=== rec-time-for-distance
+d = 10..30
+s = 10 | 12 | 15
+Q: Jogging at {s} km/h, how many minutes will {d} km take me?
+V: answer {d} km / {s} km/h in min
+A: {d * 60 // s} min
+R: It will take {d * 60 // s} minutes.
+R: About {d * 60 // s} min.
+
+=== bowl-strike
+a = 1..9
+b = 0..9
+if a + b <= 10
+also: 10
+Q: strike in the fifth frame (that's 10 pins), then I knocked down {a} and {b} with the next two balls. What's that frame worth?
+V: answer 10 + {a} + {b}
+A: {10 + a + b}
+R: The frame scores {10 + a + b}.
+R: {10 + a + b} points.
+
+=== bowl-spare
+a = 1..9
+also: 10
+Q: Spare in the third, and the next ball took {a} pins. Score for that frame?
+V: answer 10 + {a}
+A: {10 + a}
+R: {10 + a} for the frame.
+R: That frame is worth {10 + a}.
+
+=== bowl-pins-left
+a = 3..9
+also: 10
+Q: Ten pins up. My first ball got {a}. How many are standing for the second ball?
+V: answer 10 - {a}
+A: {10 - a}
+R: {10 - a} pins are left.
+R: There are {10 - a} still standing.
+
+=== bowl-three-avg
+a = 110..210
+b = 110..210
+c = 110..210
+Q: Games of {a}, {b} and {c} tonight. What's my average, whole number?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 0)
+A: {dec(Fraction(a + b + c, 3), 0)}
+R: Roughly {dec(Fraction(a + b + c, 3), 0)}.
+R: Your average was {dec(Fraction(a + b + c, 3), 0)}.
+
+=== bowl-from-perfect
+a = 150..280
+Q: How many short of a perfect 300 is a game of {a}?
+V: answer 300 - {a}
+A: {300 - a}
+R: You're {300 - a} short of perfect.
+R: {300 - a} pins.
+
+=== bowl-handicap
+a = 120..180
+Q: League handicap is 80 percent of the difference between 200 and your average. With a {a} average, what's mine?
+V: answer 80% * (200 - {a})
+A: {Fraction(80, 100) * (200 - a)}
+R: Your handicap is {Fraction(80, 100) * (200 - a)}.
+R: {Fraction(80, 100) * (200 - a)} pins of handicap.
+
+=== bowl-cost-night
+n = 3..4
+p = 4..8
+s = 2..3
+k = 4..8
+Q: {k} of us are bowling {n} games each at ${p} a game, and shoe hire is ${s} a head. What does the night cost all together?
+V: answer {k} * ({n} * {p} + {s})
+A: {k * (n * p + s)}
+R: The night comes to ${k * (n * p + s)}.
+R: ${k * (n * p + s)} for everyone.
+
+=== bowl-lanes
+n = 14..40
+Q: Max six per lane. {n} people booked in for bowling, how many lanes do we reserve?
+V: answer ceiling({n} / 6)
+A: {ceil(Fraction(n, 6))}
+R: You need {ceil(Fraction(n, 6))} lanes.
+R: Book {ceil(Fraction(n, 6))} lanes.
+
+=== bowl-games-for-pins
+a = 100..160 / 10
+Q: With an average of {a} pins a game, how many games before I've knocked over 1000 pins altogether? Whole games, at least.
+V: answer ceiling(1000 / {a})
+A: {ceil(Fraction(1000, 1) / a)}
+R: {ceil(Fraction(1000, 1) / a)} games.
+R: You'd need {ceil(Fraction(1000, 1) / a)} games.
+
+=== bowl-strikes-rate
+s = 3..8
+also: 100
+Q: {s} strikes in 10 frames tonight, what percentage of frames is that?
+V: answer {s} / 10 * 100
+A: {s * 10}
+R: {s * 10}% of your frames.
+R: That's {s * 10} percent.
+
+=== bowl-team-total
+a = 140..200
+b = 140..200
+c = 140..200
+d = 140..200
+Q: Our four-man team shot {a}, {b}, {c} and {d}. Team total, and the best single game?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (total: sum(xs), best: max(xs))
+A: (total: {a + b + c + d}, best: {max(a, b, c, d)})
+R: The team totalled {a + b + c + d}, with a best game of {max(a, b, c, d)}.
+R: {a + b + c + d} all together, {max(a, b, c, d)} the top game.
+
+=== pts-behind-third
+p = 40..66
+g = 3..12
+Q: Dundee sit third on {p} and we trail them by {g}. Where are we on points?
+V: answer {p} - {g}
+A: {p - g}
+R: You're on {p - g} points.
+R: {p - g}.
+
+=== pts-wins-to-close
+a = 55..70
+b = 40..54
+Q: Top of the table has {a}, we have {b}. Only counting 3-point wins by us and nothing for them, how many wins would level it up or better?
+V: answer ceiling(({a} - {b}) / 3)
+A: {ceil(Fraction(a - b, 3))}
+R: {ceil(Fraction(a - b, 3))} wins would be enough.
+R: You need {ceil(Fraction(a - b, 3))} wins.
+
+=== pts-dropped
+n = 20..34
+p = 30..60
+if p < 3 * n
+Q: After {n} games we've got {p} points; a clean sweep would have been 3 a game. How many have we dropped?
+V: answer 3 * {n} - {p}
+A: {3*n - p}
+R: You've dropped {3*n - p} points.
+R: {3*n - p} points dropped.
+
+=== pts-weekly-pattern
+k = 4..10
+Q: Funny run: every week we win one and draw two. After {k:w} weeks, points at 3 for a win and 1 for a draw?
+V: answer {k} * (3 + 2 * 1)
+A: {5 * k}
+R: That's {5 * k} points.
+R: {5 * k} points after {k} weeks.
+
+=== pts-table-row
+w = 7..15
+d = 3..8
+l = 3..9
+let g = w + d + l
+Q: Table row says P{g} W{w} D{d} L{l}. What does that make in points? a win is 3, a draw 1
+V: answer 3 * {w} + {d}
+A: {3*w + d}
+R: {3*w + d} points.
+R: Should be {3*w + d}.
+
+=== pts-per-game-needed
+t = 38..44
+p = 22..32
+g = 5..9
+Q: Need to hit {t} to stay up and we're sitting on {p} with {g} to play. Points per game from here, 2 decimals?
+V: answer round(({t} - {p}) / {g}, 2)
+A: {dec(Fraction(t - p, g), 2)}
+R: {dec(Fraction(t - p, g), 2)} points a game.
+R: You need about {dec(Fraction(t - p, g), 2)} per match.
+
+=== pts-deduction
+w = 8..16
+d = 3..8
+x = 3..9
+Q: Club won {w}, drew {d}, then got hit with a {x}-point deduction. 3 for a win, 1 for a draw. Where does that leave them?
+V: answer 3 * {w} + {d} - {x}
+A: {3*w + d - x}
+R: They're left on {3*w + d - x} points.
+R: {3*w + d - x} after the deduction.
+
+=== pts-growth
+a = 55..70
+b = 71..90
+also: 100
+Q: Last season we ended with {a} points and this year {b}. How many more, and what's the rise in percent to one decimal?
+V: answer (more: {b} - {a}, percent: round(({b} - {a}) / {a} * 100, 1))
+A: (more: {b - a}, percent: {dec(Fraction(b - a, a) * 100, 1)})
+R: {b - a} more, an increase of {dec(Fraction(b - a, a) * 100, 1)}%.
+R: Up {b - a} points, that's {dec(Fraction(b - a, a) * 100, 1)} percent.
+
+=== pts-form-six
+w = 1..5
+d = 0..3
+if w + d <= 6
+Q: Last six: won {w}, drew {d}, rest lost. Points from the run (3 / 1 / 0)?
+V: answer 3 * {w} + {d}
+A: {3*w + d}
+R: {3*w + d} from six games.
+R: You took {3*w + d} points.
+
+=== goals-clean-sheets
+c = 8..18
+g = 30..38
+also: 100
+Q: Kept a clean sheet in {c} of {g}. What percentage is that, one decimal?
+V: answer round({c} / {g} * 100, 1)
+A: {dec(Fraction(c, g) * 100, 1)}
+R: {dec(Fraction(c, g) * 100, 1)}% clean sheets.
+R: About {dec(Fraction(c, g) * 100, 1)} percent of games.
+
+=== goals-new-diff
+d = 2..9
+a = 2..5
+b = 0..1
+Q: Before today our goal difference was +{d}. We've won {a}-{b}. New goal difference?
+V: answer {d} + {a} - {b}
+A: {d + a - b}
+R: It's now +{d + a - b}.
+R: {d + a - b}.
+
+=== goals-positive
+f = 30..60
+a = 30..60
+if f != a
+Q: Scored {f}, conceded {a}, is the goal difference positive, and what is it?
+V: answer (fits: {f} > {a}, diff: {f} - {a})
+A: (fits: {"true" if f > a else "false"}, diff: {f - a})
+R: {"Yes" if f > a else "No"}, it's {f - a}.
+R: {"Yes, positive" if f > a else "No, negative"}: {f - a}.
+
+=== goals-per-match-tourney
+g = 120..175
+m = 48..64
+Q: World Cup stats: {g} goals in {m} matches. How many on average per match, 2 decimals?
+V: answer round({g} / {m}, 2)
+A: {dec(Fraction(g, m), 2)}
+R: {dec(Fraction(g, m), 2)} goals a match.
+R: The average is {dec(Fraction(g, m), 2)}.
+
+=== goals-hattricks
+n = 3..9
+Q: {n:w} different hat-tricks this month. How many goals is that, a hat-trick being 3?
+V: answer 3 * {n}
+A: {3*n}
+R: {3*n} goals.
+R: Those hat-tricks add up to {3*n} goals.
+
+=== goals-to-hundred
+s = 62..96
+Q: I've got {s} career goals and I want 100. How many more?
+V: answer 100 - {s}
+A: {100 - s}
+R: You need {100 - s} more.
+R: {100 - s} to go.
+
+=== goals-rate-total
+r = 1.8..3.0 / 0.1
+n = 20..40
+Q: Averaging {r} goals a match, how many would you expect over {n} matches?
+V: answer {r} * {n}
+A: {r * n}
+R: Around {r * n} goals.
+R: You'd expect {r * n}.
+
+=== need-decathlon
+t = 7500..8000 / 100
+g = 450..900 / 10
+let s = t - g
+Q: Decathlon, need {t:,} points to qualify. I've {s:,} after nine events. What does the tenth have to give?
+V: answer {t} - {s}
+A: {t - s}
+R: The last event has to give {t - s} points.
+R: {t - s:,} points.
+
+=== need-four-rounds
+s = 205..225
+t = 285..295
+Q: Final round of the four-day open: I'm {s} after three. To end at {t} or better, what's the worst round I can have today?
+V: answer {t} - {s}
+A: {t - s}
+R: Your round can be {t - s} at the worst.
+R: {t - s} strokes.
+
+=== need-rowing-split
+a = 110..122
+b = 110..122
+c = 110..122
+d = 108..124
+let t = Fraction(a + b + c + d, 4)
+if (a + b + c + d) % 4 == 0
+Q: Four 500 m pieces on the rowing machine. Splits so far {a}, {b} and {c} seconds. I want a {t} average over all four, what's the last one?
+V: answer 4 * {t} - ({a} + {b} + {c})
+A: {d}
+R: You need {d} seconds on the last piece.
+R: {d}.
+
+=== need-three-tries
+a = 30..42
+b = 30..42
+t = 36..40
+let k = 3 * t - a - b
+if 28 <= k <= 50
+Q: Shot put, three tries. I threw {a} and {b} feet. To average {t} I'd need how many on the third?
+V: answer 3 * {t} - {a} - {b}
+A: {k}
+R: You need {k} feet.
+R: A {k}-foot throw would do it.
+
+=== darts-visits
+k = 4..9
+a = 45..95
+Q: {k:w} visits at about {a} a visit in a 501 leg. How much is left to hit?
+V: answer 501 - {k} * {a}
+A: {501 - k * a}
+R: You'd have {501 - k * a} left.
+R: {501 - k * a} to finish.
+
+=== darts-bulls-treble
+n = 2..4
+Q: Two bulls at 50 each and a treble twenty, that's 60. Do that {n:w} times in a row. Total score?
+V: answer {n} * (2 * 50 + 60)
+A: {n * 160}
+R: That's {n * 160}.
+R: {n * 160} points in all.
+
+=== darts-leaving
+x = 20..40 / 2
+d = 2..40 / 2
+let r = 60 + x + d
+Q: I need {r} to check out. First dart: treble 20 (60). Second dart: double {x // 2} ({x}). What's left for the last dart?
+V: answer {r} - 60 - {x}
+A: {r - 60 - x}
+R: {r - 60 - x} left for the last dart.
+R: You're left needing {r - 60 - x}.
+
+=== darts-per-dart
+n = 9..15
+Q: Won the 501 leg in {n} darts. Average per dart, 2 decimals?
+V: answer round(501 / {n}, 2)
+A: {dec(Fraction(501, n), 2)}
+R: {dec(Fraction(501, n), 2)} a dart.
+R: You averaged {dec(Fraction(501, n), 2)} per dart.
+
+=== darts-below-max
+t = 100..170
+Q: Highest possible with three darts is 180. I scored {t}, how many short of the maximum?
+V: answer 180 - {t}
+A: {180 - t}
+R: {180 - t} short of the maximum.
+R: That's {180 - t} off 180.
+
+=== darts-per-dart-turn
+t = 45..140
+Q: Three darts for {t}, so what did each dart average, one decimal?
+V: answer round({t} / 3, 1)
+A: {dec(Fraction(t, 3), 1)}
+R: About {dec(Fraction(t, 3), 1)} each.
+R: {dec(Fraction(t, 3), 1)} a dart.
+
+=== darts-double-out
+d = 8..20
+Q: Finished on double {d}. That's worth twice {d}. What did the final dart score?
+V: answer 2 * {d}
+A: {2 * d}
+R: The last dart scored {2 * d}.
+R: {2 * d}.
+
+=== golf-birdie-bogey
+b = 2..5
+g = 1..4
+Q: Birdie is one under par and bogey one over. {b:w} birdies, {g:w} bogeys, the rest pars. How many over or under par for the round?
+V: answer {g} - {b}
+A: {g - b}
+R: You finished {g - b} relative to par.
+R: Net {g - b} to par.
+
+=== golf-net-score
+g = 80..100
+h = 8..24
+Q: Gross {g}, handicap {h}. Net score?
+V: answer {g} - {h}
+A: {g - h}
+R: Your net is {g - h}.
+R: {g - h}.
+
+=== golf-stableford
+a = 4..9
+b = 3..8
+c = 2..5
+Q: Stableford: par gets 2, bogey 1, birdie 3. I made {a} pars, {b} bogeys and {c} birdies. Points?
+V: answer 2 * {a} + 1 * {b} + 3 * {c}
+A: {2*a + b + 3*c}
+R: {2*a + b + 3*c} points.
+R: That's {2*a + b + 3*c} Stableford points.
+
+=== golf-putts
+p = 28..38
+Q: {p} putts over 18 holes, so what's the average per hole, two decimals?
+V: answer round({p} / 18, 2)
+A: {dec(Fraction(p, 18), 2)}
+R: {dec(Fraction(p, 18), 2)} putts a hole.
+R: About {dec(Fraction(p, 18), 2)} per hole.
+
+=== golf-drives
+a = 220..250
+b = 235..270
+c = 225..260
+d = 230..255
+Q: Drives of {a}, {b}, {c} and {d} yards today. Longest, and average to a decimal?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (longest: max(xs), average: round(mean(xs), 1))
+A: (longest: {max(a, b, c, d)}, average: {dec(Fraction(a + b + c + d, 4), 1)})
+R: Longest {max(a, b, c, d)} yards, average {dec(Fraction(a + b + c + d, 4), 1)}.
+R: {max(a, b, c, d)} was the longest, {dec(Fraction(a + b + c + d, 4), 1)} the average.
+
+=== golf-two-days
+a = 66..76
+b = 66..76
+p = 70..72
+Q: Par is {p} each day. I shot {a} on Saturday and {b} on Sunday, how do I stand against par for the weekend?
+V: answer ({a} + {b}) - 2 * {p}
+A: {a + b - 2*p}
+R: You're {a + b - 2*p} for the weekend.
+R: {a + b - 2*p} relative to par.
+
+=== quiz-bonus
+c = 18..32
+b = 4..8
+Q: Every correct answer at the pub quiz is 2 points, and the picture round gives a flat {b} bonus. We had {c} correct. Score?
+V: answer 2 * {c} + {b}
+A: {2*c + b}
+R: {2*c + b} points.
+R: You scored {2*c + b}.
+
+=== quiz-percent
+r = 24..38
+n = 40..50
+also: 100
+Q: got {r} questions right out of {n}: percent, rounded to a whole number?
+V: answer round({r} / {n} * 100, 0)
+A: {dec(Fraction(r, n) * 100, 0)}
+R: About {dec(Fraction(r, n) * 100, 0)}%.
+R: {dec(Fraction(r, n) * 100, 0)} percent.
+
+=== quiz-jackpot
+j = 200..500 / 50
+w = 3..9
+Q: The jackpot starts at ${j} and adds 50 every week nobody wins it. If it isn't won for {w:w} weeks, how much is it?
+V: answer {j} + 50 * {w}
+A: {j + 50*w}
+R: It'd be ${j + 50*w}.
+R: ${j + 50*w} by then.
+
+=== quiz-raffle
+t = 80..160
+p = 2..3
+Q: raffle tickets were {p} bucks each and we sold {t}. What did the night raise from the raffle?
+V: answer {t} * {p}
+A: {t * p}
+R: {t * p} bucks.
+R: The raffle raised {t * p} dollars.
+
+=== quiz-people
+t = 6..14
+s = 4..6
+Q: {t:w} tables with {s} seats and every seat taken. How many in the pub for the quiz?
+V: answer {t} * {s}
+A: {t * s}
+R: {t * s} people.
+R: There are {t * s} quizzers.
+
+=== quiz-prize-split
+pot = 200..600 / 50
+Q: Quiz prize pot is £{pot}. First place takes 50% and second takes 30%. How much each?
+V: answer (first: 50% * {pot}, second: 30% * {pot})
+A: (first: {Fraction(pot, 2)}, second: {Fraction(pot * 3, 10)})
+R: First gets £{Fraction(pot, 2)} and second £{Fraction(pot * 3, 10)}.
+R: £{Fraction(pot, 2)} for the winners, £{Fraction(pot * 3, 10)} for second.
+
+=== tour-byes
+n = 9..14
+Q: Knockout bracket holds 16, but only {n:w} teams entered. How many get a bye?
+V: answer 16 - {n}
+A: {16 - n}
+R: {16 - n} teams get byes.
+R: {16 - n} byes.
+
+=== tour-second-round
+n = 16 | 32 | 64
+also: 4
+Q: In a {n}-team cup draw, how many matches in the second round?
+V: answer {n} div 4
+A: {n // 4}
+R: {n // 4} matches.
+R: Round two has {n // 4} games.
+
+=== tour-weekends
+n = 10..20
+also: 1
+Q: A {n}-team league where everyone plays every weekend, and each pair meets once. How many weekends does that take?
+V: answer {n} - 1
+A: {n - 1}
+R: It takes {n - 1} weekends.
+R: {n - 1}.
+
+=== pts-kid-sticker
+w = 3..9
+d = 1..5
+Q: my brother says his team has {w:w} wins and {d} draws and thats like heaps of points. a win is 3 and a draw is 1. how many is it
+V: answer 3 * {w} + {d}
+A: {3*w + d}
+R: It's {3*w + d} points.
+R: {3*w + d} points, so he's not wrong.
+
+=== pts-three-clubs-order
+a = 30..60
+b = 30..60
+c = 30..60
+d = 30..60
+if len({a, b, c, d}) == 4
+Q: Four clubs have {a}, {b}, {c} and {d} points. Line them up from lowest to highest.
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sort(xs)
+A: {sorted([a, b, c, d])}
+R: Lowest to highest it goes {sorted([a, b, c, d])}.
+R: Sorted, that's {sorted([a, b, c, d])}.
+
+=== pts-draw-count
+p = 30..50
+w = 6..12
+let d = p - 3 * w
+if 2 <= d <= 14
+Q: Our table has {p} points and {w} wins. How many draws, if a draw is 1 and a win 3, and everything else was a loss?
+V: answer {p} - 3 * {w}
+A: {d}
+R: You've drawn {d} games.
+R: {d} draws.
+
+=== pts-both-ways
+a = 20..35
+b = 20..35
+c = 20..35
+Q: Clubs on {a}, {b} and {c} points. What's the total, and the average to one decimal?
+V: let xs = [{a}, {b}, {c}]
+answer (total: sum(xs), average: round(mean(xs), 1))
+A: (total: {a + b + c}, average: {dec(Fraction(a + b + c, 3), 1)})
+R: {a + b + c} points between them, {dec(Fraction(a + b + c, 3), 1)} each on average.
+R: Total {a + b + c}, average {dec(Fraction(a + b + c, 3), 1)}.
+
+=== pts-points-per-win-extra
+w = 6..15
+d = 2..6
+Q: Our club's new league gives 3 for a win and 1 for a draw and we've won {w} and drawn {d}. Will that reach 40 points?
+V: answer (fits: 3 * {w} + {d} >= 40, points: 3 * {w} + {d})
+A: (fits: {"true" if 3*w + d >= 40 else "false"}, points: {3*w + d})
+R: {"Yes" if 3*w + d >= 40 else "No"}, you're on {3*w + d}.
+R: {"Yes, you're there" if 3*w + d >= 40 else "No, not yet"}: {3*w + d} points.
+
+=== pts-english-learner
+w = 4..12
+d = 1..6
+Q: Please, my team has {w} victories and {d} draws. Victory is three points. Draw is one point. How many points we have?
+V: answer 3 * {w} + {d}
+A: {3*w + d}
+R: You have {3*w + d} points.
+R: {3*w + d} points.
+
+
+=== goals-tradesman-sweep
+g = 30..90
+p = 2..5
+Q: Lads' five-a-side this winter: we hit {g} goals and the rule is {p} quid in the charity box for every goal. What's in the box?
+V: answer {g} * {p}
+A: {g * p}
+R: {g * p} quid in the box.
+R: You'd have raised {g * p} quid.
+
+=== goals-opp-more
+a = 21..40
+b = 41..60
+Q: We've let in {b} this season while scoring {a}. How many more have we conceded than scored?
+V: answer {b} - {a}
+A: {b - a}
+R: {b - a} more conceded than scored.
+R: Conceded {b - a} more.
+
+=== goals-penalty-rate
+k = 3..9
+n = 10..14
+also: 100
+Q: He's put away {k} of {n} penalties. Success rate in percent, one decimal?
+V: answer round({k} / {n} * 100, 1)
+A: {dec(Fraction(k, n) * 100, 1)}
+R: He scores {dec(Fraction(k, n) * 100, 1)}% of his penalties.
+R: {dec(Fraction(k, n) * 100, 1)} percent.
+
+=== goals-assists-combined
+a = 8..18
+b = 5..14
+Q: striker: {a} goals, {b} assists. involved in how many?
+V: answer {a} + {b}
+A: {a + b}
+R: He was involved in {a + b} goals.
+R: {a + b}.
+
+=== goals-after-halftime
+a = 0..3
+b = 0..3
+c = 1..3
+d = 0..3
+Q: It was {a}-{b} at the break, and after the interval our side scored {c} more and theirs {d}. What's the final score, mine first?
+V: answer (mine: {a} + {c}, theirs: {b} + {d})
+A: (mine: {a + c}, theirs: {b + d})
+R: The final score was {a + c}-{b + d}.
+R: It finished {a + c}-{b + d}.
+
+=== goals-points-cup-group
+a = 3..9
+b = 3..9
+Q: Group scores so far: they've got {a} goals for and {b} against. What's their goal difference? negative if needed
+V: answer {a} - {b}
+A: {a - b}
+R: Their goal difference is {a - b}.
+R: {a - b}.
+
+
+=== need-last-leg
+a = 2..5
+k = 1..2
+let b = a + k
+Q: Hockey: {a:w} goals so far and I fancy {b} for the season, with one game still to play. How many do I need in it?
+V: answer {b} - {a}
+A: {b - a}
+R: You need {b - a} in that one.
+R: {b - a} goals.
+
+=== need-total-runs
+a = 28..60
+b = 25..70
+c = 30..80
+t = 150..200
+let d = t - a - b - c
+if d > 10
+Q: Our batters have made {a}, {b} and {c}, and the number four still to come. We want {t} as a total. What does he have to make?
+V: answer {t} - ({a} + {b} + {c})
+A: {d}
+R: He has to make {d} runs.
+R: {d} will do it.
+
+=== need-final-lap-time
+a = 62..70
+b = 62..70
+c = 62..70
+d = 58..72
+let t = a + b + c + d
+Q: 4-lap race, laps of {a}, {b} and {c} seconds so far. My goal is {t} seconds in all, how fast must lap four be?
+V: answer {t} - ({a} + {b} + {c})
+A: {d}
+R: Lap four has to be {d} seconds.
+R: {d} seconds.
+
+
+=== pts-still-caught
+a = 60..72
+b = 55..68
+g = 2..5
+if a > b
+Q: Villa have {a} and are finished for the season; City have {b} and {g:w} matches still to play. 3 for a win. Can City still overtake Villa, drawing level not counting?
+V: answer (fits: {b} + 3 * {g} > {a}, best: {b} + 3 * {g})
+A: (fits: {"true" if b + 3*g > a else "false"}, best: {b + 3*g})
+R: {"Yes" if b + 3*g > a else "No"}, City can reach {b + 3*g} at most.
+R: {"Yes, they can" if b + 3*g > a else "No, they can't"}: their ceiling is {b + 3*g}.
+
+=== sets-table-tennis
+n = 5 | 7
+a = 1..2
+Q: Table tennis, best of {n} games. I've won {a} so far. How many more games must I win to take the match?
+V: answer {n} div 2 + 1 - {a}
+A: {n // 2 + 1 - a}
+R: You need {n // 2 + 1 - a} more.
+R: {n // 2 + 1 - a} more games.
+
+=== laps-velodrome
+d = 10..40 / 5
+l = 250 | 400 | 500
+if (d * 1000) % l == 0
+also: 1000
+Q: Cycling a {d} km race on a {l} m velodrome. How many laps?
+V: answer {d} * 1000 / {l}
+A: {d * 1000 // l}
+R: {d * 1000 // l} laps.
+R: The race is {d * 1000 // l} laps.
+
+=== laps-down
+a = 48..66
+b = 45..65
+if a > b
+Q: Leader is on lap {a}, I'm on lap {b}. How many laps down am I?
+V: answer {a} - {b}
+A: {a - b}
+R: You're {a - b} laps down.
+R: {a - b} laps behind.
+
+=== laps-total-time
+n = 15..40
+s = 70..110 / 10
+if (n * s) % 60 == 0
+Q: A kart race of {n} laps, each lap about {s} seconds exactly. Race length in minutes?
+V: answer ({n} * {s} s) in min
+A: {n * s // 60} min
+R: The race takes {n * s // 60} minutes.
+R: About {n * s // 60} min.
+
+=== sets-won-rate
+a = 8..14
+b = 15..22
+also: 100
+Q: i won {a} of the {b} sets i played this year! what percent is that, one decimal
+V: answer round({a} / {b} * 100, 1)
+A: {dec(Fraction(a, b) * 100, 1)}
+R: {dec(Fraction(a, b) * 100, 1)}% of your sets.
+R: That's {dec(Fraction(a, b) * 100, 1)} percent.
+
+=== avg-after-next
+t = 120..300
+m = 8..15
+x = 10..30
+also: 1
+Q: {t} points in {m} games so far. If I score {x} in the next one, what will my average be, one decimal?
+V: answer round(({t} + {x}) / ({m} + 1), 1)
+A: {dec(Fraction(t + x, m + 1), 1)}
+R: Your average would be {dec(Fraction(t + x, m + 1), 1)}.
+R: {dec(Fraction(t + x, m + 1), 1)} a game.
+
+=== avg-per-ninety
+g = 8..22
+m = 1800..3150 / 90
+Q: Midfielder has {g} goals in {m} minutes of play. Goals per 90 minutes, 2 decimals?
+V: answer round({g} / {m} * 90, 2)
+A: {dec(Fraction(g, m) * 90, 2)}
+R: {dec(Fraction(g, m) * 90, 2)} goals per 90.
+R: About {dec(Fraction(g, m) * 90, 2)} per ninety minutes.
+
+=== avg-minutes-played
+t = 600..1200
+g = 20..34
+Q: total of {t} minutes over {g} games, average minutes a game, one decimal?
+V: answer round({t} / {g}, 1)
+A: {dec(Fraction(t, g), 1)}
+R: {dec(Fraction(t, g), 1)} minutes a game.
+R: He plays {dec(Fraction(t, g), 1)} minutes on average.
+
+=== avg-margins
+a = 3..21
+b = 3..21
+c = 3..21
+d = 3..21
+Q: We won by {a}, {b}, {c} and {d} points. Average winning margin, 1 decimal, and the biggest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (average: round(mean(xs), 1), biggest: max(xs))
+A: (average: {dec(Fraction(a + b + c + d, 4), 1)}, biggest: {max(a, b, c, d)})
+R: The average margin is {dec(Fraction(a + b + c + d, 4), 1)} and the biggest {max(a, b, c, d)}.
+R: {dec(Fraction(a + b + c + d, 4), 1)} on average, with {max(a, b, c, d)} the largest.
+
+=== tour-friendly-day
+n = 6..12
+k = 2..3
+if (n * k) % 2 == 0
+also: 2
+Q: {n} clubs turn up for a festival day and each plays {k:w} matches. Two clubs per match. How many matches does that make?
+V: answer {n} * {k} / 2
+A: {n * k // 2}
+R: {n * k // 2} matches.
+R: The day has {n * k // 2} games.
+
+=== tour-gate-money
+n = 18000..60000 / 1000
+p = 25..90
+Q: Cup final sold out: {n:,} seats at {p} euros. What did the gate bring in?
+V: answer {n} * {p}
+A: {n * p}
+R: {n * p:,} euros.
+R: The gate brought in {n * p:,} euros.
+
+=== tour-day-length
+n = 4 | 8 | 12 | 16
+Q: Tournament plays {n} matches back to back, each 90 minutes plus a 15 minute break. How many hours does the schedule run?
+V: answer ({n} * (90 min + 15 min)) in h
+A: {n * 105 // 60} h
+R: About {n * 105 // 60} hours.
+R: {n * 105 // 60} hours of play.
+
+=== darts-big-total
+t = 900..1500 / 10
+v = 12..15
+Q: scored {t:,} over {v} visits. Three-dart average, one decimal?
+V: answer round({t} / {v}, 1)
+A: {dec(Fraction(t, v), 1)}
+R: {dec(Fraction(t, v), 1)}.
+R: Your average is {dec(Fraction(t, v), 1)}.
+
+=== golf-skins
+h = 2..8
+p = 5 | 10 | 20
+Q: Skins game, every hole's worth ${p}. I took {h:w} holes. What did I win?
+V: answer {h} * {p}
+A: {h * p}
+R: You won ${h * p}.
+R: ${h * p}.
+
+=== golf-front-back
+f = 36..48
+b = 36..48
+if abs(f - b) > 1
+Q: Front nine was {f}, back nine {b}. Which half was better and by how many strokes?
+V: answer (better: if {f} < {b} then "front" else "back", by: abs({f} - {b}))
+A: (better: {'"front"' if f < b else '"back"'}, by: {abs(f - b)})
+R: The {"front" if f < b else "back"} nine, by {abs(f - b)} strokes.
+R: {"Front" if f < b else "Back"} nine was better, {abs(f - b)} ahead.
+
+=== golf-course-par
+a = 3..5
+b = 3..5
+Q: The course has {a} par-3 holes, {b} par-5 holes and all the others (it has 18 holes) are par 4. What's the par for the course?
+V: answer 3 * {a} + 5 * {b} + 4 * (18 - {a} - {b})
+A: {3*a + 5*b + 4*(18 - a - b)}
+R: Par is {3*a + 5*b + 4*(18 - a - b)}.
+R: {3*a + 5*b + 4*(18 - a - b)} for the course.
+
+=== quiz-end-time
+h = 7..8
+r = 5..8
+m = 10..15
+Q: Quiz begins at {h}:30 pm, {r:w} rounds of {m} minutes each and then a 15 minute break after the lot. What time are we done?
+V: answer time({h + 12}, 30) + {r} * {m} min + 15 min
+A: time({(h*60 + 12*60 + 30 + r*m + 15) // 60}, {(h*60 + 12*60 + 30 + r*m + 15) % 60})
+R: You're done by {(h*60 + 12*60 + 30 + r*m + 15):T}.
+R: Around {(h*60 + 12*60 + 30 + r*m + 15):T}.
+
+=== quiz-tables
+p = 60..200
+Q: Tables seat 8. We expect {p} people for the quiz. How many tables should I set up?
+V: answer ceiling({p} / 8)
+A: {ceil(Fraction(p, 8))}
+R: {ceil(Fraction(p, 8))} tables.
+R: Set up {ceil(Fraction(p, 8))}.
+
+=== bowl-frames-left
+n = 2..8
+Q: A game has 10 frames and I've finished {n:w}. How many to go?
+V: answer 10 - {n}
+A: {10 - n}
+R: {10 - n} frames to go.
+R: {10 - n} left.
+
+=== bowl-second-game
+a = 150..220
+t = 330..420
+Q: Aiming for {t} across two games and game one was {a}. Second game target?
+V: answer {t} - {a}
+A: {t - a}
+R: You need {t - a} in game two.
+R: {t - a}.
+
+=== rec-cycling-speed
+d = 30..90 / 10
+h = 1 | 1.5 | 2 | 2.5 | 3
+Q: Rode {d} km in {h} hours. Average speed in km/h, 1 decimal?
+V: answer round({d} km / {h} h / 1 km/h, 1)
+A: {dec(Fraction(d) / Fraction(str(h)), 1)}
+R: {dec(Fraction(d) / Fraction(str(h)), 1)} km/h.
+R: Your average was {dec(Fraction(d) / Fraction(str(h)), 1)} km/h.
+
+=== rec-swim-100
+d = 1000 | 1500 | 2000 | 2500
+t = 20..45
+also: 100
+Q: Swam {d} m in {t} minutes. How long per 100 metres, in minutes with 2 decimals?
+V: answer round({t} / ({d} / 100), 2)
+A: {dec(Fraction(t) / (Fraction(d) / 100), 2)}
+R: {dec(Fraction(t) / (Fraction(d) / 100), 2)} minutes per 100 m.
+R: About {dec(Fraction(t) / (Fraction(d) / 100), 2)} min every 100 m.
+
+=== rec-percent-slower
+a = 21.0..26.0 / 0.1
+b = 19.0..20.5 / 0.1
+also: 100
+Q: My 200 m best is {a} s and the world record is {b} s. How many percent slower am I, one decimal?
+V: answer round(({a} - {b}) / {b} * 100, 1)
+A: {dec((a - b) / b * 100, 1)}
+R: About {dec((a - b) / b * 100, 1)}% slower.
+R: {dec((a - b) / b * 100, 1)} percent off the record.
+
+
+=== rec-finish-gap
+h = 2..3
+a = 5..30
+g = 3..9
+Q: The winner of the marathon stopped the clock at {h} h {a} min and the runner-up came in {g} minutes later. What was the runner-up's time in minutes in all?
+V: answer ({h} h + {a} min + {g} min) in min
+A: {h*60 + a + g} min
+R: {h*60 + a + g} minutes.
+R: The runner-up took {h*60 + a + g} minutes.
+
+=== win-doubles-singles
+a = 8..14
+b = 14..20
+c = 4..8
+d = 8..12
+also: 100
+Q: Singles: {a} wins in {b} matches. Doubles: {c} wins in {d}. Overall win percentage, one decimal?
+V: answer round(({a} + {c}) / ({b} + {d}) * 100, 1)
+A: {dec(Fraction(a + c, b + d) * 100, 1)}
+R: {dec(Fraction(a + c, b + d) * 100, 1)}% overall.
+R: You win {dec(Fraction(a + c, b + d) * 100, 1)} percent of your matches.
+
+=== win-no-draws
+w = 11..20
+l = 6..12
+also: 100
+Q: We've won {w} and lost {l} with no draws in this sport. What fraction of games have we won as a percent, to one decimal place?
+V: answer round({w} / ({w} + {l}) * 100, 1)
+A: {dec(Fraction(w, w + l) * 100, 1)}
+R: You've won {dec(Fraction(w, w + l) * 100, 1)}%.
+R: {dec(Fraction(w, w + l) * 100, 1)} percent of your games.
+
+=== win-ratio-split
+a = 2..4
+b = 1..3
+k = 4..9
+if a != b
+Q: Wins to losses is {a}:{b} and we've played {k * (a + b)} games, all won or lost. How many wins?
+V: answer {k * (a + b)} / ({a} + {b}) * {a}
+A: {k * a}
+R: {k * a} wins.
+R: That's {k * a} wins.
+
+=== win-lost-percent
+p = 20..45 / 5
+g = 20..40 / 4
+Q: He won {p}% of {g * 5} sets... how many did he not win?
+V: answer {g * 5} - {p}% * {g * 5}
+A: {g * 5 - Fraction(p, 100) * g * 5}
+R: He didn't win {g * 5 - Fraction(p, 100) * g * 5}.
+R: {g * 5 - Fraction(p, 100) * g * 5} sets.
+
+=== pts-two-teams-diff-wins
+a = 8..16
+b = 8..16
+d = 2..6
+Q: Same number of draws, {d}, for both Stags and Hinds. Stags have {a} wins, Hinds {b}. How many points apart, at 3 for a win and 1 for a draw?
+V: answer abs((3 * {a} + {d}) - (3 * {b} + {d}))
+A: {abs(3*a - 3*b)}
+R: They're {abs(3*a - 3*b)} points apart.
+R: {abs(3*a - 3*b)} points between them.
+
+=== pts-fives-league
+g = 4..9
+Q: Five-a-side league, you get 3 for a win, 1 for a draw. If we win all {g:w} of our remaining games, how many points do we add?
+V: answer 3 * {g}
+A: {3*g}
+R: You'd add {3*g} points.
+R: {3*g} more points.
+
+=== pts-first-team-who
+a = 30..60
+b = 30..60
+c = 30..60
+if len({a, b, c}) == 3
+Q: Jets have {a}, Sharks {b} and Bears {c}. Which of them is bottom and how many points do they have?
+V: let score = {{"Jets": {a}, "Sharks": {b}, "Bears": {c} }}
+let worst = min(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = worst]), score: worst)
+A: (who: "{"Jets" if a < min(b, c) else ("Sharks" if b < c else "Bears")}", score: {min(a, b, c)})
+R: {"Jets" if a < min(b, c) else ("Sharks" if b < c else "Bears")} are bottom on {min(a, b, c)}.
+R: Bottom is {"Jets" if a < min(b, c) else ("Sharks" if b < c else "Bears")}, with {min(a, b, c)} points.
+
+=== goals-two-halves-share
+a = 10..30
+b = 10..30
+also: 100
+Q: {a} of our goals came before half time and {b} after. How many goals is that in total, and what percentage came after the break to one decimal?
+V: answer (total: {a} + {b}, after: round({b} / ({a} + {b}) * 100, 1))
+A: (total: {a + b}, after: {dec(Fraction(b, a + b) * 100, 1)})
+R: {a + b} goals, with {dec(Fraction(b, a + b) * 100, 1)}% after the break.
+R: In all {a + b}, and {dec(Fraction(b, a + b) * 100, 1)} percent of them after half time.
+
+
+=== need-aces
+t = 40..60
+s = 24..38
+g = 3..6
+Q: Wanna hit {t} aces this season. Got {s} already and {g:w} matches left, so aces per match from here, one decimal?
+V: answer round(({t} - {s}) / {g}, 1)
+A: {dec(Fraction(t - s, g), 1)}
+R: About {dec(Fraction(t - s, g), 1)} aces a match.
+R: {dec(Fraction(t - s, g), 1)} per match.
+
+=== need-monthly-km
+t = 300..500 / 50
+g = 30..120
+let s = t - g
+r = 6..10
+Q: Training target is {t} km for the month. I've run {s} so far, with {r} days left. How many km a day do I need, to one decimal?
+V: answer round(({t} - {s}) / {r}, 1)
+A: {dec(Fraction(t - s, r), 1)}
+R: {dec(Fraction(t - s, r), 1)} km a day.
+R: You need to cover about {dec(Fraction(t - s, r), 1)} km each day.
+
+=== goals-two-teams-compare
+f1 = 40..70
+a1 = 25..50
+f2 = 40..70
+a2 = 25..50
+if f1 - a1 != f2 - a2
+Q: Reds: {f1} for, {a1} against. Blues: {f2} for, {a2} against. Which has the better goal difference, and by how much?
+V: let r = {f1} - {a1}
+let b = {f2} - {a2}
+answer (better: if r > b then "Reds" else "Blues", by: abs(r - b))
+A: (better: {'"Reds"' if f1 - a1 > f2 - a2 else '"Blues"'}, by: {abs((f1 - a1) - (f2 - a2))})
+R: {"Reds" if f1 - a1 > f2 - a2 else "Blues"} are better by {abs((f1 - a1) - (f2 - a2))}.
+R: It's {"Reds" if f1 - a1 > f2 - a2 else "Blues"}, ahead by {abs((f1 - a1) - (f2 - a2))} on goal difference.
+
+=== sets-points-total
+a = 21..25
+b = 21..25
+c = 21..25
+d = 21..25
+Q: Our four volleyball sets finished with us on {a}, {b}, {c} and {d} points. Total points we scored?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a + b + c + d}
+R: {a + b + c + d} points.
+R: You scored {a + b + c + d} in all.
+
+=== laps-full-and-left
+d = 3000..9000 / 500
+Q: Running {d} m on a 400 m track, how many whole laps and how many metres over?
+V: answer (laps: {d} div 400, over: {d} mod 400)
+A: (laps: {d // 400}, over: {d % 400})
+R: {d // 400} full laps and {d % 400} metres.
+R: That's {d // 400} laps plus {d % 400} m.
+
+=== avg-season-total
+t = 1000..1500 / 10
+g = 48..60
+Q: {t:,} points in {g} games, average per game to one decimal?
+V: answer round({t} / {g}, 1)
+A: {dec(Fraction(t, g), 1)}
+R: {dec(Fraction(t, g), 1)} a game.
+R: That's {dec(Fraction(t, g), 1)} points per game.
+
+=== tour-prize-split
+n = 8000..40000 / 2000
+k = 4 | 8
+Q: Prize fund is £{n:,}, shared evenly between the top {k}. What does each get?
+V: answer {n} / {k}
+A: {n // k}
+R: £{n // k} each.
+R: Each of the {k} gets £{n // k}.
+
+=== tour-family-tickets
+a = 10..25
+c = 5..12
+Q: Tickets for the sports day are {a} for adults and {c} for kids. We're two adults and three kids. What do we pay?
+V: answer 2 * {a} + 3 * {c}
+A: {2*a + 3*c}
+R: You pay {2*a + 3*c}.
+R: {2*a + 3*c} altogether.
+
+=== tour-bus-arrival
+h = 6..8
+m = 0..45 / 15
+d = 120..240 / 20
+s = 60 | 80
+Q: Team bus leaves at {h*60+m:t} am for a ground {d} km away, cruising at {s} km/h. When do we arrive?
+V: answer time({h}, {m}) + {d} km / {s} km/h
+A: time({(h*60 + m + Fraction(d * 60, s)) // 60}, {(h*60 + m + Fraction(d * 60, s)) % 60})
+R: You arrive at {(h*60 + m + Fraction(d * 60, s)):t}.
+R: Around {(h*60 + m + Fraction(d * 60, s)):t}.
+
+=== darts-who-closer
+a = 100..301
+b = 100..301
+if a != b
+Q: Still to find: I need {a}, she needs {b}. Who's closer to finishing, and by how many?
+V: answer (closer: if {a} < {b} then "me" else "her", by: abs({a} - {b}))
+A: (closer: {'"me"' if a < b else '"her"'}, by: {abs(a - b)})
+R: It's {"me" if a < b else "her"}, by {abs(a - b)}.
+R: {"You" if a < b else "She"} {"are" if a < b else "is"} closer, by {abs(a - b)} points.
+
+=== golf-boxes
+b = 3..6
+l = 2..4
+Q: A box has 12 golf balls and I lose {l} a round. With {b:w} boxes, how many rounds do I get out of them?
+V: answer {b} * 12 div {l}
+A: {b * 12 // l}
+R: About {b * 12 // l} rounds.
+R: {b * 12 // l} rounds.
+
+=== quiz-closest
+c = 150..400
+a = 120..420
+b = 120..420
+if abs(a - c) != abs(b - c)
+Q: Tiebreaker: how many seats in the stadium? Real answer is {c}. We guessed {a} and the Owls guessed {b}. Who's closer?
+V: answer (closer: if abs({a} - {c}) < abs({b} - {c}) then "we" else "the Owls", off: min(abs({a} - {c}), abs({b} - {c})))
+A: (closer: {'"we"' if abs(a - c) < abs(b - c) else '"the Owls"'}, off: {min(abs(a - c), abs(b - c))})
+R: {"We" if abs(a - c) < abs(b - c) else "The Owls"} are closer, off by {min(abs(a - c), abs(b - c))}.
+R: {"We win it" if abs(a - c) < abs(b - c) else "The Owls win it"}, only {min(abs(a - c), abs(b - c))} out.
+
+=== rec-shaved
+a = 50.0..56.0 / 0.1
+g = 0.5..2.5 / 0.1
+let b = a - g
+Q: My 400 m went from {a} to {b} seconds. How many seconds did I shave off?
+V: answer {a} - {b}
+A: {g}
+R: You shaved off {g} seconds.
+R: {g} s quicker.
+
+=== rec-sort-times
+a = 10.5..12.0 / 0.1
+b = 10.5..12.0 / 0.1
+c = 10.5..12.0 / 0.1
+d = 10.5..12.0 / 0.1
+if len({a, b, c, d}) == 4
+Q: Heat results: {a}, {b}, {c}, {d} seconds. Put them in order, quickest first.
+V: answer sort([{a}, {b}, {c}, {d}])
+A: {sorted([a, b, c, d])}
+R: Quickest first: {sorted([a, b, c, d])}.
+R: In order that's {sorted([a, b, c, d])}.
+
+
+=== rec-days-until
+k = 20..120
+let d = date(2026, 1, 5) + days(k)
+Q: Big race day is 12 July 2026 and today is {d}. How many days do I have to train?
+V: answer date(2026, 7, 12) - {d}
+A: {(date(2026, 7, 12) - d).days} days
+R: You have {(date(2026, 7, 12) - d).days} days.
+R: {(date(2026, 7, 12) - d).days} days to go.
+
+=== rec-match-weekday
+k = 0..90
+let d = date(2026, 8, 1) + days(k)
+Q: Which day of the week is the home opener on {d}?
+V: answer weekday({d})
+A: {weekday(d)}
+R: It's on a {weekday(d)}.
+R: {weekday(d)}.
+
+=== pts-three-draws-lead
+a = 40..55
+b = 40..55
+d = 2..5
+if a > b
+Q: Hawks have {a} points and Owls {b}, with {d:w} games left each. Hawks only draw, Owls win all of theirs: 3 for a win, 1 for a draw. Who ends up on more, and by how many?
+V: let h = {a} + {d} * 1
+let o = {b} + {d} * 3
+answer (who: if h > o then "Hawks" else "Owls", by: abs(h - o))
+A: (who: {'"Hawks"' if a + d > b + 3*d else '"Owls"'}, by: {abs(a + d - b - 3*d)})
+R: {"Hawks" if a + d > b + 3*d else "Owls"} would end on more, by {abs(a + d - b - 3*d)}.
+R: {"The Hawks" if a + d > b + 3*d else "The Owls"} finish ahead by {abs(a + d - b - 3*d)}.
+
+=== goals-need-aggregate
+a = 1..3
+b = 2..4
+Q: Lost the first leg {a}-{b}. How many do we have to win the second leg by to just level the tie on aggregate?
+V: answer {b} - {a}
+A: {b - a}
+R: You need to win it by {b - a} goals.
+R: {b - a} clear goals.
+
+=== sets-games-lost
+w = 12..24
+l = 8..16
+also: 100
+Q: Over the weekend I took {w} games and dropped {l} in the match. What share of the games did I win, as a percent, one decimal?
+V: answer round({w} / ({w} + {l}) * 100, 1)
+A: {dec(Fraction(w, w + l) * 100, 1)}
+R: {dec(Fraction(w, w + l) * 100, 1)}% of the games.
+R: You won {dec(Fraction(w, w + l) * 100, 1)} percent of them.
+
+=== laps-ten-k
+l = 400 | 250 | 200
+also: 10000
+Q: 10 000 m on a {l} m track, laps?
+V: answer 10000 / {l}
+A: {10000 // l}
+R: {10000 // l} laps.
+R: That's {10000 // l} laps.
+
+=== avg-top-two
+a = 12..30
+b = 12..30
+c = 12..30
+d = 12..30
+if len({a, b, c, d}) == 4
+Q: Our four starters scored {a}, {b}, {c} and {d} in last night's win. What was the best of them, and how many did the starters score together?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (best: max(xs), total: sum(xs))
+A: (best: {max(a, b, c, d)}, total: {a + b + c + d})
+R: Best was {max(a, b, c, d)}, and {a + b + c + d} together.
+R: The top score was {max(a, b, c, d)}; the four made {a + b + c + d}.
+
+=== tour-rounds-days
+r = 3..6
+m = 4 | 8 | 16
+Q: Cup weekend: {r:w} rounds of {m} matches each. How many matches is the weekend?
+V: answer {r} * {m}
+A: {r * m}
+R: {r * m} matches.
+R: The weekend has {r * m} games.
+
+=== darts-stag-night
+b = 6..14
+p = 3..6
+Q: Pub darts night, a pint costs {p} euros and {b:w} of us each lose a leg and buy one for the winner. What's the winner's haul in euros?
+V: answer {b} * {p}
+A: {b * p}
+R: The winner gets {b * p} euros' worth.
+R: {b * p} euros of pints.
+
+=== golf-over-bogey-count
+b = 6..12
+d = 1..3
+Q: {b} bogeys and {d} double bogeys. A bogey costs one stroke over par, a double two. Total strokes over par from those?
+V: answer 1 * {b} + 2 * {d}
+A: {b + 2*d}
+R: {b + 2*d} over par.
+R: That's {b + 2*d} strokes over.
+
+=== quiz-points-gap
+a = 60..90
+b = 40..59
+Q: First place has {a} and we're on {b}. Four rounds left, 10 a round max. Can we still catch them if they get zero?
+V: answer (fits: {b} + 4 * 10 >= {a}, best: {b} + 4 * 10)
+A: (fits: {"true" if b + 40 >= a else "false"}, best: {b + 40})
+R: {"Yes" if b + 40 >= a else "No"}, your best case is {b + 40}.
+R: {"Yes, you can" if b + 40 >= a else "No, you can't"}: the most you can get is {b + 40}.
+
+=== bowl-turkey
+a = 3..9
+Q: Three strikes in a row is a turkey. If I get {a:w} turkeys tonight, how many strikes is that?
+V: answer 3 * {a}
+A: {3 * a}
+R: {3 * a} strikes.
+R: That's {3 * a} strikes.
+
+=== rec-lap-record-gap
+a = 85.0..92.0 / 0.1
+g = 0.3..3.0 / 0.1
+let b = a + g
+also: 100
+Q: Track record is {a} seconds for the lap; I did {b}. How far off, and what's that as a percent of the record to one decimal?
+V: answer (off: {b} - {a}, percent: round(({b} - {a}) / {a} * 100, 1))
+A: (off: {g}, percent: {dec(g / a * 100, 1)})
+R: {g} seconds off, that's {dec(g / a * 100, 1)}% slower.
+R: You're {g} s behind, {dec(g / a * 100, 1)} percent.
+
+=== pts-home-only
+h = 6..12
+Q: all {h:w} of our home games were wins this year, nothing else counted. 3 a win. Home points?
+V: answer 3 * {h}
+A: {3 * h}
+R: {3 * h} points at home.
+R: That's {3 * h}.
+
+=== goals-brace-count
+n = 3..9
+Q: He scored a brace in {n:w} games this spring. A brace is two goals. How many goals did those games give him?
+V: answer 2 * {n}
+A: {2 * n}
+R: {2 * n} goals.
+R: He got {2 * n} from those games.
+
+=== win-career-rate-left
+w = 30..60
+g = 60..90
+if w < g
+Q: {g} fights, {w} of them wins, and no draws. How many did I lose?
+V: answer {g} - {w}
+A: {g - w}
+R: You lost {g - w} fights.
+R: {g - w} defeats.
+
+=== rec-two-runners-total
+a = 14..22
+b = 14..22
+Q: Runner one did {a}.5 km and runner two {b}.5 km in the relay. How many km between them?
+V: answer {a}.5 + {b}.5
+A: {a + b + 1}
+R: {a + b + 1} km between them.
+R: They covered {a + b + 1} km.

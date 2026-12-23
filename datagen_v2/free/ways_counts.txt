@@ -1,0 +1,2461 @@
+=== slide-line
+n = 4..8
+Q: {n:w} kids are lining up for the slide. How many different orders can they stand in?
+V: answer factorial({n})
+A: {factorial(n)}
+R: They can line up in {factorial(n):,} different orders.
+R: There are {factorial(n):,} possible orders.
+
+=== podium
+n = 6..12
+k = 3..4
+Q: {n} runners in the final and only the first {k:w} get a medal, medals all different. How many ways can the medals go?
+V: answer factorial({n}) div factorial({n} - {k})
+A: {factorial(n) // factorial(n-k)}
+R: The medals can be given out in {factorial(n) // factorial(n-k):,} ways.
+R: {factorial(n) // factorial(n-k):,} ways in all.
+
+=== committee
+n = 8..15
+k = 3..5
+who = our club | the choir | my class
+Q: I need to pick {k:w} people out of {n} in {who} for a small team. No roles, just who is in. How many different teams are there?
+V: answer binomial({n}, {k})
+A: {comb(n, k)}
+R: There are {comb(n,k):,} different teams.
+R: You could form {comb(n,k):,} teams.
+
+=== outfits
+a = 3..8
+b = 2..6
+c = 2..5
+Q: I own {a} shirts, {b} pairs of trousers and {c} pairs of shoes. Outfits, anyone? How many different ones with one of each?
+V: answer {a} * {b} * {c}
+A: {a*b*c}
+R: You can make {a*b*c} different outfits.
+R: That gives {a*b*c} outfits.
+
+=== lunch-menu
+s = 3..6
+m = 4..8
+d = 2..5
+Q: Set menu at the cafe: {s:w} starters, {m:w} mains and {d:w} desserts. If you have all three courses, how many different meals can you build?
+V: answer {s} * {m} * {d}
+A: {s*m*d}
+R: You can build {s*m*d} different meals.
+R: {s*m*d} different three-course meals.
+
+=== pin-code
+n = 4..6
+also: 10
+Q: My phone wants a {n}-digit code, any digits from 0 to 9, repeats allowed. How many codes could there be?
+V: answer 10^{n}
+A: {10**n}
+R: There are {10**n:,} possible codes.
+R: {10**n:,} different codes.
+
+=== plates
+l = 2..3
+d = 3..4
+also: 26, 10
+Q: Number plates here are {l:w} letters followed by {d:w} digits, letters A to Z and digits 0 to 9, anything goes. How many plates exist?
+V: answer 26^{l} * 10^{d}
+A: {26**l * 10**d}
+R: There are {26**l * 10**d:,} different plates.
+R: {26**l * 10**d:,} plates are possible.
+
+=== handshakes
+n = 5..20
+also: 2
+Q: At the party there were {n} guests and every guest shook hands once with every other guest. How many handshakes was that?
+V: answer binomial({n}, 2)
+A: {comb(n, 2)}
+R: There were {comb(n,2)} handshakes.
+R: That makes {comb(n,2)} handshakes in total.
+
+=== league
+n = 6..14
+also: 2
+Q: {n:w} teams in the league, everyone plays everyone else once. Total number of matches?
+V: answer binomial({n}, 2)
+A: {comb(n, 2)}
+R: The league has {comb(n,2)} matches.
+R: {comb(n,2)} matches in total.
+
+=== home-away
+n = 6..12
+also: 1
+Q: In our football league each of the {n} clubs hosts every other club once, so a pair of clubs meets twice, once at each ground. How many matches in a season?
+V: answer {n} * ({n} - 1)
+A: {n*(n-1)}
+R: There are {n*(n-1)} matches in a season.
+R: A season has {n*(n-1)} matches.
+
+=== grid-route
+r = 3..7
+d = 3..6
+Q: Walking across town on a grid, I go {r:w} blocks east and {d:w} blocks south, only ever east or south. How many different routes are there?
+V: answer binomial({r} + {d}, {r})
+A: {comb(r+d, r)}
+R: There are {comb(r+d,r)} different routes.
+R: You have {comb(r+d,r)} possible routes.
+
+=== sock-pair
+c = 3..8
+also: 1
+Q: My sock drawer has socks in {c:w} colours, loads of each, all mixed up. Lights out. What is the least number I must grab to be sure I hold a matching pair?
+V: answer {c} + 1
+A: {c+1}
+R: You must grab {c+1} socks to be sure of a pair.
+R: Grab {c+1} and you are certain to have a pair.
+
+=== marbles-colour
+a = 4..9
+b = 5..10
+c = 3..8
+also: 1
+Q: Bag of marbles in the dark: {a} red, {b} blue, {c} green. Pulling them out one at a time, how many must I take to be certain of getting a green?
+V: answer {a} + {b} + 1
+A: {a + b + 1}
+R: You must take {a+b+1} marbles to be certain of a green.
+R: Take {a+b+1}, and a green is guaranteed.
+
+=== marbles-three
+k = 3..4
+c = 3
+also: 3, 1
+Q: Red, blue and yellow balls in a sack, plenty of each. Worst luck: how many to pull out to be sure that {k:w} of them match?
+V: answer 3 * ({k} - 1) + 1
+A: {3*(k-1) + 1}
+R: You need {3*(k-1)+1} balls to be sure.
+R: {3*(k-1)+1} balls guarantee {k:w} of a kind.
+
+=== gloves
+p = 4..9
+also: 1
+Q: {p:w} pairs of gloves in a box, all loose, I cannot see. How many single gloves must I take to be certain I can make one proper pair, a left and a right? Lefts and rights are equal in number.
+V: answer {p} + 1
+A: {p + 1}
+R: You must take {p+1} gloves to be sure of a left and a right.
+R: Take {p+1} gloves and you will definitely have a pair.
+
+=== change-coins
+t = 10..20 / 5
+Q: How many ways can I pay {t} cents using only 5 cent and 10 cent coins? Order does not matter.
+V: answer count a in 0..{t}, b in 0..{t} where 5 * a + 10 * b = {t}
+A: {len([1 for a in range(t+1) for b in range(t+1) if 5*a+10*b==t])}
+R: There are {len([1 for a in range(t+1) for b in range(t+1) if 5*a+10*b==t])} ways to pay {t} cents.
+R: {len([1 for a in range(t+1) for b in range(t+1) if 5*a+10*b==t])} ways.
+
+=== shelf-books
+n = 5..9
+Q: Putting {n:w} different books on one shelf. In how many orders could I do it?
+V: answer factorial({n})
+A: {factorial(n)}
+R: There are {factorial(n):,} ways to order them.
+R: You could arrange them in {factorial(n):,} different orders.
+
+=== word-letters
+w = PLANET | BRICKS | MOUSE | CASTLE | FRIDAY
+let n = len(w)
+Q: The {n}-letter word {w} has no repeated letter. If I rearrange them in every possible way, nonsense words allowed, how many arrangements will I get?
+V: answer factorial({n})
+A: {factorial(n)}
+R: You will get {factorial(n):,} arrangements.
+R: There are {factorial(n):,} of them.
+
+=== round-table
+n = 5..9
+also: 1
+Q: Dinner for {n:w} around a round table. Turning everyone one seat round is still the same plan. How many different seating plans can I make?
+V: answer factorial({n} - 1)
+A: {factorial(n-1)}
+R: There are {factorial(n-1):,} different seating plans.
+R: You can seat them in {factorial(n-1):,} distinct ways.
+
+=== president-secretary
+n = 9..30
+also: 1
+Q: Our society has {n} members and needs a president and a secretary, two different people. How many ways to fill the two jobs?
+V: answer {n} * ({n} - 1)
+A: {n*(n-1)}
+R: The two jobs can be filled in {n*(n-1)} ways.
+R: There are {n*(n-1)} possible pairings of president and secretary.
+
+=== pizza-toppings
+n = 7..12
+k = 2..4
+Q: A pizza place has {n} toppings, and you can choose any {k:w} for your pizza. How many different pizzas?
+V: answer binomial({n}, {k})
+A: {comb(n,k)}
+R: There are {comb(n,k)} different pizzas.
+R: You can order {comb(n,k)} different pizzas.
+
+=== ice-scoops
+n = 8..16
+also: 3
+Q: {n} flavours at the ice cream stand. Three different flavours in my cone, and the order of scoops does not matter. How many choices?
+V: answer binomial({n}, 3)
+A: {comb(n,3)}
+R: You have {comb(n,3)} choices.
+R: {comb(n,3)} different cones.
+
+=== lottery
+n = 30..49
+k = 5..6
+Q: To win, you match {k:w} numbers drawn from {n}, in any order. How many different draws are possible?
+V: answer binomial({n}, {k})
+A: {comb(n,k)}
+R: There are {comb(n,k):,} possible draws.
+R: {comb(n,k):,} different draws can come up.
+
+=== friend-pairs
+n = 6..25
+also: 2
+Q: Class of {n}. How many different pairs of two pupils could be sent to the office?
+V: answer binomial({n}, 2)
+A: {comb(n,2)}
+R: {comb(n,2)} different pairs could go.
+R: You can pick {comb(n,2)} pairs.
+
+=== multiples-range
+m = 6..13
+Q: Counting whole numbers from 10 to 99, how many of them can be divided by {m} with nothing left over?
+V: answer count x in 10..99 where x mod {m} = 0
+A: {len([x for x in range(10,100) if x % m == 0])}
+R: {len([x for x in range(10,100) if x % m == 0])} of them can.
+R: There are {len([x for x in range(10,100) if x % m == 0])} such numbers.
+
+=== both-multiples
+a = 3..6
+b = 7..9
+top = 100..200 / 50
+Q: Between 1 and {top} inclusive, which count of numbers are multiples of both {a} and {b}?
+V: answer count x in 1..{top} where x mod {a} = 0 and x mod {b} = 0
+A: {len([x for x in range(1,top+1) if x % a == 0 and x % b == 0])}
+R: {len([x for x in range(1,top+1) if x % a == 0 and x % b == 0])} numbers are multiples of both.
+R: There are {len([x for x in range(1,top+1) if x % a == 0 and x % b == 0])}.
+
+=== multiple-not
+a = 2..4
+b = 5..7
+Q: How many numbers from 1 to 60 are multiples of {a} but not of {b}?
+V: answer count x in 1..60 where x mod {a} = 0 and x mod {b} != 0
+A: {len([x for x in range(1,61) if x % a == 0 and x % b != 0])}
+R: {len([x for x in range(1,61) if x % a == 0 and x % b != 0])} of them.
+R: There are {len([x for x in range(1,61) if x % a == 0 and x % b != 0])} such numbers.
+
+=== digit-sum
+s = 6..12
+Q: Two-digit numbers whose digits add up to {s}: how many are there? 10 to 99 only.
+V: answer count x in 10..99 where x div 10 + x mod 10 = {s}
+A: {len([x for x in range(10,100) if x//10 + x%10 == s])}
+R: There are {len([x for x in range(10,100) if x//10 + x%10 == s])} of them.
+R: {len([x for x in range(10,100) if x//10 + x%10 == s])} such numbers.
+
+=== share-sweets
+n = 24..60 / 12
+Q: I have {n} sweets and want to hand them out so every child gets the same and none are left. Counting a single child as well, how many different numbers of children work?
+V: answer count d in 1..{n} where {n} mod d = 0
+A: {len([d for d in range(1,n+1) if n % d == 0])}
+R: {len([d for d in range(1,n+1) if n % d == 0])} different group sizes work.
+R: It works for {len([d for d in range(1,n+1) if n % d == 0])} different numbers of children.
+
+=== share-two-plus
+n = 30..72 / 6
+also: 2
+Q: {n} stickers. Share them evenly between 2 or more kids, nothing left over, and at least 2 stickers each. How many group sizes are possible?
+V: answer count g in 2..{n} where {n} mod g = 0 and {n} div g >= 2
+A: {len([g for g in range(2,n+1) if n % g == 0 and n // g >= 2])}
+R: {len([g for g in range(2,n+1) if n % g == 0 and n // g >= 2])} group sizes are possible.
+R: There are {len([g for g in range(2,n+1) if n % g == 0 and n // g >= 2])} possible group sizes.
+
+=== smallest-remainder
+a = 4..7
+b = 8..11
+also: 400
+Q: Find the smallest whole number that leaves 1 when divided by {a} and 1 when divided by {b}, bigger than 1.
+V: answer first([x for x in 2..400 where x mod {a} = 1 and x mod {b} = 1])
+A: {min(x for x in range(2,401) if x%a==1 and x%b==1)}
+R: The smallest is {min(x for x in range(2,401) if x%a==1 and x%b==1)}.
+R: That number is {min(x for x in range(2,401) if x%a==1 and x%b==1)}.
+
+=== notes-hundred
+t = 100 | 200 | 300
+Q: Paying exactly {t} kr with 20 kr and 50 kr notes only, how many mixes can I use? Zero of one kind is fine, but it must add to {t}.
+V: answer count a in 0..{t}, b in 0..{t} where 20 * a + 50 * b = {t}
+A: {len([1 for a in range(t+1) for b in range(t+1) if 20*a+50*b==t])}
+R: There are {len([1 for a in range(t+1) for b in range(t+1) if 20*a+50*b==t])} mixes.
+R: {len([1 for a in range(t+1) for b in range(t+1) if 20*a+50*b==t])} ways to make {t} kr.
+
+=== coins-three-kinds
+t = 10..20 / 2
+Q: Ways to make {t} pence from 1p, 2p and 5p coins, how many? Any number of each, order ignored.
+V: answer count a in 0..{t}, b in 0..{t}, c in 0..{t} where a + 2 * b + 5 * c = {t}
+A: {len([1 for a in range(t+1) for b in range(t+1) for c in range(t+1) if a+2*b+5*c==t])}
+R: There are {len([1 for a in range(t+1) for b in range(t+1) for c in range(t+1) if a+2*b+5*c==t])} ways.
+R: You can do it in {len([1 for a in range(t+1) for b in range(t+1) for c in range(t+1) if a+2*b+5*c==t])} ways.
+
+=== stamps
+t = 20..40 / 5
+Q: I am a bit lost with postage. The parcel needs exactly {t} cents in stamps and I have unlimited 5 cent and 10 cent ones and 20 cent ones. How many combos?
+V: answer count a in 0..{t}, b in 0..{t}, c in 0..{t} where 5 * a + 10 * b + 20 * c = {t}
+A: {len([1 for a in range(t+1) for b in range(t+1) for c in range(t+1) if 5*a+10*b+20*c==t])}
+R: There are {len([1 for a in range(t+1) for b in range(t+1) for c in range(t+1) if 5*a+10*b+20*c==t])} combinations.
+R: {len([1 for a in range(t+1) for b in range(t+1) for c in range(t+1) if 5*a+10*b+20*c==t])} combos work.
+
+=== bike-roads
+a = 2..5
+b = 2..5
+c = 1..3
+Q: Two ways to get from my village to the lake: through the hill town, where {a:w} roads lead up and {b:w} lead down to the lake, or by {c:w} direct lakeside road{c:s}. How many routes to the lake in all?
+V: answer {a} * {b} + {c}
+A: {a*b + c}
+R: There are {a*b+c} routes.
+R: You have {a*b+c} possible routes to the lake.
+
+=== three-towns
+a = 2..4
+b = 2..5
+c = 2..4
+Q: A to B has {a} paths, B to C has {b}, C to D has {c}. Start at A, finish at D, no skipping. Route count?
+V: answer {a} * {b} * {c}
+A: {a*b*c}
+R: There are {a*b*c} routes.
+R: {a*b*c} different routes from A to D.
+
+=== knockout
+n = 8..32 / 8
+also: 1
+Q: Cup with {n} teams, knockout style: lose and you are out. Total games played to find the winner?
+V: answer {n} - 1
+A: {n-1}
+R: {n-1} games are played in total.
+R: The cup takes {n-1} games.
+
+=== phone-number
+d = 7..8
+also: 9, 10, 1
+Q: Local phone numbers have {d:w} digits and cannot start with a zero. How many different numbers can there be?
+V: answer 9 * 10^({d} - 1)
+A: {9 * 10**(d-1)}
+R: There can be {9*10**(d-1):,} different numbers.
+R: {9*10**(d-1):,} numbers are possible.
+
+=== letters-code
+k = 3..4
+Q: {k:c} different letters from the 26 of the alphabet for a locker code, no repeats, order matters. How many codes?
+V: answer factorial(26) div factorial(26 - {k})
+A: {factorial(26)//factorial(26-k)}
+R: There are {factorial(26)//factorial(26-k):,} possible codes.
+R: {factorial(26)//factorial(26-k):,} codes.
+
+=== relay
+n = 6..12
+Q: Coach has {n:w} sprinters and a relay needs four of them, running in a set order. How many line-ups can she make?
+V: answer factorial({n}) div factorial({n} - 4)
+A: {factorial(n)//factorial(n-4)}
+R: She can make {factorial(n)//factorial(n-4):,} line-ups.
+R: There are {factorial(n)//factorial(n-4):,} possible line-ups.
+
+=== photo-together
+n = 5..8
+a = Maya | Jonas | Ines | Tariq
+b = Lena | Oskar | Dev | Rosa
+also: 2, 1
+Q: Group photo, {n} of us in one row. {a} and {b} insist on standing next to each other, either way round. How many arrangements?
+V: answer 2 * factorial({n} - 1)
+A: {2*factorial(n-1)}
+R: There are {2*factorial(n-1):,} arrangements.
+R: {2*factorial(n-1):,} ways to line up.
+
+=== seats-row
+n = 6..10
+k = 3..4
+Q: {k:w} friends walk into a cinema row with {n} empty seats. How many ways can they sit down, seats in a row, each in a different seat?
+V: answer factorial({n}) div factorial({n} - {k})
+A: {factorial(n)//factorial(n-k)}
+R: There are {factorial(n)//factorial(n-k)} ways to sit.
+R: They can sit in {factorial(n)//factorial(n-k)} ways.
+
+=== lines-points
+n = 5..12
+also: 2
+Q: {n} dots on a page, no three on a straight line. Draw a line through every pair. How many lines?
+V: answer binomial({n}, 2)
+A: {comb(n,2)}
+R: You draw {comb(n,2)} lines.
+R: {comb(n,2)} lines.
+
+=== polygon-diagonals
+n = 5..12
+also: 2
+Q: A polygon has {n} corners. How many diagonals can be drawn? Sides are not diagonals.
+V: answer binomial({n}, 2) - {n}
+A: {comb(n,2)-n}
+R: It has {comb(n,2)-n} diagonals.
+R: You can draw {comb(n,2)-n} diagonals.
+
+=== triangles-points
+n = 5..10
+also: 3
+Q: How many triangles can I draw using {n} points on a circle as corners?
+V: answer binomial({n}, 3)
+A: {comb(n,3)}
+R: You can draw {comb(n,3)} triangles.
+R: {comb(n,3)} triangles.
+
+=== topping-subsets
+n = 4..8
+also: 2
+Q: Salad bar with {n:w} extras. You may take any of them or none or all. How many different salads?
+V: answer 2^{n}
+A: {2**n}
+R: You can make {2**n} different salads.
+R: There are {2**n} salads to choose from.
+
+=== true-false
+n = 5..10
+also: 2
+Q: A quiz with {n} true or false questions. How many different ways can a person fill it in?
+V: answer 2^{n}
+A: {2**n}
+R: There are {2**n} ways to fill it in.
+R: {2**n} different answer sheets are possible.
+
+=== coin-tosses
+n = 3..6
+also: 2
+Q: Toss a coin {n:w} times and write down heads or tails each time. How many different strings can I get?
+V: answer 2^{n}
+A: {2**n}
+R: You can get {2**n} different strings.
+R: {2**n} sequences.
+
+=== dice-sum
+s = 4..10
+Q: Two six-sided dice, one red one blue. In how many of the possible rolls do they add to {s}?
+V: answer count a in 1..6, b in 1..6 where a + b = {s}
+A: {len([1 for a in range(1,7) for b in range(1,7) if a+b==s])}
+R: {len([1 for a in range(1,7) for b in range(1,7) if a+b==s])} rolls give {s}.
+R: In {len([1 for a in range(1,7) for b in range(1,7) if a+b==s])} of them.
+
+=== two-colours
+a = 5..9
+b = 3..7
+also: 1
+Q: Red socks {a}, black socks {b}, all in the dark. I want two of the same colour. Worst luck, how many do I pull?
+V: answer 2 + 1
+A: {3}
+R: You need to pull 3 socks.
+R: Three socks will do.
+
+=== both-colours
+a = 7..12
+b = 4..9
+if a > b
+also: 1
+Q: A tin has {a} red buttons and {b} green ones. Eyes shut, how many must I take out to be certain of having at least one of each colour?
+V: answer {a} + 1
+A: {a+1}
+R: You must take {a+1} buttons.
+R: Take {a+1} to be sure of both colours.
+
+=== suits
+k = 3..4
+also: 4, 1
+Q: Plain deck of 52 cards, four suits. Turning cards over one by one, what is the worst case number I must turn to get {k:w} cards of the same suit for sure?
+V: answer 4 * ({k} - 1) + 1
+A: {4*(k-1)+1}
+R: You must turn {4*(k-1)+1} cards.
+R: {4*(k-1)+1} cards guarantee {k:w} of one suit.
+
+=== ten-match
+x = 2..4
+also: 1
+Q: A drawer holds pens in {x:w} colours and I want three of the same kind. How many pens, at worst, to take blind?
+V: answer {x} * 2 + 1
+A: {x*2+1}
+R: Take {x*2+1} pens.
+R: At worst you need {x*2+1} pens.
+
+=== captain-plus
+n = 8..14
+k = 3..4
+also: 1
+Q: We have {n} players in the squad, and I have to name a captain first and then {k:w} more for the front row, the captain does not count among them. How many ways?
+V: answer {n} * binomial({n} - 1, {k})
+A: {n*comb(n-1,k)}
+R: There are {n*comb(n-1,k):,} ways.
+R: You can do it in {n*comb(n-1,k):,} ways.
+
+=== boys-girls
+b = 5..8
+g = 4..7
+also: 2
+Q: A group of {b} boys and {g} girls. How many ways to pick a team of two boys and two girls?
+V: answer binomial({b}, 2) * binomial({g}, 2)
+A: {comb(b,2)*comb(g,2)}
+R: There are {comb(b,2)*comb(g,2)} possible teams.
+R: {comb(b,2)*comb(g,2)} different teams.
+
+=== at-least-girl
+b = 5..8
+g = 3..6
+k = 3..4
+Q: {b} boys and {g} girls try out for a trio. A group of {k} must include at least one girl. How many groups can be formed?
+V: answer binomial({b} + {g}, {k}) - binomial({b}, {k})
+A: {comb(b+g,k)-comb(b,k)}
+R: {comb(b+g,k)-comb(b,k)} groups can be formed.
+R: There are {comb(b+g,k)-comb(b,k)} such groups.
+
+=== clash-pair
+a = 4..8
+b = 3..6
+also: 1
+Q: Hat or scarf: I have {a} hats and {b} scarves, but one particular hat never goes with the orange scarf. Everything else is fine. How many hat and scarf pairings can I wear?
+V: answer {a} * {b} - 1
+A: {a*b-1}
+R: You can wear {a*b-1} pairings.
+R: That leaves {a*b-1} pairings that work.
+
+=== stars-bars
+n = 5..9
+Q: Three kids and {n:w} identical lollies. Hand them all out, some kid may get none. How many different ways to split them?
+V: answer count a in 0..{n}, b in 0..{n}, c in 0..{n} where a + b + c = {n}
+A: {len([1 for a in range(n+1) for b in range(n+1) for c in range(n+1) if a+b+c==n])}
+R: There are {len([1 for a in range(n+1) for b in range(n+1) for c in range(n+1) if a+b+c==n])} ways to split them.
+R: {len([1 for a in range(n+1) for b in range(n+1) for c in range(n+1) if a+b+c==n])} ways.
+
+=== sum-pairs
+s = 20..40 / 2
+Q: Two different positive whole numbers add to {s}. Not counting the same two numbers in another order, how many pairs are there?
+V: answer count a in 1..{s}, b in 1..{s} where a < b and a + b = {s}
+A: {len([1 for a in range(1,s+1) for b in range(1,s+1) if a<b and a+b==s])}
+R: There are {len([1 for a in range(1,s+1) for b in range(1,s+1) if a<b and a+b==s])} pairs.
+R: {len([1 for a in range(1,s+1) for b in range(1,s+1) if a<b and a+b==s])} different pairs.
+
+=== product-pairs
+p = 24 | 30 | 36 | 48 | 60
+Q: Pairs of whole numbers that multiply to {p}, e.g. 1 and {p}. Order is ignored, so 2 and 3 equals 3 and 2. How many pairs?
+V: answer count a in 1..{p}, b in 1..{p} where a <= b and a * b = {p}
+A: {len([1 for a in range(1,p+1) for b in range(1,p+1) if a<=b and a*b==p])}
+R: {len([1 for a in range(1,p+1) for b in range(1,p+1) if a<=b and a*b==p])} pairs.
+R: There are {len([1 for a in range(1,p+1) for b in range(1,p+1) if a<=b and a*b==p])} pairs.
+
+=== rectangle-fence
+a = 24 | 36 | 40 | 48
+Q: Sheep pen as a rectangle with whole-metre sides and area {a} m^2. How many different shapes, length times width, if a 3 by 8 is the same as an 8 by 3?
+V: answer count l in 1..{a}, w in 1..{a} where l >= w and l * w = {a}
+A: {len([1 for l in range(1,a+1) for w in range(1,a+1) if l>=w and l*w==a])}
+R: {len([1 for l in range(1,a+1) for w in range(1,a+1) if l>=w and l*w==a])} different shapes are possible.
+R: There are {len([1 for l in range(1,a+1) for w in range(1,a+1) if l>=w and l*w==a])} shapes.
+
+=== left-one
+n = 25 | 37 | 49 | 61
+also: 2
+Q: Handing {n} conkers equally to a gang so that exactly one is left over, with 2 or more in the gang. Which gang sizes can I use? Count them.
+V: answer count g in 2..{n} where {n} mod g = 1
+A: {len([g for g in range(2,n+1) if n % g == 1])}
+R: {len([g for g in range(2,n+1) if n % g == 1])} gang sizes work.
+R: There are {len([g for g in range(2,n+1) if n % g == 1])} sizes that leave one over.
+
+=== even-tens-bigger
+d = 2..5
+also: 10
+Q: Counting from 10 to 99, even numbers whose tens digit beats the ones digit by at least {d}. How many exist?
+V: answer count x in 10..99 where x mod 2 = 0 and x div 10 - x mod 10 >= {d}
+A: {len([x for x in range(10,100) if x%2==0 and x//10 - x%10 >= d])}
+R: There are {len([x for x in range(10,100) if x%2==0 and x//10 - x%10 >= d])} of them.
+R: {len([x for x in range(10,100) if x%2==0 and x//10 - x%10 >= d])} such numbers.
+
+=== three-conditions
+a = 3 | 4
+b = 5 | 7
+also: 2
+Q: Whole numbers up to 200 that are odd, divisible by {a} and also divisible by {b}: how many?
+V: answer count x in 1..200 where x mod 2 = 1 and x mod {a} = 0 and x mod {b} = 0
+A: {len([x for x in range(1,201) if x%2==1 and x%a==0 and x%b==0])}
+R: There are {len([x for x in range(1,201) if x%2==1 and x%a==0 and x%b==0])}.
+R: {len([x for x in range(1,201) if x%2==1 and x%a==0 and x%b==0])} numbers fit.
+
+=== squares-below
+n = 100..300 / 50
+Q: how many perfect squares are there from 1 up to {n}
+V: answer count r in 1..{n} where r * r <= {n}
+A: {len([r for r in range(1,n+1) if r*r<=n])}
+R: There are {len([r for r in range(1,n+1) if r*r<=n])} perfect squares up to {n}.
+R: {len([r for r in range(1,n+1) if r*r<=n])} of them.
+
+=== card-hand
+n = 12..20
+let r = comb(n, 5)
+also: 5
+Q: Dealt a hand of five from a stack of just {n} cards. How many different hands could land in my lap?
+V: answer binomial({n}, 5)
+A: {r}
+R: There are {r:,} different hands.
+R: {r:,} possible hands.
+
+=== pizza-halves
+n = 8..14
+let r = comb(n, 2)
+also: 2
+Q: Half and half pizza, two different flavours of the {n} on the menu, one for each side, and which half is which does not matter. How many pizzas can I order?
+V: answer binomial({n}, 2)
+A: {r}
+R: You can order {r} different pizzas.
+R: There are {r} possible pizzas.
+
+=== doubles-pairs
+n = 8..16
+let r = comb(n, 2)
+also: 2
+Q: {n} players signed up for the tennis doubles. Each team is two players. How many different teams might form?
+V: answer binomial({n}, 2)
+A: {r}
+R: {r} different teams might form.
+R: There are {r} possible teams.
+
+=== chess-club
+n = 6..14
+let r = n*(n-1)
+also: 1
+Q: Chess club, {n} members. Everyone plays everyone twice, once as white and once as black. How many games is that altogether?
+V: answer {n} * ({n} - 1)
+A: {r}
+R: That is {r} games altogether.
+R: {r} games in all.
+
+=== high-fives
+n = 6..11
+let r = comb(n, 2)
+also: 2
+Q: Goal! All {n} of us on the pitch high-five each other, one high five per pair. How many high fives?
+V: answer binomial({n}, 2)
+A: {r}
+R: There are {r} high fives.
+R: {r} high fives in all.
+
+=== clinks
+n = 5..12
+let r = comb(n, 2)
+also: 2
+Q: New Year's Eve with {n:w} of us, and everybody clinks glasses with every other person once. Number of clinks?
+V: answer binomial({n}, 2)
+A: {r}
+R: There are {r} clinks.
+R: You will hear {r} clinks.
+
+=== flags-pole
+n = 5..8
+let r = factorial(n)//factorial(n-3)
+also: 3
+Q: I have {n:w} different coloured flags and a pole that holds three, top to bottom. Different order, different signal. How many signals can I send?
+V: answer factorial({n}) div factorial({n} - 3)
+A: {r}
+R: You can send {r} different signals.
+R: {r} signals.
+
+=== plate-letters-digits
+l = 2..3
+let r = 26**l * 10**2
+also: 26, 10
+Q: Plates with {l:w} letters from A to Z then two digits 0 to 9. How many different plates could be issued?
+V: answer 26^{l} * 10^2
+A: {r}
+R: {r:,} different plates could be issued.
+R: Up to {r:,} plates.
+
+=== locker-dial
+n = 30..60 / 10
+let r = n**3
+also: 3
+Q: Gym lockers open with three numbers, each from 1 to {n}. A number can repeat. How many different combinations are there?
+V: answer {n}^3
+A: {r}
+R: There are {r:,} combinations.
+R: {r:,} different combinations.
+
+=== heads-exactly
+n = 6..10
+k = 2..4
+let r = comb(n, k)
+Q: Flip a coin {n} times. In how many of the possible head/tail sequences do exactly {k} heads show up?
+V: answer binomial({n}, {k})
+A: {r}
+R: In {r} of them.
+R: {r} sequences have exactly {k} heads.
+
+=== quiz-exact-true
+n = 7..12
+k = 3..5
+let r = comb(n, k)
+Q: {n} true/false questions on the sheet, and the teacher says exactly {k} of them are true. How many answer keys fit that?
+V: answer binomial({n}, {k})
+A: {r}
+R: {r} answer keys fit.
+R: There are {r} possible keys.
+
+=== password-mix
+n = 5..8
+let r = 36**n
+also: 26, 10
+Q: Password of {n:w} characters, each one a letter (just capitals, A to Z) or a digit. Characters may repeat. How many passwords are possible?
+V: answer (26 + 10)^{n}
+A: {r}
+R: {r:,} passwords are possible.
+R: There are {r:,} possible passwords.
+
+=== birth-month
+k = 3..4
+also: 1
+Q: There are twelve months in a year. How many people must be in a room to be sure at least two of them were born in the same month?
+V: answer 12 + 1
+A: {13}
+R: You need 13 people.
+R: At least 13 people.
+Q: And to be sure of {k:w} born in one month?
+V: answer 12 * ({k} - 1) + 1
+A: {12*(k-1)+1}
+R: Then you need {12*(k-1)+1} people.
+
+=== black-socks
+a = 5..9
+b = 4..8
+let r = a + 2
+also: 2
+Q: Dark drawer: {a} white socks and {b} black ones. Hand in blindly, how many must I take to be sure of two black ones?
+V: answer {a} + 2
+A: {r}
+R: You must take {r} socks.
+R: Take {r} and two black ones are certain.
+
+=== shoes-left
+n = 5..12
+let r = n + 1
+also: 1
+Q: {n} pairs of shoes in a cupboard, jumbled. Worst luck, how many single shoes do I grab before I certainly hold a left one?
+V: answer {n} + 1
+A: {r}
+R: You grab {r} shoes.
+R: {r} shoes.
+
+=== pens-notebooks
+m = 20..40 / 2
+let r = len([1 for a in range(1,m+1) for b in range(1,m+1) if 2*a+3*b==m])
+Q: A pen is 2 euros and a notebook is 3. With exactly {m} euros, how many ways to buy at least one of each and spend it all?
+V: answer count a in 1..{m}, b in 1..{m} where 2 * a + 3 * b = {m}
+A: {r}
+R: There are {r} ways.
+R: {r} different ways to spend it all.
+
+=== spend-up-to
+m = 12..20
+let r = len([1 for a in range(1,m+1) for b in range(1,m+1) if 2*a+3*b<=m])
+Q: Sweets cost 2 each, crisps cost 3 each, I have {m} to spend, and I want at least one of each. How many different buys keep me within my budget?
+V: answer count a in 1..{m}, b in 1..{m} where 2 * a + 3 * b <= {m}
+A: {r}
+R: {r} different buys stay within the budget.
+R: There are {r} buys that fit.
+
+=== ends-digit
+d = 2..9
+m = 3..7
+let r = len([x for x in range(1,101) if x%m==0 and x%10==d])
+if r > 0
+also: 10
+Q: Of the whole numbers from 1 to 100, how many are multiples of {m} and end in the digit {d}?
+V: answer count x in 1..100 where x mod {m} = 0 and x mod 10 = {d}
+A: {r}
+R: {r} of them.
+R: There are {r} such numbers.
+
+=== common-teams
+a = 12 | 18 | 24 | 30
+b = 36 | 42 | 48 | 60
+let r = len([t for t in range(1,a+1) if a%t==0 and b%t==0])
+Q: {a} girls and {b} boys. I want identical teams, each team with the same number of girls and the same number of boys, nobody left out. Teams can be 1 team too. How many different numbers of teams work?
+V: answer count t in 1..{a} where {a} mod t = 0 and {b} mod t = 0
+A: {r}
+R: {r} different numbers of teams work.
+R: It works for {r} team counts.
+
+=== chocolate-breaks
+n = 12..40
+let r = n - 1
+also: 1
+Q: A chocolate bar of {n} squares. Every snap splits one piece into two. How many snaps until I have single squares only?
+V: answer {n} - 1
+A: {r}
+R: It takes {r} snaps.
+R: {r} snaps.
+
+=== handshake-follow
+n = 6..15
+let r = comb(n, 2)
+let r2 = comb(n+2, 2)
+also: 2
+Q: Everyone at the meeting shook hands with everyone else once, {n} people in the room. How many handshakes?
+V: answer binomial({n}, 2)
+A: {r}
+R: There were {r} handshakes.
+R: {r} handshakes.
+Q: Two more people turned up and joined in properly. How many handshakes then?
+V: answer binomial({n} + 2, 2)
+A: {r2}
+R: With the two new people it comes to {r2} handshakes.
+
+=== group-stage
+g = 3..6
+t = 4..5
+let r = g*comb(t,2)
+also: 2
+Q: World cup style: {g:w} groups with {t:w} teams each. Inside a group, each team plays each other once. Total games in the group stage?
+V: answer {g} * binomial({t}, 2)
+A: {r}
+R: The group stage has {r} games.
+R: {r} games.
+
+=== split-teams
+k = 3..6
+let r = comb(2*k,k)//2
+also: 2
+Q: We have {k*2} kids for a game and need to make two teams of {k} each. The teams have no names, so team one and team two are not different. How many ways to split them?
+V: answer binomial({k} * 2, {k}) / 2
+A: {r}
+R: There are {r} ways to split them.
+R: You can split them in {r} ways.
+
+=== sandwich-or-salad
+a = 3..6
+b = 3..5
+c = 4..7
+let r = a*b+c
+Q: Lunch deal: either a sandwich with a drink, where there are {a} sandwiches and {b} drinks, or one of {c} salads alone. How many different lunches could I order?
+V: answer {a} * {b} + {c}
+A: {r}
+R: You could order {r} different lunches.
+R: There are {r} lunch options.
+
+=== hat-or-none
+a = 4..7
+b = 3..5
+c = 2..4
+let r = a*b*(c+1)
+also: 1
+Q: Shirts: {a}. Trousers: {b}. Hats: {c}, but I may go bareheaded. How many outfits, counting the bareheaded ones?
+V: answer {a} * {b} * ({c} + 1)
+A: {r}
+R: There are {r} outfits.
+R: You can put together {r} outfits.
+
+=== pin-no-repeat
+n = 3..4
+let r = factorial(10)//factorial(10-n)
+also: 10
+Q: A {n}-digit PIN where no digit appears twice. Digits are 0 to 9. How many PINs?
+V: answer factorial(10) div factorial(10 - {n})
+A: {r}
+R: There are {r:,} PINs.
+R: {r:,} possible PINs.
+
+=== double-cone
+n = 8..15
+let r = n**2
+also: 2
+Q: Double scoop cone at the beach kiosk: {n} flavours, I may pick the same flavour twice, and putting vanilla on top of mint is not the same as mint on top of vanilla. How many different cones?
+V: answer {n}^2
+A: {r}
+R: There are {r} different cones.
+R: {r} cones.
+
+=== stripe-flag
+c = 3..5
+k = 3..5
+let r = c*(c-1)**(k-1)
+also: 1
+Q: Design a flag with {k:w} horizontal stripes using {c:w} available colours, where two neighbouring stripes must not be the same colour. How many flag designs are there?
+V: answer {c} * ({c} - 1)^({k} - 1)
+A: {r}
+R: There are {r} designs.
+R: {r} different flags.
+
+=== gifts-kids
+n = 3..5
+k = 3..4
+let r = k**n
+Q: {n:w} presents, {k:w} children. Each present goes to one child and a child can get several or none. In how many ways can the presents be given out?
+V: answer {k}^{n}
+A: {r}
+R: There are {r} ways.
+R: The presents can be given out in {r} ways.
+
+=== go-return
+m = 3..6
+let r = m*(m-1)
+also: 1
+Q: To the island you can take any of {m} ferries, and back you must use a different one from the one you came on. How many ways for the round trip?
+V: answer {m} * ({m} - 1)
+A: {r}
+R: There are {r} ways for the round trip.
+R: {r} ways.
+
+=== triple-repeat
+n = 4..7
+let r = comb(n+2,3)
+also: 2, 3
+Q: Three scoops in a tub, {n} flavours to choose from, same flavour as many times as I like and the order in the tub does not matter. How many tubs are different?
+V: answer binomial({n} + 2, 3)
+A: {r}
+R: There are {r} different tubs.
+R: {r} different tubs.
+
+=== host-shakes
+n = 5..12
+let r = comb(n+1,2)
+also: 1, 2
+Q: I invited {n:w} guests and I greet each of them with a handshake, and they also all shake hands with each other. Counting my handshakes too, how many in all?
+V: answer binomial({n} + 1, 2)
+A: {r}
+R: There are {r} handshakes in all.
+R: {r} in total.
+
+=== ribbon-pieces
+a = 48 | 60 | 72 | 84
+b = 90 | 108 | 120 | 126
+let g = max([d for d in range(1, a + 1) if a % d == 0 and b % d == 0])
+Q: Two ribbons, {a} cm and {b} cm. I want to cut both into equal pieces with nothing wasted, as long as possible. How long is each piece, in cm?
+V: answer max([d for d in 1..{a} where {a} mod d = 0 and {b} mod d = 0])
+A: {g}
+R: Each piece is {g} cm long.
+R: {g} cm.
+
+=== buses-meet
+a = 6 | 8 | 9 | 12
+b = 10 | 14 | 15
+let t = min([x for x in range(1, a * b + 1) if x % a == 0 and x % b == 0])
+Q: Bus 1 leaves the depot every {a} minutes, bus 2 every {b}, and they just left together. After how many minutes do they leave together again?
+V: answer first([x for x in 1..{a} * {b} where x mod {a} = 0 and x mod {b} = 0])
+A: {t}
+R: They leave together again after {t} minutes.
+R: After {t} minutes.
+
+=== number-remainders
+a = 4 | 5
+b = 7 | 9 | 11
+let x = min([x for x in range(1, 500) if x % a == 2 and x % b == 3 and x > 10])
+also: 500
+Q: Looking for a number over 10 that leaves 2 when divided by {a} and 3 when divided by {b}. What is the smallest?
+V: answer first([x for x in 1..500 where x > 10 and x mod {a} = 2 and x mod {b} = 3])
+A: {x}
+R: The smallest is {x}.
+R: It is {x}.
+
+=== largest-under
+m = 7 | 9 | 11 | 13
+n = 150..250 / 25
+let x = max([x for x in range(1, n + 1) if x % m == 0])
+Q: Biggest multiple of {m} that is still no more than {n}?
+V: answer max([x for x in 1..{n} where x mod {m} = 0])
+A: {x}
+R: It is {x}.
+R: The biggest is {x}.
+
+=== sum-of-multiples
+m = 4..9
+let s = sum([x for x in range(1, 51) if x % m == 0])
+Q: Add up all the multiples of {m} between 1 and 50. What do you get?
+V: answer sum([x for x in 1..50 where x mod {m} = 0])
+A: {s}
+R: They add up to {s}.
+R: The total is {s}.
+
+=== between-two
+lo = 40..60 / 5
+hi = 90..110 / 10
+let r = len([x for x in range(lo+1, hi) if x % 6 == 0 and x % 4 == 0])
+Q: Whole numbers strictly between {lo} and {hi}, divisible by 6 and by 4 - how many are there?
+V: answer count x in {lo} + 1..{hi} - 1 where x mod 6 = 0 and x mod 4 = 0
+A: {r}
+R: There are {r}.
+R: {r} numbers.
+
+=== age-numbers
+lo = 20..30
+let r = len([x for x in range(lo+1, 100) if x % 9 == 0 and x//10 + x%10 == 9])
+also: 10
+Q: Which numbers over {lo} and up to 99 are divisible by 9 and have digits that add up to 9? I need how many.
+V: answer count x in {lo} + 1..99 where x mod 9 = 0 and x div 10 + x mod 10 = 9
+A: {r}
+R: There are {r}.
+R: {r} of them.
+
+=== pack-boxes
+n = 36..72 / 12
+let r = len([s for s in range(2, 13) if n % s == 0])
+also: 2, 12
+Q: I have {n} cupcakes to pack into boxes of equal size, using every cake, boxes of 2 to 12 cakes. How many different box sizes could I use?
+V: answer count s in 2..12 where {n} mod s = 0
+A: {r}
+R: {r} different box sizes could work.
+R: You could use {r} box sizes.
+
+=== even-share
+n = 36..90 / 6
+let r = len([g for g in range(2, 11) if n % g == 0])
+also: 2, 10
+Q: Cousins are sharing {n} grapes. Who can share them out exactly, from 2 up to 10 cousins? How many group sizes in that range work out with nothing left?
+V: answer count g in 2..10 where {n} mod g = 0
+A: {r}
+R: {r} group sizes work.
+R: It works out for {r} sizes of group.
+
+=== trip-times
+a = 8..12
+b = 4..6
+let r = a+b
+Q: I can reach the city by train in {a} different ways or by bus in {b}, and I take one of them, not both. How many ways are there to get there?
+V: answer {a} + {b}
+A: {r}
+R: There are {r} ways.
+R: {r} ways to get there.
+
+=== round-robin-follow
+n = 4..9
+let r = comb(n, 2)
+let r3 = comb(n, 2) * 3
+also: 2
+Q: {n} chess players, everyone meets everyone one time. How many games?
+V: answer binomial({n}, 2)
+A: {r}
+R: There are {r} games.
+R: {r} games.
+Q: Each game takes 3 hours, how many hours of chess is that in all?
+V: answer binomial({n}, 2) * 3
+A: {r3}
+R: That is {r3} hours of chess.
+
+=== king-queen
+n = 4..8
+let r = n*(n-1)
+also: 1
+Q: A king and a queen go on a row of {n} squares, one piece per square, and the two are different. How many ways can I place them?
+V: answer {n} * ({n} - 1)
+A: {r}
+R: There are {r} ways to place them.
+R: {r} ways.
+
+=== train-seats
+n = 5..9
+let r = n-1
+also: 1
+Q: There are {n:w} free seats on the train and two of us want to sit together side by side. The seats are in one row. How many pairs of neighbouring seats are there, counting each pair once?
+V: answer {n} - 1
+A: {r}
+R: There are {r} pairs of neighbouring seats.
+R: {r}.
+
+=== colour-codes
+c = 5..8
+let r = c**3
+also: 3
+Q: Resistor colour bands: pick 3 bands from {c} colours in a given order, colours can repeat. How many codes?
+V: answer {c}^3
+A: {r}
+R: There are {r} codes.
+R: {r} different codes.
+
+=== tournament-rounds
+n = 8 | 16 | 32 | 64
+let r = len([k for k in range(1, n + 1) if 2**k <= n])
+also: 2
+Q: Singles tournament starts with {n} players and each round halves the field until one champion is left. How many rounds are there?
+V: answer count k in 1..{n} where 2^k <= {n}
+A: {r}
+R: There are {r} rounds.
+R: {r} rounds.
+
+=== circle-hands
+n = 6..15
+let r = n
+Q: {n} kids in a circle, each holding hands with the kid on either side. How many pairs of joined hands are there?
+V: answer {n}
+A: {r}
+R: There are {r} pairs of joined hands.
+R: {r}.
+
+
+=== scrabble-tiles
+w = QUILT | STORM | BRAVE | LIGHTS | PLANKS
+let n = len(w)
+let r = factorial(n)
+Q: My {n} tiles spell {w}, every tile different. If I shuffle them and lay them out in any order, how many layouts are there?
+V: answer factorial({n})
+A: {r}
+R: There are {r:,} layouts.
+R: {r:,} possible layouts.
+
+=== till-queue
+n = 5..9
+let r = factorial(n)
+Q: I jump in at the front, and the other {n:w} people behind me can line up however they like. How many queues are possible?
+V: answer factorial({n})
+A: {r}
+R: {r:,} queues are possible.
+R: There are {r:,} possible queues.
+
+=== first-last
+n = 6..10
+a = Sara | Mei | Ayo | Lukas
+b = Ben | Rui | Pablo | Eli
+let r = factorial(n-2)
+also: 2
+Q: {n} of us are queuing for the ride, but {a} has to be first and {b} has to be last. How many ways can everyone else order themselves in between?
+V: answer factorial({n} - 2)
+A: {r}
+R: The others can be ordered in {r:,} ways.
+R: {r:,} ways.
+
+=== mixed-doubles
+b = 4..9
+g = 4..9
+let r = b*g
+Q: We have {b} men and {g} women signed up for mixed doubles, one of each per pair. How many different pairs could there be?
+V: answer {b} * {g}
+A: {r}
+R: There could be {r} different pairs.
+R: {r} pairs.
+
+=== prize-draw
+n = 40..200 / 20
+let r = n*(n-1)
+also: 1
+Q: Raffle with {n} tickets sold: the first ticket drawn wins the car, the next one wins the bike, and no ticket wins twice. How many different outcomes?
+V: answer {n} * ({n} - 1)
+A: {r}
+R: There are {r:,} different outcomes.
+R: {r:,} outcomes.
+
+=== jury
+n = 16..30
+let r = comb(n, 12)
+Q: Jury of 12 to be chosen from {n} people, nobody special. Ways to choose?
+V: answer binomial({n}, 12)
+A: {r}
+R: There are {r:,} ways to choose.
+R: {r:,} ways.
+
+=== playlist
+n = 8..14
+k = 3..4
+let r = factorial(n)//factorial(n-k)
+Q: Pick {k:w} of my {n} favourite songs and put them in a playlist in the order I play them. How many different playlists can I make?
+V: answer factorial({n}) div factorial({n} - {k})
+A: {r}
+R: You can make {r:,} playlists.
+R: {r:,} different playlists.
+
+=== tour-order
+n = 5..8
+let r = factorial(n)
+Q: A tourist starts in the capital and then wants to see {n:w} other cities, each once, in whatever order she likes. How many orders can she take?
+V: answer factorial({n})
+A: {r}
+R: She can take {r:,} orders.
+R: {r:,} different orders.
+
+=== stair-climb
+n = 5..10
+let r = sum([comb(n-k,k) for k in range(n//2+1)])
+also: 2
+Q: A staircase with {n} steps. I take either one step or two at a time. In how many different ways can I get to the top?
+V: answer sum([binomial({n} - k, k) for k in 0..{n} div 2])
+A: {r}
+R: You can do it in {r} ways.
+R: There are {r} ways to get to the top.
+
+=== distinct-digits
+m = 2 | 3 | 4 | 5
+let r = len([x for x in range(10,100) if x % m == 0 and x//10 != x%10])
+also: 10
+Q: Two-digit multiples of {m} whose two digits are different from each other: how many are there between 10 and 99?
+V: answer count x in 10..99 where x mod {m} = 0 and x div 10 != x mod 10
+A: {r}
+R: There are {r}.
+R: {r} numbers.
+
+=== three-remainders
+a = 2
+b = 3
+c = 4 | 5 | 7
+n = 100..300 / 50
+let r = len([x for x in range(1,n+1) if x%2==1 and x%3==1 and x%c==1])
+also: 2, 3
+Q: Up to {n}, I want numbers that leave remainder 1 when divided by 2, by 3 and also by {c}. How many are there?
+V: answer count x in 1..{n} where x mod 2 = 1 and x mod 3 = 1 and x mod {c} = 1
+A: {r}
+R: There are {r}.
+R: {r} of them.
+
+=== dimes-nickels
+t = 50 | 75 | 100
+let r = len([1 for d in range(t+1) for n in range(t+1) if 10*d+5*n==t])
+Q: At the arcade I need exactly {t} cents. All I have is a pile of dimes and nickels, so how many different mixes make that sum? (a dime is 10 cents, a nickel 5)
+V: answer count d in 0..{t}, n in 0..{t} where 10 * d + 5 * n = {t}
+A: {r}
+R: There are {r} different mixes.
+R: {r} mixes.
+
+=== pound-coins
+t = 3..5
+let r = len([1 for a in range(t+1) for b in range(t+1) for c in range(2*t+1) if 2*a+4*b+c==2*t])
+also: 2, 4
+Q: £{t} to pay out in coins: £1, £2 and 50p only, how many different combinations?
+V: answer count a in 0..{t}, b in 0..{t}, c in 0..2 * {t} where 2 * a + 4 * b + c = {t} * 2
+A: {r}
+R: There are {r} combinations.
+R: {r} ways.
+
+=== bag-sizes
+n = 48..120 / 12
+let r = len([s for s in range(2,n+1) if n%s==0 and n//s>=2])
+also: 2
+Q: {n} marbles to pour into some bags, each bag with the same number and at least 2 marbles, and I want at least 2 bags. How many bag sizes can I choose from?
+V: answer count s in 2..{n} where {n} mod s = 0 and {n} div s >= 2
+A: {r}
+R: You can choose from {r} bag sizes.
+R: {r} bag sizes.
+
+=== pigeonholes
+n = 15..40
+let r = n + 1
+also: 1
+Q: Post office with {n} pigeonholes and loads of letters. Dropping them in at random, how many letters before one hole is certain to hold at least two?
+V: answer {n} + 1
+A: {r}
+R: You need {r} letters.
+R: After {r} letters.
+
+=== coins-purse
+a = 6..12
+b = 3..6
+let r = a + 1
+also: 1
+Q: Purse: {a} one-euro coins and {b} two-euro coins, I cannot see inside. How many must I take out to be sure I have a two-euro coin?
+V: answer {a} + 1
+A: {r}
+R: You must take {r} coins.
+R: Take {r} coins.
+
+=== sum-hat
+n = 10..30 / 2
+let r = n//2 + 1
+also: 1, 2
+Q: Slips numbered 1 to {n} are in a hat. How many slips must I draw to be certain two of them add up to {n+1}?
+V: answer {n} div 2 + 1
+A: {r}
+R: You must draw {r} slips.
+R: {r} slips.
+
+=== even-hat
+n = 10..30 / 2
+let r = n//2 + 1
+also: 1, 2
+Q: Numbered cards 1 to {n} lie face down. Worst luck, how many do I flip to be sure I have found an even one?
+V: answer {n} div 2 + 1
+A: {r}
+R: You flip {r} cards.
+R: {r} cards.
+
+=== weekday-birthday
+k = 3..4
+let r = 7*(k-1)+1
+also: 7, 1
+Q: How many people do we need in the hall to be sure that {k:w} of them have their birthday on the same day of the week? A week has seven days.
+V: answer 7 * ({k} - 1) + 1
+A: {r}
+R: You need {r} people.
+R: {r} people.
+
+=== first-letters
+k = 2..3
+let r = 26*(k-1)+1
+also: 1
+Q: Class register: to be sure that {k:w} pupils share the same first letter in their names, at least how many pupils must there be? The alphabet has 26 letters.
+V: answer 26 * ({k} - 1) + 1
+A: {r}
+R: There must be {r} pupils.
+R: {r} pupils.
+
+=== mixed-bags-jam
+a = 6..10
+b = 5..9
+c = 4..8
+let t = a + b + c - min(a, b, c) + 1
+also: 1
+Q: Jam jars in the dark cellar: {a} strawberry, {b} plum, {c} apricot. How many do I carry up to be sure I have at least one of every flavour?
+V: let xs = [{a}, {b}, {c}]
+   answer sum(xs) - min(xs) + 1
+A: {t}
+R: You carry up {t} jars.
+R: {t} jars.
+
+=== moon-letters
+w = MOON | BOOK | LETTER | APPLE | SEEDS
+let n = len(w)
+let r = factorial(n) // 2
+also: 2
+Q: Rearranging the {n} letters of {w}, any order counts as a word, but two of the letters are identical. How many different arrangements show up?
+V: answer factorial({n}) div factorial(2)
+A: {r}
+R: There are {r} different arrangements.
+R: {r} arrangements.
+
+=== chair-and-crew
+n = 7..12
+k = 3..4
+let r = n * comb(n-1, k)
+also: 1
+Q: Sailing club, {n} members. I want a chair and then a crew of {k:w} chosen from everybody else. How many ways to set that up?
+V: answer {n} * binomial({n} - 1, {k})
+A: {r}
+R: There are {r:,} ways to set that up.
+R: {r:,} ways.
+
+=== domino-set
+n = 4..9
+let r = (n+1)*(n+2)//2
+Q: A domino set where each end shows 0 to {n}. A tile with 2 and 5 is the same as one with 5 and 2, and doubles exist. How many tiles in the set?
+V: answer count a in 0..{n}, b in 0..{n} where a <= b
+A: {r}
+R: The set has {r} tiles.
+R: {r} tiles.
+
+=== grid-rectangles
+m = 3..6
+n = 3..6
+let r = comb(m+1,2)*comb(n+1,2)
+also: 1, 2
+Q: How many rectangles of any size can be found on a chessboard-like grid of {m} by {n} squares? Squares count as rectangles.
+V: answer binomial({m} + 1, 2) * binomial({n} + 1, 2)
+A: {r}
+R: There are {r} rectangles.
+R: {r} rectangles.
+
+=== park-route
+e = 4..8
+s = 3..6
+let r = comb(e+s, e)
+Q: The park is {e:w} blocks east and {s:w} blocks south of our flat. Always walking east or south, how many routes are there?
+V: answer binomial({e} + {s}, {e})
+A: {r}
+R: There are {r} routes.
+R: {r} routes to the park.
+
+=== sock-matches
+n = 5..10
+let r = comb(n,2)
+also: 2
+Q: {n} different socks in a pile, and for a joke party any two of them count as a pair. How many such pairs can I form?
+V: answer binomial({n}, 2)
+A: {r}
+R: You can form {r} such pairs.
+R: {r}.
+
+=== subsets-size
+n = 6..10
+k = 2..4
+let r = comb(n,k)
+Q: A set has {n} elements. How many subsets does it have with exactly {k} of them?
+V: answer binomial({n}, {k})
+A: {r}
+R: There are {r} subsets of that size.
+R: {r}.
+
+=== combo-meal-price
+b = 12..16
+let r = len([1 for m in (9,12,15) for d in (2,3,4) if m+d<=b])
+Q: Mains at 9, 12 or 15 and drinks at 2, 3 or 4. With a budget of {b}, how many main plus drink pairs can I afford, drink included?
+V: answer count m in 1..15, d in 1..4 where m mod 3 = 0 and m >= 9 and d >= 2 and m + d <= {b}
+A: {r}
+R: You can afford {r} pairs.
+R: {r} pairs fit the budget.
+
+=== digits-no-repeat
+n = 3..4
+let r = factorial(5)//factorial(5-n)
+also: 5
+Q: Using the digits 1, 2, 3, 4 and 5, each at most once, how many {n}-digit numbers can I write?
+V: answer factorial(5) div factorial(5 - {n})
+A: {r}
+R: You can write {r} numbers.
+R: {r} numbers.
+
+=== odd-digits
+n = 2..4
+let r = 5**n
+also: 5
+Q: how many {n}-digit numbers can I make from digits 1 3 5 7 9 if I may repeat digits
+V: answer 5^{n}
+A: {r}
+R: You can make {r} numbers.
+R: {r}.
+
+=== even-last
+n = 3..4
+let r = 2 * factorial(3) // factorial(3 - (n-1))
+also: 2, 3
+Q: {n}-digit numbers made from the digits 1, 2, 3 and 4, no digit twice, and the number has to end in an even digit. How many are there?
+V: answer 2 * factorial(3) div factorial(3 - ({n} - 1))
+A: {r}
+R: There are {r} of them.
+R: {r} numbers.
+
+=== task-first
+n = 5..9
+let r = factorial(n-1)
+also: 1
+Q: I have {n:w} chores for Saturday. The bins must go out first, the rest in any order. In how many orders can I do the day?
+V: answer factorial({n} - 1)
+A: {r}
+R: There are {r:,} orders.
+R: {r:,} possible orders.
+
+=== heads-at-least
+n = 4..7
+let r = 2**n - 1
+also: 2, 1
+Q: A coin is tossed {n} times. In how many of the sequences is there at least one head?
+V: answer 2^{n} - 1
+A: {r}
+R: {r} sequences have a head.
+R: {r} of them.
+
+=== at-least-one-girl-kids
+n = 3..6
+let r = 2**n - 1
+also: 2, 1
+Q: {n:c} children in the family. In how many gender patterns, boy or girl for each child in birth order, is there at least one girl?
+V: answer 2^{n} - 1
+A: {r}
+R: There are {r} patterns.
+R: {r} patterns.
+
+=== group-photo-rows
+a = 3..5
+b = 3..5
+let r = factorial(a+b)
+Q: Front row has {a:w} chairs and the back row {b:w} standing spots, and I fill all of them with different people from my family, who are exactly {a+b} in number. How many photo arrangements?
+V: answer factorial({a} + {b})
+A: {r}
+R: There are {r:,} arrangements.
+R: {r:,} photo arrangements.
+
+=== boy-girl-alternate
+n = 3..5
+let r = factorial(n)**2
+Q: {n:w} boys and {n:w} girls line up so that boys and girls alternate, boys first. How many ways?
+V: answer factorial({n}) * factorial({n})
+A: {r}
+R: There are {r:,} ways.
+R: {r:,} ways.
+
+=== pairs-from-two-groups
+a = 4..8
+b = 5..9
+let r = a*b
+Q: Pairs for the swap game: one person from group A which has {a} people, one from group B which has {b}. Number of possible pairs?
+V: answer {a} * {b}
+A: {r}
+R: There are {r} possible pairs.
+R: {r} pairs.
+
+=== three-scoops-different
+n = 7..12
+let r = factorial(n)//factorial(n-3)
+also: 3
+Q: Order matters for a tall glass with three scoops, all different flavours out of {n}, top to bottom. How many tall glasses?
+V: answer factorial({n}) div factorial({n} - 3)
+A: {r}
+R: There are {r} tall glasses.
+R: {r}.
+
+=== sum-three-dice
+s = 6..12
+let r = len([1 for a in range(1,7) for b in range(1,7) for c in range(1,7) if a+b+c==s])
+Q: Roll three six-sided dice, red, green, blue. In how many of the equally likely outcomes do they total {s}?
+V: answer count a in 1..6, b in 1..6, c in 1..6 where a + b + c = {s}
+A: {r}
+R: {r} outcomes total {s}.
+R: In {r} of them.
+
+=== doubles-dice
+f = 4 | 6 | 8 | 12
+let r = f
+Q: Two dice with {f} faces each are rolled. In how many of the outcomes do both show the same number?
+V: answer count a in 1..{f}, b in 1..{f} where a = b
+A: {r}
+R: In {r} of them.
+R: {r} outcomes.
+
+=== more-than-dice
+s = 7..10
+let r = len([1 for a in range(1,7) for b in range(1,7) if a+b>s])
+Q: Two six-sided dice rolled once. In how many ways can the total be more than {s}?
+V: answer count a in 1..6, b in 1..6 where a + b > {s}
+A: {r}
+R: {r} ways.
+R: There are {r} ways.
+
+=== lines-share
+n = 20..60 / 10
+let r = n//2 + 1
+also: 2, 1
+Q: I have {n} metres of fence and want posts every 2 metres, one at each end too. How many posts?
+V: answer {n} div 2 + 1
+A: {r}
+R: You need {r} posts.
+R: {r} posts.
+
+=== short-orders
+n = 3..7
+let r = factorial(n)
+Q: {n} cats, one feeding line, how many orders?
+V: answer factorial({n})
+A: {r}
+R: {r:,} orders.
+R: There are {r:,} possible orders.
+
+=== esl-clothes
+a = 3..7
+b = 2..5
+let r = a*b
+Q: I have {a} t-shirt and {b} trousers, I want to know how many different clothes I can wear, one t-shirt with one trousers.
+V: answer {a} * {b}
+A: {r}
+R: You can wear {r} different combinations.
+R: {r} combinations.
+
+=== tradesman-tiles
+c = 3..6
+let r = c**4
+also: 4
+Q: Bathroom wall, tiles in {c:w} colours, a strip of four tiles, any colour in any spot including repeats. Customer asks how many different strips are possible.
+V: answer {c}^4
+A: {r}
+R: {r} different strips are possible.
+R: There are {r} possible strips.
+
+=== kid-sweets
+n = 4..8
+let r = comb(n,2)
+also: 2
+Q: I got {n} different sweets and my sister can have two of them. How many choices does she have?
+V: answer binomial({n}, 2)
+A: {r}
+R: She has {r} choices.
+R: {r} choices.
+
+=== thinking-aloud
+n = 8..12
+k = 3..4
+let r = comb(n,k)
+Q: Hmm, so if I pick {k:w} books from the {n} on my desk to take on holiday, and it does not matter in which order I pack them, that makes how many possible sets?
+V: answer binomial({n}, {k})
+A: {r}
+R: That makes {r} possible sets.
+R: {r} sets.
+
+=== bus-no-bus
+a = 3..6
+b = 2..5
+let r = 1 + a + b
+also: 1
+Q: Going to school I can walk, or take one of {a} bus lines, or ride one of {b} bike paths. One way only, how many choices of getting there?
+V: answer 1 + {a} + {b}
+A: {r}
+R: You have {r} choices.
+R: {r} ways.
+
+=== stamp-sheet
+n = 5..9
+let r = factorial(n)//factorial(n-3)
+also: 3
+Q: Sheet of {n} different stamps, I pick three to put on a postcard in a row, and the left to right order matters. Postcards possible?
+V: answer factorial({n}) div factorial({n} - 3)
+A: {r}
+R: {r} postcards are possible.
+R: There are {r}.
+
+=== tea-party
+n = 6..10
+let r = factorial(n)
+Q: Who sits where at the tea party? {n:w} guests, {n:w} chairs in a straight line, and each person takes one chair. Count the seatings.
+V: answer factorial({n})
+A: {r}
+R: There are {r:,} seatings.
+R: {r:,} seatings.
+
+=== whole-menu-total
+s = 3..5
+m = 4..6
+d = 2..4
+let r = m*(s+d)
+Q: Starters {s}, mains {m}, desserts {d}. A guest takes a main and either a starter or a dessert, never both. How many meals?
+V: answer {m} * ({s} + {d})
+A: {r}
+R: There are {r} possible meals.
+R: {r} meals.
+
+=== drinks-cake
+a = 3..6
+b = 4..7
+let r = (a+b)*5
+also: 5
+Q: Café deal: pick a hot drink from {a} or a cold drink from {b}, then add a cake from a choice of 5. How many combinations are on offer?
+V: answer ({a} + {b}) * 5
+A: {r}
+R: {r} combinations are on offer.
+R: There are {r} combinations.
+
+=== call-pairs
+n = 5..15
+let r = comb(n,2)
+also: 2
+Q: Phone calls between {n} friends. If each pair of friends calls once in total, how many calls will there be?
+V: answer binomial({n}, 2)
+A: {r}
+R: There will be {r} calls.
+R: {r} calls.
+
+=== cable-links
+n = 4..10
+let r = comb(n,2)
+also: 2
+Q: Connect each of {n} computers directly to every other one with its own cable. How many cables are needed?
+V: answer binomial({n}, 2)
+A: {r}
+R: You need {r} cables.
+R: {r} cables.
+
+=== swap-gifts
+n = 4..9
+let r = n*(n-1)
+also: 1
+Q: Secret santa gone wrong: in a group of {n}, everybody gives a present to every other person once. How many presents change hands?
+V: answer {n} * ({n} - 1)
+A: {r}
+R: {r} presents change hands.
+R: There are {r} presents.
+
+=== bridge-hands
+n = 12..24 / 2
+let r = comb(n, n//2)
+also: 2
+Q: A deal of {n} cards is split into two labelled hands, North and South, with {n//2} cards each. How many different deals are there?
+V: answer binomial({n}, {n} div 2)
+A: {r}
+R: There are {r:,} ways.
+R: {r:,}.
+
+=== marathon-seeds
+n = 10..20
+let r = factorial(n)//factorial(n-3)
+also: 3
+Q: {n} runners, and the top three get cups. Gold, silver and bronze all differ. How many different top three results?
+V: answer factorial({n}) div factorial({n} - 3)
+A: {r}
+R: There are {r:,} different top three results.
+R: {r:,} results.
+
+=== uniform-colours
+a = 3..5
+b = 3..5
+let r = a*b
+Q: For the school play, a costume has {a:w} choices of hat and {b:w} of cloak. One hat, one cloak, per child. How many costumes can there be?
+V: answer {a} * {b}
+A: {r}
+R: There can be {r} costumes.
+R: {r} costumes.
+
+=== bits-length
+n = 6..12
+let r = 2**n
+also: 2
+Q: A binary string of length {n}. Zeros and ones. How many are there in all?
+V: answer 2^{n}
+A: {r}
+R: There are {r:,} binary strings.
+R: {r:,}.
+
+=== octal-codes
+n = 3..5
+let r = 8**n
+also: 8
+Q: Alarm panel buttons labelled 1 to 8, a code is {n:w} presses, repeats fine. Possible codes?
+V: answer 8^{n}
+A: {r}
+R: There are {r:,} possible codes.
+R: {r:,} codes.
+
+=== vowel-picks
+k = 2..3
+let r = comb(5, k)
+also: 5
+Q: Choose {k:w} different letters out of the five vowels A, E, I, O, U, order not mattering. How many choices do I have?
+V: answer binomial(5, {k})
+A: {r}
+R: You have {r} choices.
+R: {r}.
+
+=== tennis-schedule
+n = 4..8
+let r = comb(n,2)
+also: 2
+Q: Singles round robin: {n} players, one match for each pair, and each court slot takes one match. How many slots are needed?
+V: answer binomial({n}, 2)
+A: {r}
+R: You need {r} slots.
+R: {r} slots.
+
+=== both-columns
+a = 4..9
+b = 3..8
+let r = a*b
+Q: Left column holds {a} names, right column holds {b} names. If I connect one name on the left to one on the right, how many different lines can I draw?
+V: answer {a} * {b}
+A: {r}
+R: You can draw {r} lines.
+R: {r} lines.
+
+=== paper-sizes
+a = 3..6
+b = 4..7
+c = 2..4
+let r = a*b*c
+Q: Printing a flyer: paper in {a:w} sizes, {b:w} colours, and {c:w} finishes, one of each. Different flyers?
+V: answer {a} * {b} * {c}
+A: {r}
+R: {r} different flyers.
+R: You can print {r} different flyers.
+
+=== lotto-three
+n = 20..40 / 5
+let r = comb(n,3)
+also: 3
+Q: A small lotto asks you to choose three numbers between 1 and {n}, order irrelevant, no number twice. Total number of tickets that could be filled in?
+V: answer binomial({n}, 3)
+A: {r}
+R: {r:,} tickets could be filled in.
+R: There are {r:,} possible tickets.
+
+=== bakery-boxes
+n = 6..10
+let r = comb(n,2)
+also: 2
+Q: The bakery sells {n} kinds of biscuit, and a gift tin holds 2 different kinds, one of each. How many different tins can she make?
+V: answer binomial({n}, 2)
+A: {r}
+R: She can make {r} tins.
+R: {r} tins.
+
+=== tokens-arcade
+t = 12..30 / 2
+let r = len([1 for a in range(t+1) for b in range(t+1) if 2*a+3*b==t])
+Q: Machine takes 2 token coins and 3 token coins and nothing else. Ways to pay exactly {t} tokens? Using none of one kind is allowed.
+V: answer count a in 0..{t}, b in 0..{t} where 2 * a + 3 * b = {t}
+A: {r}
+R: There are {r} ways.
+R: {r} ways to pay.
+
+=== change-for-note
+t = 20 | 50 | 100
+let r = len([1 for a in range(t+1) for b in range(t+1) if 5*a+10*b==t])
+Q: Break a {t} euro note into 5 and 10 euro notes, how many ways? Both kinds not needed, just any mix that adds up.
+V: answer count a in 0..{t}, b in 0..{t} where 5 * a + 10 * b = {t}
+A: {r}
+R: There are {r} ways.
+R: {r} ways to break it.
+
+=== quid-coins
+t = 20..30 / 2
+let r = len([1 for a in range(t+1) for b in range(t+1) for c in range(t+1) if 2*a+5*b+10*c==t])
+Q: In how many ways can a bus fare of {t}p be paid with 2p, 5p and 10p coins? I have all I need of each.
+V: answer count a in 0..{t}, b in 0..{t}, c in 0..{t} where 2 * a + 5 * b + 10 * c = {t}
+A: {r}
+R: There are {r} ways to pay it.
+R: {r} ways.
+
+=== kr-bills
+t = 100..200 / 50
+let r = len([1 for a in range(t+1) for b in range(t+1) for c in range(t+1) if 20*a+50*b+100*c==t])
+Q: Cash register is empty except for 20 kr, 50 kr and 100 kr notes, plenty of each. How many ways to hand over exactly {t} kr?
+V: answer count a in 0..{t}, b in 0..{t}, c in 0..{t} where 20 * a + 50 * b + 100 * c = {t}
+A: {r}
+R: There are {r} ways.
+R: {r} different ways.
+
+=== dollar-ways
+t = 20..40 / 5
+let r = t//5 + 1
+also: 5
+Q: how many ways to make {t} cents with nickels and pennies only
+V: answer count a in 0..{t}, b in 0..{t} where 5 * a + b = {t}
+A: {r}
+R: There are {r} ways.
+R: {r} ways.
+
+=== at-least-two-coins
+t = 30..50 / 10
+let r = len([1 for a in range(2,t+1) for b in range(2,t+1) if 5*a+10*b==t])
+also: 2
+Q: To pay {t} cents with 5 cent and 10 cent coins, using at least 2 coins of each kind, how many ways are there?
+V: answer count a in 2..{t}, b in 2..{t} where 5 * a + 10 * b = {t}
+A: {r}
+R: There are {r} ways.
+R: {r} ways.
+
+=== cake-slices-share
+n = 24..60 / 12
+let r = len([g for g in range(2,7) if n%g==0])
+also: 2, 6
+Q: The {n} slices of cake have to be divided equally between the guests, none left over, whether it is 2, 3, 4, 5 or 6 guests that come. How many of those party sizes work out?
+V: answer count g in 2..6 where {n} mod g = 0
+A: {r}
+R: {r} of those party sizes work out.
+R: It works for {r} party sizes.
+
+=== apples-left-over
+n = 40..100 / 10
+let r = n % 3
+also: 3
+Q: After sharing {n} apples equally among 3 baskets there are some left. How many are left?
+V: answer {n} mod 3
+A: {r}
+R: {r} are left over.
+R: There are {r} left.
+
+=== pencil-boxes
+n = 50..120 / 10
+k = 6..9
+if n % k != 0
+let b = n // k
+let l = n % k
+Q: I got {n} pencils and fill boxes of {k} each. How many boxes can I fill completely?
+V: answer {n} div {k}
+A: {b}
+R: You can fill {b} boxes completely.
+R: {b} full boxes.
+Q: and how many pencils are left loose?
+V: answer {n} mod {k}
+A: {l}
+R: {l} pencils are left loose.
+
+=== number-puzzle-both
+a = 4..6
+b = 7..9
+let r = min([x for x in range(1, a*b+1) if x%a==0 and x%b==0])
+Q: Find the smallest whole number above zero that both {a} and {b} divide into evenly.
+V: answer first([x for x in 1..{a} * {b} where x mod {a} = 0 and x mod {b} = 0])
+A: {r}
+R: The smallest is {r}.
+R: It is {r}.
+
+=== sum-digit-puzzle
+s = 8..14
+let r = len([x for x in range(10,100) if x//10+x%10==s and x%2==1])
+also: 10, 2
+Q: Between 10 and 99, how many numbers have a digit sum of {s} and are odd?
+V: answer count x in 10..99 where x div 10 + x mod 10 = {s} and x mod 2 = 1
+A: {r}
+R: There are {r}.
+R: {r} of them.
+
+=== three-cond-range
+a = 3 | 4 | 6
+b = 5 | 7
+let r = len([x for x in range(1,151) if x%a==0 and x%b!=0 and x%2==0])
+also: 2
+Q: From 1 to 150, how many whole numbers are divisible by {a}, not divisible by {b}, and even?
+V: answer count x in 1..150 where x mod {a} = 0 and x mod {b} != 0 and x mod 2 = 0
+A: {r}
+R: There are {r}.
+R: {r} numbers.
+
+=== square-and-multiple
+m = 2 | 3 | 5
+let c = len([q for q in range(1,201) if q*q<=200 and (q*q)%m==0])
+Q: how many perfect squares up to 200 are also multiples of {m}
+V: answer count r in 1..200 where r * r <= 200 and (r * r) mod {m} = 0
+A: {c}
+R: There are {c} of them.
+R: {c}.
+
+=== age-condition
+lo = 30..40
+hi = 60..70
+let r = len([x for x in range(lo,hi+1) if (x%5==0) != (x%7==0)])
+also: 5, 7
+Q: Counting ages from {lo} to {hi} inclusive, how many of those are multiples of 5 or multiples of 7, say not both?
+V: answer count x in {lo}..{hi} where (x mod 5 = 0 and x mod 7 != 0) or (x mod 5 != 0 and x mod 7 = 0)
+A: {r}
+R: There are {r}.
+R: {r} ages.
+
+=== triples-sum
+s = 8..12
+let r = len([1 for a in range(1,s+1) for b in range(1,s+1) for c in range(1,s+1) if a<b<c and a+b+c==s])
+Q: Three positive whole numbers a, b and c with a < b < c add to {s}. How many such triples exist?
+V: answer count a in 1..{s}, b in 1..{s}, c in 1..{s} where a < b and b < c and a + b + c = {s}
+A: {r}
+R: There are {r} triples.
+R: {r} triples.
+
+=== consecutive-sum
+n = 15 | 21 | 27 | 30
+let r = len([1 for a in range(1,n+1) for b in range(a+1,n+1) if sum(range(a,b+1))==n])
+Q: Can I write {n} as the sum of two or more consecutive positive whole numbers? How many ways, e.g. 4+5 for 9?
+V: answer count a in 1..{n}, b in 1..{n} where a < b and sum([x for x in a..b]) = {n}
+A: {r}
+R: There are {r} ways.
+R: {r} ways.
+
+=== bingo-numbers
+d = 1..9
+let r = len([x for x in range(1,76) if x%10==d])
+also: 10
+Q: Bingo balls are numbered 1 to 75 and I wonder how many of them end in {d}.
+V: answer count x in 1..75 where x mod 10 = {d}
+A: {r}
+R: {r} of them end in {d}.
+R: {r} balls.
+
+=== house-numbers
+n = 40..60 / 10
+let r = n//2
+also: 2
+Q: Houses on my street are numbered 1 to {n}. Which are odd? Count them, please.
+V: answer count x in 1..{n} where x mod 2 = 1
+A: {r}
+R: {r} houses have odd numbers.
+R: There are {r}.
+
+=== lockers-open
+n = 50..100 / 10
+let r = n//12
+also: 3, 4
+Q: Lockers from 1 to {n}. Every third locker is painted red, starting at 3, and every fourth is painted blue, starting at 4. How many lockers get both colours?
+V: answer count x in 1..{n} where x mod 3 = 0 and x mod 4 = 0
+A: {r}
+R: {r} lockers get both colours.
+R: {r}.
+
+=== sock-three-colours
+c = 3..5
+k = 2..3
+let r = c*(k-1)+1
+also: 1
+Q: Socks in {c:w} colours, plenty of each. How many must I pull from the drawer in the dark to be sure of {k:w} of one colour?
+V: answer {c} * ({k} - 1) + 1
+A: {r}
+R: You must pull {r} socks.
+R: {r} socks.
+
+=== cast-roles
+n = 6..12
+let r = n*(n-1)*(n-2)
+also: 1, 2
+Q: The school play has a prince, a queen and a dragon, and {n} kids audition. Nobody can play two parts. How many ways to cast it?
+V: answer {n} * ({n} - 1) * ({n} - 2)
+A: {r}
+R: There are {r:,} ways to cast it.
+R: {r:,} ways.
+
+=== two-from-each
+a = 5..9
+b = 5..9
+let r = a*b
+Q: Choir has {a} sopranos and {b} altos. For the duet I want one of each. How many duets are possible?
+V: answer {a} * {b}
+A: {r}
+R: {r} duets are possible.
+R: There are {r} possible duets.
+
+=== football-penalty
+n = 6..11
+let r = factorial(n)//factorial(n-3)
+also: 3
+Q: Of our {n} outfield players, who takes the first, second and third penalty? Order is the order they step up. Number of ways to name them?
+V: answer factorial({n}) div factorial({n} - 3)
+A: {r}
+R: There are {r:,} ways.
+R: {r:,}.
+
+=== poker-night
+n = 6..10
+let r = n*(n-1)
+also: 1
+Q: Poker night, {n} friends, and one dealer plus one small blind to appoint, two different people. How many appointments?
+V: answer {n} * ({n} - 1)
+A: {r}
+R: There are {r} possible appointments.
+R: {r} appointments.
+
+=== class-rep
+a = 12..28
+let r = a*(a-1)
+also: 1
+Q: {a} in our class. We pick one person as class rep and a different person as deputy. How many pairs of rep and deputy?
+V: answer {a} * ({a} - 1)
+A: {r}
+R: There are {r} pairs of rep and deputy.
+R: {r} pairs.
+
+=== seats-bus-pair
+n = 8..14 / 2
+let r = n-1
+also: 1
+Q: A coach with {n} seats in a single row, and I need two seats side by side for me and a friend. How many choices of seats?
+V: answer {n} - 1
+A: {r}
+R: You have {r} choices.
+R: {r}.
+
+=== trio-from
+n = 7..14
+let r = comb(n,3)
+also: 3
+Q: out of {n} candidates the board will elect three people to the same position, all equal. Ways?
+V: answer binomial({n}, 3)
+A: {r}
+R: There are {r} ways.
+R: {r}.
+
+=== string-corners
+n = 6..12
+let r = comb(n,2)
+also: 2
+Q: A wooden frame has {n} pegs on it. I want to stretch one piece of string between each pair of pegs. How many pieces of string do I need?
+V: answer binomial({n}, 2)
+A: {r}
+R: You need {r} pieces of string.
+R: {r} pieces.
+
+=== derby-fixtures
+n = 8..20 / 2
+let r = n*(n-1)
+also: 1
+Q: Our {n}-team division plays a double round: A at home to B and B at home to A are two separate fixtures, and so on. Fixtures per season?
+V: answer {n} * ({n} - 1)
+A: {r}
+R: There are {r} fixtures per season.
+R: {r} fixtures.
+
+=== darts-pairs
+n = 6..12
+let r = comb(n,2)
+also: 2
+Q: pub darts league, {n:w} players, each pair meets exactly once. my question is how many nights it takes if we play one match a night
+V: answer binomial({n}, 2)
+A: {r}
+R: It takes {r} nights.
+R: {r} nights.
+
+=== byes
+n = 9 | 11 | 13 | 15
+let r = n-1
+also: 1
+Q: Knockout cup entered by {n} clubs. Each game removes one club, and we play until one is left. How many games in total?
+V: answer {n} - 1
+A: {r}
+R: {r} games in total.
+R: There are {r} games.
+
+=== table-tennis-ladder
+n = 5..9
+let r = comb(n,2)+1
+also: 2, 1
+Q: Ladder of {n} players. Each plays each of the others once, and then the top two play one extra final between themselves. How many games altogether?
+V: answer binomial({n}, 2) + 1
+A: {r}
+R: There are {r} games altogether.
+R: {r} games.
+
+=== squad-cut
+n = 15..25
+let r = comb(n,11)
+Q: Coach must cut a squad of {n} down to 11 starters. How many different starting elevens can she pick, ignoring positions?
+V: answer binomial({n}, 11)
+A: {r}
+R: She can pick {r:,} different elevens.
+R: {r:,} elevens.
+
+=== route-two-stops
+a = 2..4
+b = 3..5
+c = 2..4
+let r = a*b*c+1
+also: 1
+Q: Journey in three legs: {a} options for the first leg, {b} for the second and {c} for the third. Or I skip all three legs and take the 1 direct flight. How many ways in all?
+V: answer {a} * {b} * {c} + 1
+A: {r}
+R: There are {r} ways in all.
+R: {r} ways.
+
+=== lights-switch
+n = 4..8
+let r = 2**n
+also: 2
+Q: A panel of {n:w} light switches, each on or off. Counting all off as one setting too, how many settings can the panel show?
+V: answer 2^{n}
+A: {r}
+R: The panel can show {r} settings.
+R: {r} settings.
+
+=== toppings-up-to
+n = 4..7
+let r = 1 + n + comb(n,2) + comb(n,3)
+also: 1, 2, 3
+Q: Burger bar has {n:w} extras. You can have any extras, up to three of them, none allowed. How many different burgers?
+V: answer 1 + {n} + binomial({n}, 2) + binomial({n}, 3)
+A: {r}
+R: There are {r} different burgers.
+R: {r} burgers.
+
+=== girls-boys-seat
+g = 3..5
+b = 3..5
+let r = 2*factorial(g)*factorial(b)
+also: 2
+Q: {g} girls and {b} boys stand in a row. Girls must all stay together as one block, boys too. Ways?
+V: answer 2 * factorial({g}) * factorial({b})
+A: {r}
+R: There are {r:,} ways.
+R: {r:,} ways.
+
+=== number-lock-evens
+n = 3..4
+let r = 5**n
+also: 5
+Q: Bike lock: {n:w} wheels, 0 to 9 each, but I always make the digits even. How many such codes?
+V: answer 5^{n}
+A: {r}
+R: There are {r} such codes.
+R: {r} codes.
+
+=== multiple-of-both-range
+a = 6 | 8 | 9 | 12
+let r = len([x for x in range(100,301) if x % a == 0])
+Q: Between 100 and 300 inclusive, how many whole numbers are multiples of {a}?
+V: answer count x in 100..300 where x mod {a} = 0
+A: {r}
+R: There are {r} multiples.
+R: {r} of them.
+
+=== leaves-two
+n = 50 | 62 | 74 | 86
+let r = len([d for d in range(3,13) if n % d == 2])
+also: 3, 12, 2
+Q: Dividing {n} by what, from 3 up to 12, leaves a remainder of 2? How many such divisors?
+V: answer count d in 3..12 where {n} mod d = 2
+A: {r}
+R: There are {r}.
+R: {r} divisors.
+
+=== three-digit-evens
+d = 1..4
+let r = len([x for x in range(100,1000) if x//100<=d and (x//100)%2==0 and ((x//10)%10)%2==0 and (x%10)%2==0])
+also: 10, 2
+Q: Three-digit numbers, from 100 to 999, with all digits even and the hundreds digit at most {d}. How many are there?
+V: answer count x in 100..999 where x div 100 <= {d} and (x div 100) mod 2 = 0 and ((x div 10) mod 10) mod 2 = 0 and (x mod 10) mod 2 = 0
+A: {r}
+R: There are {r}.
+R: {r} numbers.
+
+=== sharing-nuts
+n = 60 | 72 | 84 | 90 | 96
+let r = len([s for s in range(1,11) if n % s == 0])
+also: 10
+Q: {n} nuts. How many ways could I set out equal piles, with no nut left and no pile bigger than 10 nuts? A single nut per pile counts.
+V: answer count s in 1..10 where {n} mod s = 0
+A: {r}
+R: There are {r} ways.
+R: {r} pile sizes work.
+
+=== need-all-three
+a = 5..9
+b = 6..10
+c = 4..8
+let r = a+b+c-min(a,b,c)+1
+also: 1
+Q: Lucky dip with {a} balls of colour one, {b} of colour two and {c} of colour three, and I want all three colours. Worst case, how many draws?
+V: let xs = [{a}, {b}, {c}]
+   answer sum(xs) - min(xs) + 1
+A: {r}
+R: You need {r} draws.
+R: {r} draws.
+
+=== shoe-sizes
+n = 4..8
+let r = n+1
+also: 1
+Q: There are {n} sizes of shoe, a mix of left and right in each size, all in one dark box. I want two shoes of matching size. How many do I take to be sure?
+V: answer {n} + 1
+A: {r}
+R: Take {r} shoes.
+R: {r} shoes.
+
+=== card-same-rank
+k = 2..3
+let r = 13*(k-1)+1
+also: 1
+Q: A standard deck has thirteen ranks. How many cards must I draw to be certain that {k:w} of them have the same rank?
+V: answer 13 * ({k} - 1) + 1
+A: {r}
+R: You must draw {r} cards.
+R: {r} cards.
+
+=== queue-two-friends
+n = 6..10
+let r = 2*factorial(n-1)
+also: 2, 1
+Q: Cinema queue of {n:w}. My best mate and I want to be neighbours, either of us first. How many different queues, with that rule?
+V: answer 2 * factorial({n} - 1)
+A: {r}
+R: There are {r:,} different queues.
+R: {r:,} queues.
+
+=== wardrobe-socks
+a = 4..8
+b = 3..6
+let r = a*b-1
+also: 1
+Q: {a} jumpers and {b} scarves, and I want to wear exactly one of each, except the green jumper must never go with the red scarf. So how many looks are allowed?
+V: answer {a} * {b} - 1
+A: {r}
+R: {r} looks are allowed.
+R: There are {r} allowed looks.
+
+=== pasta-menu
+s = 3..5
+c = 3..6
+let r = s*c
+Q: Pasta night: pick a shape from {s} and a sauce from {c}, and the dessert is always tiramisu, no choice. How many dinners can you put together?
+V: answer {s} * {c}
+A: {r}
+R: You can put together {r} dinners.
+R: {r} dinners.
+
+=== street-numbers
+n = 3..4
+let r = factorial(6)//factorial(6-n)
+also: 6
+Q: A door code has {n:w} digits, 1 to 6 only, and no repeats. Count the codes.
+V: answer factorial(6) div factorial(6 - {n})
+A: {r}
+R: There are {r} codes.
+R: {r} codes.
+
+=== moves-board
+n = 3..6
+let r = comb(2*(n-1), n-1)
+also: 2, 1
+Q: My robot starts in the top left corner of a {n} by {n} grid and walks to the bottom right corner, only right or down. How many different walks?
+V: answer binomial(2 * ({n} - 1), {n} - 1)
+A: {r}
+R: There are {r} different walks.
+R: {r} walks.
+
+=== guests-tables
+a = 6..12
+let r = a*(a-1)
+also: 1
+Q: One round of introductions: each of the {a} guests tells each other guest a secret, privately, so a secret goes from one person to another. How many secrets get told?
+V: answer {a} * ({a} - 1)
+A: {r}
+R: {r} secrets get told.
+R: There are {r} secrets.
+
+=== committees-of-two
+a = 5..9
+b = 5..9
+let r = a*b
+let r2 = comb(a,2)
+also: 2
+Q: Staff room: {a} teachers and {b} assistants. A committee needs one teacher and one assistant. And if the committee must be two teachers instead?
+V: answer {a} * {b}
+A: {r}
+R: There are {r} possible committees.
+R: {r} committees.
+Q: And if the committee must be two teachers instead?
+V: answer binomial({a}, 2)
+A: {r2}
+R: Then there are {r2} possible committees.
+
+=== matching-ties
+n = 5..9
+let r = factorial(n)//factorial(n-3)
+also: 3
+Q: {n} different ties hang on a rack. Dad picks one for Monday, a different one for Tuesday, another different for Wednesday. How many weekly plans for those three days?
+V: answer factorial({n}) div factorial({n} - 3)
+A: {r}
+R: There are {r} plans.
+R: {r} plans.
+
+=== lines-of-three
+n = 6..11
+let r = comb(n,3)
+also: 3
+Q: Rope trick: I pick any three of {n} volunteers to hold the rope, and the three are equal. How many trios?
+V: answer binomial({n}, 3)
+A: {r}
+R: There are {r} trios.
+R: {r} trios.
+
+=== hat-draw
+n = 4..9
+let r = factorial(n)
+Q: Everyone in the group of {n} puts a hat in a bin and each takes one out without looking. How many ways can the hats end up, counting who gets which?
+V: answer factorial({n})
+A: {r}
+R: The hats can end up in {r:,} ways.
+R: {r:,} ways.
+
+=== room-allocation
+a = 6..9
+b = 3..5
+let r = factorial(a)//factorial(a-b)
+Q: The hostel has {a} free rooms and {b} guests arrive. Each guest gets a different room of their own. How many ways can the rooms be allocated?
+V: answer factorial({a}) div factorial({a} - {b})
+A: {r}
+R: There are {r:,} ways to allocate the rooms.
+R: {r:,} allocations.
+
+=== boxes-from-list
+n = 40..90 / 10
+let r = len([1 for a in range(n+1) for b in range(n+1) if 6*a+12*b==n])
+Q: Eggs come in boxes of 6 or 12 and I have {n} to pack. How many mixes of those two box sizes hold exactly {n} eggs?
+V: answer count a in 0..{n}, b in 0..{n} where 6 * a + 12 * b = {n}
+A: {r}
+R: There are {r} mixes.
+R: {r} mixes.
+
+=== number-both-conditions
+m = 12..20
+let r = len([x for x in range(1,101) if x%7==0 and x>m])
+also: 7
+Q: Numbers from 1 to 100 that are divisible by 7 and bigger than {m}: how many?
+V: answer count x in 1..100 where x mod 7 = 0 and x > {m}
+A: {r}
+R: There are {r}.
+R: {r} numbers.
+
+=== sweets-no-leftover-yes-no
+n = 24..60 / 6
+g = 4..9
+let r = n % g == 0
+Q: Can {n} sweets go to {g} children equally with none left over? Tell me yes or no.
+V: answer {n} mod {g} = 0
+A: {"true" if r else "false"}
+R: {"Yes" if r else "No"}, sharing {n} sweets among {g} children {"works out evenly" if r else "leaves some over"}.
+R: {"Yes" if r else "No"}, {"nothing is left" if r else "some are left"}.
+
+=== chocolate-divisible
+n = 20..90
+g = 3..7
+let r = n % g == 0
+Q: {n} chocolates for {g} kids: does it divide evenly?
+V: answer {n} mod {g} = 0
+A: {"true" if r else "false"}
+R: {"Yes" if r else "No"}, it {"divides evenly" if r else "does not divide evenly"}.
+R: {"Yes" if r else "No"}, {n} among {g} {"leaves none over" if r else "leaves some over"}.
+
+=== odd-pair-sum
+n = 10..40
+let r = len([1 for a in range(1,n+1) for b in range(a+1,n+1) if (a+b)%2==0])
+also: 2
+Q: Among numbers 1 to {n}, how many pairs of different numbers, order ignored, have an even sum?
+V: answer count a in 1..{n}, b in 1..{n} where a < b and (a + b) mod 2 = 0
+A: {r}
+R: There are {r} such pairs.
+R: {r} pairs.
+
+=== two-shirts-days
+n = 5..9
+let r = factorial(n)//factorial(n-3)
+also: 3
+Q: {n} different tees in the drawer. Monday, Tuesday and Wednesday I wear a different one each day. How many ways to choose the three days' tees?
+V: answer factorial({n}) div factorial({n} - 3)
+A: {r}
+R: There are {r} ways.
+R: {r} ways.
+
+=== cube-colours
+c = 3..6
+let r = c**3
+also: 3
+Q: Painting the three letters of a sign, each in one of {c:w} colours, any colour for any letter. How many colour schemes?
+V: answer {c}^3
+A: {r}
+R: There are {r} colour schemes.
+R: {r} schemes.
+
+=== picnic-baskets
+a = 4..8
+b = 3..7
+let r = a*b
+Q: Baskets: {a} fruit choices, {b} sandwich choices; each basket gets one fruit and one sandwich, and I need to know how many baskets are different from each other.
+V: answer {a} * {b}
+A: {r}
+R: There are {r} different baskets.
+R: {r} baskets.
+
+=== medal-race
+n = 8..14
+let r = n*(n-1)
+also: 1
+Q: In how many ways can we hand out gold and silver in a race of {n} runners? Tied places are not possible.
+V: answer {n} * ({n} - 1)
+A: {r}
+R: There are {r} ways.
+R: {r} ways.
+
+=== lunch-pairs
+n = 7..15
+let r = comb(n+1,2)
+also: 1, 2
+Q: Teacher says: work in twos. There are {n} others in the room besides me, and anyone can pair with anyone. How many different partnerships could exist among all of us?
+V: answer binomial({n} + 1, 2)
+A: {r}
+R: {r} partnerships could exist.
+R: There are {r}.
+
+=== stairs-three
+n = 4..7
+let r = sum([comb(n-k,k) for k in range(n//2+1)])
+also: 2
+Q: Going up a flight of {n} steps, I can take one step or two steps each time. In how many different ways can I climb the whole flight?
+V: answer sum([binomial({n} - k, k) for k in 0..{n} div 2])
+A: {r}
+R: There are {r} ways.
+R: {r} ways in total.
+
+=== two-teams-names
+n = 8..14 / 2
+let r = comb(n, n//2)
+also: 2
+Q: {n} players split into a red team and a blue team of equal size, so the colours do matter. How many different splits?
+V: answer binomial({n}, {n} div 2)
+A: {r}
+R: There are {r} different splits.
+R: {r} splits.
+
+=== bakery-queue-two
+n = 4..8
+let r = factorial(n)
+Q: The bakery has {n:w} customers waiting and the owner serves them one at a time. How many different serving orders are there?
+V: answer factorial({n})
+A: {r}
+R: There are {r:,} different serving orders.
+R: {r:,} serving orders.

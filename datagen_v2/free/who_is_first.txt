@@ -1,0 +1,4115 @@
+=== mo-kim-ada-race
+a = Mo | Tom | Elif | Marco | Sanne | Kwame | Ines | Arjun
+b = Kim | Lucia | Ravi | Greta | Tariq | Hanna | Diego | Bea
+c = Ada | Oskar | Amara | Leon | Chloe | Yusuf | Ilse | Vera
+also: 3
+Q: {a} beat {b} but lost to {c}. Who came first?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {c} came first.
+R: {c} won, then {a}, then {b}.
+Q: and who was last?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {b} was last.
+
+=== tallest-three-siblings
+a = Noor | Ben | Cara | Dev | Eli | Femi | Gus | Hana
+b = Ivo | Lena | Nia | Omar | Pia | Raj | Tess | Uma
+c = Wes | Yuki | Zoe | Liam | Maya | Theo | Jule | Pablo
+also: 3
+Q: Of my three cousins, {b} is shorter than {a}, and {c} is shorter than {b}. Who is the tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {a} is the tallest.
+R: The tallest is {a}.
+
+=== middle-of-the-queue
+a = Rosa | Jonas | Mei | Pedro | Aisha | Callum | Zainab | Lars
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi | Emre | Joy
+c = Felix | Ola | Ned | Lee | Pat | Hal | Ali | Bo
+also: 3
+Q: who's in the middle? {a} is behind {b}, {c} is behind {a}. a queue for the bus
+V: -- place 1 is first in the queue
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {a} is in the middle.
+R: {a}, standing between {b} and {c}.
+
+=== oldest-pets
+a = Rex | Milo | Bella | Luna | Coco | Buddy | Daisy | Oscar
+b = Ziggy | Poppy | Rocky | Maisie | Tilly | Loki | Hazel | Biscuit
+c = Pepper | Ruby | Teddy | Willow | Finn | Nala | Jasper | Misty
+also: 3
+Q: We have three pets. {c} is older than {a}. {b} is younger than {a}. Oldest?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {c} is the oldest.
+R: {c} is oldest, {a} next, and {b} the baby.
+Q: and the youngest one?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {b} is the youngest.
+
+=== fastest-sprinters
+a = Kwame | Lars | Ines | Tom | Sanne | Marco | Elif | Arjun
+b = Greta | Bea | Hanna | Diego | Ravi | Lucia | Tariq | Nico
+c = Vera | Leon | Chloe | Yusuf | Amara | Ilse | Oskar | Malik
+also: 3
+Q: Sprint day at school, only three of us in the heat. {a} ran faster than {c}, and {c} ran faster than {b}. Quick, who was the fastest?
+V: -- place 1 is the fastest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} was the fastest.
+R: {a}, with {c} second and {b} third.
+
+=== who-finished-last-quiz
+a = Priya | Mo | Aisha | Callum | Zainab | Pedro | Mei | Jonas
+b = Fatima | Dmitri | Nora | Kofi | Emre | Joy | Sofia | Hugo
+c = Ada | Ola | Ned | Lee | Pat | Hal | Ali | Bo
+also: 3
+Q: three of us did the quiz and {b} scored higher than {a}, who scored higher than {c}. who was last
+V: -- place 1 scored the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {c} was last.
+R: {c} came last of the three.
+
+=== second-place-swim
+a = Elif | Marco | Sanne | Kwame | Ines | Arjun | Tom | Rosa
+b = Ravi | Greta | Tariq | Hanna | Diego | Nico | Bea | Lucia
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse | Malik | Vera
+also: 3
+Q: Swimming gala: {c} wasn't first, {b} touched the wall before {c}, and {a} was behind {c}. Who got second?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} != 1
+    and {b:l} < {c:l}
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {c} got second.
+R: {c}, with {b} winning and {a} third.
+
+=== youngest-grandkids
+a = Hana | Gus | Femi | Eli | Dev | Cara | Ben | Ana
+b = Tess | Raj | Pia | Omar | Nia | Lena | Kim | Ivo
+c = Theo | Maya | Liam | Zoe | Yuki | Wes | Uma | Noor
+also: 3
+Q: Grandma has three grandkids. {b} is the oldest of them. {a} is younger than {c}. Who's the baby?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = 1
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {a} is the baby.
+R: The youngest is {a}.
+
+=== heaviest-boxes
+a = kettle | toaster | blender | lamp | fan | radio
+b = piano | sofa | fridge | cooker | desk | wardrobe
+c = vase | pillow | mirror | clock | rug | candle
+also: 3
+Q: moving day, which is heaviest? the {a} weighs more than the {c}, but less than the {b}
+V: -- place 1 is the heaviest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: The {b} is the heaviest.
+R: The {b}, then the {a}, then the {c}.
+
+=== line-for-the-ride
+a = Nico | Ines | Tom | Sanne | Marco | Elif | Kwame | Arjun
+b = Hanna | Bea | Lucia | Ravi | Tariq | Greta | Diego | Mei
+c = Ilse | Vera | Malik | Chloe | Amara | Leon | Oskar | Yusuf
+also: 3
+Q: Standing in line for the roller coaster, {a} is directly in front of {b}, and {c} is at the very back. Who is at the front?
+V: -- place 1 is at the front
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = {a:l} + 1
+    and {c:l} = 3
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {a} is at the front.
+R: {a}, then {b}, then {c} at the back.
+
+=== who-is-second-in-age
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum | Zainab | Lars
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi | Emre | Joy
+c = Felix | Ola | Ned | Lee | Pat | Hal | Ali | Bo
+also: 3
+Q: {a} is older than {b}, and {b} is older than {c}. Who is the middle one in age?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {b} is the middle one.
+R: {b}, between {a} and {c}.
+
+=== bike-hill-climb
+a = Tom | Arjun | Rosa | Elif | Marco | Sanne | Kwame | Ines
+b = Diego | Hanna | Tariq | Ravi | Greta | Bea | Lucia | Nico
+c = Leon | Ilse | Vera | Oskar | Amara | Chloe | Yusuf | Malik
+also: 3
+Q: Up the hill on bikes. {c} got to the top before {a}. {b} was neither first nor last. So who got there last?
+V: -- place 1 reached the top first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {b:l} != 3
+    and {b:l} != 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {a} got there last.
+R: {a} was last to the top.
+
+=== tallest-in-family-photo
+a = Pia | Raj | Lena | Omar | Ivo | Tess | Kim | Nia
+b = Maya | Theo | Zoe | Liam | Wes | Uma | Yuki | Noor
+c = Cara | Gus | Dev | Hana | Femi | Eli | Ana | Ben
+also: 3
+Q: In the photo {a} stands taller than {b}. {c} is shorter than {b}. Is {a} the tallest? Say who is.
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: Yes, {a} is the tallest.
+R: Yes, {a} is the tallest, then {b}, then {c}.
+
+=== earliest-arrival
+a = Callum | Aisha | Zainab | Pedro | Lars | Mei | Jonas | Priya
+b = Emre | Joy | Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Pat | Hal | Ali | Bo | Ola | Ned | Lee | Ada
+also: 3
+Q: Who got to the party first? {b} came after {c} and {a} came after {b}.
+V: -- place 1 arrived first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {b:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} got there first.
+R: {c} was first, and {a} the last to turn up.
+Q: and who was last?
+V: -- place 1 arrived first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {b:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {a} was the last.
+
+=== cheapest-gadget
+a = phone | tablet | watch | speaker | camera | monitor
+b = laptop | console | drone | printer | scooter | projector
+c = charger | cable | mouse | case | stylus | headset
+also: 3
+Q: Which costs the least: the {a}, the {b} or the {c}? The {a} costs more than the {c}, and the {b} costs more than the {a}.
+V: -- place 1 costs the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {b:l} < {a:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: The {c} costs the least.
+R: The {c}, the cheapest of the three.
+
+=== trophy-for-the-top
+a = Greta | Hanna | Tariq | Ravi | Bea | Lucia | Diego | Nico
+b = Ilse | Yusuf | Chloe | Malik | Leon | Amara | Oskar | Vera
+c = Kwame | Ines | Elif | Sanne | Marco | Arjun | Rosa | Tom
+also: 3
+Q: Quick one: {c} scored lower than {b}, {a} scored lower than {c}. Who gets the trophy for the highest score?
+V: -- place 1 has the highest score
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {c:l}
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {b} gets the trophy.
+R: {b} has the highest score.
+
+=== lunch-queue-position
+a = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi | Emre | Joy
+b = Mei | Jonas | Pedro | Aisha | Callum | Zainab | Lars | Priya
+c = Ned | Lee | Pat | Hal | Ali | Bo | Ola | Ada
+also: 3
+Q: We're lining up for lunch. {a} is not at the front and not at the back. {c} is in front of {b}. Where does {a} stand: first, second or third?
+V: -- place 1 is at the front
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != 1
+    and {a:l} != 3
+    and {c:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {a} stands second.
+R: Second, right behind {c} and ahead of {b}.
+
+=== slowest-snail
+a = Shelly | Gary | Turbo | Sluggo | Dash | Speedy | Nibbles | Coco
+b = Zippy | Pebble | Mossy | Rusty | Inky | Clover | Pip | Bramble
+c = Dot | Ember | Fig | Gus | Hobo | Iggy | Juno | Kiki
+also: 3
+Q: snail race at the fair! {a} was quicker than {b} and {c} was quicker than {a}, which one came in last?
+V: -- place 1 is the quickest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {b} came in last.
+R: Last was {b}.
+
+=== which-seat-row
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame | Ines | Arjun
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego | Nico | Bea
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse | Malik | Vera
+also: 3
+Q: Three of us in the front row of the cinema. {a} has the aisle seat on the left, and {c} is not sitting next to {a}. Who has the middle seat, {b} or {c}? Seat 1 is the left.
+V: -- seat 1 is on the left
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = 1
+    and {c:l} != 2
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {b} has the middle seat.
+R: {b} sits in the middle, between {a} and {c}.
+
+=== last-to-finish-homework
+a = Hana | Gus | Femi | Eli | Dev | Cara | Ben | Ana
+b = Tess | Raj | Pia | Omar | Nia | Lena | Kim | Ivo
+c = Theo | Maya | Liam | Zoe | Yuki | Wes | Uma | Noor
+also: 3
+Q: {a} finished the homework before {b}. {c} finished before {a}. last one done?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {b} was the last one done.
+R: {b} finished last.
+
+=== older-than-both
+a = Pedro | Jonas | Mei | Priya | Aisha | Callum | Zainab | Lars
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi | Emre | Joy
+c = Felix | Ola | Ned | Lee | Pat | Hal | Ali | Bo
+also: 3
+Q: I can never remember: {a} is older than {c}, and {b} is younger than {c}. Of the three, who is the youngest and who the oldest?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} is the oldest and {b} is the youngest.
+R: The oldest is {a}, the youngest is {b}.
+
+=== number-one-at-chess
+a = Dmitri | Nora | Kofi | Emre | Joy | Sofia | Hugo | Fatima
+b = Greta | Bea | Hanna | Diego | Ravi | Lucia | Tariq | Nico
+c = Ada | Ola | Ned | Lee | Pat | Hal | Ali | Bo
+also: 3
+Q: In our chess club ladder, {a} ranks above {b} and {b} ranks above {c}. Who is number one?
+V: -- place 1 is ranked top
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {a} is number one.
+R: {a} is top of the ladder.
+
+=== highest-jump
+a = Amara | Leon | Chloe | Yusuf | Ilse | Oskar | Malik | Vera
+b = Kwame | Ines | Elif | Sanne | Marco | Arjun | Rosa | Tom
+c = Tess | Raj | Pia | Omar | Nia | Lena | Kim | Ivo
+also: 3
+Q: High jump: {b} cleared more than {c}, and {a} cleared less than {c}. Who jumped the highest, please
+V: -- place 1 jumped the highest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {c:l}
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {b} jumped the highest.
+R: {b}, followed by {c} and then {a}.
+
+=== who-sits-in-the-middle-three
+a = Pablo | Jule | Theo | Maya | Liam | Zoe | Yuki | Wes
+b = Cara | Gus | Dev | Hana | Femi | Eli | Ana | Ben
+c = Noor | Uma | Nia | Omar | Pia | Raj | Tess | Lena
+also: 3
+Q: Row of three on the sofa, left to right, seat 1 is on the left. {a} sits to the right of {b}. {c} sits to the left of {b}. Who is in the middle?
+V: -- seat 1 is on the left
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {c:l} < {b:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {b} is in the middle.
+R: {b} sits in the middle, with {c} on the left and {a} on the right.
+
+=== first-in-the-shower
+a = Femi | Dev | Gus | Eli | Cara | Hana | Ben | Ana
+b = Ivo | Lena | Pia | Omar | Nia | Raj | Tess | Kim
+c = Zoe | Yuki | Wes | Uma | Noor | Theo | Maya | Liam
+also: 3
+Q: first shower in the morning. {a} went after {c}. {a} went before {b}. who went first
+V: -- place 1 went first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {c} went first.
+R: {c} first, then {a}, then {b}.
+
+=== best-baker
+a = Hugo | Sofia | Fatima | Dmitri | Nora | Kofi | Emre | Joy
+b = Mei | Pedro | Jonas | Aisha | Callum | Zainab | Lars | Priya
+c = Hal | Ali | Bo | Ola | Ned | Lee | Pat | Ada
+also: 3
+Q: Bake-off results: the judges put {a} ahead of {c}, but behind {b}. Winner?
+V: -- place 1 is the winner
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {b:l} < {a:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} is the winner.
+R: {b} won the bake-off.
+
+=== four-friends-hike
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+d = Ada | Ola | Ned | Lee | Pat | Hal
+also: 4
+Q: Four of us hiked up to the hut. {a} arrived before {b}, {b} before {c}, and {d} before {a}. Who was last to arrive?
+V: -- place 1 arrived first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+    and {d:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 4, {d:l} = 1
+R: {c} was last to arrive.
+R: {c} came in last, behind {b}.
+
+=== tallest-of-four-cousins
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+d = Ivo | Lena | Pia | Omar | Nia | Raj
+also: 4
+Q: {c} is the tallest of my cousins. {b} is taller than {a}, and {a} is taller than {d}. Who's the shortest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} = 1
+    and {b:l} < {a:l}
+    and {a:l} < {d:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1, {d:l} = 4
+R: {d} is the shortest.
+R: The shortest is {d}.
+Q: and who is second tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} = 1
+    and {b:l} < {a:l}
+    and {a:l} < {d:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1, {d:l} = 4
+R: {b} is second tallest.
+
+=== row-of-four-seats
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+d = Zainab | Lars | Emre | Joy | Ben | Ana
+also: 4
+Q: Four seats in a row, 1 to 4 from the left. {a} has the far left seat, {d} has the far right one, and {b} is right next to {a}. Where does {c} sit?
+V: -- seat 1 is the far left
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = 1
+    and {d:l} = 4
+    and {b:l} = {a:l} + 1
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3, {d:l} = 4
+R: {c} sits in seat 3.
+R: Seat 3, between {b} and {d}.
+
+=== relay-order
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+d = Ada | Ola | Ned | Lee | Pat | Hal
+also: 4
+Q: relay team of four: {b} runs first. {d} runs after {a}, but before {c}. who runs the anchor leg, last?
+V: -- leg 1 runs first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} = 1
+    and {a:l} < {d:l}
+    and {d:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 4, {d:l} = 3
+R: {c} runs the last leg.
+R: {c} is the anchor.
+
+=== neighbours-on-the-bench
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+d = Ivo | Lena | Pia | Omar | Nia | Raj
+also: 4
+Q: On the long bench with four spots (spot 1 at the left end), {b} sits at the left end and {a} sits right beside {b}. {c} is not next to {a}. Which spot is {d} in?
+V: -- spot 1 is the left end
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} = 1
+    and abs({a:l} - {b:l}) = 1
+    and abs({c:l} - {a:l}) != 1
+A: {a:l} = 2, {b:l} = 1, {c:l} = 4, {d:l} = 3
+R: {d} is in spot 3.
+R: Spot 3.
+
+=== quiz-ranking-four
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+d = Zainab | Lars | Emre | Joy | Ben | Ana
+also: 4
+Q: Quiz night. {a} beat {b}, {c} beat {d}, and {b} beat {c}. Who finished on top?
+V: -- place 1 finished on top
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {b:l}
+    and {c:l} < {d:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3, {d:l} = 4
+R: {a} finished on top.
+R: {a} won, then {b}, {c} and {d}.
+
+=== shortest-bean-plants
+a = tomato | pepper | basil | mint | chilli | sage
+b = lettuce | bean | pea | kale | leek | onion
+c = carrot | radish | beet | herb | chive | thyme
+d = marrow | squash | maize | cabbage | fennel | rhubarb
+also: 4
+Q: In the greenhouse the {c} is shorter than the {a}, the {a} is shorter than the {b}, and the {d} is the tallest. Which one is the shortest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {c:l}
+    and {b:l} < {a:l}
+    and {d:l} = 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 4, {d:l} = 1
+R: The {c} is the shortest.
+R: The {c}.
+
+=== who-is-third
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+d = Ada | Ola | Ned | Lee | Pat | Hal
+also: 4
+Q: {c} finished right behind {d}. {a} won the race. {b} was last. Who took third place?
+V: -- place 1 won the race
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} = {d:l} + 1
+    and {a:l} = 1
+    and {b:l} = 4
+A: {a:l} = 1, {b:l} = 4, {c:l} = 3, {d:l} = 2
+R: {c} took third.
+R: {c} was third, right after {d}.
+
+=== oldest-four-neighbours
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+d = Ivo | Lena | Pia | Omar | Nia | Raj
+also: 4
+Q: the four of us next door: {a} is older than {c}. {d} is younger than {c} but older than {b}. the oldest?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {c:l}
+    and {c:l} < {d:l}
+    and {d:l} < {b:l}
+A: {a:l} = 1, {b:l} = 4, {c:l} = 2, {d:l} = 3
+R: {a} is the oldest.
+R: {a}, then {c}, {d} and {b}.
+
+=== last-two-in-line
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+d = Zainab | Lars | Emre | Joy | Ben | Ana
+also: 4
+Q: At the ticket booth, {a} is somewhere ahead of {d} and ahead of {b}. {b} is not last. {c} stands at the very front. Who is last in the line?
+V: -- place 1 is at the front
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {d:l}
+    and {a:l} < {b:l}
+    and {b:l} != 4
+    and {c:l} = 1
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4
+R: {d} is last in the line.
+R: {d} is at the back.
+
+=== highest-score-games
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+d = Ada | Ola | Ned | Lee | Pat | Hal
+also: 4
+Q: Board game scores: {b} got more than {d}. {c} got less than {d} but more than {a}. Who got the highest score?
+V: -- place 1 got the highest score
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} < {d:l}
+    and {d:l} < {c:l}
+    and {c:l} < {a:l}
+A: {a:l} = 4, {b:l} = 1, {c:l} = 3, {d:l} = 2
+R: {b} got the highest score.
+R: {b}, with {d} in second.
+
+=== stairs-floors
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+d = Ivo | Lena | Pia | Omar | Nia | Raj
+also: 4
+Q: An old house with four flats, one on each floor from 1 (bottom) to 4 (top). {a} lives above {b}. {c} lives on the ground floor, floor 1. {d} lives right below {b}. Which floor does {a} live on?
+V: -- floor 1 is the bottom
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} > {b:l}
+    and {c:l} = 1
+    and {d:l} = {b:l} - 1
+A: {a:l} = 4, {b:l} = 3, {c:l} = 1, {d:l} = 2
+R: {a} lives on floor 4.
+R: Top floor, the fourth.
+
+=== marathon-medals
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+d = Zainab | Lars | Emre | Joy | Ben | Ana
+also: 4
+Q: {b} finished ahead of {a}. {c} didn't get on the podium, so was fourth. {d} was behind {a}. Who got the silver, second place?
+V: -- place 1 got gold
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} < {a:l}
+    and {c:l} = 4
+    and {a:l} < {d:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 4, {d:l} = 3
+R: {a} got the silver.
+R: {a} was second.
+
+=== heights-kids-wall
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+d = Ada | Ola | Ned | Lee | Pat | Hal
+also: 4
+Q: Mum measured us against the door: {d} is taller than {c}, and {a} is shorter than {c}, and {b} is the tallest of us. Where does {a} come in the height order, 1 for the tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {c:l}
+    and {c:l} < {a:l}
+    and {b:l} = 1
+A: {a:l} = 4, {b:l} = 1, {c:l} = 3, {d:l} = 2
+R: {a} comes in at 4, the shortest.
+R: Fourth, so {a} is the shortest.
+
+=== swim-lane-order
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+d = Ivo | Lena | Pia | Omar | Nia | Raj
+also: 4
+Q: swim lanes are numbered 1 to 4. {d} is in lane 4. {a} is next to {d}. {b} is not next to {a}. which lane is {c} in?
+V: -- lane 1 is at the shallow end wall
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} = 4
+    and abs({a:l} - {d:l}) = 1
+    and abs({b:l} - {a:l}) != 1
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2, {d:l} = 4
+R: {c} is in lane 2.
+R: Lane 2.
+
+=== oldest-pets-four
+a = Rex | Milo | Bella | Luna | Coco | Buddy
+b = Ziggy | Poppy | Rocky | Maisie | Tilly | Loki
+c = Pepper | Ruby | Teddy | Willow | Finn | Nala
+d = Hazel | Jasper | Misty | Oscar | Daisy | Biscuit
+also: 4
+Q: Our four pets: {a} is the youngest. {c} is older than {b}, and {b} is older than {d}. Which one is the oldest?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = 4
+    and {c:l} < {b:l}
+    and {b:l} < {d:l}
+A: {a:l} = 4, {b:l} = 2, {c:l} = 1, {d:l} = 3
+R: {c} is the oldest.
+R: {c}, then {b}, then {d}, and {a} is the pup.
+
+=== bus-stops-order
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+d = Zainab | Lars | Emre | Joy | Ben | Ana
+also: 4
+Q: Four people get off the bus at different stops. {c} gets off before {a}. {b} gets off after {a}. {d} gets off after {b}. Who gets off first?
+V: -- place 1 gets off first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+    and {b:l} < {d:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4
+R: {c} gets off first.
+R: {c} first, {d} the last.
+
+=== fastest-of-four-cyclists
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+d = Ada | Ola | Ned | Lee | Pat | Hal
+also: 4
+Q: Fastest to slowest, who is the third one? {d} is quicker than {b}. {a} is quicker than {d}. {c} is slower than {b}.
+V: -- place 1 is the fastest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {b:l}
+    and {a:l} < {d:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 4, {d:l} = 2
+R: {b} is the third one.
+R: Third is {b}.
+
+=== piano-recital-four
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+d = Ivo | Lena | Pia | Omar | Nia | Raj
+also: 4
+Q: For the recital, {a} plays right after {c}. {b} plays last. {d} plays before {c}. In which slot does {a} play, 1 being the first?
+V: -- slot 1 plays first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = {c:l} + 1
+    and {b:l} = 4
+    and {d:l} < {c:l}
+A: {a:l} = 3, {b:l} = 4, {c:l} = 2, {d:l} = 1
+R: {a} plays in slot 3.
+R: Third, right after {c}.
+
+=== top-of-the-class-four
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+d = Zainab | Lars | Emre | Joy | Ben | Ana
+also: 4
+Q: Maths test, no ties. {a} did better than {b}, and worse than {d}. {c} did the worst. Who came top?
+V: -- place 1 did the best
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {a:l}
+    and {a:l} < {b:l}
+    and {c:l} = 4
+A: {a:l} = 2, {b:l} = 3, {c:l} = 4, {d:l} = 1
+R: {d} came top.
+R: {d}, then {a}, then {b}, and {c} last.
+
+=== front-and-back-of-the-line
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+d = Ada | Ola | Ned | Lee | Pat | Hal
+also: 4
+Q: At the school gate: {b} is last. {a} is just in front of {b}. {d} is before {c}. Who is first?
+V: -- place 1 is first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} = 4
+    and {a:l} = {b:l} - 1
+    and {d:l} < {c:l}
+A: {a:l} = 3, {b:l} = 4, {c:l} = 2, {d:l} = 1
+R: {d} is first.
+R: {d}, then {c}, {a} and {b}.
+
+=== who-drinks-tea
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+Q: Tea, coffee and juice for {a}, {b} and {c}, one each. {a} can't stand tea or coffee. {c} won't touch tea either. Who gets the tea?
+V: type Drink is tea or coffee or juice
+answer find {a:l}, {b:l}, {c:l} in Drink
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != tea
+    and {a:l} != coffee
+    and {c:l} != tea
+A: {a:l} = juice, {b:l} = tea, {c:l} = coffee
+R: {b} gets the tea.
+R: {b} does, {a} has the juice and {c} the coffee.
+
+=== which-pet-has-who
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+Q: Three neighbours with a cat, a dog and a goldfish, one each. {a} has the dog. {b} is allergic to fur. What pet has {c}?
+V: type Pet is cat or dog or goldfish
+answer find {a:l}, {b:l}, {c:l} in Pet
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = dog
+    and {b:l} != cat
+    and {b:l} != dog
+A: {a:l} = dog, {b:l} = goldfish, {c:l} = cat
+R: {c} has the cat.
+R: A cat.
+Q: and {b}'s?
+V: type Pet is cat or dog or goldfish
+answer find {a:l}, {b:l}, {c:l} in Pet
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = dog
+    and {b:l} != cat
+    and {b:l} != dog
+A: {a:l} = dog, {b:l} = goldfish, {c:l} = cat
+R: {b} has the goldfish.
+
+=== job-match-three
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+Q: Between them {a}, {b} and {c} are a baker, a nurse and a pilot. {a} is neither nurse nor pilot. {b} doesn't fly. Which job is {c}'s?
+V: type Job is baker or nurse or pilot
+answer find {a:l}, {b:l}, {c:l} in Job
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != nurse
+    and {a:l} != pilot
+    and {b:l} != pilot
+A: {a:l} = baker, {b:l} = nurse, {c:l} = pilot
+R: {c} is the pilot.
+R: {c} flies planes.
+
+=== colour-of-the-cars
+a = Zainab | Lars | Emre | Joy | Ben | Ana
+b = Ivo | Lena | Pia | Omar | Nia | Raj
+c = Ada | Ola | Ned | Lee | Pat | Hal
+Q: Three parked cars, a red one, a blue one and a green one, belong to {a}, {b} and {c}. {a} owns the red one, and {c} doesn't own the blue. Who has the blue car?
+V: type Colour is red or blue or green
+answer find {a:l}, {b:l}, {c:l} in Colour
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = red
+    and {c:l} != blue
+A: {a:l} = red, {b:l} = blue, {c:l} = green
+R: {b} has the blue car.
+R: {b} does.
+
+=== who-eats-which-fruit
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+Q: the snack bowl had an apple, a pear and a plum, and {a}, {b} and {c} took one each. {c} took the pear and {a} hates apples. what did {a} take?
+V: type Fruit is apple or pear or plum
+answer find {a:l}, {b:l}, {c:l} in Fruit
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} = pear
+    and {a:l} != apple
+A: {a:l} = plum, {b:l} = apple, {c:l} = pear
+R: {a} took the plum.
+R: The plum, so {b} got the apple.
+
+=== sport-and-friends
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+Q: {a}, {b} and {c} each play a different sport: tennis, golf or rowing. {b} plays on a court, and {c} never goes near water. Who plays golf?
+V: type Sport is tennis or golf or rowing
+answer find {a:l}, {b:l}, {c:l} in Sport
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = tennis
+    and {c:l} != rowing
+A: {a:l} = rowing, {b:l} = tennis, {c:l} = golf
+R: {c} plays golf.
+R: {c} does, {a} rows and {b} plays tennis.
+
+=== shift-days
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+Q: At the shop {a}, {b} and {c} each work a different shift, morning, afternoon or evening. {a} can't do mornings, {b} can only do evenings. Which shift is {c}'s?
+V: type Shift is morning or afternoon or evening
+answer find {a:l}, {b:l}, {c:l} in Shift
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != morning
+    and {b:l} != morning
+    and {b:l} != afternoon
+A: {a:l} = afternoon, {b:l} = evening, {c:l} = morning
+R: {c} works the morning shift.
+R: The morning.
+
+=== lunch-orders-three
+a = Zainab | Lars | Emre | Joy | Ben | Ana
+b = Ivo | Lena | Pia | Omar | Nia | Raj
+c = Ada | Ola | Ned | Lee | Pat | Hal
+Q: Lunch orders were soup, salad and a burger. {b} is a vegetarian who also hates soup. {a} had neither salad nor burger. Who ate the soup?
+V: type Meal is soup or salad or burger
+answer find {a:l}, {b:l}, {c:l} in Meal
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != burger
+    and {b:l} != soup
+    and {a:l} != salad
+    and {a:l} != burger
+A: {a:l} = soup, {b:l} = salad, {c:l} = burger
+R: {a} ate the soup.
+R: {a} did.
+
+=== instrument-trio
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+Q: A trio plays violin, cello and flute. {b} has no strings, {a} doesn't play the cello. What does {a} play?
+V: type Instrument is violin or cello or flute
+answer find {a:l}, {b:l}, {c:l} in Instrument
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = flute
+    and {a:l} != cello
+A: {a:l} = violin, {b:l} = flute, {c:l} = cello
+R: {a} plays the violin.
+R: The violin.
+
+=== room-colours
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+Q: Painting three bedrooms yellow, green and white, for {a}, {b} and {c}. {a} wanted yellow and got it. {b} didn't want green. Who got the green room?
+V: type Paint is yellow or green or white
+answer find {a:l}, {b:l}, {c:l} in Paint
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = yellow
+    and {b:l} != green
+A: {a:l} = yellow, {b:l} = white, {c:l} = green
+R: {c} got the green room.
+R: {c}.
+
+=== who-has-the-window
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+Q: On the train: window, middle and aisle. {c} wants the aisle and has it. {a} isn't in the middle. Where is {b}?
+V: type Seat is window or middle or aisle
+answer find {a:l}, {b:l}, {c:l} in Seat
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} = aisle
+    and {a:l} != middle
+A: {a:l} = window, {b:l} = middle, {c:l} = aisle
+R: {b} is in the middle seat.
+R: In the middle.
+
+=== four-drinks-four-friends
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+d = Ada | Ola | Ned | Lee | Pat | Hal
+Q: At the cafe four of us got tea, coffee, juice and milk. {a} took the tea. {b} doesn't like coffee or juice. {c} took no coffee. What did {d} get?
+V: type Drink is tea or coffee or juice or milk
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Drink
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = tea
+    and {b:l} != coffee
+    and {b:l} != juice
+    and {c:l} != coffee
+A: {a:l} = tea, {b:l} = milk, {c:l} = juice, {d:l} = coffee
+R: {d} got the coffee.
+R: Coffee.
+
+=== four-jobs-puzzle
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+d = Ivo | Lena | Pia | Omar | Nia | Raj
+Q: Four friends, {a}, {b}, {c} and {d}, are a chef, a vet, a plumber and a teacher. {a} fixes pipes. {b} isn't the chef or the vet. {c} isn't the chef. Who is the chef?
+V: type Job is chef or vet or plumber or teacher
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Job
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = plumber
+    and {b:l} != chef
+    and {b:l} != vet
+    and {c:l} != chef
+A: {a:l} = plumber, {b:l} = teacher, {c:l} = vet, {d:l} = chef
+R: {d} is the chef.
+R: {d} cooks for a living.
+
+=== which-gift-for-whom
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+d = Zainab | Lars | Emre | Joy | Ben | Ana
+Q: Gifts for {a}, {b}, {c} and {d}: a kite, a book, a puzzle and a drum. {a} gets the drum. {b} doesn't get the book or the kite. {c} gets neither the puzzle nor the book. What does {c} get?
+V: type Gift is kite or book or puzzle or drum
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Gift
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = drum
+    and {b:l} != book
+    and {b:l} != kite
+    and {c:l} != puzzle
+    and {c:l} != book
+A: {a:l} = drum, {b:l} = puzzle, {c:l} = kite, {d:l} = book
+R: {c} gets the kite.
+R: A kite, and {d} gets the book.
+
+=== pets-four-doors
+a = Rosa | Tom | Elif | Marco | Sanne | Kwame
+b = Lucia | Ravi | Greta | Tariq | Hanna | Diego
+c = Oskar | Amara | Leon | Chloe | Yusuf | Ilse
+d = Ada | Ola | Ned | Lee | Pat | Hal
+Q: Four neighbours own a cat, a dog, a parrot and a rabbit. {d} has the parrot. {a} has no rabbit and no cat. {b} has no dog and no cat. Which pet has {c}?
+V: type Pet is cat or dog or parrot or rabbit
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Pet
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} = parrot
+    and {a:l} != rabbit
+    and {a:l} != cat
+    and {b:l} != dog
+    and {b:l} != cat
+A: {a:l} = dog, {b:l} = rabbit, {c:l} = cat, {d:l} = parrot
+R: {c} has the cat.
+R: The cat.
+
+=== whose-umbrella
+a = Priya | Jonas | Mei | Pedro | Aisha | Callum
+b = Sofia | Hugo | Fatima | Dmitri | Nora | Kofi
+c = Cara | Gus | Dev | Hana | Femi | Eli
+Q: Umbrellas by the door: black, red and green. {b}'s isn't red. {c}'s is black. {a} is the owner of which one?
+V: type Colour is black or red or green
+answer find {a:l}, {b:l}, {c:l} in Colour
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != red
+    and {c:l} = black
+A: {a:l} = red, {b:l} = green, {c:l} = black
+R: {a} has the red umbrella.
+R: The red one.
+
+=== ice-cream-flavours
+a = Zoe | Yuki | Wes | Uma | Noor | Theo
+b = Jule | Pablo | Liam | Maya | Tess | Kim
+c = Ines | Arjun | Nico | Bea | Vera | Malik
+Q: three scoops, vanilla, mango and mint, one for each of us. {a} dislikes mint and vanilla, {c} dislikes mango and mint. who has the vanilla?
+V: type Flavour is vanilla or mango or mint
+answer find {a:l}, {b:l}, {c:l} in Flavour
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != mint
+    and {a:l} != vanilla
+    and {c:l} != mango
+    and {c:l} != mint
+A: {a:l} = mango, {b:l} = mint, {c:l} = vanilla
+R: {c} has the vanilla.
+R: {c} does.
+
+=== who-drives-which-vehicle
+a = Zainab | Lars | Emre | Joy | Ben | Ana
+b = Ivo | Lena | Pia | Omar | Nia | Raj
+c = Ada | Ola | Ned | Lee | Pat | Hal
+Q: {a}, {b} and {c} came by bike, bus and car. {c} has no licence and hates buses, and {a} would never take a bus. How did {b} come?
+V: type Way is bike or bus or car
+answer find {a:l}, {b:l}, {c:l} in Way
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} != car
+    and {c:l} != bus
+    and {a:l} != bus
+A: {a:l} = car, {b:l} = bus, {c:l} = bike
+R: {b} came by bus.
+R: By bus.
+
+=== five-runners-middle
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+e = Ivo | Lena | Pia | Omar | Nia
+also: 5
+Q: Five of us ran the park loop: {a}, {b}, {c}, {d} and {e}. {b} was ahead of {a}, {a} was ahead of {e}, {e} was ahead of {c}, and {c} was ahead of {d}. Who was in the middle of the field?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {b:l} < {a:l}
+    and {a:l} < {e:l}
+    and {e:l} < {c:l}
+    and {c:l} < {d:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 4, {d:l} = 5, {e:l} = 3
+R: {e} was in the middle.
+R: {e}, third of the five.
+
+=== five-in-the-queue
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+e = Ines | Arjun | Nico | Bea | Vera
+also: 5
+Q: queue at the bakery with {a}, {b}, {c}, {d} and {e}. {c} is first, {e} is last, and {a} is ahead of {b}, who is ahead of {d}. who is fourth in line?
+V: -- place 1 is first in line
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {c:l} = 1
+    and {e:l} = 5
+    and {a:l} < {b:l}
+    and {b:l} < {d:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4, {e:l} = 5
+R: {d} is fourth.
+R: {d} is fourth in line.
+
+=== five-bar-stools
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+e = Ivo | Lena | Pia | Omar | Nia
+also: 5
+Q: Five stools along the bar, numbered 1 to 5 from the door, for {a}, {b}, {c}, {d} and {e}. {a} is on stool 3 and {b} is directly left of {a}, closer to the door. {c} is on the far end away from the door. {d} is not next to {c}. Which stool is {e} on?
+V: -- stool 1 is nearest the door
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {a:l} = 3
+    and {b:l} = {a:l} - 1
+    and {c:l} = 5
+    and abs({d:l} - {c:l}) != 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 5, {d:l} = 1, {e:l} = 4
+R: {e} is on stool 4.
+R: Stool 4.
+
+=== five-pupils-marks
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+e = Ines | Arjun | Nico | Bea | Vera
+also: 5
+Q: In the spelling test, {e} did better than {d}. {d} did better than {c}. {c} did better than {b}. {b} did better than {a}. Who got the top mark, and who the lowest?
+V: -- place 1 got the top mark
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {e:l} < {d:l}
+    and {d:l} < {c:l}
+    and {c:l} < {b:l}
+    and {b:l} < {a:l}
+A: {a:l} = 5, {b:l} = 4, {c:l} = 3, {d:l} = 2, {e:l} = 1
+R: {e} got the top mark and {a} the lowest.
+R: {e} was best, {a} was worst.
+
+=== five-cars-parking-row
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+e = Ivo | Lena | Pia | Omar | Nia
+also: 5
+Q: Parking bays 1 to 5 in a row. {a}, {b}, {c}, {d} and {e} each have one. {d} has bay 1. {c} is in bay 2. {b} is in bay 5. {e} is not in bay 3. Which bay is {a} in?
+V: -- bay 1 is by the wall
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {d:l} = 1
+    and {c:l} = 2
+    and {b:l} = 5
+    and {e:l} != 3
+A: {a:l} = 3, {b:l} = 5, {c:l} = 2, {d:l} = 1, {e:l} = 4
+R: {a} is in bay 3.
+R: Bay 3.
+
+=== five-cyclists-podium
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+d = Zainab | Lars | Emre | Joy | Ben
+e = Ada | Ola | Ned | Lee | Pat
+also: 5
+Q: The cycling club race, five riders: {a}, {b}, {c}, {d}, {e}. {b} won. {c} came in just ahead of {d}, and {d} was just ahead of {a}. {e} was last, who got silver?
+V: -- place 1 won
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {b:l} = 1
+    and {d:l} = {c:l} + 1
+    and {a:l} = {d:l} + 1
+    and {e:l} = 5
+A: {a:l} = 4, {b:l} = 1, {c:l} = 2, {d:l} = 3, {e:l} = 5
+R: {c} got silver.
+R: {c} was second.
+Q: and who got the bronze?
+V: -- place 1 won
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {b:l} = 1
+    and {d:l} = {c:l} + 1
+    and {a:l} = {d:l} + 1
+    and {e:l} = 5
+A: {a:l} = 4, {b:l} = 1, {c:l} = 2, {d:l} = 3, {e:l} = 5
+R: {d} got the bronze.
+
+=== five-bosses-age
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+e = Ines | Arjun | Nico | Bea | Vera
+also: 5
+Q: Who is the youngest? In the office there's {a}, {b}, {c}, {d} and {e}. {c} is older than {a}. {d} is older than {c}. {b} is older than {d}. {e} is older than {b}.
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {c:l} < {a:l}
+    and {d:l} < {c:l}
+    and {b:l} < {d:l}
+    and {e:l} < {b:l}
+A: {a:l} = 5, {b:l} = 2, {c:l} = 4, {d:l} = 3, {e:l} = 1
+R: {a} is the youngest.
+R: {a}, the youngest of the five.
+
+=== five-ski-jumpers
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+e = Ivo | Lena | Pia | Omar | Nia
+also: 5
+Q: Ski jumping with {a}, {b}, {c}, {d} and {e}. {d} jumped the farthest. {a} beat {c}, {c} beat {e}, and {e} beat {b}. Where does {c} stand overall, 1 being the farthest?
+V: -- place 1 jumped the farthest
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {d:l} = 1
+    and {a:l} < {c:l}
+    and {c:l} < {e:l}
+    and {e:l} < {b:l}
+A: {a:l} = 2, {b:l} = 5, {c:l} = 3, {d:l} = 1, {e:l} = 4
+R: {c} stands third.
+R: Third place.
+
+=== five-family-photo-row
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+e = Ines | Arjun | Nico | Bea | Vera
+also: 5, 3
+Q: Photo of five, left to right: {a}, {b}, {c}, {d} and {e} in some order. {c} stands on the far left. {a} is on the far right. {e} stands right next to {c}. {d} is not in the middle. Who is in the middle?
+V: -- spot 1 is the far left
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {c:l} = 1
+    and {a:l} = 5
+    and {e:l} = {c:l} + 1
+    and {d:l} != 3
+A: {a:l} = 5, {b:l} = 3, {c:l} = 1, {d:l} = 4, {e:l} = 2
+R: {b} is in the middle.
+R: {b} stands in the middle.
+
+=== five-lanes-sprint
+a = Zainab | Lars | Emre | Joy | Ben
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+d = Ada | Ola | Ned | Lee | Pat
+e = Rosa | Tom | Elif | Marco | Sanne
+also: 5
+Q: Lane numbers 1 to 5, from the inside out. {a} runs in lane 5. {b} is on the inside of {c} by one lane, and {c} is on the inside of {a} by one lane. {e} is in lane 2. Which lane for {d}?
+V: -- lane 1 is the inside
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {a:l} = 5
+    and {c:l} = {b:l} + 1
+    and {a:l} = {c:l} + 1
+    and {e:l} = 2
+A: {a:l} = 5, {b:l} = 3, {c:l} = 4, {d:l} = 1, {e:l} = 2
+R: {d} runs in lane 1.
+R: Lane 1.
+
+=== five-friends-height
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+e = Ines | Arjun | Nico | Bea | Vera
+also: 5
+Q: {e} is shorter than {c}. {a} is the tallest. {b} is taller than {c} but shorter than {d}. {d} is shorter than {a}. (that's {a}, {b}, {c}, {d} and {e}.) Who's the second tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {e:l} > {c:l}
+    and {a:l} = 1
+    and {b:l} < {c:l}
+    and {d:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 4, {d:l} = 2, {e:l} = 5
+R: {d} is second tallest.
+R: {d}.
+
+=== five-presenters-order
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+e = Ivo | Lena | Pia | Omar | Nia
+also: 5
+Q: For the talks on Friday, {b} goes second, {d} goes right after {b}, {a} goes last, and {c} goes before {e}. Who opens the session?
+V: -- slot 1 goes first
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {b:l} = 2
+    and {d:l} = {b:l} + 1
+    and {a:l} = 5
+    and {c:l} < {e:l}
+A: {a:l} = 5, {b:l} = 2, {c:l} = 1, {d:l} = 3, {e:l} = 4
+R: {c} opens the session.
+R: {c} goes first, then {b}, {d}, {e} and {a}.
+
+=== five-eggs-timing
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+d = Zainab | Lars | Emre | Joy | Ben
+e = Ada | Ola | Ned | Lee | Pat
+also: 5
+Q: Finish times in the egg-and-spoon race. {a} was quicker than {b}, {b} quicker than {e}. {c} was quicker than {a}, and {d} was slower than {e}. Slowest of {a}, {b}, {c}, {d} and {e}?
+V: -- place 1 is the quickest
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {a:l} < {b:l}
+    and {b:l} < {e:l}
+    and {c:l} < {a:l}
+    and {e:l} < {d:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 5, {e:l} = 4
+R: {d} was the slowest.
+R: {d} came last.
+
+=== not-the-tallest
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: {a} isn't the tallest of the three, and {b} is shorter than {a}. Is {c} the tallest of {a}, {b} and {c}?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != 1
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: Yes, {c} is the tallest.
+R: Yes, {c} is, then {a}, then {b}.
+
+=== chatty-coach-order
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Coach says {a} swam faster than {c} today, and {b} swam faster than {a}. Remind me who was slowest?
+V: -- place 1 swam fastest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {b:l} < {a:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {c} was the slowest.
+R: {c} was slowest, {b} the fastest.
+
+=== kid-english-who-first
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: me and my friends {a}, {b} and {c} go to bus. {c} go after {a}. {b} go before {a}. who go first?
+V: -- place 1 goes first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {b:l} < {a:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} goes first.
+R: {b} goes first, then {a}, then {c}.
+
+=== ladder-chess-two-out-of-three
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: {a} was beaten by both {b} and {c}, and {b} lost to {c}. Who won the most games?
+V: -- place 1 won the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {c:l} < {a:l}
+    and {c:l} < {b:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} won the most games.
+R: {c}.
+
+=== second-shortest-queue
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: We stand in a line, {a} at the back. {c} is in front of {b}. Where is {c}: front or middle?
+V: -- place 1 is at the front
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = 3
+    and {c:l} < {b:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} is at the front.
+R: At the front, with {b} in the middle behind {c}.
+
+=== older-brother-sister
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Is {b} older than {a}? I know {c} is the eldest and {a} is younger than {b}.
+V: -- place 1 is the eldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} = 1
+    and {b:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: Yes, {b} is older than {a}.
+R: Yes, {b} is older.
+
+=== who-is-between
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: {b} lives on a higher floor than {a}, and {c} lives on a lower floor than {a}. Which of {a}, {b} and {c} lives in the middle?
+V: -- place 1 lives on the top floor
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {a} lives in the middle.
+R: {a}, with {b} above and {c} below.
+
+=== lightest-parcels
+a = kettle | toaster | blender | lamp | fan
+b = piano | sofa | fridge | cooker | desk
+c = vase | pillow | mirror | clock | rug
+also: 3
+Q: the courier has a {a}, a {b} and a {c}. the {c} weighs less than the {a} and the {b} weighs more than the {a}. what's lightest
+V: -- place 1 is the lightest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: The {c} is the lightest.
+R: The {c}.
+
+=== priced-menu-items
+a = soup | pasta | steak | salad | curry
+b = cake | pie | tart | flan | trifle
+c = water | cola | cider | wine | lager
+also: 3
+Q: On the menu the {c} costs less than the {a}. The {a} costs less than the {b}. Which of the three is the most expensive?
+V: -- place 1 costs the least
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: The {b} is the most expensive.
+R: The {b}.
+
+=== race-two-clues-last
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: Yesterday's 100 m: {b} did not win. {a} was ahead of {b}. {c} was ahead of {a}. Who came last?
+V: -- place 1 came first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != 1
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {b} came last.
+R: {b}.
+
+=== tallest-or-shortest-yes-no
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Quick check: {a} is taller than {b}, {c} is shorter than {b}. Is {a} the tallest of {a}, {b} and {c}?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} > {b:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: Yes, {a} is the tallest.
+R: Yes, that's {a}.
+
+=== which-spot-in-line-yes-no
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: Did {c} get there before {b}? Only know that {a} was first and {b} wasn't last of {a}, {b} and {c}.
+V: -- place 1 got there first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = 1
+    and {b:l} != 3
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: No, {b} got there before {c}.
+R: No, {c} was last.
+
+=== three-sisters-ages
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: {a} is the baby of the three siblings. {c} is older than {b}. Who's the eldest?
+V: -- place 1 is the eldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = 3
+    and {c:l} < {b:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} is the eldest.
+R: {c}, then {b}, then little {a}.
+
+=== who-got-bronze
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Judo final. {a} took the gold and {c} wasn't second, so who has the bronze, {b} or {c}?
+V: -- place 1 got the gold
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = 1
+    and {c:l} != 2
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {c} has the bronze.
+R: {c} does, and {b} has the silver.
+
+=== latest-sleeper
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: {b} got up after {c} this morning, but {a} got up after {b}. Who was the first one up?
+V: -- place 1 got up first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {b:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} was first up.
+R: {c} got up first.
+
+=== three-sheep-wool
+a = Dolly | Woolly | Fluff | Snowy | Daisy
+b = Shaun | Blackie | Cloud | Puff | Cotton
+c = Lamb | Pearl | Misty | Nell | Rosie
+also: 3
+Q: Three sheep: {a}, {b} and {c}. {c} gives more wool than {b}, but less than {a}. Which one gives the most?
+V: -- place 1 gives the most wool
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} > {a:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} gives the most.
+R: {a}.
+
+=== three-bikes-fast
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: If {a} is quicker than {b}, and {b} quicker than {c}, is {c} quicker than {a}?
+V: -- place 1 is the quickest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: No, {c} is the slowest of the three.
+R: No, {a} is quicker than {c}.
+
+=== position-three-friends-queue
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: {a} is not at the start. {b} is not in the middle. {c} is not at the end. Everyone is in a different place, and {a} is not in the middle either. Who is where? Start with who's at the start.
+V: -- place 1 is at the start
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != 1
+    and {b:l} != 2
+    and {c:l} != 3
+    and {a:l} != 2
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {b} is at the start.
+R: {b} is at the start, {c} in the middle and {a} at the end.
+
+=== who-is-ahead-of-whom
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: {c} finished just behind {a}. {b} was the last of {a}, {b} and {c}. Who finished just behind {c}?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} = {a:l} + 1
+    and {b:l} = 3
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {b} finished just behind {c}.
+R: {b}.
+
+=== grandpa-tall-tale
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: Tallest to shortest, grandpa says: {b}, then {c}, then {a}. Who is in the middle?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {c:l}
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {c} is in the middle.
+R: {c}.
+
+=== sunday-league-table
+a = Hawks | Lions | Wolves | Eagles | Bears
+b = Tigers | Sharks | Foxes | Ravens | Bulls
+c = Rams | Stags | Owls | Pumas | Jets
+also: 3
+Q: League table: the {c} are above the {a}, and the {b} are below the {a}. Who tops it?
+V: -- place 1 is top
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {b:l} > {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: The {c} top it.
+R: The {c} are top, the {b} are bottom.
+
+=== passport-queue-airport
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: Airport line. {a}, {b} and {c}. {b} is right behind {c}. {a} is right behind {b}. Who's at the front?
+V: -- place 1 is at the front
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = {c:l} + 1
+    and {a:l} = {b:l} + 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} is at the front.
+R: {c}.
+
+=== loudest-neighbour
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Who's the loudest? {a} is louder than {c}. {c} is louder than {b}. These are the three flats above me.
+V: -- place 1 is the loudest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} is the loudest.
+R: {a}, in the flat above.
+
+=== quickest-pizza-delivery
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: Three drivers, {a}, {b} and {c}, delivered pizzas. {a} was slowest. {c} was quicker than {b}. Which one was the quickest?
+V: -- place 1 was the quickest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = 3
+    and {c:l} < {b:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} was the quickest.
+R: {c}.
+
+=== second-fastest-three
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: I need the middle runner only: {a} beat {c}, and {c} beat {b}, among {a}, {b} and {c}.
+V: -- place 1 beat everyone
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {c} was the middle runner.
+R: {c}.
+
+=== wedding-table-drinks
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+Q: At the wedding {a}, {b} and {c} got red wine, white wine and beer. {b} can't have alcohol with grapes in it, and {c} hates beer and white wine. What's in {a}'s glass?
+V: type Drink is red or white or beer
+answer find {a:l}, {b:l}, {c:l} in Drink
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = beer
+    and {c:l} != beer
+    and {c:l} != white
+A: {a:l} = white, {b:l} = beer, {c:l} = red
+R: {a} has the white wine.
+R: White wine, and {c} has the red.
+
+=== dog-cat-rabbit-owners
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+Q: {a}, {b} and {c} each have one pet, a dog, a cat or a rabbit. {a}'s pet barks. {c}'s pet isn't a cat. Which pet is {b}'s?
+V: type Pet is dog or cat or rabbit
+answer find {a:l}, {b:l}, {c:l} in Pet
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = dog
+    and {c:l} != cat
+A: {a:l} = dog, {b:l} = cat, {c:l} = rabbit
+R: {b} has the cat.
+R: A cat.
+
+=== coat-hooks-colours
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: Coats: one grey, one navy, one beige. {a} didn't wear the grey or the navy. {b} doesn't own the grey. What colour is {c}'s coat?
+V: type Colour is grey or navy or beige
+answer find {a:l}, {b:l}, {c:l} in Colour
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != grey
+    and {a:l} != navy
+    and {b:l} != grey
+A: {a:l} = beige, {b:l} = navy, {c:l} = grey
+R: {c}'s coat is grey.
+R: Grey.
+
+=== which-bus-line
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+Q: {a}, {b} and {c} take different buses home, the 12, the 14 and the 20. {a} never takes the 12 or the 14. {b} takes the 12. Which bus does {c} take?
+V: type Bus is route12 or route14 or route20
+answer find {a:l}, {b:l}, {c:l} in Bus
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != route12
+    and {a:l} != route14
+    and {b:l} = route12
+A: {a:l} = route20, {b:l} = route12, {c:l} = route14
+R: {c} takes the 14.
+R: The 14.
+
+=== hobby-trio
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+Q: One paints, one knits and one bakes, and they are {a}, {b} and {c}. {a} is allergic to wool and doesn't bake. {b} hates mess in the kitchen. Who bakes?
+V: type Hobby is paints or knits or bakes
+answer find {a:l}, {b:l}, {c:l} in Hobby
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != knits
+    and {a:l} != bakes
+    and {b:l} != bakes
+A: {a:l} = paints, {b:l} = knits, {c:l} = bakes
+R: {c} bakes.
+R: {c} does.
+
+=== whose-bag-is-it
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+Q: Backpacks on the floor, one red, one black, one yellow, for {a}, {b} and {c}. {c}'s is black. {a} wouldn't be seen with the red one. Whose is red?
+V: type Colour is red or black or yellow
+answer find {a:l}, {b:l}, {c:l} in Colour
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} = black
+    and {a:l} != red
+A: {a:l} = yellow, {b:l} = red, {c:l} = black
+R: {b}'s is red.
+R: The red one belongs to {b}.
+
+=== guests-dietary-three
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: The caterer has fish, chicken and a veggie plate for {a}, {b} and {c}. {b} is vegetarian. {a} is allergic to fish. Which plate goes to {c}?
+V: type Plate is fish or chicken or veggie
+answer find {a:l}, {b:l}, {c:l} in Plate
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = veggie
+    and {a:l} != fish
+A: {a:l} = chicken, {b:l} = veggie, {c:l} = fish
+R: {c} gets the fish.
+R: The fish.
+
+=== bakery-flavours-five
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+e = Ivo | Lena | Pia | Omar | Nia
+Q: Five muffins for {a}, {b}, {c}, {d} and {e}: lemon, banana, berry, choc and carrot. {a} had the lemon. {b} took neither banana, berry nor carrot. {c} took neither banana nor berry. {d} didn't take banana. Which one did {e} take?
+V: type Muffin is lemon or banana or berry or choc or carrot
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in Muffin
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {a:l} = lemon
+    and {b:l} != banana
+    and {b:l} != berry
+    and {b:l} != carrot
+    and {c:l} != banana
+    and {c:l} != berry
+    and {d:l} != banana
+A: {a:l} = lemon, {b:l} = choc, {c:l} = carrot, {d:l} = berry, {e:l} = banana
+R: {e} took the banana one.
+R: Banana.
+
+=== five-rooms-five-guests
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+e = Ines | Arjun | Nico | Bea | Vera
+Q: A small hotel gave {a}, {b}, {c}, {d} and {e} a room each: sea, garden, street, attic and cellar. {a} wanted a view of the water and got it. {b} said no to the cellar, the attic and the street. {c} dislikes the cellar and the street. {d} has no problem with anything but the attic. {e} can't stand the street. Who is in the cellar?
+V: type Room is sea or garden or street or attic or cellar
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in Room
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {a:l} = sea
+    and {b:l} != cellar
+    and {b:l} != attic
+    and {b:l} != street
+    and {c:l} != cellar
+    and {c:l} != street
+    and {d:l} != attic
+    and {e:l} != street
+A: {a:l} = sea, {b:l} = garden, {c:l} = attic, {d:l} = street, {e:l} = cellar
+R: {e} is in the cellar.
+R: {e}.
+
+=== four-colours-four-bikes
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+Q: Bikes in four colours, red, blue, green and black, belong to {a}, {b}, {c} and {d}. {a}'s is neither blue, green nor black. {b}'s is blue. {c}'s is not black. What colour is {d}'s?
+V: type Colour is red or blue or green or black
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Colour
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != blue
+    and {a:l} != green
+    and {a:l} != black
+    and {b:l} = blue
+    and {c:l} != black
+A: {a:l} = red, {b:l} = blue, {c:l} = green, {d:l} = black
+R: {d}'s bike is black.
+R: Black.
+
+=== four-sports-day
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Priya | Jonas | Mei | Pedro | Aisha
+d = Sofia | Hugo | Fatima | Dmitri | Nora
+Q: Sports day: {a}, {b}, {c} and {d} entered one event each, from sprint, javelin, long jump and hurdles. {a} throws things. {b} won't do sprint or hurdles. {c} avoids the sprint. Which event is {d} in?
+V: type Event is sprint or javelin or longjump or hurdles
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Event
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = javelin
+    and {b:l} != sprint
+    and {b:l} != hurdles
+    and {c:l} != sprint
+A: {a:l} = javelin, {b:l} = longjump, {c:l} = hurdles, {d:l} = sprint
+R: {d} is in the sprint.
+R: The sprint.
+
+=== four-teachers-subjects
+a = Cara | Gus | Dev | Hana | Femi
+b = Zoe | Yuki | Wes | Uma | Noor
+c = Ines | Arjun | Nico | Bea | Vera
+d = Jule | Pablo | Liam | Maya | Tess
+Q: Our school has four teachers, {a}, {b}, {c} and {d}, for maths, art, music and history. {a} doesn't teach art, music or history. {b} is the art teacher. {c} can't read music. Which subject is {d}'s?
+V: type Subject is maths or art or music or history
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Subject
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != art
+    and {a:l} != music
+    and {a:l} != history
+    and {b:l} = art
+    and {c:l} != music
+A: {a:l} = maths, {b:l} = art, {c:l} = history, {d:l} = music
+R: {d} teaches music.
+R: Music.
+
+=== four-days-of-the-week-gym
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+Q: At the gym {a}, {b}, {c} and {d} each have their own day of the week: Monday, Tuesday, Thursday or Friday. {a} avoids Monday and Tuesday. {b} avoids Tuesday and Friday. {c} likes Friday. Which day is {d}'s?
+V: type Gymday is mon or tue or thu or fri
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Gymday
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != mon
+    and {a:l} != tue
+    and {b:l} != tue
+    and {b:l} != fri
+    and {c:l} = fri
+A: {a:l} = thu, {b:l} = mon, {c:l} = fri, {d:l} = tue
+R: {d}'s day is Tuesday.
+R: Tuesday.
+
+=== lunch-box-four
+a = Oskar | Amara | Leon | Chloe | Yusuf
+b = Priya | Jonas | Mei | Pedro | Aisha
+c = Sofia | Hugo | Fatima | Dmitri | Nora
+d = Cara | Gus | Dev | Hana | Femi
+Q: Four lunch boxes with a sandwich, a salad, rice and noodles belong to {a}, {b}, {c} and {d}. {a} has no sandwich, no salad and no noodles. {b} has neither rice nor sandwich. {c} brought the salad. Which lunch is {d}'s?
+V: type Lunch is sandwich or salad or rice or noodles
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Lunch
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != sandwich
+    and {a:l} != salad
+    and {b:l} != rice
+    and {b:l} != sandwich
+    and {c:l} = salad
+    and {a:l} != noodles
+A: {a:l} = rice, {b:l} = noodles, {c:l} = salad, {d:l} = sandwich
+R: {d}'s lunch is the sandwich.
+R: The sandwich.
+
+=== train-compartments
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: {a}, {b} and {c} sat in carriage 1, 2 and 3, one each. {b} is not in carriage 1 or 3, {c} is not in carriage 1 or 2. In which carriage is {a}?
+V: type Carriage is one or two or three
+answer find {a:l}, {b:l}, {c:l} in Carriage
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != three
+    and {b:l} != one
+    and {c:l} != one
+    and {c:l} != two
+A: {a:l} = one, {b:l} = two, {c:l} = three
+R: {a} is in carriage 1.
+R: Carriage 1.
+
+=== cinema-row-four-next-to
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+also: 4
+Q: Cinema, seats 1 to 4 left to right, for {a}, {b}, {c} and {d}. {a} is on the far left. {b} is next to {a}. {c} is on the far right. Where does {d} sit?
+V: -- seat 1 is the far left
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = 1
+    and abs({b:l} - {a:l}) = 1
+    and {c:l} = 4
+A: {a:l} = 1, {b:l} = 2, {c:l} = 4, {d:l} = 3
+R: {d} sits in seat 3.
+R: Seat 3.
+
+=== between-two-friends
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Three of us on a bench: {a}, {b} and {c}. {b} is next to both of the others, and {a} is to the left of {c}. Who is in the middle?
+V: -- seat 1 is on the left
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and abs({b:l} - {a:l}) = 1
+    and abs({b:l} - {c:l}) = 1
+    and {a:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {b} is in the middle.
+R: {b}.
+
+=== four-in-a-lift-floors
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+d = Zainab | Lars | Emre | Joy | Ben
+also: 4
+Q: Four people get out of the lift, each on a different floor from 1 to 4: {a}, {b}, {c} and {d}. {c} goes the highest. {a} goes lower than {d}. {b} gets out right below {c}. Which floor for {d}?
+V: -- floor 1 is the lowest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} = 4
+    and {a:l} < {d:l}
+    and {b:l} = {c:l} - 1
+A: {a:l} = 1, {b:l} = 3, {c:l} = 4, {d:l} = 2
+R: {d} gets out on floor 2.
+R: Floor 2.
+
+=== library-shelf-four
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+also: 4
+Q: Four books by {a}, {b}, {c} and {d} stand on a shelf, slot 1 on the left. The book by {d} is at one end, slot 4. The book by {b} is next to the one by {d}. {a}'s book is to the left of {c}'s. In which slot is {c}'s book?
+V: -- slot 1 is on the left
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} = 4
+    and abs({b:l} - {d:l}) = 1
+    and {a:l} < {c:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2, {d:l} = 4
+R: {c}'s book is in slot 2.
+R: Slot 2.
+
+=== school-run-four
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+also: 4
+Q: School run stops: kids {a}, {b}, {c} and {d} get dropped one by one. {d} is dropped before {c}. {b} is dropped right after {c}. {a} is dropped last. Who gets dropped first?
+V: -- stop 1 is first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {c:l}
+    and {b:l} = {c:l} + 1
+    and {a:l} = 4
+A: {a:l} = 4, {b:l} = 3, {c:l} = 2, {d:l} = 1
+R: {d} gets dropped first.
+R: {d}.
+
+=== sprint-final-four
+a = Jule | Pablo | Liam | Maya | Tess
+b = Ines | Arjun | Nico | Bea | Vera
+c = Zainab | Lars | Emre | Joy | Ben
+d = Rosa | Tom | Elif | Marco | Sanne
+also: 4
+Q: In the final {a} was not first or last. {b} was not first or last either. {c} beat {d}. {a} was ahead of {b}. Who won?
+V: -- place 1 won
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != 1
+    and {a:l} != 4
+    and {b:l} != 1
+    and {b:l} != 4
+    and {c:l} < {d:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4
+R: {c} won.
+R: {c} did.
+Q: and who was last?
+V: -- place 1 won
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != 1
+    and {a:l} != 4
+    and {b:l} != 1
+    and {b:l} != 4
+    and {c:l} < {d:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4
+R: {d} came last.
+
+=== family-tree-ages-four
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: Grandma's three kids are {a}, {b} and {c}. {c} is older than {a}, and {a} is older than {b}. Who is the oldest of {a}, {b}, {c}?
+V: -- place 1 is the oldest of the three kids
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {c} is the oldest of the three.
+R: {c}.
+
+=== tennis-ladder-four
+a = Sofia | Hugo | Fatima | Dmitri | Nora
+b = Cara | Gus | Dev | Hana | Femi
+c = Zoe | Yuki | Wes | Uma | Noor
+d = Jule | Pablo | Liam | Maya | Tess
+also: 4
+Q: Tennis club ladder: {c} ranks higher than {a}. {a} ranks higher than {d}. {d} ranks higher than {b}. Who's at the bottom?
+V: -- rung 1 is the top
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} < {a:l}
+    and {a:l} < {d:l}
+    and {d:l} < {b:l}
+A: {a:l} = 2, {b:l} = 4, {c:l} = 1, {d:l} = 3
+R: {b} is at the bottom.
+R: {b}.
+
+=== four-kids-snow-race
+a = Ines | Arjun | Nico | Bea | Vera
+b = Zainab | Lars | Emre | Joy | Ben
+c = Rosa | Tom | Elif | Marco | Sanne
+d = Lucia | Ravi | Greta | Tariq | Hanna
+also: 4
+Q: Sledging, who got to the bottom second? {d} got there before {c}, {a} was last, and {b} was first of {a}, {b}, {c} and {d}.
+V: -- place 1 got to the bottom first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {c:l}
+    and {a:l} = 4
+    and {b:l} = 1
+A: {a:l} = 4, {b:l} = 1, {c:l} = 3, {d:l} = 2
+R: {d} got there second.
+R: {d}.
+
+=== three-doors-rooms
+a = Oskar | Amara | Leon | Chloe | Yusuf
+b = Ada | Ola | Ned | Lee | Pat
+c = Priya | Jonas | Mei | Pedro | Aisha
+also: 3
+Q: Corridor with three rooms, door 1 at the stairs. {a} is not at the far end. {b} is in the room next to {c}, and {c} has the far end. Where is {b}?
+V: -- door 1 is at the stairs
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != 3
+    and abs({b:l} - {c:l}) = 1
+    and {c:l} = 3
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {b} is behind door 2.
+R: Door 2.
+
+=== breakfast-time-order
+a = Sofia | Hugo | Fatima | Dmitri | Nora
+b = Cara | Gus | Dev | Hana | Femi
+c = Zoe | Yuki | Wes | Uma | Noor
+d = Jule | Pablo | Liam | Maya | Tess
+also: 4
+Q: who ate breakfast last? {a}, {b}, {c} and {d} came down one after another. {b} came down after {d}. {a} came down before {d}. {c} came down before {a}.
+V: -- place 1 came down first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {b:l}
+    and {a:l} < {d:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 4, {c:l} = 1, {d:l} = 3
+R: {b} ate last.
+R: {b}.
+
+=== bus-driver-shifts
+a = Ines | Arjun | Nico | Bea | Vera
+b = Zainab | Lars | Emre | Joy | Ben
+c = Rosa | Tom | Elif | Marco | Sanne
+d = Lucia | Ravi | Greta | Tariq | Hanna
+also: 4
+Q: Four drivers share a bus: {a}, {b}, {c} and {d}. One takes the first shift, one the second, and so on. {c} is on right after {a}. {b} takes the last shift. {d} takes the first one. Which shift has {a}, 1 to 4?
+V: -- shift 1 is the first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} = {a:l} + 1
+    and {b:l} = 4
+    and {d:l} = 1
+A: {a:l} = 2, {b:l} = 4, {c:l} = 3, {d:l} = 1
+R: {a} has shift 2.
+R: The second one.
+
+=== heaviest-four-fish
+a = trout | salmon | cod | bass | pike
+b = carp | perch | eel | bream | tuna
+c = roach | minnow | sprat | tench | dace
+d = shark | marlin | ray | skate | halibut
+also: 4
+Q: Weighed the catch: the {c} was lighter than the {a}, and the {a} was lighter than the {b}. The {d} was the heaviest of all. Which was the lightest?
+V: -- place 1 is the heaviest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} > {a:l}
+    and {a:l} > {b:l}
+    and {d:l} = 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 4, {d:l} = 1
+R: The {c} was the lightest.
+R: The {c}.
+
+=== lemonade-sales-rank
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: Lemonade stand sales on Saturday: {b} sold more than {a}, and {a} sold more than {c}. Who sold the least?
+V: -- place 1 sold the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {c} sold the least.
+R: {c} did.
+
+=== pumpkin-contest
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Pumpkin contest at the fair. {c}'s pumpkin was bigger than {a}'s. {b}'s was bigger than {c}'s. Whose won the prize for the biggest?
+V: -- place 1 is the biggest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {b:l} < {c:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {b}'s won.
+R: {b}'s pumpkin was the biggest.
+
+=== choir-row-height
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: In the choir the shortest goes at the front. {c} is taller than {a}, and {b} is taller than {c}. Who stands at the front?
+V: -- place 1 is the shortest, at the front
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} stands at the front.
+R: {a}.
+
+=== gym-lifts-three
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: Who lifts the most? {b} lifts less than {a} but more than {c}.
+V: -- place 1 lifts the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {a} lifts the most.
+R: {a}, then {b}, then {c}.
+
+=== library-fines-order
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: Overdue books: {a} owes more than {c}. {a} owes less than {b}. who owes the least
+V: -- place 1 owes the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {c} owes the least.
+R: {c}.
+
+=== phone-battery-three
+a = phone | tablet | watch | laptop | kindle
+b = camera | speaker | torch | drone | headset
+c = radio | remote | console | mouse | lamp
+also: 3
+Q: Which gadget will die first: the {a}, the {b} or the {c}? The {a} has more charge than the {b}. The {c} has more charge than the {a}.
+V: -- place 1 has the most charge
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: The {b} will die first.
+R: The {b}.
+
+=== choose-a-row-seat
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Row of three theatre seats, 1 on the left. {a} sits left of {b}. {c} is not in the middle seat or seat 3. Which seat does {b} have?
+V: -- seat 1 is on the left
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} != 2
+    and {c:l} != 3
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {b} has seat 3.
+R: Seat 3.
+
+=== office-floor-three
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: The accountant sits above the designer, and the boss sits above the accountant, in a three storey office. They are {a}, {b} and {c}, in the order accountant {a}, designer {b}, boss {c}. Who is at the top?
+V: -- place 1 is the top floor
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {c} is at the top.
+R: {c}, the boss.
+
+=== pie-slices-biggest
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: Pie for three! {a} got a bigger slice than {b}. {b} got a bigger slice than {c}. Is {c} the one with the smallest slice?
+V: -- place 1 got the biggest slice
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: Yes, {c} got the smallest slice.
+R: Yes, {c} did.
+
+=== escape-room-times
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: Escape room records: {b} escaped faster than {c}, and {a} escaped slower than {c}. Which of {a}, {b} and {c} was the fastest?
+V: -- place 1 escaped the fastest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {c:l}
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {b} was the fastest.
+R: {b}.
+
+=== who-wakes-up-first-camp
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Camp morning: {a} is up before {c}, {c} is up before {b}. Who's the last one still in the sleeping bag?
+V: -- place 1 is up first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {b} is the last one up.
+R: {b}.
+
+=== second-tallest-tree
+a = oak | birch | pine | elm | ash
+b = maple | beech | willow | cedar | yew
+c = lime | alder | rowan | fir | larch
+also: 3
+Q: In the garden, the {b} is taller than the {c}. The {a} is shorter than the {c}. Which tree is second tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {c:l}
+    and {a:l} > {c:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: The {c} is second tallest.
+R: The {c}.
+
+=== trail-hike-rank-fast
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: Three of us hiked to the lodge. The slowest hiker was {a}. {c} got to the lodge before {b}. Who got there first?
+V: -- place 1 got to the lodge first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = 3
+    and {c:l} < {b:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} got there first.
+R: {c}.
+
+=== who-is-ahead-yes-no-two
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: {b} is behind {c} in the line, and {a} is behind {b}. Is {a} in front of {c}?
+V: -- place 1 is at the front
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {b:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: No, {c} is in front of {a}.
+R: No, {a} is at the back.
+
+=== friday-pizza-slices
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: Friday pizza: {a} ate more slices than {c}, and {b} ate fewer than {c}. Who ate the fewest?
+V: -- place 1 ate the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {b} ate the fewest.
+R: {b}.
+
+=== chess-simul
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Who finished lowest at the tournament: {a}, {b} or {c}? {c} finished above {b}. {b} finished above {a}.
+V: -- place 1 finished highest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {b:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {a} finished lowest.
+R: {a}.
+
+=== heaviest-bag-airport
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: My bag is lighter than {b}'s. {c}'s is lighter than mine. Mine is {a}'s. Whose bag is the heaviest?
+V: -- place 1 is the heaviest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b}'s bag is the heaviest.
+R: {b}'s.
+
+=== marbles-three-kids
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: {c} has more marbles than {b} but fewer than {a}. Who has the most marbles, {a}, {b} or {c}?
+V: -- place 1 has the most marbles
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} has the most.
+R: {a}.
+
+=== who-was-in-the-middle-race
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: Sack race. {a} came in just before {b}, who did not come in last. Who came in last, among {a}, {b} and {c}?
+V: -- place 1 came in first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = {a:l} + 1
+    and {b:l} != 3
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {c} came in last.
+R: {c}.
+
+=== deepest-lakes
+a = Garda | Tahoe | Como | Lugano | Maggiore
+b = Baikal | Tanganyika | Malawi
+c = Bled | Annecy | Lucerne | Zurich
+also: 3
+Q: Lake {b} is deeper than lake {a}. Lake {c} is shallower than lake {a}. Which lake is the deepest?
+V: -- place 1 is the deepest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {c:l} > {a:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: Lake {b} is the deepest.
+R: {b}.
+
+=== latest-train-arrival
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: whose train arrives last? {a}'s arrives before {c}'s and {b}'s arrives before {a}'s
+V: -- place 1 arrives first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {b:l} < {a:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {c}'s train arrives last.
+R: {c}'s.
+
+=== bread-loaf-prices
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: Three bakers, {a}, {b} and {c}, charge different prices for a loaf. {b} charges less than {a}. {c} charges less than {b}. Where should I buy the cheapest?
+V: -- place 1 charges the least
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {c:l} < {b:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: Buy it from {c}.
+R: {c} charges the least.
+
+=== birthday-cake-flavours
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+Q: The cakes were chocolate, lemon and carrot, and {a}, {b} and {c} ordered one each. {a} is allergic to nuts, so not the carrot, and doesn't like lemon. {c} picked neither chocolate nor carrot. Which cake was {c}'s?
+V: type Cake is chocolate or lemon or carrot
+answer find {a:l}, {b:l}, {c:l} in Cake
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != carrot
+    and {a:l} != lemon
+    and {c:l} != chocolate
+    and {c:l} != carrot
+A: {a:l} = chocolate, {b:l} = carrot, {c:l} = lemon
+R: {c}'s cake was the lemon one.
+R: Lemon.
+
+=== boat-colours-three
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+Q: Marina: three boats painted white, blue and orange. {b}'s boat isn't blue or orange. {a}'s isn't white and {c}'s isn't blue. whose is the orange one?
+V: type Paint is white or blue or orange
+answer find {a:l}, {b:l}, {c:l} in Paint
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != blue
+    and {b:l} != orange
+    and {a:l} != white
+    and {c:l} != blue
+A: {a:l} = blue, {b:l} = white, {c:l} = orange
+R: {c}'s is the orange one.
+R: {c}'s.
+
+=== fair-ride-tickets
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: At the fair {a}, {b} and {c} each choose a different ride: carousel, ferris wheel or dodgems. {a} is scared of heights. {b} wants something with a wheel to steer. What does {c} ride?
+V: type Ride is carousel or ferris or dodgems
+answer find {a:l}, {b:l}, {c:l} in Ride
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != ferris
+    and {b:l} = dodgems
+    and {a:l} != dodgems
+A: {a:l} = carousel, {b:l} = dodgems, {c:l} = ferris
+R: {c} rides the ferris wheel.
+R: The ferris wheel.
+
+=== morning-routine-three
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+Q: {a}, {b} and {c} share a flat, and each takes one chore: bins, dishes or hoovering. {a} does neither the dishes nor the hoovering. {b} refuses bins and hoovering. What's {c}'s job?
+V: type Chore is bins or dishes or hoovering
+answer find {a:l}, {b:l}, {c:l} in Chore
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != dishes
+    and {b:l} != bins
+    and {b:l} != hoovering
+    and {a:l} != hoovering
+A: {a:l} = bins, {b:l} = dishes, {c:l} = hoovering
+R: {c} does the hoovering.
+R: Hoovering.
+
+=== car-park-levels
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+Q: Each of {a}, {b} and {c} parked on a different level, ground, roof or basement. {a} didn't park underground and didn't park on the roof. {c} doesn't like the roof. Who parked on the roof?
+V: type Level is ground or roof or basement
+answer find {a:l}, {b:l}, {c:l} in Level
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != basement
+    and {a:l} != roof
+    and {c:l} != roof
+A: {a:l} = ground, {b:l} = roof, {c:l} = basement
+R: {b} parked on the roof.
+R: {b} did.
+
+=== which-language-spoken
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+Q: Three exchange students {a}, {b}, {c} come from Spain, Japan and Egypt. {b} speaks Arabic and so isn't from Spain or Japan. {a} doesn't come from Japan. Where does {c} come from?
+V: type Country is spain or japan or egypt
+answer find {a:l}, {b:l}, {c:l} in Country
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = egypt
+    and {a:l} != japan
+A: {a:l} = spain, {b:l} = egypt, {c:l} = japan
+R: {c} comes from Japan.
+R: Japan.
+
+=== who-has-the-torch
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: Camping gear: one carries the tent, one the stove and one the torch, {a}, {b} and {c} in some order. {a} is too weak for the tent. {b} knows about cooking. {c} carries neither the torch nor the stove. Who gets the torch?
+V: type Gear is tent or stove or torch
+answer find {a:l}, {b:l}, {c:l} in Gear
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != tent
+    and {b:l} = stove
+    and {c:l} != stove
+    and {c:l} != torch
+A: {a:l} = torch, {b:l} = stove, {c:l} = tent
+R: {a} gets the torch.
+R: {a}.
+
+=== pets-at-the-vet-4
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Priya | Jonas | Mei | Pedro | Aisha
+d = Sofia | Hugo | Fatima | Dmitri | Nora
+Q: At the vet were a cat, a dog, a parrot and a turtle, owned by {a}, {b}, {c} and {d}. {a}'s pet has wings. {b}'s pet isn't a cat or a parrot. {c}'s pet isn't a dog or a cat. Whose pet is the cat?
+V: type Pet is cat or dog or parrot or turtle
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Pet
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = parrot
+    and {b:l} != cat
+    and {b:l} != parrot
+    and {c:l} != dog
+    and {c:l} != cat
+    and {b:l} != turtle
+A: {a:l} = parrot, {b:l} = dog, {c:l} = turtle, {d:l} = cat
+R: {d}'s pet is the cat.
+R: {d}'s.
+
+=== office-desk-four
+a = Cara | Gus | Dev | Hana | Femi
+b = Zoe | Yuki | Wes | Uma | Noor
+c = Ines | Arjun | Nico | Bea | Vera
+d = Jule | Pablo | Liam | Maya | Tess
+Q: New office with desks by the window, the door, the plant and the printer for {a}, {b}, {c} and {d}. {a} wants quiet, so not the printer or the door. {b} is allergic to plants and hates the draught by the door. {c} sits at the window. Where does {d} end up?
+V: type Desk is window or door or plant or printer
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Desk
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != printer
+    and {a:l} != door
+    and {b:l} != plant
+    and {c:l} = window
+    and {a:l} != window
+    and {b:l} != door
+A: {a:l} = plant, {b:l} = printer, {c:l} = window, {d:l} = door
+R: {d} ends up by the door.
+R: By the door.
+
+=== menu-choices-four
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+Q: Four colleagues, {a}, {b}, {c} and {d}, order four different starters, soup, prawns, salad and bread. {a} orders soup. {b} won't eat shellfish and doesn't want bread. {c} has no bread and no salad. Which starter does {d} order?
+V: type Starter is soup or prawns or salad or bread
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Starter
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = soup
+    and {b:l} != prawns
+    and {b:l} != bread
+    and {c:l} != salad
+    and {c:l} != soup
+    and {c:l} != bread
+A: {a:l} = soup, {b:l} = salad, {c:l} = prawns, {d:l} = bread
+R: {d} orders the bread.
+R: Bread.
+
+=== tournament-seeding-four
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+also: 4
+Q: Who is third? {a} is the best of the four, {d} beats {b}, and {b} beats {c}. They are {a}, {b}, {c} and {d}.
+V: -- place 1 is the best
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = 1
+    and {d:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 4, {d:l} = 2
+R: {b} is third.
+R: {b}.
+
+=== the-four-heights-gap
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+also: 4
+Q: Out of {a}, {b}, {c} and {d}, {b} is the shortest and {c} is the tallest. {a} is shorter than {d}. Is {d} the second tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} = 4
+    and {c:l} = 1
+    and {a:l} > {d:l}
+A: {a:l} = 3, {b:l} = 4, {c:l} = 1, {d:l} = 2
+R: Yes, {d} is the second tallest.
+R: Yes.
+
+=== long-jump-four-jumpers
+a = Jule | Pablo | Liam | Maya | Tess
+b = Ines | Arjun | Nico | Bea | Vera
+c = Zainab | Lars | Emre | Joy | Ben
+d = Lucia | Ravi | Greta | Tariq | Hanna
+also: 4
+Q: Long jump. {c} jumped further than {d}. {a} jumped further than {b}. {c} jumped less than {a}. {d} was the worst. Who is the best of the four?
+V: -- place 1 jumped the furthest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} < {d:l}
+    and {a:l} < {b:l}
+    and {a:l} < {c:l}
+    and {b:l} > {c:l}
+    and {d:l} = 4
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2, {d:l} = 4
+R: {a} is the best.
+R: {a}.
+
+=== music-class-seating-4
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+d = Priya | Jonas | Mei | Pedro | Aisha
+also: 4
+Q: Chairs 1 to 4 in a row. {d} is in chair 1, {a} is in chair 3, and {c} is in the chair next to {a} but not next to {d}. Where is {b}?
+V: -- chair 1 is at the left
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} = 1
+    and {a:l} = 3
+    and abs({c:l} - {a:l}) = 1
+    and abs({c:l} - {d:l}) != 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 4, {d:l} = 1
+R: {b} is in chair 2.
+R: Chair 2.
+
+=== kids-hop-order
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+d = Zainab | Lars | Emre | Joy | Ben
+also: 4
+Q: The hopscotch game: {b} goes before {a} and {a} goes before {d}, so who goes last? {c} had the very first go.
+V: -- place 1 had the first go
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} < {a:l}
+    and {a:l} < {d:l}
+    and {c:l} = 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1, {d:l} = 4
+R: {d} goes last.
+R: {d}.
+
+=== relay-three-legs-second
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: Relay of three. {c} hands over to {a}, and {a} hands over to {b}. Who runs the middle leg?
+V: -- leg 1 starts the relay
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = {c:l} + 1
+    and {b:l} = {a:l} + 1
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {a} runs the middle leg.
+R: {a}.
+Q: so who finishes it?
+V: -- leg 1 starts the relay
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = {c:l} + 1
+    and {b:l} = {a:l} + 1
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {b} finishes it.
+
+=== cookie-jar-raid
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: who ate the most cookies? {a}, {b} and {c} all raided the jar. {b} ate fewer than {c}. {a} ate fewer than {b}.
+V: -- place 1 ate the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {b:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} ate the most.
+R: {c}.
+
+=== old-english-plain-first
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: Please say which person is first. {b} is before {a}. {c} is after {a}.
+V: -- place 1 is first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {c:l} > {a:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} is first.
+R: {b}.
+
+=== runner-ups-podium
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Rosa | Tom | Elif | Marco | Sanne
+also: 4
+Q: Nobody in the top three of the cake contest was {d}. {a} took the gold medal. {c} was ahead of {b}. Who got the silver, out of {a}, {b}, {c} and {d}?
+V: -- place 1 got the gold
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} = 4
+    and {a:l} = 1
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2, {d:l} = 4
+R: {c} got the silver.
+R: {c}.
+
+=== newest-houses-street
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+d = Zoe | Yuki | Wes | Uma | Noor
+also: 4
+Q: Our street's four oldest families are {a}, {b}, {c} and {d}. {a}'s family has been here longer than {c}'s, who have been here longer than {b}'s. {d}'s family came before {a}'s. Which family came to the street first?
+V: -- place 1 has been here the longest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+    and {d:l} < {a:l}
+A: {a:l} = 2, {b:l} = 4, {c:l} = 3, {d:l} = 1
+R: {d}'s family came first.
+R: {d}'s.
+
+=== two-follow-ups-three
+a = Jule | Pablo | Liam | Maya | Tess
+b = Ines | Arjun | Nico | Bea | Vera
+c = Rosa | Tom | Elif | Marco | Sanne
+also: 3
+Q: {a} sat between {b} and {c} on the bus, and {b} was by the window on the left. Who sat on the right?
+V: -- seat 1 is by the window on the left
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = 1
+    and abs({a:l} - {b:l}) = 1
+    and abs({a:l} - {c:l}) = 1
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {c} sat on the right.
+R: {c}.
+Q: and who sat in the middle?
+V: -- seat 1 is by the window on the left
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = 1
+    and abs({a:l} - {b:l}) = 1
+    and abs({a:l} - {c:l}) = 1
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {a} sat in the middle.
+
+=== whos-last-of-four-shopping
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+also: 4
+Q: Till queue, front to back. {a} stands directly behind {b}. {c} stands directly behind {a}. {d} is first. Who is at the back?
+V: -- place 1 is at the front
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = {b:l} + 1
+    and {c:l} = {a:l} + 1
+    and {d:l} = 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 4, {d:l} = 1
+R: {c} is at the back.
+R: {c}.
+
+=== matching-lazy-weekend-4
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+Q: Weekend plans, one each for {a}, {b}, {c} and {d}: hiking, reading, gaming or cooking. {a} stays indoors but not with a book or a controller. {b} wants fresh air. {c} is going to read. What is {d} doing?
+V: type Plan is hiking or reading or gaming or cooking
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Plan
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != hiking
+    and {a:l} != reading
+    and {a:l} != gaming
+    and {b:l} = hiking
+    and {c:l} = reading
+A: {a:l} = cooking, {b:l} = hiking, {c:l} = reading, {d:l} = gaming
+R: {d} is gaming.
+R: Gaming.
+
+=== matching-who-got-which-seat-airplane
+a = Oskar | Amara | Leon | Chloe | Yusuf
+b = Priya | Jonas | Mei | Pedro | Aisha
+c = Sofia | Hugo | Fatima | Dmitri | Nora
+Q: Flight booking, window, middle and aisle for {a}, {b} and {c}. {a} gets sick if not by the window, so {a} has the window. {c} needs to get up often. Where does {b} sit?
+V: type Seat is window or middle or aisle
+answer find {a:l}, {b:l}, {c:l} in Seat
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = window
+    and {c:l} = aisle
+A: {a:l} = window, {b:l} = middle, {c:l} = aisle
+R: {b} sits in the middle.
+R: In the middle.
+
+=== mixed-up-lunch-boxes-3
+a = Cara | Gus | Dev | Hana | Femi
+b = Zoe | Yuki | Wes | Uma | Noor
+c = Ines | Arjun | Nico | Bea | Vera
+Q: Mixed-up lunch boxes on the shelf: green, pink and grey. {a}'s is not grey, and not pink. {b}'s isn't pink either. Which box is {c}'s?
+V: type Colour is green or pink or grey
+answer find {a:l}, {b:l}, {c:l} in Colour
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != grey
+    and {a:l} != pink
+    and {b:l} != pink
+A: {a:l} = green, {b:l} = grey, {c:l} = pink
+R: {c}'s box is pink.
+R: Pink.
+
+=== which-kid-which-instrument-4
+a = Jule | Pablo | Liam | Maya | Tess
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Priya | Jonas | Mei | Pedro | Aisha
+Q: A band of four kids, {a}, {b}, {c} and {d}, with drums, guitar, bass and keys. {a} is the loud one, so drums. {b} doesn't play bass or guitar. {c} plays something with strings, but not the guitar. Who plays the bass?
+V: type Instrument is drums or guitar or bass or keys
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Instrument
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = drums
+    and {b:l} != bass
+    and {b:l} != guitar
+    and {c:l} != keys
+    and {c:l} != drums
+    and {c:l} != guitar
+A: {a:l} = drums, {b:l} = keys, {c:l} = bass, {d:l} = guitar
+R: {c} plays the bass.
+R: {c} does.
+
+=== five-guests-chairs-order
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+e = Ivo | Lena | Pia | Omar | Nia
+also: 5
+Q: At the long table, chairs 1 to 5 from the head. {a} sits at the head, {e} at the foot. {b} is next to {a}. {d} is next to {e}. Where does {c} sit?
+V: -- chair 1 is at the head
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {a:l} = 1
+    and {e:l} = 5
+    and abs({b:l} - {a:l}) = 1
+    and abs({d:l} - {e:l}) = 1
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3, {d:l} = 4, {e:l} = 5
+R: {c} sits in chair 3.
+R: Chair 3, in the middle.
+
+=== five-friends-weights
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+e = Ines | Arjun | Nico | Bea | Vera
+also: 5
+Q: Five friends on the scales. {c} is the lightest. {d} is heavier than {a}. {b} is heavier than {d}. {e} is the heaviest. Who is the third lightest? (names: {a}, {b}, {c}, {d}, {e})
+V: -- place 1 is the lightest
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {c:l} = 1
+    and {a:l} < {d:l}
+    and {d:l} < {b:l}
+    and {e:l} = 5
+A: {a:l} = 2, {b:l} = 4, {c:l} = 1, {d:l} = 3, {e:l} = 5
+R: {d} is the third lightest.
+R: {d}.
+
+=== five-planting-days
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+e = Oskar | Amara | Leon | Chloe | Yusuf
+also: 5
+Q: Five new neighbours arrived in turn: {a}, {b}, {c}, {d} and {e}. {e} came first. {d} came last. {b} came before {c}. {a} came after {c}. Who moved in third?
+V: -- place 1 moved in first
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {e:l} = 1
+    and {d:l} = 5
+    and {b:l} < {c:l}
+    and {c:l} < {a:l}
+A: {a:l} = 4, {b:l} = 2, {c:l} = 3, {d:l} = 5, {e:l} = 1
+R: {c} moved in third.
+R: {c}.
+
+=== horse-race-five
+a = Misty | Bella | Duke | Comet | Rusty
+b = Storm | Blaze | Pepper | Shadow | Ginger
+c = Spirit | Dancer | Flash | Honey | Ranger
+d = Zorro | Sunny | Cloud | Pixie | Bandit
+e = Domino | Hero | Jewel | Maple | Rocket
+also: 5, 4
+Q: Horses in the 3 o'clock race: {a}, {b}, {c}, {d} and {e}. {a} finished just ahead of {b}, who was fourth. {c} came last. {d} won. Where did {e} finish?
+V: -- place 1 won
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {b:l} = {a:l} + 1
+    and {b:l} = 4
+    and {c:l} = 5
+    and {d:l} = 1
+A: {a:l} = 3, {b:l} = 4, {c:l} = 5, {d:l} = 1, {e:l} = 2
+R: {e} finished second.
+R: Second.
+
+=== bowling-night-scores
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+also: 4
+Q: Bowling night with {a}, {b}, {c} and {d}. {c} topped the scores. {a} beat {d} but lost to {b}. Who came last?
+V: -- place 1 had the top score
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} = 1
+    and {a:l} < {d:l}
+    and {b:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1, {d:l} = 4
+R: {d} came last.
+R: {d}.
+
+=== grocery-bags-weight
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Three bags in the hall belong to {a}, {b} and {c}. {a}'s bag is heavier than {b}'s, and {b}'s is heavier than {c}'s. Whose is the lightest?
+V: -- place 1 is the heaviest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {c}'s bag is the lightest.
+R: {c}'s.
+
+=== train-carriage-middle
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+d = Zainab | Lars | Emre | Joy | Ben
+also: 4
+Q: Four friends booked carriages 1 to 4: {a}, {b}, {c} and {d}. {a} and {b} are in neighbouring carriages. {c} is in carriage 1 and {d} in carriage 4. {a} is closer to {c} than {b} is. Which carriage is {b} in?
+V: -- carriage 1 is the front
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and abs({a:l} - {b:l}) = 1
+    and {c:l} = 1
+    and {d:l} = 4
+    and {a:l} < {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4
+R: {b} is in carriage 3.
+R: Carriage 3.
+
+=== swimming-heats-3
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Priya | Jonas | Mei | Pedro | Aisha
+also: 3
+Q: heat results: {b} touched before {a}. {a} touched before {c}. who was the slowest
+V: -- place 1 touched first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {c} was the slowest.
+R: {c}.
+
+=== who-comes-before-lunch-order
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+also: 4
+Q: In the canteen queue {a} stands right behind {d}, {b} is at the front, and {c} is last. Who is third?
+V: -- place 1 is at the front
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = {d:l} + 1
+    and {b:l} = 1
+    and {c:l} = 4
+A: {a:l} = 3, {b:l} = 1, {c:l} = 4, {d:l} = 2
+R: {a} is third.
+R: {a}.
+
+=== puppies-weight-4
+a = Rex | Milo | Bella | Luna | Coco
+b = Ziggy | Poppy | Rocky | Maisie | Tilly
+c = Pepper | Ruby | Teddy | Willow | Finn
+d = Hazel | Jasper | Misty | Oscar | Daisy
+also: 4
+Q: Litter of four, {a}, {b}, {c} and {d}. {b} is the runt. {c} is heavier than {d}. {a} is heavier than {c}. Who's the biggest?
+V: -- place 1 is the heaviest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} = 4
+    and {c:l} < {d:l}
+    and {a:l} < {c:l}
+A: {a:l} = 1, {b:l} = 4, {c:l} = 2, {d:l} = 3
+R: {a} is the biggest.
+R: {a}.
+
+=== waiters-tips-order
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: tips this evening: {c} got more than {a} and {b} got more than {c}. who has the least?
+V: -- place 1 got the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {b:l} < {c:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {a} has the least.
+R: {a}.
+
+=== cheese-aging-oldest
+a = brie | cheddar | gouda | edam | feta
+b = stilton | gruyere | manchego | parmesan | havarti
+c = camembert | ricotta | halloumi | mozzarella | paneer
+also: 3
+Q: The cheese board: the {c} is younger than the {a}, and the {b} is older than the {a}. Which is the oldest?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} > {a:l}
+    and {b:l} < {a:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: The {b} is the oldest.
+R: The {b}.
+
+=== ski-lift-chairs
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+d = Zainab | Lars | Emre | Joy | Ben
+also: 4
+Q: Chair lift, first chair is 1. {a} took the chair after {b}'s. {c} rode before {b}. {d} went last. Which chair did {a} get?
+V: -- chair 1 goes first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = {b:l} + 1
+    and {c:l} < {b:l}
+    and {d:l} = 4
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1, {d:l} = 4
+R: {a} got chair 3.
+R: Chair 3.
+
+=== old-friends-ranking
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Rosa | Tom | Elif | Marco | Sanne
+d = Ada | Ola | Ned | Lee | Pat
+also: 4
+Q: of {a}, {b}, {c} and {d}, who is the second youngest? {c} is older than {a}. {a} is older than {d}. {b} is the oldest.
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} < {a:l}
+    and {a:l} < {d:l}
+    and {b:l} = 1
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2, {d:l} = 4
+R: {a} is the second youngest.
+R: {a}.
+
+=== mountain-heights-peaks
+a = Fuji | Elbrus | Rainier | Blanc | Olympus
+b = Everest | Kenya | Cook | Etna | Hood
+c = Ararat | Snowdon | Vesuvius | Table | Matterhorn
+also: 3
+Q: Which of the peaks {a}, {b} and {c} is the lowest? {b} is higher than {a} and {a} is higher than {c}.
+V: -- place 1 is the highest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {c} is the lowest.
+R: {c}.
+
+=== taxi-ranks-queue
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: Three cabs wait at the rank, {a}'s, {b}'s and {c}'s. {b}'s is not the first cab and not the last. {c}'s is in front of {a}'s. Which cab takes the next fare?
+V: -- place 1 is at the front
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} = 2
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c}'s cab does.
+R: {c}'s.
+
+=== tidy-shelf-colours
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+Q: Three mugs, one red, one blue and one white, belong to {a}, {b} and {c}. {a} only uses the warm colour. {b} doesn't like white. What's the colour of {c}'s mug?
+V: type Colour is red or blue or white
+answer find {a:l}, {b:l}, {c:l} in Colour
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = red
+    and {b:l} != white
+A: {a:l} = red, {b:l} = blue, {c:l} = white
+R: {c}'s mug is white.
+R: White.
+
+=== train-ticket-class
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+Q: Three tickets, first class, second class and standing. {a} booked the cheapest. {c} did not pay for first class. {b} got which?
+V: type Ticket is first or second or standing
+answer find {a:l}, {b:l}, {c:l} in Ticket
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = standing
+    and {c:l} != first
+A: {a:l} = standing, {b:l} = first, {c:l} = second
+R: {b} got first class.
+R: First class.
+
+=== homework-subjects-3
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: Homework: {a}, {b} and {c} each take one subject, maths, history or science. {a} can't bear maths or history. {c} is bad at maths. So who does maths?
+V: type Subject is maths or history or science
+answer find {a:l}, {b:l}, {c:l} in Subject
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != maths
+    and {a:l} != history
+    and {c:l} != maths
+A: {a:l} = science, {b:l} = maths, {c:l} = history
+R: {b} does maths.
+R: {b} does.
+
+=== tea-coffee-orders-four
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+Q: At the meeting {a}, {b}, {c} and {d} get tea, coffee, water and cocoa. {a} doesn't drink hot drinks. {b} wants caffeine but no tea. {c} takes cocoa. What does {d} get?
+V: type Drink is tea or coffee or water or cocoa
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Drink
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = water
+    and {b:l} = coffee
+    and {c:l} = cocoa
+A: {a:l} = water, {b:l} = coffee, {c:l} = cocoa, {d:l} = tea
+R: {d} gets the tea.
+R: Tea.
+
+=== short-order-three
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: {a} older than {b}, {b} older than {c}. oldest?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {a} is the oldest.
+R: {a}.
+
+=== quick-lineup-four
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+also: 4
+Q: {a} is first, {b} is last, {c} is before {d}. Who's third, {c} or {d}?
+V: -- place 1 is first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = 1
+    and {b:l} = 4
+    and {c:l} < {d:l}
+A: {a:l} = 1, {b:l} = 4, {c:l} = 2, {d:l} = 3
+R: {d} is third.
+R: {d}.
+
+=== waiter-delivery-three
+a = Jule | Pablo | Liam | Maya | Tess
+b = Ines | Arjun | Nico | Bea | Vera
+c = Zainab | Lars | Emre | Joy | Ben
+also: 3
+Q: The waiter served {b} after {a}, but before {c}. Who was served first?
+V: -- place 1 was served first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {a} was served first.
+R: {a}.
+
+=== fastest-typist
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: Typing test, words per minute. {c} typed slower than {b} and faster than {a}. Who's the fastest of {a}, {b} and {c}?
+V: -- place 1 is the fastest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} > {b:l}
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {b} is the fastest.
+R: {b}.
+
+=== wall-heights-pencil-marks
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Priya | Jonas | Mei | Pedro | Aisha
+c = Sofia | Hugo | Fatima | Dmitri | Nora
+d = Cara | Gus | Dev | Hana | Femi
+also: 4
+Q: On the doorframe the pencil marks go up in order. {a}'s mark is above {b}'s. {c}'s is below {b}'s. {d}'s is the top one. Whose mark is the bottom one?
+V: -- place 1 is the top mark
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {b:l}
+    and {c:l} > {b:l}
+    and {d:l} = 1
+A: {a:l} = 2, {b:l} = 3, {c:l} = 4, {d:l} = 1
+R: {c}'s mark is the bottom one.
+R: {c}'s.
+
+=== sofa-three-seats
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+also: 3
+Q: Movie night on the sofa for {a}, {b} and {c}, three seats, 1 on the left. {c} is on the right end. {a} isn't next to {c}. Who's in seat 2?
+V: -- seat 1 is on the left
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} = 3
+    and abs({a:l} - {c:l}) != 1
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {b} is in seat 2.
+R: {b}.
+
+=== the-driver-and-passengers
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+Q: In the car, driver, front passenger, and two in the back. Roles: driver, front, backleft and backright. {a} drives. {b} sits in front. {c} sits behind the driver, on the left. Where does {d} sit?
+V: type Seat is driver or front or backleft or backright
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Seat
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = driver
+    and {b:l} = front
+    and {c:l} = backleft
+A: {a:l} = driver, {b:l} = front, {c:l} = backleft, {d:l} = backright
+R: {d} sits in the back right.
+R: Back right.
+
+=== choose-lanes-bowling-4
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+Q: Four lanes at the bowling alley, painted red, green, blue and yellow, for {a}, {b}, {c} and {d}. {a} won't take red or green. {b} likes yellow. {c} dislikes blue and red. Which lane goes to {d}?
+V: type Lane is red or green or blue or yellow
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Lane
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} != red
+    and {a:l} != green
+    and {b:l} = yellow
+    and {c:l} != blue
+    and {c:l} != red
+A: {a:l} = blue, {b:l} = yellow, {c:l} = green, {d:l} = red
+R: {d} gets the red lane.
+R: Red.
+
+=== which-job-three-nurse
+a = Jule | Pablo | Liam | Maya | Tess
+b = Ines | Arjun | Nico | Bea | Vera
+c = Zainab | Lars | Emre | Joy | Ben
+Q: {a}, {b} and {c} work as a nurse, a driver and a clerk. {b} is neither nurse nor clerk. {c} hates paperwork. So what does {c} do?
+V: type Job is nurse or driver or clerk
+answer find {a:l}, {b:l}, {c:l} in Job
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != clerk
+    and {c:l} != clerk
+    and {b:l} != nurse
+A: {a:l} = clerk, {b:l} = driver, {c:l} = nurse
+R: {c} is the nurse.
+R: A nurse.
+
+=== which-flat-floor-3
+a = Ada | Ola | Ned | Lee | Pat
+b = Rosa | Tom | Elif | Marco | Sanne
+c = Lucia | Ravi | Greta | Tariq | Hanna
+also: 3
+Q: A block of three flats: {c} lives above {a}, and {b} lives below {a}. Who lives on the top floor?
+V: -- place 1 is the top floor
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {a:l}
+    and {b:l} > {a:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {c} lives on the top floor.
+R: {c}.
+
+=== fastest-ever-record
+a = Oskar | Amara | Leon | Chloe | Yusuf
+b = Priya | Jonas | Mei | Pedro | Aisha
+c = Sofia | Hugo | Fatima | Dmitri | Nora
+d = Cara | Gus | Dev | Hana | Femi
+also: 4
+Q: The club records: {d} is quicker than {c}, {c} is quicker than {a} and {a} is quicker than {b}. Who holds the record?
+V: -- place 1 is the quickest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {c:l}
+    and {c:l} < {a:l}
+    and {a:l} < {b:l}
+A: {a:l} = 3, {b:l} = 4, {c:l} = 2, {d:l} = 1
+R: {d} holds the record.
+R: {d}.
+
+=== pizza-toppings-three
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: Pizza night. {a}, {b} and {c} each get a different topping, ham, olives or mushrooms. {a} is vegetarian and hates olives. {b} is allergic to fungi and hates olives. Which topping for {c}?
+V: type Topping is ham or olives or mushrooms
+answer find {a:l}, {b:l}, {c:l} in Topping
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != ham
+    and {b:l} != mushrooms
+    and {b:l} != olives
+    and {a:l} != olives
+A: {a:l} = mushrooms, {b:l} = ham, {c:l} = olives
+R: {c} gets the olives.
+R: Olives.
+
+=== who-arrives-first-conference
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+also: 4
+Q: At the conference {c} registered right after {b}. {d} registered before {a}. {b} registered before {d}. Who registered last?
+V: -- place 1 registered first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {c:l} = {b:l} + 1
+    and {d:l} < {a:l}
+    and {b:l} < {d:l}
+A: {a:l} = 4, {b:l} = 1, {c:l} = 2, {d:l} = 3
+R: {a} registered last.
+R: {a}.
+
+=== rowing-crew-seats-4
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Ada | Ola | Ned | Lee | Pat
+also: 4
+Q: Rowing boat, seats 1 (bow) to 4 (stern). {d} sits in the bow. {a} sits right behind {d}. {c} is in the stern. Where is {b}?
+V: -- seat 1 is the bow
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} = 1
+    and {a:l} = {d:l} + 1
+    and {c:l} = 4
+A: {a:l} = 2, {b:l} = 3, {c:l} = 4, {d:l} = 1
+R: {b} is in seat 3.
+R: Seat 3.
+
+=== hot-dog-eating-3
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Hot dog contest! {a} ate fewer than {b} but more than {c}. Who won?
+V: -- place 1 ate the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {a:l} < {c:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} won.
+R: {b}.
+
+=== morning-bus-four-stops
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+d = Zainab | Lars | Emre | Joy | Ben
+also: 4
+Q: Who boards the bus at the second stop? {a} boards before {b}. {c} boards before {a}. {d} boards after {b}.
+V: -- stop 1 is the first stop
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+    and {d:l} > {b:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4
+R: {a} boards at the second stop.
+R: {a}.
+
+=== first-prize-tombola
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: Tombola draw order: {c}'s ticket came out right before {a}'s. {b}'s ticket was the last. Whose came out first?
+V: -- place 1 came out first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = {c:l} + 1
+    and {b:l} = 3
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {c}'s ticket came out first.
+R: {c}'s.
+
+=== tallest-giraffe
+a = Gigi | Zuri | Tana | Kito | Amani
+b = Jabari | Nia | Sefu | Imani | Zola
+c = Baraka | Neema | Juma | Faraja | Tumaini
+also: 3
+Q: Zoo giraffes: {a} is taller than {c}, {b} is shorter than {c}. Who is the tallest of the three?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {b:l} > {c:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} is the tallest.
+R: {a}.
+
+=== sunday-bake-five-order
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+e = Ines | Arjun | Nico | Bea | Vera
+also: 5
+Q: Judging the bakes of {a}, {b}, {c}, {d} and {e}. {c} was better than {a}. {a} was better than {e}. {e} was better than {d}. {b} was the winner. Who came fourth?
+V: -- place 1 is the best
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {c:l} < {a:l}
+    and {a:l} < {e:l}
+    and {e:l} < {d:l}
+    and {b:l} = 1
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2, {d:l} = 5, {e:l} = 4
+R: {e} came fourth.
+R: {e}.
+
+=== matching-gym-classes
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Ada | Ola | Ned | Lee | Pat
+Q: Gym classes: yoga, spin and boxing, and {a}, {b} and {c} each go to a different one. {a} dislikes anything with a bike. {c} dislikes yoga. {b} signed up for boxing. Which class is {c}'s?
+V: type Class is yoga or spin or boxing
+answer find {a:l}, {b:l}, {c:l} in Class
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != spin
+    and {c:l} != yoga
+    and {b:l} = boxing
+A: {a:l} = yoga, {b:l} = boxing, {c:l} = spin
+R: {c}'s class is spin.
+R: Spin.
+
+=== matching-school-bags-4
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+d = Priya | Jonas | Mei | Pedro | Aisha
+Q: Four school bags in red, blue, green and pink, owned by {a}, {b}, {c} and {d}. {a} has the red one. {b} has no pink and no green. {c} has no blue and no pink. What does {d} carry?
+V: type Colour is red or blue or green or pink
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Colour
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = red
+    and {b:l} != pink
+    and {b:l} != green
+    and {c:l} != blue
+    and {c:l} != pink
+A: {a:l} = red, {b:l} = blue, {c:l} = green, {d:l} = pink
+R: {d} carries the pink one.
+R: The pink bag.
+
+=== beach-day-towels
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: Three towels, striped, spotty and plain, for {a}, {b} and {c}. {a} wants something simple. {b} hates spots. Which one is {c}'s?
+V: type Towel is striped or spotty or plain
+answer find {a:l}, {b:l}, {c:l} in Towel
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = plain
+    and {b:l} != spotty
+A: {a:l} = plain, {b:l} = striped, {c:l} = spotty
+R: {c}'s is the spotty one.
+R: Spotty.
+
+=== speed-skating-four
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+d = Zoe | Yuki | Wes | Uma | Noor
+also: 4
+Q: Speed skating, lane results for {a}, {b}, {c} and {d}. {a} finished before {c}. {c} finished before {b}. {b} finished before {d}. Where did {c} come?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+    and {b:l} < {d:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2, {d:l} = 4
+R: {c} came second.
+R: Second.
+
+=== who-is-closest-to-the-door
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Rosa | Tom | Elif | Marco | Sanne
+also: 3
+Q: Seats 1, 2 and 3 with 1 next to the door. {a} sits closer to the door than {b}. {b} sits closer than {c}. Who is next to the door?
+V: -- seat 1 is next to the door
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {b:l}
+    and {b:l} < {c:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: {a} is next to the door.
+R: {a}.
+
+=== last-of-the-gang-4
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+also: 4
+Q: {b} came out of the cinema before {a} but after {c}. {d} came out before {c}. Who's the last one out?
+V: -- place 1 came out first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} < {a:l}
+    and {b:l} > {c:l}
+    and {d:l} < {c:l}
+A: {a:l} = 4, {b:l} = 3, {c:l} = 2, {d:l} = 1
+R: {a} is the last one out.
+R: {a}.
+
+=== best-view-balcony
+a = Jule | Pablo | Liam | Maya | Tess
+b = Ines | Arjun | Nico | Bea | Vera
+c = Zainab | Lars | Emre | Joy | Ben
+Q: Balcony, three spots: the corner, the middle and the edge. {a} and {b} and {c}. {a} wants the corner. {c} doesn't want the edge. Who gets the middle?
+V: type Spot is corner or middle or edge
+answer find {a:l}, {b:l}, {c:l} in Spot
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = corner
+    and {c:l} != edge
+A: {a:l} = corner, {b:l} = edge, {c:l} = middle
+R: {c} gets the middle.
+R: {c}.
+
+=== trio-pet-fur
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+Q: {a}, {b} and {c} have a hamster, a snake and a gecko, one each. {a}'s has fur. {b} won't keep the snake. Which pet is {c}'s?
+V: type Pet is hamster or snake or gecko
+answer find {a:l}, {b:l}, {c:l} in Pet
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = hamster
+    and {b:l} != snake
+A: {a:l} = hamster, {b:l} = gecko, {c:l} = snake
+R: {c} has the snake.
+R: The snake.
+
+=== quiet-library-seats
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+also: 4
+Q: Library table with seats 1 to 4. {a} and {b} sit next to each other. {c} sits in seat 1. {d} is in seat 2. Which seat has {b}, if {a} is next to {d}?
+V: -- seat 1 is by the window
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and abs({a:l} - {b:l}) = 1
+    and {c:l} = 1
+    and {d:l} = 2
+    and abs({a:l} - {d:l}) = 1
+A: {a:l} = 3, {b:l} = 4, {c:l} = 1, {d:l} = 2
+R: {b} has seat 4.
+R: Seat 4.
+
+=== hockey-goals-rank
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+also: 4
+Q: Season goals for {a}, {b}, {c}, {d}. {a} scored the most. {d} scored more than {b}. {c} scored more than {d}. Who scored the fewest?
+V: -- place 1 scored the most
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = 1
+    and {d:l} < {b:l}
+    and {c:l} < {d:l}
+A: {a:l} = 1, {b:l} = 4, {c:l} = 2, {d:l} = 3
+R: {b} scored the fewest.
+R: {b}.
+
+=== kayak-sunday-three
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Jule | Pablo | Liam | Maya | Tess
+also: 3
+Q: Kayaks go off one by one. {b} left before {a}. {c} left after {a}. When did {b} leave, first, second or third?
+V: -- place 1 left first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {a:l}
+    and {c:l} > {a:l}
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} left first.
+R: First.
+
+=== tallest-four-in-boots
+a = Ines | Arjun | Nico | Bea | Vera
+b = Zoe | Yuki | Wes | Uma | Noor
+c = Rosa | Tom | Elif | Marco | Sanne
+d = Oskar | Amara | Leon | Chloe | Yusuf
+also: 4
+Q: In the hall, {a} is taller than {b}. {c} is taller than {a}. {b} is taller than {d}. Is {c} the tallest of {a}, {b}, {c} and {d}?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} < {b:l}
+    and {c:l} < {a:l}
+    and {b:l} < {d:l}
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1, {d:l} = 4
+R: Yes, {c} is the tallest.
+R: Yes.
+
+=== sports-day-medals-3
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+also: 3
+Q: Gold, silver, bronze. {b} didn't win gold. {a} didn't win bronze. {c} won silver. Who got the gold?
+V: -- place 1 won gold
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} != 1
+    and {a:l} != 3
+    and {c:l} = 2
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: {a} got the gold.
+R: {a}.
+
+=== three-flat-mates-rent
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+also: 3
+Q: Whose rent is the highest? {b} pays more than {c}. {c} pays more than {a}.
+V: -- place 1 pays the most
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {c:l}
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {b} pays the most.
+R: {b}.
+
+=== cooking-class-dishes-4
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Rosa | Tom | Elif | Marco | Sanne
+d = Jule | Pablo | Liam | Maya | Tess
+Q: Cooking class, four dishes, curry, risotto, tacos and pancakes, one for each of {a}, {b}, {c} and {d}. {a} makes the curry. {b} is gluten-free so not the tacos or pancakes. {c} wants a sweet dish. What is {d} making?
+V: type Dish is curry or risotto or tacos or pancakes
+answer find {a:l}, {b:l}, {c:l}, {d:l} in Dish
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = curry
+    and {b:l} != tacos
+    and {b:l} != pancakes
+    and {c:l} = pancakes
+A: {a:l} = curry, {b:l} = risotto, {c:l} = pancakes, {d:l} = tacos
+R: {d} is making tacos.
+R: Tacos.
+
+=== bike-parking-three
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Ines | Arjun | Nico | Bea | Vera
+c = Priya | Jonas | Mei | Pedro | Aisha
+also: 3
+Q: Bike rack with spots 1 to 3 from the gate. {c} is in the spot next to the gate. {a} is not in the last spot. Which spot has {b}?
+V: -- spot 1 is next to the gate
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} = 1
+    and {a:l} != 3
+A: {a:l} = 2, {b:l} = 3, {c:l} = 1
+R: {b} has spot 3.
+R: Spot 3.
+
+=== which-friend-which-gift-3
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+Q: Birthday presents, a scarf, a mug and a plant, for {a}, {b} and {c}. {a} is always cold. {c} has allergies, so no plant. What does {b} get?
+V: type Gift is scarf or mug or plant
+answer find {a:l}, {b:l}, {c:l} in Gift
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = scarf
+    and {c:l} != plant
+A: {a:l} = scarf, {b:l} = plant, {c:l} = mug
+R: {b} gets the plant.
+R: The plant.
+
+=== marathon-pacers-four
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Sofia | Hugo | Fatima | Dmitri | Nora
+c = Cara | Gus | Dev | Hana | Femi
+d = Zoe | Yuki | Wes | Uma | Noor
+also: 4
+Q: Pacers at the half marathon: {a} ran right behind {b}. {c} ran right behind {a}. {d} ran at the front. Who was the last pacer of the four?
+V: -- place 1 ran at the front
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} = {b:l} + 1
+    and {c:l} = {a:l} + 1
+    and {d:l} = 1
+A: {a:l} = 3, {b:l} = 2, {c:l} = 4, {d:l} = 1
+R: {c} was last.
+R: {c}.
+
+=== boxes-weight-five
+a = kettle | toaster | blender | lamp | fan
+b = piano | sofa | fridge | cooker | desk
+c = vase | pillow | mirror | clock | rug
+d = book | cup | plate | bowl | pan
+e = bike | table | chair | shelf | bed
+also: 5
+Q: Weighing the load: the {b} is heaviest. The {a} is lighter than the {e}. The {e} is lighter than the {b}. The {d} is lighter than the {a}. The {c} is the lightest. Which is the middle one in weight, 1 being the heaviest?
+V: -- place 1 is the heaviest
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {b:l} = 1
+    and {a:l} > {e:l}
+    and {e:l} > {b:l}
+    and {d:l} > {a:l}
+    and {c:l} = 5
+A: {a:l} = 3, {b:l} = 1, {c:l} = 5, {d:l} = 4, {e:l} = 2
+R: The {a} is the middle one.
+R: The {a}.
+
+=== cousins-visit-order-4
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+also: 4
+Q: Visiting grandma, {d} went before {c}, {b} went before {d}, and {a} went last. Who went first?
+V: -- place 1 went first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {d:l} < {c:l}
+    and {b:l} < {d:l}
+    and {a:l} = 4
+A: {a:l} = 4, {b:l} = 1, {c:l} = 3, {d:l} = 2
+R: {b} went first.
+R: {b}.
+
+=== tall-trees-two-follow
+a = oak | birch | pine | elm | ash
+b = maple | beech | willow | cedar | yew
+c = lime | alder | rowan | fir | larch
+also: 3
+Q: The park has three trees, {a}, {b} and {c}. The {c} is taller than the {b}. The {a} is taller than the {c}. Which is the shortest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {a:l} < {c:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: The {b} is the shortest.
+R: The {b}.
+Q: and which one is the tallest?
+V: -- place 1 is the tallest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {a:l} < {c:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: The {a}.
+
+=== late-arrivals-dinner
+a = Zainab | Lars | Emre | Joy | Ben
+b = Ivo | Lena | Pia | Omar | Nia
+c = Jule | Pablo | Liam | Maya | Tess
+also: 3
+Q: {a} turned up at dinner before {c}, who turned up before {b}. Was {a} the first to turn up?
+V: -- place 1 turned up first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} < {c:l}
+    and {c:l} < {b:l}
+A: {a:l} = 1, {b:l} = 3, {c:l} = 2
+R: Yes, {a} was first.
+R: Yes.
+
+=== ferry-order-cars-4
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+d = Priya | Jonas | Mei | Pedro | Aisha
+also: 4
+Q: Cars drive onto the ferry one at a time. {a}'s car went on after {c}'s. {b}'s went on after {a}'s. {d}'s went on first. Whose car went on last?
+V: -- place 1 went on first
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {a:l} > {c:l}
+    and {b:l} > {a:l}
+    and {d:l} = 1
+A: {a:l} = 3, {b:l} = 4, {c:l} = 2, {d:l} = 1
+R: {b}'s car went on last.
+R: {b}'s.
+
+=== last-bus-choir-3
+a = Rosa | Tom | Elif | Marco | Sanne
+b = Lucia | Ravi | Greta | Tariq | Hanna
+c = Oskar | Amara | Leon | Chloe | Yusuf
+also: 3
+Q: Choir solos, one after the other, from {a}, {b} and {c}. {b} sings right before {a}. {c} sings last. Who sings first?
+V: -- slot 1 sings first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = {b:l} + 1
+    and {c:l} = 3
+A: {a:l} = 2, {b:l} = 1, {c:l} = 3
+R: {b} sings first.
+R: {b}.
+
+=== yes-no-youngest-kid
+a = Ada | Ola | Ned | Lee | Pat
+b = Priya | Jonas | Mei | Pedro | Aisha
+c = Sofia | Hugo | Fatima | Dmitri | Nora
+also: 3
+Q: {b} is older than {c}. {a} is older than {b}. Is {c} the baby?
+V: -- place 1 is the oldest
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {c:l}
+    and {a:l} < {b:l}
+A: {a:l} = 1, {b:l} = 2, {c:l} = 3
+R: Yes, {c} is the youngest.
+R: Yes, {c} is.
+
+=== friends-cinema-snacks-3
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: Popcorn, nachos and a hot dog for {a}, {b} and {c}. {a} wants no meat and no cheese. {b} wants the hot dog. What does {c} get?
+V: type Snack is popcorn or nachos or hotdog
+answer find {a:l}, {b:l}, {c:l} in Snack
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} != hotdog
+    and {a:l} != nachos
+    and {b:l} = hotdog
+A: {a:l} = popcorn, {b:l} = hotdog, {c:l} = nachos
+R: {c} gets the nachos.
+R: Nachos.
+
+=== sprint-ordering-lengthy-5
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+e = Zainab | Lars | Emre | Joy | Ben
+also: 5
+Q: Sports day, five in the sprint: {a}, {b}, {c}, {d}, {e}. {e} came first. {c} was the last. {a} beat {d}. {d} beat {b}. Who finished second?
+V: -- place 1 finished first
+answer find {a:l}, {b:l}, {c:l}, {d:l}, {e:l} in 1..5
+  where distinct({a:l}, {b:l}, {c:l}, {d:l}, {e:l})
+    and {e:l} = 1
+    and {c:l} = 5
+    and {a:l} < {d:l}
+    and {d:l} < {b:l}
+A: {a:l} = 2, {b:l} = 4, {c:l} = 5, {d:l} = 3, {e:l} = 1
+R: {a} finished second.
+R: {a}.
+
+=== office-lift-queue-3
+a = Priya | Jonas | Mei | Pedro | Aisha
+b = Cara | Gus | Dev | Hana | Femi
+c = Sofia | Hugo | Fatima | Dmitri | Nora
+also: 3
+Q: Waiting for the lift: {b} was there before {c}, who got there before {a}. Who gets in first?
+V: -- place 1 got there first
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {b:l} < {c:l}
+    and {c:l} < {a:l}
+A: {a:l} = 3, {b:l} = 1, {c:l} = 2
+R: {b} gets in first.
+R: {b}.
+
+=== train-stops-matching-3
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Ines | Arjun | Nico | Bea | Vera
+c = Rosa | Tom | Elif | Marco | Sanne
+Q: Three people get off at the airport, the harbour and the castle. {a} is a sailor. {c} doesn't care for history. Where does {b} get off?
+V: type Stop is airport or harbour or castle
+answer find {a:l}, {b:l}, {c:l} in Stop
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = harbour
+    and {c:l} != castle
+A: {a:l} = harbour, {b:l} = castle, {c:l} = airport
+R: {b} gets off at the castle.
+R: At the castle.
+
+=== gold-silver-bronze-pets
+a = Rex | Milo | Bella | Luna | Coco
+b = Ziggy | Poppy | Rocky | Maisie | Tilly
+c = Pepper | Ruby | Teddy | Willow | Finn
+also: 3
+Q: Dog show with {a}, {b} and {c}. {c} placed higher than {b}. {a} placed below {b}. Who took the top prize?
+V: -- place 1 took the top prize
+answer find {a:l}, {b:l}, {c:l} in 1..3
+  where distinct({a:l}, {b:l}, {c:l})
+    and {c:l} < {b:l}
+    and {b:l} < {a:l}
+A: {a:l} = 3, {b:l} = 2, {c:l} = 1
+R: {c} took the top prize.
+R: {c}.
+
+=== desk-drawer-order-4
+a = Lucia | Ravi | Greta | Tariq | Hanna
+b = Oskar | Amara | Leon | Chloe | Yusuf
+c = Ada | Ola | Ned | Lee | Pat
+d = Rosa | Tom | Elif | Marco | Sanne
+also: 4
+Q: Lined up for the photo, tallest on the left, {a}, {b}, {c} and {d}. {b} is the tallest. {d} is shorter than {a}. {c} is the shortest. Who stands second from the left?
+V: -- place 1 is the tallest, on the left
+answer find {a:l}, {b:l}, {c:l}, {d:l} in 1..4
+  where distinct({a:l}, {b:l}, {c:l}, {d:l})
+    and {b:l} = 1
+    and {d:l} > {a:l}
+    and {c:l} = 4
+A: {a:l} = 2, {b:l} = 1, {c:l} = 4, {d:l} = 3
+R: {a} stands second from the left.
+R: {a}.
+
+=== coffee-shop-cups-3
+a = Zoe | Yuki | Wes | Uma | Noor
+b = Jule | Pablo | Liam | Maya | Tess
+c = Ines | Arjun | Nico | Bea | Vera
+Q: Three cups in small, medium and large for {a}, {b} and {c}. {a} wants the biggest. {b} doesn't want small. What size does {c} get?
+V: type Size is small or medium or large
+answer find {a:l}, {b:l}, {c:l} in Size
+  where distinct({a:l}, {b:l}, {c:l})
+    and {a:l} = large
+    and {b:l} != small
+A: {a:l} = large, {b:l} = medium, {c:l} = small
+R: {c} gets the small one.
+R: Small.

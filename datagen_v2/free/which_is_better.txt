@@ -1,0 +1,3658 @@
+=== wib-rice-bags
+p = 3..7
+q = 8..16
+if p / 2 != q / 5
+Q: Rice, 2 kg bag is {p}, the 5 kg bag is {q}. Which is the better buy per kilo, and by how much?
+V: let a = {p} / 2
+let b = {q} / 5
+answer (better: if a < b then "2 kg bag" else "5 kg bag", by: round(abs(a - b), 2))
+A: (better: "{"2 kg bag" if p/2 < q/5 else "5 kg bag"}", by: {dec(abs(p/2 - q/5), 2)})
+R: {"The 2 kg bag" if p/2 < q/5 else "The 5 kg bag"} is better value, by {dec(abs(p/2 - q/5), 2)} a kilo.
+R: Go for the {"2 kg" if p/2 < q/5 else "5 kg"} bag, it's {dec(abs(p/2 - q/5), 2)} cheaper per kilo.
+Q: What if the 5 kg bag drops by 2?
+V: let a = {p} / 2
+let b = ({q} - 2) / 5
+answer (better: if a < b then "2 kg bag" else "5 kg bag", by: round(abs(a - b), 2))
+A: (better: "{"2 kg bag" if p/2 < (q-2)/5 else "5 kg bag"}", by: {dec(abs(p/2 - (q-2)/5), 2)})
+R: Then {"the 2 kg bag" if p/2 < (q-2)/5 else "the 5 kg bag"} wins, by {dec(abs(p/2 - (q-2)/5), 2)} per kilo.
+
+=== wib-gym-or-payg
+m = 25..45
+v = 5..9
+n = 3..10
+if m != n * v
+Q: Gym membership is {m} a month. Or I pay {v} each visit and go about {n:w} times a month. Which is cheaper for me?
+V: let member = {m}
+let visits = {n} * {v}
+answer (cheaper: if member < visits then "membership" else "pay per visit", by: abs(member - visits))
+A: (cheaper: "{"membership" if m < n*v else "pay per visit"}", by: {abs(m - n*v)})
+R: {"Membership" if m < n*v else "Paying per visit"} is cheaper, by {abs(m - n*v)} a month.
+R: Go with {"the membership" if m < n*v else "pay per visit"}, you keep {abs(m - n*v)} more each month.
+Q: And if I only went twice a month?
+V: let member = {m}
+let visits = 2 * {v}
+answer (cheaper: if member < visits then "membership" else "pay per visit", by: abs(member - visits))
+A: (cheaper: "{"membership" if m < 2*v else "pay per visit"}", by: {abs(m - 2*v)})
+R: Then {"membership" if m < 2*v else "paying per visit"} is cheaper, by {abs(m - 2*v)} a month.
+
+=== wib-drill-hire-days
+b = 70..150 / 10
+r = 11..27
+if b % r != 0
+Q: A drill is {b} quid to buy or {r} quid a day to hire. On which day does the hire bill first go above the buying price?
+V: answer ceiling({b} / {r})
+A: {ceil(b/r)}
+R: On day {ceil(b/r)} hiring has cost more than buying.
+R: From day {ceil(b/r)} on, buying would have been cheaper.
+Q: what would three days of hire come to?
+V: answer 3 * {r}
+A: {3*r}
+R: Three days of hire is {3*r}.
+
+=== wib-bus-or-train-first
+a = 480..540 / 5
+da = 50..90 / 5
+b = 495..560 / 5
+db = 35..60 / 5
+if a + da != b + db
+let e = min(a + da, b + db)
+Q: Bus goes at {a:t} and takes {da} minutes, the train at {b:t} and takes {db}. Which gets me there first?
+V: let bus = time({a//60}, {a%60}) + {da} min
+let train = time({b//60}, {b%60}) + {db} min
+answer (first: if bus < train then "bus" else "train", arrives: if bus < train then bus else train)
+A: (first: "{"bus" if a + da < b + db else "train"}", arrives: time({e//60}, {e%60}))
+R: {"The bus" if a + da < b + db else "The train"} gets you there first, at {e:t}.
+R: Take the {"bus" if a + da < b + db else "train"}, you arrive at {e:t}.
+Q: by how many minutes?
+V: let bus = time({a//60}, {a%60}) + {da} min
+let train = time({b//60}, {b%60}) + {db} min
+answer abs(bus - train) in min
+A: {abs(a + da - b - db)} min
+R: By {abs(a + da - b - db)} minutes.
+
+=== wib-three-phone-plans
+m = 12 | 18 | 24
+pa = 14..20
+pb = 10..14
+pc = 7..10
+sb = 20..50 / 5
+sc = 50..110 / 10
+let ca = pa * m
+let cb = sb + pb * m
+let cc = sc + pc * m
+if len(set([ca, cb, cc])) == 3
+Q: Three phone plans for {m} months. A is {pa} a month, B is {pb} a month plus {sb} to join, C is {pc} a month plus {sc} to join. Which is the cheapest overall?
+V: let cost = {{"A": {pa} * {m}, "B": {sb} + {pb} * {m}, "C": {sc} + {pc} * {m} }}
+let best = min(values(cost))
+answer (cheapest: first([p for p in keys(cost) where get(cost, p) = best]), price: best)
+A: (cheapest: "{sorted([(ca, "A"), (cb, "B"), (cc, "C")])[0][1]}", price: {min(ca, cb, cc)})
+R: Plan {sorted([(ca, "A"), (cb, "B"), (cc, "C")])[0][1]} is cheapest at {min(ca, cb, cc)} in total.
+R: {min(ca, cb, cc)} over {m:w} months with plan {sorted([(ca, "A"), (cb, "B"), (cc, "C")])[0][1]}.
+
+=== wib-pasta-multipack
+n = 4 | 6 | 8
+s = 0.90..1.40 / 0.10
+t = 3.00..5.20 / 0.10
+if t / n != s
+Q: Pasta pots are {s:2} each on their own, or {n:w} for {t:2}. Which way is cheaper per pot, and by how much?
+V: let single = {s}
+let each = {t} / {n}
+answer (cheaper: if single < each then "singles" else "multipack", by: round(abs(single - each), 2))
+A: (cheaper: "{"singles" if s < t/n else "multipack"}", by: {dec(abs(s - t/n), 2)})
+R: {"Singles work" if s < t/n else "The multipack works"} out cheaper, by {dec(abs(s - t/n), 2)} a pot.
+R: {"Buy them singly" if s < t/n else "Take the multipack"}, it saves {dec(abs(s - t/n), 2)} per pot.
+
+=== wib-commute-car-or-bike
+a = 25..45
+b = 18..40
+pk = 5..15
+if a + pk != b
+Q: Driving to work is {a} minutes plus {pk} looking for a space. Cycling is {b} door to door. Which is quicker, and by how many minutes?
+V: let car = {a} min + {pk} min
+let bike = {b} min
+answer (quicker: if car < bike then "car" else "bike", by: abs(car - bike))
+A: (quicker: "{"car" if a + pk < b else "bike"}", by: {abs(a + pk - b)} min)
+R: The {"car" if a + pk < b else "bike"} is quicker by {abs(a + pk - b)} minutes.
+R: {"Driving" if a + pk < b else "Cycling"} wins, {abs(a + pk - b)} minutes faster.
+Q: Over a five day week, how many minutes does the quicker way save me?
+V: answer 5 * abs(({a} + {pk}) - {b})
+A: {5*abs(a + pk - b)}
+R: It saves you {5*abs(a + pk - b)} minutes over the week.
+
+=== wib-streaming-year
+m = 8..15
+y = 70..140
+also: 12
+if 12 * m != y
+Q: Streaming is {m} euros monthly or {y} euros if I pay for the whole year up front. Which is the better deal over a year?
+V: let monthly = 12 * {m}
+let yearly = {y}
+answer (cheaper: if monthly < yearly then "monthly" else "yearly", by: abs(monthly - yearly))
+A: (cheaper: "{"monthly" if 12*m < y else "yearly"}", by: {abs(12*m - y)})
+R: Paying {"monthly" if 12*m < y else "yearly"} is better, by {abs(12*m - y)} euros.
+R: {"Monthly" if 12*m < y else "The yearly plan"} saves you {abs(12*m - y)} euros over the year.
+Q: what does the yearly plan work out at per month?
+V: answer round({y} / 12, 2)
+A: {dec(y/12, 2)}
+R: {dec(y/12, 2)} a month.
+
+=== wib-electric-tariffs
+u = 200..500 / 50
+fa = 8..15
+ra = 22..30 / 2
+fb = 0
+rb = 28..36 / 2
+Q: Electricity: tariff A has a {fa} standing charge plus {ra} cents per unit, tariff B has no standing charge and {rb} cents per unit. I use {u} units a month. Which costs me less?
+V: let a = {fa} + {ra} * {u} / 100
+let b = {rb} * {u} / 100
+answer (cheaper: if a < b then "tariff A" else "tariff B", by: round(abs(a - b), 2))
+A: (cheaper: "{"tariff A" if fa + ra*u/100 < rb*u/100 else "tariff B"}", by: {dec(abs(fa + ra*u/100 - rb*u/100), 2)})
+R: {"Tariff A" if fa + ra*u/100 < rb*u/100 else "Tariff B"} is cheaper, by {dec(abs(fa + ra*u/100 - rb*u/100), 2)} a month.
+R: Pick {"A" if fa + ra*u/100 < rb*u/100 else "B"}, it comes out {dec(abs(fa + ra*u/100 - rb*u/100), 2)} lower.
+
+=== wib-floor-tiles-delivery
+n = 20..60 / 5
+pa = 1.80..3.20 / 0.10
+pb = 1.50..2.90 / 0.10
+d = 8..25
+if n * pa != n * pb + d
+Q: I need {n} floor tiles. The DIY shop wants {pa:2} a tile, the online seller {pb:2} a tile plus {d:2} delivery. Who's cheaper overall?
+V: let diy = {n} * {pa}
+let online = {n} * {pb} + {d}
+answer (cheaper: if diy < online then "DIY shop" else "online seller", by: abs(diy - online))
+A: (cheaper: "{"DIY shop" if n*pa < n*pb + d else "online seller"}", by: {abs(n*pa - n*pb - d)})
+R: The {"DIY shop" if n*pa < n*pb + d else "online seller"} is cheaper, by {abs(n*pa - n*pb - d):2}.
+R: {abs(n*pa - n*pb - d):2} less at the {"DIY shop" if n*pa < n*pb + d else "online seller"}.
+
+=== wib-flight-or-train-earlier
+a = 420..600 / 15
+fa = 75..120 / 5
+b = 400..560 / 15
+fb = 180..300 / 10
+if a + fa != b + fb
+Q: Flight leaves {a:T} and lasts {fa} minutes; the train leaves {b:T} and is {fb} minutes. Whichever arrives earlier, how much earlier?
+V: let flight = time({a//60}, {a%60}) + {fa} min
+let train = time({b//60}, {b%60}) + {fb} min
+answer (earlier: if flight < train then "flight" else "train", by: abs(flight - train) in min)
+A: (earlier: "{"flight" if a + fa < b + fb else "train"}", by: {abs(a + fa - b - fb)} min)
+R: The {"flight" if a + fa < b + fb else "train"} gets in {abs(a + fa - b - fb)} minutes earlier.
+R: {"Flying" if a + fa < b + fb else "The train"} wins by {abs(a + fa - b - fb)} min.
+
+=== wib-buy-bike-or-rent
+b = 240..480 / 20
+r = 22..45
+if b % r != 0
+Q: Renting a bike runs {r} bucks a month and buying a used one is {b}. Starting to count from month one, in which month does renting add up to more than buying?
+V: answer ceiling({b} / {r})
+A: {ceil(b/r)}
+R: In month {ceil(b/r)}, renting has cost more than the {b} bucks for buying.
+R: Month {ceil(b/r)}.
+
+=== wib-ten-trip-card
+t = 2.40..3.60 / 0.10
+c = 18..30
+n = 5..14
+let single = n * t
+if single != c
+Q: Single bus ticket {t:2}. A ten-trip card is {c:2}. I'll make {n:w} trips this month, so is the card worth it?
+V: let singles = {n} * {t}
+let card = {c}
+answer (card_worth_it: card < singles, singles: singles, card: card)
+A: (card_worth_it: {"true" if c < n*t else "false"}, singles: {n*t}, card: {c})
+R: {"Yes" if c < n*t else "No"}, {n:w} singles come to {n*t:2} and the card is {c:2}.
+R: {"Yes, take the card" if c < n*t else "No, stick to singles"}: {n*t:2} against {c:2}.
+
+=== wib-eggs-three-boxes
+pa = 1.80..2.60 / 0.10
+also: 6
+pb = 3.00..4.50 / 0.10
+pc = 7.00..10.50 / 0.10
+let ua = pa / 6
+let ub = pb / 12
+let uc = pc / 30
+if len(set([dec(ua, 4), dec(ub, 4), dec(uc, 4)])) == 3
+Q: Eggs at the market: half a dozen for {pa:2}, a dozen for {pb:2}, or a tray of thirty at {pc:2}. Cheapest per egg?
+V: let per = {{"half dozen": {pa} / 6, "dozen": {pb} / 12, "tray": {pc} / 30 }}
+let best = min(values(per))
+answer (cheapest: first([p for p in keys(per) where get(per, p) = best]), each: round(best, 2))
+A: (cheapest: "{sorted([(ua, "half dozen"), (ub, "dozen"), (uc, "tray")])[0][1]}", each: {dec(min(ua, ub, uc), 2)})
+R: The {sorted([(ua, "half dozen"), (ub, "dozen"), (uc, "tray")])[0][1]} is cheapest, about {dec(min(ua, ub, uc), 2)} an egg.
+R: Go for the {sorted([(ua, "half dozen"), (ub, "dozen"), (uc, "tray")])[0][1]}, {dec(min(ua, ub, uc), 2)} each.
+
+=== wib-job-offers-weekly
+h = 15.00..24.00 / 0.50
+w = 34 | 36 | 38 | 40
+y = 30000..44000 / 1000
+also: 52
+let a = h * w
+let b = y / 52
+if abs(a - b) > 5
+Q: Offer one: {h:2} an hour, {w} hours a week. Offer two: {y:,} a year. Per week, which pays more, and by roughly how much (to the penny)?
+V: let one = {h} * {w}
+let two = {y} / 52
+answer (better: if one > two then "offer one" else "offer two", by: round(abs(one - two), 2))
+A: (better: "{"offer one" if a > b else "offer two"}", by: {dec(abs(a - b), 2)})
+R: {"Offer one" if a > b else "Offer two"} pays more, by {dec(abs(a - b), 2)} a week.
+R: It's {"the hourly job" if a > b else "the salary"}, ahead by {dec(abs(a - b), 2)} each week.
+
+=== wib-lighter-bag
+a = 1.8..3.2 / 0.1
+b = 1800..3300 / 50
+if a * 1000 != b
+Q: Which pack weighs less, the {a} kg one or the one that says {b} g, and by how many grams?
+V: let one = {a} kg
+let two = {b} g
+answer (lighter: if one < two then "the kg pack" else "the g pack", by: abs(one - two) in g)
+A: (lighter: "{"the kg pack" if a*1000 < b else "the g pack"}", by: {abs(a*1000 - b)} g)
+R: {"The first" if a*1000 < b else "The second"} is lighter, by {abs(a*1000 - b)} grams.
+R: {abs(a*1000 - b)} g lighter is the {"first" if a*1000 < b else "second"} pack.
+
+=== wib-nearer-shop
+a = 600..1100 / 50
+b = 1.0..1.9 / 0.1
+also: 3
+if a != b * 1000
+Q: Chemist is {a} m from my door, the supermarket {b} km. Which is nearer and by how many metres?
+V: let chemist = {a} m
+let market = {b} km
+answer (nearer: if chemist < market then "chemist" else "supermarket", by: abs(chemist - market) in m)
+A: (nearer: "{"chemist" if a < b*1000 else "supermarket"}", by: {abs(a - b*1000)} m)
+R: The {"chemist" if a < b*1000 else "supermarket"} is nearer, by {abs(a - b*1000)} metres.
+R: {abs(a - b*1000)} m closer: the {"chemist" if a < b*1000 else "supermarket"}.
+
+=== wib-parcel-sooner
+k = 0..40
+ka = 3..9
+kb = 2..8
+let d0 = date(2026, 3, 1) + days(k)
+if ka != kb
+Q: I ordered a jumper on {d0}. Shop A posts it within {ka:w} days, shop B within {kb:w}. Which one gets it to me sooner, and on what date at the latest?
+V: let a = {d0} + {ka} days
+let b = {d0} + {kb} days
+answer (sooner: if a < b then "shop A" else "shop B", by: if a < b then a else b)
+A: (sooner: "{"shop A" if ka < kb else "shop B"}", by: {d0 + days(min(ka, kb))})
+R: {"Shop A" if ka < kb else "Shop B"} is sooner, arriving by {d0 + days(min(ka, kb))}.
+R: Shop {"A" if ka < kb else "B"}, you'd have it by {d0 + days(min(ka, kb))}.
+
+=== wib-rooms-bigger
+a = 3.0..4.5 / 0.5
+b = 3.0..5.0 / 0.5
+c = 2.5..4.0 / 0.5
+d = 2.5..4.5 / 0.5
+if a * b != c * d
+Q: Spare room is {a} m by {b} m, the box room {c} m by {d} m. Which has more floor, and what's the difference?
+V: let spare = {a} m * {b} m
+let box = {c} m * {d} m
+answer (bigger: if spare > box then "spare room" else "box room", by: abs(spare - box))
+A: (bigger: "{"spare room" if a*b > c*d else "box room"}", by: {abs(a*b - c*d)} m^2)
+R: The {"spare room" if a*b > c*d else "box room"} is bigger by {abs(a*b - c*d)} square metres.
+R: {"Spare room" if a*b > c*d else "Box room"} wins with {abs(a*b - c*d)} m2 more.
+
+=== wib-mince-per-kilo
+p1 = 3.40..5.20 / 0.10
+g1 = 400 | 450 | 500
+p2 = 6.50..10.50 / 0.10
+g2 = 900 | 1000 | 1200
+also: 1000
+if p1 * 1000 / g1 != p2 * 1000 / g2
+Q: Mince: {g1} g tray for {p1:2}, or the family tray of {g2} g for {p2:2}. Which is better value per kilo?
+V: let small = {p1} * 1000 / {g1}
+let big = {p2} * 1000 / {g2}
+answer (better: if small < big then "small tray" else "family tray", by: round(abs(small - big), 2))
+A: (better: "{"small tray" if p1/g1 < p2/g2 else "family tray"}", by: {dec(abs(p1*1000/g1 - p2*1000/g2), 2)})
+R: The {"small" if p1/g1 < p2/g2 else "family"} tray is better value, by {dec(abs(p1*1000/g1 - p2*1000/g2), 2)} a kilo.
+R: {"Small tray" if p1/g1 < p2/g2 else "Family tray"}, it's {dec(abs(p1*1000/g1 - p2*1000/g2), 2)} cheaper per kilo.
+Q: And what is the family tray per kilo?
+V: answer round({p2} * 1000 / {g2}, 2)
+A: {dec(p2*1000/g2, 2)}
+R: The family tray is {dec(p2*1000/g2, 2)} a kilo.
+
+=== wib-hotel-or-flat-pp
+n = 3..7
+k = 2..4
+h = 55..95 / 5
+w = 300..600 / 25
+if n * h != w / k
+Q: {k:w} of us, {n} nights. Hotel is {h} each per night. Or we split a flat that's {w} for the whole stay. Which is cheaper per person, and by how much?
+V: let hotel = {n} * {h}
+let flat = {w} / {k}
+answer (cheaper: if hotel < flat then "hotel" else "flat", by: round(abs(hotel - flat), 2))
+A: (cheaper: "{"hotel" if n*h < w/k else "flat"}", by: {dec(abs(n*h - w/k), 2)})
+R: The {"hotel" if n*h < w/k else "flat"} is cheaper, by {dec(abs(n*h - w/k), 2)} each.
+R: {dec(abs(n*h - w/k), 2)} per head less in the {"hotel" if n*h < w/k else "flat"}.
+Q: And the flat per person per night?
+V: answer round({w} / {k} / {n}, 2)
+A: {dec(w/k/n, 2)}
+R: {dec(w/k/n, 2)} each per night in the flat.
+
+=== wib-taxi-or-bus-group
+k = 3..6
+f = 2.50..4.50 / 0.50
+t = 9..18
+if k * f != t
+Q: There are {k:w} of us and the bus is {f:2} a head. A taxi would be {t:2} flat. What's cheaper for the group?
+V: let bus = {k} * {f}
+let taxi = {t}
+answer (cheaper: if bus < taxi then "bus" else "taxi", by: abs(bus - taxi))
+A: (cheaper: "{"bus" if k*f < t else "taxi"}", by: {abs(k*f - t)})
+R: The {"bus" if k*f < t else "taxi"}, and it saves {abs(k*f - t):2}.
+R: {"Bus" if k*f < t else "Taxi"} is cheaper by {abs(k*f - t):2}.
+Q: What if one more friend comes along?
+V: let bus = ({k} + 1) * {f}
+let taxi = {t}
+answer (cheaper: if bus < taxi then "bus" else "taxi", by: abs(bus - taxi))
+A: (cheaper: "{"bus" if (k + 1)*f < t else "taxi"}", by: {abs((k + 1)*f - t)})
+R: Then the {"bus" if (k + 1)*f < t else "taxi"} is cheaper, by {abs((k + 1)*f - t):2}.
+
+=== wib-flyers-per-piece
+a = 100 | 150 | 200
+pa = 18..34
+b = 500 | 600 | 800
+pb = 55..95 / 5
+if pa / a != pb / b
+Q: Print shop: {a} flyers cost £{pa}, but {b} flyers are £{pb}. Which has the lower price per flyer, and what is it, in pence?
+V: let small = {pa} * 100 / {a}
+let large = {pb} * 100 / {b}
+answer (lower: if small < large then "small run" else "big run", pence: round(if small < large then small else large, 1))
+A: (lower: "{"small run" if pa/a < pb/b else "big run"}", pence: {dec(min(pa/a, pb/b)*100, 1)})
+R: The {"small run" if pa/a < pb/b else "big run"} is cheaper at {dec(min(pa/a, pb/b)*100, 1)}p a flyer.
+R: {dec(min(pa/a, pb/b)*100, 1)} pence each with the {"small" if pa/a < pb/b else "big"} run.
+
+=== wib-ink-cartridges-page
+pa = 18..30
+sa = 200 | 250 | 300
+pb = 32..52 / 2
+sb = 500 | 600 | 700
+if pa / sa != pb / sb
+Q: Ink for my printer, standard cartridge {pa} for {sa} pages, XL one {pb} for {sb} pages. Cost per hundred pages for each, which one's the saver?
+V: let std = {pa} * 100 / {sa}
+let xl = {pb} * 100 / {sb}
+answer (saver: if std < xl then "standard" else "XL", per_hundred: (std: round(std, 2), xl: round(xl, 2)))
+A: (saver: "{"standard" if pa/sa < pb/sb else "XL"}", per_hundred: (std: {dec(pa*100/sa, 2)}, xl: {dec(pb*100/sb, 2)}))
+R: The {"standard" if pa/sa < pb/sb else "XL"} one saves money: {dec(pa*100/sa, 2)} against {dec(pb*100/sb, 2)} per hundred pages (standard first).
+R: Standard is {dec(pa*100/sa, 2)} and XL is {dec(pb*100/sb, 2)} per hundred pages, so take the {"standard" if pa/sa < pb/sb else "XL"}.
+
+=== wib-data-per-gb
+ga = 10 | 15 | 20
+pa = 8..14
+gb = 40 | 50 | 60
+pb = 20..30
+if pa / ga != pb / gb
+Q: Two mobile deals: {ga} GB for {pa} a month or {gb} GB for {pb} a month. Which gives cheaper gigabytes?
+V: let a = {pa} / {ga}
+let b = {pb} / {gb}
+answer (cheaper_gb: if a < b then "smaller deal" else "bigger deal", by: round(abs(a - b), 2))
+A: (cheaper_gb: "{"smaller deal" if pa/ga < pb/gb else "bigger deal"}", by: {dec(abs(pa/ga - pb/gb), 2)})
+R: The {"smaller" if pa/ga < pb/gb else "bigger"} deal, by {dec(abs(pa/ga - pb/gb), 2)} per GB.
+R: {"Smaller" if pa/ga < pb/gb else "Bigger"} one is cheaper per gig, {dec(abs(pa/ga - pb/gb), 2)} less each.
+
+=== wib-two-routes-time
+da = 12..60 / 6
+sa = 60 | 90 | 120
+db = 12..60 / 6
+sb = 30 | 60
+if da * 60 / sa != db * 60 / sb
+Q: Route one is {da} km at {sa} km/h, route two is {db} km at {sb} km/h. Quicker one, by how many minutes?
+V: let one = {da} km / {sa} km/h
+let two = {db} km / {sb} km/h
+answer (quicker: if one < two then "route one" else "route two", by: abs(one - two) in min)
+A: (quicker: "{"route one" if da/sa < db/sb else "route two"}", by: {abs(da*60/sa - db*60/sb)} min)
+R: {"Route one" if da/sa < db/sb else "Route two"} is quicker by {abs(da*60/sa - db*60/sb)} minutes.
+R: It's {"the first" if da/sa < db/sb else "the second"}, saving {abs(da*60/sa - db*60/sb)} min.
+
+=== wib-lessons-block
+p = 28..45
+b = 220..380 / 10
+n = 10
+Q: My tutor charges {p} a lesson, or {b} for a block of ten. If I only need {n:w}, is the block cheaper, and by how much?
+V: let singles = {n} * {p}
+answer (block_cheaper: {b} < singles, difference: abs(singles - {b}))
+A: (block_cheaper: {"true" if b < n*p else "false"}, difference: {abs(n*p - b)})
+R: {"Yes" if b < n*p else "No"}, the difference is {abs(n*p - b)}.
+R: {"Yes, the block" if b < n*p else "No, paying per lesson"} is cheaper by {abs(n*p - b)}.
+Q: How much is each lesson in the block?
+V: answer round({b} / 10, 2)
+A: {dec(b/10, 2)}
+R: {dec(b/10, 2)} a lesson.
+
+=== wib-electrician-callout
+c = 50..90 / 10
+r = 35..55 / 5
+f = 120..260 / 10
+h = 2..6
+if c + r * h != f
+Q: Electrician one: {c} callout and {r} per hour. Electrician two quotes {f} for the whole job. The job is {h} hours. Who do I hire?
+V: let first = {c} + {r} * {h}
+let second = {f}
+answer (hire: if first < second then "electrician one" else "electrician two", saves: abs(first - second))
+A: (hire: "{"electrician one" if c + r*h < f else "electrician two"}", saves: {abs(c + r*h - f)})
+R: Hire {"electrician one" if c + r*h < f else "electrician two"}, it saves {abs(c + r*h - f)}.
+R: {"The hourly one" if c + r*h < f else "The fixed quote"} is cheaper by {abs(c + r*h - f)}.
+Q: And if it takes one hour longer?
+V: let first = {c} + {r} * ({h} + 1)
+let second = {f}
+answer (hire: if first < second then "electrician one" else "electrician two", saves: abs(first - second))
+A: (hire: "{"electrician one" if c + r*(h + 1) < f else "electrician two"}", saves: {abs(c + r*(h + 1) - f)})
+R: Then hire {"electrician one" if c + r*(h + 1) < f else "electrician two"}, saving {abs(c + r*(h + 1) - f)}.
+
+=== wib-boiler-payback
+e = 600..1500 / 100
+s = 35..70 / 5
+if e % s != 0
+Q: Greener boiler costs {e} more than the cheap one but saves {s} a month on bills. How many months until it has paid itself back, rounding up to a whole month?
+V: answer ceiling({e} / {s})
+A: {ceil(e/s)}
+R: {ceil(e/s):w} months and it's paid back.
+R: After {ceil(e/s)} months you're ahead.
+
+=== wib-diesel-petrol-100
+lp = 5.5..7.5 / 0.5
+pp = 1.50..1.90 / 0.01
+ld = 4.5..6.5 / 0.5
+pd = 1.55..1.95 / 0.01
+if lp * pp != ld * pd
+Q: Petrol car does {lp} litres per 100 km at {pp:2} a litre, the diesel does {ld} litres per 100 km at {pd:2}. Which is cheaper to run for 100 km?
+V: let petrol = {lp} * {pp}
+let diesel = {ld} * {pd}
+answer (cheaper: if petrol < diesel then "petrol" else "diesel", by: round(abs(petrol - diesel), 2))
+A: (cheaper: "{"petrol" if lp*pp < ld*pd else "diesel"}", by: {dec(abs(lp*pp - ld*pd), 2)})
+R: The {"petrol" if lp*pp < ld*pd else "diesel"} is cheaper, by {dec(abs(lp*pp - ld*pd), 2)} per 100 km.
+R: {dec(abs(lp*pp - ld*pd), 2)} less for the {"petrol" if lp*pp < ld*pd else "diesel"}.
+Q: And what does the dearer one cost per 100 km?
+V: let petrol = {lp} * {pp}
+let diesel = {ld} * {pd}
+answer round(if petrol < diesel then diesel else petrol, 2)
+A: {dec(max(lp*pp, ld*pd), 2)}
+R: The dearer one costs {dec(max(lp*pp, ld*pd), 2)} per 100 km.
+
+=== wib-weekly-car-hire
+n = 4..6
+d = 32..48
+w = 150..230 / 10
+if n * d != w
+Q: Car hire: {d} per day, or {w} for a full week of 7 days. I only need it {n:w} days. What's the cheaper way?
+V: let daily = {n} * {d}
+let weekly = {w}
+answer (cheaper: if daily < weekly then "daily rate" else "weekly rate", by: abs(daily - weekly))
+A: (cheaper: "{"daily rate" if n*d < w else "weekly rate"}", by: {abs(n*d - w)})
+R: Take the {"daily rate" if n*d < w else "weekly rate"}, you pay {abs(n*d - w)} less.
+R: {"Daily" if n*d < w else "Weekly"} wins by {abs(n*d - w)}.
+Q: What if I needed it for the whole week?
+V: let daily = 7 * {d}
+let weekly = {w}
+answer (cheaper: if daily < weekly then "daily rate" else "weekly rate", by: abs(daily - weekly))
+A: (cheaper: "{"daily rate" if 7*d < w else "weekly rate"}", by: {abs(7*d - w)})
+R: For the full week the {"daily rate" if 7*d < w else "weekly rate"} is cheaper, by {abs(7*d - w)}.
+
+=== wib-bundle-vs-separate
+a = 7..12
+b = 6..11
+c = 10..17
+if a + b != c
+Q: Music is {a} a month and video is {b} a month, or both together as a bundle for {c}. Is the bundle better, and what do I save or lose?
+V: let apart = {a} + {b}
+let bundle = {c}
+answer (bundle_better: bundle < apart, difference: abs(apart - bundle))
+A: (bundle_better: {"true" if c < a + b else "false"}, difference: {abs(a + b - c)})
+R: {"Yes" if c < a + b else "No"}, the bundle {"saves you" if c < a + b else "costs you extra"} {abs(a + b - c)} a month.
+R: {"Yes" if c < a + b else "No"} — a difference of {abs(a + b - c)} monthly.
+
+=== wib-gas-bottle-or-main
+n = 6..14
+m = 10..24
+if Fraction(n, 2) != Fraction(m, 4)
+Q: Hmm, a bottle of gas is £{n} and lasts 2 weeks. A bigger one is £{m} and lasts 4 weeks. Which costs less per week?
+V: let small = {n} / 2
+let big = {m} / 4
+answer (cheaper: if small < big then "small bottle" else "big bottle", per_week: round(if small < big then small else big, 2))
+A: (cheaper: "{"small bottle" if n/2 < m/4 else "big bottle"}", per_week: {dec(min(n/2, m/4), 2)})
+R: The {"small" if n/2 < m/4 else "big"} bottle, at £{dec(min(n/2, m/4), 2)} a week.
+R: £{dec(min(n/2, m/4), 2)} per week with the {"small" if n/2 < m/4 else "big"} one.
+Q: And the big one per week?
+V: answer round({m} / 4, 2)
+A: {dec(m/4, 2)}
+R: The big one is {dec(m/4, 2)} a week.
+
+=== wib-ferry-or-bridge
+fe = 38..70 / 2
+fm = 40..75 / 5
+bt = 20..45 / 5
+bm = 70..110 / 5
+if fm != bt and fe != bm
+Q: By ferry the crossing takes {fe} minutes and costs {fm} kr; the bridge route takes {bm} minutes but the toll is {bt} kr. I want the cheaper one, then the quicker. Tell me both gaps.
+V: let cost_gap = abs({fm} - {bt})
+let time_gap = abs({fe} min - {bm} min)
+answer (cheaper: if {fm} < {bt} then "ferry" else "bridge", cost_gap: cost_gap, quicker: if {fe} < {bm} then "ferry" else "bridge", time_gap: time_gap)
+A: (cheaper: "{"ferry" if fm < bt else "bridge"}", cost_gap: {abs(fm - bt)}, quicker: "{"ferry" if fe < bm else "bridge"}", time_gap: {abs(fe - bm)} min)
+R: Cheaper is the {"ferry" if fm < bt else "bridge"} by {abs(fm - bt)} kr, and quicker is the {"ferry" if fe < bm else "bridge"} by {abs(fe - bm)} minutes.
+R: {"Ferry" if fm < bt else "Bridge"} costs {abs(fm - bt)} kr less; {"ferry" if fe < bm else "bridge"} is {abs(fe - bm)} minutes faster.
+
+=== wib-short-detergent
+p = 6..11
+q = 14..24
+if p / 20 != q / 60
+Q: detergent 20 washes {p}, 60 washes {q} - cheaper per wash?
+V: let small = {p} / 20
+let big = {q} / 60
+answer (cheaper: if small < big then "20 washes" else "60 washes", per_wash: round(if small < big then small else big, 2))
+A: (cheaper: "{"20 washes" if p/20 < q/60 else "60 washes"}", per_wash: {dec(min(p/20, q/60), 2)})
+R: The {"20" if p/20 < q/60 else "60"} washes one, {dec(min(p/20, q/60), 2)} a wash.
+R: {"Small box" if p/20 < q/60 else "Big box"}, working out at {dec(min(p/20, q/60), 2)} per wash.
+
+=== wib-two-laptops-total
+a = 480..900 / 20
+b = 450..880 / 20
+w = 30..90 / 10
+if a != b + w
+Q: Laptop one is {a} euros. Laptop two is {b} euros but needs a {w} euro warranty. Cheaper after everything, and by how much?
+V: let one = {a}
+let two = {b} + {w}
+answer (cheaper: if one < two then "laptop one" else "laptop two", by: abs(one - two))
+A: (cheaper: "{"laptop one" if a < b + w else "laptop two"}", by: {abs(a - b - w)})
+R: {"Laptop one" if a < b + w else "Laptop two"} is cheaper by {abs(a - b - w)} euros.
+R: By {abs(a - b - w)} euros, it's {"the first" if a < b + w else "the second"}.
+Q: What if I skip the warranty?
+V: let one = {a}
+let two = {b}
+answer (cheaper: if one < two then "laptop one" else "laptop two", by: abs(one - two))
+A: (cheaper: "{"laptop one" if a < b else "laptop two"}", by: {abs(a - b)})
+R: Then {"laptop one" if a < b else "laptop two"} is cheaper, by {abs(a - b)} euros.
+
+=== wib-sunday-roast-butcher
+p = 8.0..14.0 / 0.5
+g = 1.8..2.6 / 0.1
+q = 14.00..24.00 / 0.50
+if p * g != q
+Q: Butcher sells beef at {p:2} a kilo, I want {g} kilos. The farm shop has a ready-tied {g} kilo joint for {q:2}. Which costs less?
+V: let butcher = {p} * {g}
+let farm = {q}
+answer (cheaper: if butcher < farm then "butcher" else "farm shop", by: round(abs(butcher - farm), 2))
+A: (cheaper: "{"butcher" if p*g < q else "farm shop"}", by: {dec(abs(p*g - q), 2)})
+R: The {"butcher" if p*g < q else "farm shop"} costs {dec(abs(p*g - q), 2)} less.
+R: {"Butcher" if p*g < q else "Farm shop"}, by {dec(abs(p*g - q), 2)}.
+
+=== wib-which-is-heavier
+a = 12..30
+b = 11000..29000 / 500
+if a * 1000 != b
+Q: Dog A weighs {a} kg and dog B weighs {b} g. Heavier one, and the difference in kilos please.
+V: let dog_a = {a} kg
+let dog_b = {b} g
+answer (heavier: if dog_a > dog_b then "dog A" else "dog B", by: abs(dog_a - dog_b) in kg)
+A: (heavier: "{"dog A" if a*1000 > b else "dog B"}", by: {abs(a - b/1000)} kg)
+R: {"Dog A" if a*1000 > b else "Dog B"} is heavier by {abs(a - b/1000)} kg.
+R: {abs(a - b/1000)} kilos more for {"dog A" if a*1000 > b else "dog B"}.
+
+=== wib-earlier-appointment
+a = 540..780 / 15
+b = 540..780 / 15
+da = 20..50 / 10
+db = 10..40 / 10
+if a + da != b + db
+Q: Dentist can see me {a:T} but I'd have a {da} minute wait. The clinic across town is at {b:T} with a {db} minute wait. Who actually sees me first?
+V: let dentist = time({a//60}, {a%60}) + {da} min
+let clinic = time({b//60}, {b%60}) + {db} min
+answer (first: if dentist < clinic then "dentist" else "clinic", by: abs(dentist - clinic) in min)
+A: (first: "{"dentist" if a + da < b + db else "clinic"}", by: {abs(a + da - b - db)} min)
+R: The {"dentist" if a + da < b + db else "clinic"} sees you first, {abs(a + da - b - db)} minutes ahead.
+R: {"Dentist" if a + da < b + db else "Clinic"}, by {abs(a + da - b - db)} min.
+
+=== wib-pizza-slices-deal
+a = 8..14
+b = 12..20
+c = 5 | 6 | 8
+d = 8 | 10 | 12
+if a * d != b * c
+Q: Pizza place: a {a} pound pizza with {c:w} slices, or a {b} pound one with {d:w} slices. I want the price per slice of whichever works out cheaper per slice.
+V: let small = {a} / {c}
+let large = {b} / {d}
+answer (cheaper: if small < large then "first pizza" else "second pizza", per_slice: round(if small < large then small else large, 2))
+A: (cheaper: "{"first pizza" if a/c < b/d else "second pizza"}", per_slice: {dec(min(a/c, b/d), 2)})
+R: The {"first" if a/c < b/d else "second"} pizza, at £{dec(min(a/c, b/d), 2)} a slice.
+R: £{dec(min(a/c, b/d), 2)} per slice is the best, the {"first" if a/c < b/d else "second"} one.
+Q: And what's a slice of the other pizza?
+V: let first = {a} / {c}
+let second = {b} / {d}
+answer round(if first < second then second else first, 2)
+A: {dec(max(a/c, b/d), 2)}
+R: A slice of the other is £{dec(max(a/c, b/d), 2)}.
+
+=== wib-three-routes-quickest
+a = 25..55 / 5
+b = 20..50 / 5
+c = 30..60 / 5
+if len(set([a, b, c])) == 3
+Q: Three ways home: tram is {a} minutes, bus {b} minutes, walking {c} minutes. Quickest?
+V: let t = {{"tram": {a}, "bus": {b}, "walk": {c} }}
+let best = min(values(t))
+answer (quickest: first([p for p in keys(t) where get(t, p) = best]), minutes: best)
+A: (quickest: "{sorted([(a, "tram"), (b, "bus"), (c, "walk")])[0][1]}", minutes: {min(a, b, c)})
+R: {sorted([(a, "tram"), (b, "bus"), (c, "walk")])[0][1]:c} is quickest at {min(a, b, c)} minutes.
+R: Take the {sorted([(a, "tram"), (b, "bus"), (c, "walk")])[0][1]}, {min(a, b, c)} minutes.
+
+=== wib-sofa-store-credit
+a = 450..900 / 50
+d = 10 | 15 | 20 | 25
+b = 400..850 / 50
+let sa = a * (100 - d) / 100
+if sa != b
+Q: sofa at Hoyt's is {a} before a {d}% sale, another store has it for {b} flat. Where do I buy it?
+V: let sale = {a} * (1 - {d}%)
+let other = {b}
+answer (buy_at: if sale < other then "Hoyt's" else "the other store", price: if sale < other then sale else other)
+A: (buy_at: "{"Hoyt's" if sa < b else "the other store"}", price: {min(sa, b)})
+R: Buy it at {"Hoyt's" if sa < b else "the other store"}, for {min(sa, b):2}.
+R: {"Hoyt's" if sa < b else "The other store"} is cheaper, at {min(sa, b):2}.
+
+=== wib-pencils-bulk
+a = 12 | 24
+pa = 3.00..5.50 / 0.25
+b = 100
+pb = 11.00..19.00 / 0.50
+if pa / a != pb / b
+Q: My kid needs pencils. Tin of {a} is {pa:2}, a box of one hundred is {pb:2}. How much do I save per pencil by buying the better deal, in pence to one decimal place? Just the pence number.
+V: let tin = {pa} * 100 / {a}
+let box = {pb} * 100 / {b}
+answer round(abs(tin - box), 1)
+A: {dec(abs(pa*100/a - pb*100/b), 1)}
+R: You save {dec(abs(pa*100/a - pb*100/b), 1)} pence per pencil.
+R: About {dec(abs(pa*100/a - pb*100/b), 1)}p each.
+
+=== wib-concert-seats-standing
+n = 3..6
+a = 35..60 / 5
+b = 70..120 / 5
+if b * 90 / 100 > a
+Q: We're {n:w} going to the gig. Standing tickets are {a} each, seats are {b} each. How much extra would seats cost the lot of us?
+V: answer {n} * ({b} - {a})
+A: {n*(b - a)}
+R: Seats would cost {n*(b - a)} extra in total.
+R: {n*(b - a)} more for the group.
+Q: What if seats had 10% off?
+V: answer {n} * ({b} * (1 - 10%) - {a})
+A: {n*(b*Fraction(9, 10) - a)}
+R: Then seats would be {n*(b*Fraction(9, 10) - a):2} more for all of you.
+
+=== wib-family-plan-pp
+k = 3..5
+s = 9..14
+f = 22..38
+if k * s != f
+Q: Music app: {s} a head solo, or a family plan for {f} that covers up to six people. We'd be {k:w} using it. Cheaper to go solo or family?
+V: let solo = {k} * {s}
+let family = {f}
+answer (cheaper: if solo < family then "solo" else "family", by: abs(solo - family))
+A: (cheaper: "{"solo" if k*s < f else "family"}", by: {abs(k*s - f)})
+R: {"Solo" if k*s < f else "Family"} is cheaper, by {abs(k*s - f)}.
+R: Go {"solo" if k*s < f else "family"} and keep {abs(k*s - f)} a month.
+
+=== wib-bike-share-day-pass
+r = 1.20..2.50 / 0.10
+d = 7..12
+n = 4..9
+if n * r != d
+Q: Rides on the city bikes cost {r:2} each, a day pass is {d:2}. I reckon {n:w} rides today. Pass or pay as I go?
+V: let rides = {n} * {r}
+let pass = {d}
+answer (cheaper: if rides < pass then "pay as you go" else "day pass", rides: rides)
+A: (cheaper: "{"pay as you go" if n*r < d else "day pass"}", rides: {n*r})
+R: {"Pay as you go" if n*r < d else "Take the day pass"}; the rides alone would come to {n*r:2}.
+R: {"Pay per ride" if n*r < d else "The day pass"} wins, since {n:w} rides cost {n*r:2}.
+
+=== wib-night-train-or-bus
+a = 1250..1350 / 10
+b = 1230..1320 / 10
+ta = 330..420 / 10
+tb = 280..400 / 10
+if a + ta != b + tb
+Q: Night train leaves {a:T} and arrives at {(a + ta) % 1440:t} next day; the coach leaves {b:T}, arrives at {(b + tb) % 1440:t}. Which journey takes less time?
+V: let train = time({((a + ta) % 1440)//60}, {((a + ta) % 1440)%60}) - time({a//60}, {a%60}) + 24 h
+let coach = time({((b + tb) % 1440)//60}, {((b + tb) % 1440)%60}) - time({b//60}, {b%60}) + 24 h
+answer (shorter: if train < coach then "train" else "coach", by: abs(train - coach) in min)
+A: (shorter: "{"train" if ta < tb else "coach"}", by: {abs(ta - tb)} min)
+R: The {"train" if ta < tb else "coach"} is shorter by {abs(ta - tb)} minutes.
+R: {"Train" if ta < tb else "Coach"}, {abs(ta - tb)} min less on the road.
+
+=== wib-laundrette-machine
+m = 250..450 / 50
+w = 4..7
+c = 1..2
+if m % (w - c) != 0
+Q: Laundrette is {w} a wash. A washing machine is {m} and each wash at home costs me about {c} for power and powder. How many washes before the machine has paid for itself?
+V: answer ceiling({m} / ({w} - {c}))
+A: {ceil(m/(w - c))}
+R: After {ceil(m/(w - c))} washes the machine is paid off.
+R: {ceil(m/(w - c))} washes.
+
+=== wib-book-paper-ebook
+p = 11.99 | 12.99 | 13.99 | 14.99
+e = 6.99 | 7.99 | 8.99 | 9.99
+s = 2.50..4.00 / 0.50
+Q: the paperback is {p:2} with {s:2} postage and the ebook's {e:2}, how much do I save going digital
+V: answer ({p} + {s}) - {e}
+A: {p + s - e}
+R: You save {p + s - e:2} with the ebook.
+R: {p + s - e:2} less for digital.
+
+=== wib-brown-bag-lunch
+c = 2.50..5.00 / 0.50
+b = 8..13
+wk = 4..12
+also: 5
+Q: I either bring lunch for about {c:2} a day or buy it at {b:2}. Five days a week, for {wk:w} weeks, how much would packing save?
+V: answer {wk} * 5 * ({b} - {c})
+A: {wk*5*(b - c)}
+R: Packing saves you {wk*5*(b - c):2} over {wk:w} weeks.
+R: {wk*5*(b - c):2} in total.
+Q: And only 3 days a week?
+V: answer {wk} * 3 * ({b} - {c})
+A: {wk*3*(b - c)}
+R: On three days a week it's {wk*3*(b - c):2}.
+
+=== wib-hotel-breakfast-extra
+n = 2..5
+a = 85..130 / 5
+b = 70..115 / 5
+bf = 10..16
+k = 2 | 3
+if n * a != n * (b + bf * k)
+Q: Hotel one is {a} a night, breakfast included. Hotel two is {b} a night but breakfast is {bf} each and there are {k:w} of us eating. For {n:w} nights which is the cheaper stay, and by how much?
+V: let one = {n} * {a}
+let two = {n} * ({b} + {bf} * {k})
+answer (cheaper: if one < two then "hotel one" else "hotel two", by: abs(one - two))
+A: (cheaper: "{"hotel one" if a < b + bf*k else "hotel two"}", by: {abs(n*a - n*(b + bf*k))})
+R: {"Hotel one" if a < b + bf*k else "Hotel two"} is cheaper by {abs(n*a - n*(b + bf*k))}.
+R: You'd save {abs(n*a - n*(b + bf*k))} at {"hotel one" if a < b + bf*k else "hotel two"}.
+
+=== wib-flour-sack
+a = 1.10..1.90 / 0.10
+s = 16 | 25
+b = 12.00..26.00 / 1.00
+if a * s != b
+Q: flour 1 kg bag {a:2}, or a {s} kg sack for {b:2}, per kilo which one's cheaper and what's the gap?
+V: let bag = {a}
+let sack = {b} / {s}
+answer (cheaper: if bag < sack then "1 kg bag" else "sack", gap: round(abs(bag - sack), 2))
+A: (cheaper: "{"1 kg bag" if a < b/s else "sack"}", gap: {dec(abs(a - b/s), 2)})
+R: The {"1 kg bag" if a < b/s else "sack"} is cheaper, by {dec(abs(a - b/s), 2)} a kilo.
+R: {"Bags" if a < b/s else "Sack"}, {dec(abs(a - b/s), 2)} per kilo less.
+Q: what's the sack per kilo?
+V: answer round({b} / {s}, 2)
+A: {dec(b/s, 2)}
+R: {dec(b/s, 2)} a kilo.
+
+=== wib-paint-tins
+a = 14..22
+b = 38..80 / 2
+also: 4
+if 4 * a != b
+Q: Paint comes in 2.5 litre tins at {a} or one 10 litre tin at {b}. I need ten litres. What's the better buy?
+V: let small = 4 * {a}
+let large = {b}
+answer (better: if small < large then "four small tins" else "the big tin", by: abs(small - large))
+A: (better: "{"four small tins" if 4*a < b else "the big tin"}", by: {abs(4*a - b)})
+R: {"Four small tins" if 4*a < b else "The big tin"} is the better buy, saving {abs(4*a - b)}.
+R: {"Small tins" if 4*a < b else "The 10 litre tin"}, by {abs(4*a - b)}.
+
+=== wib-car-park-cap
+r = 2.50..4.50 / 0.50
+c = 12..20
+h = 3..8
+if h * r != c
+Q: The car park charges {r:2} an hour but never more than {c:2} a day. I'll be there {h:w} hours. Will the daily cap save me anything compared with paying hourly?
+V: let hourly = {h} * {r}
+answer (cap_helps: {c} < hourly, you_pay: if {c} < hourly then {c} else hourly)
+A: (cap_helps: {"true" if c < h*r else "false"}, you_pay: {min(c, h*r)})
+R: {"Yes" if c < h*r else "No"}, you'd pay {min(c, h*r):2}.
+R: {"Yes, the cap kicks in" if c < h*r else "No, hourly is still cheaper"}, so it's {min(c, h*r):2}.
+
+=== wib-plumber-quotes
+a = 280..520 / 10
+b = 260..540 / 10
+c = 300..500 / 10
+if len(set([a, b, c])) == 3
+Q: Quotes came in at {a}, {b} and {c} for the same bathroom job. What does the cheapest one save me compared with the dearest?
+V: let quotes = [{a}, {b}, {c}]
+answer max(quotes) - min(quotes)
+A: {max(a, b, c) - min(a, b, c)}
+R: It saves you {max(a, b, c) - min(a, b, c)}.
+R: {max(a, b, c) - min(a, b, c)} less than the dearest.
+
+=== wib-early-bird-tickets
+n = 2..8
+e = 18..32
+d = 24..45
+if e < d
+Q: Early bird tickets are {e} a head, on the door it's {d}. We are {n:w}. How much do we keep by booking early?
+V: answer {n} * ({d} - {e})
+A: {n*(d - e)}
+R: Booking early keeps {n*(d - e)} in your pocket.
+R: {n*(d - e)} saved.
+Q: and if two more people join us?
+V: answer ({n} + 2) * ({d} - {e})
+A: {(n + 2)*(d - e)}
+R: With two more it's {(n + 2)*(d - e)}.
+
+=== wib-miles-or-km-station
+m = 3..9
+k = 5..15
+if m * 1.609344 != k
+Q: Nearest petrol station is {m} miles one way, or there's a cheaper one {k} km away. Which is the shorter drive, and by how many km to two decimals?
+V: let one = {m} mi
+let two = {k} km
+answer (shorter: if one < two then "the {m} mile one" else "the {k} km one", by: round(abs(one - two) / 1 km, 2))
+A: (shorter: "{"the " + str(m) + " mile one" if m*Fraction(1609344, 1000000) < k else "the " + str(k) + " km one"}", by: {dec(abs(m*Fraction(1609344, 1000000) - k), 2)})
+R: {"The mile one" if m*Fraction(1609344, 1000000) < k else "The km one"} is shorter, by {dec(abs(m*Fraction(1609344, 1000000) - k), 2)} km.
+R: {dec(abs(m*Fraction(1609344, 1000000) - k), 2)} km shorter with {"the first" if m*Fraction(1609344, 1000000) < k else "the second"}.
+
+=== wib-weekly-or-monthly-rent
+w = 150..260 / 5
+m = 650..1100 / 25
+also: 52, 12
+if 52 * w != 12 * m
+Q: Landlord A wants {w} a week, landlord B wants {m} a month. Over a whole year which one is cheaper and by how much?
+V: let a = 52 * {w}
+let b = 12 * {m}
+answer (cheaper: if a < b then "landlord A" else "landlord B", by: abs(a - b))
+A: (cheaper: "{"landlord A" if 52*w < 12*m else "landlord B"}", by: {abs(52*w - 12*m)})
+R: {"Landlord A" if 52*w < 12*m else "Landlord B"} is cheaper, by {abs(52*w - 12*m)} for the year.
+R: A year with {"A" if 52*w < 12*m else "B"} saves {abs(52*w - 12*m)}.
+Q: what is the weekly rent per month, on average?
+V: answer round(52 * {w} / 12, 2)
+A: {dec(52*w/12, 2)}
+R: On average {dec(52*w/12, 2)} a month.
+
+=== wib-phone-repair-or-new
+r = 90..180 / 10
+n = 250..480 / 10
+y = 2..4
+Q: Cracked screen: repair is {r}, a new phone is {n}. If the new one lasts {y:w} years and the repair buys me one more year, which is cheaper per year of use?
+V: let repair = {r} / 1
+let fresh = {n} / {y}
+answer (cheaper: if repair < fresh then "repair" else "new phone", per_year: round(if repair < fresh then repair else fresh, 2))
+A: (cheaper: "{"repair" if r < n/y else "new phone"}", per_year: {dec(min(r, n/y), 2)})
+R: {"Repair" if r < n/y else "The new phone"} is cheaper, working out at {dec(min(r, n/y), 2)} a year.
+R: {dec(min(r, n/y), 2)} per year with the {"repair" if r < n/y else "new phone"}.
+
+=== wib-textbook-rent-resell
+b = 60..120 / 5
+r = 25..50 / 5
+s = 20..45 / 5
+if b - s != r
+Q: Buying the textbook is {b} and I could sell it back for {s} afterwards. Renting it for the term is {r}. What's my actual cost either way, which is lower?
+V: let buy = {b} - {s}
+let rent = {r}
+answer (lower: if buy < rent then "buy" else "rent", buy: buy, rent: rent)
+A: (lower: "{"buy" if b - s < r else "rent"}", buy: {b - s}, rent: {r})
+R: {"Buying" if b - s < r else "Renting"} is lower: buying nets out at {b - s}, renting at {r}.
+R: {"Buy" if b - s < r else "Rent"} it. {b - s} against {r}.
+
+=== wib-railcard-payback
+c = 25..40 / 5
+f = 15..40 / 5
+also: 20
+if c % (f * 20 / 100) != 0
+Q: Railcard costs {c} a year and takes 20% off fares. A single ticket is normally {f}. After how many single tickets has it paid for itself?
+V: answer ceiling({c} / (20% * {f}))
+A: {ceil(c / (f * Fraction(20, 100)))}
+R: After {ceil(c / (f * Fraction(20, 100)))} tickets the railcard has paid for itself.
+R: {ceil(c / (f * Fraction(20, 100))):w} tickets.
+
+=== wib-which-expires-first
+k = 0..30
+a = 3..20
+b = 3..20
+let d = date(2026, 2, 1) + days(k)
+if a != b
+Q: Milk expires {a:w} days after I opened it on {d}, cream {b:w} days after. Which goes off first, and on what date?
+V: let milk = {d} + {a} days
+let cream = {d} + {b} days
+answer (first: if milk < cream then "milk" else "cream", on: if milk < cream then milk else cream)
+A: (first: "{"milk" if a < b else "cream"}", on: {d + days(min(a, b))})
+R: The {"milk" if a < b else "cream"} goes off first, on {d + days(min(a, b))}.
+R: {"Milk" if a < b else "Cream"}, by {d + days(min(a, b))}.
+
+=== wib-job-commute-net
+pa = 520..720 / 10
+ca = 5..20
+pb = 480..700 / 10
+cb = 15..45
+if pa - ca != pb - cb
+Q: Job A: {pa} a week, travel {ca} a week. Job B pays {pb} but travel is {cb}. In my pocket, which one is ahead and by how much?
+V: let a = {pa} - {ca}
+let b = {pb} - {cb}
+answer (ahead: if a > b then "job A" else "job B", by: abs(a - b))
+A: (ahead: "{"job A" if pa - ca > pb - cb else "job B"}", by: {abs(pa - ca - pb + cb)})
+R: {"Job A" if pa - ca > pb - cb else "Job B"} is ahead by {abs(pa - ca - pb + cb)} a week.
+R: By {abs(pa - ca - pb + cb)}, {"A" if pa - ca > pb - cb else "B"}.
+
+=== wib-window-cleaner-plans
+v = 10..18
+f = 20..60 / 5
+n = 2..6
+if f != n * v
+Q: Window cleaner does a visit for {v} or a monthly deal of {f}. I'd have him come {n:w} times a month. Do I take the deal?
+V: let visits = {n} * {v}
+answer (take_deal: {f} < visits, visits: visits)
+A: (take_deal: {"true" if f < n*v else "false"}, visits: {n*v})
+R: {"Yes" if f < n*v else "No"}, {n:w} visits would be {n*v}.
+R: {"Take the deal" if f < n*v else "Skip the deal"}, paying per visit is {n*v}.
+
+=== wib-combo-meal
+a = 5.50..8.50 / 0.50
+b = 2.00..3.50 / 0.50
+c = 1.50..3.00 / 0.50
+d = 6.50..11.00 / 0.50
+if a + b + c != d
+Q: Burger {a:2}, fries {b:2}, shake {c:2}. Or the combo for {d:2}. Which is cheaper?
+V: let apart = {a} + {b} + {c}
+answer (cheaper: if apart < {d} then "separately" else "combo", by: abs(apart - {d}))
+A: (cheaper: "{"separately" if a + b + c < d else "combo"}", by: {abs(a + b + c - d)})
+R: {"Separately" if a + b + c < d else "The combo"} is cheaper by {abs(a + b + c - d):2}.
+R: Go {"separately" if a + b + c < d else "for the combo"}, it saves {abs(a + b + c - d):2}.
+Q: What if I drop the shake?
+V: let apart = {a} + {b}
+answer (cheaper: if apart < {d} then "separately" else "combo", by: abs(apart - {d}))
+A: (cheaper: "{"separately" if a + b < d else "combo"}", by: {abs(a + b - d)})
+R: Without the shake, {"separately" if a + b < d else "the combo"} is cheaper by {abs(a + b - d):2}.
+
+=== wib-basket-two-stores
+a1 = 1.20..2.40 / 0.10
+a2 = 2.50..4.50 / 0.10
+a3 = 0.80..1.60 / 0.10
+b1 = 1.10..2.50 / 0.10
+b2 = 2.40..4.60 / 0.10
+b3 = 0.70..1.70 / 0.10
+if a1 + a2 + a3 != b1 + b2 + b3
+Q: Bread, cheese and milk. At Lidl: {a1:2}, {a2:2}, {a3:2}. At the corner shop: {b1:2}, {b2:2}, {b3:2}. Where is my basket cheaper?
+V: let lidl = [{a1}, {a2}, {a3}]
+let corner = [{b1}, {b2}, {b3}]
+answer (cheaper: if sum(lidl) < sum(corner) then "Lidl" else "corner shop", by: abs(sum(lidl) - sum(corner)))
+A: (cheaper: "{"Lidl" if a1 + a2 + a3 < b1 + b2 + b3 else "corner shop"}", by: {abs(a1 + a2 + a3 - b1 - b2 - b3)})
+R: {"Lidl" if a1 + a2 + a3 < b1 + b2 + b3 else "The corner shop"} is cheaper, by {abs(a1 + a2 + a3 - b1 - b2 - b3):2}.
+R: {abs(a1 + a2 + a3 - b1 - b2 - b3):2} less at {"Lidl" if a1 + a2 + a3 < b1 + b2 + b3 else "the corner shop"}.
+
+=== wib-taxi-firms-distance
+d = 6..25
+ba = 3.0..5.0 / 0.5
+ra = 1.80..2.60 / 0.10
+bb = 5.0..8.0 / 0.5
+rb = 1.40..2.20 / 0.10
+if ba + ra * d != bb + rb * d
+Q: Taxi A: {ba:2} to start and {ra:2} per km. Taxi B: {bb:2} to start and {rb:2} per km. For a {d} km ride, which one costs less?
+V: let a = {ba} + {ra} * {d}
+let b = {bb} + {rb} * {d}
+answer (cheaper: if a < b then "taxi A" else "taxi B", by: round(abs(a - b), 2))
+A: (cheaper: "{"taxi A" if ba + ra*d < bb + rb*d else "taxi B"}", by: {dec(abs(ba + ra*d - bb - rb*d), 2)})
+R: {"Taxi A" if ba + ra*d < bb + rb*d else "Taxi B"} is cheaper, by {dec(abs(ba + ra*d - bb - rb*d), 2)}.
+R: Pick {"A" if ba + ra*d < bb + rb*d else "B"}, {dec(abs(ba + ra*d - bb - rb*d), 2)} cheaper.
+Q: what about for a ride twice as long?
+V: let a = {ba} + {ra} * {d} * 2
+let b = {bb} + {rb} * {d} * 2
+answer (cheaper: if a < b then "taxi A" else "taxi B", by: round(abs(a - b), 2))
+A: (cheaper: "{"taxi A" if ba + ra*d*2 < bb + rb*d*2 else "taxi B"}", by: {dec(abs(ba + ra*d*2 - bb - rb*d*2), 2)})
+R: Then {"taxi A" if ba + ra*d*2 < bb + rb*d*2 else "taxi B"} is cheaper, by {dec(abs(ba + ra*d*2 - bb - rb*d*2), 2)}.
+
+=== wib-delivery-vs-collect
+p = 14..28
+f = 2.50..4.50 / 0.50
+t = 1.00..3.50 / 0.50
+if f != 2 * t
+Q: Takeaway is {p:2} either way. Delivery adds {f:2}, collecting means a bus both ways at {t:2} a trip. Do I save by collecting?
+V: let collect = 2 * {t}
+let delivery = {f}
+answer (collect_cheaper: collect < delivery, by: abs(collect - delivery))
+A: (collect_cheaper: {"true" if 2*t < f else "false"}, by: {abs(2*t - f)})
+R: {"Yes" if 2*t < f else "No"}, the gap is {abs(2*t - f):2}.
+R: {"Yes, collect" if 2*t < f else "No, have it delivered"}, by {abs(2*t - f):2}.
+
+=== wib-pay-upfront-discount
+p = 300..900 / 50
+d = 5..15
+m = 3 | 4 | 6
+i = 60..300 / 10
+let up = p * (100 - d) / 100
+if up != m * i
+Q: The course is {p}, and paying in full takes {d}% off. Or you can pay {m:w} instalments of {i} each. Which total is lower?
+V: let full = {p} * (1 - {d}%)
+let split = {m} * {i}
+answer (lower: if full < split then "pay in full" else "instalments", by: round(abs(full - split), 2))
+A: (lower: "{"pay in full" if up < m*i else "instalments"}", by: {dec(abs(up - m*i), 2)})
+R: {"Paying in full" if up < m*i else "The instalments"} come out lower, by {dec(abs(up - m*i), 2)}.
+R: {dec(abs(up - m*i), 2)} less if you choose {"to pay in full" if up < m*i else "instalments"}.
+
+=== wib-airline-bags
+fa = 40..90 / 5
+fb = 55..120 / 5
+ba = 20..40 / 5
+n = 1 | 2
+if 2 * (fa + ba * n) != 2 * fb
+Q: Airline A charges {fa} each way but {ba} per bag each way; airline B is {fb} each way, bags free. Return trip, {n:w} bag{n:s}, which is cheaper and by how much?
+V: let a = 2 * ({fa} + {ba} * {n})
+let b = 2 * {fb}
+answer (cheaper: if a < b then "airline A" else "airline B", by: abs(a - b))
+A: (cheaper: "{"airline A" if fa + ba*n < fb else "airline B"}", by: {abs(2*(fa + ba*n) - 2*fb)})
+R: {"Airline A" if fa + ba*n < fb else "Airline B"} is cheaper, by {abs(2*(fa + ba*n) - 2*fb)}.
+R: {abs(2*(fa + ba*n) - 2*fb)} less with {"A" if fa + ba*n < fb else "B"}.
+
+=== wib-cereal-three-boxes
+ga = 375
+pa = 2.00..3.20 / 0.10
+gb = 750
+pb = 3.00..5.00 / 0.10
+gc = 1100
+pc = 4.50..7.50 / 0.10
+let ua = pa / 3.75
+let ub = pb / 7.5
+let uc = pc / 11
+if len(set([dec(ua, 4), dec(ub, 4), dec(uc, 4)])) == 3
+Q: Cornflakes: {ga} g for {pa:2}, {gb} g for {pb:2}, or {gc} g for {pc:2}. Which box gives the cheapest price per 100 g?
+V: let per = {{"small": {pa} * 100 / {ga}, "medium": {pb} * 100 / {gb}, "large": {pc} * 100 / {gc} }}
+let best = min(values(per))
+answer (cheapest: first([p for p in keys(per) where get(per, p) = best]), per_100g: round(best, 2))
+A: (cheapest: "{sorted([(ua, "small"), (ub, "medium"), (uc, "large")])[0][1]}", per_100g: {dec(min(ua, ub, uc), 2)})
+R: The {sorted([(ua, "small"), (ub, "medium"), (uc, "large")])[0][1]} box, at {dec(min(ua, ub, uc), 2)} per 100 g.
+R: {dec(min(ua, ub, uc), 2)} per 100 g makes the {sorted([(ua, "small"), (ub, "medium"), (uc, "large")])[0][1]} one the best buy.
+Q: and the dearest per 100 g?
+V: let per = {{"small": {pa} * 100 / {ga}, "medium": {pb} * 100 / {gb}, "large": {pc} * 100 / {gc} }}
+let worst = max(values(per))
+answer (dearest: first([p for p in keys(per) where get(per, p) = worst]), per_100g: round(worst, 2))
+A: (dearest: "{sorted([(ua, "small"), (ub, "medium"), (uc, "large")])[2][1]}", per_100g: {dec(max(ua, ub, uc), 2)})
+R: The {sorted([(ua, "small"), (ub, "medium"), (uc, "large")])[2][1]} box is dearest at {dec(max(ua, ub, uc), 2)} per 100 g.
+
+=== wib-festival-tent
+b = 90..160 / 10
+r = 12..25
+d = 3..5
+if r * d != b
+Q: Festival is {d:w} days. Hire a tent at {r} a day, or buy one for {b}. Which is cheaper just for this festival?
+V: let hire = {d} * {r}
+let buy = {b}
+answer (cheaper: if hire < buy then "hire" else "buy", by: abs(hire - buy))
+A: (cheaper: "{"hire" if d*r < b else "buy"}", by: {abs(d*r - b)})
+R: {"Hiring" if d*r < b else "Buying"} is cheaper by {abs(d*r - b)}.
+R: {"Hire" if d*r < b else "Buy"} it, you keep {abs(d*r - b)} more.
+Q: What if it's a second festival, same tent?
+V: let hire = 2 * {d} * {r}
+let buy = {b}
+answer (cheaper: if hire < buy then "hire" else "buy", by: abs(hire - buy))
+A: (cheaper: "{"hire" if 2*d*r < b else "buy"}", by: {abs(2*d*r - b)})
+R: Over both, {"hiring" if 2*d*r < b else "buying"} is cheaper by {abs(2*d*r - b)}.
+
+=== wib-three-for-two-or-percent
+p = 2.00..6.00 / 0.50
+d = 20..40
+if d != 33
+Q: Shampoo is {p:2} a bottle. I'm buying three. Is it cheaper with three for the price of two, or {d}% off each? And how much do I pay on the cheaper deal?
+V: let deal = 2 * {p}
+let off = 3 * {p} * (1 - {d}%)
+answer (cheaper: if deal < off then "three for two" else "percent off", pay: if deal < off then deal else off)
+A: (cheaper: "{"three for two" if 2*p < 3*p*(100 - d)/100 else "percent off"}", pay: {min(2*p, 3*p*(100 - d)/100)})
+R: {"Three for two" if 2*p < 3*p*(100 - d)/100 else "The percentage off"} is cheaper, you'd pay {min(2*p, 3*p*(100 - d)/100):2}.
+R: Pay {min(2*p, 3*p*(100 - d)/100):2} with {"the three for two" if 2*p < 3*p*(100 - d)/100 else "the discount"}.
+
+=== wib-wine-case-deal
+p = 8.00..15.00 / 0.50
+c = 70..150 / 5
+n = 12
+if p * n != c
+if c < p * n
+Q: Wine's {p:2} a bottle, or a case of twelve at {c:2}. How much is each bottle in the case, and does the case beat singles?
+V: let each = {c} / {n}
+answer (each: round(each, 2), case_wins: each < {p})
+A: (each: {dec(c/n, 2)}, case_wins: {"true" if c/n < p else "false"})
+R: {dec(c/n, 2):2} a bottle in the case, so {"yes, the case wins" if c/n < p else "no, singles are cheaper"}.
+R: {"Yes" if c/n < p else "No"}, it's {dec(c/n, 2):2} a bottle against {p:2}.
+Q: How much do I save buying the case instead of twelve singles?
+V: answer {p} * {n} - {c}
+A: {p*n - c}
+R: {abs(p*n - c):2} {"saved" if p*n > c else "extra"} on the case.
+
+=== wib-led-vs-old-bulb
+a = 4..9
+b = 1..2
+ra = 1.0..1.6 / 0.2
+rb = 5.0..7.0 / 0.5
+if (a - b) * 100 % (rb - ra) != 0
+Q: LED bulb costs {a} and uses {ra} p an hour. The old bulb costs {b} and uses {rb} p an hour. After how many hours of use is the LED the cheaper one overall (to the next whole hour)?
+V: answer ceiling(({a} - {b}) * 100 / ({rb} - {ra}))
+A: {ceil((a - b)*100/(rb - ra))}
+R: After {ceil((a - b)*100/(rb - ra))} hours the LED is ahead.
+R: {ceil((a - b)*100/(rb - ra))} hours of use.
+
+=== wib-coffee-machine-breakeven
+m = 120..300 / 10
+c = 2.80..3.80 / 0.10
+h = 0.30..0.60 / 0.05
+if m % (c - h) != 0
+Q: A coffee at the cafe is {c:2}. Making it at home costs {h:2} a cup, but the machine was {m:2}. How many cups until the machine has paid for itself?
+V: answer ceiling({m} / ({c} - {h}))
+A: {ceil(m / (c - h))}
+R: After {ceil(m / (c - h))} cups the machine is paid off.
+R: {ceil(m / (c - h))} cups.
+
+=== wib-boots-per-winter
+a = 30..60 / 5
+ya = 1
+b = 120..200 / 10
+yb = 3..5
+if a != b / yb
+Q: Cheap boots at {a} last one winter. The good pair at {b} lasts {yb:w} winters. Which works out cheaper per winter?
+V: let cheap = {a} / {ya}
+let good = {b} / {yb}
+answer (cheaper: if cheap < good then "cheap pair" else "good pair", per_winter: round(if cheap < good then cheap else good, 2))
+A: (cheaper: "{"cheap pair" if a < b/yb else "good pair"}", per_winter: {dec(min(a, b/yb), 2)})
+R: The {"cheap" if a < b/yb else "good"} pair, at {dec(min(a, b/yb), 2)} per winter.
+R: {dec(min(a, b/yb), 2)} a winter with the {"cheap" if a < b/yb else "good"} ones.
+Q: What if the good pair lasted a winter longer?
+V: let cheap = {a} / {ya}
+let good = {b} / ({yb} + 1)
+answer (cheaper: if cheap < good then "cheap pair" else "good pair", per_winter: round(if cheap < good then cheap else good, 2))
+A: (cheaper: "{"cheap pair" if a < b/(yb + 1) else "good pair"}", per_winter: {dec(min(a, b/(yb + 1)), 2)})
+R: Then the {"cheap" if a < b/(yb + 1) else "good"} pair is cheaper, at {dec(min(a, b/(yb + 1)), 2)} a winter.
+
+=== wib-which-cinema
+a = 9..14
+ta = 1.5..4.5 / 0.5
+b = 7..12
+tb = 4..9
+n = 2..4
+if n * a + 2 * ta != n * b + 2 * tb
+Q: Cinema one: {a:2} a ticket and the bus there and back costs {ta:2} each return. Cinema two: {b:2} a ticket and {tb:2} return bus. For {n:w} of us, which is cheaper?
+V: let one = {n} * {a} + {n} * {ta}
+let two = {n} * {b} + {n} * {tb}
+answer (cheaper: if one < two then "cinema one" else "cinema two", by: abs(one - two))
+A: (cheaper: "{"cinema one" if a + ta < b + tb else "cinema two"}", by: {abs(n*(a + ta) - n*(b + tb))})
+R: {"Cinema one" if a + ta < b + tb else "Cinema two"} is cheaper, by {abs(n*(a + ta) - n*(b + tb)):2}.
+R: {abs(n*(a + ta) - n*(b + tb)):2} less at {"cinema one" if a + ta < b + tb else "cinema two"}.
+
+=== wib-loo-roll-multi
+a = 9
+pa = 3.50..5.50 / 0.10
+b = 24
+pb = 8.00..12.50 / 0.10
+if pa / 9 != pb / 24
+Q: toilet roll: a pack of 9 for {pa:2} or 24 for {pb:2}, what's it per roll for the better one
+V: let small = {pa} / 9
+let big = {pb} / 24
+answer round(if small < big then small else big, 2)
+A: {dec(min(pa/9, pb/24), 2)}
+R: {dec(min(pa/9, pb/24), 2)} a roll.
+R: The {"9 pack" if pa/9 < pb/24 else "24 pack"} is best at {dec(min(pa/9, pb/24), 2)} per roll.
+
+=== wib-order-before-birthday
+k = 0..25
+a = 5..12
+b = 2..4
+x = 3..10
+let o = date(2026, 4, 1) + days(k)
+let bd = o + days(x)
+if a != b
+Q: I order on {o}. Standard post takes {a:w} days, express takes {b:w}. Her birthday is {bd}. Does standard get there in time, and does express?
+V: let arrive_standard = {o} + {a} days
+let arrive_express = {o} + {b} days
+answer (standard: arrive_standard <= {bd}, express: arrive_express <= {bd})
+A: (standard: {"true" if a <= x else "false"}, express: {"true" if b <= x else "false"})
+R: Standard: {"yes" if a <= x else "no"}. Express: {"yes" if b <= x else "no"}.
+R: {"Standard makes it" if a <= x else "Standard is too late"}, {"express makes it" if b <= x else "express is too late"}.
+
+=== wib-bus-pass-weekly-monthly
+w = 14..22
+m = 45..75
+if 4 * w != m
+Q: A weekly bus pass is {w}, monthly is {m}. If I use it four weeks, which is cheaper and by how much?
+V: let weekly = 4 * {w}
+answer (cheaper: if weekly < {m} then "weekly" else "monthly", by: abs(weekly - {m}))
+A: (cheaper: "{"weekly" if 4*w < m else "monthly"}", by: {abs(4*w - m)})
+R: {"Weekly" if 4*w < m else "Monthly"} wins by {abs(4*w - m)}.
+R: Take {"the weekly" if 4*w < m else "the monthly"}, it's {abs(4*w - m)} cheaper.
+Q: and what does the monthly pass work out at per week?
+V: answer round({m} / 4, 2)
+A: {dec(m/4, 2)}
+R: {dec(m/4, 2)} a week.
+
+=== wib-garden-plots-bigger
+a = 6..12
+b = 4..8
+c = 5..11
+d = 4..9
+if a * b != c * d
+Q: Garden A is {a} m by {b} m. Garden B is {c} m by {d} m. Which has more lawn, and by how many square metres?
+V: let ga = {a} m * {b} m
+let gb = {c} m * {d} m
+answer (bigger: if ga > gb then "garden A" else "garden B", by: abs(ga - gb))
+A: (bigger: "{"garden A" if a*b > c*d else "garden B"}", by: {abs(a*b - c*d)} m^2)
+R: {"Garden A" if a*b > c*d else "Garden B"} is bigger, by {abs(a*b - c*d)} square metres.
+R: {abs(a*b - c*d)} m2 more in {"A" if a*b > c*d else "B"}.
+
+=== wib-fencing-needed
+a = 8..20
+b = 5..14
+c = 7..18
+d = 6..15
+if a + b != c + d
+Q: Which plot needs more fence, the {a} by {b} metre one or the {c} by {d} metre one? I'm fencing all the way round, how many metres more?
+V: let p1 = 2 * ({a} m + {b} m)
+let p2 = 2 * ({c} m + {d} m)
+answer (more: if p1 > p2 then "first plot" else "second plot", by: abs(p1 - p2))
+A: (more: "{"first plot" if a + b > c + d else "second plot"}", by: {abs(2*(a + b) - 2*(c + d))} m)
+R: The {"first" if a + b > c + d else "second"} plot needs {abs(2*(a + b) - 2*(c + d))} metres more.
+R: {abs(2*(a + b) - 2*(c + d))} m more fence for the {"first" if a + b > c + d else "second"} one.
+
+=== wib-suitcase-limit
+a = 17.5..24.5 / 0.5
+b = 15.0..22.0 / 0.5
+Q: My bags are {a} kg and {b} kg and the airline lets me take 32 kg together. Am I under, and how much room is left, or over?
+V: let total = {a} + {b}
+answer (fits: total <= 32, total: total, left: 32 - total)
+A: (fits: {"true" if a + b <= 32 else "false"}, total: {a + b}, left: {32 - a - b})
+R: {"Yes" if a + b <= 32 else "No"}, together they weigh {a + b} kg.
+R: {"You're under" if a + b <= 32 else "You're over"}: {a + b} kg against 32.
+
+=== wib-which-film-ends-first
+a = 1080..1200 / 10
+b = 1100..1230 / 10
+la = 100..150 / 5
+lb = 90..140 / 5
+if a + la != b + lb
+Q: The first film starts at {a:T} and runs {la} minutes. The other starts at {b:T} and runs {lb} minutes. Which one finishes first, and at what time?
+V: let f1 = time({a//60}, {a%60}) + {la} min
+let f2 = time({b//60}, {b%60}) + {lb} min
+answer (first_out: if f1 < f2 then "first film" else "other film", at: if f1 < f2 then f1 else f2)
+A: (first_out: "{"first film" if a + la < b + lb else "other film"}", at: time({min(a + la, b + lb)//60}, {min(a + la, b + lb)%60}))
+R: The {"first" if a + la < b + lb else "other"} film ends first, at {min(a + la, b + lb):T}.
+R: {min(a + la, b + lb):T} for the {"first" if a + la < b + lb else "other"} one.
+
+=== wib-taller-cm-m
+a = 1.60..2.10 / 0.01
+b = 160..210
+if a * 100 != b
+Q: My brother is {a} m and my cousin is {b} cm. Who is taller and by how many centimetres?
+V: let brother = {a} m
+let cousin = {b} cm
+answer (taller: if brother > cousin then "brother" else "cousin", by: abs(brother - cousin) in cm)
+A: (taller: "{"brother" if a*100 > b else "cousin"}", by: {abs(a*100 - b)} cm)
+R: Your {"brother" if a*100 > b else "cousin"} is taller, by {abs(a*100 - b)} cm.
+R: {abs(a*100 - b)} cm taller: the {"brother" if a*100 > b else "cousin"}.
+
+=== wib-faster-car-or-train
+d = 120..300 / 30
+sc = 80 | 100 | 120
+st = 120 | 150 | 180
+if sc != st
+Q: {d} km trip. Car manages {sc} km/h on average, train {st} km/h. How many minutes would the faster one save?
+V: let car = {d} km / {sc} km/h
+let train = {d} km / {st} km/h
+answer abs(car - train) in min
+A: {abs(d*60/sc - d*60/st)} min
+R: The faster one saves {abs(d*60/sc - d*60/st)} minutes.
+R: {abs(d*60/sc - d*60/st)} minutes.
+
+=== wib-oven-hotter
+a = 160..240 / 10
+b = 350..450 / 10
+Q: Recipe one says {a} degC, recipe two says {b} degF. Which oven setting is hotter?
+V: let one = {a} degC
+let two = {b} degF
+answer if one > two then "recipe one" else "recipe two"
+A: "{"recipe one" if a > (b - 32) * 5 / 9 else "recipe two"}"
+R: {"Recipe one" if a > (b - 32) * 5 / 9 else "Recipe two"} is the hotter setting.
+R: It's {"recipe one" if a > (b - 32) * 5 / 9 else "recipe two"}.
+
+=== wib-walk-or-tram
+w = 12..30
+t = 5..12
+s = 4..10
+if w != t + s
+Q: To the office it's a {w} minute walk, or I wait {s} for the tram and ride {t}. Which gets me there sooner, and by how many minutes?
+V: let walk = {w} min
+let tram = {s} min + {t} min
+answer (sooner: if walk < tram then "walk" else "tram", by: abs(walk - tram))
+A: (sooner: "{"walk" if w < s + t else "tram"}", by: {abs(w - s - t)} min)
+R: {"Walking" if w < s + t else "The tram"} gets you there sooner, by {abs(w - s - t)} minutes.
+R: {abs(w - s - t)} min sooner by {"foot" if w < s + t else "tram"}.
+
+=== wib-cinema-unlimited
+a = 14..22
+b = 8..12
+n = 2..5
+if a != n * b
+Q: Unlimited cinema card {a} a month; otherwise it's {b} a film. I see about {n:w} films a month. Card or not?
+V: let tickets = {n} * {b}
+answer (card_better: {a} < tickets, tickets: tickets)
+A: (card_better: {"true" if a < n*b else "false"}, tickets: {n*b})
+R: {"Yes" if a < n*b else "No"}, {n:w} tickets would be {n*b}.
+R: {"Get the card" if a < n*b else "Skip the card"}; films alone come to {n*b}.
+
+=== wib-student-percent-or-fixed
+p = 30..90 / 5
+d = 10..30
+f = 4..12
+if p * d / 100 != f
+Q: Jacket is {p}. Student discount is {d}% off, but the loyalty voucher takes {f} off instead. Better one for me? How much do I save?
+V: let pct = {p} * {d}%
+answer (better: if pct > {f} then "student discount" else "voucher", saving: if pct > {f} then pct else {f})
+A: (better: "{"student discount" if p*d/100 > f else "voucher"}", saving: {max(p*d/100, f)})
+R: {"The student discount" if p*d/100 > f else "The voucher"} is better, saving {max(p*d/100, f):2}.
+R: {max(p*d/100, f):2} off with {"the student discount" if p*d/100 > f else "the voucher"}.
+
+=== wib-moving-van-hours
+a = 40..60 / 5
+ha = 3
+b = 28..45 / 1
+hb = 2
+h = 2..6
+if a * max(h, 3) != b * max(h, 2)
+Q: Van firm A charges {a} an hour with a three hour minimum. Firm B charges {b} an hour with a two hour minimum. My move takes {h:w} hours. Cheapest?
+V: let hours_a = max({h}, {ha})
+let hours_b = max({h}, {hb})
+let ca = {a} * hours_a
+let cb = {b} * hours_b
+answer (cheaper: if ca < cb then "firm A" else "firm B", cost: if ca < cb then ca else cb)
+A: (cheaper: "{"firm A" if a*max(h, 3) < b*max(h, 2) else "firm B"}", cost: {min(a*max(h, 3), b*max(h, 2))})
+R: {"Firm A" if a*max(h, 3) < b*max(h, 2) else "Firm B"} is cheaper at {min(a*max(h, 3), b*max(h, 2))}.
+R: {min(a*max(h, 3), b*max(h, 2))} with {"firm A" if a*max(h, 3) < b*max(h, 2) else "firm B"}.
+
+=== wib-toll-per-minute
+t = 3..9
+m = 8..25
+Q: The toll road saves me {m} minutes and costs {t} euros. What does each minute saved cost me, in cents?
+V: answer round({t} * 100 / {m}, 1)
+A: {dec(t*100/m, 1)}
+R: About {dec(t*100/m, 1)} cents for every minute saved.
+R: {dec(t*100/m, 1)} cents a minute.
+
+=== wib-sim-day-pass-week
+d = 3..6
+n = 4..6
+w = 15..30
+if d * n != w
+Q: Roaming costs {d} a day, I'm away {n:w} days. Or I buy a week bundle for {w}. What should I do?
+V: let daily = {d} * {n}
+answer (bundle_better: {w} < daily, daily: daily)
+A: (bundle_better: {"true" if w < d*n else "false"}, daily: {d*n})
+R: {"Buy the bundle" if w < d*n else "Pay by the day"}, since days alone would be {d*n}.
+R: {"Bundle" if w < d*n else "Daily"} wins; {n:w} days at the daily rate is {d*n}.
+
+=== wib-doughnuts-dozen
+d = 9.00..14.00 / 0.50
+s = 1.00..1.60 / 0.10
+n = 12
+if s * 12 != d
+Q: A dozen doughnuts for {d:2}, or {s:2} each if I buy them one at a time. How much cheaper is the better way for all twelve?
+V: let box = {d}
+let single = 12 * {s}
+answer (cheaper: if box < single then "the dozen" else "singles", by: abs(box - single))
+A: (cheaper: "{"the dozen" if d < 12*s else "singles"}", by: {abs(d - 12*s)})
+R: {"The dozen" if d < 12*s else "Singles"} is cheaper by {abs(d - 12*s):2}.
+R: You save {abs(d - 12*s):2} with {"the dozen" if d < 12*s else "singles"}.
+
+=== wib-car-park-couple-hours
+h = 2.00..4.00 / 0.50
+c = 8..16
+n = 3..7
+Q: Parking is {h:2} an hour or {c:2} for all day. I'm there for {n:w} hours. Which is the smarter option?
+V: let hourly = {n} * {h}
+answer (smarter: if hourly < {c} then "pay hourly" else "all day", cost: if hourly < {c} then hourly else {c})
+A: (smarter: "{"pay hourly" if n*h < c else "all day"}", cost: {min(n*h, c)})
+R: {"Pay hourly" if n*h < c else "Take the all day ticket"}, which costs {min(n*h, c):2}.
+R: It comes to {min(n*h, c):2} with {"hourly" if n*h < c else "the all day ticket"}.
+
+=== wib-freelancer-or-fixed
+r = 25..60 / 5
+h = 8..30
+f = 300..1200 / 50
+if r * h != f
+Q: A freelancer wants {r} an hour and says the website will take around {h} hours. An agency quotes {f} flat. Who's cheaper, and by how much, if the freelancer is right?
+V: let freelancer = {r} * {h}
+let agency = {f}
+answer (cheaper: if freelancer < agency then "freelancer" else "agency", by: abs(freelancer - agency))
+A: (cheaper: "{"freelancer" if r*h < f else "agency"}", by: {abs(r*h - f)})
+R: The {"freelancer" if r*h < f else "agency"} is cheaper, by {abs(r*h - f)}.
+R: {abs(r*h - f)} less with the {"freelancer" if r*h < f else "agency"}.
+Q: And if the freelancer needs five extra hours?
+V: let freelancer = {r} * ({h} + 5)
+let agency = {f}
+answer (cheaper: if freelancer < agency then "freelancer" else "agency", by: abs(freelancer - agency))
+A: (cheaper: "{"freelancer" if r*(h + 5) < f else "agency"}", by: {abs(r*(h + 5) - f)})
+R: With the extra hours the {"freelancer" if r*(h + 5) < f else "agency"} is cheaper, by {abs(r*(h + 5) - f)}.
+
+=== wib-ebike-or-car-month
+a = 60..120 / 10
+b = 150..260 / 10
+n = 20..24
+Q: Month of commuting: e-bike costs me {a} flat for charging and servicing, and the car is {b} in fuel and parking. Over {n:w} working days, how much does each day on the bike save?
+V: answer round(({b} - {a}) / {n}, 2)
+A: {dec((b - a)/n, 2)}
+R: About {dec((b - a)/n, 2)} a day.
+R: Each bike day saves roughly {dec((b - a)/n, 2)}.
+
+=== wib-broadband-free-months
+a = 24..35
+b = 20..30
+fm = 2 | 3
+n = 18
+let ta = a * n
+let tb = b * (n - fm)
+if ta != tb
+Q: Broadband A is {a} a month. Broadband B is {b} a month but the first {fm:w} months are free. Over {n} months, which is cheaper in total?
+V: let one = {a} * {n}
+let two = {b} * ({n} - {fm})
+answer (cheaper: if one < two then "A" else "B", by: abs(one - two))
+A: (cheaper: "{"A" if ta < tb else "B"}", by: {abs(ta - tb)})
+R: Broadband {"A" if ta < tb else "B"} is cheaper, by {abs(ta - tb)} over the {n} months.
+R: {abs(ta - tb)} less with {"A" if ta < tb else "B"}.
+
+=== wib-builders-day-rates
+a = 180..260 / 10
+da = 4..8
+b = 150..230 / 10
+db = 5..10
+if a * da != b * db
+Q: Builder one wants {a} a day and reckons {da:w} days. Builder two wants {b} a day for {db:w} days. Total price, which is lower?
+V: let one = {a} * {da}
+let two = {b} * {db}
+answer (lower: if one < two then "builder one" else "builder two", by: abs(one - two))
+A: (lower: "{"builder one" if a*da < b*db else "builder two"}", by: {abs(a*da - b*db)})
+R: {"Builder one" if a*da < b*db else "Builder two"} is lower, by {abs(a*da - b*db)}.
+R: By {abs(a*da - b*db)}, {"the first" if a*da < b*db else "the second"} builder.
+
+=== wib-school-lunch-term
+a = 2.20..3.40 / 0.10
+w = 10..13
+b = 1.80..3.00 / 0.10
+if a != b
+Q: School dinners are {a:2} a day, a packed lunch costs me about {b:2}. A term has {w:w} weeks of five days. Which is cheaper for the term and what's the saving?
+V: let school = {a} * {w} * 5
+let packed = {b} * {w} * 5
+answer (cheaper: if school < packed then "school dinners" else "packed lunch", saving: round(abs(school - packed), 2))
+A: (cheaper: "{"school dinners" if a < b else "packed lunch"}", saving: {dec(abs(a - b)*w*5, 2)})
+R: {"School dinners" if a < b else "Packed lunch"} is cheaper, saving {dec(abs(a - b)*w*5, 2)}.
+R: {dec(abs(a - b)*w*5, 2):2} saved over the term with {"school dinners" if a < b else "a packed lunch"}.
+
+=== wib-pool-season-ticket
+s = 2.80..4.50 / 0.10
+t = 60..120 / 5
+Q: One swim is {s:2}, season ticket is {t:2}. How many swims until the season ticket is the cheaper way (counting the swim where it first pulls ahead)?
+V: answer floor({t} / {s}) + 1
+A: {floor(t/s) + 1}
+R: From swim number {floor(t/s) + 1}, the ticket is ahead.
+R: {floor(t/s) + 1} swims.
+Q: What would each swim cost if I swim forty times on the season ticket?
+V: answer round({t} / 40, 2)
+A: {dec(t/40, 2)}
+R: About {dec(t/40, 2)} a swim.
+
+=== wib-ski-day-or-season
+d = 55..80 / 5
+s = 400..700 / 25
+if s % d != 0
+Q: Day pass at the lift is {d}, the season pass {s}. How many days of skiing before the season pass wins?
+V: answer ceiling({s} / {d})
+A: {ceil(s/d)}
+R: After {ceil(s/d)} days.
+R: The season pass wins from day {ceil(s/d)}.
+Q: And ten day passes would be how much?
+V: answer 10 * {d}
+A: {10*d}
+R: Ten day passes come to {10*d}.
+
+=== wib-split-ticket-return
+a = 18..40
+b = 14..32
+r = 30..70
+if a + b != r
+Q: Singles are {a} out and {b} back, but the return fare is {r}. Which way costs less?
+V: let singles = {a} + {b}
+answer (cheaper: if singles < {r} then "two singles" else "return", by: abs(singles - {r}))
+A: (cheaper: "{"two singles" if a + b < r else "return"}", by: {abs(a + b - r)})
+R: {"Two singles" if a + b < r else "The return"} costs less, by {abs(a + b - r)}.
+R: Go for {"singles" if a + b < r else "the return"}, saves {abs(a + b - r)}.
+
+=== wib-homemade-jam
+j = 2.80..4.20 / 0.10
+f = 4.00..7.00 / 0.50
+s = 0.50..1.20 / 0.10
+n = 4..8
+if n * j != f + s
+Q: Shop jam jar is {j:2}. For {n:w} jars worth, I'd spend {f:2} on fruit and {s:2} on sugar. Making it vs buying, who wins?
+V: let shop = {n} * {j}
+let home = {f} + {s}
+answer (cheaper: if home < shop then "homemade" else "shop bought", by: round(abs(shop - home), 2))
+A: (cheaper: "{"homemade" if f + s < n*j else "shop bought"}", by: {dec(abs(n*j - f - s), 2)})
+R: {"Homemade" if f + s < n*j else "Shop bought"} wins, by {dec(abs(n*j - f - s), 2)}.
+R: {"Make it" if f + s < n*j else "Buy it"}, you keep {dec(abs(n*j - f - s), 2)} more.
+
+=== wib-ladder-week-hire
+d = 12..20
+w = 40..70 / 5
+n = 3..7
+if n * d != w
+Q: Ladder hire: {d} per day or {w} per week. I need it {n:w} days this week. Which?
+V: let days_cost = {n} * {d}
+answer (cheaper: if days_cost < {w} then "daily" else "weekly", cost: if days_cost < {w} then days_cost else {w})
+A: (cheaper: "{"daily" if n*d < w else "weekly"}", cost: {min(n*d, w)})
+R: {"Daily" if n*d < w else "Weekly"}, costing {min(n*d, w)}.
+R: {min(n*d, w)} on the {"daily" if n*d < w else "weekly"} rate.
+
+=== wib-warehouse-club-breakeven
+f = 30..60 / 5
+s = 5..12
+Q: Warehouse club membership is {f} a year and I'd save {s}% on my shopping. How much would I need to spend in the year for the membership to pay for itself?
+V: answer round({f} / ({s}%), 2)
+A: {dec(Fraction(f * 100, s), 2)}
+R: You'd need to spend about {dec(Fraction(f * 100, s), 2)} in the year.
+R: {dec(Fraction(f * 100, s), 2)}.
+
+=== wib-three-car-rentals
+a = 38..55
+b = 33..50
+c = 40..58
+n = 3..7
+fa = 0
+fb = 15..30
+fc = 5..20
+let ta = a * n + fa
+let tb = b * n + fb
+let tc = c * n + fc
+if len(set([ta, tb, tc])) == 3
+Q: Three hire firms for {n:w} days: Alpha {a} a day, Beta {b} a day plus {fb} admin, Gamma {c} a day plus {fc} admin. Cheapest firm and its total?
+V: let cost = {{"Alpha": {a} * {n}, "Beta": {b} * {n} + {fb}, "Gamma": {c} * {n} + {fc} }}
+let best = min(values(cost))
+answer (cheapest: first([p for p in keys(cost) where get(cost, p) = best]), total: best)
+A: (cheapest: "{sorted([(ta, "Alpha"), (tb, "Beta"), (tc, "Gamma")])[0][1]}", total: {min(ta, tb, tc)})
+R: {sorted([(ta, "Alpha"), (tb, "Beta"), (tc, "Gamma")])[0][1]} is cheapest at {min(ta, tb, tc)} in total.
+R: Go with {sorted([(ta, "Alpha"), (tb, "Beta"), (tc, "Gamma")])[0][1]}, {min(ta, tb, tc)} all in.
+
+=== wib-family-ticket
+a = 12..20
+c = 6..11
+k = 1..3
+f = 40..70
+let sep = 2 * a + k * c
+if sep != f
+Q: Zoo prices: adults {a} each, kids {c} each, family ticket {f} for two adults and up to three kids. We're two adults and {k:w} {"kid" if k == 1 else "kids"}. Which is cheaper?
+V: let apart = 2 * {a} + {k} * {c}
+answer (cheaper: if apart < {f} then "separate tickets" else "family ticket", by: abs(apart - {f}))
+A: (cheaper: "{"separate tickets" if sep < f else "family ticket"}", by: {abs(sep - f)})
+R: {"Separate tickets" if sep < f else "The family ticket"} is cheaper, by {abs(sep - f)}.
+R: {abs(sep - f)} less with {"separate tickets" if sep < f else "the family ticket"}.
+
+=== wib-oil-bottles-litre
+pa = 2.20..3.80 / 0.10
+pb = 11.00..17.00 / 0.50
+if pa / 0.5 != pb / 3
+Q: Olive oil: half a litre costs {pa:2}, a 3 litre tin costs {pb:2}. Price per litre for the cheaper one?
+V: let small = {pa} / 0.5
+let tin = {pb} / 3
+answer (cheaper: if small < tin then "half litre bottle" else "3 litre tin", per_litre: round(if small < tin then small else tin, 2))
+A: (cheaper: "{"half litre bottle" if pa/0.5 < pb/3 else "3 litre tin"}", per_litre: {dec(min(pa/0.5, pb/3), 2)})
+R: The {"half litre bottle" if pa/0.5 < pb/3 else "3 litre tin"} is cheaper, at {dec(min(pa/0.5, pb/3), 2)} a litre.
+R: {dec(min(pa/0.5, pb/3), 2)} per litre.
+
+=== wib-batteries-per-cell
+a = 4
+pa = 3.00..5.50 / 0.10
+b = 10 | 12 | 16
+pb = 7.00..14.00 / 0.50
+if pa / 4 != pb / b
+Q: AA batteries, {a:w} for {pa:2} or {b} for {pb:2}. Which pack is the better buy per battery, and by how much?
+V: let small = {pa} / {a}
+let big = {pb} / {b}
+answer (better: if small < big then "small pack" else "big pack", by: round(abs(small - big), 2))
+A: (better: "{"small pack" if pa/a < pb/b else "big pack"}", by: {dec(abs(pa/a - pb/b), 2)})
+R: The {"small" if pa/a < pb/b else "big"} pack, by {dec(abs(pa/a - pb/b), 2)} each.
+R: {dec(abs(pa/a - pb/b), 2)} cheaper per battery with the {"small" if pa/a < pb/b else "big"} pack.
+
+=== wib-newspaper-sub-issues
+n = 4..7
+c = 1.50..3.00 / 0.25
+s = 18..40
+if n * c * 4 != s
+Q: I buy the paper {n:w} times a week at {c:2}, or I could subscribe for {s:2} a month, counting four weeks. Subscribe?
+V: let shop = {n} * {c} * 4
+answer (subscribe: {s} < shop, shop: shop)
+A: (subscribe: {"true" if s < n*c*4 else "false"}, shop: {n*c*4})
+R: {"Yes" if s < n*c*4 else "No"}, buying it at the shop is {n*c*4:2} a month.
+R: {"Subscribe" if s < n*c*4 else "Don't subscribe"}: the shop route costs {n*c*4:2}.
+
+=== wib-interest-two-accounts
+a = 1500..4000 / 500
+ra = 4.0..5.0 / 0.5
+b = 2000..5000 / 500
+rb = 3.0..4.5 / 0.5
+if a * ra != b * rb
+Q: Savings account one pays {ra}% on {a}, account two pays {rb}% on {b}. After a year, which pays more interest, and how much more?
+V: let one = {a} * {ra}%
+let two = {b} * {rb}%
+answer (more: if one > two then "account one" else "account two", by: round(abs(one - two), 2))
+A: (more: "{"account one" if a*ra > b*rb else "account two"}", by: {dec(abs(a*ra - b*rb)/100, 2)})
+R: {"Account one" if a*ra > b*rb else "Account two"} pays more, by {dec(abs(a*ra - b*rb)/100, 2)}.
+R: {dec(abs(a*ra - b*rb)/100, 2)} more interest in {"account one" if a*ra > b*rb else "account two"}.
+
+=== wib-sticker-packs-kid
+a = 3..5
+sa = 10 | 12
+pa = 3..6
+b = 2..3
+sb = 20 | 25
+pb = 4..7
+also: 3
+if pa / (a * sa) != pb / (b * sb)
+Q: i got {a:w} packs of {sa} stickers for {pa} dollars all together, my friend got {b:w} packs of {sb} for {pb} dollars all together. who paid less for each sticker?
+V: let mine = {pa} / ({a} * {sa})
+let friend = {pb} / ({b} * {sb})
+answer (cheaper: if mine < friend then "me" else "my friend", each: round(if mine < friend then mine else friend, 3))
+A: (cheaper: "{"me" if pa/(a*sa) < pb/(b*sb) else "my friend"}", each: {dec(min(pa/(a*sa), pb/(b*sb)), 3)})
+R: {"You" if pa/(a*sa) < pb/(b*sb) else "Your friend"} paid less, {dec(min(pa/(a*sa), pb/(b*sb)), 3)} dollars each.
+R: {"You did" if pa/(a*sa) < pb/(b*sb) else "Your friend did"}, at {dec(min(pa/(a*sa), pb/(b*sb)), 3)} dollars a sticker.
+
+=== wib-screws-boxes
+a = 200
+pa = 4.50..8.00 / 0.25
+b = 500
+pb = 9.00..16.00 / 0.50
+if pa / 200 != pb / 500
+Q: Site job, I need to know which is the better buy, the 200 screw box at {pa:2} or the 500 box at {pb:2}. Per hundred screws.
+V: let small = {pa} * 100 / 200
+let big = {pb} * 100 / 500
+answer (better: if small < big then "200 box" else "500 box", per_hundred: round(if small < big then small else big, 2))
+A: (better: "{"200 box" if pa/200 < pb/500 else "500 box"}", per_hundred: {dec(min(pa/200, pb/500)*100, 2)})
+R: The {"200" if pa/200 < pb/500 else "500"} box, at {dec(min(pa/200, pb/500)*100, 2)} per hundred.
+R: {dec(min(pa/200, pb/500)*100, 2)} per hundred with the {"200" if pa/200 < pb/500 else "500"} one.
+
+=== wib-bread-two-shops-simple
+a = 1.80..3.20 / 0.05
+b = 1.70..3.10 / 0.05
+if a != b
+Q: In the first shop the bread is {a:2} and in the second shop the bread is {b:2}. Which shop is cheaper? How much cheaper?
+V: answer (cheaper: if {a} < {b} then "first shop" else "second shop", by: abs({a} - {b}))
+A: (cheaper: "{"first shop" if a < b else "second shop"}", by: {abs(a - b)})
+R: The {"first" if a < b else "second"} shop is cheaper, by {abs(a - b):2}.
+R: {abs(a - b):2} cheaper in the {"first" if a < b else "second"} shop.
+Q: and ten loaves at the cheaper one?
+V: answer 10 * (if {a} < {b} then {a} else {b})
+A: {10*min(a, b)}
+R: Ten loaves would be {10*min(a, b):2}.
+
+=== wib-bike-or-bus-hurry
+bus = 10..18
+bike = 7..14
+lock = 3..6
+if bike + lock != bus
+Q: bus is {bus} min, bike is {bike} min plus {lock} to lock it up. quicker?
+V: let by_bus = {bus} min
+let by_bike = {bike} min + {lock} min
+answer (quicker: if by_bus < by_bike then "bus" else "bike", by: abs(by_bus - by_bike))
+A: (quicker: "{"bus" if bus < bike + lock else "bike"}", by: {abs(bus - bike - lock)} min)
+R: The {"bus" if bus < bike + lock else "bike"}, by {abs(bus - bike - lock)} minutes.
+R: {"Bus" if bus < bike + lock else "Bike"}, {abs(bus - bike - lock)} min faster.
+
+=== wib-mattress-per-year
+a = 300..500 / 50
+ya = 5..8
+b = 800..1500 / 100
+yb = 10..15
+if a / ya != b / yb
+Q: Mattress one is {a} and should last {ya:w} years, mattress two is {b} and should last {yb:w}. Which has the lower cost per year?
+V: let one = {a} / {ya}
+let two = {b} / {yb}
+answer (lower: if one < two then "mattress one" else "mattress two", per_year: round(if one < two then one else two, 2))
+A: (lower: "{"mattress one" if a/ya < b/yb else "mattress two"}", per_year: {dec(min(a/ya, b/yb), 2)})
+R: {"Mattress one" if a/ya < b/yb else "Mattress two"} is lower, at {dec(min(a/ya, b/yb), 2)} a year.
+R: {dec(min(a/ya, b/yb), 2)} per year for {"the first" if a/ya < b/yb else "the second"}.
+Q: What if the cheaper one lasted a year longer?
+V: let one = {a} / ({ya} + 1)
+let two = {b} / {yb}
+answer (lower: if one < two then "mattress one" else "mattress two", per_year: round(if one < two then one else two, 2))
+A: (lower: "{"mattress one" if a/(ya + 1) < b/yb else "mattress two"}", per_year: {dec(min(a/(ya + 1), b/yb), 2)})
+R: Then {"mattress one" if a/(ya + 1) < b/yb else "mattress two"} is lower, at {dec(min(a/(ya + 1), b/yb), 2)} a year.
+
+=== wib-dog-food-bags
+a = 3..5
+pa = 12..20
+b = 12..15
+pb = 35..55
+if pa / a != pb / b
+Q: Dog food: {a} kg for £{pa}, or {b} kg for £{pb}. Per kilo the big bag is cheaper, right?
+V: let small = {pa} / {a}
+let big = {pb} / {b}
+answer (big_cheaper: big < small, small: round(small, 2), big: round(big, 2))
+A: (big_cheaper: {"true" if pb/b < pa/a else "false"}, small: {dec(pa/a, 2)}, big: {dec(pb/b, 2)})
+R: {"Yes" if pb/b < pa/a else "No"}, the small bag is {dec(pa/a, 2)} a kilo and the big one {dec(pb/b, 2)}.
+R: {"Right" if pb/b < pa/a else "Not quite"}: {dec(pa/a, 2)} against {dec(pb/b, 2)} per kilo.
+
+=== wib-plumber-hourly-compare
+pa = 80..140 / 5
+ha = 1.5 | 2 | 2.5
+pb = 50..90 / 5
+hb = 1 | 1.5
+if pa / ha != pb / hb
+Q: One plumber says {pa} for {ha} hours, another says {pb} for {hb}. Which one has the lower hourly rate?
+V: let one = {pa} / {ha}
+let two = {pb} / {hb}
+answer (lower: if one < two then "first plumber" else "second plumber", rate: round(if one < two then one else two, 2))
+A: (lower: "{"first plumber" if pa/ha < pb/hb else "second plumber"}", rate: {dec(min(pa/ha, pb/hb), 2)})
+R: The {"first" if pa/ha < pb/hb else "second"} plumber, at {dec(min(pa/ha, pb/hb), 2)} an hour.
+R: {dec(min(pa/ha, pb/hb), 2)} an hour from the {"first" if pa/ha < pb/hb else "second"} one.
+
+=== wib-icecream-tubs
+a = 500 | 600
+pa = 2.50..4.50 / 0.10
+b = 1000 | 1500
+pb = 4.00..7.50 / 0.10
+if pa / a != pb / b
+Q: ice cream tubs: {a} ml for {pa:2}, {b} ml for {pb:2}; cheaper per 100 ml, by how much
+V: let small = {pa} * 100 / {a}
+let big = {pb} * 100 / {b}
+answer (cheaper: if small < big then "small tub" else "big tub", by: round(abs(small - big), 2))
+A: (cheaper: "{"small tub" if pa/a < pb/b else "big tub"}", by: {dec(abs(pa/a - pb/b)*100, 2)})
+R: The {"small" if pa/a < pb/b else "big"} tub, by {dec(abs(pa/a - pb/b)*100, 2)} per 100 ml.
+R: {dec(abs(pa/a - pb/b)*100, 2)} less per 100 ml with the {"small" if pa/a < pb/b else "big"} tub.
+
+=== wib-gym-joining-fee
+j = 20..60 / 10
+m = 22..32
+n = 18..30
+also: 12
+if j + 12 * m != 12 * n
+if m != n
+Q: Gym one charges {j} to join and {m} a month. Gym two has no joining fee and charges {n} a month. For a full year which is cheaper?
+V: let one = {j} + 12 * {m}
+let two = 12 * {n}
+answer (cheaper: if one < two then "gym one" else "gym two", by: abs(one - two))
+A: (cheaper: "{"gym one" if j + 12*m < 12*n else "gym two"}", by: {abs(j + 12*m - 12*n)})
+R: {"Gym one" if j + 12*m < 12*n else "Gym two"} is cheaper over the year, by {abs(j + 12*m - 12*n)}.
+R: {abs(j + 12*m - 12*n)} less at {"gym one" if j + 12*m < 12*n else "gym two"}.
+Q: What if the joining fee is waived at gym one?
+V: let one = 12 * {m}
+let two = 12 * {n}
+answer (cheaper: if one < two then "gym one" else "gym two", by: abs(one - two))
+A: (cheaper: "{"gym one" if m < n else "gym two"}", by: {abs(12*m - 12*n)})
+R: Then {"gym one" if m < n else "gym two"} is cheaper, by {abs(12*m - 12*n)}.
+
+=== wib-direct-or-stopover
+a = 140..260 / 10
+b = 90..200 / 10
+ta = 2..4
+tb = 5..9
+if b < a
+Q: Direct flight {a} euros and {ta:w} hours, with a stopover it is {b} euros and {tb:w} hours. How much do I save per extra hour of travelling if I take the stopover?
+V: answer round(({a} - {b}) / ({tb} - {ta}), 2)
+A: {dec((a - b)/(tb - ta), 2)}
+R: You save about {dec((a - b)/(tb - ta), 2)} euros for each extra hour.
+R: {dec((a - b)/(tb - ta), 2)} euros per extra hour.
+
+=== wib-day-trip-car-train
+k = 2..5
+f = 14..28
+p = 6..12
+g = 15..35
+if k * f != p + g
+Q: Day trip for {k:w}. Train fares are {f} each return. Driving costs {g} petrol and {p} parking. Which is cheaper for the group?
+V: let train = {k} * {f}
+let car = {g} + {p}
+answer (cheaper: if train < car then "train" else "car", by: abs(train - car))
+A: (cheaper: "{"train" if k*f < g + p else "car"}", by: {abs(k*f - g - p)})
+R: The {"train" if k*f < g + p else "car"} is cheaper, by {abs(k*f - g - p)}.
+R: {"Train" if k*f < g + p else "Car"}, saving {abs(k*f - g - p)}.
+Q: And if one of them gets in free on the train?
+V: let train = ({k} - 1) * {f}
+let car = {g} + {p}
+answer (cheaper: if train < car then "train" else "car", by: abs(train - car))
+A: (cheaper: "{"train" if (k - 1)*f < g + p else "car"}", by: {abs((k - 1)*f - g - p)})
+R: Then the {"train" if (k - 1)*f < g + p else "car"} is cheaper, by {abs((k - 1)*f - g - p)}.
+
+=== wib-sim-only-vs-contract
+a = 12..20
+h = 400..700 / 50
+c = 38..55
+let sim = 24 * a + h
+if sim != 24 * c
+Q: Over 24 months: SIM-only at {a} a month, plus the handset bought outright for {h}. Or a contract with the phone included at {c} a month. Cheaper overall?
+V: let sim_only = 24 * {a} + {h}
+let contract = 24 * {c}
+answer (cheaper: if sim_only < contract then "SIM only" else "contract", by: abs(sim_only - contract))
+A: (cheaper: "{"SIM only" if sim < 24*c else "contract"}", by: {abs(sim - 24*c)})
+R: {"SIM only" if sim < 24*c else "The contract"} is cheaper, by {abs(sim - 24*c)}.
+R: {abs(sim - 24*c)} less with {"SIM only" if sim < 24*c else "the contract"}.
+
+=== wib-longer-run
+k = 8..12
+m = 5..7
+if k != m * 1.609344
+Q: Is the {k} km loop or the {m} mile loop longer for my run, and by roughly how many km?
+V: let loop_km = {k} km
+let loop_mi = {m} mi
+answer (longer: if loop_km > loop_mi then "the km loop" else "the mile loop", by: round(abs(loop_km - loop_mi) / 1 km, 1))
+A: (longer: "{"the km loop" if k > m*Fraction(1609344, 1000000) else "the mile loop"}", by: {dec(abs(k - m*Fraction(1609344, 1000000)), 1)})
+R: {"The km loop" if k > m*Fraction(1609344, 1000000) else "The mile loop"} is longer, by about {dec(abs(k - m*Fraction(1609344, 1000000)), 1)} km.
+R: Roughly {dec(abs(k - m*Fraction(1609344, 1000000)), 1)} km longer: {"the km loop" if k > m*Fraction(1609344, 1000000) else "the mile loop"}.
+
+=== wib-event-dates-first
+x = 0..40
+y = 0..40
+let c = date(2026, 5, 1) + days(x)
+let e = date(2026, 5, 1) + days(y)
+if x != y
+Q: Concert is on {c} and my exam is on {e}. Which comes first and how many days between them?
+V: let concert = {c}
+let exam = {e}
+answer (first: if concert < exam then "concert" else "exam", days_between: abs(concert - exam))
+A: (first: "{"concert" if x < y else "exam"}", days_between: {abs(x - y)} days)
+R: The {"concert" if x < y else "exam"} comes first, {abs(x - y)} days apart.
+R: {abs(x - y)} days between them, {"concert" if x < y else "exam"} first.
+
+=== wib-flour-kg-g-heavier
+a = 6..9
+b = 5500..9500 / 500
+if a * 1000 != b
+Q: Sack one is {a} kg, sack two is {b} g. Which one is heavier, how much by?
+V: let one = {a} kg
+let two = {b} g
+answer (heavier: if one > two then "sack one" else "sack two", by: abs(one - two) in g)
+A: (heavier: "{"sack one" if a*1000 > b else "sack two"}", by: {abs(a*1000 - b)} g)
+R: {"Sack one" if a*1000 > b else "Sack two"} is heavier, by {abs(a*1000 - b)} g.
+R: {abs(a*1000 - b)} grams more in {"sack one" if a*1000 > b else "sack two"}.
+
+=== wib-tile-bigger-cm
+a = 30 | 40 | 50
+b = 30 | 40 | 60
+c = 25 | 35 | 45
+d = 35 | 45 | 55
+if a * b != c * d
+Q: Tile A is {a} by {b} cm, tile B is {c} by {d} cm. Which covers more floor each?
+V: let ta = {a} cm * {b} cm
+let tb = {c} cm * {d} cm
+answer (bigger: if ta > tb then "tile A" else "tile B", by: abs(ta - tb))
+A: (bigger: "{"tile A" if a*b > c*d else "tile B"}", by: {abs(a*b - c*d)} cm^2)
+R: Tile {"A" if a*b > c*d else "B"} covers more, by {abs(a*b - c*d)} square centimetres.
+R: {"A" if a*b > c*d else "B"} is bigger by {abs(a*b - c*d)} cm2.
+
+=== wib-air-fryer-quicker
+a = 40..60 / 5
+b = 20..35 / 5
+pre = 5..10
+if a != b + pre
+Q: Oven takes {a} minutes. Air fryer takes {b} minutes plus {pre} to heat up. Quicker one, and by how many minutes?
+V: let oven = {a} min
+let fryer = {b} min + {pre} min
+answer (quicker: if oven < fryer then "oven" else "air fryer", by: abs(oven - fryer))
+A: (quicker: "{"oven" if a < b + pre else "air fryer"}", by: {abs(a - b - pre)} min)
+R: The {"oven" if a < b + pre else "air fryer"} is quicker by {abs(a - b - pre)} minutes.
+R: {abs(a - b - pre)} min faster with the {"oven" if a < b + pre else "air fryer"}.
+
+=== wib-wash-cycles-time
+h = 2..3
+m = 30..50 / 5
+Q: Eco wash is {h:w} hours, quick wash is {m} minutes. How much shorter is the quick one, in minutes?
+V: answer ({h} h - {m} min) in min
+A: {h*60 - m} min
+R: The quick wash is {h*60 - m} minutes shorter.
+R: {h*60 - m} minutes shorter.
+
+=== wib-scooter-unlock-minutes
+u = 1.00..1.50 / 0.25
+r = 0.15..0.30 / 0.05
+h = 6..9
+n = 12..40
+if u + r * n != h
+Q: Scooter app charges {u:2} to unlock plus {r:2} a minute, or {h:2} flat for any ride up to an hour. My ride is {n} minutes. Which is cheaper?
+V: let metered = {u} + {r} * {n}
+answer (cheaper: if metered < {h} then "per minute" else "flat rate", cost: if metered < {h} then metered else {h})
+A: (cheaper: "{"per minute" if u + r*n < h else "flat rate"}", cost: {min(u + r*n, h)})
+R: {"Per minute" if u + r*n < h else "The flat rate"} is cheaper, at {min(u + r*n, h):2}.
+R: You'd pay {min(u + r*n, h):2} on the {"per minute" if u + r*n < h else "flat"} option.
+
+=== wib-ticket-fee-percent
+p = 30..120 / 5
+f = 10 | 12 | 15
+c = 3.00..8.00 / 0.50
+n = 2..4
+if p * f / 100 != c
+Q: Site A adds {f}% booking fee to the {p} ticket price, site B adds {c:2} per ticket. For {n:w} tickets, which charges less in fees?
+V: let a = {n} * {p} * {f}%
+let b = {n} * {c}
+answer (less: if a < b then "site A" else "site B", fees: round(if a < b then a else b, 2))
+A: (less: "{"site A" if p*f/100 < c else "site B"}", fees: {dec(n*min(p*f/100, c), 2)})
+R: {"Site A" if p*f/100 < c else "Site B"} charges less, {dec(n*min(p*f/100, c), 2)} in fees.
+R: {dec(n*min(p*f/100, c), 2)} in fees at {"site A" if p*f/100 < c else "site B"}.
+
+=== wib-used-cars-three
+a = 4800..7200 / 100
+ra = 200..900 / 100
+b = 4500..7000 / 100
+rb = 300..1200 / 100
+c = 5000..7500 / 100
+rc = 0..400 / 100
+let ta = a + ra
+let tb = b + rb
+let tc = c + rc
+if len(set([ta, tb, tc])) == 3
+Q: Three used cars. Red: {a} plus {ra} of repairs. Blue: {b} plus {rb} of repairs. Green: {c} plus {rc} of repairs. Which one is cheapest all in, and what's the total?
+V: let cost = {{"Red": {a} + {ra}, "Blue": {b} + {rb}, "Green": {c} + {rc} }}
+let best = min(values(cost))
+answer (cheapest: first([p for p in keys(cost) where get(cost, p) = best]), total: best)
+A: (cheapest: "{sorted([(ta, "Red"), (tb, "Blue"), (tc, "Green")])[0][1]}", total: {min(ta, tb, tc)})
+R: The {sorted([(ta, "Red"), (tb, "Blue"), (tc, "Green")])[0][1]} one is cheapest, at {min(ta, tb, tc)} all in.
+R: {min(ta, tb, tc)} for the {sorted([(ta, "Red"), (tb, "Blue"), (tc, "Green")])[0][1]} car.
+
+=== wib-holiday-family-total
+k = 3..5
+f = 90..180 / 10
+n = 5..9
+h = 70..150 / 10
+f2 = 150..260 / 10
+n2 = 4..8
+h2 = 40..110 / 10
+let a = k * f + n * h
+let b = k * f2 + n2 * h2
+if a != b
+Q: {k:w} of us. Option one: flights {f} each and {n} hotel nights at {h}. Option two: flights {f2} each and {n2} nights at {h2}. Which holiday costs less overall?
+V: let one = {k} * {f} + {n} * {h}
+let two = {k} * {f2} + {n2} * {h2}
+answer (cheaper: if one < two then "option one" else "option two", by: abs(one - two))
+A: (cheaper: "{"option one" if a < b else "option two"}", by: {abs(a - b)})
+R: {"Option one" if a < b else "Option two"} costs less, by {abs(a - b)}.
+R: By {abs(a - b)}, {"the first" if a < b else "the second"} holiday.
+
+=== wib-pizza-night-two-places
+a = 11..16
+b = 8..13
+d = 2.50..5.00 / 0.50
+n = 3..6
+if n * a != n * b + d
+Q: Pizza night for {n:w}. Tony's does them at {a:2} each. Marco's has them at {b:2} each but there's a {d:2} delivery charge. Where's the cheaper order?
+V: let tony = {n} * {a}
+let marco = {n} * {b} + {d}
+answer (cheaper: if tony < marco then "Tony's" else "Marco's", by: abs(tony - marco))
+A: (cheaper: "{"Tony's" if n*a < n*b + d else "Marco's"}", by: {abs(n*a - n*b - d)})
+R: {"Tony's" if n*a < n*b + d else "Marco's"} is cheaper, by {abs(n*a - n*b - d):2}.
+R: Order from {"Tony's" if n*a < n*b + d else "Marco's"}, saving {abs(n*a - n*b - d):2}.
+Q: What if Marco's waived the delivery?
+V: let tony = {n} * {a}
+let marco = {n} * {b}
+answer (cheaper: if tony < marco then "Tony's" else "Marco's", by: abs(tony - marco))
+A: (cheaper: "{"Tony's" if a < b else "Marco's"}", by: {abs(n*a - n*b)})
+R: Then {"Tony's" if a < b else "Marco's"} is cheaper, by {abs(n*a - n*b):2}.
+
+=== wib-which-fridge-bigger
+a = 250..350 / 10
+b = 0.28..0.40 / 0.01
+also: 3
+if a != b * 1000
+Q: One fridge holds {a} litres, the other says {b} cubic metres. Which is bigger? A cubic metre is a thousand litres.
+V: let one = {a} L
+let two = {b} m^3
+answer (bigger: if one > two then "first fridge" else "second fridge")
+A: (bigger: "{"first fridge" if a > b*1000 else "second fridge"}")
+R: The {"first" if a > b*1000 else "second"} fridge is bigger.
+R: {"First" if a > b*1000 else "Second"} one.
+
+=== wib-hours-job-hourly-vs-weekly
+a = 14..22
+ha = 30..40
+b = 480..780 / 20
+hb = 36..45
+if a != b / hb
+Q: Job one pays {a} an hour. Job two pays {b} a week for {hb} hours. Which has the better hourly rate, and what is it per hour?
+V: let rate_two = {b} / {hb}
+answer (better: if {a} > rate_two then "job one" else "job two", rate: round(if {a} > rate_two then {a} else rate_two, 2))
+A: (better: "{"job one" if a > b/hb else "job two"}", rate: {dec(max(a, b/hb), 2)})
+R: {"Job one" if a > b/hb else "Job two"} is better, at {dec(max(a, b/hb), 2)} an hour.
+R: {dec(max(a, b/hb), 2)} an hour with {"job one" if a > b/hb else "job two"}.
+
+=== wib-cinema-ticket-three-places
+a = 9..13
+b = 8..12
+c = 10..14
+fb = 1..3
+fc = 0
+t = 2..5
+let ta = a * t
+let tb = (b + fb) * t
+let tc = c * t
+if len(set([ta, tb, tc])) == 3
+Q: For {t:w} people: Odeon is {a} a ticket, Vue is {b} but with a {fb} booking fee per ticket, and the Everyman is {c} a ticket. Cheapest cinema for us?
+V: let cost = {{"Odeon": {a} * {t}, "Vue": ({b} + {fb}) * {t}, "Everyman": {c} * {t} }}
+let best = min(values(cost))
+answer (cheapest: first([p for p in keys(cost) where get(cost, p) = best]), total: best)
+A: (cheapest: "{sorted([(ta, "Odeon"), (tb, "Vue"), (tc, "Everyman")])[0][1]}", total: {min(ta, tb, tc)})
+R: {sorted([(ta, "Odeon"), (tb, "Vue"), (tc, "Everyman")])[0][1]} is cheapest, {min(ta, tb, tc)} in total.
+R: Try {sorted([(ta, "Odeon"), (tb, "Vue"), (tc, "Everyman")])[0][1]}, you'd pay {min(ta, tb, tc)}.
+Q: And which is the dearest?
+V: let cost = {{"Odeon": {a} * {t}, "Vue": ({b} + {fb}) * {t}, "Everyman": {c} * {t} }}
+let worst = max(values(cost))
+answer (dearest: first([p for p in keys(cost) where get(cost, p) = worst]), total: worst)
+A: (dearest: "{sorted([(ta, "Odeon"), (tb, "Vue"), (tc, "Everyman")])[2][1]}", total: {max(ta, tb, tc)})
+R: {sorted([(ta, "Odeon"), (tb, "Vue"), (tc, "Everyman")])[2][1]} is the dearest at {max(ta, tb, tc)}.
+
+=== wib-vegbox-vs-market
+b = 14..22
+w = 4..8
+m = 2.00..3.50 / 0.25
+k = 5..8
+if b != k * m
+Q: Weekly veg box is {b:2}. At the market the same stuff is about {k} kilos at {m:2} a kilo. Over {w:w} weeks, how much do I save or lose by having the box?
+V: let box = {w} * {b}
+let market = {w} * {k} * {m}
+answer (box_cheaper: box < market, difference: abs(box - market))
+A: (box_cheaper: {"true" if b < k*m else "false"}, difference: {abs(w*b - w*k*m)})
+R: {"The box is cheaper" if b < k*m else "The market is cheaper"} by {abs(w*b - w*k*m):2} over {w:w} weeks.
+R: {"Yes" if b < k*m else "No"}, a difference of {abs(w*b - w*k*m):2}.
+
+=== wib-road-trip-fuel-two-cars
+d = 300..900 / 50
+a = 5.5..8.5 / 0.5
+b = 4.5..7.5 / 0.5
+p = 1.40..1.90 / 0.05
+if a != b
+Q: Road trip of {d} km. My car burns {a} litres per 100 km, my wife's burns {b}. Fuel is {p:2} a litre. How much fuel money do we save by taking the car that uses less?
+V: let cost_a = {d} / 100 * {a} * {p}
+let cost_b = {d} / 100 * {b} * {p}
+answer (saving: round(abs(cost_a - cost_b), 2))
+A: (saving: {dec(abs(d*a*p/100 - d*b*p/100), 2)})
+R: Using the one that burns less saves {dec(abs(d*a*p/100 - d*b*p/100), 2)}.
+R: {dec(abs(d*a*p/100 - d*b*p/100), 2)} saved.
+
+=== wib-delayed-train-vs-bus
+a = 600..720 / 10
+da = 10..25
+ra = 90..120 / 5
+b = 600..740 / 10
+also: 1, 45
+if a + da + ra != b + 105
+Q: My train is due at {a:t} but it's {da} minutes late, then the ride is {ra} minutes. The coach goes at {b:t} and takes an hour and three quarters. Which of them gets me in earlier?
+V: let train = time({a//60}, {a%60}) + {da} min + {ra} min
+let coach = time({b//60}, {b%60}) + 1 h + 45 min
+answer (earlier: if train < coach then "train" else "coach", at: if train < coach then train else coach)
+A: (earlier: "{"train" if a + da + ra < b + 105 else "coach"}", at: time({min(a + da + ra, b + 105)//60}, {min(a + da + ra, b + 105)%60}))
+R: The {"train" if a + da + ra < b + 105 else "coach"} gets in earlier, at {min(a + da + ra, b + 105):t}.
+R: {min(a + da + ra, b + 105):t} with the {"train" if a + da + ra < b + 105 else "coach"}.
+
+=== wib-pharmacy-tablets-bulk
+a = 30
+pa = 3.20..5.50 / 0.10
+b = 90
+pb = 7.50..14.00 / 0.50
+if pa / 30 != pb / 90
+Q: Vitamin tablets: 30 for {pa:2} or 90 for {pb:2}. Per tablet, which, and what's the difference in pence?
+V: let small = {pa} * 100 / 30
+let big = {pb} * 100 / 90
+answer (cheaper: if small < big then "30 pack" else "90 pack", by: round(abs(small - big), 1))
+A: (cheaper: "{"30 pack" if pa/30 < pb/90 else "90 pack"}", by: {dec(abs(pa/30 - pb/90)*100, 1)})
+R: The {"30" if pa/30 < pb/90 else "90"} pack, by {dec(abs(pa/30 - pb/90)*100, 1)}p a tablet.
+R: {dec(abs(pa/30 - pb/90)*100, 1)} pence less per tablet in the {"30" if pa/30 < pb/90 else "90"} pack.
+Q: how much is the 90 pack per tablet in pence
+V: answer round({pb} * 100 / 90, 1)
+A: {dec(pb*100/90, 1)}
+R: {dec(pb*100/90, 1)}p per tablet.
+
+=== wib-insurance-monthly-annual
+m = 38..60
+y = 420..650 / 10
+also: 12
+if 12 * m != y
+Q: Car insurance, {m} a month or {y} if I pay for the year in one go. Which is cheaper, and what's the difference?
+V: let monthly = 12 * {m}
+answer (cheaper: if monthly < {y} then "monthly" else "annual", by: abs(monthly - {y}))
+A: (cheaper: "{"monthly" if 12*m < y else "annual"}", by: {abs(12*m - y)})
+R: {"Monthly" if 12*m < y else "Annual"} is cheaper, by {abs(12*m - y)}.
+R: Pay {"monthly" if 12*m < y else "annually"} and save {abs(12*m - y)}.
+Q: and what's the monthly equivalent of the annual one?
+V: answer round({y} / 12, 2)
+A: {dec(y/12, 2)}
+R: The annual price works out at {dec(y/12, 2)} a month.
+
+=== wib-jeans-two-for-deal
+p = 40..70 / 5
+q = 60..110 / 5
+if q < p * 2
+Q: Jeans are {p} a pair, or two pairs for {q}. If I take two pairs, how much do I save per pair on the deal?
+V: answer round(({p} * 2 - {q}) / 2, 2)
+A: {dec((p*2 - q)/2, 2)}
+R: You save {dec((p*2 - q)/2, 2)} per pair.
+R: {dec((p*2 - q)/2, 2)} a pair.
+
+=== wib-which-bus-quicker-times
+a = 440..520 / 5
+aa = 500..580 / 5
+b = 450..530 / 5
+ab = 505..600 / 5
+if aa - a != ab - b and aa > a and ab > b
+Q: The 33 leaves at {a:t} and gets in at {aa:t}. The 44 leaves at {b:t} and gets in at {ab:t}. Which one has the shorter ride?
+V: let ride_a = time({aa//60}, {aa%60}) - time({a//60}, {a%60})
+let ride_b = time({ab//60}, {ab%60}) - time({b//60}, {b%60})
+answer (shorter: if ride_a < ride_b then "the 33" else "the 44", by: abs(ride_a - ride_b) in min)
+A: (shorter: "{"the 33" if aa - a < ab - b else "the 44"}", by: {abs((aa - a) - (ab - b))} min)
+R: {"The 33" if aa - a < ab - b else "The 44"} has the shorter ride, by {abs((aa - a) - (ab - b))} minutes.
+R: {abs((aa - a) - (ab - b))} min shorter on {"the 33" if aa - a < ab - b else "the 44"}.
+
+=== wib-pay-per-view-or-sub
+p = 7..12
+s = 15..30
+n = 2..5
+if n * p != s
+Q: Sports channel does pay-per-view at {p} a match, or a monthly pass for {s}. I'd watch {n:w} matches in a month. Which is better?
+V: let ppv = {n} * {p}
+answer (better: if ppv < {s} then "pay per view" else "monthly pass", cost: if ppv < {s} then ppv else {s})
+A: (better: "{"pay per view" if n*p < s else "monthly pass"}", cost: {min(n*p, s)})
+R: {"Pay per view" if n*p < s else "The monthly pass"}, costing {min(n*p, s)}.
+R: Go with {"pay per view" if n*p < s else "the pass"} at {min(n*p, s)}.
+Q: how many matches before the pass wins
+V: answer ceiling({s} / {p})
+A: {ceil(s/p)}
+R: At {ceil(s/p)} matches the pass is no dearer.
+
+=== wib-coffee-beans-sizes
+pa = 4.00..6.50 / 0.25
+pb = 13.00..20.00 / 0.50
+also: 4
+if pa * 4 != pb
+Q: Coffee beans, 250 g for {pa:2} or a whole kilo for {pb:2}. Which is the cheaper way to buy a kilo of coffee, and what's the difference?
+V: let small = {pa} * 4
+let big = {pb}
+answer (cheaper: if small < big then "250 g bags" else "1 kg bag", by: abs(small - big))
+A: (cheaper: "{"250 g bags" if pa*4 < pb else "1 kg bag"}", by: {abs(pa*4 - pb)})
+R: {"The small bags are" if pa*4 < pb else "The big bag is"} cheaper, by {abs(pa*4 - pb):2} per kilo.
+R: Buy {"the 250 g bags" if pa*4 < pb else "the kilo bag"}, it's {abs(pa*4 - pb):2} less per kilo.
+
+=== wib-hostel-or-hotel-pp
+n = 3..6
+h = 18..35
+r = 70..120 / 5
+k = 2 | 3
+if n * h != n * r / k
+Q: {n:w} nights in town. Hostel bed {h} a night each. Or we share a hotel room at {r} a night between {k:w} of us. Per person, what's cheaper over the stay?
+V: let hostel = {n} * {h}
+let hotel = {n} * {r} / {k}
+answer (cheaper: if hostel < hotel then "hostel" else "hotel", by: round(abs(hostel - hotel), 2))
+A: (cheaper: "{"hostel" if n*h < n*r/k else "hotel"}", by: {dec(abs(n*h - n*r/k), 2)})
+R: The {"hostel" if n*h < n*r/k else "hotel"}, by {dec(abs(n*h - n*r/k), 2)} each.
+R: {dec(abs(n*h - n*r/k), 2)} less per person at the {"hostel" if n*h < n*r/k else "hotel"}.
+
+=== wib-first-class-meal
+a = 40..70 / 5
+b = 70..130 / 5
+m = 10..22
+if a + m != b
+Q: Standard class is {a}, but I'd buy a {m} meal on board. First class is {b} with the meal included. First class then?
+V: let standard = {a} + {m}
+answer (first_better: {b} < standard, difference: abs(standard - {b}))
+A: (first_better: {"true" if b < a + m else "false"}, difference: {abs(a + m - b)})
+R: {"Yes" if b < a + m else "No"}, the difference is {abs(a + m - b)}.
+R: {"Yes, first class" if b < a + m else "No, stay in standard"}, {abs(a + m - b)} apart.
+
+=== wib-price-rise-buy-now
+p = 25..60 / 5
+r = 10..25
+n = 2..6
+Q: Tickets are {p} each now but go up {r}% next week. I need {n:w}. How much do I save buying now?
+V: answer {n} * {p} * {r}%
+A: {n*p*r/100}
+R: Buying now saves you {n*p*r/100:2}.
+R: {n*p*r/100:2}.
+Q: and what would one ticket cost next week?
+V: answer {p} * (1 + {r}%)
+A: {p*(100 + r)/100}
+R: One ticket would be {p*(100 + r)/100:2} next week.
+
+=== wib-half-hour-or-hour-lessons
+a = 18..28
+b = 32..48 / 2
+if 2 * a != b
+Q: Piano teacher: half hour lessons are {a}, a full hour is {b}. Which is the better rate per hour?
+V: let half = 2 * {a}
+let full = {b}
+answer (better: if half < full then "half hour lessons" else "full hour", rate: if half < full then half else full)
+A: (better: "{"half hour lessons" if 2*a < b else "full hour"}", rate: {min(2*a, b)})
+R: {"Half hour lessons" if 2*a < b else "The full hour"}, at {min(2*a, b)} an hour.
+R: {min(2*a, b)} per hour with {"the half hours" if 2*a < b else "the full hour"}.
+
+=== wib-photo-prints
+a = 0.15..0.30 / 0.01
+n = 100 | 150 | 200
+t = 10..40
+if a * n != t
+Q: Photo prints are {a:2} each, or a pack of {n} for {t:2}. If I print all {n}, which is cheaper and by how much?
+V: let single = {n} * {a}
+let pack = {t}
+answer (cheaper: if single < pack then "one by one" else "pack", by: abs(single - pack))
+A: (cheaper: "{"one by one" if n*a < t else "pack"}", by: {abs(n*a - t)})
+R: {"One by one" if n*a < t else "The pack"} is cheaper, by {abs(n*a - t):2}.
+R: {abs(n*a - t):2} less {"one by one" if n*a < t else "with the pack"}.
+
+=== wib-carpool-fuel-split
+d = 40..120 / 10
+c = 6.0..9.0 / 0.5
+p = 1.50..1.90 / 0.05
+k = 2..4
+Q: Our commute is {d} km each day. The car uses {c} litres per 100 km and fuel is {p:2} a litre. With {k:w} people sharing, what does each pay per day?
+V: answer round({d} / 100 * {c} * {p} / {k}, 2)
+A: {dec(d*c*p/100/k, 2)}
+R: Each of you pays {dec(d*c*p/100/k, 2)} a day.
+R: {dec(d*c*p/100/k, 2)} each.
+Q: how much would I pay driving alone?
+V: answer round({d} / 100 * {c} * {p}, 2)
+A: {dec(d*c*p/100, 2)}
+R: Driving alone costs you {dec(d*c*p/100, 2)} a day.
+
+=== wib-class-pack-dropin
+d = 11..16
+k = 100..160 / 10
+n = 10
+if d * 10 != k
+Q: Yoga drop-in is {d} a class; a ten class card is {k}. How much per class on the card, and is it cheaper than drop-in?
+V: let card = {k} / 10
+answer (per_class: round(card, 2), cheaper: card < {d})
+A: (per_class: {dec(k/10, 2)}, cheaper: {"true" if k/10 < d else "false"})
+R: {dec(k/10, 2)} a class, so {"yes, it's cheaper" if k/10 < d else "no, drop-in is cheaper"}.
+R: {"Yes" if k/10 < d else "No"}: the card works out at {dec(k/10, 2)} per class.
+
+=== wib-gems-per-dollar
+a = 500 | 600 | 800
+pa = 4.99 | 5.99 | 6.99
+b = 1200 | 1500 | 2000
+pb = 9.99 | 11.99 | 14.99
+if a / pa != b / pb
+Q: In the game, {a} gems cost {pa:2} dollars and {b} gems cost {pb:2} dollars. Which pack gives me more gems for each dollar?
+V: let one = {a} / {pa}
+let two = {b} / {pb}
+answer (better: if one > two then "the {a} pack" else "the {b} pack", gems_per_dollar: round(if one > two then one else two, 1))
+A: (better: "{"the " + str(a) + " pack" if a/pa > b/pb else "the " + str(b) + " pack"}", gems_per_dollar: {dec(max(a/pa, b/pb), 1)})
+R: The {"smaller" if a/pa > b/pb else "bigger"} pack, with {dec(max(a/pa, b/pb), 1)} gems per dollar.
+R: {dec(max(a/pa, b/pb), 1)} gems a dollar from the {"smaller" if a/pa > b/pb else "bigger"} one.
+
+=== wib-running-shoes-per-km
+a = 70..110 / 5
+ka = 500..700 / 50
+b = 130..190 / 10
+kb = 900..1200 / 50
+if a / ka != b / kb
+Q: Trainers one cost {a} and give about {ka} km. Trainers two cost {b} and give {kb} km. Which costs less per km, in pence, to the nearest tenth?
+V: let one = {a} * 100 / {ka}
+let two = {b} * 100 / {kb}
+answer (cheaper: if one < two then "trainers one" else "trainers two", pence: round(if one < two then one else two, 1))
+A: (cheaper: "{"trainers one" if a/ka < b/kb else "trainers two"}", pence: {dec(min(a/ka, b/kb)*100, 1)})
+R: {"Trainers one" if a/ka < b/kb else "Trainers two"} cost less, {dec(min(a/ka, b/kb)*100, 1)}p per km.
+R: {dec(min(a/ka, b/kb)*100, 1)} pence a km, with {"the first pair" if a/ka < b/kb else "the second pair"}.
+
+=== wib-waiter-tips-job
+a = 10.00..13.00 / 0.50
+ta = 0.50..2.00 / 0.50
+b = 8.00..11.00 / 0.50
+tb = 2.50..4.50 / 0.50
+if a + ta != b + tb
+Q: Cafe job: {a:2} an hour and about {ta:2} an hour in tips. Bar job: {b:2} an hour plus around {tb:2} an hour in tips. Which one pays more per hour all in?
+V: let cafe = {a} + {ta}
+let bar = {b} + {tb}
+answer (better: if cafe > bar then "cafe" else "bar", by: abs(cafe - bar))
+A: (better: "{"cafe" if a + ta > b + tb else "bar"}", by: {abs(a + ta - b - tb)})
+R: The {"cafe" if a + ta > b + tb else "bar"} pays more, by {abs(a + ta - b - tb):2} an hour.
+R: {"Cafe" if a + ta > b + tb else "Bar"}, ahead by {abs(a + ta - b - tb):2} an hour.
+Q: and over a thirty hour week?
+V: let cafe = ({a} + {ta}) * 30
+let bar = ({b} + {tb}) * 30
+answer (better: if cafe > bar then "cafe" else "bar", by: abs(cafe - bar))
+A: (better: "{"cafe" if a + ta > b + tb else "bar"}", by: {abs(30*(a + ta) - 30*(b + tb))})
+R: Over a week the {"cafe" if a + ta > b + tb else "bar"} is ahead by {abs(30*(a + ta) - 30*(b + tb)):2}.
+
+=== wib-clinic-wait-sooner
+k = 0..30
+a = 2..6
+b = 10..20
+let d0 = date(2026, 6, 1) + days(k)
+if a * 7 != b
+Q: Today's {d0}. The nearby clinic has a wait of {a:w} weeks, the one in the next town has {b} days. Who'd see me sooner, and when?
+V: let near = {d0} + {a} * 7 days
+let far = {d0} + {b} days
+answer (sooner: if near < far then "nearby clinic" else "next town", on: if near < far then near else far)
+A: (sooner: "{"nearby clinic" if a*7 < b else "next town"}", on: {d0 + days(min(a*7, b))})
+R: {"The nearby clinic" if a*7 < b else "The clinic in the next town"} would see you sooner, on {d0 + days(min(a*7, b))}.
+R: On {d0 + days(min(a*7, b))}, at {"the nearby clinic" if a*7 < b else "the next town's one"}.
+
+=== wib-soup-tins
+pa = 0.90..1.40 / 0.05
+pb = 1.60..2.60 / 0.05
+if pa * 2 != pb
+Q: Soup, 400 g tin at {pa:2} or the 800 g one at {pb:2}. Which gives more soup for the money, and what's the saving per 100 g?
+V: let small = {pa} * 100 / 400
+let big = {pb} * 100 / 800
+answer (better: if small < big then "400 g tin" else "800 g tin", saving: round(abs(small - big), 2))
+A: (better: "{"400 g tin" if pa/400 < pb/800 else "800 g tin"}", saving: {dec(abs(pa/400 - pb/800)*100, 2)})
+R: The {"400 g" if pa/400 < pb/800 else "800 g"} tin is the better buy, saving {dec(abs(pa/400 - pb/800)*100, 2)} per 100 g.
+R: {dec(abs(pa/400 - pb/800)*100, 2)} per 100 g less in the {"400 g" if pa/400 < pb/800 else "800 g"} tin.
+
+=== wib-flatshare-rooms
+a = 480..600 / 10
+b = 400..520 / 10
+bills = 60..110 / 10
+if a != b + bills
+Q: Room one is {a} a month with the bills in. Room two is {b} but I'd pay {bills} extra for bills. Which works out cheaper, and over a year, how much cheaper?
+V: let one = {a}
+let two = {b} + {bills}
+answer (cheaper: if one < two then "room one" else "room two", per_year: abs(one - two) * 12)
+A: (cheaper: "{"room one" if a < b + bills else "room two"}", per_year: {abs(a - b - bills)*12})
+R: {"Room one" if a < b + bills else "Room two"} is cheaper, by {abs(a - b - bills)*12} over the year.
+R: {abs(a - b - bills)*12} a year less with {"room one" if a < b + bills else "room two"}.
+Q: what's the gap per month?
+V: answer abs({a} - ({b} + {bills}))
+A: {abs(a - b - bills)}
+R: {abs(a - b - bills)} a month.
+
+=== wib-peak-offpeak-tariff
+u = 300..500 / 50
+pk = 20 | 30 | 40
+rf = 24..30
+rp = 30..38
+ro = 14..20
+if pk * rp + (100 - pk) * ro != 100 * rf
+Q: I use {u} units a month, {pk}% of it at peak time. A flat tariff charges {rf} pence a unit. The peak/off-peak tariff charges {rp} pence at peak and {ro} off peak. Which is cheaper in pounds for the month?
+V: let flat = {u} * {rf} / 100
+let peak_units = {u} * {pk}%
+let split = peak_units * {rp} / 100 + ({u} - peak_units) * {ro} / 100
+answer (cheaper: if flat < split then "flat" else "peak and off-peak", by: round(abs(flat - split), 2))
+A: (cheaper: "{"flat" if u*rf/100 < u*pk/100*rp/100 + (u - u*pk/100)*ro/100 else "peak and off-peak"}", by: {dec(abs(u*rf/100 - (u*pk/100*rp/100 + (u - u*pk/100)*ro/100)), 2)})
+R: The {"flat" if u*rf/100 < u*pk/100*rp/100 + (u - u*pk/100)*ro/100 else "peak and off-peak"} tariff is cheaper, by {dec(abs(u*rf/100 - (u*pk/100*rp/100 + (u - u*pk/100)*ro/100)), 2)}.
+R: {dec(abs(u*rf/100 - (u*pk/100*rp/100 + (u - u*pk/100)*ro/100)), 2)} less on the {"flat" if u*rf/100 < u*pk/100*rp/100 + (u - u*pk/100)*ro/100 else "split"} one.
+
+=== wib-camera-new-used
+a = 450..700 / 10
+b = 280..520 / 10
+w = 40..90 / 10
+if a != b + w
+if b + w < a
+Q: Camera new is {a}. A used one is {b} and I'd add a {w} warranty. How much would I save with the used one?
+V: answer {a} - ({b} + {w})
+A: {a - b - w}
+R: Used saves you {a - b - w}.
+R: {a - b - w} saved by going used.
+Q: how much would I save if I skipped the warranty?
+V: answer {a} - {b}
+A: {a - b}
+R: Without the warranty you'd save {a - b}.
+
+=== wib-pitch-hourly-block
+h = 40..70 / 5
+b = 150..300 / 10
+n = 3..6
+if n * h != b
+if b * 10 > n * h * 7
+if b * 10 < n * h * 13
+Q: Football pitch is {h} an hour. A block booking of {n:w} hours is {b}. Is the block cheaper, and what do we save or lose?
+V: let hourly = {n} * {h}
+answer (block_cheaper: {b} < hourly, difference: abs(hourly - {b}))
+A: (block_cheaper: {"true" if b < n*h else "false"}, difference: {abs(n*h - b)})
+R: {"Yes" if b < n*h else "No"}, the difference is {abs(n*h - b)}.
+R: {"Yes, the block" if b < n*h else "No, hourly"} is cheaper by {abs(n*h - b)}.
+Q: What does an hour cost in the block?
+V: answer round({b} / {n}, 2)
+A: {dec(b/n, 2)}
+R: {dec(b/n, 2)} an hour.
+
+=== wib-van-trips-small-big
+a = 35..50
+b = 55..80
+t = 2..3
+if t * a != b
+Q: Small van is {a} per trip and I'd need {t:w} trips. The big van does the lot in one go for {b}. Which saves me money?
+V: let small = {t} * {a}
+answer (cheaper: if small < {b} then "small van" else "big van", by: abs(small - {b}))
+A: (cheaper: "{"small van" if t*a < b else "big van"}", by: {abs(t*a - b)})
+R: The {"small" if t*a < b else "big"} van, by {abs(t*a - b)}.
+R: {abs(t*a - b)} cheaper with the {"small" if t*a < b else "big"} van.
+Q: What if I needed one more trip with the small van?
+V: let small = ({t} + 1) * {a}
+answer (cheaper: if small < {b} then "small van" else "big van", by: abs(small - {b}))
+A: (cheaper: "{"small van" if (t + 1)*a < b else "big van"}", by: {abs((t + 1)*a - b)})
+R: Then the {"small" if (t + 1)*a < b else "big"} van is cheaper, by {abs((t + 1)*a - b)}.
+
+=== wib-online-course-monthly-once
+m = 25..49
+n = 4..10
+o = 150..399 / 10
+if m * n != o
+Q: The course is {m} a month and I think I'll take {n:w} months, or it's {o} for lifetime access. What's cheaper?
+V: let monthly = {m} * {n}
+answer (cheaper: if monthly < {o} then "monthly" else "lifetime", by: abs(monthly - {o}))
+A: (cheaper: "{"monthly" if m*n < o else "lifetime"}", by: {abs(m*n - o)})
+R: {"Monthly" if m*n < o else "Lifetime access"} is cheaper, by {abs(m*n - o)}.
+R: You'd save {abs(m*n - o)} with {"monthly" if m*n < o else "lifetime access"}.
+Q: after how many months does lifetime become the better deal?
+V: answer ceiling({o} / {m})
+A: {ceil(o/m)}
+R: From month {ceil(o/m)}, lifetime is no dearer.
+
+=== wib-rental-car-vs-taxi
+d = 3..6
+c = 38..58
+k = 40..90 / 10
+t = 1.40..2.20 / 0.10
+if d * c != d * k * t
+Q: {d:w} days in the city. A rental car is {c} a day. Or taxis: about {k} km a day at {t:2} a km. Which is cheaper over the stay?
+V: let rental = {d} * {c}
+let taxi = {d} * {k} * {t}
+answer (cheaper: if rental < taxi then "rental car" else "taxis", by: round(abs(rental - taxi), 2))
+A: (cheaper: "{"rental car" if c < k*t else "taxis"}", by: {dec(abs(d*c - d*k*t), 2)})
+R: {"The rental car" if c < k*t else "Taxis"} is cheaper, by {dec(abs(d*c - d*k*t), 2)}.
+R: {dec(abs(d*c - d*k*t), 2)} less with {"the rental car" if c < k*t else "taxis"}.
+
+=== wib-coupon-percent-vs-flat
+p = 60..140 / 5
+d = 10..25
+f = 8..20
+if p * d != 100 * f
+Q: A {p} order. One coupon gives {d}% off, the other gives {f} off. I can only use one. Which one saves more?
+V: let pct = {p} * {d}%
+answer (better: if pct > {f} then "the percent coupon" else "the flat coupon", saving: if pct > {f} then pct else {f})
+A: (better: "{"the percent coupon" if p*d > 100*f else "the flat coupon"}", saving: {max(p*d/100, f)})
+R: {"The percent coupon" if p*d > 100*f else "The flat coupon"} saves more: {max(p*d/100, f):2}.
+R: Use {"the percent one" if p*d > 100*f else "the flat one"}, you save {max(p*d/100, f):2}.
+
+=== wib-sale-compare-final
+a = 90..160 / 10
+da = 30 | 40 | 50
+b = 70..120 / 10
+db = 15 | 20 | 25
+let fa = a * (100 - da) / 100
+let fb = b * (100 - db) / 100
+if fa != fb
+Q: Jacket one was {a}, now {da}% off. Jacket two was {b}, now {db}% off. Which one costs less now, and what is its price?
+V: let one = {a} * (1 - {da}%)
+let two = {b} * (1 - {db}%)
+answer (cheaper: if one < two then "jacket one" else "jacket two", price: if one < two then one else two)
+A: (cheaper: "{"jacket one" if fa < fb else "jacket two"}", price: {min(fa, fb)})
+R: {"Jacket one" if fa < fb else "Jacket two"} costs less, at {min(fa, fb):2}.
+R: {min(fa, fb):2} for {"jacket one" if fa < fb else "jacket two"}.
+Q: and how much cheaper is it than the other?
+V: let one = {a} * (1 - {da}%)
+let two = {b} * (1 - {db}%)
+answer abs(one - two)
+A: {abs(fa - fb)}
+R: It's {abs(fa - fb):2} cheaper.
+
+=== wib-data-overage-or-upgrade
+g = 2..6
+o = 4..8
+u = 12..25
+if g * o != u
+Q: I'll go over my allowance by {g} GB. Overage is {o} a GB, or I can upgrade the plan for {u} this month. Better to pay the overage or upgrade?
+V: let overage = {g} * {o}
+answer (better: if overage < {u} then "pay overage" else "upgrade", cost: if overage < {u} then overage else {u})
+A: (better: "{"pay overage" if g*o < u else "upgrade"}", cost: {min(g*o, u)})
+R: {"Pay the overage" if g*o < u else "Upgrade"}, it costs {min(g*o, u)}.
+R: {"Overage" if g*o < u else "Upgrading"} is better, {min(g*o, u)} in all.
+
+=== wib-download-speeds
+s = 600..2400 / 200
+a = 8 | 10 | 12
+b = 15 | 20 | 25
+Q: A {s} MB file. My phone downloads {a} MB per second and the wifi does {b} MB per second. How many seconds does the faster one save me?
+V: answer round({s} / {a} - {s} / {b}, 1)
+A: {dec(s/a - s/b, 1)}
+R: The wifi saves about {dec(s/a - s/b, 1)} seconds.
+R: {dec(s/a - s/b, 1)} seconds.
+
+=== wib-swim-laps-ahead
+a = 40..55
+b = 45..60
+n = 10..30
+if a != b
+Q: I do a lap in {a} seconds, my brother takes {b}. Over {n:w} laps, who's ahead at the end and by how many seconds?
+V: let mine = {n} * {a}
+let his = {n} * {b}
+answer (ahead: if mine < his then "me" else "my brother", by: abs(mine - his))
+A: (ahead: "{"me" if a < b else "my brother"}", by: {abs(n*a - n*b)})
+R: {"You" if a < b else "Your brother"} {"are" if a < b else "is"} ahead by {abs(n*a - n*b)} seconds.
+R: By {abs(n*a - n*b)} seconds, {"you" if a < b else "your brother"}.
+
+=== wib-pace-5k-10k
+a = 24..34
+b = 52..70
+if a * 2 != b
+Q: Dan did 5 km in {a} minutes. Eli did 10 km in {b} minutes. Whose pace is faster, and what's it per km?
+V: let dan = {a} / 5
+let eli = {b} / 10
+answer (faster: if dan < eli then "Dan" else "Eli", pace: round(if dan < eli then dan else eli, 2))
+A: (faster: "{"Dan" if a/5 < b/10 else "Eli"}", pace: {dec(min(a/5, b/10), 2)})
+R: {"Dan" if a/5 < b/10 else "Eli"} is faster, at {dec(min(a/5, b/10), 2)} minutes per km.
+R: {dec(min(a/5, b/10), 2)} min per km, that's {"Dan" if a/5 < b/10 else "Eli"}.
+
+=== wib-two-deadlines
+x = 5..60
+y = 5..60
+let a = date(2026, 9, 1) + days(x)
+let b = date(2026, 9, 1) + days(y)
+if x != y
+Q: Visa form is due {a}, tax return is due {b}. Which deadline comes first and how many days after it is the other?
+V: let visa = {a}
+let tax = {b}
+answer (first: if visa < tax then "visa form" else "tax return", gap: abs(visa - tax))
+A: (first: "{"visa form" if x < y else "tax return"}", gap: {abs(x - y)} days)
+R: The {"visa form" if x < y else "tax return"} is due first, {abs(x - y)} days before the other.
+R: {"Visa form" if x < y else "Tax return"} first, with {abs(x - y)} days between.
+
+=== wib-car-lease-or-buy
+p = 9000..15000 / 500
+m = 180..300 / 10
+d = 500..1500 / 100
+n = 36 | 48
+Q: A car is {p} to buy outright. Leasing it is a {d} deposit and {m} a month for {n} months. Which costs less over the whole lease, buying or leasing?
+V: let lease = {d} + {m} * {n}
+answer (cheaper: if lease < {p} then "lease" else "buy", by: abs(lease - {p}))
+A: (cheaper: "{"lease" if d + m*n < p else "buy"}", by: {abs(d + m*n - p)})
+R: {"Leasing" if d + m*n < p else "Buying"} costs less, by {abs(d + m*n - p)}.
+R: {abs(d + m*n - p)} less to {"lease" if d + m*n < p else "buy"}.
+
+=== wib-night-price-stay-length
+a = 2 | 3
+pa = 150..260 / 10
+b = 4 | 5
+pb = 280..420 / 10
+if pa / a != pb / b
+Q: Cottage for {a:w} nights is {pa}, for {b:w} nights is {pb}. Which stay has the lower price per night, and by how much?
+V: let short = {pa} / {a}
+let long = {pb} / {b}
+answer (lower: if short < long then "shorter stay" else "longer stay", by: round(abs(short - long), 2))
+A: (lower: "{"shorter stay" if pa/a < pb/b else "longer stay"}", by: {dec(abs(pa/a - pb/b), 2)})
+R: The {"shorter" if pa/a < pb/b else "longer"} stay, by {dec(abs(pa/a - pb/b), 2)} a night.
+R: {dec(abs(pa/a - pb/b), 2)} a night cheaper for the {"shorter" if pa/a < pb/b else "longer"} one.
+
+=== wib-lighter-three-parcels
+a = 1.2..3.0 / 0.1
+b = 1100..3000 / 100
+c = 0.9..2.9 / 0.1
+if len(set([a * 1000, b, c * 1000])) == 3
+Q: Parcel one weighs {a} kg, parcel two {b} g, parcel three {c} kg. Which is lightest?
+V: let w = {{"one": {a} kg, "two": {b} g, "three": {c} kg }}
+let lightest = min(values(w))
+answer first([p for p in keys(w) where get(w, p) = lightest])
+A: "{sorted([(a*1000, "one"), (b, "two"), (c*1000, "three")])[0][1]}"
+R: Parcel {sorted([(a*1000, "one"), (b, "two"), (c*1000, "three")])[0][1]} is the lightest.
+R: It's parcel {sorted([(a*1000, "one"), (b, "two"), (c*1000, "three")])[0][1]}.
+
+=== wib-moving-boxes-bundles
+a = 10
+pa = 12..20
+b = 25
+pb = 28..45
+also: 3
+if pb != pa * 3
+Q: Moving boxes: 10 for {pa} or 25 for {pb}. I need 25 boxes and can only buy whole packs, so is it cheaper to buy the big bundle, and by how much?
+V: let small = {pa} * 3
+let big = {pb}
+answer (big_cheaper: big < small, by: round(abs(small - big), 2))
+A: (big_cheaper: {"true" if pb < pa*3 else "false"}, by: {dec(abs(pa*3 - pb), 2)})
+R: {"Yes" if pb < pa*3 else "No"}, by {dec(abs(pa*3 - pb), 2)}.
+R: {"Yes, the bundle" if pb < pa*3 else "No, the tens"} is cheaper by {dec(abs(pa*3 - pb), 2)}.
+Q: What's one box in the bigger bundle?
+V: answer round({pb} / 25, 2)
+A: {dec(pb/25, 2)}
+R: {dec(pb/25, 2)} a box.
+
+=== wib-bakery-rolls-sizes
+a = 6
+pa = 2.40..3.60 / 0.10
+b = 10
+pb = 3.80..5.80 / 0.10
+if pa / 6 != pb / 10
+Q: Bakery rolls: six for {pa:2}, ten for {pb:2}. Cost of one roll in each?
+V: answer (six: round({pa} / 6, 2), ten: round({pb} / 10, 2))
+A: (six: {dec(pa/6, 2)}, ten: {dec(pb/10, 2)})
+R: Six-pack: {dec(pa/6, 2)} a roll; ten-pack: {dec(pb/10, 2)} a roll.
+R: {dec(pa/6, 2)} each from the six, {dec(pb/10, 2)} each from the ten.
+Q: which is cheaper per roll then?
+V: let six = {pa} / 6
+let ten = {pb} / 10
+answer if six < ten then "six" else "ten"
+A: "{"six" if pa/6 < pb/10 else "ten"}"
+R: The pack of {"six" if pa/6 < pb/10 else "ten"} is cheaper per roll.
+
+=== wib-dentist-plan-visits
+p = 15..30
+v = 40..90 / 5
+n = 2..5
+if p * 12 != n * v
+Q: Dental plan is {p} a month. Without it, a check-up costs {v}, and I go about {n:w} times a year. Is the plan worth it?
+V: let plan = 12 * {p}
+let visits = {n} * {v}
+answer (worth_it: plan < visits, plan: plan, visits: visits)
+A: (worth_it: {"true" if 12*p < n*v else "false"}, plan: {12*p}, visits: {n*v})
+R: {"Yes" if 12*p < n*v else "No"}, the plan is {12*p} a year against {n*v} for visits.
+R: {"Worth it" if 12*p < n*v else "Not worth it"}: {12*p} for the plan, {n*v} without.
+
+=== wib-flight-day-percent
+a = 90..150 / 5
+b = 130..220 / 5
+if b > a
+Q: A Tuesday flight is {a} and the Saturday one is {b}. Roughly what percent more is the Saturday ticket?
+V: answer round(({b} - {a}) / {a} * 100, 1)
+A: {dec((b - a)*100/a, 1)}
+R: About {dec((b - a)*100/a, 1)} percent more.
+R: Saturday costs roughly {dec((b - a)*100/a, 1)}% extra.
+Q: and how much more in money?
+V: answer {b} - {a}
+A: {b - a}
+R: {b - a} more.
+
+=== wib-uniform-three-shops
+a = 28..45
+b = 26..44
+c = 30..48
+n = 2..4
+fb = 5..9
+let ta = n * a
+let tb = n * b + fb
+let tc = n * c
+if len(set([ta, tb, tc])) == 3
+Q: School shirts x{n}. Shop one {a} each, shop two {b} each plus {fb} postage in total, shop three {c} each. Where's cheapest?
+V: let cost = {{"shop one": {n} * {a}, "shop two": {n} * {b} + {fb}, "shop three": {n} * {c} }}
+let best = min(values(cost))
+answer (cheapest: first([p for p in keys(cost) where get(cost, p) = best]), total: best)
+A: (cheapest: "{sorted([(ta, "shop one"), (tb, "shop two"), (tc, "shop three")])[0][1]}", total: {min(ta, tb, tc)})
+R: {sorted([(ta, "shop one"), (tb, "shop two"), (tc, "shop three")])[0][1]:c} is cheapest, {min(ta, tb, tc)} in total.
+R: {min(ta, tb, tc)} at {sorted([(ta, "shop one"), (tb, "shop two"), (tc, "shop three")])[0][1]}.
+
+=== wib-prepaid-three-months
+m = 18..30
+p = 45..80
+if 3 * m != p
+Q: Subscription box: {m} for one month or {p} up front for three months. If I'll stay three months, which is cheaper?
+V: let monthly = 3 * {m}
+answer (cheaper: if monthly < {p} then "monthly" else "prepaid", by: abs(monthly - {p}))
+A: (cheaper: "{"monthly" if 3*m < p else "prepaid"}", by: {abs(3*m - p)})
+R: {"Monthly" if 3*m < p else "Prepaid"} is cheaper, by {abs(3*m - p)}.
+R: {abs(3*m - p)} less if you go {"monthly" if 3*m < p else "prepaid"}.
+Q: and for six months, assuming the prepaid price doubles?
+V: let monthly = 6 * {m}
+let prepaid = 2 * {p}
+answer (cheaper: if monthly < prepaid then "monthly" else "prepaid", by: abs(monthly - prepaid))
+A: (cheaper: "{"monthly" if 6*m < 2*p else "prepaid"}", by: {abs(6*m - 2*p)})
+R: For six months {"monthly" if 6*m < 2*p else "prepaid"} is cheaper, by {abs(6*m - 2*p)}.
+
+=== wib-lightbulb-multipacks
+a = 4
+pa = 5.00..9.00 / 0.50
+b = 10
+pb = 10.00..18.00 / 0.50
+if pa / 4 != pb / 10
+Q: Light bulbs: pack of four {pa:2}, pack of ten {pb:2}. Which is cheaper per bulb?
+V: let small = {pa} / 4
+let big = {pb} / 10
+answer (cheaper: if small < big then "pack of four" else "pack of ten", each: round(if small < big then small else big, 2))
+A: (cheaper: "{"pack of four" if pa/4 < pb/10 else "pack of ten"}", each: {dec(min(pa/4, pb/10), 2)})
+R: The {"four" if pa/4 < pb/10 else "ten"} pack, at {dec(min(pa/4, pb/10), 2)} a bulb.
+R: {dec(min(pa/4, pb/10), 2)} each with the {"four" if pa/4 < pb/10 else "ten"} pack.
+
+=== wib-night-bus-or-taxi
+t = 14..26
+b = 3..6
+k = 3..5
+if t != b * k
+Q: A taxi home costs {t:2}, the night bus is {b:2} a head. There are {k:w} of us. Is the bus the cheaper way home?
+V: let bus = {k} * {b}
+answer (bus_cheaper: bus < {t}, bus: bus, taxi: {t})
+A: (bus_cheaper: {"true" if k*b < t else "false"}, bus: {k*b}, taxi: {t})
+R: {"Yes" if k*b < t else "No"}, the bus is {k*b:2} for all of you and the taxi {t:2}.
+R: {"Yes" if k*b < t else "No"}: {k*b:2} by bus, {t:2} by taxi.
+
+=== wib-energy-drinks-case
+a = 1.10..1.80 / 0.05
+b = 20..38
+n = 24
+if a * 24 != b
+Q: Energy drinks, {a:2} a can in the shop or a case of twenty-four for {b:2} online. Which is cheaper for the 24, and what's the gap?
+V: let shop = {a} * 24
+let online = {b}
+answer (cheaper: if shop < online then "shop" else "online case", by: abs(shop - online))
+A: (cheaper: "{"shop" if a*24 < b else "online case"}", by: {abs(a*24 - b)})
+R: The {"shop" if a*24 < b else "online case"} is cheaper, by {abs(a*24 - b):2}.
+R: {abs(a*24 - b):2} less from the {"shop" if a*24 < b else "online case"}.
+
+=== wib-print-at-home-or-shop
+p = 40..200 / 10
+h = 0.08..0.15 / 0.01
+s = 0.05..0.12 / 0.01
+i = 10..25
+if h * p != s * p + i
+Q: I have to print {p} pages. At home each page costs me about {h:2} in ink and paper. The print shop charges {s:2} a page, plus {i:2} for the bus there and back. Cheaper at home or at the shop?
+V: let home = {p} * {h}
+let shop = {p} * {s} + {i}
+answer (cheaper: if home < shop then "at home" else "at the shop", by: round(abs(home - shop), 2))
+A: (cheaper: "{"at home" if p*h < p*s + i else "at the shop"}", by: {dec(abs(p*h - p*s - i), 2)})
+R: Printing {"at home" if p*h < p*s + i else "at the shop"} is cheaper, by {dec(abs(p*h - p*s - i), 2)}.
+R: {dec(abs(p*h - p*s - i), 2)} saved {"at home" if p*h < p*s + i else "at the shop"}.
+
+=== wib-sitter-hourly-or-flat
+r = 9..14
+h = 3..7
+f = 35..60 / 5
+if r * h != f
+Q: The babysitter charges {r} an hour. Tonight she'd stay {h:w} hours, or she'll take {f} flat. Hourly or flat?
+V: let hourly = {r} * {h}
+answer (cheaper: if hourly < {f} then "hourly" else "flat", by: abs(hourly - {f}))
+A: (cheaper: "{"hourly" if r*h < f else "flat"}", by: {abs(r*h - f)})
+R: {"Hourly" if r*h < f else "Flat"} is cheaper, by {abs(r*h - f)}.
+R: Go {"hourly" if r*h < f else "flat"}, it saves {abs(r*h - f)}.
+
+=== wib-coach-hire-vs-cars
+k = 20..40
+c = 400..700 / 25
+n = 5..10
+g = 30..60
+if k <= n * 4
+if k > n * 3
+Q: A coach for our {k} people costs {c}. Or {n:w} private cars, each with {g} petrol money. Which is cheaper, and by how much?
+V: let cars = {n} * {g}
+answer (cheaper: if cars < {c} then "cars" else "coach", by: abs(cars - {c}))
+A: (cheaper: "{"cars" if n*g < c else "coach"}", by: {abs(n*g - c)})
+R: {"Cars" if n*g < c else "The coach"} is cheaper, by {abs(n*g - c)}.
+R: {abs(n*g - c)} less by {"car" if n*g < c else "coach"}.
+Q: how much each person pays for the coach?
+V: answer round({c} / {k}, 2)
+A: {dec(c/k, 2)}
+R: {dec(c/k, 2)} each on the coach.
+
+=== wib-petrol-detour
+l = 30..50 / 5
+p = 1.55..1.75 / 0.01
+q = 1.45..1.60 / 0.01
+x = 2..5
+if q < p
+Q: I'm filling {l} litres. The station on my road charges {p:2} a litre. The one that's cheaper at {q:2} is a detour costing me about {x:2} in fuel. Is the detour worth it?
+V: let saving = {l} * ({p} - {q})
+answer (worth_it: saving > {x}, net: saving - {x})
+A: (worth_it: {"true" if l*(p - q) > x else "false"}, net: {l*(p - q) - x})
+R: {"Yes" if l*(p - q) > x else "No"}, you'd come out {abs(l*(p - q) - x):2} {"ahead" if l*(p - q) > x else "behind"}.
+R: {"Worth it" if l*(p - q) > x else "Not worth it"}, net {l*(p - q) - x:2}.
+
+=== wib-evening-flights-land-first
+a = 1080..1200 / 10
+da = 90..200 / 10
+b = 1060..1200 / 10
+db = 100..210 / 10
+if a + da != b + db
+Q: Flight A takes off at {a:T} and flies {da} minutes. Flight B takes off at {b:T} and flies {db} minutes. Which one lands first, and when?
+V: let la = time({a//60}, {a%60}) + {da} min
+let lb = time({b//60}, {b%60}) + {db} min
+answer (first: if la < lb then "flight A" else "flight B", lands: if la < lb then la else lb)
+A: (first: "{"flight A" if a + da < b + db else "flight B"}", lands: time({min(a + da, b + db)//60}, {min(a + da, b + db)%60}))
+R: {"Flight A" if a + da < b + db else "Flight B"} lands first, at {min(a + da, b + db):T}.
+R: It's {"flight A" if a + da < b + db else "flight B"}, landing at {min(a + da, b + db):T}.
+
+=== wib-quarter-past-train-or-bus
+h = 7..10
+dt = 45..75 / 5
+db = 20..45 / 5
+also: 15, 40
+if h * 60 + 15 + dt != h * 60 + 40 + db
+Q: The train goes at quarter past {h:w} and takes {dt} minutes. The bus goes at {h}:40 and takes {db}. Which gets me in first?
+V: let train = time({h}, 15) + {dt} min
+let bus = time({h}, 40) + {db} min
+answer (first: if train < bus then "train" else "bus", arrives: if train < bus then train else bus)
+A: (first: "{"train" if 15 + dt < 40 + db else "bus"}", arrives: time({(h*60 + min(15 + dt, 40 + db))//60}, {(h*60 + min(15 + dt, 40 + db))%60}))
+R: The {"train" if 15 + dt < 40 + db else "bus"} gets in first, at {h*60 + min(15 + dt, 40 + db):t}.
+R: {"Train" if 15 + dt < 40 + db else "Bus"}, arriving {h*60 + min(15 + dt, 40 + db):t}.
+Q: how many minutes between the two arrivals
+V: let train = time({h}, 15) + {dt} min
+let bus = time({h}, 40) + {db} min
+answer abs(train - bus) in min
+A: {abs(15 + dt - 40 - db)} min
+R: They arrive {abs(15 + dt - 40 - db)} minutes apart.
+
+=== wib-second-pair-half
+p = 30..80 / 5
+d = 20..35
+if d != 25
+Q: Shoes are {p} a pair. Shop one gives the second pair half price. Shop two takes {d}% off both. I want two pairs: who's cheaper, by how much?
+V: let one = {p} + {p} / 2
+let two = 2 * {p} * (1 - {d}%)
+answer (cheaper: if one < two then "shop one" else "shop two", by: round(abs(one - two), 2))
+A: (cheaper: "{"shop one" if p*3/2 < 2*p*(100 - d)/100 else "shop two"}", by: {dec(abs(p*3/2 - 2*p*(100 - d)/100), 2)})
+R: {"Shop one" if p*3/2 < 2*p*(100 - d)/100 else "Shop two"} is cheaper, by {dec(abs(p*3/2 - 2*p*(100 - d)/100), 2)}.
+R: {dec(abs(p*3/2 - 2*p*(100 - d)/100), 2)} less at {"shop one" if p*3/2 < 2*p*(100 - d)/100 else "shop two"}.
+
+=== wib-couple-hours-hire
+a = 15..25
+b = 30..50
+Q: Hiring a projector for a couple of hours: Shop A charges {a} an hour, Shop B {b} flat for up to three hours. For my two hours, which is cheaper?
+V: let shop_a = 2 * {a}
+answer (cheaper: if shop_a < {b} then "Shop A" else "Shop B", by: abs(shop_a - {b}))
+A: (cheaper: "{"Shop A" if 2*a < b else "Shop B"}", by: {abs(2*a - b)})
+R: {"Shop A" if 2*a < b else "Shop B"} is cheaper, by {abs(2*a - b)}.
+R: {abs(2*a - b)} less at {"Shop A" if 2*a < b else "Shop B"}.
+
+=== wib-roses-dozen
+p = 20..35
+q = 14..24
+Q: A dozen roses are {p} euros, a bunch of eight is {q}. Which one is cheaper per rose?
+V: let big = {p} / 12
+let small = {q} / 8
+answer (cheaper: if big < small then "the dozen" else "the bunch of eight", each: round(if big < small then big else small, 2))
+A: (cheaper: "{"the dozen" if p/12 < q/8 else "the bunch of eight"}", each: {dec(min(p/12, q/8), 2)})
+R: {"The dozen" if p/12 < q/8 else "The bunch of eight"} is cheaper, at {dec(min(p/12, q/8), 2)} euros a rose.
+R: {dec(min(p/12, q/8), 2)} euros per rose.
+
+=== wib-which-appointment-first
+x = 3..40
+y = 3..40
+let a = date(2026, 3, 1) + days(x)
+let b = date(2026, 3, 1) + days(y)
+if x != y
+Q: The dentist can fit me in on {a} and the optician on {b}. Which comes first, and by how many days?
+V: let dentist = {a}
+let optician = {b}
+answer (first: if dentist < optician then "dentist" else "optician", by: abs(dentist - optician))
+A: (first: "{"dentist" if x < y else "optician"}", by: {abs(x - y)} days)
+R: The {"dentist" if x < y else "optician"} comes first, {abs(x - y)} days earlier.
+R: {abs(x - y)} days sooner: the {"dentist" if x < y else "optician"}.
+
+=== wib-bike-vs-bus-speed
+d = 6..30 / 6
+a = 12 | 15 | 18
+b = 24 | 30 | 36
+Q: A {d} km ride: the bike averages {a} km/h and the bus {b} km/h. How many minutes do I save taking the bus?
+V: let bike = {d} km / {a} km/h
+let bus = {d} km / {b} km/h
+answer (bike - bus) in min
+A: {d*60/a - d*60/b} min
+R: The bus saves you {d*60/a - d*60/b} minutes.
+R: {d*60/a - d*60/b} minutes.
+Q: and how long is the bike ride in minutes?
+V: answer {d} km / {a} km/h in min
+A: {d*60/a} min
+R: The bike ride takes {d*60/a} minutes.
+
+=== wib-minutes-plan-flat-metered
+f = 10..18
+b = 3..6
+r = 0.03..0.06 / 0.01
+m = 120..400 / 20
+if f != b + r * m
+Q: Phone plan A is {f} flat. Plan B is {b} a month plus {r:2} a minute. I talk about {m} minutes a month. Which is cheaper?
+V: let a = {f}
+let b = {b} + {r} * {m}
+answer (cheaper: if a < b then "plan A" else "plan B", by: round(abs(a - b), 2))
+A: (cheaper: "{"plan A" if f < b + r*m else "plan B"}", by: {dec(abs(f - b - r*m), 2)})
+R: {"Plan A" if f < b + r*m else "Plan B"} is cheaper, by {dec(abs(f - b - r*m), 2)}.
+R: {dec(abs(f - b - r*m), 2)} less on {"plan A" if f < b + r*m else "plan B"}.
+
+=== wib-bank-fee-accounts
+f = 4..9
+t = 0.25..0.60 / 0.05
+n = 8..40
+if f != t * n
+Q: Bank A takes {f} a month whatever I do, bank B takes {t:2} for each payment I make. I make about {n:w} payments a month. Which bank costs less?
+V: let a = {f}
+let b = {t} * {n}
+answer (cheaper: if a < b then "bank A" else "bank B", by: round(abs(a - b), 2))
+A: (cheaper: "{"bank A" if f < t*n else "bank B"}", by: {dec(abs(f - t*n), 2)})
+R: {"Bank A" if f < t*n else "Bank B"} costs less, by {dec(abs(f - t*n), 2)} a month.
+R: By {dec(abs(f - t*n), 2)}, {"bank A" if f < t*n else "bank B"}.
+Q: at what number of payments would they cost the same, rounded down?
+V: answer floor({f} / {t})
+A: {floor(f/t)}
+R: At about {floor(f/t)} payments they cost about the same.
+
+=== wib-surge-ride-vs-taxi
+a = 12..22
+m = 1.5 | 1.8 | 2.0 | 2.5
+t = 22..40
+if a * m != t
+Q: Ride-share would be {a} normally but there's a {m}x surge on. A taxi would be {t}. Which should I take?
+V: let ride = {a} * {m}
+answer (take: if ride < {t} then "ride-share" else "taxi", cost: if ride < {t} then ride else {t})
+A: (take: "{"ride-share" if a*m < t else "taxi"}", cost: {min(a*m, t)})
+R: Take the {"ride-share" if a*m < t else "taxi"}, it's {min(a*m, t):2}.
+R: {"Ride-share" if a*m < t else "Taxi"}, at {min(a*m, t):2}.
+
+=== wib-sand-bag-vs-bulk
+a = 4.00..6.00 / 0.25
+b = 60..95 / 5
+Q: Sand: a 25 kg bag is {a:2}, a bulk bag of 800 kg is {b:2}. What's the price per 100 kg for each?
+V: answer (bag: round({a} * 100 / 25, 2), bulk: round({b} * 100 / 800, 2))
+A: (bag: {dec(a*100/25, 2)}, bulk: {dec(b*100/800, 2)})
+R: The small bag is {dec(a*100/25, 2)} per 100 kg, the bulk bag {dec(b*100/800, 2)}.
+R: {dec(a*100/25, 2)} per 100 kg in bags, {dec(b*100/800, 2)} in bulk.
+
+=== wib-paint-whole-tins
+w = 40..120 / 10
+ca = 10 | 12
+pa = 14..22
+cb = 20 | 25
+pb = 24..40
+let ta = ceil(w / ca) * pa
+let tb = ceil(w / cb) * pb
+if ta != tb
+Q: Walls total {w} square metres. Small tins cover {ca} m2 and cost {pa}, big tins cover {cb} m2 and cost {pb}. Only whole tins. Which size is cheaper for the job, and what do I pay?
+V: let small = ceiling({w} / {ca}) * {pa}
+let big = ceiling({w} / {cb}) * {pb}
+answer (cheaper: if small < big then "small tins" else "big tins", pay: if small < big then small else big)
+A: (cheaper: "{"small tins" if ta < tb else "big tins"}", pay: {min(ta, tb)})
+R: {"Small tins" if ta < tb else "Big tins"} are cheaper, you'd pay {min(ta, tb)}.
+R: {min(ta, tb)} with {"the small tins" if ta < tb else "the big tins"}.
+
+=== wib-ticket-change-fee-rebook
+c = 25..60 / 5
+d = 90..180 / 10
+r = 120..240 / 10
+if c + r != d
+Q: Changing my flight costs a {c} fee plus the new fare of {r}. Or I buy a fresh ticket for {d} and let the old one go. What's the cheaper move?
+V: let change = {c} + {r}
+answer (cheaper: if change < {d} then "change it" else "buy new", by: abs(change - {d}))
+A: (cheaper: "{"change it" if c + r < d else "buy new"}", by: {abs(c + r - d)})
+R: {"Change it" if c + r < d else "Buy a new one"}, it's {abs(c + r - d)} cheaper.
+R: {abs(c + r - d)} less if you {"change it" if c + r < d else "buy new"}.
+
+=== wib-student-vs-regular-sub
+s = 4..7
+r = 9..13
+n = 6..12
+Q: Student streaming is {s:2} a month, regular is {r:2}. Over {n:w} months how much do I save as a student?
+V: answer {n} * ({r} - {s})
+A: {n*(r - s)}
+R: You'd save {n*(r - s):2}.
+R: {n*(r - s):2} over {n:w} months.
+Q: what if I only have it for the summer, three months?
+V: answer 3 * ({r} - {s})
+A: {3*(r - s)}
+R: Over three months you'd save {3*(r - s):2}.
+
+=== wib-express-or-local-train
+a = 50..70 / 5
+b = 80..110 / 5
+fa = 25..45
+fb = 15..30
+if fa > fb
+Q: Express train: {a} minutes, {fa} fare. Slow train: {b} minutes, {fb} fare. How much extra do I pay for each minute the express saves?
+V: answer round(({fa} - {fb}) / ({b} - {a}), 2)
+A: {dec((fa - fb)/(b - a), 2)}
+R: About {dec((fa - fb)/(b - a), 2)} for every minute saved.
+R: {dec((fa - fb)/(b - a), 2)} per minute saved.
+
+=== wib-cheaper-when-three-roofers-start
+x = 10..60
+y = 10..60
+z = 10..60
+let a = date(2026, 4, 1) + days(x)
+let b = date(2026, 4, 1) + days(y)
+let c = date(2026, 4, 1) + days(z)
+if len(set([x, y, z])) == 3
+Q: Hall could start on {a}, Singh on {b} and Kowalski on {c}. Who starts first?
+V: let start = {{"Hall": {a}, "Singh": {b}, "Kowalski": {c} }}
+let earliest = min(values(start))
+answer (first: first([p for p in keys(start) where get(start, p) = earliest]), on: earliest)
+A: (first: "{sorted([(x, "Hall"), (y, "Singh"), (z, "Kowalski")])[0][1]}", on: {date(2026, 4, 1) + days(min(x, y, z))})
+R: {sorted([(x, "Hall"), (y, "Singh"), (z, "Kowalski")])[0][1]} starts first, on {date(2026, 4, 1) + days(min(x, y, z))}.
+R: {date(2026, 4, 1) + days(min(x, y, z))} with {sorted([(x, "Hall"), (y, "Singh"), (z, "Kowalski")])[0][1]}.
+
+=== wib-pack-of-nappies
+a = 40 | 50
+pa = 6.00..9.00 / 0.25
+b = 80 | 100 | 120
+pb = 11.00..17.00 / 0.50
+if pa / a != pb / b
+Q: nappies, {a} for {pa:2} or {b} for {pb:2}. which costs less each and how much less (pence)
+V: let small = {pa} * 100 / {a}
+let big = {pb} * 100 / {b}
+answer (cheaper: if small < big then "small pack" else "big pack", by: round(abs(small - big), 1))
+A: (cheaper: "{"small pack" if pa/a < pb/b else "big pack"}", by: {dec(abs(pa/a - pb/b)*100, 1)})
+R: The {"small" if pa/a < pb/b else "big"} pack, {dec(abs(pa/a - pb/b)*100, 1)}p cheaper per nappy.
+R: {dec(abs(pa/a - pb/b)*100, 1)} pence less each with the {"small" if pa/a < pb/b else "big"} pack.
+Q: and each nappy in the big pack?
+V: answer round({pb} * 100 / {b}, 1)
+A: {dec(pb*100/b, 1)}
+R: {dec(pb*100/b, 1)}p each in the {b} pack.
+
+=== wib-tent-vs-bnb
+n = 3..6
+t = 12..22
+b = 55..90 / 5
+k = 2..4
+if n * t != n * b / k
+Q: Camping pitch is {t} a night per person. A B&B room is {b} a night and sleeps all {k:w} of us. We're staying {n:w} nights. Cheapest per person?
+V: let camp = {n} * {t}
+let bnb = {n} * {b} / {k}
+answer (cheaper: if camp < bnb then "camping" else "B&B", by: round(abs(camp - bnb), 2))
+A: (cheaper: "{"camping" if n*t < n*b/k else "B&B"}", by: {dec(abs(n*t - n*b/k), 2)})
+R: {"Camping" if n*t < n*b/k else "The B&B"} is cheaper, by {dec(abs(n*t - n*b/k), 2)} each.
+R: {dec(abs(n*t - n*b/k), 2)} per person less with {"camping" if n*t < n*b/k else "the B&B"}.
+
+=== wib-tuition-group-or-one
+a = 25..40
+k = 3..5
+b = 12..22
+if a != k * b
+Q: One-to-one maths tuition is {a} an hour. A group of {k:w} pays {b} an hour each. How much does one person save in a group over ten hours?
+V: answer 10 * ({a} - {b})
+A: {10*(a - b)}
+R: Each person saves {10*(a - b)} over ten hours.
+R: {10*(a - b)}.
+
+=== wib-which-gets-there-first-walk-run
+w = 14..30
+s = 18 | 24 | 30
+d = 12..35
+if w != d
+Q: She walks and takes {w} minutes. I start {s} minutes later but run it in {d}. Who gets there first, and by how many minutes?
+V: let her = {w} min
+let me = {s} min + {d} min
+answer (first: if her < me then "she does" else "I do", by: abs(her - me))
+A: (first: "{"she does" if w < s + d else "I do"}", by: {abs(w - s - d)} min)
+R: {"She gets" if w < s + d else "You get"} there first, by {abs(w - s - d)} minutes.
+R: {abs(w - s - d)} minutes ahead: {"her" if w < s + d else "you"}.
+
+=== wib-two-sofas-delivery-dates
+k = 0..20
+a = 14..40
+b = 10..35
+let d0 = date(2026, 8, 3) + days(k)
+if a != b
+Q: Ordering on {d0}. Sofa one is made to order, {a} days. Sofa two is {b} days. Which one arrives first, and on what date?
+V: let one = {d0} + {a} days
+let two = {d0} + {b} days
+answer (first: if one < two then "sofa one" else "sofa two", on: if one < two then one else two)
+A: (first: "{"sofa one" if a < b else "sofa two"}", on: {d0 + days(min(a, b))})
+R: {"Sofa one" if a < b else "Sofa two"} arrives first, on {d0 + days(min(a, b))}.
+R: {d0 + days(min(a, b))}, that's {"sofa one" if a < b else "sofa two"}.
+Q: and the other one?
+V: let one = {d0} + {a} days
+let two = {d0} + {b} days
+answer (later: if one < two then "sofa two" else "sofa one", on: if one < two then two else one)
+A: (later: "{"sofa two" if a < b else "sofa one"}", on: {d0 + days(max(a, b))})
+R: {"Sofa two" if a < b else "Sofa one"} comes on {d0 + days(max(a, b))}.
+
+=== wib-cheapest-of-three-pizza-sizes
+a = 8..11
+b = 12..16
+c = 16..22
+sa = 6 | 8
+sb = 8 | 10
+sc = 12
+let ua = a / sa
+let ub = b / sb
+let uc = c / sc
+if len(set([dec(ua, 4), dec(ub, 4), dec(uc, 4)])) == 3
+Q: Pizza sizes: small {a} ({sa:w} slices), medium {b} ({sb:w} slices), large {c} ({sc:w} slices). Cheapest per slice?
+V: let per = {{"small": {a} / {sa}, "medium": {b} / {sb}, "large": {c} / {sc} }}
+let best = min(values(per))
+answer (cheapest: first([p for p in keys(per) where get(per, p) = best]), per_slice: round(best, 2))
+A: (cheapest: "{sorted([(ua, "small"), (ub, "medium"), (uc, "large")])[0][1]}", per_slice: {dec(min(ua, ub, uc), 2)})
+R: The {sorted([(ua, "small"), (ub, "medium"), (uc, "large")])[0][1]} at {dec(min(ua, ub, uc), 2)} a slice.
+R: {sorted([(ua, "small"), (ub, "medium"), (uc, "large")])[0][1]:c} is the best value, {dec(min(ua, ub, uc), 2)} per slice.
+
+=== wib-heat-cost-two-heaters
+a = 1.5 | 2.0
+b = 2.0 | 2.5 | 3.0
+ra = 0.28..0.34 / 0.01
+n = 4..8
+if a != b
+Q: A {a} kW heater and a {b} kW heater, both on for {n:w} hours at {ra:2} per kWh. How much more does the bigger one cost to run?
+V: answer round(abs({b} - {a}) * {n} * {ra}, 2)
+A: {dec(abs(b - a)*n*ra, 2)}
+R: The bigger one costs {dec(abs(b - a)*n*ra, 2)} more.
+R: {dec(abs(b - a)*n*ra, 2)} extra.
+
+=== wib-shorter-queue-checkout
+a = 4..9
+ta = 2..4
+b = 2..5
+tb = 3..6
+if a * ta != b * tb
+Q: Till one has {a} people and each takes about {ta} minutes. Till two has {b} people at about {tb} minutes each. Which line is quicker and by how long?
+V: let one = {a} * {ta} min
+let two = {b} * {tb} min
+answer (quicker: if one < two then "till one" else "till two", by: abs(one - two))
+A: (quicker: "{"till one" if a*ta < b*tb else "till two"}", by: {abs(a*ta - b*tb)} min)
+R: {"Till one" if a*ta < b*tb else "Till two"} is quicker, by {abs(a*ta - b*tb)} minutes.
+R: {abs(a*ta - b*tb)} min less in {"line one" if a*ta < b*tb else "line two"}.
+
+=== wib-gift-wrap-bought-or-diy
+a = 3..5
+b = 4..8
+d = 1.5..3.5 / 0.5
+n = 4..10
+if n * a != b + d
+Q: Gift bags are {a:2} each. Or I buy a roll of paper for {b:2} and a pack of tags for {d:2}, which would do all {n:w}. Which is cheaper?
+V: let bags = {n} * {a}
+let paper = {b} + {d}
+answer (cheaper: if bags < paper then "gift bags" else "paper", by: round(abs(bags - paper), 2))
+A: (cheaper: "{"gift bags" if n*a < b + d else "paper"}", by: {dec(abs(n*a - b - d), 2)})
+R: {"Gift bags" if n*a < b + d else "Paper"} is cheaper, by {dec(abs(n*a - b - d), 2)}.
+R: {dec(abs(n*a - b - d), 2)} less with {"bags" if n*a < b + d else "paper"}.
+
+=== wib-hotdog-stand-deals
+a = 3.00..4.50 / 0.25
+n = 3..6
+b = 7.00..14.00 / 0.50
+if a * n != b
+Q: Hot dogs at the stand are {a:2} each. A bundle of {n:w} is {b:2}. If I'm feeding exactly {n:w}, which is cheaper?
+V: let apart = {n} * {a}
+answer (cheaper: if apart < {b} then "separately" else "bundle", by: abs(apart - {b}))
+A: (cheaper: "{"separately" if n*a < b else "bundle"}", by: {abs(n*a - b)})
+R: {"Separately" if n*a < b else "The bundle"} is cheaper, by {abs(n*a - b):2}.
+R: {"Buy them separately" if n*a < b else "Get the bundle"}, you save {abs(n*a - b):2}.
+Q: what if the bundle price drops by a pound?
+V: let apart = {n} * {a}
+let bundle = {b} - 1
+answer (cheaper: if apart < bundle then "separately" else "bundle", by: abs(apart - bundle))
+A: (cheaper: "{"separately" if n*a < b - 1 else "bundle"}", by: {abs(n*a - b + 1)})
+R: Then {"separately" if n*a < b - 1 else "the bundle"} is cheaper, by {abs(n*a - b + 1):2}.
+
+=== wib-which-job-more-holiday
+a = 24 | 25 | 28
+b = 20 | 22 | 30
+pa = 28000..36000 / 1000
+pb = 30000..39000 / 1000
+if pa != pb
+Q: Job one: {pa:,} a year and {a} days holiday. Job two: {pb:,} a year and {b} days holiday. Which pays more and which gives more time off, and by how much each?
+V: answer (pays_more: if {pa} > {pb} then "job one" else "job two", by: abs({pa} - {pb}), more_holiday: if {a} > {b} then "job one" else "job two", days: abs({a} - {b}))
+A: (pays_more: "{"job one" if pa > pb else "job two"}", by: {abs(pa - pb)}, more_holiday: "{"job one" if a > b else "job two"}", days: {abs(a - b)})
+R: {"Job one" if pa > pb else "Job two"} pays {abs(pa - pb):,} more; {"job one" if a > b else "job two"} gives {abs(a - b)} more days off.
+R: Pay: {"job one" if pa > pb else "job two"} by {abs(pa - pb):,}. Holiday: {"job one" if a > b else "job two"} by {abs(a - b)} days.
+
+=== wib-eco-vs-regular-detergent
+a = 3.50..5.00 / 0.25
+b = 6.00..9.00 / 0.50
+wa = 20 | 25
+wb = 40 | 50
+also: 3
+if a / wa != b / wb
+Q: Washing powder one is {a:2} for {wa} washes, powder two is {b:2} for {wb} washes. Per wash, which wins?
+V: let one = {a} / {wa}
+let two = {b} / {wb}
+answer (wins: if one < two then "powder one" else "powder two", per_wash: round(if one < two then one else two, 3))
+A: (wins: "{"powder one" if a/wa < b/wb else "powder two"}", per_wash: {dec(min(a/wa, b/wb), 3)})
+R: {"Powder one" if a/wa < b/wb else "Powder two"} wins at {dec(min(a/wa, b/wb), 3)} a wash.
+R: {dec(min(a/wa, b/wb), 3)} per wash with {"powder one" if a/wa < b/wb else "powder two"}.
+
+=== wib-closer-lake-or-beach
+a = 28..60
+b = 18..45
+x = 2..8
+if a != b + x
+Q: Lake is {a} km away. The beach is {b} km but the last {x} are a toll road I'd rather skip. Which is closer, ignoring the toll, and by how much?
+V: let lake = {a} km
+let beach = {b} km
+answer (closer: if lake < beach then "lake" else "beach", by: abs(lake - beach))
+A: (closer: "{"lake" if a < b else "beach"}", by: {abs(a - b)} km)
+R: The {"lake" if a < b else "beach"} is closer, by {abs(a - b)} km.
+R: {abs(a - b)} km nearer: the {"lake" if a < b else "beach"}.
+
+=== wib-lighter-laptop-grams
+a = 1.1..1.9 / 0.1
+b = 1000..1900 / 50
+if a * 1000 != b
+Q: One laptop is {a} kg, the other is {b} grams. Which one's lighter for carrying about?
+V: let one = {a} kg
+let two = {b} g
+answer (lighter: if one < two then "first laptop" else "second laptop")
+A: (lighter: "{"first laptop" if a*1000 < b else "second laptop"}")
+R: The {"first" if a*1000 < b else "second"} laptop is lighter.
+R: {"First" if a*1000 < b else "Second"} one weighs less.
+Q: by how many grams?
+V: let one = {a} kg
+let two = {b} g
+answer abs(one - two) in g
+A: {abs(a*1000 - b)} g
+R: By {abs(a*1000 - b)} grams.
+
+=== wib-toothpaste-big-tube
+a = 1.20..2.00 / 0.05
+b = 2.00..3.20 / 0.05
+sa = 75
+sb = 150
+if a * 2 != b
+Q: Toothpaste: {sa} ml for {a:2}, {sb} ml for {b:2}. The big tube is cheaper per ml, no?
+V: let small = {a} / {sa}
+let big = {b} / {sb}
+answer (big_cheaper: big < small, per_100ml: (small: round(small * 100, 2), big: round(big * 100, 2)))
+A: (big_cheaper: {"true" if b/sb < a/sa else "false"}, per_100ml: (small: {dec(a/sa*100, 2)}, big: {dec(b/sb*100, 2)}))
+R: {"Yes" if b/sb < a/sa else "No"}: {dec(a/sa*100, 2)} per 100 ml for the small tube, {dec(b/sb*100, 2)} for the big one.
+R: {"Right" if b/sb < a/sa else "Not so"}, small is {dec(a/sa*100, 2)} and big is {dec(b/sb*100, 2)} per 100 ml.
+
+=== wib-bus-fare-zone-pass
+f = 1.80..3.00 / 0.10
+p = 18..40
+Q: Bus fare is {f:2} a ride. I make four trips a day, five days a week. A weekly pass is {p:2}. Which is cheaper for the week?
+V: let rides = 4 * 5 * {f}
+answer (cheaper: if rides < {p} then "pay per ride" else "weekly pass", by: round(abs(rides - {p}), 2))
+A: (cheaper: "{"pay per ride" if 20*f < p else "weekly pass"}", by: {dec(abs(20*f - p), 2)})
+R: {"Paying per ride" if 20*f < p else "The weekly pass"} is cheaper, by {dec(abs(20*f - p), 2)}.
+R: {dec(abs(20*f - p), 2)} less with {"single fares" if 20*f < p else "the pass"}.
+Q: and with a pass at two pounds less?
+V: let rides = 4 * 5 * {f}
+let pass = {p} - 2
+answer (cheaper: if rides < pass then "pay per ride" else "weekly pass", by: round(abs(rides - pass), 2))
+A: (cheaper: "{"pay per ride" if 20*f < p - 2 else "weekly pass"}", by: {dec(abs(20*f - p + 2), 2)})
+R: Then {"paying per ride" if 20*f < p - 2 else "the pass"} is cheaper, by {dec(abs(20*f - p + 2), 2)}.
+
+=== wib-hire-tux-or-buy
+h = 60..110 / 5
+b = 180..320 / 10
+n = 2..5
+Q: Renting a suit costs {h} a time. Buying one is {b}. I'll need it {n:w} times. Buy or rent?
+V: let rent = {n} * {h}
+answer (cheaper: if rent < {b} then "rent" else "buy", by: abs(rent - {b}))
+A: (cheaper: "{"rent" if n*h < b else "buy"}", by: {abs(n*h - b)})
+R: {"Rent" if n*h < b else "Buy"}: it's {abs(n*h - b)} cheaper.
+R: {"Renting" if n*h < b else "Buying"} saves {abs(n*h - b)}.
+Q: how many times until buying is the cheaper option?
+V: answer floor({b} / {h}) + 1
+A: {floor(b/h) + 1}
+R: Buying wins from time number {floor(b/h) + 1} on.
+
+=== wib-which-box-holds-more
+a = 30..50
+b = 20..40
+c = 15..35
+d = 30..50
+e = 25..45
+f = 20..40
+if a * b * c != d * e * f
+Q: Box one is {a} by {b} by {c} cm. Box two is {d} by {e} by {f} cm. Which holds more, in cubic centimetres?
+V: let one = {a} cm * {b} cm * {c} cm
+let two = {d} cm * {e} cm * {f} cm
+answer (bigger: if one > two then "box one" else "box two", by: abs(one - two))
+A: (bigger: "{"box one" if a*b*c > d*e*f else "box two"}", by: {abs(a*b*c - d*e*f)} cm^3)
+R: {"Box one" if a*b*c > d*e*f else "Box two"} holds more, by {abs(a*b*c - d*e*f):,} cubic centimetres.
+R: By {abs(a*b*c - d*e*f):,} cm3, {"box one" if a*b*c > d*e*f else "box two"}.
+
+=== wib-pay-weekly-or-lump-lessons
+w = 25..40
+n = 8..12
+l = 180..420 / 10
+if w * n != l
+Q: Driving lessons are {w} each, week by week, and I need {n:w} of them. Or I can pay {l} upfront for the lot. Which is less money?
+V: let weekly = {n} * {w}
+answer (less: if weekly < {l} then "weekly" else "upfront", by: abs(weekly - {l}))
+A: (less: "{"weekly" if n*w < l else "upfront"}", by: {abs(n*w - l)})
+R: {"Weekly" if n*w < l else "Upfront"} costs less, by {abs(n*w - l)}.
+R: Pay {"weekly" if n*w < l else "upfront"} and save {abs(n*w - l)}.
+
+=== wib-brand-vs-own-label
+a = 2.40..3.60 / 0.10
+b = 1.40..2.40 / 0.10
+n = 8..30
+Q: Branded beans are {a:2} a tin, own label are {b:2}. I get through {n:w} tins a month. How much do I keep by going own label, over a year?
+V: answer 12 * {n} * ({a} - {b})
+A: {12*n*(a - b)}
+R: You'd keep {12*n*(a - b):2} over the year.
+R: {12*n*(a - b):2} a year.
+Q: and per month?
+V: answer {n} * ({a} - {b})
+A: {n*(a - b)}
+R: {n*(a - b):2} a month.
+
+=== wib-lift-share-or-train
+c = 18..30
+t = 6..12
+k = 1 | 2 | 3
+if c != t * (k + 2)
+Q: A mate offers a lift for {c} petrol money split equally between everyone in the car; besides him and me there'll be {k:w} other {"person" if k == 1 else "people"}. The train is {t} for me alone. Is the lift the cheaper one for me?
+V: let lift = {c} / ({k} + 2)
+answer (lift_cheaper: lift < {t}, lift: round(lift, 2))
+A: (lift_cheaper: {"true" if c/(k + 2) < t else "false"}, lift: {dec(c/(k + 2), 2)})
+R: {"Yes" if c/(k + 2) < t else "No"}, the lift would be {dec(c/(k + 2), 2)} against {t} for the train.
+R: {"Yes" if c/(k + 2) < t else "No"}: {dec(c/(k + 2), 2)} by lift, {t} by train.
+
+=== wib-two-printers-lifetime
+a = 60..120 / 10
+ia = 12..22
+b = 120..220 / 10
+ib = 8..16
+n = 4..8
+if a + n * ia != b + n * ib
+Q: Printer one costs {a} and ink is {ia} a refill. Printer two costs {b} and ink is {ib} a refill. If I use {n:w} refills, which is cheaper in all?
+V: let one = {a} + {n} * {ia}
+let two = {b} + {n} * {ib}
+answer (cheaper: if one < two then "printer one" else "printer two", by: abs(one - two))
+A: (cheaper: "{"printer one" if a + n*ia < b + n*ib else "printer two"}", by: {abs(a + n*ia - b - n*ib)})
+R: {"Printer one" if a + n*ia < b + n*ib else "Printer two"} is cheaper, by {abs(a + n*ia - b - n*ib)}.
+R: {abs(a + n*ia - b - n*ib)} less with {"printer one" if a + n*ia < b + n*ib else "printer two"}.
+Q: what about with double the refills?
+V: let one = {a} + 2 * {n} * {ia}
+let two = {b} + 2 * {n} * {ib}
+answer (cheaper: if one < two then "printer one" else "printer two", by: abs(one - two))
+A: (cheaper: "{"printer one" if a + 2*n*ia < b + 2*n*ib else "printer two"}", by: {abs(a + 2*n*ia - b - 2*n*ib)})
+R: Then {"printer one" if a + 2*n*ia < b + 2*n*ib else "printer two"} is cheaper, by {abs(a + 2*n*ia - b - 2*n*ib)}.
+
+=== wib-sale-shirt-now-or-later
+p = 30..60 / 5
+d = 20..40 / 5
+l = 5..12
+Q: The shirt is {p} now. In the sale next week it's {d}% off, but the postage then is {l}. Is it cheaper to wait?
+V: let later = {p} * (1 - {d}%) + {l}
+answer (wait: later < {p}, later: later)
+A: (wait: {"true" if p*(100 - d)/100 + l < p else "false"}, later: {p*(100 - d)/100 + l})
+R: {"Yes" if p*(100 - d)/100 + l < p else "No"}, waiting would cost {p*(100 - d)/100 + l:2} against {p} now.
+R: {"Wait" if p*(100 - d)/100 + l < p else "Don't wait"}: {p*(100 - d)/100 + l:2} later, {p} now.
+
+=== wib-earlier-sunday-roast-time
+a = 540..600 / 10
+b = 150..210 / 10
+c = 480..540 / 10
+d = 180..260 / 10
+if a + b != c + d
+Q: Lamb goes in at {a:t} and needs {b} minutes. The chicken goes in at {c:t} and needs {d}. Which is ready first and when?
+V: let lamb = time({a//60}, {a%60}) + {b} min
+let chicken = time({c//60}, {c%60}) + {d} min
+answer (first: if lamb < chicken then "lamb" else "chicken", at: if lamb < chicken then lamb else chicken)
+A: (first: "{"lamb" if a + b < c + d else "chicken"}", at: time({min(a + b, c + d)//60}, {min(a + b, c + d)%60}))
+R: The {"lamb" if a + b < c + d else "chicken"} is ready first, at {min(a + b, c + d):t}.
+R: {min(a + b, c + d):t} for the {"lamb" if a + b < c + d else "chicken"}.
+
+=== wib-tuck-shop-multibuy
+a = 0.40..0.80 / 0.05
+b = 1.20..2.00 / 0.05
+n = 3..5
+if n * a != b
+Q: Sweets are {a:2} each or {n:w} for {b:2}. I'm buying {n:w}. Which way is better?
+V: let singles = {n} * {a}
+answer (better: if singles < {b} then "singles" else "multibuy", by: round(abs(singles - {b}), 2))
+A: (better: "{"singles" if n*a < b else "multibuy"}", by: {dec(abs(n*a - b), 2)})
+R: {"Singles" if n*a < b else "The multibuy"} is better, by {dec(abs(n*a - b), 2)}.
+R: {"Singles" if n*a < b else "Multibuy"}, saving {dec(abs(n*a - b), 2)}.
+Q: how much is each sweet in the multibuy?
+V: answer round({b} / {n}, 2)
+A: {dec(b/n, 2)}
+R: {dec(b/n, 2)} each.
+
+=== wib-bigger-cake-tin
+a = 20..26
+b = 16..24
+c = 18..30
+d = 20..32
+if a * b != c * d
+Q: One cake tin is {a} cm by {b} cm and the other {c} by {d}. Which has the bigger base, and by how many cm2?
+V: let one = {a} cm * {b} cm
+let two = {c} cm * {d} cm
+answer (bigger: if one > two then "first tin" else "second tin", by: abs(one - two))
+A: (bigger: "{"first tin" if a*b > c*d else "second tin"}", by: {abs(a*b - c*d)} cm^2)
+R: The {"first" if a*b > c*d else "second"} tin, by {abs(a*b - c*d)} square centimetres.
+R: {abs(a*b - c*d)} cm2 more in the {"first" if a*b > c*d else "second"} one.
+
+=== wib-which-pharmacy-nearer
+a = 350..900 / 50
+b = 0.4..1.0 / 0.1
+c = 600..1200 / 50
+if a != b * 1000 and c != b * 1000 and a != c
+Q: Chemists: one is {a} m away, another {b} km, the third {c} m. Which is the nearest?
+V: let d = {{"first": {a} m, "second": {b} km, "third": {c} m }}
+let nearest = min(values(d))
+answer first([p for p in keys(d) where get(d, p) = nearest])
+A: "{sorted([(a, "first"), (b*1000, "second"), (c, "third")])[0][1]}"
+R: The {sorted([(a, "first"), (b*1000, "second"), (c, "third")])[0][1]} one is nearest.
+R: It's the {sorted([(a, "first"), (b*1000, "second"), (c, "third")])[0][1]} chemist.
+
+=== wib-restaurant-set-vs-carte
+s = 22..34
+st = 6..10
+m = 14..22
+d = 5..9
+n = 2..4
+let carte = st + m + d
+if s != carte
+Q: Set menu is {s} a head. Ordering separately, a starter is {st}, a main {m} and a dessert {d}. For {n:w} of us eating all three courses, which is cheaper?
+V: let set_menu = {n} * {s}
+let separate = {n} * ({st} + {m} + {d})
+answer (cheaper: if set_menu < separate then "set menu" else "separately", by: abs(set_menu - separate))
+A: (cheaper: "{"set menu" if s < carte else "separately"}", by: {abs(n*s - n*carte)})
+R: {"The set menu" if s < carte else "Ordering separately"} is cheaper, by {abs(n*s - n*carte)}.
+R: {abs(n*s - n*carte)} less on the {"set menu" if s < carte else "separate dishes"}.
+Q: per person, what's the gap?
+V: answer abs({s} - ({st} + {m} + {d}))
+A: {abs(s - carte)}
+R: {abs(s - carte)} each.
+
+=== wib-ferry-car-vs-foot
+c = 45..90 / 5
+p = 8..16
+k = 2..4
+f = 12..22
+if c + k * p != k * f
+Q: Ferry with the car is {c} for the car plus {p} for each passenger. As foot passengers it's {f} each. There are {k:w} of us. Which is cheaper?
+V: let car = {c} + {k} * {p}
+let foot = {k} * {f}
+answer (cheaper: if car < foot then "taking the car" else "going on foot", by: abs(car - foot))
+A: (cheaper: "{"taking the car" if c + k*p < k*f else "going on foot"}", by: {abs(c + k*p - k*f)})
+R: {"Taking the car" if c + k*p < k*f else "Going on foot"} is cheaper, by {abs(c + k*p - k*f)}.
+R: {abs(c + k*p - k*f)} less by {"car" if c + k*p < k*f else "foot"}.
+
+=== wib-rate-per-hour-cleaners
+a = 12..18
+ha = 3..4
+b = 40..60 / 5
+hb = 3..5
+if a * ha != b
+Q: Cleaner one asks {a} an hour for {ha:w} hours. Cleaner two will do the whole job for {b}, and says it takes {hb:w} hours. Which is cheaper for the job?
+V: let one = {a} * {ha}
+let two = {b}
+answer (cheaper: if one < two then "cleaner one" else "cleaner two", by: abs(one - two))
+A: (cheaper: "{"cleaner one" if a*ha < b else "cleaner two"}", by: {abs(a*ha - b)})
+R: {"Cleaner one" if a*ha < b else "Cleaner two"} is cheaper, by {abs(a*ha - b)}.
+R: {abs(a*ha - b)} less with {"the first" if a*ha < b else "the second"} cleaner.
+
+=== wib-couch-rent-to-own
+w = 12..25
+n = 40..80 / 4
+p = 600..1500 / 100
+if w * n > p
+Q: Rent-to-own couch: {w} a week for {n:w} weeks. Or buy it outright at {p}. How much extra does the rent-to-own cost?
+V: answer {w} * {n} - {p}
+A: {w*n - p}
+R: Rent-to-own costs {abs(w*n - p)} {"more" if w*n > p else "less"}.
+R: The difference is {abs(w*n - p)}, {"in favour of buying" if w*n > p else "in favour of renting"}.
+Q: what is the weekly cost of buying outright spread over those weeks?
+V: answer round({p} / {n}, 2)
+A: {dec(p/n, 2)}
+R: Spread over {n:w} weeks it's {dec(p/n, 2)} a week.
+
+=== wib-ticket-dearest-of-three
+a = 18..40
+b = 20..42
+c = 16..38
+if len(set([a, b, c])) == 3
+Q: Tickets: Friday {a}, Saturday {b}, Sunday {c}. Which day is the dearest, and how much more than the cheapest?
+V: let t = {{"Friday": {a}, "Saturday": {b}, "Sunday": {c} }}
+let top = max(values(t))
+answer (dearest: first([p for p in keys(t) where get(t, p) = top]), more: top - min(values(t)))
+A: (dearest: "{sorted([(a, "Friday"), (b, "Saturday"), (c, "Sunday")])[2][1]}", more: {max(a, b, c) - min(a, b, c)})
+R: {sorted([(a, "Friday"), (b, "Saturday"), (c, "Sunday")])[2][1]} is dearest, {max(a, b, c) - min(a, b, c)} more than the cheapest day.
+R: {sorted([(a, "Friday"), (b, "Saturday"), (c, "Sunday")])[2][1]}, by {max(a, b, c) - min(a, b, c)}.
+Q: and which is the cheapest?
+V: let t = {{"Friday": {a}, "Saturday": {b}, "Sunday": {c} }}
+let low = min(values(t))
+answer first([p for p in keys(t) where get(t, p) = low])
+A: "{sorted([(a, "Friday"), (b, "Saturday"), (c, "Sunday")])[0][1]}"
+R: {sorted([(a, "Friday"), (b, "Saturday"), (c, "Sunday")])[0][1]} is the cheapest day.
+
+=== wib-boiler-service-plan
+a = 8..16
+b = 70..150 / 10
+n = 1..2
+also: 12
+if 12 * a != b * n
+Q: Boiler cover is {a} a month, or I could pay for a repair when it breaks at about {b}, and it breaks {n:w} {"time" if n == 1 else "times"} a year. Is the cover the cheaper way over a year?
+V: let cover = 12 * {a}
+let repairs = {n} * {b}
+answer (cover_cheaper: cover < repairs, cover: cover, repairs: repairs)
+A: (cover_cheaper: {"true" if 12*a < n*b else "false"}, cover: {12*a}, repairs: {n*b})
+R: {"Yes" if 12*a < n*b else "No"}, cover is {12*a} a year and repairs are {n*b}.
+R: {"Yes" if 12*a < n*b else "No"}: {12*a} for the cover against {n*b} in repairs.
+Q: and if it breaks twice as often?
+V: let cover = 12 * {a}
+let repairs = 2 * {n} * {b}
+answer (cover_cheaper: cover < repairs, cover: cover, repairs: repairs)
+A: (cover_cheaper: {"true" if 12*a < 2*n*b else "false"}, cover: {12*a}, repairs: {2*n*b})
+R: {"Yes" if 12*a < 2*n*b else "No"}, with repairs at {2*n*b} against {12*a} for the cover.
+
+=== wib-fast-or-slow-charger
+a = 40..80 / 10
+b = 100..180 / 10
+x = 20..50
+Q: The slow charger takes {b} minutes for a top-up and the fast one takes {a}. Renting the fast one costs {x} more. How many minutes does it save for each unit of money I spend?
+V: answer round(({b} - {a}) / {x}, 2)
+A: {dec((b - a)/x, 2)}
+R: It saves about {dec((b - a)/x, 2)} minutes for each unit you pay.
+R: {dec((b - a)/x, 2)} minutes per unit.
+
+=== wib-bigger-share-per-person
+a = 3..6
+pa = 30..60 / 5
+b = 4..8
+pb = 40..80 / 5
+if pa / a != pb / b
+Q: We could split a {pa} cabin between {a:w} people, or a {pb} lodge between {b:w}. Which costs each person less, and how much each?
+V: let cabin = {pa} / {a}
+let lodge = {pb} / {b}
+answer (cheaper: if cabin < lodge then "cabin" else "lodge", each: round(if cabin < lodge then cabin else lodge, 2))
+A: (cheaper: "{"cabin" if pa/a < pb/b else "lodge"}", each: {dec(min(pa/a, pb/b), 2)})
+R: The {"cabin" if pa/a < pb/b else "lodge"} is cheaper, at {dec(min(pa/a, pb/b), 2)} each.
+R: {dec(min(pa/a, pb/b), 2)} a head for the {"cabin" if pa/a < pb/b else "lodge"}.
+Q: and the other one?
+V: let cabin = {pa} / {a}
+let lodge = {pb} / {b}
+answer round(if cabin < lodge then lodge else cabin, 2)
+A: {dec(max(pa/a, pb/b), 2)}
+R: The other costs {dec(max(pa/a, pb/b), 2)} each.
+
+=== wib-pre-order-vs-store
+a = 55..70
+b = 60..80
+d = 5..15
+if a != b - d
+Q: Game's {a} if I pre-order online. In store it's {b}, but I have a voucher for {d} off. Where do I end up paying less?
+V: let online = {a}
+let store = {b} - {d}
+answer (cheaper: if online < store then "online" else "store", by: abs(online - store))
+A: (cheaper: "{"online" if a < b - d else "store"}", by: {abs(a - b + d)})
+R: {"Online" if a < b - d else "The store"} is cheaper, by {abs(a - b + d)}.
+R: {abs(a - b + d)} less {"online" if a < b - d else "in store"}.
+Q: and without the voucher?
+V: let online = {a}
+let store = {b}
+answer (cheaper: if online < store then "online" else "store", by: abs(online - store))
+A: (cheaper: "{"online" if a < b else "store"}", by: {abs(a - b)})
+R: Without it, {"online" if a < b else "the store"} is cheaper, by {abs(a - b)}.
+
+=== wib-ice-hire-weekend
+a = 25..45
+b = 70..110 / 5
+n = 2..3
+if a * n != b
+Q: A pressure washer is {a} a day to hire, {b} to buy. If I keep it {n:w} days, hire or buy?
+V: let hire = {n} * {a}
+answer (cheaper: if hire < {b} then "hire" else "buy", by: abs(hire - {b}))
+A: (cheaper: "{"hire" if n*a < b else "buy"}", by: {abs(n*a - b)})
+R: {"Hire" if n*a < b else "Buy"}, saving {abs(n*a - b)}.
+R: {"Hiring" if n*a < b else "Buying"} is cheaper by {abs(n*a - b)}.
+Q: after how many days does hiring cost more than buying?
+V: answer floor({b} / {a}) + 1
+A: {floor(b/a) + 1}
+R: From day {floor(b/a) + 1} hiring costs more.
+
+=== wib-streaming-three-services
+a = 6..10
+b = 9..14
+c = 7..12
+if len(set([a, b, c])) == 3
+Q: Services cost {a} a month, {b} a month and {c} a month. If I keep only the cheapest two, what do I pay a month, and what do I save compared with all three?
+V: let prices = [{a}, {b}, {c}]
+let dropped = max(prices)
+answer (pay: sum(prices) - dropped, save: dropped)
+A: (pay: {a + b + c - max(a, b, c)}, save: {max(a, b, c)})
+R: You'd pay {a + b + c - max(a, b, c)} a month and save {max(a, b, c)}.
+R: {a + b + c - max(a, b, c)} a month, which saves {max(a, b, c)}.
+
+=== wib-sooner-by-plane-or-train-days
+a = 6..10
+b = 22..30
+Q: Parcel by air takes {a} days, by sea {b} days. Sent on 3 June 2026, when does each arrive?
+V: answer (air: date(2026, 6, 3) + {a} days, sea: date(2026, 6, 3) + {b} days)
+A: (air: {date(2026, 6, 3) + days(a)}, sea: {date(2026, 6, 3) + days(b)})
+R: By air it arrives on {date(2026, 6, 3) + days(a)}, by sea on {date(2026, 6, 3) + days(b)}.
+R: Air: {date(2026, 6, 3) + days(a)}. Sea: {date(2026, 6, 3) + days(b)}.
+Q: how many days earlier is the air parcel?
+V: answer date(2026, 6, 3) + {b} days - (date(2026, 6, 3) + {a} days)
+A: {b - a} days
+R: {b - a} days earlier.
+
+=== wib-cheaper-shipping-weight
+w = 2..9
+ba = 4..6
+ra = 0.8..1.4 / 0.2
+fb = 8..12
+Q: Courier A charges {ba:2} plus {ra:2} per kilo, courier B has a flat {fb:2}. My parcel weighs {w} kg. Cheapest?
+V: let a = {ba} + {ra} * {w}
+answer (cheaper: if a < {fb} then "courier A" else "courier B", cost: if a < {fb} then a else {fb})
+A: (cheaper: "{"courier A" if ba + ra*w < fb else "courier B"}", cost: {min(ba + ra*w, fb)})
+R: {"Courier A" if ba + ra*w < fb else "Courier B"} is cheapest at {min(ba + ra*w, fb):2}.
+R: {min(ba + ra*w, fb):2} with {"courier A" if ba + ra*w < fb else "courier B"}.
+Q: what about a parcel of double the weight?
+V: let a = {ba} + {ra} * {w} * 2
+answer (cheaper: if a < {fb} then "courier A" else "courier B", cost: if a < {fb} then a else {fb})
+A: (cheaper: "{"courier A" if ba + ra*w*2 < fb else "courier B"}", cost: {min(ba + ra*w*2, fb)})
+R: Then {"courier A" if ba + ra*w*2 < fb else "courier B"} wins at {min(ba + ra*w*2, fb):2}.
+
+=== wib-music-lessons-term
+a = 20..32
+n = 10..14
+b = 150..300 / 10
+Q: Single guitar lessons cost {a}. A term of {n:w} lessons is {b} paid at once. Which is cheaper over the term, and how much does the term deal save per lesson?
+V: let singles = {n} * {a}
+answer (cheaper: if singles < {b} then "single lessons" else "the term", per_lesson: round(abs(singles - {b}) / {n}, 2))
+A: (cheaper: "{"single lessons" if n*a < b else "the term"}", per_lesson: {dec(abs(n*a - b)/n, 2)})
+R: {"Single lessons" if n*a < b else "The term"} is cheaper, by {dec(abs(n*a - b)/n, 2)} per lesson.
+R: {dec(abs(n*a - b)/n, 2)} per lesson less with {"single lessons" if n*a < b else "the term"}.
+
+=== wib-two-vans-per-mile-hire
+a = 40..60
+ka = 0.20..0.35 / 0.05
+b = 55..80
+kb = 0.05..0.15 / 0.05
+d = 50..200 / 10
+if a + ka * d != b + kb * d
+Q: Van A is {a} a day plus {ka:2} a mile. Van B is {b} a day plus {kb:2} a mile. I'll do {d} miles in the day. Cheaper van?
+V: let van_a = {a} + {ka} * {d}
+let van_b = {b} + {kb} * {d}
+answer (cheaper: if van_a < van_b then "van A" else "van B", by: round(abs(van_a - van_b), 2))
+A: (cheaper: "{"van A" if a + ka*d < b + kb*d else "van B"}", by: {dec(abs(a + ka*d - b - kb*d), 2)})
+R: {"Van A" if a + ka*d < b + kb*d else "Van B"} is cheaper, by {dec(abs(a + ka*d - b - kb*d), 2)}.
+R: {dec(abs(a + ka*d - b - kb*d), 2)} less with {"van A" if a + ka*d < b + kb*d else "van B"}.
+Q: what if I do double the miles?
+V: let van_a = {a} + {ka} * {d} * 2
+let van_b = {b} + {kb} * {d} * 2
+answer (cheaper: if van_a < van_b then "van A" else "van B", by: round(abs(van_a - van_b), 2))
+A: (cheaper: "{"van A" if a + ka*d*2 < b + kb*d*2 else "van B"}", by: {dec(abs(a + ka*d*2 - b - kb*d*2), 2)})
+R: Then {"van A" if a + ka*d*2 < b + kb*d*2 else "van B"} is cheaper, by {dec(abs(a + ka*d*2 - b - kb*d*2), 2)}.
+
+=== wib-lunch-deal-or-pick
+a = 3.50..5.00 / 0.25
+b = 1.50..2.50 / 0.25
+c = 1.00..2.00 / 0.25
+d = 5.00..8.00 / 0.25
+if a + b + c != d
+Q: Meal deal at {d:2}. Or a sandwich {a:2}, crisps {b:2} and a drink {c:2} picked separately. I want all three. Does the deal save me anything?
+V: let apart = {a} + {b} + {c}
+answer (deal_saves: {d} < apart, difference: abs(apart - {d}))
+A: (deal_saves: {"true" if d < a + b + c else "false"}, difference: {abs(a + b + c - d)})
+R: {"Yes" if d < a + b + c else "No"}, the difference is {abs(a + b + c - d):2}.
+R: {"Yes" if d < a + b + c else "No"}; picking separately {"costs" if d < a + b + c else "would save"} {abs(a + b + c - d):2} {"more" if d < a + b + c else "compared with the deal"}.
+Q: and if I skip the crisps?
+V: let apart = {a} + {c}
+answer (deal_saves: {d} < apart, difference: abs(apart - {d}))
+A: (deal_saves: {"true" if d < a + c else "false"}, difference: {abs(a + c - d)})
+R: {"Yes" if d < a + c else "No"}, the gap would be {abs(a + c - d):2}.
+
+=== wib-taller-building-m
+a = 38..60
+b = 120..190 / 5
+if a != b
+Q: The old tower is {a} m high. The new block is {b} m. Which is taller and by how many metres?
+V: let old = {a} m
+let new = {b} m
+answer (taller: if old > new then "old tower" else "new block", by: abs(old - new))
+A: (taller: "{"old tower" if a > b else "new block"}", by: {abs(a - b)} m)
+R: The {"old tower" if a > b else "new block"} is taller, by {abs(a - b)} metres.
+R: {abs(a - b)} m taller: the {"old tower" if a > b else "new block"}.

@@ -1,0 +1,2833 @@
+=== hourly-week
+h = 28..45
+p = 11.50..19.80 / 0.10
+h2 = 2..6
+Q: I'm on {p:2} an hour and clocked {h} hours this week, what's that before tax?
+V: answer {h} * {p}
+A: {h*p}
+R: That's {h*p:2} before tax.
+R: {h*p:2} gross for the week, nice work.
+Q: and if I'd squeezed in {h2:w} more hours?
+V: answer ({h} + {h2}) * {p}
+A: {(h + h2)*p}
+R: Then you'd be on {(h + h2)*p:2}.
+R: {(h + h2)*p:2} before tax.
+
+=== time-and-a-half
+b = 35..40
+e = 3..12
+r = 11.00..22.00 / 0.50
+let t = b + e
+Q: Contract is {b} hours at {r:2} an hour, anything past that is paid time and a half. I did {t} hours last week, so what's my gross?
+V: let rate = {r}
+  let normal = {b} * rate
+  let extra = ({t} - {b}) * rate * 1.5
+  answer normal + extra
+A: {b*r + e*r*3/2}
+R: Your gross comes to {b*r + e*r*3/2:2}.
+R: {b*r + e*r*3/2:2} before deductions, overtime included.
+
+=== paid-shift-hours
+n = 3..6
+s = 420..600 / 15
+d = 360..540 / 15
+let e = s + d
+Q: Working {n:w} shifts a week, each one {s:t} till {e:t}, and the half an hour break isn't paid. How many paid hours do I get in a week?
+V: let shift = time({e//60}, {e%60}) - time({s//60}, {s%60})
+  answer {n} * (shift - 0.5 h) in h
+A: {n*(d/60 - 1/2)} h
+R: You're paid for {n*(d/60 - 1/2)} hours a week.
+R: That's {n*(d/60 - 1/2)} paid hours.
+
+=== monthly-to-yearly
+m = 1800..4200 / 50
+also: 52
+Q: The offer letter says {m:,} a month. Over a whole year that's what?
+V: answer {m} * 12
+A: {m*12}
+R: That's {m*12:,} a year.
+R: {m*12:,} over the twelve months.
+Q: what about per week then
+V: answer round({m} * 12 / 52, 2)
+A: {dec(m*12/52, 2)}
+R: About {dec(m*12/52, 2):2} a week.
+
+=== salary-per-hour
+h2 = 41..48
+y = 22000..58000 / 500
+h = 35..40
+also: 52
+Q: Job ad: {y:,} a year, {h} hours a week. Roughly what's that an hour?
+V: answer round({y} / (52 * {h}), 2)
+A: {dec(y/(52*h), 2)}
+R: Roughly {dec(y/(52*h), 2):2} an hour.
+R: It works out at about {dec(y/(52*h), 2):2} per hour.
+Q: and if it were {h2} hours a week for the same money?
+V: answer round({y} / (52 * {h2}), 2)
+A: {dec(y/(52*h2), 2)}
+R: Then about {dec(y/(52*h2), 2):2} an hour.
+
+=== rent-going-up
+r = 650..1400 / 25
+p = 3..9
+cur = £ | € | $
+Q: Got a letter from the landlord, rent goes up {p}% next month. I pay {cur}{r} now. What will it be?
+V: answer {r} * (1 + {p}%)
+A: {r*(1 + p/100)}
+R: Your new rent will be {cur}{r*(1 + p/100):2} a month.
+R: It goes to {cur}{r*(1 + p/100):2}.
+Q: So how much more is that over a year?
+V: answer {r} * {p}% * 12
+A: {r*p/100*12}
+R: {cur}{r*p/100*12:2} more a year.
+R: An extra {cur}{r*p/100*12:2} over twelve months, ouch.
+
+=== trip-savings-weeks
+w2 = 65..100 / 5
+g = 300..1500 / 50
+w = 15..60 / 5
+where = Lisbon | Crete | Iceland | Japan | my sister's wedding
+Q: if I save {w} a week how long till I have the {g} for {where}?
+V: answer ceiling({g} / {w})
+A: {ceil(g/w)}
+R: {ceil(g/w)} weeks and you're there.
+R: You'll have it after {ceil(g/w)} weeks.
+Q: and at {w2} a week?
+V: answer ceiling({g} / {w2})
+A: {ceil(g/w2)}
+R: Then {ceil(g/w2)} weeks.
+R: Only {ceil(g/w2)} weeks at that pace.
+
+=== move-deposit-monthly
+g = 1200..6000 / 100
+n = 3..14
+Q: We're moving in {n:w} months and need {g:,} saved for the deposit and the van. How much do we have to put aside every month?
+V: answer round({g} / {n}, 2)
+A: {dec(g/n, 2)}
+R: Put aside {dec(g/n, 2):2} a month.
+R: About {dec(g/n, 2):2} each month gets you there.
+
+=== subscriptions-yearly
+a = 7.99..15.99 / 1
+b = 9.99 | 10.99 | 11.99
+c = 1.99 | 2.99
+Q: streaming {a:2}, music {b:2}, cloud storage {c:2}, all monthly. what am I spending a year on these?
+V: answer ({a} + {b} + {c}) * 12
+A: {(a + b + c)*12}
+R: You spend {(a + b + c)*12:2} a year on them.
+R: {(a + b + c)*12:2} a year, all three together.
+
+=== electric-meter-bill
+p2 = 0.41..0.50 / 0.01
+a = 10000..40000
+u = 150..600
+p = 0.18..0.40 / 0.01
+s = 0.40..0.65 / 0.01
+d = 28..31
+let b = a + u
+Q: Meter read {a} at the last bill and {b} today, that's {d} days. Electricity is {p} a unit and the standing charge is {s} a day. What should the bill come to?
+V: let units = {b} - {a}
+  answer round(units * {p} + {d} * {s}, 2)
+A: {dec(u*p + d*s, 2)}
+R: The bill should be {dec(u*p + d*s, 2):2}.
+R: About {dec(u*p + d*s, 2):2}, standing charge included.
+Q: they're putting the unit price up to {p2}, same usage, what then?
+V: let units = {b} - {a}
+  answer round(units * {p2} + {d} * {s}, 2)
+A: {dec(u*p2 + d*s, 2)}
+R: Then it'd be {dec(u*p2 + d*s, 2):2}.
+
+=== quote-plus-vat
+k = 5..35 / 5
+n = 40..900
+v = 20 | 21 | 25
+job = plumber | electrician | roofer | carpenter
+Q: The {job} quoted {n} plus VAT. VAT here is {v}%, so what do I actually hand over?
+V: answer {n} * (1 + {v}%)
+A: {n*(1 + v/100)}
+R: You hand over {n*(1 + v/100):2}.
+R: {n*(1 + v/100):2} with the VAT on top.
+Q: he's knocked {k} off before the VAT
+V: answer ({n} - {k}) * (1 + {v}%)
+A: {(n - k)*(1 + v/100)}
+R: Now you hand over {(n - k)*(1 + v/100):2}.
+
+=== vat-inside-receipt
+t = 12.00..480.00 / 0.01
+v = 20 | 25
+Q: Receipt says {t:2} total, VAT included at {v} percent. How much of it is the VAT, I need it for my expenses.
+V: answer round({t} - {t} / (1 + {v}%), 2)
+A: {dec(t - t/(1 + v/100), 2)}
+R: The VAT part is {dec(t - t/(1 + v/100), 2):2}.
+R: {dec(t - t/(1 + v/100), 2):2} of it is VAT.
+Q: so what was it before VAT
+V: answer round({t} / (1 + {v}%), 2)
+A: {dec(t/(1 + v/100), 2)}
+R: Before VAT it was {dec(t/(1 + v/100), 2):2}.
+
+=== hours-cut
+w = 280..640
+p = 10..30 / 5
+Q: they cut everyone's hours by {p}% and I was taking home {w} a week. so now I get?
+V: answer {w} * (1 - {p}%)
+A: {w*(1 - p/100)}
+R: Now you'll take home {w*(1 - p/100):2} a week.
+R: {w*(1 - p/100):2} a week, sorry, that's a real cut.
+Q: and over four weeks how much am I losing
+V: answer {w} * {p}% * 4
+A: {w*p/100*4}
+R: You lose {w*p/100*4:2} over four weeks.
+
+=== simple-interest-loan
+P = 2000..20000 / 500
+r = 3..9
+y = 2..5
+Q: My bank offers {P:,} at {r}% simple interest over {y:w} years. Total paid back at the end?
+V: answer {P} * (1 + {r}% * {y})
+A: {P + P*r*y/100}
+R: You'd pay back {P + P*r*y/100:,} in all.
+R: {P + P*r*y/100:,} altogether.
+Q: and just the interest part?
+V: answer {P} * {r}% * {y}
+A: {P*r*y/100}
+R: The interest is {P*r*y/100:,}.
+
+=== sofa-payments
+c = 600..2400 / 10
+d = 50..300 / 50
+n = 6 | 10 | 12 | 18 | 24
+thing = sofa | fridge-freezer | bed and mattress | laptop
+Q: The {thing} is {c:2}. They want {d:2} down and the rest split over {n} monthly payments. What's each payment?
+V: answer round(({c} - {d}) / {n}, 2)
+A: {dec((c - d)/n, 2)}
+R: Each payment is {dec((c - d)/n, 2):2}.
+R: {dec((c - d)/n, 2):2} a month for {n} months.
+Q: and with nothing down?
+V: answer round({c} / {n}, 2)
+A: {dec(c/n, 2)}
+R: Then each payment is {dec(c/n, 2):2}.
+
+=== invoice-day-rate
+d = 2..15
+r = 250..650 / 25
+m = 20..180 / 5
+v = 20 | 21 | 25
+Q: Invoicing a client for {d:w} days at {r} a day, plus {m} I spent on travel. What goes at the bottom of the invoice?
+V: answer {d} * {r} + {m}
+A: {d*r + m}
+R: The invoice total is {d*r + m:,}.
+R: {d*r + m:,}, days and travel together.
+Q: forgot, I have to add VAT at {v}% on all of it
+V: answer ({d} * {r} + {m}) * (1 + {v}%)
+A: {(d*r + m)*(1 + v/100)}
+R: With VAT it's {(d*r + m)*(1 + v/100):,}.
+R: Then the bottom line is {(d*r + m)*(1 + v/100):,}.
+
+=== hours-logged-bill
+h = 10.0..60.0 / 0.5
+r = 35..95 / 5
+client = the Henley job | the bakery website | Mrs Okafor's kitchen | the school mural
+Q: Hours on {client}: {h}. My rate is {r} per hour. What do I bill?
+V: answer {h} * {r}
+A: {h*r}
+R: Bill {h*r:,} for {client}.
+R: That's {h*r:,}.
+
+=== basic-plus-commission
+b = 1200..2200 / 100
+c = 2..8
+s = 8000..60000 / 500
+mon = March | June | October | the last month
+Q: I get a basic of {b:,} a month plus {c}% on everything I sell. I sold {s:,} in {mon}. What did I earn that month?
+V: answer {b} + {s} * {c}%
+A: {b + s*c/100}
+R: You earned {b + s*c/100:,} that month.
+R: {b + s*c/100:,}, basic plus commission.
+Q: how much of that was commission
+V: answer {s} * {c}%
+A: {s*c/100}
+R: {s*c/100:,} was commission.
+
+=== agent-fee-house
+f = 1.00..3.00 / 0.25
+p = 180000..650000 / 5000
+Q: Estate agent takes {f}% of the sale price and our house went for {p:,}. Their cut?
+V: answer {p} * {f}%
+A: {p*f/100}
+R: The agent gets {p*f/100:,}.
+R: Their cut is {p*f/100:,}.
+Q: And what do we keep after that?
+V: answer {p} - {p} * {f}%
+A: {p - p*f/100}
+R: You keep {p - p*f/100:,}.
+
+=== whats-left-budget
+t = 1600..3400 / 50
+r = 600..1300 / 25
+b = 120..260 / 5
+f = 200..450 / 10
+tr = 60..180 / 5
+Q: OK so take home is {t:,}. Rent {r}, bills {b}, food about {f}, travel {tr}. What's left for everything else?
+V: answer {t} - {r} - {b} - {f} - {tr}
+A: {t - (r + b + f + tr)}
+R: You've got {t - (r + b + f + tr):,} left.
+R: {t - (r + b + f + tr):,} for everything else.
+
+=== save-a-share
+t = 1500..3800 / 50
+p = 10 | 15 | 20 | 25
+Q: If I put {p}% of my {t:,} monthly pay straight into savings, what's left to live on?
+V: answer {t} * (1 - {p}%)
+A: {t*(100 - p)/100}
+R: You'd have {t*(100 - p)/100:,} to live on.
+R: {t*(100 - p)/100:,} left after the savings go out.
+
+=== flat-bills-split
+n = 3..5
+g = 40.00..120.00 / 0.01
+e = 50.00..140.00 / 0.01
+i = 25 | 30 | 35 | 40
+Q: There are {n:w} of us in the flat. This month gas was {g:2}, electric {e:2}, and internet {i}. What does each person owe?
+V: answer round(({g} + {e} + {i}) / {n}, 2)
+A: {dec((g + e + i)/n, 2)}
+R: Each of you owes {dec((g + e + i)/n, 2):2}.
+R: {dec((g + e + i)/n, 2):2} a head.
+Q: one of us is away all month and pays nothing, redo it
+V: answer round(({g} + {e} + {i}) / ({n} - 1), 2)
+A: {dec((g + e + i)/(n - 1), 2)}
+R: Then the rest owe {dec((g + e + i)/(n - 1), 2):2} each.
+
+=== big-room-rent
+r = 1500..2700 / 30
+x = 60..240 / 30
+if (r - x) % 3 == 0
+Q: Rent for the whole place is {r:,}, three of us. I've got the big room so I pay {x} more than each of the other two, and they pay the same as each other. What's my share?
+V: let other = ({r} - {x}) / 3
+  answer other + {x}
+A: {(r + 2*x)/3}
+R: Your share is {(r + 2*x)/3:,}.
+R: You pay {(r + 2*x)/3:,} a month.
+
+=== pounds-to-euros
+g2 = 950..1500 / 50
+g = 150..900 / 10
+rate = 1.10..1.22 / 0.01
+Q: Off to Spain with {g} pounds. The rate is {rate} euros to the pound. How many euros is that?
+V: answer {g} GBP * {rate} EUR/GBP
+A: {g*rate} EUR
+R: You'll get €{g*rate:2}.
+R: That's {g*rate:2} euros.
+Q: make it {g2} pounds
+V: answer {g2} GBP * {rate} EUR/GBP
+A: {g2*rate} EUR
+R: Then you get €{g2*rate:2}.
+
+=== leftover-euros
+e = 20..200 / 5
+rate = 0.80..0.88 / 0.01
+Q: came back with {e} euros left, the bureau buys them at {rate} pounds each euro. what do I get back
+V: answer round({e} * {rate}, 2)
+A: {dec(e*rate, 2)}
+R: You'll get £{dec(e*rate, 2):2} back.
+R: About {dec(e*rate, 2):2} quid.
+
+=== candle-margin
+c = 2.50..7.00 / 0.25
+p = 9.00..24.00 / 1
+Q: Each candle costs me {c:2} to make and I sell them at {p:2}. What's my margin as a percentage of the selling price?
+V: answer round(({p} - {c}) / {p} * 100, 1)
+A: {dec((p - c)/p*100, 1)}
+R: Your margin is {dec((p - c)/p*100, 1)}%.
+R: About {dec((p - c)/p*100, 1)}% of the price is yours.
+Q: and in money per candle?
+V: answer {p} - {c}
+A: {p - c}
+R: {p - c:2} a candle.
+
+=== jars-in-boxes
+n = 100..600
+k = 6 | 8 | 12 | 24
+thing = jars of jam | bottles of chilli oil | candles | soaps
+if n % k != 0
+Q: packing {n} {thing}, {k} to a box. how many boxes do I need?
+V: answer ceiling({n} / {k})
+A: {ceil(n/k)}
+R: You need {ceil(n/k)} boxes.
+R: {ceil(n/k)} boxes, the last one not full.
+Q: how many in the last box
+V: answer {n} mod {k}
+A: {n % k}
+R: The last box holds {n % k}.
+
+=== bakery-loaves-weeks
+d = 40..220 / 5
+o = 5 | 6
+w = 2..8
+Q: We bake {d} loaves a day and open {o:w} days a week. How many loaves is that over {w:w} weeks?
+V: answer {d} * {o} * {w}
+A: {d*o*w}
+R: That's {d*o*w:,} loaves.
+R: {d*o*w:,} loaves in {w:w} weeks.
+
+=== flour-before-delivery
+s = 30..120
+u = 3..9
+l = 2..6
+if s > u*l
+Q: Got {s} bags of flour in the back and we use {u} a day. If I order today it takes {l:w} days to come. How many bags will be left when it arrives?
+V: answer {s} - {u} * {l}
+A: {s - u*l}
+R: You'll have {s - u*l} bags left.
+R: {s - u*l} bags still on the shelf when it turns up.
+
+=== tshirt-markup
+c = 3.20..9.80 / 0.10
+m = 40..150 / 10
+Q: I buy the t-shirts at {c:2} each and want to mark them up by {m}%. What do I sell them for?
+V: answer round({c} * (1 + {m}%), 2)
+A: {dec(c*(1 + m/100), 2)}
+R: Sell them at {dec(c*(1 + m/100), 2):2}.
+R: {dec(c*(1 + m/100), 2):2} each.
+
+=== coffee-stall-profit
+n = 60..240
+p = 2.50..3.80 / 0.10
+k = 0.40..0.90 / 0.05
+f = 25..60 / 5
+Q: Sold {n} coffees at the market today at {p:2} each. Beans, milk and cups come to about {k:2} a cup and the pitch cost me {f}. Profit?
+V: answer {n} * ({p} - {k}) - {f}
+A: {n*p - n*k - f}
+R: You made {n*p - n*k - f:2} profit today.
+R: {n*p - n*k - f:2} after costs.
+Q: what if the pitch had been free
+V: answer {n} * ({p} - {k})
+A: {n*p - n*k}
+R: Then {n*p - n*k:2} profit.
+
+=== weekend-rates
+r = 10.50..18.00 / 0.50
+a = 4..10
+b = 4..9
+Q: Normal rate {r:2}. Saturday is time and a half, Sunday is double. Did {a} hours on Saturday and {b} on Sunday, what's the weekend worth?
+V: answer {r} * 1.5 * {a} + {r} * 2 * {b}
+A: {r*(3*a/2 + 2*b)}
+R: The weekend is worth {r*(3*a/2 + 2*b):2}.
+R: {r*(3*a/2 + 2*b):2} for the two days.
+
+=== rota-days
+a = 3.5..9.0 / 0.5
+b = 3.5..9.0 / 0.5
+c = 3.5..9.0 / 0.5
+d = 3.5..9.0 / 0.5
+p = 10.40..15.60 / 0.10
+Q: my rota this week: Monday {a}h, Tuesday {b}h, Thursday {c}h, Saturday {d}h. At {p:2} an hour what will I get?
+V: answer ({a} + {b} + {c} + {d}) * {p}
+A: {(a + b + c + d)*p}
+R: You'll get {(a + b + c + d)*p:2}.
+R: {(a + b + c + d)*p:2} for the week.
+Q: how many hours is that altogether
+V: answer {a} + {b} + {c} + {d}
+A: {a + b + c + d}
+R: {a + b + c + d} hours in all.
+
+=== gym-yearly-saving
+g = 25.00..55.00 / 1
+y = 220..480 / 10
+if y < g*12
+Q: Gym is {g:2} a month, or {y} if I pay the whole year up front. How much do I save going yearly?
+V: answer {g} * 12 - {y}
+A: {12*g - y}
+R: You save {12*g - y:2} by paying yearly.
+R: {12*g - y:2} cheaper over the year.
+
+=== council-tax-split
+d = 2 | 3 | 5
+t = 1200..2800
+n = 10 | 12
+Q: Council tax for the year is {t:,} and they take it in {n:w} monthly instalments. How much is each one?
+V: answer round({t} / {n}, 2)
+A: {dec(t/n, 2)}
+R: Each instalment is {dec(t/n, 2):2}.
+R: {dec(t/n, 2):2} a month.
+Q: what if I pay it in one go and they give me {d}% off?
+V: answer {t} * (1 - {d}%)
+A: {t*(100 - d)/100}
+R: Then you pay {t*(100 - d)/100:2} in one go.
+
+=== water-six-months
+a = 300..900
+u = 20..90
+p = 1.40..3.20 / 0.05
+let b = a + u
+Q: Water meter showed {a} cubic metres in January and {b} in July. They charge {p:2} per cubic metre. What did those six months of water cost me?
+V: answer ({b} - {a}) * {p}
+A: {u*p}
+R: The water cost you {u*p:2}.
+R: {u*p:2} for the six months.
+
+=== wage-rise-percent
+a = 10.50..16.00 / 0.10
+x = 0.30..2.00 / 0.05
+let b = a + x
+Q: My hourly went from {a:2} to {b:2}. What percent rise is that?
+V: answer round(({b} - {a}) / {a} * 100, 1)
+A: {dec(x/a*100, 1)}
+R: That's a rise of {dec(x/a*100, 1)}%.
+R: About {dec(x/a*100, 1)}% more an hour.
+
+=== direct-debit-fall
+a = 120..260 / 5
+x = 10..70 / 5
+let b = a - x
+Q: Energy direct debit dropped from {a} to {b} a month, finally. By what percent did it fall?
+V: answer round(({a} - {b}) / {a} * 100, 1)
+A: {dec(x/a*100, 1)}
+R: It fell by {dec(x/a*100, 1)}%.
+R: Down {dec(x/a*100, 1)}%, about time.
+
+=== terse-hours-rate
+h = 16..48
+p = 10.90..21.50 / 0.10
+Q: {h} hrs @ {p:2}/hr total?
+V: answer {h} * {p}
+A: {h*p}
+R: {h*p:2}.
+R: That comes to {h*p:2}.
+
+=== pocket-money-game
+a = 3..10
+g = 25..70 / 5
+who = mum | dad | nan | grandad
+b = 5..20 / 5
+if b < g
+Q: my {who} gives me {a} pounds pocket money every week and the game I want is {g} pounds. how many weeks till I can buy it?
+V: answer ceiling({g} / {a})
+A: {ceil(g/a)}
+R: {ceil(g/a)} weeks and the game is yours!
+R: You'll have enough after {ceil(g/a)} weeks.
+Q: what if I put my {b} pounds of birthday money in too
+V: answer ceiling(({g} - {b}) / {a})
+A: {ceil((g - b)/a)}
+R: Then it's only {ceil((g - b)/a)} weeks.
+R: {ceil((g - b)/a)} weeks, much quicker.
+
+=== restaurant-week-esl
+p = 9..15
+d = 4..6
+h = 6..10
+Q: I am working in restaurant, they pay me {p} euro for one hour. I work {d:w} days and every day {h} hours. How much I receive for the week?
+V: answer {p} * {d} * {h}
+A: {p*d*h}
+R: You receive {p*d*h} euros for the week.
+R: It is {p*d*h} euros for the week.
+
+
+=== labour-materials-vat
+h = 3..24
+r = 35..70 / 5
+m = 40.00..650.00 / 0.50
+v = 20 | 25
+Q: Right, the bill for the bathroom job: {h} hours labour at {r}, materials came to {m:2}, and VAT {v}% on the whole lot. What figure do I put on it?
+V: answer round(({h} * {r} + {m}) * (1 + {v}%), 2)
+A: {dec((h*r + m)*(1 + v/100), 2)}
+R: Put {dec((h*r + m)*(1 + v/100), 2):2} on the bill.
+R: The total with VAT is {dec((h*r + m)*(1 + v/100), 2):2}.
+
+=== car-loan-monthly
+P = 4000..18000 / 500
+r = 4..11
+y = 2..5
+Q: hmm so the car loan is {P:,}, interest is {r}% a year simple, over {y:w} years, paid monthly... what would each monthly payment be?
+V: let total = {P} * (1 + {r}% * {y})
+  answer round(total / ({y} * 12), 2)
+A: {dec(P*(1 + r*y/100)/(12*y), 2)}
+R: Each payment would be about {dec(P*(1 + r*y/100)/(12*y), 2):2}.
+R: {dec(P*(1 + r*y/100)/(12*y), 2):2} a month.
+
+=== cousin-warehouse-year
+age = 17..23
+p = 11.40..14.80 / 0.10
+h = 20..40
+who = cousin | nephew | little brother | flatmate
+also: 52
+Q: My {who} started at the warehouse last Tuesday, he's {age} and it's his first proper job. He's on {p:2} an hour for {h} hours a week. What's that over a year if he works every week?
+V: answer {p} * {h} * 52
+A: {52*h*p}
+R: That's {52*h*p:,} a year.
+R: He'd earn {52*h*p:,} over the year, good start.
+
+=== mortgage-share
+m = 900..2200 / 10
+p = 55 | 60 | 65 | 70
+Q: Me and my partner split the {m} mortgage but I cover {p}% of it since I earn more. My part each month?
+V: answer {m} * {p}%
+A: {m*p/100}
+R: Your part is {m*p/100:2} a month.
+R: You cover {m*p/100:2}.
+Q: and theirs?
+V: answer {m} * (100 - {p}) / 100
+A: {m*(100 - p)/100}
+R: They pay {m*(100 - p)/100:2}.
+
+=== contract-vs-perm
+d = 300..600 / 25
+w = 200..230
+s = 45000..80000 / 1000
+if s < d*w < s*8/5
+Q: Two offers. Contract at {d} a day, I'd reckon on {w} working days a year. Or permanent at {s:,}. How much more does the contract bring in over the year, before tax?
+V: answer {d} * {w} - {s}
+A: {d*w - s}
+R: The contract brings in {d*w - s:,} more.
+R: About {d*w - s:,} more a year from the contract.
+
+=== bonus-before-tax
+b = 3..15
+s = 28000..75000 / 500
+Q: Bonus this year is {b}% of salary. Salary {s:,}. Bonus before tax?
+V: answer {s} * {b}%
+A: {s*b/100}
+R: Your bonus is {s*b/100:,} before tax.
+R: {s*b/100:,}, before the taxman gets his bit.
+
+=== tax-above-allowance
+t = 15 | 20 | 25 | 30
+a = 10000..15000 / 500
+s = 18000..48000 / 500
+Q: Say tax is {t}% on everything I earn above {a:,} and I earn {s:,}. How much tax do I pay?
+V: answer ({s} - {a}) * {t}%
+A: {(s - a)*t/100}
+R: You'd pay {(s - a)*t/100:,} in tax.
+R: {(s - a)*t/100:,} goes in tax.
+Q: so what do I keep
+V: answer {s} - ({s} - {a}) * {t}%
+A: {s - (s - a)*t/100}
+R: You keep {s - (s - a)*t/100:,}.
+
+=== tax-and-pension-off
+g = 2000..4500 / 50
+t = 18..28
+n = 3..8
+Q: Gross is {g:,} a month. {t}% goes in tax and {n}% into the pension. What actually lands in my account?
+V: answer {g} * (1 - {t}% - {n}%)
+A: {g*(100 - t - n)/100}
+R: {g*(100 - t - n)/100:,} lands in your account.
+R: You get {g*(100 - t - n)/100:,} a month.
+
+=== pension-matched
+a = 3..8
+s = 24000..60000 / 1000
+Q: I put {a}% of my {s:,} salary into the pension and work matches it pound for pound. How much goes in altogether each year?
+V: answer {s} * {a}% * 2
+A: {s*a/50}
+R: {s*a/50:,} goes in each year.
+R: Altogether {s*a/50:,} a year, half of it from work.
+
+=== phone-contract-total
+m = 12.00..48.00 / 1
+n = 12 | 24 | 36
+u = 0..150 / 25
+Q: What does a phone contract really cost me if it's {m:2} a month for {n} months and {u} upfront?
+V: answer {m} * {n} + {u}
+A: {m*n + u}
+R: It costs you {m*n + u:2} over the contract.
+R: {m*n + u:2} all in.
+
+=== streaming-price-rise
+a = 6.99..12.99 / 1
+x = 1 | 2 | 3
+let b = a + x
+Q: my streaming thing is going from {a:2} to {b:2} a month. how much extra is that a year?
+V: answer ({b} - {a}) * 12
+A: {12*x}
+R: That's {12*x} extra a year.
+R: {12*x} more over twelve months.
+
+=== shop-four-weeks
+w = 70..160 / 5
+b = 500..800 / 10
+if b > 4*w
+Q: Our food shop is about {w} a week. Budget for the four weeks to payday is {b}. What's left of the budget after four weeks of shopping?
+V: answer {b} - 4 * {w}
+A: {b - 4*w}
+R: You'll have {b - 4*w} left.
+R: {b - 4*w} of the budget left over.
+
+=== smart-meter-pence
+k = 150..520
+p = 18..36
+Q: Smart meter says we used {k} kWh this month. We pay {p} pence per kWh. What's that in pounds?
+V: answer {k} * {p} / 100
+A: {k*p/100}
+R: That's £{k*p/100:2}.
+R: {k*p/100:2} pounds.
+
+=== heater-week-cost
+w = 1.0..3.0 / 0.5
+h = 2..8
+p = 0.20..0.35 / 0.01
+Q: The heater is {w} kW and I have it on {h} hours a day. Electricity is {p} per kWh. What does it cost me a week?
+V: answer round({w} * {h} * {p} * 7, 2)
+A: {dec(w*h*p*7, 2)}
+R: It costs about {dec(w*h*p*7, 2):2} a week.
+R: {dec(w*h*p*7, 2):2} a week to keep it running.
+
+=== price-without-vat
+t = 30..1200
+v = 20 | 21 | 25
+Q: price with VAT is {t}, VAT is {v}%, what's it without?
+V: answer round({t} / (1 + {v}%), 2)
+A: {dec(t/(1 + v/100), 2)}
+R: Without VAT it's {dec(t/(1 + v/100), 2):2}.
+R: {dec(t/(1 + v/100), 2):2} before VAT.
+
+=== trade-discount-vat
+l = 80..1500 / 10
+d = 10..35 / 5
+Q: The supplier gives me {d}% trade discount off a list price of {l}, then VAT at 20% goes on what's left. What do I pay?
+V: answer round({l} * (1 - {d}%) * (1 + 20%), 2)
+A: {dec(l*(100 - d)/100*6/5, 2)}
+R: You pay {dec(l*(100 - d)/100*6/5, 2):2}.
+R: {dec(l*(100 - d)/100*6/5, 2):2} after discount and VAT.
+
+=== rent-share-of-pay
+r = 550..1400 / 25
+t = 1500..3600 / 50
+if r < t
+Q: Rent's {r} and I take home {t:,}. What percentage of my pay goes on rent?
+V: answer round({r} / {t} * 100, 1)
+A: {dec(r/t*100, 1)}
+R: {dec(r/t*100, 1)}% of your pay goes on rent.
+R: About {dec(r/t*100, 1)}%.
+Q: is that over 1/3 of my pay?
+V: answer {r} / {t} > 1 / 3
+A: {r/t > Fraction(1, 3)}
+R: {'Yes, it is more than a third.' if r/t > Fraction(1, 3) else 'No, it is a third or less.'}
+
+=== rent-two-rises
+r = 700..1300 / 25
+a = 2..8
+b = 2..8
+Q: Rent was {r} two years ago. Went up {a}% last year and another {b}% this year. What am I paying now?
+V: answer round({r} * (1 + {a}%) * (1 + {b}%), 2)
+A: {dec(r*(100 + a)*(100 + b)/10000, 2)}
+R: You're paying {dec(r*(100 + a)*(100 + b)/10000, 2):2} now.
+R: Now it's {dec(r*(100 + a)*(100 + b)/10000, 2):2} a month.
+
+=== takings-fall-rise
+t = 8000..30000 / 100
+a = 5..25
+b = 5..25
+Q: The shop took {t:,} in December. January fell {a}% on that, then February was up {b}% on January. What did we take in February?
+V: answer round({t} * (1 - {a}%) * (1 + {b}%), 2)
+A: {dec(t*(100 - a)*(100 + b)/10000, 2)}
+R: February took {dec(t*(100 - a)*(100 + b)/10000, 2):,}.
+R: You took {dec(t*(100 - a)*(100 + b)/10000, 2):,} in February.
+
+=== pay-later-split
+c = 60.00..400.00 / 0.01
+n = 3 | 4 | 6
+Q: Checkout says I can pay the {c:2} in {n:w} interest-free payments, first one today. How much is each?
+V: answer round({c} / {n}, 2)
+A: {dec(c/n, 2)}
+R: Each payment is {dec(c/n, 2):2}.
+R: {dec(c/n, 2):2}, starting today.
+
+=== instalments-extra-cost
+c = 400..1600 / 10
+d = 50..200 / 25
+n = 6 | 12 | 18 | 24
+p = 25.00..120.00 / 0.50
+if c < d + n*p < c*13/10
+Q: Cash price is {c}. Or I can do {d} deposit and {n} payments of {p:2}. How much more does the payment plan cost me?
+V: answer {d} + {n} * {p} - {c}
+A: {d + n*p - c}
+R: The payment plan costs {d + n*p - c:2} more.
+R: You'd pay {d + n*p - c:2} extra for spreading it.
+
+=== logo-revisions
+q = 300..1200 / 50
+k = 1..4
+r = 40..120 / 10
+Q: Quoted {q} for the logo and now the client wants {k:w} extra round{k:s} of changes, which I charge at {r} each. New total?
+V: answer {q} + {k} * {r}
+A: {q + k*r}
+R: The new total is {q + k*r}.
+R: {q + k*r} with the extra changes.
+
+=== tax-pot-invoices
+t = 20 | 25 | 30
+a = 300..2500 / 50
+b = 300..2500 / 50
+c = 300..2500 / 50
+Q: I put {t}% of every invoice aside for tax. This month's invoices were {a}, {b} and {c}. How much should be in the tax pot?
+V: answer ({a} + {b} + {c}) * {t}%
+A: {(a + b + c)*t/100}
+R: {(a + b + c)*t/100:2} should go in the pot.
+R: Put {(a + b + c)*t/100:2} aside for tax.
+
+=== shared-commission
+c = 1.5..4.0 / 0.5
+s = 150000..500000 / 5000
+who = Jo | Dev | Marta | my colleague
+Q: {who} and I sold a flat for {s:,}. Commission is {c}% and we split it down the middle. What's my share?
+V: answer {s} * {c}% / 2
+A: {s*c/200}
+R: Your share is {s*c/200:,}.
+R: {s*c/200:,} each.
+
+=== tips-by-hours
+t = 80.00..320.00 / 0.50
+a = 3..9
+b = 3..9
+c = 3..9
+Q: Tips jar had {t:2} tonight and we split it by hours. I did {a}, the other two did {b} and {c}. What's my bit?
+V: answer round({t} * {a} / ({a} + {b} + {c}), 2)
+A: {dec(t*a/(a + b + c), 2)}
+R: Your bit is {dec(t*a/(a + b + c), 2):2}.
+R: You get {dec(t*a/(a + b + c), 2):2} of the tips.
+
+=== sams-wine
+t = 45.00..140.00 / 0.01
+x = 8.00..25.00 / 0.50
+who = Sam | Kofi | Lena | Tom
+Q: Three of us share the food shop. Receipt was {t:2}, but {x:2} of it was {who}'s wine, which is only his. Rest split evenly. What does {who} owe in total?
+V: answer round(({t} - {x}) / 3 + {x}, 2)
+A: {dec((t - x)/3 + x, 2)}
+R: {who} owes {dec((t - x)/3 + x, 2):2}.
+R: {dec((t - x)/3 + x, 2):2}, wine included.
+Q: and the other two?
+V: answer round(({t} - {x}) / 3, 2)
+A: {dec((t - x)/3, 2)}
+R: The other two owe {dec((t - x)/3, 2):2} each.
+
+=== euros-to-kroner-fee
+a = 100..1000 / 50
+r = 7.40..7.50 / 0.01
+f = 25 | 30 | 40 | 50
+Q: Changing {a} euros into Danish kroner at {r} kr a euro, and they take a {f} kr fee out. How many kroner do I end up with?
+V: answer {a} * {r} - {f}
+A: {a*r - f}
+R: You end up with {a*r - f:2} kr.
+R: {a*r - f:2} kroner after the fee.
+
+=== headphones-berlin
+e = 120..320 / 5
+r = 1.12..1.20 / 0.01
+g = 100..280 / 5
+if dec(e/r, 2) != g
+Q: Same headphones cost {e} euros in Berlin. If a pound gets me {r} euros, what's the Berlin price in pounds?
+V: answer round({e} / {r}, 2)
+A: {dec(e/r, 2)}
+R: That's £{dec(e/r, 2):2}.
+R: About {dec(e/r, 2):2} pounds.
+Q: here it's £{g}, so which is cheaper?
+V: answer round({e} / {r}, 2) < {g}
+A: {dec(e/r, 2) < g}
+R: {'Berlin is cheaper.' if dec(e/r, 2) < g else 'Buying it here is cheaper.'}
+
+=== machine-bags-shift
+m = 120..600 / 10
+k = 2..6
+h = 6 | 8 | 10 | 12
+s = 5 | 6 | 10
+Q: Each machine on the line turns out {m} bags an hour. We run {k:w} of them through a shift of {h} hours. Bags per shift?
+V: answer {m} * {k} * {h}
+A: {m*k*h}
+R: {m*k*h:,} bags a shift.
+R: That's {m*k*h:,} bags.
+Q: and a week of {s:w} shifts?
+V: answer {m} * {k} * {h} * {s}
+A: {m*k*h*s}
+R: {m*k*h*s:,} bags a week.
+
+=== stock-left-at-cost
+n = 200..900
+s = 50..190
+c = 1.20..8.50 / 0.10
+Q: Started the month with {n} units, each cost me {c:2}. Sold {s}. What's the stock that's left worth at cost?
+V: answer ({n} - {s}) * {c}
+A: {(n - s)*c}
+R: The stock left is worth {(n - s)*c:2} at cost.
+R: {(n - s)*c:2} sitting on the shelves.
+
+=== break-even-cakes
+p2 = 9.50..12.00 / 0.50
+f = 600..2400 / 50
+c = 1.20..3.50 / 0.10
+p = 4.00..9.00 / 0.50
+Q: Fixed costs for the kitchen are {f:,} a month. Each cake costs {c:2} in ingredients and I sell it at {p:2}. How many cakes a month before I break even?
+V: answer ceiling({f} / ({p} - {c}))
+A: {ceil(f/(p - c))}
+R: You need to sell {ceil(f/(p - c))} cakes.
+R: {ceil(f/(p - c))} cakes a month and you're even.
+Q: and if I put the price up to {p2:2}?
+V: answer ceiling({f} / ({p2} - {c}))
+A: {ceil(f/(p2 - c))}
+R: Then {ceil(f/(p2 - c))} cakes a month.
+
+=== badge-packs
+n = 40..400
+k = 10 | 20 | 25 | 50
+p = 3.50..12.00 / 0.50
+if n % k != 0
+thing = name badges | lanyards | wristbands | coffee cups
+Q: Conference needs {n} {thing}. They only come in packs of {k} at {p:2} a pack. What will they cost?
+V: answer ceiling({n} / {k}) * {p}
+A: {ceil(n/k)*p}
+R: They'll cost {ceil(n/k)*p:2}.
+R: {ceil(n/k)*p:2} for enough packs.
+
+=== price-per-item
+a = 4 | 6 | 8 | 12 | 24
+p = 2.00..15.00 / 0.05
+thing = yoghurts | cans | rolls | eggs | batteries
+Q: pack of {a} {thing} for {p:2}, what's that per one?
+V: answer round({p} / {a}, 2)
+A: {dec(p/a, 2)}
+R: About {dec(p/a, 2):2} each.
+R: {dec(p/a, 2):2} per one.
+
+=== hours-for-bike
+d = 6 | 7 | 8
+r = 10.40..16.50 / 0.10
+c = 180..900 / 10
+thing = bike | guitar | games console | sofa
+Q: How many hours at {r:2} do I need to work to pay for a {thing} that costs {c}?
+V: answer ceiling({c} / {r})
+A: {ceil(c/r)}
+R: {ceil(c/r)} hours of work.
+R: About {ceil(c/r)} hours and the {thing} is yours.
+Q: and how many {d}-hour shifts do I need to do at the very least?
+V: answer ceiling(ceiling({c} / {r}) / {d})
+A: {ceil(ceil(c/r)/d)}
+R: {ceil(ceil(c/r)/d)} shifts.
+
+=== overtime-for-target
+b = 30..40
+r = 11..18
+x = 30..150 / 10
+let t = b*r + x
+Q: I want {t} this week. My basic is {b} hours at {r} an hour and overtime is time and a half. How many hours of overtime do I need?
+V: answer ceiling(({t} - {b} * {r}) / ({r} * 1.5))
+A: {ceil(x/(r*3/2))}
+R: You need {ceil(x/(r*3/2))} hours of overtime.
+R: {ceil(x/(r*3/2))} hours over and you'll hit it.
+
+=== holiday-accrual
+p = 10.77 | 12.07
+h = 200..900
+Q: My holiday builds up at {p}% of the hours I work. I've done {h} hours so far. How much holiday is that in hours?
+V: answer round({h} * {p}%, 1)
+A: {dec(h*p/100, 1)}
+R: About {dec(h*p/100, 1)} hours of holiday.
+R: You've built up {dec(h*p/100, 1)} hours.
+
+=== dog-walking-week
+n = 2..6
+p = 8..15
+Q: I walk {n:w} dogs, {p} per dog per walk, twice a day, five days a week. What do I make in a week?
+V: answer {n} * {p} * 2 * 5
+A: {n*p*10}
+R: You make {n*p*10} a week.
+R: {n*p*10} a week, plus a lot of fresh air.
+
+=== fortnightly-cleaner
+h = 2..5
+r = 14..22
+also: 26
+Q: Our cleaner comes every fortnight for {h} hours at {r} an hour. What's that over a year, 26 visits?
+V: answer {h} * {r} * 26
+A: {h*r*26}
+R: That's {h*r*26:,} a year.
+R: {h*r*26:,} over the 26 visits.
+
+=== window-cleaner-year
+p = 12..35
+also: 52
+Q: Window cleaner charges {p} and comes every four weeks. Over a year how much is that?
+V: answer {p} * 52 / 4
+A: {p*13}
+R: {p*13} a year.
+R: That's {p*13} over the year.
+
+=== lunch-habit
+p = 3.50..9.50 / 0.10
+w = 44..48
+Q: I spend {p:2} on lunch every workday, five days a week, and I work {w} weeks a year. What does lunch cost me a year?
+V: answer {p} * 5 * {w}
+A: {p*5*w}
+R: Lunch costs you {p*5*w:,} a year.
+R: {p*5*w:,}, that's a lot of sandwiches.
+
+=== season-ticket
+t = 12.00..38.00 / 0.50
+d = 3..5
+s = 150..500 / 10
+if 4*d*t > s
+Q: Return train is {t:2} and I go in {d:w} days a week. A monthly season is {s}. Over four weeks, how much would the season ticket save me?
+V: answer 4 * {d} * {t} - {s}
+A: {4*d*t - s}
+R: The season ticket saves you {4*d*t - s:2}.
+R: {4*d*t - s:2} saved over the four weeks.
+
+=== fuel-week-mpg
+k = 80..400 / 10
+m = 35..60
+p = 1.35..1.80 / 0.01
+also: 4.546
+Q: Drive about {k} miles a week, the car does {m} miles to the gallon, petrol's {p:2} a litre. What's that a week in fuel? A gallon is 4.546 litres.
+V: answer round({k} / {m} * 4.546 * {p}, 2)
+A: {dec(Fraction(k)/m*Fraction('4.546')*p, 2)}
+R: About {dec(Fraction(k)/m*Fraction('4.546')*p, 2):2} a week in fuel.
+R: Roughly {dec(Fraction(k)/m*Fraction('4.546')*p, 2):2} a week.
+
+=== prints-site-fee
+n = 10..80
+p = 15..60 / 5
+f = 5..15
+Q: Sold {n} prints this month at {p} each and the site keeps {f}% as its fee. What do I keep?
+V: answer {n} * {p} * (1 - {f}%)
+A: {n*p*(100 - f)/100}
+R: You keep {n*p*(100 - f)/100:2}.
+R: {n*p*(100 - f)/100:2} after the site's cut.
+
+=== late-invoice-fee
+i = 400..5000 / 50
+f = 2 | 3 | 5 | 8
+Q: My terms say a one-off late fee of {f}%. Client's invoice was {i:,} and they're late. What do they owe now?
+V: answer {i} * (1 + {f}%)
+A: {i*(100 + f)/100}
+R: They owe {i*(100 + f)/100:,} now.
+R: {i*(100 + f)/100:,} with the late fee.
+
+=== day-rate-from-hourly
+r = 25..90 / 5
+h = 7 | 7.5 | 8
+d = 3..5
+Q: If I charge {r} an hour and do {h}-hour days, my day rate is what?
+V: answer {r} * {h}
+A: {r*h}
+R: Your day rate is {r*h:2}.
+R: {r*h:2} a day.
+Q: and for a {d:w}-day week
+V: answer {r} * {h} * {d}
+A: {r*h*d}
+R: {r*h*d:2} for the week.
+
+=== rate-for-target
+t = 30000..90000 / 5000
+w = 40..46
+h = 20..30
+Q: I want to earn {t:,} a year freelancing. I reckon on {w} working weeks with {h} billable hours each. What hourly rate do I need?
+V: answer round({t} / ({w} * {h}), 2)
+A: {dec(t/(w*h), 2)}
+R: You need about {dec(t/(w*h), 2):2} an hour.
+R: Charge at least {dec(t/(w*h), 2):2} an hour.
+
+=== estimated-reading
+a = 200..600
+x = 20..150
+p = 0.22..0.38 / 0.01
+let e = a + x
+Q: The bill was based on an estimate of {e} units but my actual meter reading says {a}. At {p} a unit, how much did they overcharge me?
+V: answer ({e} - {a}) * {p}
+A: {x*p}
+R: They overcharged you {x*p:2}.
+R: {x*p:2} too much.
+
+=== standing-charge-year
+s = 30..65
+Q: Standing charge is {s} pence a day whether I use anything or not. What's that in pounds for a year?
+V: answer {s} * 365 / 100
+A: {s*365/100}
+R: That's £{s*365/100:2} a year.
+R: {s*365/100:2} pounds over the year.
+
+=== broadband-inflation-rise
+b = 22.00..55.00 / 0.50
+i = 2.0..6.0 / 0.1
+x = 3.9 | 3 | 2.5
+Q: Broadband is {b:2} a month and it goes up every April by inflation plus {x}%. Inflation came in at {i}%. New monthly price?
+V: answer round({b} * (1 + {i}% + {x}%), 2)
+A: {dec(b*(100 + i + x)/100, 2)}
+R: The new price is {dec(b*(100 + i + x)/100, 2):2} a month.
+R: It goes to {dec(b*(100 + i + x)/100, 2):2}.
+
+=== deposit-weeks-rent
+r = 700..1800 / 25
+w = 4 | 5 | 6
+also: 52
+Q: Deposit is {w:w} weeks' rent and the rent is {r:,} a month. How big is the deposit?
+V: answer round({r} * 12 / 52 * {w}, 2)
+A: {dec(r*12/52*w, 2)}
+R: The deposit is {dec(r*12/52*w, 2):,}.
+R: You'd need {dec(r*12/52*w, 2):,} up front.
+
+=== weekly-rent-monthly
+p = 120..450 / 5
+also: 52
+Q: The room is advertised at {p} per week. What's that per calendar month?
+V: answer round({p} * 52 / 12, 2)
+A: {dec(p*52/12, 2)}
+R: That's {dec(p*52/12, 2):2} a month.
+R: About {dec(p*52/12, 2):2} per calendar month.
+
+=== savings-interest-months
+a = 1000..15000 / 500
+r = 2.0..5.5 / 0.25
+m = 3..11
+Q: If I leave {a:,} in a savings account paying {r}% a year, simple interest, how much interest will I have after {m:w} months?
+V: answer round({a} * {r}% * {m} / 12, 2)
+A: {dec(a*r/100*m/12, 2)}
+R: About {dec(a*r/100*m/12, 2):2} in interest.
+R: You'd earn {dec(a*r/100*m/12, 2):2}.
+
+=== head-start-saving
+g = 1500..8000 / 100
+h = 200..1200 / 50
+m = 100..450 / 25
+if h < g
+Q: I need {g:,} for a car. I've already got {h} put by and can add {m} a month. How many months until I get there?
+V: answer ceiling(({g} - {h}) / {m})
+A: {ceil((g - h)/m)}
+R: {ceil((g - h)/m)} months.
+R: You'll be there in {ceil((g - h)/m)} months.
+
+=== christmas-weekly
+k = 1..3
+w = 6..14
+g = 250..900 / 25
+Q: {w:w} weeks to Christmas and I'd like {g} for presents and food. How much a week is that?
+V: answer round({g} / {w}, 2)
+A: {dec(g/w, 2)}
+R: Put away {dec(g/w, 2):2} a week.
+R: About {dec(g/w, 2):2} each week.
+Q: if I start {k:w} week{k:s} late?
+V: answer round({g} / ({w} - {k}), 2)
+A: {dec(g/(w - k), 2)}
+R: Then {dec(g/(w - k), 2):2} a week.
+
+=== emergency-fund-gap
+e = 900..2600 / 50
+h = 200..2500 / 50
+if 3*e > h
+Q: Everyone says keep three months of spending as a cushion. Mine's about {e:,} a month and I've got {h:,} saved. How far short am I?
+V: answer 3 * {e} - {h}
+A: {3*e - h}
+R: You're {3*e - h:,} short.
+R: {3*e - h:,} more and you've got the full cushion.
+
+=== esl-salary-tax
+s = 1800..4200 / 100
+t = 18..38
+Q: In my country tax is {t} percent. My salary is {s} per month. After tax how much is left for me?
+V: answer {s} * (100 - {t}) / 100
+A: {s*(100 - t)/100}
+R: You have {s*(100 - t)/100:2} left after tax.
+R: {s*(100 - t)/100:2} a month for you.
+
+=== rent-by-income
+a = 22000..60000 / 1000
+b = 22000..60000 / 1000
+r = 900..2200 / 50
+who = she | he
+Q: I earn {a:,} and {who} earns {b:,}. We've agreed to split the {r} rent in proportion to what we earn. What's my share?
+V: answer round({r} * {a} / ({a} + {b}), 2)
+A: {dec(r*a/(a + b), 2)}
+R: Your share is {dec(r*a/(a + b), 2):2}.
+R: You pay {dec(r*a/(a + b), 2):2} a month.
+
+=== villa-and-car
+v = 1200..4000 / 100
+n = 4..8
+c = 180..450 / 10
+d = 2..3
+Q: Villa is {v:,} for the week, {n:w} of us sharing. Car hire is {c} extra but only the {d:w} drivers are paying for that. What does one of the drivers pay altogether?
+V: answer round({v} / {n} + {c} / {d}, 2)
+A: {dec(v/n + c/d, 2)}
+R: A driver pays {dec(v/n + c/d, 2):2}.
+R: {dec(v/n + c/d, 2):2} each for the drivers.
+Q: and someone who isn't driving
+V: answer round({v} / {n}, 2)
+A: {dec(v/n, 2)}
+R: Non-drivers pay {dec(v/n, 2):2}.
+
+=== takeaway-with-tip
+t = 45.00..160.00 / 0.10
+n = 3..7
+p = 10 | 12 | 15
+Q: Takeaway came to {t:2}, there are {n:w} of us, and we're adding {p}% for the driver. What does each of us put in?
+V: answer round({t} * (1 + {p}%) / {n}, 2)
+A: {dec(t*(100 + p)/100/n, 2)}
+R: Each of you puts in {dec(t*(100 + p)/100/n, 2):2}.
+R: {dec(t*(100 + p)/100/n, 2):2} a head.
+Q: forget the tip, just the food split
+V: answer round({t} / {n}, 2)
+A: {dec(t/n, 2)}
+R: {dec(t/n, 2):2} each without the tip.
+
+=== late-move-in-bill
+b = 180.00..420.00 / 0.01
+d = 20..70
+Q: Quarterly energy bill is {b:2} for 90 days. The other two have been here all 90, I only moved in for the last {d}. What's my fair share if we go by days?
+V: answer round({b} * {d} / (2 * 90 + {d}), 2)
+A: {dec(b*d/(180 + d), 2)}
+R: Your fair share is {dec(b*d/(180 + d), 2):2}.
+R: Going by days, you owe {dec(b*d/(180 + d), 2):2}.
+
+=== oil-tank-top-up
+c = 1000 | 1200 | 1800 | 2500
+p = 10..40 / 5
+o = 55..95
+Q: Heating oil tank holds {c} litres and it's {p}% full. Oil's {o} pence a litre. What will it cost to fill it up, in pounds?
+V: answer round({c} * (1 - {p}%) * {o} / 100, 2)
+A: {dec(c*(100 - p)/100*o/100, 2)}
+R: Filling it costs about £{dec(c*(100 - p)/100*o/100, 2):2}.
+R: {dec(c*(100 - p)/100*o/100, 2):,} pounds to top it up.
+
+=== day-night-tariff
+d = 25..38
+n = 9..16
+a = 120..400
+b = 60..300
+Q: We're on a two rate tariff, day units {d}p and night units {n}p. This month: {a} kWh day, {b} kWh night. Bill in pounds?
+V: answer round(({a} * {d} + {b} * {n}) / 100, 2)
+A: {dec((a*d + b*n)/100, 2)}
+R: The bill is £{dec((a*d + b*n)/100, 2):2}.
+R: {dec((a*d + b*n)/100, 2):2} pounds.
+
+=== single-person-council-tax
+t = 1400..2600
+Q: Council tax is {t:,} a year but I live alone so I get 25% off. Paid over ten months, what's each payment?
+V: answer round({t} * (1 - 25%) / 10, 2)
+A: {dec(t*3/4/10, 2)}
+R: Each payment is {dec(t*3/4/10, 2):2}.
+R: {dec(t*3/4/10, 2):2} a month for ten months.
+
+=== target-percent-hit
+t = 40000..120000 / 5000
+s = 15000..110000 / 500
+if s < t
+Q: Quarter target is {t:,} and I'm at {s:,}. What percent of target have I hit?
+V: answer round({s} / {t} * 100, 1)
+A: {dec(s/t*100, 1)}
+R: You've hit {dec(s/t*100, 1)}%.
+R: {dec(s/t*100, 1)}% of the way there.
+Q: and how much more do I need to sell
+V: answer {t} - {s}
+A: {t - s}
+R: {t - s:,} more.
+R: Sell another {t - s:,} and you've made it.
+
+=== commission-above-threshold
+c = 5..15
+a = 5000..20000 / 1000
+s = 22000..60000 / 500
+Q: I only earn commission on sales above {a:,}, and it's {c}%. This month I sold {s:,}. How much commission?
+V: answer ({s} - {a}) * {c}%
+A: {(s - a)*c/100}
+R: Your commission is {(s - a)*c/100:,}.
+R: {(s - a)*c/100:,} this month.
+
+=== tiered-commission
+s = 11000..40000 / 500
+Q: 5% on the first 10,000 I sell and 8% on anything past that. I sold {s:,}. What's my commission?
+V: answer 10000 * 5% + ({s} - 10000) * 8%
+A: {500 + (s - 10000)*8/100}
+R: Your commission is {500 + (s - 10000)*8/100:,}.
+R: {500 + (s - 10000)*8/100:,} in total.
+Q: and if it was 8% on the lot?
+V: answer {s} * 8%
+A: {s*8/100}
+R: Then {s*8/100:,}.
+
+=== waiter-night
+p = 10.50..13.00 / 0.10
+h = 4..9
+t = 20..120 / 5
+Q: Did {h} hours at the restaurant tonight, {p:2} an hour plus {t} in tips. What did I make?
+V: answer {h} * {p} + {t}
+A: {h*p + t}
+R: You made {h*p + t:2} tonight.
+R: {h*p + t:2}, tips included.
+
+=== night-premium
+r = 13.00..22.00 / 0.50
+x = 15 | 20 | 25 | 30
+n = 2..5
+h = 10 | 11 | 12
+Q: Nights pay {x}% more than my day rate, which is {r:2}. I did {n:w} nights of {h} hours. What's my night pay?
+V: answer round({r} * (1 + {x}%) * {n} * {h}, 2)
+A: {dec(r*(100 + x)/100*n*h, 2)}
+R: Your night pay is {dec(r*(100 + x)/100*n*h, 2):2}.
+R: {dec(r*(100 + x)/100*n*h, 2):2} for the {n:w} nights.
+
+=== babysitting-evening
+t = 5 | 10 | 15
+r = 8..14
+s = 1080..1200 / 30
+d = 180..300 / 30
+let e = s + d
+if e < 1440
+Q: Babysat from {s:T} to {e:T}, they pay {r} an hour. How much do I get?
+V: let hours = (time({e//60}, {e%60}) - time({s//60}, {s%60})) / 1 h
+  answer hours * {r}
+A: {d/60*r}
+R: You get {d/60*r:2}.
+R: {d/60*r:2} for the evening.
+Q: they gave me {t} extra as a tip, so total?
+V: let hours = (time({e//60}, {e%60}) - time({s//60}, {s%60})) / 1 h
+  answer hours * {r} + {t}
+A: {d/60*r + t}
+R: {d/60*r + t:2} with the tip.
+
+=== strawberry-picking
+k = 6..18
+p = 0.80..1.60 / 0.05
+h = 5..10
+k2 = 19..24
+Q: Picking strawberries this summer. I manage about {k} kg an hour and they pay {p:2} a kilo. A day of {h} hours gets me how much?
+V: answer {k} * {p} * {h}
+A: {k*p*h}
+R: About {k*p*h:2} for the day.
+R: A day of {h} hours gets you {k*p*h:2}.
+Q: what if I get quicker, {k2} kg an hour
+V: answer {k2} * {p} * {h}
+A: {k2*p*h}
+R: Then it's {k2*p*h:2} a day.
+
+=== parcels-net
+p = 0.90..1.60 / 0.05
+n = 80..180
+f = 15..45
+Q: Delivery round today, {n} parcels at {p:2} a drop. Fuel cost me {f}. What did I actually clear?
+V: answer {n} * {p} - {f}
+A: {n*p - f}
+R: You cleared {n*p - f:2}.
+R: {n*p - f:2} after fuel.
+
+=== app-hourly
+e = 180..620 / 5
+h = 15..42
+Q: Made {e} on the delivery app this week and it took {h} hours online. Per hour that's?
+V: answer round({e} / {h}, 2)
+A: {dec(e/h, 2)}
+R: That's about {dec(e/h, 2):2} an hour.
+R: {dec(e/h, 2):2} per hour.
+
+=== minimum-wage-short
+m = 10.40..12.60 / 0.01
+h = 15..40
+x = 10..80
+let g = dec(m*h, 2) - x
+Q: My boss paid me {g:2} for {h} hours. The minimum wage is {m:2} an hour. How much short am I?
+V: answer {m} * {h} - {g}
+A: {m*h - g}
+R: You're {m*h - g:2} short.
+R: They owe you another {m*h - g:2}.
+
+=== payslip-missing-hours
+h = 20..38
+x = 2..8
+r = 11.00..18.50 / 0.10
+let a = h + x
+Q: payslip says {h} hours but I actually did {a}. at {r:2} an hour, how much are they missing?
+V: answer ({a} - {h}) * {r}
+A: {x*r}
+R: They're missing {x*r:2}.
+R: {x*r:2} short on this payslip.
+
+=== holiday-left-to-book
+t = 25..33
+u = 5..14
+b = 2..8
+Q: I get {t} days off a year. Taken {u} already and there's {b:w} more booked for the summer. How many can I still book?
+V: answer {t} - {u} - {b}
+A: {t - u - b}
+R: You can still book {t - u - b} days.
+R: {t - u - b} days left to book.
+
+=== pro-rata-salary
+s = 24000..48000 / 500
+h = 15..30
+Q: Full time is {s:,} for 37.5 hours. I'd be doing {h}. What's the pro rata salary?
+V: answer round({s} * {h} / 37.5, 2)
+A: {dec(s*h/Fraction('37.5'), 2)}
+R: Pro rata that's {dec(s*h/Fraction('37.5'), 2):,}.
+R: {dec(s*h/Fraction('37.5'), 2):,} a year for {h} hours.
+
+=== pro-rata-holiday
+d = 25..30
+k = 2..4
+Q: Full timers get {d} days holiday for a five day week. I work {k:w} days. How many do I get?
+V: answer round({d} * {k} / 5, 1)
+A: {dec(d*k/5, 1)}
+R: You get {dec(d*k/5, 1)} days.
+R: {dec(d*k/5, 1)} days of holiday.
+
+=== dollars-to-yen
+a = 200..1500 / 50
+r = 140.0..160.0 / 0.5
+Q: Trip to Tokyo, taking {a} dollars. Today's rate is {r} yen per dollar. How many yen?
+V: answer {a} USD * {r} JPY/USD
+A: {a*r} JPY
+R: That's {a*r:,} yen.
+R: You'll have {a*r:,} yen.
+
+=== euros-for-dollars
+d = 200..900 / 50
+r = 1.05..1.15 / 0.01
+Q: one euro is {r} dollars at the bank. I need {d} dollars for the trip, how many euros do I have to change?
+V: answer round({d} / {r}, 2)
+A: {dec(d/r, 2)}
+R: Change {dec(d/r, 2):2} euros.
+R: About €{dec(d/r, 2):2}.
+
+=== oslo-jacket
+k = 1200..3500 / 50
+r = 0.070..0.080 / 0.001
+Q: Saw a jacket in Oslo for {k} kr. One krone is about {r} pounds. In pounds?
+V: answer round({k} * {r}, 2)
+A: {dec(k*r, 2)}
+R: About £{dec(k*r, 2):2}.
+R: That's {dec(k*r, 2):2} pounds.
+
+=== potato-sacks
+k = 30..90
+d = 5 | 6 | 7
+s = 20 | 25
+Q: The chip shop goes through {k} kg of potatoes a day and we're open {d:w} days a week. They come in {s} kg sacks. How many sacks do I order for the week?
+V: answer ceiling({k} * {d} / {s})
+A: {ceil(k*d/s)}
+R: Order {ceil(k*d/s)} sacks.
+R: {ceil(k*d/s)} sacks will cover the week.
+
+=== cake-slices
+s = 8 | 10 | 12 | 16
+n = 30..140
+Q: Every cake gets cut into {s} slices and the cafe sells about {n} slices a day. How many cakes do I bake each morning so we don't run out?
+V: answer ceiling({n} / {s})
+A: {ceil(n/s)}
+R: Bake {ceil(n/s)} cakes.
+R: {ceil(n/s)} cakes a morning.
+
+=== mug-order-cost
+n = 6..40
+c = 3.20..7.80 / 0.10
+p = 4.50..12.00 / 0.50
+q = 12..22
+Q: Order came in for {n} mugs. Each mug costs me {c:2} to make, and postage is {p:2} for the whole order. My cost for it?
+V: answer {n} * {c} + {p}
+A: {n*c + p}
+R: Your cost is {n*c + p:2}.
+R: {n*c + p:2} to make and send.
+Q: I'm charging {q:2} a mug and nothing for postage, so profit?
+V: answer {n} * {q} - ({n} * {c} + {p})
+A: {n*q - n*c - p}
+R: Your profit is {n*q - n*c - p:2}.
+R: {n*q - n*c - p:2} profit on the order.
+
+=== end-of-season-coat
+p = 60..280 / 5
+d = 20..60 / 10
+thing = coat | pair of boots | jacket | rain mac
+Q: Everything's {d}% off at the end of season. The {thing} I wanted was {p}. What's it now?
+V: answer {p} * (1 - {d}%)
+A: {p*(100 - d)/100}
+R: It's {p*(100 - d)/100:2} now.
+R: Down to {p*(100 - d)/100:2}.
+
+=== case-profit
+k = 6 | 12 | 24
+c = 6.00..30.00 / 0.50
+p = 1.20..4.50 / 0.10
+if k*p > c
+Q: I buy a case of {k} for {c:2} and sell each one at {p:2}. Profit per case?
+V: answer {k} * {p} - {c}
+A: {k*p - c}
+R: {k*p - c:2} profit per case.
+R: You make {k*p - c:2} on every case.
+
+=== full-days-of-stock
+s = 100..900
+u = 12..60
+Q: How many full days will {s} units of stock last if we sell {u} a day?
+V: answer floor({s} / {u})
+A: {s//u}
+R: {s//u} full days.
+R: It lasts {s//u} full days.
+
+=== weekly-wage-hourly
+w = 380..720 / 5
+h = 30..42
+Q: Wage is {w} for a {h} hour week. What's my hourly rate?
+V: answer round({w} / {h}, 2)
+A: {dec(w/h, 2)}
+R: About {dec(w/h, 2):2} an hour.
+R: Your hourly rate is {dec(w/h, 2):2}.
+
+=== two-jobs-week
+a = 10..30
+p = 10.50..14.00 / 0.10
+b = 6..20
+q = 11.00..17.00 / 0.10
+Q: Job one: {a} hours at {p:2}. Job two: {b} hours at {q:2}. What's my total for the week?
+V: answer {a} * {p} + {b} * {q}
+A: {a*p + b*q}
+R: Your total is {a*p + b*q:2}.
+R: {a*p + b*q:2} across both jobs.
+
+=== nursery-month
+p = 45..95
+d = 2..5
+Q: Nursery charges {p} a day and she goes {d:w} days a week. Over a four week month?
+V: answer {p} * {d} * 4
+A: {p*d*4}
+R: That's {p*d*4} for the month.
+R: {p*d*4} over four weeks.
+
+=== direct-debit-credit
+d = 90..220 / 5
+u = 900..2400 / 10
+if 12*d > u
+Q: I've paid a {d} direct debit every month this year and my actual usage for the year came to {u:,}. How much credit have I built up?
+V: answer 12 * {d} - {u}
+A: {12*d - u}
+R: You've built up {12*d - u:,} in credit.
+R: {12*d - u:,} in credit, ask for it back.
+
+=== water-per-head
+w = 380..900 / 10
+n = 3..6
+Q: Water rates are {w} a year and there are {n:w} of us in the house. Per person per month?
+V: answer round({w} / {n} / 12, 2)
+A: {dec(Fraction(w)/n/12, 2)}
+R: About {dec(Fraction(w)/n/12, 2):2} each a month.
+R: {dec(Fraction(w)/n/12, 2):2} per person per month.
+
+=== insurance-monthly-extra
+a = 350..1200 / 10
+p = 5..15
+Q: Car insurance is {a} paid annually, or monthly with {p}% added on. What would the monthly payment be?
+V: answer round({a} * (1 + {p}%) / 12, 2)
+A: {dec(a*(100 + p)/100/12, 2)}
+R: The monthly payment would be {dec(a*(100 + p)/100/12, 2):2}.
+R: {dec(a*(100 + p)/100/12, 2):2} a month.
+Q: so how much extra in total for going monthly
+V: answer {a} * {p}%
+A: {a*p/100}
+R: {a*p/100:2} extra over the year.
+
+=== eggs-by-dozen
+n = 40..140
+p = 2.50..4.50 / 0.10
+Q: The hens lay about {n} eggs a week and I sell them by the dozen at the gate, {p:2} a dozen. If every full dozen sells, what do I take in a week?
+V: answer floor({n} / 12) * {p}
+A: {(n//12)*p}
+R: You take {(n//12)*p:2} a week.
+R: {(n//12)*p:2} from the full dozens.
+Q: and how many eggs are left over for us
+V: answer {n} mod 12
+A: {n % 12}
+R: {n % 12} eggs left for you.
+R: You keep {n % 12}.
+
+=== fortnightly-pay-month
+p = 900..2200 / 10
+Q: I'm paid {p:,} every fortnight, 26 paydays a year. What's that per month on average?
+V: answer round({p} * 26 / 12, 2)
+A: {dec(p*26/12, 2)}
+R: About {dec(p*26/12, 2):,} a month.
+R: On average {dec(p*26/12, 2):,} per month.
+
+=== move-in-money
+r = 600..1500 / 25
+Q: To move in they want the first month's rent plus half a month's rent as deposit. Rent is {r}. How much do I need on the day?
+V: answer {r} + {r} / 2
+A: {r*3/2}
+R: You need {r*3/2:,} on the day.
+R: {r*3/2:,} to get the keys.
+
+=== couple-hours-extra
+n = 2..5
+r = 11.00..19.00 / 0.50
+Q: stayed two hours late on each of {n:w} days this week, paid at my usual {r:2}. how much extra is that?
+V: answer 2 * {n} * {r}
+A: {2*n*r}
+R: That's {2*n*r:2} extra.
+R: {2*n*r:2} more this week.
+
+=== two-and-a-half-days
+d = 180..450 / 10
+Q: The fitting took two and a half days at {d} a day. What do I charge?
+V: answer 2.5 * {d}
+A: {d*5/2}
+R: Charge {d*5/2:2}.
+R: {d*5/2:2} for the job.
+
+=== bracelets-twice
+n = 15..60
+p = 6..18
+Q: Sold {n} bracelets last month. This month I sold twice as many, still {p} each. What did this month bring in?
+V: answer {n} * 2 * {p}
+A: {2*n*p}
+R: This month brought in {2*n*p}.
+R: {2*n*p}, nice jump.
+
+=== quarter-off-sale
+p = 40..240 / 4
+thing = rug | lamp | desk chair | kettle
+Q: The {thing} is {p} but there's a quarter off this weekend. What would I pay?
+V: answer {p} - {p} * 0.25
+A: {p*3/4}
+R: You'd pay {p*3/4:2}.
+R: {p*3/4:2} with a quarter off.
+
+=== days-and-a-half-day
+n = 2..5
+d = 160..400 / 10
+Q: Week's work for the client: {n:w} full days and one half day. My day rate is {d} and a half day is charged at half that. Invoice amount?
+V: answer {n} * {d} + {d} * 0.5
+A: {n*d + d/2}
+R: Invoice {n*d + d/2:2}.
+R: The invoice comes to {n*d + d/2:2}.
+
+=== gas-three-months
+b = 120.00..480.00 / 0.01
+Q: gas bill came in at {b:2} for the last three months. what's that per month?
+V: answer round({b} / 3, 2)
+A: {dec(b/3, 2)}
+R: About {dec(b/3, 2):2} a month.
+R: {dec(b/3, 2):2} per month.
+
+=== dozen-chairs-vat
+p = 25..120 / 5
+thing = chairs | stools | tables | lamps
+Q: Ordering a dozen {thing} for the cafe at {p} each, plus VAT at 20%. Total?
+V: answer 12 * {p} * (1 + 20%)
+A: {12*p*6/5}
+R: The total is {12*p*6/5:,}.
+R: {12*p*6/5:,} with VAT.
+
+=== freelance-income-drop
+a = 30000..70000 / 500
+x = 2000..15000 / 500
+let b = a - x
+Q: Freelance income was {a:,} last year and only {b:,} this year. What's the percentage drop?
+V: answer round(({a} - {b}) / {a} * 100, 1)
+A: {dec(x/a*100, 1)}
+R: That's a drop of {dec(x/a*100, 1)}%.
+R: Down {dec(x/a*100, 1)}%.
+
+=== car-share-petrol
+k = 18..60
+d = 3..5
+p = 12..25
+Q: Three of us car share to work, {k} miles there and back, {d:w} days a week. Petrol works out at {p} pence a mile and we split it three ways. My share a week in pounds?
+V: answer round({k} * {d} * {p} / 3 / 100, 2)
+A: {dec(k*d*p/300, 2)}
+R: Your share is £{dec(k*d*p/300, 2):2} a week.
+R: {dec(k*d*p/300, 2):2} pounds each a week.
+
+=== family-plan-share
+f = 14.99..24.99 / 1
+n = 3..6
+Q: Family plan for music is {f:2} a month and {n:w} of us share it. Per person per year?
+V: answer round({f} * 12 / {n}, 2)
+A: {dec(f*12/n, 2)}
+R: {dec(f*12/n, 2):2} each a year.
+R: About {dec(f*12/n, 2):2} per person per year.
+
+=== brother-loan-weeks
+a = 200..1200 / 50
+p = 15..60 / 5
+who = brother | sister | mate | dad
+Q: Borrowed {a} off my {who}, paying back {p} a week. How many weeks till we're square?
+V: answer ceiling({a} / {p})
+A: {ceil(a/p)}
+R: {ceil(a/p)} weeks.
+R: You'll be square after {ceil(a/p)} weeks.
+Q: what's the last payment then?
+V: answer {a} - (ceiling({a} / {p}) - 1) * {p}
+A: {a - (ceil(a/p) - 1)*p}
+R: The last payment is {a - (ceil(a/p) - 1)*p}.
+
+=== loan-interest-share
+a = 2000..15000 / 500
+x = 150..3000 / 50
+let t = a + x
+Q: Borrowed {a:,}, total to repay is {t:,}. What percent of the loan is the interest?
+V: answer round(({t} - {a}) / {a} * 100, 1)
+A: {dec(x/a*100, 1)}
+R: The interest is {dec(x/a*100, 1)}% of the loan.
+R: {dec(x/a*100, 1)}%.
+
+=== card-minimum
+b = 300..4000 / 10
+m = 2 | 3 | 5
+Q: Card statement: minimum payment is {m}% of the balance or 25, whichever is higher. Balance is {b:,}. What's the minimum?
+V: answer max({b} * {m}%, 25)
+A: {max(b*m/100, 25)}
+R: The minimum is {max(b*m/100, 25):2}.
+R: You need to pay at least {max(b*m/100, 25):2}.
+
+=== salary-rise-new
+s = 22000..65000 / 500
+p = 2..8
+Q: Just heard I'm getting {p}% more on my {s:,}! What's the new salary?
+V: answer {s} * (1 + {p}%)
+A: {s*(100 + p)/100}
+R: Your new salary is {s*(100 + p)/100:,}, congratulations!
+R: {s*(100 + p)/100:,} a year now.
+Q: how much more a month is that
+V: answer round({s} * {p}% / 12, 2)
+A: {dec(s*p/100/12, 2)}
+R: About {dec(s*p/100/12, 2):2} more a month, before tax.
+
+=== rent-arrears
+m = 2..4
+r = 500..1100 / 25
+x = 100..900 / 50
+if x < m*r
+Q: Missed {m:w} months of rent at {r} and I've paid {x} back since. What do I still owe?
+V: answer {m} * {r} - {x}
+A: {m*r - x}
+R: You still owe {m*r - x:,}.
+R: {m*r - x:,} left to pay.
+
+=== service-charge-monthly
+s = 1200..3200 / 50
+g = 150..400 / 50
+Q: Flat comes with a service charge of {s:,} a year and ground rent of {g}. Monthly, what should I set aside?
+V: answer round(({s} + {g}) / 12, 2)
+A: {dec((s + g)/12, 2)}
+R: Set aside {dec((s + g)/12, 2):2} a month.
+R: {dec((s + g)/12, 2):2} each month covers both.
+
+=== soap-batches
+b = 12 | 18 | 24 | 30
+n = 60..250
+c = 18..45
+Q: One batch of soap makes {b} bars. I need {n} bars for the Christmas market. How many batches?
+V: answer ceiling({n} / {b})
+A: {ceil(n/b)}
+R: {ceil(n/b)} batches.
+R: Make {ceil(n/b)} batches.
+Q: each batch costs me {c} in oils and stuff, what's the total
+V: answer ceiling({n} / {b}) * {c}
+A: {ceil(n/b)*c}
+R: {ceil(n/b)*c} in total.
+
+=== oven-rolls-hour
+k = 2..6
+t = 12 | 15 | 20 | 24
+m = 15 | 20 | 30
+Q: Oven takes {k:w} trays, {t} rolls a tray, and a bake is {m} minutes. Rolls per hour if it never stops?
+V: answer 60 / {m} * {k} * {t}
+A: {60//m*k*t}
+R: {60//m*k*t} rolls an hour.
+R: You can turn out {60//m*k*t} an hour.
+
+=== print-job-minutes
+p = 20..60 / 5
+n = 300..2500 / 50
+Q: printer does {p} pages a minute, the job is {n} pages. how many minutes?
+V: answer ceiling({n} / {p})
+A: {ceil(n/p)}
+R: About {ceil(n/p)} minutes.
+R: {ceil(n/p)} minutes, time for a coffee.
+
+=== three-staff-wages
+a = 10..40
+b = 10..40
+c = 10..40
+r = 11.50..14.00 / 0.10
+Q: Three staff this week: Ali did {a} hours, Bea {b}, Cal {c}. All on {r:2}. What's the wage bill?
+V: answer ({a} + {b} + {c}) * {r}
+A: {(a + b + c)*r}
+R: The wage bill is {(a + b + c)*r:2}.
+R: {(a + b + c)*r:2} for the three of them.
+
+=== employer-cost
+s = 22000..50000 / 500
+p = 3..6
+n = 10.0..15.0 / 0.5
+Q: Hiring someone on {s:,}. On top I pay {p}% employer pension and about {n}% in NI. Total cost to me?
+V: answer {s} * (1 + {p}% + {n}%)
+A: {s*(100 + p + n)/100}
+R: They'd cost you {s*(100 + p + n)/100:,} a year.
+R: {s*(100 + p + n)/100:,} all in.
+
+=== sunday-swap
+h = 5..10
+r = 11.00..17.00 / 0.50
+Q: I swapped my Sunday shift, which is double time, for a Tuesday at normal rate. Both {h} hours, my normal rate is {r:2}. How much less am I earning for it?
+V: answer {h} * {r} * 2 - {h} * {r}
+A: {h*r}
+R: You're earning {h*r:2} less.
+R: {h*r:2} less for the swap.
+
+=== zero-hours-average
+a = 8..40
+b = 8..40
+c = 8..40
+d = 8..40
+r = 10.50..13.50 / 0.10
+Q: zero hours contract, the last four weeks were {a}, {b}, {c} and {d} hours. what's my average week?
+V: answer ({a} + {b} + {c} + {d}) / 4
+A: {(a + b + c + d)/4}
+R: Your average is {(a + b + c + d)/4} hours a week.
+R: {(a + b + c + d)/4} hours on average.
+Q: and in money at {r:2} an hour?
+V: answer round(({a} + {b} + {c} + {d}) / 4 * {r}, 2)
+A: {dec((a + b + c + d)/4*r, 2)}
+R: About {dec((a + b + c + d)/4*r, 2):2} a week.
+
+=== minutes-over-daily
+m = 15 | 20 | 30 | 45
+n = 3..6
+r = 11.00..20.00 / 0.50
+Q: I've been staying {m} minutes over every day, {n:w} days now, and they say they'll pay it at {r:2} an hour. How much extra do I get?
+V: answer round({m} / 60 * {n} * {r}, 2)
+A: {dec(Fraction(m, 60)*n*r, 2)}
+R: You get {dec(Fraction(m, 60)*n*r, 2):2} extra.
+R: {dec(Fraction(m, 60)*n*r, 2):2} for the extra minutes.
+
+=== clock-in-out
+s = 450..570 / 15
+d = 480..600 / 15
+b = 30 | 45 | 60
+let e = s + d
+Q: Clocked in at {s:t} and out at {e:t}, with a {b} minute lunch that isn't paid. Paid hours today?
+V: answer time({e//60}, {e%60}) - time({s//60}, {s%60}) - {b} min in h
+A: {(d - b)/60} h
+R: {(d - b)/60} paid hours today.
+R: You're paid for {(d - b)/60} hours.
+
+=== overnight-shift-pay
+s = 1260..1380 / 30
+d = 480..600 / 30
+r = 12.00..18.00 / 0.50
+let e = (s + d) % 1440
+Q: Night porter shift starts at {s:T} and I finish at {e:T}. Pay is {r:2} an hour. What's one shift worth?
+V: let hours = (time({e//60}, {e%60}) - time({s//60}, {s%60}) + 24 h) / 1 h
+  answer hours * {r}
+A: {d/60*r}
+R: One shift is worth {d/60*r:2}.
+R: {d/60*r:2} a night.
+
+=== quarter-to-tax
+s = 24000..60000 / 1200
+Q: On {s:,} a year, and roughly a quarter goes in tax and the rest of the deductions. What's left each month?
+V: answer {s} * (1 - 0.25) / 12
+A: {s*3/4/12}
+R: About {s*3/4/12:,} a month.
+R: Roughly {s*3/4/12:,} each month.
+
+=== rent-or-buy-gap
+r = 900..1800 / 25
+m = 600..1300 / 25
+s = 50..250 / 10
+if r > m + s
+Q: Renting costs me {r} a month. Buying the same flat would be a mortgage of {m} plus {s} for insurance and service charge. How much more a year am I paying by renting?
+V: answer ({r} - ({m} + {s})) * 12
+A: {12*(r - m - s)}
+R: Renting costs you {12*(r - m - s):,} more a year.
+R: {12*(r - m - s):,} a year more by renting.
+
+=== office-per-square-metre
+r = 12000..60000 / 500
+a = 40..300 / 5
+Q: Office space: {r:,} a year for {a} square metres. What's that per square metre?
+V: answer round({r} / {a}, 2)
+A: {dec(Fraction(r)/a, 2)}
+R: {dec(Fraction(r)/a, 2):2} per square metre a year.
+R: About {dec(Fraction(r)/a, 2):2} a square metre.
+
+=== rent-cap-check
+r = 800..1600 / 50
+c = 3 | 5 | 6
+x = 10..90 / 5
+let n = r*(100 + c)/100 + x
+Q: Rent rises are capped at {c}% a year here. I pay {r} and the landlord wants {n:2}. By how much is that over the cap?
+V: answer {n} - {r} * (1 + {c}%)
+A: {x}
+R: It's {x} over the cap.
+R: {x} more than the cap allows.
+
+=== others-send-me
+e = 40.00..130.00 / 0.01
+w = 25 | 30 | 35 | 45
+n = 3..5
+Q: I paid the electric ({e:2}) and the Wi-Fi ({w}) for the house. There are {n:w} of us. How much should each of the others send me?
+V: answer round(({e} + {w}) / {n}, 2)
+A: {dec((e + w)/n, 2)}
+R: Each of them should send you {dec((e + w)/n, 2):2}.
+R: {dec((e + w)/n, 2):2} from each of the others.
+
+=== stag-still-owed
+t = 2400..6000 / 100
+n = 8..16
+d = 50..150 / 25
+Q: Stag weekend comes to {t:,} for {n} of us, everyone's put down a {d} deposit already. What does each person still owe?
+V: answer round({t} / {n} - {d}, 2)
+A: {dec(Fraction(t)/n - d, 2)}
+R: Each person still owes {dec(Fraction(t)/n - d, 2):2}.
+R: {dec(Fraction(t)/n - d, 2):2} each to go.
+Q: and the full cost per person?
+V: answer round({t} / {n}, 2)
+A: {dec(Fraction(t)/n, 2)}
+R: {dec(Fraction(t)/n, 2):2} per person in all.
+
+=== school-trip-weekly
+c = 250..900 / 10
+d = 25..100 / 25
+w = 8..20
+Q: The school trip is {c}, I paid the {d} deposit, and the rest is due in {w} weeks. How much a week do I need to put by?
+V: answer round(({c} - {d}) / {w}, 2)
+A: {dec((c - d)/w, 2)}
+R: Put by {dec((c - d)/w, 2):2} a week.
+R: About {dec((c - d)/w, 2):2} each week.
+
+=== washing-machine-year
+k = 0.6..1.5 / 0.1
+n = 3..9
+p = 18..34
+also: 52
+Q: Our washing machine uses about {k} kWh a load and we do {n:w} loads a week. Electricity is {p}p a kWh. What does it cost a year, in pounds?
+V: answer round({k} * {n} * 52 * {p} / 100, 2)
+A: {dec(k*n*52*p/100, 2)}
+R: About £{dec(k*n*52*p/100, 2):2} a year.
+R: {dec(k*n*52*p/100, 2):2} pounds a year in washing.
+
+=== readings-average-month
+a = 20000..40000
+x = 180..450
+y = 180..450
+let b = a + x
+let c = b + y
+Q: Meter readings on the first of January, February and March were {a}, {b} and {c}. On average how many units did we use a month?
+V: answer ({c} - {a}) / 2
+A: {(x + y)/2}
+R: {(x + y)/2} units a month on average.
+R: On average {(x + y)/2} units a month.
+
+=== effective-tax-rate
+s = 20000..90000 / 500
+t = 1500..20000 / 50
+if t < s/3
+Q: I paid {t:,} in tax on {s:,} last year. What's my effective tax rate?
+V: answer round({t} / {s} * 100, 1)
+A: {dec(t/s*100, 1)}
+R: Your effective rate is {dec(t/s*100, 1)}%.
+R: About {dec(t/s*100, 1)}%.
+
+=== flat-rate-vat
+s = 6000..40000 / 100
+f = 10.5 | 12.5 | 14.5 | 16.5
+Q: Quarter's sales came to {s:,} including VAT. On the flat rate scheme I hand over {f}% of that. What do I pay?
+V: answer {s} * {f}%
+A: {s*f/100}
+R: You pay {s*f/100:,}.
+R: {s*f/100:,} goes to the tax office.
+
+=== original-price-before-sale
+p = 30..300
+d = 20 | 25 | 30 | 40 | 50
+Q: Paid {p} for a coat in the sale, it said {d}% off. What was it before?
+V: answer round({p} / (1 - {d}%), 2)
+A: {dec(p/(1 - Fraction(d, 100)), 2)}
+R: It was {dec(p/(1 - Fraction(d, 100)), 2):2} before.
+R: The full price was {dec(p/(1 - Fraction(d, 100)), 2):2}.
+
+=== bulk-discount
+p = 2.50..12.00 / 0.50
+d = 10 | 15 | 20
+k = 20 | 50 | 100
+x = 0..80
+let n = k + x
+thing = T-shirts | notebooks | tote bags | water bottles
+Q: {thing} are {p:2} each, or {d}% off if you buy {k} or more. We want {n}. What's the bill?
+V: answer round({n} * {p} * (1 - {d}%), 2)
+A: {dec(n*p*(100 - d)/100, 2)}
+R: The bill is {dec(n*p*(100 - d)/100, 2):,}.
+R: {dec(n*p*(100 - d)/100, 2):,} with the bulk discount.
+Q: what would it be without the discount
+V: answer {n} * {p}
+A: {n*p}
+R: Without it, {n*p:,}.
+
+=== supplier-rise-passed-on
+c = 1.20..6.00 / 0.10
+a = 4..15
+m = 0.80..3.00 / 0.10
+Q: My supplier just put prices up {a}%. A tub used to cost me {c:2} and I keep my profit at {m:2} a tub. What should I sell at now?
+V: answer round({c} * (1 + {a}%) + {m}, 2)
+A: {dec(c*(100 + a)/100 + m, 2)}
+R: Sell at {dec(c*(100 + a)/100 + m, 2):2}.
+R: {dec(c*(100 + a)/100 + m, 2):2} a tub keeps your profit the same.
+
+=== most-to-pay-for-stock
+p = 10..80
+m = 30 | 40 | 50 | 60
+Q: I sell these at {p} and I want a {m}% margin on the selling price. What's the most I can pay for each one?
+V: answer {p} * (1 - {m}%)
+A: {p*(100 - m)/100}
+R: Pay no more than {p*(100 - m)/100:2}.
+R: {p*(100 - m)/100:2} at most.
+
+=== jars-for-the-fair
+t = 80..400
+d = 4..14
+Q: Need {t} jars of chutney ready for the fair in {d:w} days. How many a day do I have to make?
+V: answer ceiling({t} / {d})
+A: {ceil(t/d)}
+R: Make {ceil(t/d)} a day.
+R: {ceil(t/d)} jars a day gets you there.
+
+=== lunch-covers
+s = 20..80
+k = 2 | 3
+a = 9.00..24.00 / 0.50
+Q: We've {s} seats, at lunch we turn each table {k:w} times, and people spend about {a:2} each. What's a full lunch worth?
+V: answer {s} * {k} * {a}
+A: {s*k*a}
+R: A full lunch is worth {s*k*a:,}.
+R: About {s*k*a:,}.
+
+=== salon-chair-rent
+n = 5..12
+p = 25..60 / 5
+d = 4..6
+c = 120..300 / 10
+Q: I do about {n:w} cuts a day at {p} each, {d:w} days a week, and the chair rent is {c} a week. What do I keep each week?
+V: answer {n} * {p} * {d} - {c}
+A: {n*p*d - c}
+R: You keep {n*p*d - c:,} a week.
+R: {n*p*d - c:,} after the chair rent.
+
+=== pitch-share-of-takings
+f = 20..80 / 5
+t = 200..1200 / 10
+Q: Pitch cost {f} and I took {t} today. What percent of the takings went on the pitch?
+V: answer round({f} / {t} * 100, 1)
+A: {dec(Fraction(f)/t*100, 1)}
+R: {dec(Fraction(f)/t*100, 1)}% went on the pitch.
+R: About {dec(Fraction(f)/t*100, 1)}%.
+
+=== bank-vs-airport
+g = 200..1000 / 50
+a = 1.14..1.20 / 0.01
+x = 0.06..0.12 / 0.01
+let b = a - x
+Q: The bank gives {a} euros per pound and the airport only {b}. On {g} pounds, how many more euros does the bank give me?
+V: answer {g} * ({a} - {b})
+A: {g*x}
+R: The bank gives you {g*x:2} more euros.
+R: €{g*x:2} more at the bank.
+
+=== money-home-zloty
+g = 100..800 / 25
+r = 4.80..5.20 / 0.01
+f = 2..9
+Q: I'm sending {g} pounds home to Poland. They take a fee of {f} pounds first, then change the rest at {r} zloty per pound. How many zloty arrive?
+V: answer ({g} - {f}) * {r}
+A: {(g - f)*r}
+R: {(g - f)*r:2} zloty arrive.
+R: Your family gets {(g - f)*r:2} zloty.
+
+=== cleaning-houses-week
+n = 3..8
+h = 2..4
+r = 15..25
+n2 = 9..12
+Q: I clean {n:w} houses a week, {h} hours each, at {r} an hour. What's that a week?
+V: answer {n} * {h} * {r}
+A: {n*h*r}
+R: {n*h*r} a week.
+R: That's {n*h*r} a week from the cleaning.
+Q: make that {n2:w} houses
+V: answer {n2} * {h} * {r}
+A: {n2*h*r}
+R: Then it's {n2*h*r} a week.
+
+=== tutoring-term
+s = 2..8
+r = 25..50 / 5
+w = 10..14
+Q: Tutoring {s:w} students, one hour each a week at {r} an hour, and the term is {w} weeks. What does the term bring in?
+V: answer {s} * {r} * {w}
+A: {s*r*w}
+R: The term brings in {s*r*w:,}.
+R: {s*r*w:,} for the term.
+Q: are you sure? feels like more
+V: answer {s} * {r} * {w}
+A: {s*r*w}
+R: Yes, {s} students at {r} for {w} weeks is {s*r*w:,}.
+R: I checked it again: {s*r*w:,}.
+
+=== ride-app-net
+g = 600..1400 / 10
+c = 20 | 25
+f = 80..200 / 5
+h = 30..55
+Q: Grossed {g} driving this week. The app takes {c}% and fuel was {f}. What's mine?
+V: answer {g} * (1 - {c}%) - {f}
+A: {g*(100 - c)/100 - f}
+R: Yours is {g*(100 - c)/100 - f:2}.
+R: {g*(100 - c)/100 - f:2} after the app and fuel.
+Q: and per hour if I was on for {h} hours?
+V: answer round(({g} * (1 - {c}%) - {f}) / {h}, 2)
+A: {dec((g*(100 - c)/100 - f)/h, 2)}
+R: About {dec((g*(100 - c)/100 - f)/h, 2):2} an hour.
+
+=== shift-allowance
+r = 11.00..16.00 / 0.50
+a = 1.00..3.50 / 0.25
+h = 20..45
+n = 6..20
+if n < h
+Q: Base pay {r:2} an hour, and for every hour after 10 pm there's an extra {a:2}. This week {h} hours in total, {n} of them after 10 pm. Pay?
+V: answer {h} * {r} + {n} * {a}
+A: {h*r + n*a}
+R: Your pay is {h*r + n*a:2}.
+R: {h*r + n*a:2} with the late allowance.
+
+=== pay-annual-to-weekly-take
+s = 20000..60000 / 1000
+t = 15..30
+also: 52
+Q: Salary {s:,}, about {t}% goes in deductions. Roughly what do I take home a week?
+V: answer round({s} * (1 - {t}%) / 52, 2)
+A: {dec(s*(100 - t)/100/52, 2)}
+R: About {dec(s*(100 - t)/100/52, 2):2} a week.
+R: Roughly {dec(s*(100 - t)/100/52, 2):2} take home a week.
+Q: and a month?
+V: answer round({s} * (1 - {t}%) / 12, 2)
+A: {dec(s*(100 - t)/100/12, 2)}
+R: About {dec(s*(100 - t)/100/12, 2):,} a month.
+
+=== rent-split-uneven-rooms
+r = 1600..3000 / 50
+a = 30..45
+b = 25..35
+c = 20..30
+Q: Flat rent is {r:,}. We're splitting it by room size: mine is {a} square metres, the others are {b} and {c}. What do I pay?
+V: answer round({r} * {a} / ({a} + {b} + {c}), 2)
+A: {dec(r*a/(a + b + c), 2)}
+R: You pay {dec(r*a/(a + b + c), 2):2}.
+R: Your share is {dec(r*a/(a + b + c), 2):2} a month.
+Q: and the one with {c}?
+V: answer round({r} * {c} / ({a} + {b} + {c}), 2)
+A: {dec(r*c/(a + b + c), 2)}
+R: They pay {dec(r*c/(a + b + c), 2):2}.
+
+=== savings-two-accounts
+a = 1000..8000 / 100
+r = 2.0..4.5 / 0.5
+b = 1000..8000 / 100
+s = 3.0..5.5 / 0.5
+Q: I've got {a:,} in one account at {r}% and {b:,} in another at {s}%. How much interest over a year, both together, simple?
+V: answer {a} * {r}% + {b} * {s}%
+A: {a*r/100 + b*s/100}
+R: {a*r/100 + b*s/100:2} in interest.
+R: Both together pay {a*r/100 + b*s/100:2} a year.
+Q: what if I moved it all into the {s}% one?
+V: answer ({a} + {b}) * {s}%
+A: {(a + b)*s/100}
+R: Then it's {(a + b)*s/100:2} a year.
+
+=== wedding-fund
+g = 8000..25000 / 500
+h = 500..5000 / 250
+m = 4..24
+p = 500..2000 / 500
+if h + p < g
+Q: Wedding's in {m} months. Budget {g:,}, saved {h:,} so far. Monthly from now on?
+V: answer round(({g} - {h}) / {m}, 2)
+A: {dec((g - h)/m, 2)}
+R: You need {dec((g - h)/m, 2):,} a month.
+R: {dec((g - h)/m, 2):,} each month till the big day.
+Q: what if my parents give us {p:,}?
+V: answer round(({g} - {h} - {p}) / {m}, 2)
+A: {dec((g - h - p)/m, 2)}
+R: Then it drops to {dec((g - h - p)/m, 2):,} a month.
+
+=== kettle-cost
+k = 1.5..3.0 / 0.5
+m = 3 | 4
+n = 4..12
+p = 20..34
+Q: Kettle is {k} kW and takes about {m} minutes to boil. We boil it {n:w} times a day. Pence a day at {p}p a kWh?
+V: answer round({k} * {m} / 60 * {n} * {p}, 1)
+A: {dec(k*m/60*n*p, 1)}
+R: About {dec(k*m/60*n*p, 1)}p a day.
+R: {dec(k*m/60*n*p, 1)} pence a day.
+
+=== electric-car-charge
+b = 40..80 / 5
+p = 7..30
+q = 45..85
+Q: Car battery is {b} kWh. Charging from empty at home at {p}p a unit, what's a full charge in pounds?
+V: answer {b} * {p} / 100
+A: {b*p/100}
+R: A full charge is £{b*p/100:2}.
+R: {b*p/100:2} pounds from empty.
+Q: and on a public charger at {q}p?
+V: answer {b} * {q} / 100
+A: {b*q/100}
+R: That's £{b*q/100:2}.
+
+=== percent-of-budget-food
+f = 250..700 / 10
+t = 1800..3800 / 50
+Q: We spent {f} on food this month out of {t:,} coming in. What percentage is that?
+V: answer round({f} / {t} * 100, 1)
+A: {dec(Fraction(f)/t*100, 1)}
+R: {dec(Fraction(f)/t*100, 1)}% went on food.
+R: About {dec(Fraction(f)/t*100, 1)}%.
+
+=== price-up-then-down
+p = 20..150
+a = 10..40 / 5
+Q: Shop put the price up {a}% then a week later took {a}% off the new price. It started at {p}. Where is it now?
+V: answer round({p} * (1 + {a}%) * (1 - {a}%), 2)
+A: {dec(p*(100 + a)*(100 - a)/10000, 2)}
+R: It's now {dec(p*(100 + a)*(100 - a)/10000, 2):2}.
+R: {dec(p*(100 + a)*(100 - a)/10000, 2):2}, a bit under where it started.
+Q: wait, shouldn't it be back to {p}?
+V: answer round({p} * (1 + {a}%) * (1 - {a}%), 2)
+A: {dec(p*(100 + a)*(100 - a)/10000, 2)}
+R: No: the {a}% off is taken from the higher price, so it lands at {dec(p*(100 + a)*(100 - a)/10000, 2):2}.
+
+=== interest-only-months
+P = 5000..30000 / 1000
+r = 4..12
+m = 3..18
+Q: The loan's {P:,} at {r}% a year, simple interest, and I want it paid off in {m} months. How much interest will that be?
+V: answer round({P} * {r}% * {m} / 12, 2)
+A: {dec(P*r/100*m/12, 2)}
+R: The interest will be {dec(P*r/100*m/12, 2):,}.
+R: {dec(P*r/100*m/12, 2):,} in interest.
+Q: and the total to repay
+V: answer round({P} * (1 + {r}% * {m} / 12), 2)
+A: {dec(P*(1 + Fraction(r, 100)*m/12), 2)}
+R: {dec(P*(1 + Fraction(r, 100)*m/12), 2):,} in total.
+
+=== instalment-left
+c = 800..3000 / 50
+n = 10 | 12 | 24
+k = 2..9
+if (c * 100) % n == 0
+Q: Bought a TV for {c:,} on {n} equal monthly instalments. I've paid {k:w} of them. How much is still to pay?
+V: answer {c} - {c} / {n} * {k}
+A: {c - Fraction(c, n)*k}
+R: {dec(c - Fraction(c, n)*k, 2):2} still to pay.
+R: You've {dec(c - Fraction(c, n)*k, 2):2} left.
+
+=== retainer-plus-hours
+t = 500..2000 / 100
+h = 10
+x = 1..15
+r = 40..90 / 5
+Q: Retainer is {t} a month which covers {h} hours, anything past that is {r} an hour. Did {h + x} hours in May. What do I invoice?
+V: answer {t} + ({h + x} - {h}) * {r}
+A: {t + x*r}
+R: Invoice {t + x*r:,} for May.
+R: {t + x*r:,}, retainer plus the extra hours.
+
+=== commission-needed-sales
+b = 1000..1800 / 100
+c = 5..12
+t = 2200..4000 / 100
+Q: Basic is {b:,} and commission is {c}% of sales. To take {t:,} this month, how much do I need to sell?
+V: answer round(({t} - {b}) / {c}%, 2)
+A: {dec((t - b)*100/c, 2)}
+R: You need to sell {dec((t - b)*100/c, 2):,}.
+R: About {dec((t - b)*100/c, 2):,} in sales.
+
+=== split-holiday-unequal-nights
+c = 900..2400 / 30
+a = 3..7
+Q: Holiday cottage is {c:,} for the week. Me and my partner stay all 7 nights, my sister only comes for {a}. If we split by person nights, what does my sister pay?
+V: answer round({c} * {a} / (2 * 7 + {a}), 2)
+A: {dec(c*a/(14 + a), 2)}
+R: Your sister pays {dec(c*a/(14 + a), 2):2}.
+R: Her share is {dec(c*a/(14 + a), 2):2}.
+
+=== dollars-rate-given
+d = 50..600 / 10
+r = 0.75..0.82 / 0.01
+Q: Got paid {d} dollars for a freelance gig. My bank converts at {r} pounds per dollar. How much lands in pounds?
+V: answer {d} USD * {r} GBP/USD
+A: {d*r} GBP
+R: £{d*r:2} lands in your account.
+R: That's {d*r:2} pounds.
+
+=== swiss-francs
+c = 100..1000 / 50
+r = 1.02..1.09 / 0.01
+Q: Ski trip, I'll need about {c} Swiss francs. If one franc costs {r} euros, how many euros is that?
+V: answer {c} CHF * {r} EUR/CHF
+A: {c*r} EUR
+R: About €{c*r:2}.
+R: That's {c*r:2} euros.
+
+=== bread-flour-per-loaf
+f = 25 | 16
+g = 450..600 / 50
+Q: A sack of flour is {f} kg and every loaf takes {g} grams. How many loaves from a sack?
+V: answer floor({f} kg / {g} g)
+A: {(f*1000)//g}
+R: {(f*1000)//g} loaves from a sack.
+R: You'll get {(f*1000)//g} loaves.
+
+=== lodger-income
+r = 350..750 / 25
+b = 40..100 / 10
+r2 = 760..900 / 20
+Q: Thinking of taking in a lodger. They'd pay {r} a month and I reckon bills go up {b} a month because of them. What do I gain over a year?
+V: answer ({r} - {b}) * 12
+A: {12*(r - b)}
+R: You'd gain {12*(r - b):,} a year.
+R: {12*(r - b):,} over the year.
+Q: and if I charge {r2} instead
+V: answer ({r2} - {b}) * 12
+A: {12*(r2 - b)}
+R: Then {12*(r2 - b):,} a year.
+
+=== second-hand-resale
+n = 5..30
+c = 2..15
+p = 8..40
+f = 10 | 12 | 13
+if p > c
+Q: I buy old jackets at car boots for about {c} each and resell online at {p}. The site takes {f}% of the sale price. Sold {n} this month. Profit?
+V: answer round({n} * ({p} * (1 - {f}%) - {c}), 2)
+A: {dec(n*(p*(100 - f)/100 - c), 2)}
+R: Your profit is {dec(n*(p*(100 - f)/100 - c), 2):2}.
+R: {dec(n*(p*(100 - f)/100 - c), 2):2} for the month.
+
+=== hourly-to-yearly-check
+r = 11.00..25.00 / 0.25
+h = 30..40
+w = 2..6
+also: 52
+Q: if someone's on {r:2} an hour full time, {h} hours, what's that a year?
+V: answer {r} * {h} * 52
+A: {r*h*52}
+R: That's {r*h*52:,} a year.
+R: {r*h*52:,} a year before tax.
+Q: what about if they get {w:w} weeks unpaid off
+V: answer {r} * {h} * (52 - {w})
+A: {r*h*(52 - w)}
+R: Then {r*h*(52 - w):,}.
+
+=== subscription-annual-vs-monthly-percent
+m = 5.99..14.99 / 1
+y = 50..140 / 5
+if y < 12*m
+Q: App is {m:2} monthly or {y} for the year. What percent do I save going annual?
+V: answer round(({m} * 12 - {y}) / ({m} * 12) * 100, 1)
+A: {dec((12*m - y)/(12*m)*100, 1)}
+R: You save {dec((12*m - y)/(12*m)*100, 1)}% going annual.
+R: About {dec((12*m - y)/(12*m)*100, 1)}% off.
+
+=== bills-before-payday
+b = 300..1200 / 10
+a = 40..160 / 5
+c = 30..120 / 5
+d = 20..90 / 5
+if b > a + c + d
+Q: There's {b} in the account and before payday I still have the phone ({a}), car insurance ({c}) and the gym ({d}) to come out. What can I actually spend?
+V: answer {b} - {a} - {c} - {d}
+A: {b - a - c - d}
+R: You can spend {b - a - c - d}.
+R: {b - a - c - d} is safe to spend.
+Q: if I cancel the gym?
+V: answer {b} - {a} - {c}
+A: {b - a - c}
+R: Then {b - a - c}.
+
+=== quarterly-vat-due
+s = 8000..60000 / 100
+p = 2000..20000 / 100
+if p < s
+Q: VAT quarter: I charged {s:,} in VAT on sales and paid {p:,} in VAT on my purchases. What do I owe?
+V: answer {s} - {p}
+A: {s - p}
+R: You owe {s - p:,} for the quarter.
+R: {s - p:,} to pay.
+
+=== gross-up-net-pay
+n = 1500..3000 / 50
+t = 20..30
+Q: I need to take home {n:,} a month. If {t}% gets taken off, what gross do I have to ask for?
+V: answer round({n} / (1 - {t}%), 2)
+A: {dec(n/(1 - Fraction(t, 100)), 2)}
+R: Ask for {dec(n/(1 - Fraction(t, 100)), 2):,} a month gross.
+R: About {dec(n/(1 - Fraction(t, 100)), 2):,} gross.
+Q: sure? that seems a lot
+V: answer {n} / (1 - {t}%) * (1 - {t}%)
+A: {n}
+R: Yes: take {t}% off that gross and you're left with {n:,}.
+
+=== discount-for-staff
+p = 20..200
+d = 10 | 15 | 20 | 25 | 30
+Q: I get {d}% staff discount. The boots are {p}. Me price?
+V: answer {p} * (1 - {d}%)
+A: {p*(100 - d)/100}
+R: You pay {p*(100 - d)/100:2}.
+R: {p*(100 - d)/100:2} with your discount.
+Q: and two pairs
+V: answer 2 * {p} * (1 - {d}%)
+A: {2*p*(100 - d)/100}
+R: {2*p*(100 - d)/100:2} for two pairs.
+
+=== savings-percentage-of-pay
+t = 1600..3600 / 50
+s = 100..700 / 25
+Q: I'm managing to save {s} a month out of {t:,}. What percent is that?
+V: answer round({s} / {t} * 100, 1)
+A: {dec(Fraction(s)/t*100, 1)}
+R: You're saving {dec(Fraction(s)/t*100, 1)}%.
+R: About {dec(Fraction(s)/t*100, 1)}% of your pay.
+Q: and over a year how much is saved
+V: answer {s} * 12
+A: {12*s}
+R: {12*s:,} in a year.
+
+=== vat-on-dozen-hours
+h = 6..40
+r = 30..80 / 5
+v = 20 | 25
+Q: Plumbing call-outs this week: {h} hours at {r} plus VAT at {v}%. Customer pays?
+V: answer {h} * {r} * (1 + {v}%)
+A: {h*r*(100 + v)/100}
+R: The customer pays {h*r*(100 + v)/100:,}.
+R: {h*r*(100 + v)/100:,} with VAT.
+
+=== pension-pot-year
+s = 25000..60000 / 1000
+a = 4..8
+e = 3..8
+Q: I pay {a}% of salary in, my employer pays {e}%. Salary is {s:,}. How much goes into the pot in a year?
+V: answer {s} * ({a}% + {e}%)
+A: {s*(a + e)/100}
+R: {s*(a + e)/100:,} a year goes in.
+R: The pot gets {s*(a + e)/100:,} a year.
+Q: how much of that is from me
+V: answer {s} * {a}%
+A: {s*a/100}
+R: {s*a/100:,} is yours.
+
+=== meal-prep-business
+n = 20..80
+c = 2.50..5.00 / 0.10
+p = 6.00..10.00 / 0.50
+d = 3..5
+c2 = 5.10..5.90 / 0.10
+Q: Meal prep side thing: {n} meals a day, {c:2} to make each, sold at {p:2}. Running it {d:w} days a week, weekly profit?
+V: answer {n} * ({p} - {c}) * {d}
+A: {n*(p - c)*d}
+R: Weekly profit is {n*(p - c)*d:,}.
+R: About {n*(p - c)*d:,} a week.
+Q: what if the ingredients go up to {c2:2} a meal?
+V: answer {n} * ({p} - {c2}) * {d}
+A: {n*(p - c2)*d}
+R: Then {n*(p - c2)*d:,} a week.
+
+=== rent-share-and-bills
+r = 1500..2600 / 50
+b = 180..360 / 10
+n = 3..5
+Q: Rent {r:,} plus bills of around {b} a month, {n:w} of us splitting everything equally. Per person?
+V: answer round(({r} + {b}) / {n}, 2)
+A: {dec((r + b)/n, 2)}
+R: {dec((r + b)/n, 2):2} each a month.
+R: Each of you pays {dec((r + b)/n, 2):2}.
+Q: someone moves out and we don't replace them
+V: answer round(({r} + {b}) / ({n} - 1), 2)
+A: {dec((r + b)/(n - 1), 2)}
+R: Then it's {dec((r + b)/(n - 1), 2):2} each.
+
+=== payroll-hours-boxes
+b = 40..120
+h = 6..9
+d = 5 | 6
+k = 3..9
+Q: Each packer does about {b} boxes an hour. Shifts are {h} hours, {d:w} days a week. Boxes per packer per week?
+V: answer {b} * {h} * {d}
+A: {b*h*d}
+R: {b*h*d:,} boxes per packer a week.
+R: About {b*h*d:,} boxes.
+Q: and with {k:w} packers?
+V: answer {b} * {h} * {d} * {k}
+A: {b*h*d*k}
+R: {b*h*d*k:,} boxes a week.
+
+=== cost-of-commute-year
+t = 3.50..12.00 / 0.10
+d = 3..5
+w = 44..48
+Q: My bus is {t:2} each way. I go in {d:w} days a week, {w} weeks a year. Yearly commute?
+V: answer {t} * 2 * {d} * {w}
+A: {t*2*d*w}
+R: Your commute costs {t*2*d*w:,} a year.
+R: {t*2*d*w:,} a year on the bus.
+
+=== mobile-data-overage
+a = 10..25
+g = 2..9
+p = 2..8
+Q: phone plan is {a} a month, but I went over by {g} GB and each extra GB is {p}. Bill?
+V: answer {a} + {g} * {p}
+A: {a + g*p}
+R: Your bill is {a + g*p}.
+R: {a + g*p} this month.
+
+=== shop-rates-per-month
+r = 3000..15000 / 100
+Q: Business rates on the shop are {r:,} for the year, paid over ten months. What's each instalment?
+V: answer round({r} / 10, 2)
+A: {dec(Fraction(r, 10), 2)}
+R: Each instalment is {dec(Fraction(r, 10), 2):,}.
+R: {dec(Fraction(r, 10), 2):,} a month for ten months.
+
+=== cupcake-boxes-sell
+n = 50..300
+k = 4 | 6 | 12
+p = 8..24
+Q: Baked {n} cupcakes, they go in boxes of {k}. A box sells for {p}. If I sell every full box, what do I make?
+V: answer floor({n} / {k}) * {p}
+A: {(n//k)*p}
+R: You make {(n//k)*p}.
+R: {(n//k)*p} from the full boxes.
+Q: how many cupcakes don't fit in a full box
+V: answer {n} mod {k}
+A: {n % k}
+R: {n % k} left over, baker's perks.
+R: {n % k} spare.
+
+=== percent-pay-to-pension-change
+s = 24000..56000 / 1000
+a = 3..6
+b = 7..10
+Q: If I raise my pension from {a}% to {b}% of my {s:,} salary, how much less is in my pocket a month before tax?
+V: answer round({s} * ({b}% - {a}%) / 12, 2)
+A: {dec(s*(b - a)/100/12, 2)}
+R: About {dec(s*(b - a)/100/12, 2):2} less a month.
+R: {dec(s*(b - a)/100/12, 2):2} a month less, but more for later.
+
+=== market-float
+f = 50..150 / 10
+e = 300..900 / 5
+Q: Started the market with a float of {f} in the tin. End of day there's {e} in it. What did I take?
+V: answer {e} - {f}
+A: {e - f}
+R: You took {e - f}.
+R: {e - f} in sales today.
+
+=== apprentice-rise
+r = 6.40..8.00 / 0.05
+p = 10..25
+h = 30..40
+Q: My son's an apprentice on {r:2} an hour and it goes up {p}% after his first year. He does {h} hours a week. What will his week be worth then?
+V: answer round({r} * (1 + {p}%) * {h}, 2)
+A: {dec(r*(100 + p)/100*h, 2)}
+R: His week will be worth {dec(r*(100 + p)/100*h, 2):2}.
+R: About {dec(r*(100 + p)/100*h, 2):2} a week.
+Q: and his new hourly rate?
+V: answer round({r} * (1 + {p}%), 2)
+A: {dec(r*(100 + p)/100, 2)}
+R: {dec(r*(100 + p)/100, 2):2} an hour.
+
+=== bills-per-day
+b = 1800..4200 / 50
+Q: Added up every bill for the year, rent included, and it comes to {b:,}. Hang on, how much is that a day?
+V: answer round({b} / 365, 2)
+A: {dec(Fraction(b, 365), 2)}
+R: About {dec(Fraction(b, 365), 2):2} a day.
+R: {dec(Fraction(b, 365), 2):2} every day of the year.
+
+=== kids-chores-money
+a = 1..3
+b = 2..5
+n = 3..7
+m = 2..5
+Q: I pay my daughter {a} pound{a:s} for every time she empties the dishwasher and {b} for hoovering. This week she did the dishwasher {n:w} times and hoovered {m:w} times. What do I owe her?
+V: answer {n} * {a} + {m} * {b}
+A: {n*a + m*b}
+R: You owe her {n*a + m*b} pounds.
+R: {n*a + m*b} pounds, well earned.
+Q: she says it's more
+V: answer {n} * {a} + {m} * {b}
+A: {n*a + m*b}
+R: It's still {n*a + m*b}: {n:w} times {a} plus {m:w} times {b}.
+
+=== hourly-from-day-rate
+d = 150..500 / 10
+h = 7 | 7.5 | 8
+Q: They're offering {d} a day for a day of {h} hours. What's that per hour?
+V: answer round({d} / {h}, 2)
+A: {dec(d/Fraction(h), 2)}
+R: That's {dec(d/Fraction(h), 2):2} an hour.
+R: About {dec(d/Fraction(h), 2):2} per hour.
+
+=== laundry-launderette
+w = 4.50..7.50 / 0.50
+d = 2.00..4.00 / 0.50
+n = 1..3
+m = 250..500 / 10
+Q: Launderette: wash is {w:2}, dry is {d:2}. I do {n:w} load{n:s} a week. What's that a month, four weeks?
+V: answer ({w} + {d}) * {n} * 4
+A: {(w + d)*n*4}
+R: {(w + d)*n*4:2} a month.
+R: That's {(w + d)*n*4:2} over four weeks.
+Q: a washing machine is {m}, how many months to pay for itself?
+V: answer ceiling({m} / (({w} + {d}) * {n} * 4))
+A: {ceil(m/((w + d)*n*4))}
+R: About {ceil(m/((w + d)*n*4))} months.
+
+=== grocery-price-rise-year
+w = 60..150 / 5
+p = 5..15
+also: 52
+Q: Food prices are up about {p}% on last year. We used to spend {w} a week. How much more a year now?
+V: answer {w} * {p}% * 52
+A: {w*p/100*52}
+R: About {w*p/100*52:,} more a year.
+R: {w*p/100*52:,} extra over the year.
+
+=== loan-weekly-payments
+a = 500..3000 / 100
+r = 5..20
+w = 20..52 / 4
+Q: Borrowing {a:,}, they add a flat {r}% and I pay it back over {w} weeks. Each weekly payment?
+V: answer round({a} * (1 + {r}%) / {w}, 2)
+A: {dec(a*(100 + r)/100/w, 2)}
+R: Each payment is {dec(a*(100 + r)/100/w, 2):2}.
+R: {dec(a*(100 + r)/100/w, 2):2} a week.
+Q: total I pay back?
+V: answer {a} * (1 + {r}%)
+A: {a*(100 + r)/100}
+R: {a*(100 + r)/100:,} in total.
+
+=== spending-cut-target
+s = 300..900 / 10
+p = 10 | 15 | 20 | 25
+Q: Spent {s} on eating out last month. Want to cut it by {p}%. What's my limit this month?
+V: answer {s} * (1 - {p}%)
+A: {s*(100 - p)/100}
+R: Your limit is {s*(100 - p)/100:2}.
+R: Keep it under {s*(100 - p)/100:2}.
+
+=== invoice-paid-part
+i = 1000..8000 / 50
+p = 25 | 40 | 50 | 60
+Q: Client paid {p}% of the {i:,} invoice up front. Balance due?
+V: answer {i} * (1 - {p}%)
+A: {i*(100 - p)/100}
+R: {i*(100 - p)/100:,} is due.
+R: The balance is {i*(100 - p)/100:,}.
+
+=== garage-sale
+a = 2..12
+b = 3..15
+c = 5..30
+p = 1..3
+q = 4..8
+r = 10..25
+Q: Garage sale today, about {c} people turned up. Sold {a} books at {p} each, {b} toys at {q} each, and the old bike went for {r}. Total?
+V: answer {a} * {p} + {b} * {q} + {r}
+A: {a*p + b*q + r}
+R: {a*p + b*q + r} in total.
+R: You made {a*p + b*q + r} today.
+
+=== gig-ticket-split
+t = 45..120 / 5
+n = 3..6
+f = 3..9
+Q: Booking gig tickets for {n:w} of us, me included, at {t} each, plus a booking fee of {f} per ticket. My mates pay me back their share. What does each owe me?
+V: answer {t} + {f}
+A: {t + f}
+R: Each owes you {t + f}.
+R: {t + f} each, fee included.
+Q: and what did I pay in total
+V: answer {n} * ({t} + {f})
+A: {n*(t + f)}
+R: You paid {n*(t + f)} in total.
+
+=== hours-for-rent
+r = 600..1300 / 25
+p = 10.50..18.00 / 0.50
+Q: How many hours a month do I have to work just to cover my {r} rent, on {p:2} an hour?
+V: answer ceiling({r} / {p})
+A: {ceil(r/p)}
+R: About {ceil(r/p)} hours.
+R: {ceil(r/p)} hours just for rent.
+Q: per week then, if a month is four weeks
+V: answer round({r} / {p} / 4, 1)
+A: {dec(r/(4*p), 1)}
+R: About {dec(r/(4*p), 1)} hours a week.
+
+=== bakery-dozen-rolls
+n = 3..12
+p = 3.00..6.00 / 0.20
+Q: Café orders {n:w} dozen rolls from us every morning at {p:2} a dozen. What's that worth over a six day week?
+V: answer {n} * {p} * 6
+A: {n*p*6}
+R: {n*p*6:2} a week.
+R: Worth {n*p*6:2} over six days.
+
+=== tax-free-allowance-band
+s = 14000..50000 / 500
+Q: Tax-free allowance is 12,570 and the rest is taxed at 20%. On {s:,}, how much tax?
+V: answer ({s} - 12570) * 20%
+A: {(s - 12570)*20/100}
+R: {(s - 12570)*20/100:,} in tax.
+R: You'd pay {(s - 12570)*20/100:,}.
+
+=== vat-difference-rate
+p = 100..2000 / 10
+Q: Some things are at 20% VAT and some at 5%. On something costing {p} before VAT, how much less VAT is the 5% rate?
+V: answer {p} * (20% - 5%)
+A: {p*15/100}
+R: {p*15/100:2} less VAT.
+R: The 5% rate saves {p*15/100:2}.
+
+=== eurozone-hotel
+n = 2..7
+e = 70..180 / 5
+r = 0.84..0.88 / 0.01
+Q: Hotel in Rome, {n:w} nights at {e} euros. If a euro is {r} pounds, what's the stay in pounds?
+V: answer round({n} * {e} * {r}, 2)
+A: {dec(n*e*r, 2)}
+R: About £{dec(n*e*r, 2):2}.
+R: The stay is {dec(n*e*r, 2):2} pounds.
+
+=== coffee-roaster-bags
+k = 10..60
+g = 250 | 500 | 1000
+p = 6..30
+Q: Roasted {k} kg of beans today. We sell in {g} g bags. How many bags is that?
+V: answer floor({k} kg / {g} g)
+A: {(k*1000)//g}
+R: {(k*1000)//g} bags.
+R: That fills {(k*1000)//g} bags.
+Q: at {p:2} a bag?
+V: answer floor({k} kg / {g} g) * {p}
+A: {((k*1000)//g)*p}
+R: {((k*1000)//g)*p:,} if they all sell.
+
+=== nanny-share
+r = 12..18
+h = 30..50
+f = 2 | 3
+Q: Nanny share with other families: she's {r} an hour, {h} hours a week, and the cost is split equally between the {f:w} families. What's our share each week?
+V: answer round({r} * {h} / {f}, 2)
+A: {dec(Fraction(r*h, f), 2)}
+R: Your share is {dec(Fraction(r*h, f), 2):2} a week.
+R: {dec(Fraction(r*h, f), 2):2} each week per family.
+
+=== allotment-veg-saving
+s = 5..25
+w = 20..30
+f = 25..60
+Q: The allotment saves us about {s} a week on veg for {w} weeks of the year. Rent for the plot is {f} a year. How far ahead are we?
+V: answer {s} * {w} - {f}
+A: {s*w - f}
+R: You're {s*w - f} ahead.
+R: {s*w - f} better off, not counting the fresh air.
+
+=== taxi-fare-split
+b = 3.00..5.00 / 0.50
+m = 1.80..3.20 / 0.10
+k = 3..15
+n = 2..4
+Q: Taxi home: {b:2} to start, {m:2} a mile, {k} miles. Splitting it {n:w} ways. Each?
+V: answer round(({b} + {m} * {k}) / {n}, 2)
+A: {dec((b + m*k)/n, 2)}
+R: {dec((b + m*k)/n, 2):2} each.
+R: Each of you pays {dec((b + m*k)/n, 2):2}.
+
+=== photographer-package
+h = 4..10
+r = 80..200 / 10
+a = 150..400 / 50
+d = 20 | 25 | 30
+Q: Wedding photos: {h} hours at {r} an hour plus {a} for the album. The couple paid a {d}% deposit. What's left for them to pay?
+V: answer ({h} * {r} + {a}) * (1 - {d}%)
+A: {(h*r + a)*(100 - d)/100}
+R: They have {(h*r + a)*(100 - d)/100:,} left to pay.
+R: {(h*r + a)*(100 - d)/100:,} still due.
+Q: and what was the deposit
+V: answer ({h} * {r} + {a}) * {d}%
+A: {(h*r + a)*d/100}
+R: The deposit was {(h*r + a)*d/100:,}.
+
+=== boiler-instalments
+c = 1800..4500 / 50
+d = 200..800 / 100
+n = 12 | 24 | 36
+Q: New boiler is {c:,}. I can pay {d} now and spread the rest over {n} months at no interest. Monthly amount?
+V: answer round(({c} - {d}) / {n}, 2)
+A: {dec((c - d)/n, 2)}
+R: {dec((c - d)/n, 2):2} a month.
+R: Each month is {dec((c - d)/n, 2):2}.
+
+=== seasonal-hours-total
+a = 10..20
+b = 25..40
+w = 6..10
+v = 4..8
+r = 11.00..14.00 / 0.25
+Q: At the garden centre I do {a} hours a week in winter and {b} in spring. Did {w:w} weeks of winter and {v:w} of spring at {r:2}. Earned so far?
+V: answer ({a} * {w} + {b} * {v}) * {r}
+A: {(a*w + b*v)*r}
+R: You've earned {(a*w + b*v)*r:,} so far.
+R: {(a*w + b*v)*r:,} across both seasons.
+
+=== pound-shop-margin
+c = 0.20..0.70 / 0.05
+n = 200..1200 / 50
+Q: Everything goes out at 1 pound. If each item costs us {c:2} and we sell {n} a day, daily profit?
+V: answer {n} * (1 - {c})
+A: {n*(1 - c)}
+R: {n*(1 - c):2} a day.
+R: Daily profit is {n*(1 - c):2}.
+
+=== energy-cap-change
+a = 1500..2200 / 10
+p = 3..12
+Q: The price cap is going up {p}% from a typical {a:,} a year. What's the new typical monthly cost?
+V: answer round({a} * (1 + {p}%) / 12, 2)
+A: {dec(a*(100 + p)/100/12, 2)}
+R: About {dec(a*(100 + p)/100/12, 2):2} a month.
+R: The new typical monthly cost is {dec(a*(100 + p)/100/12, 2):2}.
+
+=== interest-earned-target
+a = 2000..20000 / 1000
+r = 3..6
+t = 50..500 / 50
+if t > a*r/100
+Q: How many whole years at {r}% simple interest before {a:,} has earned me at least {t}?
+V: answer ceiling({t} / ({a} * {r}%))
+A: {ceil(t/(a*r/100))}
+R: {ceil(t/(a*r/100))} years.
+R: After {ceil(t/(a*r/100))} years you're there.
+
+=== wages-to-sales-ratio
+w = 2000..9000 / 100
+s = 8000..40000 / 500
+if w < s
+Q: Last week the café's wages were {w:,} and takings {s:,}. What percentage of takings went on wages?
+V: answer round({w} / {s} * 100, 1)
+A: {dec(Fraction(w)/s*100, 1)}
+R: {dec(Fraction(w)/s*100, 1)}% went on wages.
+R: About {dec(Fraction(w)/s*100, 1)}% of takings.
+Q: and what was left after wages
+V: answer {s} - {w}
+A: {s - w}
+R: {s - w:,} left after wages.

@@ -1,0 +1,2869 @@
+=== office-coffee-run
+n = 3..9
+p = 2.40..4.90 / 0.10
+Q: doing the coffee run for the office, {n:w} lattes at {p:2} each. what do I need to collect off everyone in total?
+V: answer {n} * {p}
+A: {n*p}
+R: You're collecting {n*p:2} in total.
+R: {n*p:2} for the {n:w} lattes.
+Q: one of them backed out
+V: answer ({n} - 1) * {p}
+A: {(n-1)*p}
+R: Then it's {(n-1)*p:2}.
+
+=== bread-milk-eggs
+b = 1.10..2.80 / 0.05
+m = 0.85..1.60 / 0.05
+e = 1.80..3.40 / 0.10
+k = 2..4
+Q: Loaf of bread {b:2}, {k:w} pints of milk at {m:2} a pint, and a box of eggs for {e:2}. What's that come to?
+V: answer {b} + {k} * {m} + {e}
+A: {b + k*m + e}
+R: That comes to {b + k*m + e:2}.
+R: {b + k*m + e:2} all together.
+Q: and out of a twenty?
+V: answer 20 - ({b} + {k} * {m} + {e})
+A: {20 - b - k*m - e}
+R: {20 - b - k*m - e:2} change.
+
+=== change-from-twenty
+n = 2..5
+p = 1.20..3.60 / 0.10
+if n * p < 20
+Q: I paid with a twenty for {n:w} sandwiches at {p:2} each. How much change should I get?
+V: answer 20 - {n} * {p}
+A: {20 - n*p}
+R: You should get {20 - n*p:2} back.
+R: {20 - n*p:2} in change.
+Q: what if I'd paid with a fifty
+V: answer 50 - {n} * {p}
+A: {50 - n*p}
+R: Then your change is {50 - n*p:2}.
+
+=== jacket-sale-price
+p = 40..180 / 5
+d = 10..60 / 5
+cur = $ | £ | €
+Q: The jacket I want is {cur}{p} and the shop has {d}% off everything this weekend. What would I actually pay?
+V: answer {p} * (1 - {d}%)
+A: {p - p*d/100}
+R: You'd pay {cur}{p*(100-d)/100:2}.
+R: With the discount it's {cur}{p*(100-d)/100:2}.
+Q: and how much is that saving me?
+V: answer {d}% * {p}
+A: {p*d/100}
+R: You save {cur}{p*d/100:2}.
+
+=== how-much-off
+p = 20..300 / 10
+d = 15 | 20 | 25 | 30 | 40 | 50
+thing = boots | a lamp | a rug | headphones | a kettle
+Q: {thing} marked down {d} percent from {p} — how much do I save exactly
+V: answer {d}% * {p}
+A: {d*p/100}
+R: You save {d*p/100:2}.
+R: That's {d*p/100:2} off.
+Q: so what's the price now
+V: answer {p} * (1 - {d}%)
+A: {p - d*p/100}
+R: It's {p - d*p/100:2} now.
+
+=== price-before-sale
+o = 20..200 / 5
+d = 10 | 20 | 25 | 30 | 40 | 50
+let new = o * (100 - d) / 100
+if dec(new, 2) == new
+Q: got a coat in the sale for {new:2}, the tag said {d}% off. so what was it before?
+V: answer {new} / (1 - {d}%)
+A: {o}
+R: It was {o:2} before the sale.
+R: The full price was {o:2}.
+
+=== two-for-one-shampoo
+n = 2..8 / 2
+p = 2.50..7.90 / 0.10
+Q: Shampoo is buy one get one free at {p:2} a bottle. If I walk out with {n:w} bottles, how much did I spend?
+V: answer {n} / 2 * {p}
+A: {n*p/2}
+R: You spent {n*p/2:2}.
+R: You pay for half of them: {n*p/2:2}.
+
+=== third-one-free
+n = 3..12 / 3
+p = 1.50..4.50 / 0.25
+item = candles | notebooks | tins of paint | jars of honey
+Q: There's a deal on {item}: three for the price of two. They're {p:2} each and I need {n:w}. Total?
+V: answer ({n} - {n} / 3) * {p}
+A: {n*p*2/3}
+R: That'll be {n*p*2/3:2}.
+R: {n*p*2/3:2}, with every third one free.
+
+=== which-pack-cheaper
+a = 4 | 6 | 8
+pa = 2.00..4.50 / 0.10
+b = 10 | 12 | 15 | 18
+pb = 4.00..9.00 / 0.10
+if pa / a != pb / b and 0.7 < (pb / b) / (pa / a) < 1.3
+Q: yoghurts: {a:w}-pack for {pa:2} or {b:w}-pack for {pb:2}, which one is better value per pot?
+V: answer if {pa} / {a} < {pb} / {b} then "the {a}-pack" else "the {b}-pack"
+A: "{'the ' + str(a) + '-pack' if pa/a < pb/b else 'the ' + str(b) + '-pack'}"
+R: {'The ' + str(a) + '-pack' if pa/a < pb/b else 'The ' + str(b) + '-pack'} is the better deal per pot.
+R: Go for {'the ' + str(a) + '-pack' if pa/a < pb/b else 'the ' + str(b) + '-pack'}.
+Q: how much is a pot in each?
+V: answer (small: round({pa} / {a}, 2), big: round({pb} / {b}, 2))
+A: (small: {dec(pa/a, 2)}, big: {dec(pb/b, 2)})
+R: About {dec(pa/a, 2):2} a pot in the small pack and {dec(pb/b, 2):2} in the big one.
+
+=== split-evenly-pizza
+t = 30..120
+n = 3..8
+Q: pizza night came to {t:2} and there's {n:w} of us splitting it equally, what's each person's share
+V: answer round({t} / {n}, 2)
+A: {dec(t/n, 2)}
+R: Each of you pays {dec(t/n, 2):2}.
+R: {dec(t/n, 2):2} a head.
+Q: I'll cover my mate's share as well as mine, he's skint. What do I pay?
+V: answer round(2 * {t} / {n}, 2)
+A: {dec(2*t/n, 2)}
+R: You pay {dec(2*t/n, 2):2} for the two of you.
+
+=== tip-on-dinner
+b = 35..160
+t = 10 | 12 | 15 | 18 | 20
+Q: Dinner bill is {b:2} and we want to leave {t}% tip on top. What do we hand over altogether?
+V: answer round({b} * (1 + {t}%), 2)
+A: {dec(b + b*t/100, 2)}
+R: Hand over {dec(b + b*t/100, 2):2} in all.
+R: {dec(b + b*t/100, 2):2} with the tip.
+Q: just the tip on its own?
+V: answer round({t}% * {b}, 2)
+A: {dec(b*t/100, 2)}
+R: The tip is {dec(b*t/100, 2):2}.
+
+=== voucher-at-till
+n = 2..5
+p = 6..25
+v = 5 | 10 | 15
+if n * p > v
+Q: My voucher's worth {v:2}. I'm buying {n:w} T-shirts at {p:2} each — how much is left to pay after I use it?
+V: answer {n} * {p} - {v}
+A: {n*p - v}
+R: You'll still pay {n*p - v:2}.
+R: {n*p - v:2} left after the voucher.
+Q: what if I grab one more T-shirt
+V: answer ({n} + 1) * {p} - {v}
+A: {(n+1)*p - v}
+R: Then you pay {(n+1)*p - v:2}.
+
+=== free-delivery-gap
+c = 18.00..48.00 / 0.50
+lim = 50 | 60 | 75
+f = 3.95 | 4.99 | 5.50
+if c < lim
+Q: free delivery over {lim:2}, otherwise it's {f:2}. my basket is at {c:2}. how much more do I need to put in to get free delivery?
+V: answer {lim} - {c}
+A: {lim - c}
+R: Add {lim - c:2} more and delivery is free.
+R: You're {lim - c:2} short of free delivery.
+Q: meh. and if I just pay the delivery, total?
+V: answer {c} + {f}
+A: {c + f}
+R: {c + f:2} with delivery.
+
+=== afford-how-many
+m = 20..80
+p = 1.80..6.50 / 0.10
+thing = packets of stickers | comics | bags of crisps | bath bombs
+Q: I've got {m:2} saved, {thing} are {p:2} each. How many can I get?
+V: answer {m} div {p}
+A: {m // p}
+R: You can get {m // p:w}.
+R: {m // p} of them.
+Q: how much money will I have left over?
+V: answer {m} - {m} div {p} * {p}
+A: {m - (m // p) * p}
+R: You'll have {m - (m // p) * p:2} left.
+
+=== refund-two-items
+n = 3..6
+p = 8..40
+r = 1..2
+if r < n
+Q: bought {n:w} plates at {p:2} each but {r:w} arrived broken, so they're refunding those. How much do I get back?
+V: answer {r} * {p}
+A: {r*p}
+R: You get {r*p:2} back.
+R: The refund is {r*p:2}.
+
+=== round-of-pints
+n = 3..7
+p = 4.20..6.80 / 0.10
+s = 2..4
+sp = 1.20..2.50 / 0.10
+Q: My round. {n:w} pints at £{p:2} and {s:w} packets of crisps at £{sp:2}. Going to be painful, how much?
+V: answer {n} * {p} + {s} * {sp}
+A: {n*p + s*sp}
+R: £{n*p + s*sp:2}. Brace yourself.
+R: That round is £{n*p + s*sp:2}.
+Q: forget the crisps
+V: answer {n} * {p}
+A: {n*p}
+R: Then it's £{n*p:2}.
+
+=== cocktails-and-water
+n = 2..6
+p = 8..16 / 0.50
+Q: we ordered {n:w} cocktails at {p:2} euros each and a jug of tap water that was free. how much is the drinks bill
+V: answer {n} * {p}
+A: {n*p}
+R: The drinks come to {n*p:2} euros.
+R: {n*p:2} euros, the water was on the house.
+
+=== kid-sweet-shop
+m = 2..5
+p = 15..45 / 5
+also: 100
+Q: mum gave me {m:w} pounds and the chews are {p}p each. how many chews can I buy?
+V: answer {m} * 100 div {p}
+A: {m*100 // p}
+R: You can buy {m*100 // p} chews.
+R: That's {m*100 // p} chews with your {m:w} pounds.
+Q: and how much change in pence?
+V: answer {m} * 100 - {m} * 100 div {p} * {p}
+A: {m*100 - (m*100 // p)*p}
+R: {m*100 - (m*100 // p)*p}p change.
+
+=== note-for-groceries
+w = 50 | 100
+a = 12.40..39.90 / 0.10
+b = 5.20..18.60 / 0.10
+if a + b < w
+Q: Two bags of shopping, the first rang up at {a:2} and the second at {b:2}. Handed over a {w} note. Change?
+V: answer {w} - ({a} + {b})
+A: {w - a - b}
+R: Your change is {w - a - b:2}.
+R: You get {w - a - b:2} back.
+
+=== cashier-change-check
+n = 2..4
+p = 3.15..7.85 / 0.05
+w = 20 | 50
+c = 1..9
+if n * p + c < w
+Q: Is this right? I bought {n:w} things at {p:2} each, paid {w}, and only got {w - n*p - c:2} back.
+V: answer {w} - {n} * {p}
+A: {w - n*p}
+R: Not quite: you should have got {w - n*p:2} back.
+R: You were short changed, it should be {w - n*p:2}.
+Q: so how much am I owed still?
+V: answer {w} - {n} * {p} - {w - n*p - c}
+A: {c}
+R: They owe you another {c:2}.
+
+=== tv-reduced
+p = 300..1200 / 50
+d = 10..35 / 5
+Q: TV was {p} dollars, now it says {d}% off. new price please
+V: answer {p} * (1 - {d}%)
+A: {p*(100-d)/100}
+R: The new price is ${p*(100-d)/100:2}.
+R: It's now ${p*(100-d)/100:2}.
+Q: how much is that off?
+V: answer {d}% * {p}
+A: {p*d/100}
+R: ${p*d/100:2} off.
+
+=== sale-sticker-saving
+o = 25..120
+n = 12..90
+if n < o and n * 10 >= o * 4
+Q: The label says was {o:2}, now {n:2}. What percentage off is that?
+V: answer round(({o} - {n}) / {o} * 100, 1)
+A: {dec((o-n)*100/o, 1)}
+R: That's about {dec((o-n)*100/o, 1)}% off.
+R: Roughly {dec((o-n)*100/o, 1)} percent off.
+Q: and in money?
+V: answer {o} - {n}
+A: {o - n}
+R: {o - n:2} off.
+
+=== original-from-saving
+o = 40..240 / 4
+d = 25 | 50 | 75
+let save = o * d / 100
+Q: I saved {save:2} because it was {d}% off. what was the full price
+V: answer {save} / {d}%
+A: {o}
+R: The full price was {o:2}.
+R: It was {o:2} before the discount.
+
+=== bogof-mixed
+n = 2..6
+p = 1.10..3.20 / 0.10
+q = 0.90..2.40 / 0.10
+Q: Biscuits are buy one get one free, {p:2} a pack. I took {n * 2:w} packs, plus a bottle of squash for {q:2}. What do I pay?
+V: answer {n * 2} / 2 * {p} + {q}
+A: {n*p + q}
+R: You pay {n*p + q:2}.
+R: {n*p + q:2}, half the biscuits are free.
+
+=== odd-number-bogof
+k = 2..5
+p = 2.00..6.00 / 0.25
+Q: buy one get one free on dog food tins at {p:2}. I want {2*k + 1:w}. the odd one I pay full for, right? so total is?
+V: answer ceiling({2*k + 1} / 2) * {p}
+A: {(k+1)*p}
+R: Right, so it's {(k+1)*p:2}.
+R: {(k+1)*p:2} for the {2*k + 1:w} tins.
+
+=== bulk-rice
+a = 1 | 2
+pa = 1.50..3.00 / 0.05
+b = 5 | 10
+pb = 6.00..18.00 / 0.50
+if 0.6 < (pb / b) / (pa / a) < 0.95
+Q: rice — {a} kg bag is {pa:2}, {b} kg bag is {pb:2}. price per kilo for each?
+V: answer (small: round({pa} / {a}, 2), big: round({pb} / {b}, 2))
+A: (small: {dec(pa/a, 2)}, big: {dec(pb/b, 2)})
+R: {dec(pa/a, 2):2} a kilo in the small bag and {dec(pb/b, 2):2} in the big one.
+Q: so how much do I save per kilo with the cheaper one
+V: answer abs(round({pa} / {a}, 2) - round({pb} / {b}, 2))
+A: {abs(dec(pa/a, 2) - dec(pb/b, 2))}
+R: About {abs(dec(pa/a, 2) - dec(pb/b, 2)):2} a kilo.
+
+=== loo-roll-per-roll
+a = 4 | 6 | 9
+pa = 2.00..5.00 / 0.10
+b = 16 | 24 | 32
+pb = 8.00..18.00 / 0.50
+if 0.7 < (pb / b) / (pa / a) < 1.2 and pa / a != pb / b
+Q: Toilet roll. {a:w} rolls for {pa:2} or {b} rolls for {pb:2}. Which works out cheaper per roll?
+V: answer if {pa} / {a} < {pb} / {b} then "{a} rolls" else "{b} rolls"
+A: "{str(a) + ' rolls' if pa/a < pb/b else str(b) + ' rolls'}"
+R: The {str(a) if pa/a < pb/b else str(b)} rolls work out cheaper per roll.
+R: Go with the {str(a) if pa/a < pb/b else str(b)}.
+
+=== uneven-split-ate-more
+a = 18..45
+b = 10..30
+s = 6..20
+who = Sam | Lena | my cousin | Ollie
+Q: {who} had the steak for {a:2}, I had pasta for {b:2}, and we shared a starter for {s:2}. If we split the starter but pay our own mains, what does {who} owe?
+V: answer {a} + {s} / 2
+A: {a + s/2}
+R: {who} owes {a + s/2:2}.
+R: {a + s/2:2} for {who}.
+Q: and me?
+V: answer {b} + {s} / 2
+A: {b + s/2}
+R: You owe {b + s/2:2}.
+
+=== split-by-share
+t = 60..240 / 6
+Q: Three flatmates, the electric bill is {t:2}. Two of us work from home so we agreed they pay double what the third pays. What does the one out all day pay?
+V: answer {t} / (2 * 2 + 1)
+A: {t/5}
+R: The one out all day pays {t/5:2}.
+R: {t/5:2}, and the other two pay twice that each.
+Q: and each of the two at home?
+V: answer {t} / (2 * 2 + 1) * 2
+A: {t*2/5}
+R: {t*2/5:2} each.
+
+=== tip-per-person
+b = 60..200
+t = 10 | 15 | 20
+n = 2..6
+Q: bill {b:2}, add {t}% tip, split between {n:w} of us. how much each?
+V: answer round({b} * (1 + {t}%) / {n}, 2)
+A: {dec(b*(100+t)/100/n, 2)}
+R: {dec(b*(100+t)/100/n, 2):2} each.
+R: Each of you puts in {dec(b*(100+t)/100/n, 2):2}.
+Q: and without the tip?
+V: answer round({b} / {n}, 2)
+A: {dec(b/n, 2)}
+R: {dec(b/n, 2):2} each without it.
+
+=== round-up-tip
+b = 23.10..48.70 / 0.10
+r = 30 | 40 | 50
+if b < r and (r - b) * 100 / b <= 25
+Q: Taxi was {b:2}, I told him to keep the change from {r}. What tip did he get, and what percent of the fare is that?
+V: answer (tip: {r} - {b}, percent: round(({r} - {b}) / {b} * 100, 1))
+A: (tip: {r - b}, percent: {dec((r-b)*100/b, 1)})
+R: He got {r - b:2}, about {dec((r-b)*100/b, 1)}% of the fare.
+R: A tip of {r - b:2}, roughly {dec((r-b)*100/b, 1)} percent.
+
+=== percent-voucher
+t = 40..160
+v = 10 | 15 | 20 | 25
+Q: I have a code for {v}% off my order. Basket says {t:2}. After the code?
+V: answer {t} * (1 - {v}%)
+A: {t*(100-v)/100}
+R: After the code it's {t*(100-v)/100:2}.
+R: You'll pay {t*(100-v)/100:2}.
+Q: so the code saved me how much
+V: answer {v}% * {t}
+A: {v*t/100}
+R: It saved you {v*t/100:2}.
+
+=== voucher-min-spend
+v = 5 | 10
+lim = 30 | 40 | 50
+c = 22..48
+cur = $ | £ | €
+Q: The voucher gives {cur}{v} off but only if you spend {cur}{lim} or more. My trolley is {cur}{c}. What do I end up paying?
+V: answer if {c} >= {lim} then {c} - {v} else {c}
+A: {c - v if c >= lim else c}
+R: You end up paying {cur}{c - v if c >= lim else c}.
+R: {cur}{c - v if c >= lim else c} at the till.
+
+=== gift-card-left
+g = 25 | 50 | 75 | 100
+a = 8.99 | 12.49 | 14.99 | 19.99
+b = 6.50..22.00 / 0.50
+if a + b < g
+Q: got a {g} quid gift card for my birthday. spent {a:2} on a book and {b:2} on a candle. whats still on the card
+V: answer {g} - {a} - {b}
+A: {g - a - b}
+R: There's £{g - a - b:2} still on the card.
+R: £{g - a - b:2} left on it.
+
+=== delivery-or-not
+c = 30..90
+lim = 50 | 60
+f = 4.95 | 3.99 | 6.00
+Q: Online order of {c:2}. They charge {f:2} delivery unless you spend at least {lim}. What will the total be?
+V: answer if {c} >= {lim} then {c} else {c} + {f}
+A: {c if c >= lim else c + f}
+R: The total will be {c if c >= lim else c + f:2}.
+R: {c if c >= lim else c + f:2} with delivery sorted.
+
+=== cheaper-to-add-item
+c = 38.00..48.50 / 0.50
+f = 4.99 | 5.95 | 6.50
+x = 1.50..4.50 / 0.50
+if c < 50 and c + x >= 50
+Q: I'm on {c:2}, delivery's {f:2} if under 50. there's a candle for {x:2} I kind of want anyway. if I add it, do I come out cheaper? by how much?
+V: answer ({c} + {f}) - ({c} + {x})
+A: {f - x}
+R: Yes, adding it saves you {f - x:2}.
+R: You come out {f - x:2} cheaper with it in the basket.
+
+=== delivery-per-person
+n = 3..6
+f = 2.50..6.00 / 0.50
+Q: {n:w} of us ordered food together, each person's meal was about the same and the delivery fee was {f:2}. what does each of us chip in for delivery?
+V: answer round({f} / {n}, 2)
+A: {dec(f/n, 2)}
+R: {dec(f/n, 2):2} each for delivery.
+R: Each of you chips in {dec(f/n, 2):2}.
+
+=== cinema-tickets-group
+a = 2..4
+k = 1..4
+pa = 9.50..15.00 / 0.50
+pk = 5.50..9.00 / 0.50
+Q: Cinema for {a:w} adults and {k:w} kid{k:s}. Adults {pa:2}, kids {pk:2}. How much at the box office?
+V: answer {a} * {pa} + {k} * {pk}
+A: {a*pa + k*pk}
+R: {a*pa + k*pk:2} at the box office.
+R: That's {a*pa + k*pk:2} for all of you.
+Q: and with a big tub of popcorn for {pk + 2:2}?
+V: answer {a} * {pa} + {k} * {pk} + {pk + 2}
+A: {a*pa + k*pk + pk + 2}
+R: Then it's {a*pa + k*pk + pk + 2:2}.
+
+=== family-ticket-vs-singles
+pa = 12..24
+pk = 6..14
+f = 40..70
+if 2 * pa + 2 * pk > f
+Q: Zoo: adults {pa:2}, children {pk:2}, or a family ticket for two adults and two kids at {f:2}. How much do we save with the family ticket, if anything?
+V: answer 2 * {pa} + 2 * {pk} - {f}
+A: {2*pa + 2*pk - f}
+R: The family ticket saves you {2*pa + 2*pk - f:2}.
+R: You save {2*pa + 2*pk - f:2} with it.
+
+=== concert-booking-fee
+n = 2..6
+p = 35..95
+f = 2.50..6.50 / 0.25
+Q: concert tickets {p:2} each plus a booking fee of {f:2} per ticket, I need {n:w}
+V: answer {n} * ({p} + {f})
+A: {n*(p+f)}
+R: {n*(p+f):2} for the {n:w} tickets.
+R: That's {n*(p+f):2} with the fees.
+Q: how much of that is just fees? annoying
+V: answer {n} * {f}
+A: {n*f}
+R: {n*f:2} of it is fees.
+
+=== train-group-discount
+n = 3..9
+p = 18..60
+d = 10 | 20 | 33
+Q: if {n:w} of us travel together we get {d}% off each train ticket. normal fare is {p:2}. what's the group's total?
+V: answer round({n} * {p} * (1 - {d}%), 2)
+A: {dec(n*p*(100-d)/100, 2)}
+R: The group pays {dec(n*p*(100-d)/100, 2):2}.
+R: {dec(n*p*(100-d)/100, 2):2} for all {n:w}.
+Q: what's that per person
+V: answer round({p} * (1 - {d}%), 2)
+A: {dec(p*(100-d)/100, 2)}
+R: {dec(p*(100-d)/100, 2):2} per person.
+
+=== sold-bike-profit
+b = 120..400 / 10
+s = 60..300 / 5
+if s < b
+Q: bought a bike for {b} two years ago, just sold it on for {s}. how much did I lose on it
+V: answer {b} - {s}
+A: {b - s}
+R: You lost {b - s:2} on it.
+R: {b - s:2} down, not bad for two years of riding.
+Q: what percent of what I paid did I get back?
+V: answer round({s} / {b} * 100)
+A: {dec(s*100/b, 0)}
+R: About {dec(s*100/b, 0)}%.
+
+=== marketplace-fees
+s = 20..150
+f = 5 | 8 | 10 | 12
+Q: Selling my old camera on a site that takes {f}% of the sale price. If it goes for {s:2}, how much actually lands in my account?
+V: answer {s} * (1 - {f}%)
+A: {s*(100-f)/100}
+R: {s*(100-f)/100:2} lands in your account.
+R: You'd get {s*(100-f)/100:2} after their cut.
+Q: how much is their cut?
+V: answer {f}% * {s}
+A: {f*s/100}
+R: Their cut is {f*s/100:2}.
+
+=== car-boot-takings
+a = 5..20
+pa = 0.50 | 1 | 2
+b = 2..8
+pb = 3 | 5 | 8
+st = 10 | 15 | 20
+if a * pa + b * pb > st
+Q: car boot sale today! sold {a:w} paperbacks at {pa:2} and {b:w} pairs of shoes at {pb} each. pitch cost me {st}. did I come out ahead and by how much?
+V: answer {a} * {pa} + {b} * {pb} - {st}
+A: {a*pa + b*pb - st}
+R: You came out {a*pa + b*pb - st:2} ahead. Nice work.
+R: Ahead by {a*pa + b*pb - st:2} after the pitch fee.
+
+=== pocket-money-saving
+w = 3..10
+g = 30..120 / 5
+Q: I get {w} pounds pocket money a week and I want a game that costs {g}. How many weeks do I have to save?
+V: answer ceiling({g} / {w})
+A: {ceil(Fraction(g, w))}
+R: {ceil(Fraction(g, w))} weeks.
+R: You'll need to save for {ceil(Fraction(g, w))} weeks.
+Q: what if gran gives me {w * 2} for my birthday too?
+V: answer ceiling(({g} - {w * 2}) / {w})
+A: {ceil(Fraction(g - 2*w, w))}
+R: Then it's {ceil(Fraction(g - 2*w, w))} weeks.
+
+=== allowance-a-year
+w = 5..20
+also: 52
+Q: my kid gets {w:w} dollars a week allowance, how much is that over a year?
+V: answer {w} * 52
+A: {w*52}
+R: That's ${w*52} a year.
+R: ${w*52} over the year.
+Q: and per month, roughly?
+V: answer round({w} * 52 / 12, 2)
+A: {dec(w*52/12, 2)}
+R: About ${dec(w*52/12, 2):2} a month.
+
+=== refund-minus-postage
+p = 25..90
+s = 3.50 | 4.95 | 5.99
+Q: Sending back a dress that cost {p:2}. They refund the price but I pay {s:2} return postage. What am I actually getting back, net?
+V: answer {p} - {s}
+A: {p - s}
+R: Net, you get {p - s:2} back.
+R: {p - s:2} once the postage is paid.
+
+=== refund-store-credit
+n = 2..4
+p = 12..35
+k = 1..3
+if k < n
+Q: returned {k:w} of the {n:w} cushions I bought at {p:2} each. The shop gave store credit for those. What did I end up spending on the ones I kept?
+V: answer ({n} - {k}) * {p}
+A: {(n-k)*p}
+R: You spent {(n-k)*p:2} on the ones you kept.
+R: {(n-k)*p:2} for the cushions you kept.
+
+=== screws-trade-counter
+n = 4..15
+p = 3.20..8.90 / 0.10
+Q: {n} boxes screws {p:2} each total?
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p:2} for the {n} boxes.
+R: That's {n*p:2}.
+
+=== plasterer-materials
+b = 3..10
+pb = 7.50..12.50 / 0.25
+s = 2..6
+ps = 2.80..5.40 / 0.20
+Q: Need to price up materials for a job. {b:w} bags of multi-finish at {pb:2} and {s:w} bags of sand at {ps:2}. Then I add 10% for my trouble. What do I charge?
+V: answer round(({b} * {pb} + {s} * {ps}) * (1 + 10%), 2)
+A: {dec((b*pb + s*ps)*11/10, 2)}
+R: Charge {dec((b*pb + s*ps)*11/10, 2):2} for materials.
+R: {dec((b*pb + s*ps)*11/10, 2):2} with your ten percent on.
+Q: what's it before my ten percent
+V: answer {b} * {pb} + {s} * {ps}
+A: {b*pb + s*ps}
+R: {b*pb + s*ps:2} before your cut.
+
+=== market-apples-kilo
+k = 1.5..4 / 0.5
+p = 1.80..3.60 / 0.20
+Q: At the market apples are {p:2} euro per kilo, I take {k} kilo. How much I must pay?
+V: answer {k} * {p}
+A: {k*p}
+R: You pay {k*p:2} euros.
+R: {k*p:2} euros for the apples.
+
+=== cheese-by-gram
+g = 150..600 / 50
+p = 12..32
+also: 1000
+Q: the posh cheese is {p:2} a kilo and she's cut me {g} grams, what's that cost
+V: answer {g} / 1000 * {p}
+A: {g*p/1000}
+R: {g*p/1000:2} for that piece.
+R: That comes to {g*p/1000:2}.
+Q: make it 100 grams more, what's the total now
+V: answer ({g} + 100) / 1000 * {p}
+A: {(g+100)*p/1000}
+R: Then it's {(g+100)*p/1000:2}.
+
+=== deli-ham-slices
+g = 100..400 / 50
+p = 1.80..3.40 / 0.10
+Q: ham at the deli counter is {p:2} per 100g. I asked for {g}g. price?
+V: answer {g} / 100 * {p}
+A: {g*p/100}
+R: That's {g*p/100:2}.
+R: {g*p/100:2} for {g}g of ham.
+
+=== petrol-fill
+l = 30..60
+p = 1.39..1.89 / 0.01
+Q: put {l} litres in the car at {p:2} a litre, how much is that going to be
+V: answer round({l} * {p}, 2)
+A: {dec(l*p, 2)}
+R: {dec(l*p, 2):2} for the fuel.
+R: That'll be {dec(l*p, 2):2}.
+Q: how many litres would 40 quid have got me?
+V: answer round(40 / {p}, 1)
+A: {dec(40/p, 1)}
+R: About {dec(40/p, 1)} litres.
+
+=== kid-ice-creams
+n = 2..5
+p = 1.50..3.50 / 0.50
+w = 10 | 20
+Q: Daddy can you work out, if {n:w} ice creams are {p:2} each and you give the man {w}, how much does he give back?
+V: answer {w} - {n} * {p}
+A: {w - n*p}
+R: He gives back {w - n*p:2}.
+R: {w - n*p:2} comes back to Daddy.
+
+=== coins-in-jar
+a = 10..60
+b = 5..40
+c = 4..30
+Q: emptied my change jar: {a} twenty-pence coins, {b} fifty-pence coins and {c} pound coins. how much in total in pounds?
+V: answer ({a} * 20 + {b} * 50) / 100 + {c}
+A: {a/5 + b/2 + c}
+R: That's £{a/5 + b/2 + c:2} in the jar.
+R: £{a/5 + b/2 + c:2} in coins.
+
+=== exact-change-coffee
+p = 2.30..4.20 / 0.10
+w = 5
+Q: coffee costs {p:2}, I pay with a {w} note, what change do I get
+V: answer {w} - {p}
+A: {w - p}
+R: {w - p:2} change.
+R: You get {w - p:2} back.
+
+=== how-many-notes
+t = 85..495 / 5
+if t % 20 != 0
+Q: My share of the holiday is {t:2}. How many twenty pound notes do I need to hand my sister so it covers it, and what will she owe me back?
+V: answer (notes: ceiling({t} / 20), back: ceiling({t} / 20) * 20 - {t})
+A: (notes: {ceil(Fraction(t, 20))}, back: {ceil(Fraction(t, 20))*20 - t})
+R: {ceil(Fraction(t, 20))} notes, and she owes you £{ceil(Fraction(t, 20))*20 - t:2} back.
+
+=== discounted-twice
+p = 50..200 / 10
+a = 20 | 30 | 40
+b = 10 | 20
+Q: Already {a}% off, and today there's an extra {b}% off the reduced price at the till. The original was {p:2}. What do I pay?
+V: answer {p} * (1 - {a}%) * (1 - {b}%)
+A: {p*(100-a)*(100-b)/10000}
+R: You pay {p*(100-a)*(100-b)/10000:2}.
+R: After both cuts it's {p*(100-a)*(100-b)/10000:2}.
+Q: so is that the same as {a + b}% off?
+V: answer {p} * (1 - {a + b}%)
+A: {p*(100-a-b)/100}
+R: No, {a + b}% off would make it {p*(100-a-b)/100:2}, a little less than you'll pay.
+
+=== half-price-mains
+n = 2..6
+p = 12..24
+d = 4..8
+Q: Mains are half price on Mondays. We had {n:w} mains at {p:2} normal price and {n:w} drinks at {d:2}. What do we pay?
+V: answer {n} * {p} / 2 + {n} * {d}
+A: {n*p/2 + n*d}
+R: You pay {n*p/2 + n*d:2}.
+R: {n*p/2 + n*d:2} with the mains at half price.
+Q: what would that have cost on a normal day?
+V: answer {n} * {p} + {n} * {d}
+A: {n*p + n*d}
+R: {n*p + n*d:2} at full price.
+
+=== sofa-clearance
+s = 600..1800 / 50
+p = 300..1200 / 50
+if p < s
+Q: sofa was {s} and is now {p} in the clearance. how much money is that saving me
+V: answer {s} - {p}
+A: {s - p}
+R: A saving of {s - p:2}.
+R: You'd save {s - p:2}.
+
+=== student-discount
+p = 20..90
+d = 10 | 15 | 20
+Q: with my student card I get {d}% off. the trainers cost {p:2}. how much do I save and what do I pay?
+V: answer (save: {d}% * {p}, pay: {p} - {d}% * {p})
+A: (save: {d*p/100}, pay: {p - d*p/100})
+R: You save {d*p/100:2} and pay {p - d*p/100:2}.
+R: {p - d*p/100:2} to pay, that's {d*p/100:2} off.
+
+=== price-went-up
+o = 1.20..4.80 / 0.10
+r = 5 | 10 | 15 | 20 | 25
+Q: My usual oat milk was {o:2} and now it's gone up {r}%. What does it cost now?
+V: answer round({o} * (1 + {r}%), 2)
+A: {dec(o*(100+r)/100, 2)}
+R: It's {dec(o*(100+r)/100, 2):2} now.
+R: Up to {dec(o*(100+r)/100, 2):2}, ouch.
+Q: so it's gone up by how much in money?
+V: answer round({r}% * {o}, 2)
+A: {dec(r*o/100, 2)}
+R: Up by {dec(r*o/100, 2):2}.
+
+=== was-before-markup
+o = 2..12
+r = 10 | 20 | 25 | 50
+let new = o * (100 + r) / 100
+if dec(new, 2) == new
+Q: notebooks are {new:2} now, they put the price up by {r}% in the new year. what did they used to be
+V: answer {new} / (1 + {r}%)
+A: {o}
+R: They used to be {o:2}.
+R: {o:2} before the rise.
+
+=== didnt-drink-split
+n = 4..8
+f = 60..180
+w = 20..60
+Q: Group dinner, {n:w} people. Food was {f:2} and wine was {w:2}, but I didn't have any wine. Fair share for me if we split the food evenly and the wine among the drinkers only?
+V: answer round({f} / {n}, 2)
+A: {dec(f/n, 2)}
+R: Your fair share is {dec(f/n, 2):2}.
+R: Just {dec(f/n, 2):2}, your part of the food.
+Q: and what does each wine drinker pay, food and wine together?
+V: answer round({f} / {n} + {w} / ({n} - 1), 2)
+A: {dec(f/n + w/(n-1), 2)}
+R: Each of them pays {dec(f/n + w/(n-1), 2):2}.
+
+=== rent-by-room
+t = 1200..2400 / 50
+a = 12..20
+b = 8..14
+c = 8..14
+if b != c
+Q: Three of us share a flat, rent's {t} a month and we split it by bedroom size. My room is {a} square metres, the others are {b} and {c}. What's my rent?
+V: answer round({t} * {a} / ({a} + {b} + {c}), 2)
+A: {dec(t*a/(a+b+c), 2)}
+R: Your rent comes to {dec(t*a/(a+b+c), 2):2} a month.
+R: {dec(t*a/(a+b+c), 2):2} for your room.
+Q: and the {b} square metre room?
+V: answer round({t} * {b} / ({a} + {b} + {c}), 2)
+A: {dec(t*b/(a+b+c), 2)}
+R: {dec(t*b/(a+b+c), 2):2} for that room.
+
+=== paid-for-everyone
+a = 20..80
+b = 10..60
+c = 10..60
+x = Jo | Marta | Dev | Kerry
+y = Ben | Ana | Theo | Sal
+if Fraction(a + b + c, 3) > b and a > Fraction(a + b + c, 3) and Fraction(a + b + c, 3) > c
+Q: Weekend away. I paid {a:2} for the groceries, {x} paid {b:2} for petrol and {y} paid {c:2} for the firewood. We want to split everything three ways. How much should {x} send me, given {x} covered petrol?
+V: answer round(({a} + {b} + {c}) / 3 - {b}, 2)
+A: {dec(Fraction(a+b+c, 3) - b, 2)}
+R: {x} should send you {dec(Fraction(a+b+c, 3) - b, 2):2}.
+R: {dec(Fraction(a+b+c, 3) - b, 2):2} from {x}.
+
+=== birthday-gift-pool
+g = 60..200 / 5
+n = 4..10
+Q: we're all chipping in for a present for our boss that costs {g:2}, there are {n:w} of us, how much each
+V: answer round({g} / {n}, 2)
+A: {dec(g/n, 2)}
+R: {dec(g/n, 2):2} each.
+R: Everyone puts in {dec(g/n, 2):2}.
+Q: two people dropped out
+V: answer round({g} / ({n} - 2), 2)
+A: {dec(g/(n-2), 2)}
+R: Then it's {dec(g/(n-2), 2):2} each.
+
+=== taxi-split-drop
+f = 24..60
+also: 4
+Q: Shared a taxi home with two mates, {f:2} total. I got dropped first so we agreed I pay a quarter and they split the rest. How much do they each pay?
+V: answer round({f} * (1 - 1/4) / 2, 2)
+A: {dec(f*3/8, 2)}
+R: They each pay {dec(f*3/8, 2):2}.
+R: {dec(f*3/8, 2):2} each for the other two.
+Q: and my bit?
+V: answer {f} / 4
+A: {f/4}
+R: Your bit is {f/4:2}.
+
+=== tip-included-check
+b = 40..140
+s = 10 | 12.5 | 15
+Q: Says service charge {s}% included, total {dec(b*(100+s)/100, 2):2}. what was the food and drink before the service charge
+V: answer round({dec(b*(100+s)/100, 2)} / (1 + {s}%), 2)
+A: {dec(dec(b*(100+s)/100, 2)*100/(100+s), 2)}
+R: About {dec(dec(b*(100+s)/100, 2)*100/(100+s), 2):2} before the charge.
+R: The food and drink was {dec(dec(b*(100+s)/100, 2)*100/(100+s), 2):2}.
+
+=== hairdresser-tip
+c = 25..70
+t = 3..10
+Q: Haircut is {c:2} and I left {t:2} as a tip. Roughly what percentage tip did I give?
+V: answer round({t} / {c} * 100)
+A: {dec(t*100/c, 0)}
+R: About {dec(t*100/c, 0)}%.
+R: Roughly {dec(t*100/c, 0)} percent.
+Q: what would 15% have been
+V: answer 15% * {c}
+A: {c*15/100}
+R: 15% would be {c*15/100:2}.
+
+=== delivery-tip-flat
+o = 18..45
+d = 2.99 | 3.49 | 1.99
+t = 2..5
+Q: Takeaway: food {o:2}, delivery {d:2}, and I'll tip the driver {t}. Card total?
+V: answer {o} + {d} + {t}
+A: {o + d + t}
+R: {o + d + t:2} on the card.
+R: The card total is {o + d + t:2}.
+
+=== fruit-stand-mixed
+a = 3..8
+pa = 0.30..0.60 / 0.05
+b = 2..5
+pb = 0.20..0.45 / 0.05
+c = 1.80..3.50 / 0.10
+Q: {a:w} oranges at {pa:2} each, {b:w} bananas at {pb:2} each, and a punnet of strawberries for {c:2}. How much for the lot?
+V: answer {a} * {pa} + {b} * {pb} + {c}
+A: {a*pa + b*pb + c}
+R: {a*pa + b*pb + c:2} for the lot.
+R: That's {a*pa + b*pb + c:2}.
+
+=== school-uniform
+s = 2..4
+ps = 8..16
+t = 2..3
+pt = 12..22
+j = 25..45
+Q: school uniform shopping, kill me. {s:w} shirts at {ps} each, {t:w} pairs of trousers at {pt}, one jumper {j}. What's the damage?
+V: answer {s} * {ps} + {t} * {pt} + {j}
+A: {s*ps + t*pt + j}
+R: The damage is {s*ps + t*pt + j:2}.
+R: {s*ps + t*pt + j:2}. Hang in there.
+Q: now double it, I've got two at that school
+V: answer 2 * ({s} * {ps} + {t} * {pt} + {j})
+A: {2*(s*ps + t*pt + j)}
+R: {2*(s*ps + t*pt + j):2} for both. Deep breath.
+
+=== party-supplies
+n = 10..30
+p = 0.60..1.50 / 0.10
+c = 15..40
+if n * p + c < 60
+Q: for the party I need balloons for {n} kids at {p:2} each and a cake that's {c:2}. budget is 60, am I under?
+V: answer 60 - ({n} * {p} + {c})
+A: {60 - n*p - c}
+R: Yes, you're {60 - n*p - c:2} under budget.
+R: You've got {60 - n*p - c:2} to spare.
+
+=== afford-meals-budget
+b = 50..150 / 10
+p = 6.50..14.00 / 0.50
+Q: I've got {b} euros for lunches this month and a lunch near work is {p:2}. How many lunches is that?
+V: answer {b} div {p}
+A: {b // p}
+R: {b // p} lunches.
+R: You can have {b // p} lunches out.
+Q: what's left over
+V: answer {b} - {b} div {p} * {p}
+A: {b - (b // p)*p}
+R: {b - (b // p)*p:2} euros left over.
+
+=== afford-after-rent
+m = 1800..3200 / 50
+r = 700..1400 / 50
+s = 5..15 / 5
+Q: I take home {m} a month. Rent's {r} and I want to save {s}% of what I take home. What's left for everything else?
+V: answer {m} - {r} - {s}% * {m}
+A: {m - r - m*s/100}
+R: {m - r - m*s/100:2} left for everything else.
+R: You've got {m - r - m*s/100:2} to live on.
+
+=== afford-tickets-left
+m = 100..300 / 10
+p = 18..45
+if m // p >= 2
+Q: I've got {m:2}. Festival day tickets are {p:2} each. How many friends can I treat, on top of my own ticket?
+V: answer {m} div {p} - 1
+A: {m // p - 1}
+R: You can treat {m // p - 1:w} friend{m // p - 1:s}.
+R: {m // p - 1}, plus your own ticket.
+
+=== paint-tins-needed
+a = 30..90
+c = 10..14
+p = 18..35
+Q: The paint covers {c} square metres a tin, I've got {a} square metres of wall. Tins are {p:2}. What will paint cost me?
+V: answer ceiling({a} / {c}) * {p}
+A: {ceil(Fraction(a, c)) * p}
+R: {ceil(Fraction(a, c)) * p:2} for the paint.
+R: That'll cost you {ceil(Fraction(a, c)) * p:2}.
+Q: how many tins is that?
+V: answer ceiling({a} / {c})
+A: {ceil(Fraction(a, c))}
+R: {ceil(Fraction(a, c))} tins.
+
+=== three-for-a-tenner
+n = 3..12 / 3
+p = 3.50..4.50 / 0.25
+Q: Wine is {p:2} a bottle or three for 10. I'm taking {n:w}. How much do I save with the offer?
+V: answer {n} * {p} - {n} / 3 * 10
+A: {n*p - n*10/3}
+R: You save {n*p - n*10/3:2}.
+R: The offer knocks {n*p - n*10/3:2} off.
+
+=== multibuy-leftover
+n = 4..11
+p = 1.20..2.00 / 0.10
+d = 3 | 4 | 5
+if n % 3 != 0 and d < 3 * p
+Q: Crisps: {p:2} a bag, or any three for {d}. I grab {n:w} bags. They price as many threes as they can and the rest at full price. Total?
+V: answer {n} div 3 * {d} + {n} mod 3 * {p}
+A: {(n // 3) * d + (n % 3) * p}
+R: {(n // 3) * d + (n % 3) * p:2} in total.
+R: That comes to {(n // 3) * d + (n % 3) * p:2}.
+
+=== meal-deal-worth
+m = 3.50 | 3.85 | 4.00 | 5.00
+s = 2.40..3.80 / 0.10
+d = 1.10..1.90 / 0.10
+k = 0.80..1.50 / 0.10
+if s + d + k > m
+Q: is the meal deal worth it? sandwich {s:2}, drink {d:2}, snack {k:2} separately, or all three for {m:2}
+V: answer {s} + {d} + {k} - {m}
+A: {s + d + k - m}
+R: Yes, the deal saves you {s + d + k - m:2}.
+R: Worth it: {s + d + k - m:2} cheaper.
+Q: I get it five days a week. Saving over the week?
+V: answer 5 * ({s} + {d} + {k} - {m})
+A: {5*(s + d + k - m)}
+R: {5*(s + d + k - m):2} a week.
+
+=== price-per-litre-juice
+a = 1 | 1.5 | 2
+pa = 1.20..2.60 / 0.10
+b = 0.25 | 0.33
+pb = 0.50..1.00 / 0.05
+Q: Juice cartons: {a} litre for {pa:2}, or the little {b} litre ones at {pb:2}. Per litre how do they compare?
+V: answer (big: round({pa} / {a}, 2), small: round({pb} / {b}, 2))
+A: (big: {dec(pa/a, 2)}, small: {dec(pb/b, 2)})
+R: {dec(pa/a, 2):2} a litre for the big one and {dec(pb/b, 2):2} for the small ones.
+
+=== cereal-per-100g
+a = 375 | 500
+pa = 2.00..3.50 / 0.05
+b = 750 | 1000
+pb = 3.50..6.50 / 0.05
+if pa / a != pb / b and 0.7 < (pb / b) / (pa / a) < 1.3
+Q: I'm stood in the cereal aisle. {a}g box {pa:2}, {b}g box {pb:2}. Tell me which is cheaper per 100 grams.
+V: answer if {pa} / {a} < {pb} / {b} then "the {a}g box" else "the {b}g box"
+A: "the {a if pa/a < pb/b else b}g box"
+R: The {a if pa/a < pb/b else b}g box is cheaper per 100 grams.
+R: Get the {a if pa/a < pb/b else b}g box.
+
+=== nappies-per-nappy
+a = 30..50 / 2
+pa = 6..10
+b = 80..120 / 4
+pb = 14..24
+Q: nappies: {a} for {pa:2} or {b} for {pb:2}. cost per nappy, both please, in pence
+V: answer (small: round({pa} / {a} * 100, 1), big: round({pb} / {b} * 100, 1))
+A: (small: {dec(pa*100/a, 1)}, big: {dec(pb*100/b, 1)})
+R: About {dec(pa*100/a, 1)}p a nappy in the small pack and {dec(pb*100/b, 1)}p in the big one.
+
+=== coffee-beans-vs-pods
+g = 250 | 500 | 1000
+pb = 4.50..14.00 / 0.50
+c = 8 | 10 | 12
+pods = 10 | 20
+pp = 3.00..6.50 / 0.25
+Q: Bag of beans, {g}g for {pb:2}, I use {c} grams a cup. Or pods, {pods} for {pp:2}. Cost per cup each way?
+V: answer (beans: round({pb} / ({g} / {c}), 2), pods: round({pp} / {pods}, 2))
+A: (beans: {dec(pb*c/g, 2)}, pods: {dec(pp/pods, 2)})
+R: About {dec(pb*c/g, 2):2} a cup from beans and {dec(pp/pods, 2):2} from pods.
+
+=== bigger-pizza-value
+a = 10 | 11 | 12
+pa = 8..12
+b = 14 | 16 | 18
+pb = 13..20
+Q: Is the {b}-inch pizza for {pb} better value than the {a}-inch one for {pa}? Going by area.
+V: answer if {pb} / ({b} * {b}) < {pa} / ({a} * {a}) then "yes" else "no"
+A: "{'yes' if pb*a*a < pa*b*b else 'no'}"
+R: {'Yes, the ' + str(b) + '-inch gives you more pizza for your money.' if pb*a*a < pa*b*b else 'No, the ' + str(a) + '-inch gives you more pizza for your money.'}
+
+=== loyalty-points
+s = 40..200
+r = 1 | 2 | 4
+Q: My supermarket gives {r:w} point{r:s} for every pound and 100 points is worth a pound off. I spent {s} pounds this week. What's that worth?
+V: answer {s} * {r} / 100
+A: {s*r/100}
+R: That's worth £{s*r/100:2} off.
+R: £{s*r/100:2} in points.
+Q: how much would I have to spend to get a tenner off
+V: answer 10 * 100 / {r}
+A: {1000/r}
+R: £{1000/r} of shopping.
+
+=== cashback-card
+s = 200..900 / 10
+c = 1 | 1.5 | 2 | 3
+Q: credit card gives {c}% cashback. I put {s} on it this month, how much do I get back
+V: answer {c}% * {s}
+A: {c*s/100}
+R: You get {c*s/100:2} back.
+R: {c*s/100:2} in cashback.
+Q: and over a year if I spend that every month
+V: answer {c}% * {s} * 12
+A: {c*s*12/100}
+R: {c*s*12/100:2} over the year.
+
+=== stamp-card-free
+n = 8 | 9 | 10
+p = 2.60..3.80 / 0.10
+k = 20..40
+Q: the café does a stamp card, buy {n:w} coffees and the next is free. I go {k} times a month at {p:2}. If I always use the card, roughly what do I pay in a month? assume the free ones fall in this month too
+V: answer ({k} - {k} div ({n} + 1)) * {p}
+A: {(k - k // (n + 1)) * p}
+R: About {(k - k // (n + 1)) * p:2} a month.
+R: Around {(k - k // (n + 1)) * p:2}.
+
+=== cash-in-wallet
+f = 0..3
+t = 1..4
+c = 2.50..9.80 / 0.10
+h = 12..30
+also: 5
+if f * 5 + t * 10 + c >= h
+Q: Wallet check: {f:w} fivers, {t:w} tenners and {c:2} in coins. Haircut is {h}. How much will I have left after?
+V: answer {f} * 5 + {t} * 10 + {c} - {h}
+A: {f*5 + t*10 + c - h}
+R: You'll have {f*5 + t*10 + c - h:2} left.
+R: {f*5 + t*10 + c - h:2} once the haircut's paid.
+
+=== mixed-round-bar
+w = 1..3
+pw = 5.50..8.50 / 0.50
+b = 2..4
+pb = 4.00..6.00 / 0.25
+s = 1..2
+ps = 2.00..3.20 / 0.10
+if w * pw + b * pb + s * ps <= 30
+Q: getting the drinks in: {w:w} glass{'es' if w > 1 else ''} of white at {pw:2}, {b:w} bottled beers at {pb:2} and {s:w} lemonade{s:s} at {ps:2}. I've got a twenty and a ten on me, enough?
+V: answer 20 + 10 - ({w} * {pw} + {b} * {pb} + {s} * {ps})
+A: {30 - w*pw - b*pb - s*ps}
+R: Enough, with {30 - w*pw - b*pb - s*ps:2} to spare.
+R: Yes, you'll have {30 - w*pw - b*pb - s*ps:2} left.
+
+=== rounds-we-can-afford
+n = 4..6
+p = 4.50..6.50 / 0.10
+k = 60..150 / 10
+Q: There's {n:w} of us in the kitty, {k} in it. Pints are {p:2}. How many full rounds is that?
+V: answer {k} div ({n} * {p})
+A: {k // (n*p)}
+R: {k // (n*p)} full rounds.
+R: That's {k // (n*p):w} rounds, then it's back to your wallets.
+
+=== kitty-each-put-in
+n = 3..6
+e = 10 | 15 | 20
+p = 3.80..5.90 / 0.10
+r = 2..4
+if n * e >= r * n * p
+Q: We each threw {e} in the kitty, {n:w} of us. Did {r:w} rounds of {n:w} drinks at {p:2}. Is there money left in the kitty?
+V: answer {n} * {e} - {r} * {n} * {p}
+A: {n*e - r*n*p}
+R: Yes, {n*e - r*n*p:2} left in the kitty.
+R: There's {n*e - r*n*p:2} still in there.
+
+=== vat-on-top
+p = 40..600 / 10
+v = 20
+Q: The quote says {p} plus VAT at {v}%. What's the full amount I'll pay?
+V: answer {p} * (1 + {v}%)
+A: {p*(100+v)/100}
+R: {p*(100+v)/100:2} with VAT.
+R: The full amount is {p*(100+v)/100:2}.
+Q: and how much of that is the VAT
+V: answer {v}% * {p}
+A: {v*p/100}
+R: The VAT is {v*p/100:2}.
+
+=== price-before-vat
+x = 50..500 / 5
+let p = x * 6 / 5
+Q: My invoice total was {p:2} including 20% VAT. How much of that is VAT?
+V: answer {p} - {p} / (1 + 20%)
+A: {p - x}
+R: {p - x:2} of it is VAT.
+R: The VAT part is {p - x:2}.
+
+=== sales-tax-us
+p = 12.00..89.00 / 1
+t = 6 | 7 | 8 | 8.25 | 9.5
+Q: sneakers are ${p} and sales tax here is {t}%. total at the register?
+V: answer round({p} * (1 + {t}%), 2)
+A: {dec(p*(100+t)/100, 2)}
+R: ${dec(p*(100+t)/100, 2):2} at the register.
+R: That rings up to ${dec(p*(100+t)/100, 2):2}.
+Q: just the tax?
+V: answer round({t}% * {p}, 2)
+A: {dec(t*p/100, 2)}
+R: ${dec(t*p/100, 2):2} in tax.
+
+=== haggling-offer
+a = 80..400 / 10
+o = 70 | 75 | 80 | 85
+Q: Bloke's asking {a} for a used guitar. I want to offer him {o}% of that. What do I say?
+V: answer {o}% * {a}
+A: {a*o/100}
+R: Offer him {a*o/100:2}.
+R: Say {a*o/100:2} and see what he does.
+Q: he says meet me halfway between his price and my offer. what's that?
+V: answer ({a} + {o}% * {a}) / 2
+A: {(a + a*o/100)/2}
+R: Halfway is {(a + a*o/100)/2:2}.
+
+=== trade-in-or-sell
+t = 80..220 / 10
+s = 150..320 / 10
+f = 10 | 12.8 | 13
+pst = 5..9
+if s * (100 - f) / 100 - pst > t
+Q: For my old phone the shop offers {t} trade-in. Or I sell it online for about {s}, minus {f}% fees and {pst} postage. Which gets me more, and how much more?
+V: answer {s} * (1 - {f}%) - {pst} - {t}
+A: {s*(100-f)/100 - pst - t}
+R: Selling online gets you {s*(100-f)/100 - pst - t:2} more.
+R: Online wins, by {s*(100-f)/100 - pst - t:2}.
+
+=== cards-sold-online
+n = 5..20
+p = 2..12
+f = 10 | 12
+Q: Sold {n:w} trading cards online at {p} dollars each. The site keeps {f}%. How much did I make?
+V: answer {n} * {p} * (1 - {f}%)
+A: {n*p*(100-f)/100}
+R: You made ${n*p*(100-f)/100:2}.
+R: ${n*p*(100-f)/100:2} after the site's cut.
+
+=== lemonade-stand
+c = 4..10
+n = 15..40
+p = 0.50 | 0.75 | 1
+if n * p > c
+Q: me and my sister did a lemonade stand. the lemons and sugar cost {c} and we sold {n} cups for {p:2} each. how much did we make, after paying for the lemons?
+V: answer {n} * {p} - {c}
+A: {n*p - c}
+R: You made {n*p - c:2}. Great job!
+R: {n*p - c:2} profit for the two of you.
+Q: and if we share it
+V: answer round(({n} * {p} - {c}) / 2, 2)
+A: {dec((n*p - c)/2, 2)}
+R: {dec((n*p - c)/2, 2):2} each.
+
+=== pocket-money-chores
+b = 3..8
+c = 0.50 | 1 | 1.50
+k = 2..8
+Q: My pocket money is {b} a week and I get {c:2} extra for every chore. This week I did {k:w} chores. How much did I get?
+V: answer {b} + {k} * {c}
+A: {b + k*c}
+R: You got {b + k*c:2} this week.
+R: {b + k*c:2}. Well earned!
+
+=== pocket-money-split-jars
+w = 5..15
+s = 20 | 25 | 30 | 50
+Q: She's decided to put {s}% of her {w} a week pocket money into savings and spend the rest. How much does she have to spend each week?
+V: answer {w} * (1 - {s}%)
+A: {w*(100-s)/100}
+R: She has {w*(100-s)/100:2} to spend each week.
+R: {w*(100-s)/100:2} for spending.
+
+=== piggy-bank-goal
+h = 5..40
+w = 2..6
+g = 50..120 / 5
+if h < g
+Q: I have {h} in my piggy bank and I put in {w} every Saturday. The lego set is {g}. How many Saturdays until I can buy it?
+V: answer ceiling(({g} - {h}) / {w})
+A: {ceil(Fraction(g - h, w))}
+R: {ceil(Fraction(g - h, w))} Saturdays.
+R: After {ceil(Fraction(g - h, w))} Saturdays you can get it.
+Q: and how much will I have spare after I buy it?
+V: answer {h} + ceiling(({g} - {h}) / {w}) * {w} - {g}
+A: {h + ceil(Fraction(g - h, w))*w - g}
+R: {h + ceil(Fraction(g - h, w))*w - g:2} spare.
+
+=== early-bird-saving
+n = 2..8
+e = 25..60
+d = 5..20
+Q: Early bird tickets are {e} each, on the door they'll be {d} more. If we book now for {n:w} of us how much do we save altogether?
+V: answer {n} * {d}
+A: {n*d}
+R: You save {n*d:2} altogether.
+R: {n*d:2} saved by booking early.
+
+=== museum-under-fives
+a = 1..4
+k = 1..3
+u = 1..2
+pa = 12..22
+pk = 6..12
+Q: Museum trip: {a:w} adult{a:s} at {pa}, {k:w} child{'ren' if k > 1 else ''} at {pk}, and {u:w} under-five{u:s} who get{'' if u > 1 else 's'} in free. Total?
+V: answer {a} * {pa} + {k} * {pk}
+A: {a*pa + k*pk}
+R: {a*pa + k*pk:2} in total.
+R: That's {a*pa + k*pk:2}, the little {'ones go' if u > 1 else 'one goes'} free.
+
+=== bus-fares-group
+n = 3..8
+p = 1.75..3.50 / 0.25
+Q: bus fare is {p:2} each way, {n:w} of us going into town and back
+V: answer {n} * {p} * 2
+A: {n*p*2}
+R: {n*p*2:2} in bus fares.
+R: That's {n*p*2:2} for everyone, there and back.
+Q: actually we'll walk back
+V: answer {n} * {p}
+A: {n*p}
+R: Then it's {n*p:2}.
+
+=== theme-park-online
+n = 2..6
+g = 45..80
+d = 10 | 15 | 20 | 25
+Q: Theme park tickets are {g} at the gate, but booking online gives {d}% off. How much for {n:w} of us if we book online?
+V: answer {n} * {g} * (1 - {d}%)
+A: {n*g*(100-d)/100}
+R: {n*g*(100-d)/100:2} if you book online.
+R: Booking online, it's {n*g*(100-d)/100:2}.
+Q: how much is that saving us?
+V: answer {n} * {g} * {d}%
+A: {n*g*d/100}
+R: It saves you {n*g*d/100:2}.
+
+=== restocking-fee
+p = 60..400 / 10
+f = 10 | 15 | 20
+Q: Sending back a blender that cost {p}. They keep a {f}% restocking fee. How much is refunded?
+V: answer {p} * (1 - {f}%)
+A: {p*(100-f)/100}
+R: {p*(100-f)/100:2} is refunded.
+R: You get {p*(100-f)/100:2} back.
+
+=== price-match-refund
+p = 40..250 / 5
+n = 30..230 / 5
+if n < p
+Q: Bought a hoover for {p}, saw it a week later for {n} in the same shop. They'll refund the difference. How much?
+V: answer {p} - {n}
+A: {p - n}
+R: They'll refund {p - n:2}.
+R: {p - n:2} back to you.
+
+=== weekly-shop-budget
+b = 60..120 / 5
+s = 20.00..55.00 / 0.50
+Q: Budget for the week's food is {b}. Already spent {s:2} at the butcher's. What can I spend at the supermarket?
+V: answer {b} - {s}
+A: {b - s}
+R: You can spend {b - s:2} at the supermarket.
+R: {b - s:2} left for the supermarket.
+
+=== cake-per-slice
+p = 12..36
+n = 8 | 10 | 12 | 16
+Q: Whole cake from the bakery is {p:2} and it cuts into {n:w} slices. What's that a slice?
+V: answer round({p} / {n}, 2)
+A: {dec(p/n, 2)}
+R: About {dec(p/n, 2):2} a slice.
+R: {dec(p/n, 2):2} per slice.
+
+=== eggs-half-or-dozen
+h = 1.20..2.40 / 0.05
+d = 2.00..4.20 / 0.05
+if h * 2 != d and d > h * 3 / 2
+if 2 * h > d
+Q: half a dozen eggs {h:2}, a dozen {d:2}. how much would I save by getting the dozen instead of two half dozens?
+V: answer 2 * {h} - {d}
+A: {2*h - d}
+R: You'd save {2*h - d:2}.
+R: The dozen saves you {2*h - d:2}.
+
+=== cans-for-party
+g = 20..80
+c = 2..4
+pk = 24
+pp = 9..18
+Q: party for {g} people, figure {c:w} cans each. Cans come in packs of {pk} for {pp:2}. What's that cost me?
+V: answer ceiling({g} * {c} / {pk}) * {pp}
+A: {ceil(Fraction(g*c, pk)) * pp}
+R: {ceil(Fraction(g*c, pk)) * pp:2} for the cans.
+R: That'll cost you {ceil(Fraction(g*c, pk)) * pp:2}.
+Q: how many packs is that
+V: answer ceiling({g} * {c} / {pk})
+A: {ceil(Fraction(g*c, pk))}
+R: {ceil(Fraction(g*c, pk))} packs.
+
+=== extra-off-over
+t = 30..90
+x = 10
+lim = 50
+Q: Shop's doing 10 off when you spend over 50. I've got stuff adding up to {t}. Final amount?
+V: answer if {t} > 50 then {t} - 10 else {t}
+A: {t - 10 if t > 50 else t}
+R: {t - 10 if t > 50 else t:2} at the till.
+R: Final amount is {t - 10 if t > 50 else t:2}.
+
+=== staff-discount
+a = 15..60
+b = 10..40
+c = 5..25
+d = 20 | 25 | 30 | 40
+Q: I work there so I get {d}% off. Picked up a top at {a}, jeans at {b} and a belt at {c}. With my discount?
+V: answer ({a} + {b} + {c}) * (1 - {d}%)
+A: {(a+b+c)*(100-d)/100}
+R: {(a+b+c)*(100-d)/100:2} with your discount.
+R: You pay {(a+b+c)*(100-d)/100:2}.
+Q: what did my discount save me?
+V: answer {d}% * ({a} + {b} + {c})
+A: {d*(a+b+c)/100}
+R: It saved you {d*(a+b+c)/100:2}.
+
+=== gym-break-even
+m = 25..55
+v = 5..10
+Q: Gym membership {m} a month, or {v} a visit pay as you go. How many visits a month before the membership is cheaper?
+V: answer {m} div {v} + 1
+A: {m // v + 1}
+R: From {m // v + 1} visits a month the membership wins.
+R: {m // v + 1} visits or more and it's worth it.
+Q: I'd go about 12 times a month. What does the membership save me then?
+V: answer 12 * {v} - {m}
+A: {12*v - m}
+R: It saves you {12*v - m:2} a month.
+
+=== delivery-pass-worth
+ps = 49 | 59 | 79
+f = 3.99 | 4.99 | 5.99
+k = 1..4
+also: 12
+if f * k * 12 > ps
+Q: There's a delivery pass for {ps} a year. Normal delivery is {f:2} and I order about {k:w} time{k:s} a month. What would I spend on delivery in a year without the pass?
+V: answer {f} * {k} * 12
+A: {f*k*12}
+R: {f*k*12:2} a year without the pass.
+R: About {f*k*12:2}.
+Q: so the pass saves me how much?
+V: answer {f} * {k} * 12 - {ps}
+A: {f*k*12 - ps}
+R: It saves you {f*k*12 - ps:2} a year.
+
+=== villa-by-nights
+v = 1400..2800 / 100
+a = 7
+b = 3..6
+if dec(v * a / (a + b), 2) == v * a / (a + b)
+Q: Villa costs {v} for the week. We were there all {a:w} nights, my brother's lot only came for {b:w}. We split by nights stayed, one share per family per night. What does my family owe?
+V: answer {v} * {a} / ({a} + {b})
+A: {v*a/(a+b)}
+R: You owe {v*a/(a+b):2}.
+R: Your family's share is {v*a/(a+b):2}.
+
+=== deposit-already-paid
+t = 300..900 / 10
+d = 50..200 / 10
+n = 3..6
+who = Priya | Tom | my mate Jas | Leo
+Q: Cabin booking is {t} in total. {who} already paid the {d} deposit. We're {n:w} people splitting it evenly — what does each of the others owe {who} for the deposit, and what does everyone pay towards what's left of the bill?
+V: answer (owe_who: round({d} / {n}, 2), rest_each: round(({t} - {d}) / {n}, 2))
+A: (owe_who: {dec(d/n, 2)}, rest_each: {dec((t-d)/n, 2)})
+R: Each of the others owes {who} {dec(d/n, 2):2}, and everyone pays {dec((t-d)/n, 2):2} towards the rest.
+
+=== tip-round-to-five
+b = 31..96
+also: 5
+if b % 5 != 0
+Q: Lunch came to {b:2}. I like to round up to the next five with the tip. What do I leave, and how much of it is tip?
+V: answer (leave: ceiling({b} / 5) * 5, tip: ceiling({b} / 5) * 5 - {b})
+A: (leave: {ceil(Fraction(b, 5))*5}, tip: {ceil(Fraction(b, 5))*5 - b})
+R: Leave {ceil(Fraction(b, 5))*5:2}, so {ceil(Fraction(b, 5))*5 - b:2} is tip.
+
+=== i-covered-the-tip
+b = 45..150
+t = 5..20
+n = 3..5
+Q: I added a {t} tip on my card for the whole table's {b} meal. Splitting the bill and tip evenly between {n:w} of us, how much should each of the others pay me?
+V: answer round(({b} + {t}) / {n}, 2)
+A: {dec((b+t)/n, 2)}
+R: Each of the others pays you {dec((b+t)/n, 2):2}.
+R: {dec((b+t)/n, 2):2} from each of them.
+
+=== reverse-unit-price
+n = 3..10
+p = 1.20..6.50 / 0.10
+Q: paid {n*p:2} for {n:w} jars of jam. what's one jar
+V: answer {n*p} / {n}
+A: {p}
+R: One jar is {p:2}.
+R: {p:2} a jar.
+
+=== secondhand-percent-of-new
+n = 200..900 / 50
+s = 80..500 / 10
+if s < n
+Q: I'm selling my pram for {s}. New, it was {n}. What percentage of the new price am I asking?
+V: answer round({s} / {n} * 100)
+A: {dec(s*100/n, 0)}
+R: About {dec(s*100/n, 0)}% of the new price.
+R: Roughly {dec(s*100/n, 0)} percent.
+
+=== pocket-money-by-age
+a = 5..14
+r = 0.50 | 1
+Q: In our house pocket money is {r:2} a week for every year of age. My youngest is {a:w}. How much is that a month, if a month is four weeks?
+V: answer {a} * {r} * 4
+A: {a*r*4}
+R: {a*r*4:2} a month.
+R: That's {a*r*4:2} every four weeks.
+
+=== siblings-pool-savings
+x = 8..30
+y = 5..25
+g = 40..70 / 5
+k1 = Mia | Leo | Zara | Finn
+k2 = Max | Ella | Ruby | Sam
+if x + y < g
+Q: {k1} has {x} and {k2} has {y}, they want to put it together for a trampoline that's {g}. How much are they short?
+V: answer {g} - ({x} + {y})
+A: {g - x - y}
+R: They're {g - x - y:2} short.
+R: Still {g - x - y:2} to go.
+
+=== bakery-half-price-late
+n = 2..6
+p = 1.80..3.20 / 0.10
+Q: After six everything at the bakery is half price. I'm getting {n:w} pastries usually {p:2} each, how much?
+V: answer {n} * {p} / 2
+A: {n*p/2}
+R: {n*p/2:2} for the {n:w} pastries.
+R: Just {n*p/2:2} after six.
+Q: so how much did I save waiting till six
+V: answer {n} * {p} / 2
+A: {n*p/2}
+R: You saved {n*p/2:2}.
+
+=== second-half-price
+p = 15..60
+Q: Buy one pair of shoes, get the second pair half price. Both pairs are {p:2}. What do I pay for the two?
+V: answer {p} + {p} / 2
+A: {p*3/2}
+R: {p*3/2:2} for both pairs.
+R: You pay {p*3/2:2}.
+
+=== cheapest-free
+a = 10..30
+b = 12..35
+c = 8..25
+if a != b and b != c and a != c
+Q: three books at {a}, {b} and {c} — the offer says buy three and get the cheapest free. so what's my total?
+V: answer {a} + {b} + {c} - min({a}, {b}, {c})
+A: {a + b + c - min(a, b, c)}
+R: Your total is {a + b + c - min(a, b, c):2}.
+R: {a + b + c - min(a, b, c):2} with the cheapest one free.
+Q: how much did the offer save me
+V: answer min({a}, {b}, {c})
+A: {min(a, b, c)}
+R: It saved you {min(a, b, c):2}.
+
+=== charged-twice
+t = 40..95
+p = 3.50..12.00 / 0.50
+Q: Looking at my receipt, {t:2} total but they rang the {p:2} wine up twice. What should the total have been?
+V: answer {t} - {p}
+A: {t - p}
+R: It should have been {t - p:2}.
+R: {t - p:2}, minus the extra wine.
+
+=== kroner-groceries
+m = 2..4
+pm = 14..22
+b = 25..45
+c = 30..90
+Q: I Norway now, buy {m:w} milk at {pm} kr, one bread {b} kr, and cheese {c} kr. How many kroner is all?
+V: answer {m} * {pm} + {b} + {c}
+A: {m*pm + b + c}
+R: All together {m*pm + b + c} kr.
+R: That is {m*pm + b + c} kroner.
+Q: I pay with 500 kr note
+V: answer 500 - ({m} * {pm} + {b} + {c})
+A: {500 - m*pm - b - c}
+R: You get {500 - m*pm - b - c} kr back.
+
+=== brunch-for-four
+n = 3..6
+p = 9.50..16.50 / 0.50
+c = 2.80..3.90 / 0.10
+Q: Brunch: we each had a plate at {p:2} and a coffee at {c:2}. {n:c} of us. Bill?
+V: answer {n} * ({p} + {c})
+A: {n*(p+c)}
+R: The bill is {n*(p+c):2}.
+R: {n*(p+c):2} for brunch.
+Q: plus {n}% service?
+V: answer round({n} * ({p} + {c}) * (1 + {n}%), 2)
+A: {dec(n*(p+c)*(100+n)/100, 2)}
+R: With service it's {dec(n*(p+c)*(100+n)/100, 2):2}.
+
+=== fifty-left-after-shop
+w = 50
+a = 3.20..8.90 / 0.10
+b = 2.10..6.40 / 0.10
+c = 4.50..12.00 / 0.50
+Q: Went in with a fifty. Came out with washing powder ({c:2}), bin bags ({b:2}) and loo cleaner ({a:2}). How much should be in my pocket?
+V: answer 50 - ({a} + {b} + {c})
+A: {50 - a - b - c}
+R: {50 - a - b - c:2} should be in your pocket.
+R: You should have {50 - a - b - c:2}.
+
+=== new-price-thirty-off-euros
+p = 30..150 / 5
+Q: Sorry for my English. The shoes cost {p} euros, now is 30 percent less. What is the new price?
+V: answer {p} * (1 - 30%)
+A: {p*7/10}
+R: The new price is {p*7/10:2} euros.
+R: {p*7/10:2} euros with the 30 percent off.
+Q: and how much less is that
+V: answer 30% * {p}
+A: {p*3/10}
+R: {p*3/10:2} euros less.
+
+=== pay-or-wait-for-sale
+p = 80..300 / 10
+d = 20 | 25 | 30
+Q: Thinking about waiting for the January sales. The coat's {p} now and they usually knock {d}% off. What would I save by waiting?
+V: answer {d}% * {p}
+A: {p*d/100}
+R: You'd save about {p*d/100:2}.
+R: {p*d/100:2} for your patience.
+Q: and the sale price would be?
+V: answer {p} - {d}% * {p}
+A: {p - p*d/100}
+R: About {p - p*d/100:2}.
+
+=== quarter-off-everything
+p = 16..120 / 4
+thing = a backpack | a board game | a scarf | a toaster
+also: 4
+Q: Quarter off everything today. {thing:c} that's normally {p:2}, what will it ring up at?
+V: answer {p} * (1 - 1/4)
+A: {p*3/4}
+R: It'll ring up at {p*3/4:2}.
+R: {p*3/4:2} with a quarter off.
+
+=== how-much-was-discount-percent-of
+o = 50..250 / 10
+s = 10..60 / 5
+if s < o
+Q: they took {s} off a {o} bike helmet. what percent is that?
+V: answer round({s} / {o} * 100, 1)
+A: {dec(s*100/o, 1)}
+R: About {dec(s*100/o, 1)}%.
+R: That's {dec(s*100/o, 1)} percent off.
+
+=== bogof-cost-per-item
+p = 3..9
+Q: With two for the price of one at {p:2}, what am I effectively paying per item?
+V: answer {p} / 2
+A: {p/2}
+R: {p/2:2} per item.
+R: Effectively {p/2:2} each.
+
+=== three-for-two-per-item
+p = 4..15
+Q: If it's 3 for 2 on candles that are normally {p} each, what does each candle really cost me?
+V: answer round(2 * {p} / 3, 2)
+A: {dec(2*p/3, 2)}
+R: About {dec(2*p/3, 2):2} each.
+R: {dec(2*p/3, 2):2} a candle.
+
+=== pack-or-singles-beer
+s = 1.40..2.20 / 0.10
+k = 4 | 6 | 12
+pk = 5.00..14.00 / 0.50
+if pk < k * s
+Q: Single cans are {s:2}. A {k}-pack is {pk:2}. How much do I save per can buying the pack?
+V: answer round({s} - {pk} / {k}, 2)
+A: {dec(s - pk/k, 2)}
+R: About {dec(s - pk/k, 2):2} a can.
+R: You save {dec(s - pk/k, 2):2} per can.
+
+=== detergent-per-wash
+a = 20..40 / 2
+pa = 4..9
+b = 50..80 / 5
+pb = 9..18
+if pa / a != pb / b
+Q: Washing liquid, {a} washes for {pa:2} or {b} washes for {pb:2}. Cost per wash?
+V: answer (small: round({pa} / {a}, 2), big: round({pb} / {b}, 2))
+A: (small: {dec(pa/a, 2)}, big: {dec(pb/b, 2)})
+R: About {dec(pa/a, 2):2} a wash for the small one and {dec(pb/b, 2):2} for the big one.
+Q: so which do I buy
+V: answer if {pa} / {a} < {pb} / {b} then "small" else "big"
+A: "{'small' if pa/a < pb/b else 'big'}"
+R: The {'small' if pa/a < pb/b else 'big'} one.
+
+=== uneven-pay-ratio
+t = 60..240 / 6
+a = 1 | 2
+b = 2 | 3
+if a < b
+Q: My partner earns more so we split the shopping {a}:{b}. The shop came to {t}. My share?
+V: answer {t} * {a} / ({a} + {b})
+A: {t*a/(a+b)}
+R: Your share is {t*a/(a+b):2}.
+R: {t*a/(a+b):2} for you.
+Q: and theirs
+V: answer {t} * {b} / ({a} + {b})
+A: {t*b/(a+b)}
+R: Theirs is {t*b/(a+b):2}.
+
+=== shared-groceries-minus-own
+t = 70..150
+m = 8..25
+n = 3 | 4
+Q: Big shop for the house, {t:2}. {m:2} of that was just my stuff. The rest gets split {n:w} ways including me. What do I pay in total?
+V: answer round({m} + ({t} - {m}) / {n}, 2)
+A: {dec(m + (t-m)/n, 2)}
+R: You pay {dec(m + (t-m)/n, 2):2} in total.
+R: {dec(m + (t-m)/n, 2):2}, your own things plus your share.
+
+=== tip-on-pre-discount
+b = 50..120
+d = 20 | 25 | 50
+t = 15 | 18 | 20
+Q: We had a {d}% off voucher on a {b} meal. I want to tip {t}% on the full price, not the discounted one. What do we pay in total?
+V: answer {b} * (1 - {d}%) + {b} * {t}%
+A: {b*(100-d)/100 + b*t/100}
+R: {b*(100-d)/100 + b*t/100:2} in total.
+R: You pay {b*(100-d)/100 + b*t/100:2}.
+
+=== tip-each-from-total
+b = 40..120
+t = 10 | 15 | 20
+n = 2..5
+Q: what does {t}% on {b} come to, and split {n:w} ways?
+V: answer (tip: {t}% * {b}, each: round({t}% * {b} / {n}, 2))
+A: (tip: {t*b/100}, each: {dec(t*b/100/n, 2)})
+R: The tip is {t*b/100:2}, which is {dec(t*b/100/n, 2):2} each.
+
+=== voucher-bigger-than-bill
+v = 25 | 30 | 40 | 50
+c = 12..45
+if c > v
+Q: I've a {v} euro voucher, no change given on it. My meal is {c} euros. What do I still have to pay on top?
+V: answer {c} - {v}
+A: {c - v}
+R: You pay {c - v} euros on top.
+R: The voucher covers most of it, you pay {c - v} euros.
+
+=== two-vouchers
+t = 60..150
+a = 5 | 10
+b = 10 | 15 | 20
+Q: I have two vouchers, {a} off and {b}% off. The shop applies the money off first, then the percent. Basket {t}. What do I pay?
+V: answer ({t} - {a}) * (1 - {b}%)
+A: {(t-a)*(100-b)/100}
+R: You pay {(t-a)*(100-b)/100:2}.
+R: {(t-a)*(100-b)/100:2} after both vouchers.
+Q: and if it was percent first?
+V: answer {t} * (1 - {b}%) - {a}
+A: {t*(100-b)/100 - a}
+R: Then it's {t*(100-b)/100 - a:2}.
+
+=== delivery-split-tip
+f = 20..60
+d = 3.50 | 4.99 | 2.50
+n = 2..4
+Q: Food {f:2}, delivery {d:2}, {n:w} of us sharing. Each pays?
+V: answer round(({f} + {d}) / {n}, 2)
+A: {dec((f+d)/n, 2)}
+R: {dec((f+d)/n, 2):2} each.
+R: Each of you pays {dec((f+d)/n, 2):2}.
+
+=== min-order-top-up
+mo = 15 | 20 | 25
+c = 8.50..18.50 / 0.50
+d = 2.50..4.00 / 0.50
+if c < mo
+Q: The app says minimum order {mo}. I've got {c:2} in there. Cheapest thing I'd add is dips at {d:2} each. How many do I need?
+V: answer ceiling(({mo} - {c}) / {d})
+A: {ceil((mo - c)/d)}
+R: You'd need {ceil((mo - c)/d):w} dip{'s' if ceil((mo - c)/d) > 1 else ''}.
+R: You need {ceil((mo - c)/d)}.
+
+=== afford-pizzas-voucher
+m = 30..60
+v = 5 | 10
+p = 8.50..13.00 / 0.50
+Q: I have {m} and a {v} off voucher for the order. Pizzas are {p:2}. How many can I get?
+V: answer ({m} + {v}) div {p}
+A: {(m + v) // p}
+R: You can get {(m + v) // p:w}.
+R: {(m + v) // p} pizzas.
+
+=== returned-one-of-three
+a = 15..40
+b = 20..55
+c = 10..30
+Q: Bought three things: a {a} lamp, a {b} rug and a {c} mirror. Took the rug back for a full refund. So what did I spend in the end?
+V: answer {a} + {b} + {c} - {b}
+A: {a + c}
+R: You spent {a + c:2} in the end.
+R: {a + c:2}, just the lamp and mirror.
+
+=== refund-partial-use
+p = 60..240 / 12
+u = 2..6
+Q: Cancelled my {p} yearly streaming plan after {u:w} months, they refund the unused months pro rata. How much comes back?
+V: answer {p} / 12 * (12 - {u})
+A: {p*(12-u)/12}
+R: {p*(12-u)/12:2} comes back to you.
+R: You get {p*(12-u)/12:2} refunded.
+
+=== refund-coupon-lost
+p = 30..80
+v = 5 | 10
+Q: Paid {p} for a jumper after using a {v} coupon, now returning it. Shop says they refund what I paid, not the coupon. How much do I get?
+V: answer {p}
+A: {p}
+R: You get {p:2}, the coupon is gone.
+R: {p:2} back, what you actually paid.
+Q: and what was the jumper's full price
+V: answer {p} + {v}
+A: {p + v}
+R: It was {p + v:2} before the coupon.
+
+=== stadium-tickets
+n = 2..6
+p = 25..70
+f = 1.50..3.50 / 0.50
+Q: Match tickets for me and the lads, {n} tickets at {p:2}, plus {f:2} card fee on the whole order. How much on the card?
+V: answer {n} * {p} + {f}
+A: {n*p + f}
+R: {n*p + f:2} on the card.
+R: That's {n*p + f:2} all in.
+Q: what's that each
+V: answer round(({n} * {p} + {f}) / {n}, 2)
+A: {dec((n*p + f)/n, 2)}
+R: {dec((n*p + f)/n, 2):2} each.
+
+=== panto-seats
+a = 2..4
+k = 2..5
+pa = 22..38
+d = 30 | 40 | 50
+Q: Panto. Grown-ups {pa:2}, children {d}% less than that. {a:w} grown-ups and {k:w} children, please.
+V: answer {a} * {pa} + {k} * {pa} * (1 - {d}%)
+A: {a*pa + k*pa*(100-d)/100}
+R: {a*pa + k*pa*(100-d)/100:2} for all the seats.
+R: That's {a*pa + k*pa*(100-d)/100:2}. Oh yes it is.
+
+=== group-rate-threshold
+n = 6..14
+p = 15..30
+g = 10
+d = 15 | 20
+Q: Climbing wall: {p} a person, but groups of 10 or more get {d}% off each. We're {n}. Total?
+V: answer if {n} >= 10 then {n} * {p} * (1 - {d}%) else {n} * {p}
+A: {n*p*(100-d)/100 if n >= 10 else n*p}
+R: {n*p*(100-d)/100 if n >= 10 else n*p:2} for the group.
+R: The total is {n*p*(100-d)/100 if n >= 10 else n*p:2}.
+
+=== ticket-price-from-total
+n = 3..8
+p = 12..45
+f = 1..4
+Q: Paid {n*(p+f)} for {n:w} tickets, and I know {f} of each was the booking fee. What's the ticket itself?
+V: answer {n*(p+f)} / {n} - {f}
+A: {p}
+R: The ticket itself is {p:2}.
+R: {p:2} a ticket, before the fee.
+
+=== sell-records-bundle
+n = 10..40
+p = 3..8
+b = 50..150 / 10
+if b < n * p
+Q: Got {n} records. A dealer offers {b} for the lot, or I could sell them one by one at about {p} each. How much more would I make selling them separately?
+V: answer {n} * {p} - {b}
+A: {n*p - b}
+R: About {n*p - b:2} more selling them one by one.
+R: {n*p - b:2} more, if you've got the patience.
+
+=== flip-furniture
+b = 20..80
+r = 10..40
+s = 90..200 / 5
+Q: Bought a dresser at a flea market for {b}, spent {r} on paint and handles, sold it for {s}. Profit?
+V: answer {s} - {b} - {r}
+A: {s - b - r}
+R: {s - b - r:2} profit.
+R: You made {s - b - r:2} on it.
+Q: what's that as a percent of what I spent
+V: answer round(({s} - {b} - {r}) / ({b} + {r}) * 100)
+A: {dec((s-b-r)*100/(b+r), 0)}
+R: About {dec((s-b-r)*100/(b+r), 0)}%.
+
+=== pocket-money-spent-fractions
+m = 12..48 / 12
+also: 3
+Q: I had {m} pound pocket money. I spent half on a magazine and a third on sweets. How much have I got left?
+V: answer {m} - {m} / 2 - {m} / 3
+A: {m/6}
+R: You've got {m/6:2} left.
+R: {m/6:2} still in your pocket.
+
+=== double-pocket-money
+w = 2..10
+Q: if my pocket money is {w:w} pounds and dad says he'll double it for the summer holidays, six weeks, how much will I get over the summer
+V: answer {w} * 2 * 6
+A: {w*12}
+R: £{w*12} over the summer.
+R: You'll get £{w*12} in the six weeks.
+
+=== save-for-bike-two-kids
+p = 120..300 / 10
+a = 4..10
+b = 3..8
+Q: The twins are saving together for a bike that costs {p}. One puts in {a} a week and the other {b}. How many weeks?
+V: answer ceiling({p} / ({a} + {b}))
+A: {ceil(Fraction(p, a + b))}
+R: {ceil(Fraction(p, a + b))} weeks.
+R: They'll have it in {ceil(Fraction(p, a + b))} weeks.
+
+=== grocery-run-for-gran
+a = 1.20..2.40 / 0.10
+b = 2..4
+pb = 0.60..1.10 / 0.05
+c = 3.50..6.00 / 0.50
+who = Gran | Nana | old Mr Patel | Auntie Jo
+Q: Got a few bits for {who}: a tin of biscuits {c:2}, {b:w} tins of soup at {pb:2} and a paper for {a:2}. {who:c} gave me a twenty. How much do I give back?
+V: answer 20 - ({c} + {b} * {pb} + {a})
+A: {20 - c - b*pb - a}
+R: Give back {20 - c - b*pb - a:2}.
+R: {20 - c - b*pb - a:2} goes back to {who}.
+
+=== crossing-off-list
+b = 30..60
+a = 4.50..9.00 / 0.50
+k = 2..5
+pk = 1.50..3.50 / 0.50
+Q: I keep a running total in my head. I started with {b} to spend, I've put in a chicken for {a:2} and {k:w} bags of veg at {pk:2}. How much have I got left to play with?
+V: answer {b} - {a} - {k} * {pk}
+A: {b - a - k*pk}
+R: {b - a - k*pk:2} left to play with.
+R: You've still got {b - a - k*pk:2}.
+Q: and if I add a {pk + 1:2} bottle of oil
+V: answer {b} - {a} - {k} * {pk} - {pk + 1}
+A: {b - a - k*pk - pk - 1}
+R: Then {b - a - k*pk - pk - 1:2} left.
+
+=== discount-applied-wrong
+p = 40..100
+d = 20 | 25 | 30
+c = 1..8
+Q: Till charged me {p*(100-d)/100 + c:2} for a {p} dress that's meant to be {d}% off. How much did they overcharge me?
+V: answer {p*(100-d)/100 + c} - {p} * (1 - {d}%)
+A: {c}
+R: They overcharged you {c:2}.
+R: You paid {c:2} too much.
+
+=== percent-off-sum-of-two
+a = 20..60
+b = 15..50
+d = 10 | 20 | 15
+Q: two items, {a} and {b}, and I have a {d}% off code. how much does the code save me
+V: answer {d}% * ({a} + {b})
+A: {d*(a+b)/100}
+R: The code saves you {d*(a+b)/100:2}.
+R: {d*(a+b)/100:2} off.
+
+=== price-per-kilo-from-pack
+g = 200..800 / 50
+p = 1.50..6.00 / 0.10
+also: 1000
+Q: A {g}g pack of mince is {p:2}. What's that per kilo?
+V: answer round({p} / {g} * 1000, 2)
+A: {dec(p*1000/g, 2)}
+R: {dec(p*1000/g, 2):2} per kilo.
+R: That works out at {dec(p*1000/g, 2):2} a kilo.
+
+=== same-price-smaller-pack
+o = 200 | 250 | 300
+n = 170 | 180 | 200 | 220
+p = 1.50..3.50 / 0.10
+if n < o
+Q: Shrinkflation! My chocolate bar went from {o}g to {n}g and is still {p:2}. How much more per 100g am I paying now?
+V: answer round({p} / {n} * 100 - {p} / {o} * 100, 2)
+A: {dec(p*100/n - p*100/o, 2)}
+R: About {dec(p*100/n - p*100/o, 2):2} more per 100g.
+R: {dec(p*100/n - p*100/o, 2):2} extra per 100g. Sneaky.
+
+=== hen-do-split
+t = 600..1500 / 10
+n = 6..12
+Q: Organising a hen do. House, activities and food come to £{t} in total. The bride doesn't pay, obviously. There are {n} of us including her. What does everyone else owe?
+V: answer round({t} / ({n} - 1), 2)
+A: {dec(t/(n-1), 2)}
+R: Everyone else owes £{dec(t/(n-1), 2):2}.
+R: £{dec(t/(n-1), 2):2} each, and the bride goes free.
+
+=== bill-with-two-kids-meals
+a = 2..4
+pa = 14..26
+k = 2..3
+pk = 6.50 | 7 | 7.50 | 8
+if a >= 3
+Q: Restaurant, {a:w} adults' mains at about {pa:2} and {k:w} kids' meal{k:s} at {pk:2}. Our family and another family splitting: we had the kids' meal{k:s} and two of the mains. What's our part?
+V: answer 2 * {pa} + {k} * {pk}
+A: {2*pa + k*pk}
+R: Your part is {2*pa + k*pk:2}.
+R: {2*pa + k*pk:2} for your family.
+
+=== tip-cash-only
+b = 25..80
+t = 10 | 15 | 20
+Q: The card machine won't take a tip, so I'll leave cash. {t} percent on {b}, rounded to the nearest whole?
+V: answer round({t}% * {b})
+A: {dec(t*b/100, 0)}
+R: Leave {dec(t*b/100, 0)} in cash.
+R: {dec(t*b/100, 0)} should do it.
+
+=== tip-what-percent-total
+b = 30..90
+p = 35..110
+if p > b and (p - b) * 100 / b <= 30
+Q: Food was {b}, I paid {p} with tip. what percentage was my tip
+V: answer round(({p} - {b}) / {b} * 100, 1)
+A: {dec((p-b)*100/b, 1)}
+R: About {dec((p-b)*100/b, 1)}%.
+R: Your tip was roughly {dec((p-b)*100/b, 1)} percent.
+
+=== bakery-dozen-deal
+p = 0.90..1.80 / 0.10
+d = 8..15
+if d < 12 * p
+Q: rolls are {p:2} each or {d} for a dozen. how much cheaper is each roll in the dozen?
+V: answer round({p} - {d} / 12, 2)
+A: {dec(p - d/12, 2)}
+R: About {dec(p - d/12, 2):2} cheaper per roll.
+R: {dec(p - d/12, 2):2} less each.
+
+=== sugar-per-kilo-compare
+a = 500 | 1000
+pa = 0.80..1.60 / 0.05
+b = 2 | 5
+pb = 1.80..5.50 / 0.10
+if pa * 1000 / a != pb / b
+also: 1000
+Q: Sugar: {a}g for {pa:2} or a {b} kilo bag for {pb:2}. Which is cheaper per kilo?
+V: answer if {pa} / {a} * 1000 < {pb} / {b} then "{a}g" else "{b} kilo"
+A: "{str(a) + 'g' if pa*1000/a < pb/b else str(b) + ' kilo'}"
+R: The {str(a) + 'g bag' if pa*1000/a < pb/b else str(b) + ' kilo bag'} is cheaper per kilo.
+
+=== drinks-for-wedding
+g = 60..150 / 10
+p = 6..14
+also: 6
+Q: wedding reception, {g} guests, one glass of fizz each for the toast, and a bottle does six glasses. Bottles are {p} each. Cost of the fizz?
+V: answer ceiling({g} / 6) * {p}
+A: {ceil(Fraction(g, 6))*p}
+R: {ceil(Fraction(g, 6))*p:2} for the fizz.
+R: That's {ceil(Fraction(g, 6))*p:2} for the toast.
+
+=== afford-hours-needed
+p = 200..600 / 10
+w = 9.50..14.00 / 0.50
+Q: I earn {w:2} an hour at my Saturday job. The phone I want is {p}. How many hours do I have to work?
+V: answer ceiling({p} / {w})
+A: {ceil(p/w)}
+R: {ceil(p/w)} hours.
+R: You'd need to work {ceil(p/w)} hours.
+Q: and if I do eight hours a Saturday, how many Saturdays
+V: answer ceiling({p} / ({w} * 8))
+A: {ceil(p/(w*8))}
+R: {ceil(p/(w*8))} Saturdays.
+
+=== budget-per-gift
+b = 100..300 / 10
+n = 5..12
+Q: £{b} for Christmas presents and {n:w} people on my list. Same for each. What can I spend per person?
+V: answer round({b} / {n}, 2)
+A: {dec(b/n, 2)}
+R: £{dec(b/n, 2):2} per person.
+R: About £{dec(b/n, 2):2} each.
+
+=== afford-with-leftover
+m = 40..100
+a = 12..30
+p = 4.50..9.00 / 0.50
+if m > a
+Q: I've got {m} dollars, I need to keep {a} for the bus pass, and the rest is for books at {p:2} each. how many books
+V: answer ({m} - {a}) div {p}
+A: {(m - a) // p}
+R: {(m - a) // p} books.
+R: You can get {(m - a) // p:w} books and still have the bus pass.
+
+=== refund-to-card-days
+p = 45..180
+f = 3.99 | 4.50 | 2.95
+Q: so they're refunding my {p} order minus the original delivery charge of {f:2}?? how much do I actually get
+V: answer {p} - {f}
+A: {p - f}
+R: You get {p - f:2}.
+R: {p - f:2} back, without the delivery.
+
+=== second-hand-buy-two
+a = 15..60
+b = 10..45
+o = 5..15
+Q: Charity shop find: a coat for {a} and boots for {b}. I offered {o} less than the total for both and she said yes. What did I pay?
+V: answer {a} + {b} - {o}
+A: {a + b - o}
+R: You paid {a + b - o:2}.
+R: {a + b - o:2} for both. Good haggle.
+
+=== resell-concert-tickets
+n = 2..4
+p = 40..90
+r = 60..150
+f = 10 | 15
+if r > p
+if n * r * (100 - f) / 100 > n * p
+Q: Can't go anymore, reselling my {n:w} tickets. Paid {p} each, people will pay {r} each, but the site takes {f}%. Am I up or down overall and by how much?
+V: answer {n} * {r} * (1 - {f}%) - {n} * {p}
+A: {n*r*(100-f)/100 - n*p}
+R: You're up by {n*r*(100-f)/100 - n*p:2}.
+R: {n*r*(100-f)/100 - n*p:2} ahead after the fees.
+
+=== pocket-money-raise
+w = 4..12
+r = 10 | 20 | 25 | 50
+Q: Negotiating with my parents. I get {w} a week, I'm asking for a {r}% raise. What would that make it?
+V: answer {w} * (1 + {r}%)
+A: {w*(100+r)/100}
+R: That would make it {w*(100+r)/100:2} a week.
+R: {w*(100+r)/100:2}. Good luck!
+
+=== pocket-money-week-left
+w = 5..15
+a = 1.50..4.50 / 0.50
+b = 0.80..2.50 / 0.10
+if w > a + b
+Q: I got my {w} on Saturday. Bought a comic for {a:2} and a drink for {b:2}. What's left for the week?
+V: answer {w} - {a} - {b}
+A: {w - a - b}
+R: {w - a - b:2} left for the week.
+R: You've still got {w - a - b:2}.
+
+=== cost-for-a-month-coffee
+p = 2.80..4.20 / 0.10
+also: 5
+Q: Coffee every weekday at {p:2}. Over four weeks, what am I spending?
+V: answer {p} * 5 * 4
+A: {p*20}
+R: {p*20:2} over four weeks.
+R: About {p*20:2} on coffee.
+Q: and how much would I save making it at home for {dec(p/6, 2):2} a cup?
+V: answer {p} * 5 * 4 - {dec(p/6, 2)} * 5 * 4
+A: {p*20 - dec(p/6, 2)*20}
+R: You'd save {p*20 - dec(p/6, 2)*20:2} over the four weeks.
+
+=== swap-brand-saving
+b = 1.80..3.50 / 0.10
+o = 0.90..2.00 / 0.10
+k = 2..5
+if o < b
+Q: We go through {k:w} jars of the branded peanut butter a month at {b:2}; the own-brand is {o:2}. If we switched, saving per year? (12 months)
+V: answer ({b} - {o}) * {k} * 12
+A: {(b-o)*k*12}
+R: About {(b-o)*k*12:2} a year.
+R: You'd save {(b-o)*k*12:2} a year by switching.
+
+=== bananas-on-scale
+k = 0.8..2.4 / 0.1
+p = 0.89 | 0.95 | 1.10 | 1.25
+Q: self checkout wants me to weigh the bananas. it says {k} kg and they're {p:2} a kilo. what should it charge
+V: answer round({k} * {p}, 2)
+A: {dec(k*p, 2)}
+R: It should charge {dec(k*p, 2):2}.
+R: {dec(k*p, 2):2} for the bananas.
+
+=== bouquet-stems
+r = 6..15
+pr = 1.50..3.00 / 0.25
+g = 3..8
+pg = 0.80..1.50 / 0.10
+w = 2.50 | 3 | 4
+Q: Making up a bouquet at the flower stall: {r} roses at {pr:2} a stem, {g:w} stems of greenery at {pg:2}, and they charge {w:2} to wrap it. Total?
+V: answer {r} * {pr} + {g} * {pg} + {w}
+A: {r*pr + g*pg + w}
+R: {r*pr + g*pg + w:2} for the bouquet.
+R: The total is {r*pr + g*pg + w:2}.
+
+=== party-bags
+k = 8..20
+a = 0.40..1.20 / 0.10
+b = 0.30..0.90 / 0.10
+bg = 0.20 | 0.25 | 0.30
+Q: Party bags for {k} kids. Each gets a bouncy ball ({a:2}), a lolly ({b:2}) and the bag itself is {bg:2}. What do the party bags cost?
+V: answer {k} * ({a} + {b} + {bg})
+A: {k*(a+b+bg)}
+R: The party bags cost {k*(a+b+bg):2}.
+R: {k*(a+b+bg):2} for all {k}.
+
+=== garden-plants-deal
+n = 3..12 / 3
+p = 3.99 | 4.49 | 4.99
+d = 10 | 12
+if d < 3 * p
+Q: Garden centre has bedding plants at {p:2} each or 3 for {d}. Getting {n:w}. What do I pay?
+V: answer {n} / 3 * {d}
+A: {n*d/3}
+R: {n*d/3:2} for the {n:w} plants.
+R: You pay {n*d/3:2}.
+Q: and how much did the deal save
+V: answer {n} * {p} - {n} / 3 * {d}
+A: {n*p - n*d/3}
+R: It saved {n*p - n*d/3:2}.
+
+=== oat-milk-surcharge
+n = 3..6
+k = 1..3
+p = 2.80..3.80 / 0.10
+s = 0.30 | 0.40 | 0.50
+if k < n
+Q: {n:w} cappuccinos at {p:2}, {k:w} of them with oat milk, which is {s:2} extra each. how much
+V: answer {n} * {p} + {k} * {s}
+A: {n*p + k*s}
+R: {n*p + k*s:2} for the coffees.
+R: That's {n*p + k*s:2}.
+
+=== left-early-split
+n = 4..7
+t = 80..200
+d = 6..15
+who = Hannah | Raj | Kasia | Tom
+Q: {who} left before the food came and only had one drink, {d}. The rest of us split what's left of the {t} bill. There were {n:w} of us with {who}. What do the rest pay each?
+V: answer round(({t} - {d}) / ({n} - 1), 2)
+A: {dec((t-d)/(n-1), 2)}
+R: The rest of you pay {dec((t-d)/(n-1), 2):2} each.
+R: {dec((t-d)/(n-1), 2):2} each, {who} covers the drink.
+
+=== spend-get-voucher
+s = 50 | 60 | 80 | 100
+v = 10 | 15 | 20
+Q: Spend {s} and get a {v} voucher for next time. If I buy {s} worth of stuff on both visits and use the voucher on the second, what percent off is that on the whole lot?
+V: answer round({v} / (2 * {s}) * 100, 1)
+A: {dec(v*100/(2*s), 1)}
+R: About {dec(v*100/(2*s), 1)}% off overall.
+R: Roughly {dec(v*100/(2*s), 1)} percent.
+
+=== price-ending-nines
+n = 2..8
+p = 4.99 | 9.99 | 14.99 | 19.99 | 2.99
+Q: {n:w} at {p:2}?
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p:2}.
+R: That's {n*p:2} for {n:w}.
+
+=== snack-combo
+p = 4.50..7.00 / 0.25
+d = 2.80..4.20 / 0.10
+c = 9..12
+if p + d > c
+Q: Cinema: popcorn on its own is {p:2}, a drink {d:2}, or the combo is {c:2}. How much does the combo save?
+V: answer {p} + {d} - {c}
+A: {p + d - c}
+R: The combo saves {p + d - c:2}.
+R: {p + d - c:2} cheaper as a combo.
+
+=== sibling-haircut
+p = 10..18
+n = 2..4
+d = 2 | 3 | 5
+Q: kids cuts are {p} each, and they take {d} off each kid after the first. I've got {n:w} kids. cost?
+V: answer {n} * {p} - ({n} - 1) * {d}
+A: {n*p - (n-1)*d}
+R: {n*p - (n-1)*d:2} for the lot of them.
+R: That's {n*p - (n-1)*d:2}.
+
+=== craft-break-even
+c = 2..6
+s = 8..20
+f = 30..80 / 5
+Q: Selling candles at a craft fair. Each costs me {c} to make, I sell them at {s}, and the table is {f} for the day. How many do I have to sell to cover the table?
+V: answer ceiling({f} / ({s} - {c}))
+A: {ceil(Fraction(f, s - c))}
+R: {ceil(Fraction(f, s - c))} candles.
+R: Sell {ceil(Fraction(f, s - c))} and the table's paid for.
+Q: and if I sell 20?
+V: answer 20 * ({s} - {c}) - {f}
+A: {20*(s-c) - f}
+R: Then you're {20*(s-c) - f:2} up.
+
+=== bake-sale-profit
+b = 2..4
+c = 12 | 24
+i = 6..12
+p = 0.50 | 0.75 | 1
+if b * c * p > b * i
+Q: For the school bake sale I'm making {b:w} batches of {c} cupcakes. Ingredients for a batch are about {i}. If we sell every one at {p:2}, how much does the school make after ingredients?
+V: answer {b} * {c} * {p} - {b} * {i}
+A: {b*c*p - b*i}
+R: The school makes {b*c*p - b*i:2}.
+R: {b*c*p - b*i:2} for the school.
+
+=== gift-card-three-buys
+g = 50 | 100
+a = 8..20
+b = 10..25
+c = 5..15
+if a + b + c < g
+Q: Gift card started at {g}. I used it for {a}, then {b}, then {c}. Remaining balance?
+V: answer {g} - {a} - {b} - {c}
+A: {g - a - b - c}
+R: The remaining balance is {g - a - b - c:2}.
+R: {g - a - b - c:2} left on it.
+
+=== how-many-were-we
+n = 4..12
+p = 4.50..9.50 / 0.50
+Q: Entry was {p:2} a head and the bill for the group was {n*p:2}. How many of us went?
+V: answer {n*p} / {p}
+A: {n}
+R: {n} of you went.
+R: There were {n:w} of you.
+
+=== ferry-car-and-people
+c = 60..140
+a = 2..4
+pa = 15..30
+k = 1..3
+pk = 8..15
+Q: Ferry: car is {c} euros, adults {pa} each and children {pk}. We are {a:w} adults and {k:w} {'child' if k == 1 else 'children'}.
+V: answer {c} + {a} * {pa} + {k} * {pk}
+A: {c + a*pa + k*pk}
+R: The crossing costs {c + a*pa + k*pk} euros.
+R: {c + a*pa + k*pk} euros for car and family.
+
+=== owe-my-brother
+w = 5..10
+o = 3..12
+s = 1.50..4.00 / 0.50
+if o + s < w
+Q: I get {w} pocket money today but I owe my brother {o} and I want to buy slime for {s:2}. How much will I have after?
+V: answer {w} - {o} - {s}
+A: {w - o - s}
+R: You'll have {w - o - s:2}.
+R: {w - o - s:2} left after paying him back.
+
+=== exchange-cheaper
+a = 40..90
+b = 20..60
+if b < a
+Q: Swapped a {a} jacket for a {b} one, same shop. They give me the difference back, yeah? How much?
+V: answer {a} - {b}
+A: {a - b}
+R: Yes, {a - b:2} back.
+R: They owe you {a - b:2}.
+
+=== exchange-dearer
+a = 20..60
+b = 40..100
+if b > a
+Q: I'm exchanging trainers I paid {a} for, for a pair that costs {b}. What do I need to top up?
+V: answer {b} - {a}
+A: {b - a}
+R: Top up {b - a:2}.
+R: You pay the {b - a:2} difference.
+
+=== tip-on-food-only
+f = 40..120
+d = 15..60
+t = 10 | 15 | 20
+Q: Bill is {f + d}, of which {d} was drinks. I only tip on the food, at {t}%. How much tip?
+V: answer {t}% * ({f + d} - {d})
+A: {t*f/100}
+R: The tip is {t*f/100:2}.
+R: {t*f/100:2} on the food.
+
+=== card-round-up-split
+t = 70..190
+n = 3..5
+if t % n != 0
+Q: Bill's {t}. {n:c} of us. Everyone pay a whole number and round up, the extra is the tip. What does each person put down?
+V: answer ceiling({t} / {n})
+A: {ceil(Fraction(t, n))}
+R: {ceil(Fraction(t, n))} each.
+R: Everyone puts down {ceil(Fraction(t, n))}.
+Q: how much extra is that in total
+V: answer ceiling({t} / {n}) * {n} - {t}
+A: {ceil(Fraction(t, n))*n - t}
+R: {ceil(Fraction(t, n))*n - t:2} extra, call it a tip.
+
+=== delivery-per-item
+n = 2..8
+p = 6..20
+f = 1.50 | 2 | 2.50
+Q: This shop charges delivery per item, {f:2} each. I'm ordering {n:w} things at {p} each. All in?
+V: answer {n} * ({p} + {f})
+A: {n*(p+f)}
+R: {n*(p+f):2} all in.
+R: That's {n*(p+f):2} with delivery.
+
+=== over-free-delivery-by
+lim = 25 | 30 | 40
+c = 26..60
+if c >= lim
+Q: Free shipping over ${lim} — my cart's at ${c}. how far over am I, could I take something out?
+V: answer {c} - {lim}
+A: {c - lim}
+R: You're ${c - lim} over, so anything up to that can go.
+R: ${c - lim} over the limit.
+
+=== paper-per-sheet
+a = 500
+pa = 4.00..7.00 / 0.50
+b = 2500
+pb = 16..30
+Q: Printer paper: ream of {a} sheets {pa:2}, box of {b} for {pb}. In pence per sheet?
+V: answer (ream: round({pa} / {a} * 100, 2), box: round({pb} / {b} * 100, 2))
+A: (ream: {dec(pa*100/a, 2)}, box: {dec(pb*100/b, 2)})
+R: About {dec(pa*100/a, 2)}p a sheet in the ream and {dec(pb*100/b, 2)}p in the box.
+
+=== pasta-per-portion
+g = 500 | 1000
+p = 0.80..2.40 / 0.10
+s = 75 | 80 | 100
+Q: A {g}g bag of pasta is {p:2}. I cook {s}g a portion. What's that per portion?
+V: answer round({p} / {g} * {s}, 2)
+A: {dec(p*s/g, 2)}
+R: About {dec(p*s/g, 2):2} a portion.
+R: {dec(p*s/g, 2):2} per plate.
+
+=== multipack-crisps
+k = 6 | 12
+pk = 1.60..3.50 / 0.10
+s = 0.70..1.30 / 0.05
+if s / 2 <= pk / k < s * 95 / 100
+Q: single bag of crisps is {s:2}, a {k}-pack is {pk:2}. how much cheaper per bag is the multipack?
+V: answer round({s} - {pk} / {k}, 2)
+A: {dec(s - pk/k, 2)}
+R: About {dec(s - pk/k, 2):2} cheaper per bag.
+R: {dec(s - pk/k, 2):2} less each.
+
+=== seventy-off-final
+o = 40..300 / 10
+Q: End of season, 70% off! The tag was {o}. What's it now and how much am I saving?
+V: answer (now: {o} * (1 - 70%), saving: 70% * {o})
+A: (now: {o*3/10}, saving: {o*7/10})
+R: It's {o*3/10:2} now, so you're saving {o*7/10:2}.
+
+=== percent-then-voucher
+p = 40..120
+d = 10 | 20 | 25
+v = 5 | 10
+Q: {d}% off the {p} boots in the sale and then my {v} birthday voucher on top. Pay?
+V: answer {p} * (1 - {d}%) - {v}
+A: {p*(100-d)/100 - v}
+R: You pay {p*(100-d)/100 - v:2}.
+R: {p*(100-d)/100 - v:2} after both.
+
+=== season-ticket-or-singles
+s = 6.50..14.00 / 0.50
+m = 180..380 / 10
+d = 16..22
+if s * d != m
+Q: Train to work is {s:2} return, I go in {d} days a month. Monthly season ticket is {m}. Which is cheaper and by how much?
+V: answer (singles: {s} * {d}, season: {m}, difference: abs({s} * {d} - {m}))
+A: (singles: {s*d}, season: {m}, difference: {abs(s*d - m)})
+R: {'Single tickets are' if s*d < m else 'The season ticket is'} cheaper, by {abs(s*d - m):2}.
+
+=== book-fair-kid
+m = 10 | 15 | 20
+a = 3.99 | 4.99 | 5.99
+b = 2.50 | 3.50 | 6.99
+if a + b <= m
+Q: My mum gave me {m} for the book fair. I want a book for {a:2} and a bookmark set for {b:2}. Is there anything left for a pencil?
+V: answer {m} - {a} - {b}
+A: {m - a - b}
+R: You've got {m - a - b:2} left for a pencil.
+R: {m - a - b:2} still to spend.
+
+=== bulk-ten-percent
+n = 2..10
+p = 8..30
+Q: Ten percent off if you buy five or more. I'm buying {n:w} at {p} each, what's the total
+V: answer if {n} >= 5 then {n} * {p} * (1 - 10%) else {n} * {p}
+A: {n*p*9/10 if n >= 5 else n*p}
+R: The total is {n*p*9/10 if n >= 5 else n*p:2}.
+R: {n*p*9/10 if n >= 5 else n*p:2} at the till.
+
+=== two-dozen-eggs
+d = 2..4
+p = 2.80..4.60 / 0.10
+Q: farm shop has eggs at {p:2} a dozen, I'll take {d:w} dozen. what do I owe
+V: answer {d} * {p}
+A: {d*p}
+R: You owe {d*p:2}.
+R: {d*p:2} for {d:w} dozen eggs.
+Q: she says I can have another half dozen for half the dozen price, so what's the total then
+V: answer {d} * {p} + {p} / 2
+A: {d*p + p/2}
+R: Then you owe {d*p + p/2:2}.
+
+=== couple-of-baguettes
+p = 1.10..2.20 / 0.10
+c = 2.50..5.50 / 0.50
+Q: Could you add up a couple of baguettes at {p:2} each and a wedge of brie for {c:2} for me?
+V: answer 2 * {p} + {c}
+A: {2*p + c}
+R: That's {2*p + c:2}.
+R: {2*p + c:2} for the baguettes and brie.
+Q: paying with a tenner
+V: answer 10 - (2 * {p} + {c})
+A: {10 - 2*p - c}
+R: {10 - 2*p - c:2} change.
+
+=== potatoes-half-kilos
+k = 2..5
+p = 0.80..1.60 / 0.10
+if dec((k + Fraction(1, 2)) * p, 2) == (k + Fraction(1, 2)) * p
+Q: {k:w} and a half kilos of potatoes at {p:2} a kilo — what's that?
+V: answer ({k} + 1/2) * {p}
+A: {(k + Fraction(1, 2))*p}
+R: That's {(k + Fraction(1, 2))*p:2}.
+R: {(k + Fraction(1, 2))*p:2} for the potatoes.
+
+=== salon-tuesday
+c = 25..45
+o = 40..90
+d = 15 | 20
+Q: cut is {c} and colour is {o}, but Tuesdays they do {d}% off the lot. booked for a Tuesday! what will I pay
+V: answer ({c} + {o}) * (1 - {d}%)
+A: {(c+o)*(100-d)/100}
+R: You'll pay {(c+o)*(100-d)/100:2}.
+R: {(c+o)*(100-d)/100:2}, nice timing.
+Q: how much does Tuesday save me
+V: answer {d}% * ({c} + {o})
+A: {d*(c+o)/100}
+R: Tuesday saves you {d*(c+o)/100:2}.
+
+=== cake-deposit-balance
+p = 80..250 / 5
+d = 20 | 25 | 30
+Q: Ordered a birthday cake for {p}, paid a {d}% deposit when I ordered. What do I pay when I collect it?
+V: answer {p} * (1 - {d}%)
+A: {p*(100-d)/100}
+R: {p*(100-d)/100:2} when you collect.
+R: The balance is {p*(100-d)/100:2}.
+
+=== fiver-each-taxi
+n = 3..5
+f = 12..24
+if n * 5 > f
+also: 5
+Q: We each put a fiver in for the taxi, {n:w} of us. The fare was {f}. What's left over, and if we hand it back, how much does each person get?
+V: answer (left: {n} * 5 - {f}, each: round(({n} * 5 - {f}) / {n}, 2))
+A: (left: {n*5 - f}, each: {dec((n*5 - f)/n, 2)})
+R: {n*5 - f:2} left over, so {dec((n*5 - f)/n, 2):2} back to each of you.
+
+=== starter-not-everyone
+n = 3..6
+m = 12..22
+s = 6..10
+k = 1..2
+if k < n
+Q: All {n:w} of us had a main at {m} and {k:w} of us also had a starter at {s}. I didn't have a starter. What's my share if we pay for what we ate?
+V: answer {m}
+A: {m}
+R: Your share is just {m:2}.
+R: {m:2}, the price of your main.
+Q: and what's the whole bill
+V: answer {n} * {m} + {k} * {s}
+A: {n*m + k*s}
+R: The whole bill is {n*m + k*s:2}.
+
+=== two-pizzas-three-people
+a = 9..15
+b = 9..15
+Q: two pizzas, one {a:2} and one {b:2}, between three of us. what does each owe?
+V: answer round(({a} + {b}) / 3, 2)
+A: {dec(Fraction(a + b, 3), 2)}
+R: {dec(Fraction(a + b, 3), 2):2} each.
+R: Each of you owes {dec(Fraction(a + b, 3), 2):2}.
+
+=== bag-charge
+t = 25..70
+b = 4..8
+p = 10 | 20 | 50
+also: 100
+Q: Shop came to {t} and I forgot my bags, needed {b:w} at {p}p each. What's the grand total in pounds?
+V: answer {t} + {b} * {p} / 100
+A: {t + b*p/100}
+R: £{t + b*p/100:2} with the bags.
+R: The grand total is £{t + b*p/100:2}.
+
+=== sold-dresses-fee
+a = 10..30
+b = 8..25
+c = 12..40
+f = 5 | 10
+Q: Sold three dresses on an app: {a}, {b} and {c}. The app took {f}% of everything. How much did I get?
+V: answer ({a} + {b} + {c}) * (1 - {f}%)
+A: {(a+b+c)*(100-f)/100}
+R: You got {(a+b+c)*(100-f)/100:2}.
+R: {(a+b+c)*(100-f)/100:2} after the app's cut.
+
+=== textbooks-half-price
+a = 20..60
+b = 15..50
+c = 25..80
+Q: Selling my old uni textbooks for half what I paid: {a}, {b} and {c}. What do I get if they all go?
+V: answer ({a} + {b} + {c}) / 2
+A: {(a+b+c)/2}
+R: You'd get {(a+b+c)/2:2}.
+R: {(a+b+c)/2:2} if they all sell.
+
+=== save-then-spend
+w = 2..6
+k = 4..10
+s = 5..15
+if k * w > s
+Q: I saved my {w} pounds every week for {k:w} weeks and then spent {s} at the fair. What's in my money box now?
+V: answer {w} * {k} - {s}
+A: {w*k - s}
+R: £{w*k - s} is in your money box.
+R: You've got £{w*k - s} left.
+
+=== refund-sale-item
+p = 40..120
+d = 20 | 30 | 50
+Q: Bought a top in the {d}% off sale, original price {p}. Returning it now. They refund what I paid, so how much?
+V: answer {p} * (1 - {d}%)
+A: {p*(100-d)/100}
+R: You get {p*(100-d)/100:2} back.
+R: {p*(100-d)/100:2}, the sale price.
+
+=== annual-pass-zoo
+a = 60..120
+v = 15..25
+Q: Annual zoo pass {a}, a day ticket {v}. How many visits before the pass pays for itself?
+V: answer ceiling({a} / {v})
+A: {ceil(Fraction(a, v))}
+R: {ceil(Fraction(a, v))} visits.
+R: After {ceil(Fraction(a, v))} visits it's paid for.
+Q: and if we go ten times in the year, how much does the pass save?
+V: answer 10 * {v} - {a}
+A: {10*v - a}
+R: The pass saves you {10*v - a:2}.
+
+=== comedy-night
+t = 15..30
+d = 5..9
+Q: Comedy night for me and my other half, tickets are {t} each and we'll probably have two drinks each at about {d}. Rough cost of the night?
+V: answer 2 * {t} + 2 * 2 * {d}
+A: {2*t + 4*d}
+R: Around {2*t + 4*d:2} for the night.
+R: About {2*t + 4*d:2}.
+Q: if we skip the drinks?
+V: answer 2 * {t}
+A: {2*t}
+R: Just {2*t:2} for the tickets.
+
+=== black-friday-extra
+o = 100..400 / 10
+n = 60..300 / 10
+x = 10 | 15
+if o * 0.5 < n < o
+Q: Black Friday: telly was {o}, now {n}, and there's an extra {x}% off at checkout. Final price, and how much off the original in total?
+V: answer (final: {n} * (1 - {x}%), off: {o} - {n} * (1 - {x}%))
+A: (final: {n*(100-x)/100}, off: {o - n*(100-x)/100})
+R: Final price {n*(100-x)/100:2}, which is {o - n*(100-x)/100:2} off the original.
+
+=== pound-shop-fiver
+n = 2..5
+also: 5
+Q: everything's a pound in here, I've got {n:w} things. paying with a fiver, change?
+V: answer 5 - {n} * 1
+A: {5 - n}
+R: That's {5 - n:w} pound{'' if 5 - n == 1 else 's'} change.
+R: You get {5 - n} back.
+
+=== dollar-store
+n = 4..15
+p = 1.25 | 1.50
+Q: dollar store, everything ${p:2}, I have {n} items in my basket. what's the total before tax
+V: answer {n} * {p}
+A: {n*p}
+R: ${n*p:2} before tax.
+R: That's ${n*p:2}.
+Q: tax is 8% here
+V: answer round({n} * {p} * (1 + 8%), 2)
+A: {dec(n*p*108/100, 2)}
+R: ${dec(n*p*108/100, 2):2} with tax.
+
+=== tyres-pay-for-three
+p = 60..140 / 5
+if dec(3 * p / 4, 2) == 3 * p / 4
+Q: Garage deal on tyres, buy four and pay for three. Tyres are {p} each. How much for the set and how much is that a tyre?
+V: answer (set: 3 * {p}, per_tyre: 3 * {p} / 4)
+A: (set: {3*p}, per_tyre: {3*p/4})
+R: {3*p:2} for the set, which is {3*p/4:2} a tyre.
+
+=== annual-vs-monthly-sub
+m = 6..15
+a = 50..140 / 10
+if a < 12 * m
+Q: Subscription: {m:2} a month, or {a} if I pay for the year up front. How much do I save paying yearly?
+V: answer 12 * {m} - {a}
+A: {12*m - a}
+R: You save {12*m - a:2} a year.
+R: {12*m - a:2} cheaper paying up front.
+
+=== three-way-uneven
+t = 100..250 / 5
+also: 5
+Q: holiday house, {t} total. My sister's family pays two fifths, my brother and I split the rest down the middle. What do I pay?
+V: answer {t} * (1 - 2/5) / 2
+A: {t*3/10}
+R: You pay {t*3/10:2}.
+R: {t*3/10:2} for you.
+
+=== vending-coins
+p = 1.20..2.40 / 0.10
+Q: The machine only takes 20p coins and the drink is {p:2}. How many coins do I put in?
+V: answer ceiling({p} * 100 / 20)
+A: {ceil(p*5)}
+R: {ceil(p*5)} coins.
+R: Put in {ceil(p*5):w} twenty pence coins.
+
+=== allowance-plus-birthday
+w = 5..15
+b = 20..100 / 10
+also: 52
+Q: How much does my son get in a year if his allowance is ${w} a week and his grandparents send ${b} for his birthday?
+V: answer {w} * 52 + {b}
+A: {w*52 + b}
+R: ${w*52 + b} in a year.
+R: About ${w*52 + b} all told.
+
+=== holiday-money-per-day
+m = 300..900 / 50
+d = 5..14
+Q: I'm taking {m} euros spending money for {d:w} days. How much a day can I spend?
+V: answer round({m} / {d}, 2)
+A: {dec(m/d, 2)}
+R: {dec(m/d, 2):2} euros a day.
+R: About {dec(m/d, 2):2} euros per day.
+Q: and if I want to keep 100 back for the airport and souvenirs?
+V: answer round(({m} - 100) / {d}, 2)
+A: {dec((m-100)/d, 2)}
+R: Then {dec((m-100)/d, 2):2} euros a day.
+
+=== buffet-kids-half
+a = 2..4
+k = 1..4
+p = 14..28
+Q: All you can eat buffet, {p} a grown-up and kids are half price. {a:w} grown-ups and {k:w} kid{k:s}. Total?
+V: answer {a} * {p} + {k} * {p} / 2
+A: {a*p + k*p/2}
+R: {a*p + k*p/2:2} for everyone.
+R: The total is {a*p + k*p/2:2}.
+Q: oh and drinks are 3 a head on top for everyone
+V: answer {a} * {p} + {k} * {p} / 2 + ({a} + {k}) * 3
+A: {a*p + k*p/2 + (a+k)*3}
+R: Then it's {a*p + k*p/2 + (a+k)*3:2}.
+
+=== fuel-split-road-trip
+km = 300..900 / 50
+l = 5.5..8.0 / 0.5
+p = 1.40..1.90 / 0.05
+n = 2..4
+Q: road trip, {km} km, car does about {l} litres per 100 km, fuel {p:2} a litre. split between {n:w} of us, what's each person's share of fuel?
+V: answer round({km} / 100 * {l} * {p} / {n}, 2)
+A: {dec(km*l*p/100/n, 2)}
+R: About {dec(km*l*p/100/n, 2):2} each.
+R: Each of you chips in {dec(km*l*p/100/n, 2):2} for fuel.
+Q: what's the fuel for the whole trip?
+V: answer round({km} / 100 * {l} * {p}, 2)
+A: {dec(km*l*p/100, 2)}
+R: About {dec(km*l*p/100, 2):2} in total.
+
+=== bar-tip-per-drink
+n = 3..10
+p = 6..14
+t = 1 | 2
+Q: In the States you tip about ${t} a drink at the bar, right? I'm ordering {n} drinks at ${p}. What do I hand over with the tips?
+V: answer {n} * ({p} + {t})
+A: {n*(p+t)}
+R: ${n*(p+t)} with the tips.
+R: Hand over ${n*(p+t)}.
+Q: how much of that is tips?
+V: answer {n} * {t}
+A: {n*t}
+R: ${n*t} in tips.
+
+=== until-payday
+m = 80..300 / 10
+d = 5..15
+Q: {m} left in the account and payday's in {d:w} days. What's my daily budget till then?
+V: answer round({m} / {d}, 2)
+A: {dec(m/d, 2)}
+R: {dec(m/d, 2):2} a day until payday.
+R: About {dec(m/d, 2):2} per day.
+Q: I need to keep 40 for petrol though
+V: answer round(({m} - 40) / {d}, 2)
+A: {dec((m-40)/d, 2)}
+R: Then {dec((m-40)/d, 2):2} a day.
+
+=== car-wash-card
+p = 6..12
+n = 5 | 6
+k = 8..20
+Q: car wash is {p} and every {n:o} one's free. I wash the car {k} times this year, what do I pay
+V: answer ({k} - {k} div {n}) * {p}
+A: {(k - k // n) * p}
+R: {(k - k // n) * p:2} for the year.
+R: You pay {(k - k // n) * p:2}.
+
+=== chf-restaurant-tip
+b = 60..180
+Q: Dinner in Zurich, bill is {b} francs, people say round up about 5 to 10 percent. What do I pay with 10 percent on top?
+V: answer {b} * (1 + 10%)
+A: {b*11/10}
+R: With 10 percent it's {b*11/10:2} francs.
+R: {b*11/10:2} francs.
+
+=== kebab-shop-order
+k = 1..3
+pk = 6.50..9.50 / 0.50
+c = 1..3
+pc = 2.50..3.50 / 0.50
+d = 1..3
+pd = 1.20..1.80 / 0.10
+Q: right lads, {k:w} kebab{k:s} at {pk:2}, {c:w} portion{c:s} of chips at {pc:2} and {d:w} can{d:s} at {pd:2}, who's got cash
+V: answer {k} * {pk} + {c} * {pc} + {d} * {pd}
+A: {k*pk + c*pc + d*pd}
+R: You need {k*pk + c*pc + d*pd:2} in cash.
+R: {k*pk + c*pc + d*pd:2} for the lot.
+
+=== broken-on-arrival-voucher
+p = 20..80
+v = 5 | 10
+Q: My order of {p} arrived damaged; they refunded it fully and threw in a {v} voucher to say sorry. Including the voucher, what's the value I got back?
+V: answer {p} + {v}
+A: {p + v}
+R: {p + v:2} in total, refund plus voucher.
+R: You got {p + v:2} worth back.
+
+=== fruit-per-piece-bag
+n = 5 | 6 | 8
+pb = 1.50..3.00 / 0.10
+s = 0.35..0.60 / 0.05
+if pb != n * s and n * s * 6 / 10 <= pb <= n * s * 12 / 10
+Q: A bag of {n:w} apples is {pb:2} or loose ones are {s:2} each. Should I get the bag?
+V: answer if {pb} < {n} * {s} then "yes" else "no"
+A: "{'yes' if pb < n*s else 'no'}"
+R: {'Yes, the bag is cheaper than ' + words(n) + ' loose ones' if pb < n*s else 'No, ' + words(n) + ' loose ones cost less than the bag'}.
+Q: how much difference
+V: answer abs({pb} - {n} * {s})
+A: {abs(pb - n*s)}
+R: {abs(pb - n*s):2} difference.
+
+=== swimming-family
+a = 2
+pa = 5.20..7.80 / 0.10
+k = 1..4
+pk = 2.80..4.20 / 0.10
+f = 14..22
+Q: Leisure centre swim, me and my wife at {pa:2} each and {k:w} kid{k:s} at {pk:2}, or a family swim for {f}. What's cheaper?
+V: answer if 2 * {pa} + {k} * {pk} < {f} then "separate tickets" else "the family swim"
+A: "{'separate tickets' if 2*pa + k*pk < f else 'the family swim'}"
+R: {'Separate tickets work out' if 2*pa + k*pk < f else 'The family swim is'} cheaper.
+R: Go for {'separate tickets' if 2*pa + k*pk < f else 'the family swim'}.
+
+=== share-of-groceries-days
+t = 80..160
+a = 14
+b = 4..10
+Q: My friend stayed with me {b} days of the fortnight. We bought {t} of food for the fortnight. If she pays for her days, at half the food each day she was there, what does she owe me?
+V: answer round({t} / 14 * {b} / 2, 2)
+A: {dec(Fraction(t, 14)*b/2, 2)}
+R: She owes you {dec(Fraction(t, 14)*b/2, 2):2}.
+R: {dec(Fraction(t, 14)*b/2, 2):2} from her.

@@ -1,0 +1,2601 @@
+=== rent-share-even
+rent = 700..1900 / 50
+n = 2..5
+also: 12
+if rent % n == 0
+Q: Rent is £{rent} a month and {n:w} of us split it evenly. What's my bit?
+V: answer {rent} / {n}
+A: {rent/n}
+R: Your share comes to £{rent/n} a month.
+R: £{rent/n} each, every month.
+Q: And over a whole year?
+V: answer {rent} / {n} * 12
+A: {rent/n*12}
+R: Over a year that is £{rent/n*12}.
+R: £{rent/n*12} for the twelve months.
+
+=== gas-plan-choice
+k = 200..900 / 50
+fa = 8..20
+ra = 0.05..0.09 / 0.01
+rb = 0.10..0.15 / 0.01
+if fa + k*ra != k*rb
+let one = fa + k*ra
+let two = k*rb
+Q: Gas plan one is {fa} euros a month plus {ra:2} a kWh, plan two is {rb:2} a kWh and no fee. I burn about {k} kWh a month, which one's cheaper and by how much?
+V: let one = {fa} + {k} * {ra}
+let two = {k} * {rb}
+answer (cheaper: if one < two then "plan one" else "plan two", by: round(abs(one - two), 2))
+A: (cheaper: "{"plan one" if one < two else "plan two"}", by: {dec(abs(one-two), 2)})
+R: {"Plan one" if one < two else "Plan two"} is cheaper, by {abs(one-two):2} euros.
+R: Go with {"plan one" if one < two else "plan two"}; you save {abs(one-two):2} euros a month.
+
+=== power-bill-units
+u = 180..620 / 10
+r = 0.14..0.32 / 0.02
+sc = 8..25
+Q: Meter says {u} units this month at {r:2} each, plus a flat fee of {sc} dollars. What's the total on my electric bill?
+V: answer {u} * {r} + {sc}
+A: {u*r+sc}
+R: Your electric bill comes to {u*r+sc:2} dollars.
+R: {u*r+sc:2} dollars all in, fee included.
+Q: Without the fee?
+V: answer {u} * {r}
+A: {u*r}
+R: Just the units come to {u*r:2} dollars.
+
+=== water-quarter
+m = 18..64
+p = 1.4..3.2 / 0.1
+s = 0.9..2.1 / 0.1
+Q: water used {m} cubic metres this quarter, {p:2} pounds per cubic metre plus {s:2} pounds a cubic metre for sewage. bill?
+V: answer {m} * ({p} + {s})
+A: {m*(p+s)}
+R: The water bill is {m*(p+s):2} pounds.
+R: {m*(p+s):2} pounds for the quarter, sewage included.
+
+=== phone-extra-gb
+a = 24..39
+b = 9..18
+e = 2..4
+g = 3..9
+if b + e*g != a
+let one = a
+let two = b + e*g
+Q: My phone deal A is {a} a month with unlimited data. Deal B is {b} a month plus {e} per extra gigabyte, and I'd go over by about {g} GB. Which is cheaper, and what's the difference?
+V: let first = {a}
+let second = {b} + {e} * {g}
+answer (cheaper: if first < second then "deal A" else "deal B", by: abs(first - second))
+A: (cheaper: "{"deal A" if one < two else "deal B"}", by: {abs(one-two)})
+R: {"Deal A" if one < two else "Deal B"} wins, by {abs(one-two)} a month.
+R: Pick {"deal A" if one < two else "deal B"}, it is {abs(one-two)} cheaper every month.
+
+=== subs-year-total
+a = 7.99..15.99 / 1
+b = 4.49..12.49 / 1
+c = 3..9
+also: 12
+Q: streaming's {a:2} a month, music is {b:2}, and the cloud storage is {c}. What do the three cost over a year?
+V: answer ({a} + {b} + {c}) * 12
+A: {(a + b + c)*12}
+R: Altogether that's {(a+b+c)*12:2} a year.
+R: The three subscriptions cost {(a+b+c)*12:2} over twelve months.
+
+=== gym-year-upfront
+m = 25..45
+y = 240..420 / 10
+also: 12
+if y < m*12
+Q: Gym is {m} bucks monthly, or {y} if you pay for the whole year at once. How much do I save paying yearly?
+V: answer {m} * 12 - {y}
+A: {m*12-y}
+R: Paying yearly saves you {m*12-y} bucks.
+R: You'd keep {m*12-y} bucks by paying the year upfront.
+
+=== saving-bike-months
+g = 300..1200 / 50
+s = 40..120 / 10
+if g % s != 0
+Q: Need {g} quid for a bike, saving {s} quid each month. How many months until I've got enough?
+V: answer ceiling({g} / {s})
+A: {ceil(g/s)}
+R: You'll have enough after {ceil(g/s)} months.
+R: {ceil(g/s)} months, the last one only partly needed.
+
+=== saving-per-month-goal
+g = 600..3000 / 100
+n = 5..18
+Q: Holiday costs {g} euros and I go in {n:w} months. How much should I put aside per month?
+V: answer round({g} / {n}, 2)
+A: {dec(g/n, 2)}
+R: Put aside {g/n:2} euros a month.
+R: About {g/n:2} euros each month will do it.
+
+=== instalment-after-deposit
+p = 400..1500 / 50
+d = 50..200 / 10
+n = 4..12
+Q: The sofa is {p} pounds. I pay {d} now and the rest in {n} equal monthly instalments. What is each instalment?
+V: answer round(({p} - {d}) / {n}, 2)
+A: {dec((p-d)/n, 2)}
+R: Each instalment is {(p-d)/n:2} pounds.
+R: You pay {(p-d)/n:2} pounds a month.
+
+=== instalment-extra-cost
+p = 300..900 / 50
+n = 6..12
+m = 30..90 / 5
+if n*m > p
+Q: Shop wants {n} payments of {m} each for a telly that costs {p} cash. How much more do I pay by instalments?
+V: answer {n} * {m} - {p}
+A: {n*m-p}
+R: Instalments cost you {n*m-p} extra.
+R: {n*m-p} more than the cash price.
+
+=== debt-months-left
+d = 1200..6000 / 100
+m = 150..400 / 10
+k = 3..9
+if d > m*k
+Q: I owe {d} and pay back {m} a month. After {k:w} payments how much is still owing?
+V: answer {d} - {m} * {k}
+A: {d-m*k}
+R: You'd still owe {d-m*k}.
+R: {d-m*k} left to pay after {k:w} payments.
+
+=== simple-interest-years
+p = 500..5000 / 100
+r = 2..7
+t = 2..6
+Q: Simple interest, {r} percent a year, on {p} dollars for {t} years: how much interest is that?
+V: answer {p} * {r}% * {t}
+A: {p*r*t/100}
+R: The interest comes to {p*r*t/100:2} dollars.
+R: {p*r*t/100:2} dollars over the {t} years.
+
+=== budget-what-left
+b = 1400..2600 / 50
+a = 500..900 / 10
+c = 200..450 / 10
+f = 150..350 / 10
+Q: take-home {b}, rent {a}, food {c}, bus and phone {f}. left?
+V: answer {b} - ({a} + {c} + {f})
+A: {b-(a+c+f)}
+R: You have {b-(a+c+f)} left.
+R: {b-(a+c+f)} is left over after those three.
+
+=== kitty-left
+n = 4..8
+x = 15..40 / 5
+s = 40..140 / 10
+if n*x > s
+Q: Housemates' kitty: {n} people, {x} euro each. Pizza night took {s}. Balance now?
+V: answer {n} * {x} - {s}
+A: {n*x-s}
+R: There are {n*x-s} euro left in the kitty.
+R: {n*x-s} euro is the balance.
+
+=== kitty-share-back
+n = 3..7
+k = 12..90 / 3
+if k % n == 0
+Q: We emptied the kitty after the trip and there was {k} pounds in it. {n:w} people shared it out evenly. Each got what?
+V: answer {k} / {n}
+A: {k/n}
+R: Each person got {k/n} pounds back.
+R: {k/n} pounds each.
+
+=== pocket-lego-weeks
+m = 3..8
+t = 25..70 / 5
+if t % m != 0
+Q: I get {m} pocket money every week and the lego costs {t}. How many weeks do I have to wait??
+V: answer ceiling({t} / {m})
+A: {ceil(t/m)}
+R: You have to wait {ceil(t/m)} weeks.
+R: {ceil(t/m)} weeks and then you can buy it.
+
+=== pocket-dog-walks
+m = 5..10
+c = 1..3
+k = 2..6
+Q: Dad gives me {m:w} dollars a week and {c} extra for every walk I take the dog on. I did {k} walks. What did I get this week?
+V: answer {m} + {c} * {k}
+A: {m+c*k}
+R: You got {m+c*k} dollars this week.
+R: {m+c*k} dollars, the weekly money plus the walks.
+
+=== rent-rises-percent
+r = 600..1500 / 50
+p = 2..8
+Q: Landlord says the rent of {r} goes up {p} percent from next month. New rent?
+V: answer {r} * (1 + {p}%)
+A: {r*(100+p)/100}
+R: The new rent is {r*(100+p)/100}.
+R: It becomes {r*(100+p)/100} a month.
+Q: so how much extra is that per month
+V: answer {p}% * {r}
+A: {r*p/100}
+R: That is {r*p/100} more each month.
+
+=== electric-rise-percent
+a = 40..95 / 5
+d = 4..18
+let b = a + d
+also: 100
+Q: Our electricity went from {a} to {b} a month. What percent rise is that, to one decimal?
+V: answer round(({b} - {a}) / {a} * 100, 1)
+A: {dec(d/a*100, 1)}
+R: That's a rise of {dec(d/a*100, 1)} percent.
+R: Roughly {dec(d/a*100, 1)} percent up.
+
+=== broadband-before-rise
+p = 3..9
+n = 30.5..52.5 / 2
+also: 100
+Q: After a {p} percent increase my broadband is {n:2} a month. What did it cost before the rise?
+V: answer round({n} / (1 + {p}%), 2)
+A: {dec(n/(1+p/100), 2)}
+R: Before the rise it was {n/(1+p/100):2}.
+R: It used to cost {n/(1+p/100):2} a month.
+
+=== phone-contract-total
+u = 0..60 / 20
+m = 18..42
+n = 12..36 / 12
+if u > 0
+Q: Phone contract: {u} up front, then {m} a month for {n:w} months. What does it cost altogether?
+V: answer {u} + {m} * {n}
+A: {u+m*n}
+R: Altogether it costs {u+m*n}.
+R: {u+m*n} over the whole contract.
+
+=== heater-cost-day
+w = 1000..2500 / 500
+h = 2..8
+p = 0.18..0.34 / 0.02
+also: 1000
+Q: My heater is {w} watts, on {h} hours a day, and electricity is {p:2} per kWh. What does it cost per day?
+V: answer round({w} / 1000 * {h} * {p}, 2)
+A: {dec(w/1000*h*p, 2)}
+R: It costs about {w/1000*h*p:2} a day.
+R: {w/1000*h*p:2} per day for the heater.
+
+=== bills-average-four
+a = 62..140
+b = 62..140
+c = 62..140
+d = 62..140
+Q: Last four electric bills: {a}, {b}, {c} and {d}. Average per month, one decimal?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: They average {dec((a+b+c+d)/4, 1)} a month.
+R: On average you pay {dec((a+b+c+d)/4, 1)} a month.
+
+=== groceries-within-budget
+b = 60..140 / 10
+t = 45..150
+Q: Weekly food budget is {b} and the basket at the till says {t}. Am I inside the budget, and what's the difference?
+V: let total = {t}
+answer (fits: total <= {b}, total: total, left: {b} - total)
+A: (fits: {"true" if t <= b else "false"}, total: {t}, left: {b - t})
+R: {"Yes" if t <= b else "No"}, the basket is {t} against a budget of {b}.
+R: {"Yes, you're inside it" if t <= b else "No, you're over"}: {t} on a {b} budget.
+
+=== wage-day-date
+k = 3..25
+let d = date(2026, 4, 1) + days(k)
+let e = date(2026, 4, 30)
+Q: Rent is due {e} and today is {d}. How many days do I have?
+V: answer date(2026, 4, 30) - {d}
+A: {29 - k} days
+R: You have {29 - k} days left.
+R: {29 - k} days until it's due.
+
+=== rent-two-unequal
+s = 300..600 / 50
+k = 2..3
+let t = k * s
+let r = s + t
+Q: Two of us rent a flat for {r} quid a month. I take the bigger room, so I pay {k:w} times what my flatmate pays. What do I pay?
+V: answer find me, mate in 0..{r}
+  where me = {k} * mate
+    and me + mate = {r}
+A: 1 solution me = {t}, mate = {s}
+R: You pay {t} quid and your flatmate pays {s}.
+R: Your part is {t} quid, theirs is {s}.
+
+=== savings-solve-months
+a = 100..400 / 50
+m = 40..120 / 20
+x = 4..14
+let g = a + m * x
+Q: I've got {a} saved, and I add {m} every month. In how many months will I hit {g}?
+V: answer solve {a} + {m} * x = {g} for x
+A: x = {x}
+R: You'll hit {g} in {x} months.
+R: After {x} months you'll have {g}.
+
+=== water-two-houses
+a = 30..70
+b = 30..70
+p = 2..4
+if a != b
+Q: Our water cost {p} per cubic metre. Mum's flat used {a} cubic metres, my brother's used {b}. Whose bill was bigger and by how much?
+V: let mum = {a} * {p}
+let bro = {b} * {p}
+answer (bigger: if mum > bro then "Mum's" else "your brother's", by: abs(mum - bro))
+A: (bigger: "{"Mum's" if a > b else "your brother's"}", by: {abs(a-b)*p})
+R: {"Mum's" if a > b else "Your brother's"} bill was bigger, by {abs(a-b)*p}.
+R: By {abs(a-b)*p}, it was {"Mum's" if a > b else "your brother's"} that cost more.
+
+=== netflix-split-four
+p = 12..24
+n = 2..4
+also: 12
+Q: Family streaming plan is {p} euros a month. {n:w} of us share it. Per person per year?
+V: answer round({p} / {n} * 12, 2)
+A: {dec(p/n*12, 2)}
+R: Each of you pays {p/n*12:2} euros a year.
+R: {p/n*12:2} euros a year each.
+
+=== instalments-which-finish
+n = 6..18
+m = 40..110 / 5
+Q: I pay {m} pounds a month for {n:w} months. How much will I have paid in all?
+V: answer {m} * {n}
+A: {m*n}
+R: You will have paid {m*n} pounds in all.
+R: {m*n} pounds by the end.
+
+=== debt-free-months
+d = 900..4800 / 300
+m = 150..400 / 50
+if d % m != 0
+Q: debt is {d} dollars, I can pay {m} dollars each month. when am I debt free? (how many months)
+V: answer ceiling({d} / {m})
+A: {ceil(d/m)}
+R: You are debt free in {ceil(d/m)} months.
+R: It takes {ceil(d/m)} months, with a smaller last payment.
+Q: how much is that last payment?
+V: answer {d} mod {m}
+A: {d % m}
+R: The last payment is just {d % m} dollars.
+
+=== interest-loan-year
+p = 1000..9000 / 500
+r = 3..9
+Q: I borrowed {p} kr from my uncle, and he wants {r}% simple interest for one year. How much do I give back in total?
+V: answer {p} * (1 + {r}%)
+A: {p*(100+r)/100}
+R: You give back {p*(100+r)/100} kr.
+R: {p*(100+r)/100} kr in total, interest included.
+
+=== shared-kitty-spent
+n = 4..9
+x = 10..30 / 5
+a = 20..60
+b = 15..45
+z = 10..30 / 5
+if a + b < n*x
+Q: We each threw {x} into the kitty, there's {n:w} of us. We've bought snacks for {a} and a gift for {b}. Is there still more than {z} in it?
+V: let left = {n} * {x} - {a} - {b}
+answer (more: left > {z}, left: left)
+A: (more: {"true" if n*x-a-b > z else "false"}, left: {n*x-a-b})
+R: {"Yes" if n*x-a-b > z else "No"}, there is {n*x-a-b} left in the kitty.
+R: {"Yes, there is" if n*x-a-b > z else "No, not quite"}: {n*x-a-b} left.
+
+=== rent-weekly-stay
+w = 120..260 / 10
+n = 3..14
+Q: Room costs {w} a week. I'm there for {n:w} weeks, pay?
+V: answer {w} * {n}
+A: {w*n}
+R: You pay {w*n} in total.
+R: {w*n} for the whole stay.
+
+=== deposit-months
+k = 1..3
+r = 650..1450 / 50
+Q: The landlord asks for a deposit of {k:w} month{k:s}' rent. The rent is {r} euros. How big is the deposit?
+V: answer {k} * {r}
+A: {k*r}
+R: The deposit is {k*r} euros.
+R: You'd put down {k*r} euros.
+
+=== rent-my-percent
+r = 600..1800 / 100
+p = 30..60 / 10
+Q: i pay {p}% of the {r} dollar rent because i have the big room. how much is my part
+V: answer {p}% * {r}
+A: {r*p/100}
+R: Your part is {r*p/100} dollars.
+R: That makes {r*p/100} dollars for you.
+
+=== meter-reading-bill
+a = 12000..15000 / 100
+d = 150..480 / 10
+p = 0.2..0.35 / 0.01
+let b = a + d
+Q: The electricity meter showed {a} last month and shows {b} now. A unit costs {p:2}. What do I owe for the month?
+V: answer ({b} - {a}) * {p}
+A: {d*p}
+R: You owe {d*p:2} for the month.
+R: The month's electricity comes to {d*p:2}.
+
+=== phone-price-per-gb
+g = 5..50 / 5
+p = 12..40
+Q: Is it {p} pounds for {g} gigabytes? What's that per gigabyte?
+V: answer round({p} / {g}, 2)
+A: {dec(p/g, 2)}
+R: That works out at {p/g:2} pounds per gigabyte.
+R: {p/g:2} pounds for each gigabyte.
+
+=== prepaid-topup-days
+t = 10..30 / 5
+d = 12..40
+Q: A {t} euro top-up on my prepaid phone lasts me about {d} days. What does a day cost me?
+V: answer round({t} / {d}, 2)
+A: {dec(t/d, 2)}
+R: A day costs you about {t/d:2} euros.
+R: Roughly {t/d:2} euros per day.
+
+=== cancel-subscription-year
+s = 6..19
+also: 12
+Q: If I cancel that {s} euro a month app, what do I save by the end of the year?
+V: answer {s} * 12
+A: {s*12}
+R: You'd save {s*12} euros over the year.
+R: {s*12} euros a year stays in your pocket.
+
+=== monthly-vs-yearly-months
+m = 6..14
+y = 50..110 / 5
+if y % m != 0
+Q: Subscription: {m} a month or {y} for a year. How many monthly payments would it take to pass the yearly price?
+V: answer ceiling({y} / {m})
+A: {ceil(y/m)}
+R: It takes {ceil(y/m)} monthly payments to reach or pass {y}.
+R: After {ceil(y/m)} months the monthly plan has cost more than {y}.
+
+=== saving-weekly-after
+s = 15..60 / 5
+w = 8..40
+Q: Putting aside {s} a week. After {w:w} weeks I'll have how much?
+V: answer {s} * {w}
+A: {s*w}
+R: You'll have {s*w}.
+R: {s*w} saved after {w:w} weeks.
+
+=== saving-weeks-to-goal
+s = 15..60 / 5
+g = 300..900 / 50
+if g % s != 0
+Q: Our goal is {g}. We put in {s} each week. How many weeks before we're there?
+V: answer ceiling({g} / {s})
+A: {ceil(g/s)}
+R: It takes {ceil(g/s)} weeks.
+R: You reach {g} in {ceil(g/s)} weeks.
+
+=== saving-percent-of-pay
+w = 1800..3800 / 100
+p = 5..20 / 5
+Q: I'm trying to put {p} percent of my monthly pay ({w} kr) in a savings account. How many kroner is that?
+V: answer {p}% * {w}
+A: {w*p/100}
+R: That is {w*p/100} kr a month.
+R: Put away {w*p/100} kr.
+
+=== savings-one-year-interest
+p = 1000..8000 / 500
+r = 2..5
+Q: What will {p} dollars in a savings account be worth after a year at {r} percent?
+V: answer {p} * (1 + {r}%)
+A: {p*(100+r)/100}
+R: After a year it's worth {p*(100+r)/100} dollars.
+R: {p*(100+r)/100} dollars after one year.
+
+=== instalments-still-to-pay
+n = 6..12
+m = 35..95 / 5
+k = 2..5
+Q: The laptop is on {n:w} monthly payments of {m} quid and I've already made {k}. What's still to pay?
+V: answer ({n} - {k}) * {m}
+A: {(n-k)*m}
+R: You still have {(n-k)*m} quid to pay.
+R: {(n-k)*m} quid left on the laptop.
+
+=== debt-percent-paid
+d = 2000..8000 / 500
+a = 300..1900 / 100
+also: 100
+Q: Out of my {d} debt I've paid off {a} so far. What percentage have I cleared, to one decimal?
+V: answer round({a} / {d} * 100, 1)
+A: {dec(a/d*100, 1)}
+R: You've cleared {dec(a/d*100, 1)} percent of it.
+R: About {dec(a/d*100, 1)} percent is paid off.
+
+=== hours-to-cover-rent
+r = 600..1400 / 50
+w = 11..24
+if r % w != 0
+Q: I make {w} bucks an hour. Rent's {r}. How many hours do I need to work to cover it?
+V: answer ceiling({r} / {w})
+A: {ceil(r/w)}
+R: You need {ceil(r/w)} hours of work.
+R: {ceil(r/w)} hours will cover the rent.
+
+=== bills-biggest-month
+a = 70..190
+b = 70..190
+c = 70..190
+d = 70..190
+if len({a, b, c, d}) == 4
+Q: Heating cost me {a} in January, {b} in February, {c} in March and {d} in April. What was the most I paid in a single month?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer max(xs)
+A: {max(a,b,c,d)}
+R: The most was {max(a,b,c,d)}.
+R: {max(a,b,c,d)} in the priciest month.
+Q: And the lowest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer min(xs)
+A: {min(a,b,c,d)}
+R: The lowest was {min(a,b,c,d)}.
+
+=== bills-over-limit-count
+a = 40..140
+b = 40..140
+c = 40..140
+d = 40..140
+e = 40..140
+t = 70..110 / 10
+Q: Five monthly phone bills: {a}, {b}, {c}, {d}, {e}. How many of them were over {t}?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > {t}
+A: {sum(1 for v in [a,b,c,d,e] if v > t)}
+R: {sum(1 for v in [a,b,c,d,e] if v > t)} of them were over {t}.
+R: {sum(1 for v in [a,b,c,d,e] if v > t)} came to more than {t}.
+
+=== kitty-who-gave-most
+x = 20..60 / 5
+y = 20..60 / 5
+z = 20..60 / 5
+if len({x, y, z}) == 3
+Q: Kitty money: Tom put in {x}, Ana put in {y}, Raj put in {z}. Who gave the most, and how much?
+V: let score = {{"Tom": {x}, "Ana": {y}, "Raj": {z} }}
+let best = max(values(score))
+answer (who: first([p for p in keys(score) where get(score, p) = best]), score: best)
+A: (who: "{"Tom" if x == max(x,y,z) else ("Ana" if y == max(x,y,z) else "Raj")}", score: {max(x,y,z)})
+R: {"Tom" if x == max(x,y,z) else ("Ana" if y == max(x,y,z) else "Raj")} gave the most, {max(x,y,z)}.
+R: It was {"Tom" if x == max(x,y,z) else ("Ana" if y == max(x,y,z) else "Raj")}, with {max(x,y,z)}.
+
+=== bills-who-pays-what
+nt = gas | electric
+let tm = "electric" if nt == "gas" else "gas"
+Q: Tom, Ana and Raj each pay one of the electric, the gas and the water. Tom doesn't do the {nt}, and Ana does the water. Who pays which?
+V: type Bill is electric or gas or water
+answer find tom, ana, raj in Bill
+  where distinct(tom, ana, raj)
+    and tom != {nt}
+    and ana = water
+A: 1 solution tom = {tm}, ana = water, raj = {nt}
+R: Tom pays the {tm}, Ana the water and Raj the {nt}.
+R: Raj takes the {nt}, Tom the {tm}, and Ana the water.
+
+=== two-numbers-kitty
+t = 30..90 / 3
+Q: My sister and I put {t} pounds in the kitty together, and she put in double what I did. How much did each of us give?
+V: answer find me, sis in 0..{t}
+  where sis = 2 * me
+    and me + sis = {t}
+A: 1 solution me = {t // 3}, sis = {2 * (t // 3)}
+R: You gave {t // 3} pounds and your sister gave {2 * (t // 3)}.
+R: {t // 3} from you, {2 * (t // 3)} from her.
+
+=== rent-due-weekday
+k = 1..40
+let d = date(2026, 3, 1) + days(k)
+Q: Rent day is {d}. Which day of the week is that?
+V: answer weekday({d})
+A: {weekday(d)}
+R: It's a {weekday(d):c}.
+R: {weekday(d):c}.
+
+=== direct-debit-ten-days
+k = 5..80
+n = 7..28
+let d = date(2026, 5, 3) + days(k)
+let e = d + days(n)
+Q: The electricity company will take the money {n} days after {d}. On what date?
+V: answer {d} + {n} days
+A: {e}
+R: They take it on {e}.
+R: The payment goes out on {e}.
+
+=== cheaper-shop-bundle
+a = 25..45
+b = 30..60
+n = 9..11
+let one = a * 12
+let two = b * n
+also: 12
+if one != two
+Q: Insurance: {a} a month all year, or {b} a month but only for {n:w} months of the year. Which costs less per year and what's the gap?
+V: let first = {a} * 12
+let second = {b} * {n}
+answer (cheaper: if first < second then "monthly all year" else "the shorter one", by: abs(first - second))
+A: (cheaper: "{"monthly all year" if one < two else "the shorter one"}", by: {abs(one-two)})
+R: {"Paying all year" if one < two else "The shorter one"} costs less, by {abs(one-two)}.
+R: The difference is {abs(one-two)}, in favour of {"the all-year plan" if one < two else "the shorter plan"}.
+
+=== electricity-standing-days
+d = 28..31
+s = 0.4..0.9 / 0.1
+u = 150..420 / 10
+r = 0.2..0.3 / 0.01
+Q: Standing charge {s:2} a day, {d} days in the month, and {u} units at {r:2}. What does the bill come to?
+V: answer {d} * {s} + {u} * {r}
+A: {d*s + u*r}
+R: The bill comes to {d*s+u*r:2}.
+R: You'll owe {d*s+u*r:2} for the month.
+
+=== gas-bill-half
+a = 60..160 / 5
+Q: Gas was {a} last month and the winter one is nearly double, exactly twice. What's the winter bill?
+V: answer 2 * {a}
+A: {2*a}
+R: The winter bill is {2*a}.
+R: {2*a} for the winter month.
+
+=== lightbulb-led-savings
+n = 6..20
+a = 6..12
+b = 1..3
+Q: Swapping {n} old bulbs for LEDs: each old one costs {a} kr a year to run and each LED {b} kr. How much do I save a year?
+V: answer {n} * ({a} - {b})
+A: {n*(a-b)}
+R: You save {n*(a-b)} kr a year.
+R: That's {n*(a-b)} kr less per year.
+
+=== washing-cycles-cost
+c = 0.4..1.2 / 0.1
+n = 3..9
+Q: Each wash costs {c:2} in power and water, and we do {n} a week. What's that per week?
+V: answer {c} * {n}
+A: {c*n}
+R: {c*n:2} per week.
+R: The washing costs {c*n:2} a week.
+
+=== phone-family-plan-split
+m = 40..96 / 4
+n = 3..5
+if m % n == 0
+Q: Family phone plan {m} dollars a month, {n:w} lines, all the same. What's one line?
+V: answer {m} / {n}
+A: {m/n}
+R: One line is {m/n} dollars a month.
+R: {m/n} dollars per line.
+
+=== phone-overage
+f = 20..45
+g = 10..20
+u = 12..28
+e = 2..5
+if u > g
+Q: Our contract has {g} GB for {f} a month. This month I used {u} GB and extra gigabytes cost {e} each. What's the bill?
+V: answer {f} + ({u} - {g}) * {e}
+A: {f + (u-g)*e}
+R: The bill is {f + (u-g)*e}.
+R: You pay {f + (u-g)*e} this month.
+
+=== magazine-year-vs-issue
+p = 4..9
+y = 40..90 / 5
+n = 12
+let one = p * n
+if one != y
+Q: A magazine is {p}.00 an issue, monthly, or {y} for a twelve-issue subscription. Which is the better deal, and by how much?
+V: let single = {p} * 12
+answer (better: if single < {y} then "buying single issues" else "subscribing", by: abs(single - {y}))
+A: (better: "{"buying single issues" if one < y else "subscribing"}", by: {abs(one-y)})
+R: {"Buying single issues" if one < y else "Subscribing"} is better, by {abs(one-y)}.
+R: Go for {"single issues" if one < y else "the subscription"}; the saving is {abs(one-y)}.
+
+=== sub-year-with-discount
+m = 8..15
+p = 10..20 / 5
+also: 12
+Q: App costs {m} a month, or the yearly plan gives {p}% off the twelve months. What's the yearly price?
+V: answer {m} * 12 * (1 - {p}%)
+A: {m*12*(100-p)/100}
+R: The yearly price is {m*12*(100-p)/100}.
+R: {m*12*(100-p)/100} for the year.
+
+=== streaming-cut-which
+a = 9..15
+b = 6..12
+c = 4..8
+Q: i pay {a} for video, {b} for music and {c} for games every month. if i drop video and games, what do i still pay a month
+V: answer {b}
+A: {b}
+R: You'd still pay {b} a month.
+R: Just the music, {b} a month.
+
+=== saving-fortnight
+s = 20..80 / 10
+k = 4..12
+Q: Every fortnight I stash {s} in a jar. How much after {k:w} fortnights?
+V: answer {s} * {k}
+A: {s*k}
+R: There'd be {s*k} in the jar.
+R: {s*k} after {k:w} fortnights.
+
+=== saving-halfway
+g = 400..1600 / 200
+a = 100..350 / 50
+Q: Goal is {g}, I've saved {a}. How much more do I need?
+V: answer {g} - {a}
+A: {g-a}
+R: You need {g-a} more.
+R: {g-a} to go.
+
+=== saving-quarter-goal
+g = 800..2400 / 400
+also: 4
+Q: A quarter of the {g} I'm saving for a car is already in the bank. How much is that?
+V: answer {g} / 4
+A: {g/4}
+R: {g/4} is already in the bank.
+R: You have {g/4} saved.
+
+=== saving-half-of-pay
+w = 900..2200 / 100
+k = 4..9
+Q: If I save half my pay of {w} every month, how much have I saved after {k:w} months?
+V: answer {w} / 2 * {k}
+A: {w/2*k}
+R: After {k:w} months you'd have saved {w/2*k}.
+R: {w/2*k} saved.
+
+=== instalments-weekly-payment
+p = 240..960 / 60
+n = 6..24 / 6
+Q: Sofa for {p}, interest-free over {n} weeks, so what's the weekly payment?
+V: answer round({p} / {n}, 2)
+A: {dec(p/n, 2)}
+R: The weekly payment is {p/n:2}.
+R: {p/n:2} a week.
+
+=== instalments-fee-percent
+p = 200..800 / 50
+f = 3..8
+n = 4..10
+Q: I buy a washing machine for {p} euros on {n:w} equal payments, and the shop adds a {f}% fee on top. What is each payment?
+V: answer round({p} * (1 + {f}%) / {n}, 2)
+A: {dec(p*(100+f)/100/n, 2)}
+R: Each payment is {p*(100+f)/100/n:2} euros.
+R: You pay {p*(100+f)/100/n:2} euros per instalment.
+
+=== debt-credit-card-interest
+d = 500..3000 / 100
+r = 1..3
+Q: My card balance is {d} and they charge {r} percent interest this month. How much interest is that?
+V: answer {r}% * {d}
+A: {d*r/100}
+R: That's {d*r/100} in interest.
+R: The interest this month is {d*r/100}.
+
+=== debt-double-payments
+d = 600..3000 / 200
+m = 100..300 / 50
+n = 2..5
+Q: I owe {d}. I paid {m} each month for {n} months. What do I still owe?
+V: answer {d} - {m} * {n}
+A: {d - m*n}
+R: You still owe {d - m*n}.
+R: {d - m*n} is left of the debt.
+
+=== rent-three-flatmates-room
+a = 380..520 / 20
+b = 380..520 / 20
+c = 380..520 / 20
+Q: Rooms in our house go for {a}, {b} and {c} pounds. What does the whole house cost a month?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: The whole house costs {a+b+c} pounds a month.
+R: Together that's {a+b+c} pounds.
+
+=== rent-increase-new-per-person
+r = 900..1800 / 100
+n = 2..4
+p = 5..10
+if (r * (100 + p) / 100) % n == 0
+Q: Our {n:w}-bed flat is {r} a month and the landlord is adding {p} percent. Once that's in, what does each of us owe?
+V: answer {r} * (1 + {p}%) / {n}
+A: {r*(100+p)/100/n}
+R: Each of you will owe {r*(100+p)/100/n} a month.
+R: {r*(100+p)/100/n} per person after the rise.
+
+=== rent-one-room-vacant
+r = 1200..2000 / 100
+n = 3..5
+if r % (n - 1) == 0
+Q: One of the {n} people in our flat left. The {r} kr rent now gets split by the rest. What's each one's share now?
+V: answer {r} / ({n} - 1)
+A: {r/(n-1)}
+R: Each remaining person pays {r/(n-1)} kr.
+R: It's {r/(n-1)} kr a head now.
+
+=== rent-years-total
+r = 500..1100 / 50
+y = 2..4
+also: 12
+Q: Rent is {r} a month and I plan to stay {y:w} years. All the rent over that time?
+V: answer {r} * 12 * {y}
+A: {r*12*y}
+R: You'd pay {r*12*y} in rent.
+R: {r*12*y} in total over {y:w} years.
+
+=== electricity-which-month-more
+a = 80..180
+b = 80..180
+if a != b
+Q: Electricity in October {a}, in November {b}. Which month cost more, and by how much?
+V: let oct = {a}
+let nov = {b}
+answer (more: if oct > nov then "October" else "November", by: abs(oct - nov))
+A: (more: "{"October" if a > b else "November"}", by: {abs(a-b)})
+R: {"October" if a > b else "November"} cost more, by {abs(a-b)}.
+R: It was {"October" if a > b else "November"}, {abs(a-b)} higher.
+
+=== electric-used-appliance-day
+w = 60..200 / 20
+h = 4..12
+p = 0.2..0.3 / 0.02
+also: 1000
+Q: The fridge draws {w} watts and runs {h} hours out of the day. A kWh is {p:2}. Cost per day, rounded to the cent?
+V: answer round({w} / 1000 * {h} * {p}, 2)
+A: {dec(w/1000*h*p, 2)}
+R: It costs about {w/1000*h*p:2} a day.
+R: Roughly {w/1000*h*p:2} for the fridge each day.
+
+=== gas-meter-difference
+a = 3000..9000 / 100
+d = 40..150 / 5
+p = 0.9..1.4 / 0.1
+let b = a + d
+Q: Gas meter read {a} cubic metres at the start of the month and {b} at the end. At {p:2} a cubic metre, what's my gas bill?
+V: answer ({b} - {a}) * {p}
+A: {d*p}
+R: Your gas bill is {d*p:2}.
+R: {d*p:2} for the month.
+
+=== water-shower-cost
+m = 5..12
+l = 8..14
+p = 3..6
+also: 1000
+if m * l * p % 10 != 5
+Q: A shower of {m} minutes uses about {l} litres a minute. A thousand litres cost {p} euros. What's one shower cost, to two decimals?
+V: answer round({m} * {l} / 1000 * {p}, 2)
+A: {dec(m*l/1000*p, 2)}
+R: One shower costs about {m*l/1000*p:2} euros.
+R: About {m*l/1000*p:2} euros a shower.
+
+=== phone-two-lines
+a = 12..30
+b = 12..30
+also: 12
+Q: We have two phone lines, one at {a} and one at {b} per month. What's that over a year?
+V: answer ({a} + {b}) * 12
+A: {(a+b)*12}
+R: It comes to {(a+b)*12} a year.
+R: {(a+b)*12} over twelve months.
+
+=== phone-new-handset-months
+p = 450..900 / 50
+m = 25..45 / 5
+Q: Would {p} for the handset be paid off if I put aside {m} every month? How many months until it is?
+V: answer ceiling({p} / {m})
+A: {ceil(p/m)}
+R: It would take {ceil(p/m)} months.
+R: {ceil(p/m)} months to save the {p}.
+
+=== subscription-list-sum
+a = 5..15
+b = 5..15
+c = 5..15
+d = 5..15
+Q: Subs I pay monthly: {a}, {b}, {c} and {d}. All four together per month?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: Together it's {a+b+c+d} a month.
+R: {a+b+c+d} each month.
+
+=== subscription-sort-prices
+a = 5..24
+b = 5..24
+c = 5..24
+if len({a, b, c}) == 3
+Q: Put these subscription prices in order, smallest first: {a}, {b}, {c}.
+V: let xs = [{a}, {b}, {c}]
+answer sort(xs)
+A: [{sorted([a,b,c])[0]}, {sorted([a,b,c])[1]}, {sorted([a,b,c])[2]}]
+R: Smallest first: {sorted([a,b,c])[0]}, {sorted([a,b,c])[1]}, {sorted([a,b,c])[2]}.
+R: The order is {sorted([a,b,c])[0]}, then {sorted([a,b,c])[1]}, then {sorted([a,b,c])[2]}.
+
+=== saving-bank-card-pace
+a = 50..300 / 25
+m = 30..90 / 10
+k = 5..15
+also: 20
+Q: I start the year with {a} saved and add {m} a month. What have I got after {k:w} months?
+V: answer {a} + {m} * {k}
+A: {a+m*k}
+R: You'd have {a+m*k}.
+R: After {k:w} months: {a+m*k}.
+Q: Hmm and if I add twenty more each month?
+V: answer {a} + ({m} + 20) * {k}
+A: {a+(m+20)*k}
+R: Then you'd have {a+(m+20)*k}.
+
+=== saving-which-pot
+a = 25..60
+b = 3..9
+if a % b != 0
+Q: Piggy bank holds {a} coins and each pack holds {b} in a roll. How many full rolls can I make, and how many coins are over?
+V: answer (rolls: {a} div {b}, over: {a} mod {b})
+A: (rolls: {a//b}, over: {a%b})
+R: You can make {a//b} rolls with {a%b} coins left over.
+R: {a//b} full rolls, and {a%b} coins left.
+
+=== budget-leftover-after-bills
+b = 1500..2800 / 100
+r = 600..1100 / 50
+e = 60..140 / 10
+w = 30..60 / 10
+p = 25..70 / 5
+Q: Okay so I get {b} a month. Rent {r}, electric {e}, water {w}, phone {p}. How much am I left with for everything else?
+V: answer {b} - {r} - {e} - {w} - {p}
+A: {b-r-e-w-p}
+R: You are left with {b-r-e-w-p} for everything else.
+R: {b-r-e-w-p} remains after the bills.
+
+=== budget-afford-jacket
+b = 80..200 / 10
+a = 20..70 / 5
+c = 30..110 / 5
+Q: Fun money is {b} this month, I've spent {a}. Can I buy a jacket for {c}?
+V: let left = {b} - {a}
+answer (fits: {c} <= left, left: left)
+A: (fits: {"true" if c <= b-a else "false"}, left: {b-a})
+R: {"Yes" if c <= b-a else "No"}, you have {b-a} left and the jacket is {c}.
+R: {"Yes, you can" if c <= b-a else "No, you can't"}: {b-a} left against {c}.
+
+=== budget-category-percent
+b = 1600..3000 / 200
+p = 20..40 / 5
+Q: A budget rule says {p} percent of what comes in goes on housing. I earn {b}. So how much is that?
+V: answer {p}% * {b}
+A: {b*p/100}
+R: Housing gets {b*p/100}.
+R: That's {b*p/100} for housing.
+
+=== budget-weekly-from-month
+m = 280..560 / 40
+also: 4
+Q: My food budget is {m} for the month, spread over four weeks. What do I get per week?
+V: answer {m} / 4
+A: {m/4}
+R: You get {m/4} a week.
+R: {m/4} each week.
+
+=== budget-overspent
+b = 200..400 / 50
+s = 210..480 / 10
+if s > b
+Q: I'd planned {b} for groceries and ended up spending {s}. By how much did I overshoot?
+V: answer {s} - {b}
+A: {s-b}
+R: You overshot by {s-b}.
+R: {s-b} over budget.
+
+=== budget-days-left-money
+m = 60..180 / 10
+d = 3..9
+Q: I have {m} euros left and {d:w} days till payday. How much can I spend per day?
+V: answer round({m} / {d}, 2)
+A: {dec(m/d, 2)}
+R: You can spend {m/d:2} euros a day.
+R: About {m/d:2} euros each day.
+
+=== pocket-money-year
+m = 5..15
+also: 52
+Q: my pocket money is {m} a week. how much is that in one year (52 weeks)
+V: answer {m} * 52
+A: {m*52}
+R: In a year you get {m*52}.
+R: {m*52}, with 52 weeks in the year.
+
+=== pocket-rise-amount
+m = 6..12
+r = 2..4
+also: 5
+Q: Mum raised my pocket money by {r} a week and it used to be {m}. What is it now, and what is that for five weeks?
+V: let now = {m} + {r}
+answer (now: now, five_weeks: now * 5)
+A: (now: {m+r}, five_weeks: {(m+r)*5})
+R: It's {m+r} a week now, so {(m+r)*5} over five weeks.
+R: Now {m+r}, and {(m+r)*5} for five weeks.
+
+=== pocket-sweets-left
+m = 8..20
+s = 2..6
+n = 2..5
+Q: I got {m} pound for pocket money and bought {n} sweets that were {s} each. What do I have left?
+V: answer {m} - {n} * {s}
+A: {m-n*s}
+R: You have {m-n*s} pound left.
+R: {m-n*s} pound is left over.
+
+=== pocket-twins-share
+t = 12..40 / 2
+Q: Gran gave twins {t} pounds to share equally. What is each twin's part?
+V: answer {t} / 2
+A: {t/2}
+R: Each twin gets {t/2} pounds.
+R: {t/2} pounds each.
+
+=== kitty-office-gift
+n = 8..20
+x = 2..5
+g = 20..60 / 5
+Q: {n} of us in the office pay {x} each toward a leaving gift that costs {g}. Is it enough?
+V: let total = {n} * {x}
+answer (fits: total >= {g}, total: total, short: {g} - total)
+A: (fits: {"true" if n*x >= g else "false"}, total: {n*x}, short: {g - n*x})
+R: {"Yes" if n*x >= g else "No"}, you collect {n*x} for a gift of {g}.
+R: {"Yes, it is enough" if n*x >= g else "No, it isn't enough"}: {n*x} against {g}.
+
+=== kitty-trip-each-pays
+c = 120..480 / 40
+n = 3..8
+if c % n != 0
+Q: Cabin for the weekend is {c} bucks and there are {n} of us. What does everyone put in, rounded to cents?
+V: answer round({c} / {n}, 2)
+A: {dec(c/n, 2)}
+R: Everyone puts in {c/n:2} bucks.
+R: {c/n:2} bucks each.
+
+=== kitty-topup-needed
+n = 4..8
+x = 10..25 / 5
+c = 80..200 / 10
+if c > n*x
+Q: The {n:w} of us have {x} each in the kitty and the party supplies are {c}. How much more must go in altogether?
+V: answer {c} - {n} * {x}
+A: {c-n*x}
+R: Another {c-n*x} must go in.
+R: You're {c-n*x} short.
+
+=== rise-bus-pass
+p = 40..90 / 5
+r = 3..12
+Q: Bus pass used to be {p}. Now it's up {r}%, new price?
+V: answer round({p} * (1 + {r}%), 2)
+A: {dec(p*(100+r)/100, 2)}
+R: The new price is {p*(100+r)/100:2}.
+R: It's {p*(100+r)/100:2} now.
+
+=== rise-wage-percent
+w = 12..30
+r = 2..6
+Q: My hourly pay of {w} goes up by {r} percent next month. What will it be, rounded to the cent?
+V: answer round({w} * (1 + {r}%), 2)
+A: {dec(w*(100+r)/100, 2)}
+R: You'll earn {w*(100+r)/100:2} an hour.
+R: {w*(100+r)/100:2} per hour from next month.
+
+=== rise-two-years
+p = 800..1500 / 100
+r = 2..5
+Q: Rent was {p} and rose {r} percent each of the last two years, one after the other. What is it now?
+V: answer round({p} * (1 + {r}%) * (1 + {r}%), 2)
+A: {dec(p*(100+r)*(100+r)/10000, 2)}
+R: It is now {p*(100+r)*(100+r)/10000:2}.
+R: Now you pay {p*(100+r)*(100+r)/10000:2}.
+
+=== rise-fuel-percent-between
+a = 0.90..1.50 / 0.05
+b = 0.90..1.90 / 0.05
+if b > a
+if ((b - a) / a * 100) % 1 != 1/2
+also: 100
+Q: Heating oil was {a:2} per litre, now it's {b:2}. Percent more, to the nearest whole number?
+V: answer round(({b} - {a}) / {a} * 100, 0)
+A: {dec((b-a)/a*100, 0)}
+R: That is about {dec((b-a)/a*100, 0)} percent more.
+R: Up by roughly {dec((b-a)/a*100, 0)} percent.
+
+=== instalment-last-date
+k = 3..60
+n = 4..12
+let d = date(2026, 2, 1) + days(k)
+let e = d + days(7 * n)
+Q: The first weekly payment is on {d}, and the last one lands {n:w} weeks after that. What date is the last payment?
+V: answer {d} + {n} weeks
+A: {e}
+R: The last payment is on {e}.
+R: You make the final payment on {e}.
+
+=== salary-weekday
+k = 1..120
+let d = date(2026, 5, 1) + days(k)
+Q: Pay comes in on {d}. What day of the week is that?
+V: answer weekday({d})
+A: {weekday(d)}
+R: {d} is a {weekday(d):c}.
+R: It falls on a {weekday(d):c}.
+
+=== contract-end-date
+k = 1..90
+n = 60..365 / 5
+let d = date(2026, 1, 15) + days(k)
+let e = d + days(n)
+Q: Broadband contract starts {d} and ends {n} days later. What date does it end?
+V: answer {d} + {n} days
+A: {e}
+R: The contract ends on {e}.
+R: Last day is {e}.
+
+=== trial-days-to-charge
+k = 1..100
+n = 7..30
+let d = date(2026, 8, 10) + days(k)
+Q: My free trial started on {d}, and it's {n:w} days long. After that they charge my card. On which date will they charge it?
+V: answer {d} + {n} days
+A: {d + days(n)}
+R: They'll charge you on {d + days(n)}.
+R: The first charge is on {d + days(n)}.
+
+=== days-until-payday
+k = 3..28
+let a = date(2026, 6, 1) + days(k)
+let b = date(2026, 6, 30)
+Q: today's {a} and pay day is {b}. how many days is that?
+V: answer {b} - {a}
+A: {29 - k} days
+R: It is {29 - k} days until payday.
+R: {29 - k} days to go.
+
+=== tariff-peak-hours
+a = 7..9
+b = 17..21
+p = 0.30..0.42 / 0.02
+k = 3..9
+Q: Peak electricity runs from {a}:00 until {b}:00 at {p:2} per kWh, and I use about {k} kWh in that stretch. What does it cost?
+V: answer {k} * {p}
+A: {k*p}
+R: It costs {k*p:2}.
+R: About {k*p:2} for the peak hours.
+
+=== appliance-hours-day-cost
+w = 1500..2400 / 300
+p = 0.2..0.3 / 0.02
+also: 1000
+if (w * p / 5) % 1 != 1/2
+Q: oven is {w} watts, we use it a couple of hours most days. At {p:2} a kWh what is it per day for two hours, to the cent?
+V: answer round({w} / 1000 * 2 * {p}, 2)
+A: {dec(w/1000*2*p, 2)}
+R: Two hours costs {w/1000*2*p:2}.
+R: About {w/1000*2*p:2} a day.
+
+=== sunday-cooking-gas
+a = 2..4
+m = 3..9
+p = 0.6..1.2 / 0.2
+Q: Gas costs {p:2} per cubic metre. Cooking for a big family uses {m} cubic metres a week. What is the cost over {a:w} weeks?
+V: answer {p} * {m} * {a}
+A: {p*m*a}
+R: Over {a:w} weeks it's {p*m*a:2}.
+R: {p*m*a:2} for the {a:w} weeks.
+
+=== prepaid-meter-lasts
+t = 20..60 / 10
+d = 1.5..4 / 0.5
+if t % d == 0
+Q: Pre-pay meter, I topped up {t} and use around {d:2} a day. How long will that last, in days?
+V: answer {t} / {d}
+A: {t/d}
+R: It lasts {t/d} days.
+R: About {t/d} days.
+
+=== cheaper-water-heater
+a = 80..200 / 10
+b = 60..160 / 10
+y = 5..12
+if a != b
+Q: Water heater A costs {a} a year to run, B costs {b}. Over {y:w} years, which is cheaper to run and by how much?
+V: let one = {a} * {y}
+let two = {b} * {y}
+answer (cheaper: if one < two then "A" else "B", by: abs(one - two))
+A: (cheaper: "{"A" if a < b else "B"}", by: {abs(a-b)*y})
+R: {"A" if a < b else "B"} is cheaper, by {abs(a-b)*y}.
+R: Heater {"A" if a < b else "B"} saves {abs(a-b)*y} over {y:w} years.
+
+=== solve-electric-units
+u = 150..450 / 10
+r = 0.1..0.3 / 0.05
+let b = u * r + 10
+also: 10
+Q: My electric bill was {b:2} with a 10 dollar fee, and each unit costs {r:2}. How many units did I use?
+V: answer solve x * {r} + 10 = {b} for x
+A: x = {u}
+R: You used {u} units.
+R: {u} units were used.
+
+=== solve-rent-share-unknown
+n = 3..6
+s = 250..450 / 50
+let r = n * s
+Q: Rent is {r} and everyone pays the same. If my share is {s}, how many of us live there?
+V: answer solve {s} * x = {r} for x
+A: x = {n}
+R: {n} people live there.
+R: There are {n} of you.
+
+=== solve-weeks-to-save
+w = 6..20
+s = 15..45 / 5
+let g = w * s
+Q: Want {g} for a tablet and can put by {s} each week. After how many weeks?
+V: answer solve {s} * x = {g} for x
+A: x = {w}
+R: After {w} weeks.
+R: {w} weeks will do it.
+
+=== chance-fee-draw
+a = 3..6
+b = 4..9
+if a < b
+Q: There are {a} red and {b} blue envelopes of bills on the table; I take one without looking. Chance it's red?
+V: answer {a} / ({a} + {b})
+A: {Fraction(a, a+b)}
+R: The chance of red is {Fraction(a, a+b)}.
+R: {Fraction(a, a+b)} that it is red.
+
+=== rent-weekly-from-monthly-quarter
+r = 520..960 / 40
+also: 4
+Q: Mate, I pay {r} for a four week month. Weekly rent?
+V: answer {r} / 4
+A: {r/4}
+R: Weekly rent is {r/4}.
+R: {r/4} a week.
+
+=== rent-cheaper-room
+a = 450..700 / 10
+b = 450..700 / 10
+n = 1..4
+if a != b
+Q: Room one is {a} a month, room two is {b} but has a shared bathroom. If I take the cheaper one for {n:w} months, what do I pay in all?
+V: answer min({a}, {b}) * {n}
+A: {min(a,b)*n}
+R: You'd pay {min(a,b)*n} in all.
+R: {min(a,b)*n} for the cheaper room.
+
+=== rent-half-of-couple
+r = 900..1900 / 100
+u = 80..200 / 10
+Q: As a couple we pay {r} rent and {u} in utilities each month and we split it all fifty-fifty. What's one person's monthly total?
+V: answer ({r} + {u}) / 2
+A: {(r+u)/2}
+R: One person pays {(r+u)/2} a month.
+R: {(r+u)/2} each.
+
+=== rent-vs-mortgage
+r = 800..1500 / 50
+m = 700..1600 / 50
+y = 2..5
+also: 12
+if r != m
+Q: Renting is {r} a month; a mortgage on a similar place is {m}. Over {y:w} years, which costs less, and what is the gap?
+V: let rent = {r} * 12 * {y}
+let loan = {m} * 12 * {y}
+answer (cheaper: if rent < loan then "renting" else "the mortgage", by: abs(rent - loan))
+A: (cheaper: "{"renting" if r < m else "the mortgage"}", by: {abs(r-m)*12*y})
+R: {"Renting" if r < m else "The mortgage"} costs less, by {abs(r-m)*12*y}.
+R: By {abs(r-m)*12*y}, {"renting" if r < m else "the mortgage"} is cheaper.
+
+=== electricity-bill-split-by-room
+a = 40..90
+b = 40..90
+c = 40..90
+Q: Sub-meters: my room used {a} units, Lina's {b}, and the hall {c}. Together how many units did the house use?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: The house used {a+b+c} units.
+R: {a+b+c} units in total.
+
+=== electricity-share-by-use
+a = 80..200 / 10
+b = 80..200 / 10
+r = 0.2..0.3 / 0.02
+Q: Two flats on one meter: upstairs used {a} units, downstairs {b}. Units cost {r:2}. What does upstairs owe?
+V: answer {a} * {r}
+A: {a*r}
+R: Upstairs owes {a*r:2}.
+R: {a*r:2} for upstairs.
+
+=== water-garden-hose
+l = 200..800 / 100
+p = 2..5
+also: 1000
+Q: Watering the garden took {l} litres, and water is {p} euros per 1000 litres. Cost?
+V: answer {l} / 1000 * {p}
+A: {l*p/1000}
+R: It cost {l*p/1000:2} euros.
+R: {l*p/1000:2} euros for the garden.
+
+=== water-family-weekly-average
+a = 12..20
+b = 12..20
+c = 12..20
+d = 12..20
+if (a + b + c + d) % 2 == 0
+Q: Our weekly water usage in cubic metres for four weeks: {a}, {b}, {c}, {d}. What's the average per week, to one decimal?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: It averages {dec((a+b+c+d)/4, 1)} cubic metres a week.
+R: {dec((a+b+c+d)/4, 1)} cubic metres on average each week.
+
+=== phone-minutes-bundle
+m = 200..600 / 100
+u = 150..700 / 10
+e = 5..12 / 1
+if u > m
+Q: Bundle includes {m} minutes. I talked {u} and each extra minute is {e} pence. How many pence in extras?
+V: answer ({u} - {m}) * {e}
+A: {(u-m)*e}
+R: You owe {(u-m)*e} pence in extras.
+R: {(u-m)*e} pence extra.
+
+=== phone-cheapest-three
+a = 12..30
+b = 12..30
+c = 12..30
+if len({a, b, c}) == 3
+also: 12
+Q: Three phone plans: {a}, {b} and {c} dollars a month. How much do I save a year by taking the cheapest rather than the dearest?
+V: let xs = [{a}, {b}, {c}]
+answer (max(xs) - min(xs)) * 12
+A: {(max(a,b,c)-min(a,b,c))*12}
+R: You save {(max(a,b,c)-min(a,b,c))*12} dollars a year.
+R: {(max(a,b,c)-min(a,b,c))*12} dollars a year.
+
+=== subs-annual-from-monthly
+m = 3..14
+also: 12
+Q: My streaming thing is {m} bucks a month. Total for 12 months?
+V: answer {m} * 12
+A: {m*12}
+R: {m*12} bucks over the year.
+R: That makes {m*12} bucks.
+
+=== subs-each-share
+t = 18..30
+n = 2..5
+Q: Shared account costs {t} euros a month between {n:w} friends, evenly. What's that per friend per month, rounded to cents?
+V: answer round({t} / {n}, 2)
+A: {dec(t/n, 2)}
+R: Each friend pays {t/n:2} euros a month.
+R: {t/n:2} euros each.
+
+=== subs-price-rise-year-extra
+m = 8..14
+r = 8..25 / 1
+Q: Streaming costs {m} a month and the company is putting it up by {r} percent. How much more is that each month?
+V: answer {r}% * {m}
+A: {m*r/100}
+R: It costs {m*r/100:2} more per month.
+R: {m*r/100:2} extra a month.
+
+=== subs-free-months-offer
+m = 8..15
+n = 3..6
+also: 12
+Q: The deal gives {n:w} months free and I'd pay {m} a month for a year otherwise. What do I pay in the first twelve months?
+V: answer {m} * (12 - {n})
+A: {m*(12-n)}
+R: You'd pay {m*(12-n)} in the first twelve months.
+R: {m*(12-n)} over the year.
+
+=== saving-bike-two-sources
+a = 8..20
+w = 5..12
+g = 150..400 / 10
+let t = a + w
+Q: Birthday money gives me {a} a week and my paper round adds {w}. How many weeks until I have {g}?
+V: answer ceiling({g} / ({a} + {w}))
+A: {ceil(g/t)}
+R: It takes {ceil(g/t)} weeks.
+R: You'll reach {g} after {ceil(g/t)} weeks.
+
+=== saving-start-and-add
+a = 120..600 / 40
+m = 25..75 / 5
+g = 800..2000 / 100
+if (g - a) % m != 0
+Q: Got {a} in the bank. Adding {m} each month. How many months till I hit {g} or more?
+V: answer ceiling(({g} - {a}) / {m})
+A: {ceil((g-a)/m)}
+R: {ceil((g-a)/m)} months.
+R: You'll be at {g} or more after {ceil((g-a)/m)} months.
+
+=== saving-two-people-goal
+a = 40..120 / 10
+b = 40..120 / 10
+g = 1200..3600 / 300
+Q: Sam saves {a} a month and Jo saves {b}. Together toward a {g} deposit, how many months?
+V: answer ceiling({g} / ({a} + {b}))
+A: {ceil(g/(a+b))}
+R: It'll take {ceil(g/(a+b))} months.
+R: {ceil(g/(a+b))} months for the pair of them.
+
+=== saving-coins-jar
+a = 20..80
+b = 2..9
+also: 7
+Q: There were {a} coins in the jar and I'm putting in {b} every day. How many are in there after a week?
+V: answer {a} + {b} * 7
+A: {a+b*7}
+R: There will be {a+b*7} coins.
+R: {a+b*7} coins after seven days.
+
+=== saving-percent-reached
+g = 500..2000 / 100
+a = 100..450 / 50
+also: 100
+Q: Saved {a} out of the {g} I need. What percent of the target is that?
+V: answer round({a} / {g} * 100, 1)
+A: {dec(a/g*100, 1)}
+R: You're {dec(a/g*100, 1)} percent of the way.
+R: That is {dec(a/g*100, 1)} percent.
+
+=== saving-extra-if-skip-coffee
+c = 2..5
+d = 3..6
+w = 4..10
+Q: Skip a {c} coffee {d:w} days a week and you save how much over {w} weeks?
+V: answer {c} * {d} * {w}
+A: {c*d*w}
+R: You save {c*d*w}.
+R: {c*d*w} over {w} weeks.
+
+=== instalment-three-parts
+p = 150..600 / 30
+also: 3
+Q: Pay for the fridge in three equal parts: today, next month, and the month after. Price {p}. How much is one part?
+V: answer {p} / 3
+A: {p/3}
+R: One part is {p/3}.
+R: {p/3} each time.
+
+=== instalment-total-vs-cash-percent
+p = 500..1500 / 100
+n = 6..24 / 6
+m = 40..120 / 10
+let t = n * m
+if t > p
+also: 100
+Q: Cash price {p}; monthly plan is {n} x {m}. What percent more does the plan cost, to one decimal?
+V: answer round(({n} * {m} - {p}) / {p} * 100, 1)
+A: {dec((t-p)/p*100, 1)}
+R: The plan costs {dec((t-p)/p*100, 1)} percent more.
+R: {dec((t-p)/p*100, 1)} percent over the cash price.
+
+=== instalment-after-paying-weeks
+p = 300..900 / 100
+n = 10..20
+k = 3..8
+Q: Boots on layby: {p} over {n:w} equal weekly payments. {k} weeks paid. How much have I paid so far?
+V: answer round({p} / {n} * {k}, 2)
+A: {dec(p/n*k, 2)}
+R: You've paid {p/n*k:2} so far.
+R: {p/n*k:2} paid.
+
+=== debt-friend-paid-back
+d = 120..600 / 20
+a = 20..100 / 10
+b = 20..100 / 10
+Q: I owe my friend {d}. I've given her {a} and then {b}. How much is left to give back?
+V: answer {d} - ({a} + {b})
+A: {d-a-b}
+R: You still owe {d-a-b}.
+R: {d-a-b} left.
+
+=== debt-clear-in-time
+d = 1000..3000 / 200
+m = 100..300 / 50
+t = 6..14
+Q: Can I clear {d} of debt in {t} months if I put {m} against it each month?
+V: let paid = {m} * {t}
+answer (clear: paid >= {d}, paid: paid, short: {d} - paid)
+A: (clear: {"true" if m*t >= d else "false"}, paid: {m*t}, short: {d-m*t})
+R: {"Yes" if m*t >= d else "No"}, you'd pay off {m*t} of the {d}.
+R: {"Yes, you'd clear it" if m*t >= d else "No, you'd fall short"}: {m*t} paid.
+
+=== debt-interest-added
+d = 1000..5000 / 500
+r = 4..12
+Q: Debt of {d} grows by {r}% in a year if nothing's paid. Debt then?
+V: answer {d} * (1 + {r}%)
+A: {d*(100+r)/100}
+R: It would grow to {d*(100+r)/100}.
+R: {d*(100+r)/100} after a year.
+
+=== interest-simple-months
+p = 2000..9000 / 1000
+r = 3..8
+y = 2..5
+Q: What is the total owed on {p} at {r} percent simple interest after {y:w} years, counting the original too?
+V: answer {p} + {p} * {r}% * {y}
+A: {p + p*r*y/100}
+R: You'd owe {p + p*r*y/100}.
+R: Altogether {p + p*r*y/100}.
+
+=== interest-per-year-from-total
+p = 1000..4000 / 500
+r = 2..6
+y = 2..5
+let i = p * r * y / 100
+Q: I paid {i} in simple interest on {p} over {y:w} years. What is the yearly interest in money?
+V: answer {i} / {y}
+A: {i/y}
+R: The interest is {i/y} a year.
+R: {i/y} each year.
+
+=== bills-total-three-short
+a = 45..110
+b = 20..60
+c = 30..80
+Q: Electric {a}, water {b}, internet {c}. Total?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: Total is {a+b+c}.
+R: {a+b+c} altogether.
+
+=== bills-split-three-ways
+t = 120..360 / 30
+also: 3
+Q: House bills hit {t} this month, we're three in the house. Per head?
+V: answer {t} / 3
+A: {t/3}
+R: {t/3} per head.
+R: Each of you owes {t/3}.
+
+=== bills-late-fee-percent
+b = 60..200 / 10
+f = 5..10
+Q: Paid the {b} electricity bill late and got a {f}% late fee. What did I end up paying?
+V: answer {b} * (1 + {f}%)
+A: {b*(100+f)/100}
+R: You ended up paying {b*(100+f)/100}.
+R: With the fee it came to {b*(100+f)/100}.
+
+=== bills-discount-for-direct-debit
+b = 60..180 / 10
+d = 3..8
+Q: Direct debit gives {d} percent off a {b} dollar bill. What's the bill then?
+V: answer {b} * (1 - {d}%)
+A: {b*(100-d)/100}
+R: The bill drops to {b*(100-d)/100} dollars.
+R: You pay {b*(100-d)/100} dollars.
+Q: How much is the saving itself?
+V: answer {d}% * {b}
+A: {b*d/100}
+R: You save {b*d/100} dollars.
+
+=== bills-vat-included
+n = 40..160 / 10
+v = 20
+Q: Heating bill {n} before the {v} percent tax. Final amount?
+V: answer {n} * (1 + {v}%)
+A: {n*(100+v)/100}
+R: The final amount is {n*(100+v)/100}.
+R: {n*(100+v)/100} with tax.
+
+=== bills-before-tax
+t = 50..240 / 10
+v = 5..25 / 5
+Q: Water bill with {v} percent tax on it came to {t}. What was it before tax, to the cent?
+V: answer round({t} / (1 + {v}%), 2)
+A: {dec(t/(1+v/100), 2)}
+R: Before tax it was {t/(1+v/100):2}.
+R: {t/(1+v/100):2} before the tax.
+
+=== bills-paid-in-parts
+t = 90..300 / 10
+a = 20..60 / 10
+also: 2
+Q: Owed {t} on the gas. Paid {a} Monday and the same again Thursday. Still outstanding?
+V: answer {t} - 2 * {a}
+A: {t-2*a}
+R: {t-2*a} is still outstanding.
+R: You still owe {t-2*a}.
+
+=== bills-month-vs-year-average
+y = 900..1800 / 60
+also: 12
+Q: Our energy cost {y} last year. What's the monthly average?
+V: answer {y} / 12
+A: {y/12}
+R: It averages {y/12} a month.
+R: {y/12} per month.
+
+=== bills-the-most-expensive
+a = 80..180
+b = 80..180
+c = 80..180
+if len({a, b, c}) == 3
+Q: Which bill is the biggest: gas {a}, power {b}, or water {c}? And how much?
+V: let bill = {{"gas": {a}, "power": {b}, "water": {c} }}
+let best = max(values(bill))
+answer (which: first([p for p in keys(bill) where get(bill, p) = best]), amount: best)
+A: (which: "{"gas" if a == max(a,b,c) else ("power" if b == max(a,b,c) else "water")}", amount: {max(a,b,c)})
+R: The {"gas" if a == max(a,b,c) else ("power" if b == max(a,b,c) else "water")} bill is the biggest, at {max(a,b,c)}.
+R: It's the {"gas" if a == max(a,b,c) else ("power" if b == max(a,b,c) else "water")}, {max(a,b,c)}.
+
+=== bills-power-vs-usage-switch
+a = 0.20..0.34 / 0.02
+b = 0.20..0.34 / 0.02
+u = 200..600 / 50
+if a != b
+Q: Supplier X charges {a:2} a unit and Y charges {b:2}. For {u} units a month, what would I save by going with the cheaper one?
+V: answer abs({a} - {b}) * {u}
+A: {abs(a-b)*u}
+R: You'd save {abs(a-b)*u:2} a month.
+R: {abs(a-b)*u:2} a month by switching to the cheaper.
+
+=== rent-split-uneven-two
+r = 900..1500 / 100
+p = 40..45
+Q: Of a {r} rent, I pay {p}% and the flatmate pays the rest. How much does the flatmate pay?
+V: answer (1 - {p}%) * {r}
+A: {r*(100-p)/100}
+R: Your flatmate pays {r*(100-p)/100}.
+R: {r*(100-p)/100} is their part.
+
+=== rent-rise-new-yearly
+r = 600..1200 / 100
+d = 20..60 / 10
+also: 12
+Q: Landlord adds {d} to my {r} monthly rent. What's the new yearly rent?
+V: answer ({r} + {d}) * 12
+A: {(r+d)*12}
+R: The new yearly rent is {(r+d)*12}.
+R: {(r+d)*12} a year.
+
+=== rent-first-and-last
+r = 700..1500 / 50
+n = 2..3
+Q: Letting agent wants the first month plus {n:w} month{n:s} as deposit on a {r} flat. What do I pay to move in?
+V: answer {r} * (1 + {n})
+A: {r*(1+n)}
+R: Moving in costs {r*(1+n)}.
+R: You pay {r*(1+n)} up front.
+
+=== rent-cheaper-flat-year
+a = 700..1100 / 50
+b = 700..1100 / 50
+if a != b
+also: 12
+Q: Flat A: {a} a month. Flat B: {b}. Over a full year what's the difference?
+V: answer abs({a} - {b}) * 12
+A: {abs(a-b)*12}
+R: The difference is {abs(a-b)*12} over the year.
+R: {abs(a-b)*12} a year.
+
+=== rent-bedsit-tenths
+r = 500..900 / 100
+also: 10
+Q: Rent's {r} and a tenth of it is bills included. How much of the rent is that tenth?
+V: answer {r} / 10
+A: {r/10}
+R: A tenth is {r/10}.
+R: {r/10} of the rent.
+
+=== pocket-saving-for-game
+m = 4..10
+t = 40..80 / 5
+c = 5..20 / 5
+if (t - c) % m != 0
+Q: Game is {t}. I've got {c} and I get {m} a week pocket money. How many weeks?
+V: answer ceiling(({t} - {c}) / {m})
+A: {ceil((t-c)/m)}
+R: {ceil((t-c)/m)} weeks.
+R: You'll be able to buy it in {ceil((t-c)/m)} weeks.
+
+=== pocket-spend-save-split
+m = 10..30 / 5
+Q: I put half my {m} dollars pocket money in the bank and spend the rest. How much goes in the bank?
+V: answer {m} / 2
+A: {m/2}
+R: {m/2} dollars goes in the bank.
+R: You bank {m/2} dollars.
+
+=== pocket-per-day
+m = 7..21 / 7
+also: 7
+Q: Pocket money is {m} a week. How much per day?
+V: answer {m} / 7
+A: {m/7}
+R: {m/7} a day.
+R: That works out at {m/7} per day.
+
+=== pocket-older-brother-more
+a = 6..12
+d = 2..5
+Q: My brother's pocket money is {d} more than mine, and mine is {a} a week. What do the two of us get in total each week?
+V: answer {a} + ({a} + {d})
+A: {a+a+d}
+R: Together you get {a+a+d} a week.
+R: {a+a+d} a week between you.
+
+=== kitty-person-short
+n = 5..9
+x = 8..16 / 2
+a = 2..4
+Q: {n} friends each owe {x} to the kitty but {a:w} haven't paid yet. How much is in so far?
+V: answer ({n} - {a}) * {x}
+A: {(n-a)*x}
+R: There is {(n-a)*x} in so far.
+R: {(n-a)*x} so far.
+
+=== kitty-flat-supplies
+n = 3..5
+x = 20..40 / 5
+c = 8..16
+k = 3..7
+if k*c < n*x
+Q: Flat kitty: {n} flatmates, {x} each. We bought {k} cleaning packs at {c} each. What's left?
+V: answer {n} * {x} - {k} * {c}
+A: {n*x-k*c}
+R: {n*x-k*c} is left in the kitty.
+R: You have {n*x-k*c} left.
+
+=== kitty-share-leftover
+k = 40..160 / 20
+n = 3..6
+if k % n != 0
+Q: Kitty has {k} left after the trip and {n} of us want it divided evenly. Each gets what, to the nearest cent?
+V: answer round({k} / {n}, 2)
+A: {dec(k/n, 2)}
+R: Each person gets {k/n:2}.
+R: {k/n:2} each.
+
+=== months-of-rent-covered
+s = 2000..6000 / 500
+r = 600..1100 / 50
+Q: With {s} in savings and rent at {r}, how many full months of rent could I cover?
+V: answer {s} div {r}
+A: {s//r}
+R: You could cover {s//r} full months.
+R: {s//r} months of rent.
+
+=== rent-months-and-change
+s = 2000..6000 / 500
+r = 650..1150 / 50
+if s % r != 0
+Q: I've got {s} put by and rent is {r} a month. How many months can I pay, and what's left after that?
+V: answer (months: {s} div {r}, left: {s} mod {r})
+A: (months: {s//r}, left: {s%r})
+R: You can pay {s//r} months, with {s%r} left over.
+R: {s//r} months, and {s%r} remains.
+
+=== bundles-of-notes
+t = 150..640 / 10
+n = 20
+if t % n != 0
+also: 20
+Q: Counting {t} in twenties from the kitty: how many whole notes, and how much in loose change?
+V: answer (notes: {t} div 20, loose: {t} mod 20)
+A: (notes: {t//20}, loose: {t%20})
+R: That's {t//20} twenty notes and {t%20} in loose change.
+R: {t//20} notes, {t%20} loose.
+
+=== instalment-each-and-left
+p = 500..1900 / 100
+n = 7..12
+if p % n != 0
+Q: I want to split {p} dollars into {n:w} payments of equal whole dollars, as large as possible, and pay whatever is left over on top at the end. What is each payment, and what is the leftover?
+V: answer (each: {p} div {n}, left: {p} mod {n})
+A: (each: {p//n}, left: {p%n})
+R: Each regular payment is {p//n} dollars, with {p%n} dollars left over to pay at the end.
+R: {p//n} dollars each time and {p%n} dollars extra at the end.
+
+=== electricity-days-per-fill
+t = 30..60 / 10
+d = 3..9
+if t % d != 0
+Q: Pre-pay card holds {t} credits and I burn {d} a day. How many full days will it last?
+V: answer {t} div {d}
+A: {t//d}
+R: It lasts {t//d} full days.
+R: {t//d} whole days.
+
+=== subscription-pays-for-itself
+c = 40..120 / 10
+m = 6..15
+Q: A {c} euro gadget saves me {m} euros a month on subscriptions. After how many months has it paid for itself?
+V: answer ceiling({c} / {m})
+A: {ceil(c/m)}
+R: It pays for itself after {ceil(c/m)} months.
+R: {ceil(c/m)} months.
+
+=== solar-panel-payback
+c = 3000..9000 / 1000
+y = 300..750 / 50
+Q: Solar panels cost {c} and cut the power bill by {y} a year. How many years until they've paid back, counting a part year as a whole one?
+V: answer ceiling({c} / {y})
+A: {ceil(c/y)}
+R: They pay back in {ceil(c/y)} years.
+R: It takes {ceil(c/y)} years.
+
+=== insulation-saving-year
+b = 90..150 / 10
+p = 10..25 / 5
+also: 12
+Q: Insulating the loft cuts our {b} a month heating bill by {p}%. What does that save in a year?
+V: answer {p}% * {b} * 12
+A: {b*p/100*12}
+R: You'd save {b*p/100*12} a year.
+R: {b*p/100*12} less over the year.
+
+=== wage-vs-bills
+w = 11..22
+h = 20..40
+b = 600..1200 / 100
+also: 4
+Q: Working {h} hours a week at {w} an hour, ignoring tax, and four weeks a month. My bills are {b}. Do my earnings cover them, and by how much?
+V: let pay = {w} * {h} * 4
+answer (covers: pay >= {b}, pay: pay, left: pay - {b})
+A: (covers: {"true" if w*h*4 >= b else "false"}, pay: {w*h*4}, left: {w*h*4-b})
+R: {"Yes" if w*h*4 >= b else "No"}, you earn {w*h*4} against {b} in bills.
+R: {"Yes, they do" if w*h*4 >= b else "No, they don't"}: {w*h*4} earned.
+
+=== rent-cash-vs-card-fee
+r = 700..1300 / 100
+f = 2..4
+Q: Pay rent by card and there's a {f}% fee, by bank transfer it's free. Rent is {r}. What do I pay in total by card?
+V: answer {r} * (1 + {f}%)
+A: {r*(100+f)/100}
+R: Paying by card costs {r*(100+f)/100}.
+R: {r*(100+f)/100} with the card fee.
+
+=== utility-bills-year-list
+a = 80..140
+b = 80..140
+c = 80..140
+d = 80..140
+Q: Utility bills this season: {a}, {b}, {c}, {d}. Total, and which was the highest?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (total: sum(xs), top: max(xs))
+A: (total: {a+b+c+d}, top: {max(a,b,c,d)})
+R: The total is {a+b+c+d} and the highest was {max(a,b,c,d)}.
+R: {a+b+c+d} altogether; the biggest one was {max(a,b,c,d)}.
+
+=== bank-account-after-month
+a = 300..900 / 50
+i = 1200..2400 / 100
+o = 900..2200 / 100
+Q: Account started at {a}. {i} came in and {o} went out. Balance now?
+V: answer {a} + {i} - {o}
+A: {a+i-o}
+R: The balance is {a+i-o}.
+R: You have {a+i-o} in the account.
+
+=== bank-overdraft-check
+a = 100..600 / 50
+o = 200..900 / 50
+Q: There is {a} in my account and a {o} bill is due. Will I go overdrawn?
+V: let after = {a} - {o}
+answer (overdrawn: after < 0, after: after)
+A: (overdrawn: {"true" if a-o < 0 else "false"}, after: {a-o})
+R: {"Yes" if a-o < 0 else "No"}, you'd be left with {a-o}.
+R: {"Yes, you would" if a-o < 0 else "No, you won't"}: the balance after is {a-o}.
+
+=== budget-weekly-shop-year
+w = 60..140 / 10
+also: 52
+Q: We spend about {w} on groceries each week. How much is that over fifty-two weeks?
+V: answer {w} * 52
+A: {w*52}
+R: Over the year it comes to {w*52}.
+R: {w*52} across fifty-two weeks.
+
+=== budget-lunch-cost
+p = 4..9
+d = 18..23
+Q: Lunch is {p} euros and I work {d} days a month. What does lunch cost me in a month?
+V: answer {p} * {d}
+A: {p*d}
+R: Lunches cost you {p*d} euros a month.
+R: {p*d} euros for the month.
+
+=== budget-bring-lunch-save
+p = 6..12
+h = 2..3
+d = 4..5
+also: 4
+Q: If I make lunch at home, I spend {h} instead of {p}. {d} days a week, over four weeks, how much do I save?
+V: answer ({p} - {h}) * {d} * 4
+A: {(p-h)*d*4}
+R: You'd save {(p-h)*d*4}.
+R: {(p-h)*d*4} over the four weeks.
+
+=== budget-split-50-30-20
+w = 1500..3500 / 500
+also: 20
+Q: Take-home is {w}. The 50/30/20 rule gives fifty percent to needs, thirty to wants, twenty to savings. How much to savings?
+V: answer 20% * {w}
+A: {w*20/100}
+R: Savings gets {w*20/100}.
+R: {w*20/100} goes to savings.
+
+=== budget-gift-money
+b = 100..300 / 20
+n = 4..8
+Q: Gift budget is {b} for {n} people. How much per person, to the cent?
+V: answer round({b} / {n}, 2)
+A: {dec(b/n, 2)}
+R: That's {b/n:2} per person.
+R: {b/n:2} each.
+
+=== budget-need-to-earn
+e = 900..2000 / 100
+w = 12..25
+if e % w != 0
+Q: I want to earn {e} this month at {w} an hour. How many hours? Whole hours, rounded up please.
+V: answer ceiling({e} / {w})
+A: {ceil(e/w)}
+R: You need {ceil(e/w)} hours.
+R: {ceil(e/w)} hours of work.
+
+=== rise-tuition-two
+t = 800..2000 / 100
+r = 3..9
+Q: Union fees are {t} a year and next year they rise {r} percent. By how many kronor?
+V: answer {r}% * {t}
+A: {t*r/100}
+R: They rise by {t*r/100} kronor.
+R: {t*r/100} kronor more.
+
+=== rise-coffee-price
+p = 2..4 / 0.25
+r = 5..15 / 5
+Q: A coffee is {p:2}, then the price goes up {r}%. How much is it after, rounded to cents?
+V: answer round({p} * (1 + {r}%), 2)
+A: {dec(p*(100+r)/100, 2)}
+R: A coffee will cost {p*(100+r)/100:2}.
+R: {p*(100+r)/100:2} per coffee.
+
+=== rise-internet-from-to
+a = 25..45
+b = 30..55
+if b > a
+also: 100
+Q: Was paying {a} for internet, now {b}. The percentage increase, one decimal?
+V: answer round(({b} - {a}) / {a} * 100, 1)
+A: {dec((b-a)/a*100, 1)}
+R: It went up {dec((b-a)/a*100, 1)} percent.
+R: An increase of {dec((b-a)/a*100, 1)} percent.
+
+=== learner-rent-pay-year
+r = 400..900 / 50
+also: 12
+Q: Please I pay {r} dollar for room every month. For one year, how many dollar I pay?
+V: answer {r} * 12
+A: {r*12}
+R: For one year you pay {r*12} dollars.
+R: {r*12} dollars in one year.
+
+=== tradesman-van-fuel-bill
+l = 40..90 / 5
+p = 1.4..1.9 / 0.1
+d = 4..6
+Q: Van takes {l} litres a fill at {p:2} a litre, and I fill up {d:w} times a month. Monthly fuel bill?
+V: answer {l} * {p} * {d}
+A: {l*p*d}
+R: The monthly fuel bill is {l*p*d:2}.
+R: {l*p*d:2} a month on fuel.
+
+=== chatty-sister-wedding-fund
+a = 25..60 / 5
+n = 8..16
+Q: So my sister's getting married and we've all agreed to chip in {a} euros each month for {n:w} months, which is sweet, and I just want to know the grand total I will have given.
+V: answer {a} * {n}
+A: {a*n}
+R: You'll have given {a*n} euros in total.
+R: {a*n} euros.
+
+=== thinking-aloud-electric
+u = 200..500 / 50
+r = 0.18..0.30 / 0.02
+Q: Hmm, 300 units... no wait, {u} units at {r:2} each, that's what, the electric for the month?
+V: answer {u} * {r}
+A: {u*r}
+R: That's {u*r:2} for the month.
+R: {u*r:2}.
+
+=== hurry-how-long-saving
+g = 200..600 / 50
+m = 40..90 / 10
+if g % m != 0
+Q: need {g} asap, get {m} weekly, weeks?
+V: answer ceiling({g} / {m})
+A: {ceil(g/m)}
+R: {ceil(g/m)} weeks.
+R: About {ceil(g/m)} weeks.
+
+=== child-piggy-bank
+a = 3..9
+b = 2..7
+c = 5..11
+also: 2, 5
+Q: In my piggy bank there's {a} one-dollar coins, {b} two-dollar coins and {c} five-dollar notes. How much money?
+V: answer {a} + {b} * 2 + {c} * 5
+A: {a+b*2+c*5}
+R: You have {a+b*2+c*5} dollars.
+R: {a+b*2+c*5} dollars in the piggy bank.
+
+=== phone-data-cost-gap
+a = 14..26
+b = 9..17
+g = 4..10
+c = 2..4
+let x = a
+let y = b + c * g
+if a != y
+Q: Which is cheaper this month: the {a} plan, or the {b} plan where I buy {g:w} extra GB at {c} each?
+V: let first = {a}
+let second = {b} + {c} * {g}
+answer (cheaper: if first < second then "the {a} plan" else "the {b} plan", by: abs(first - second))
+A: (cheaper: "{"the " + str(a) + " plan" if x < y else "the " + str(b) + " plan"}", by: {abs(x-y)})
+R: {"The " + str(a) + " plan" if x < y else "The " + str(b) + " plan"} is cheaper, by {abs(x-y)}.
+R: {"The " + str(a) + " plan" if x < y else "The " + str(b) + " plan"} wins by {abs(x-y)}.
+
+=== quid-pub-kitty-round
+n = 4..8
+x = 3..6
+p = 10..25 / 5
+Q: Round of drinks, {n} lads each put in {x} quid, and the round costs {p}. Are we covered, and what's the change?
+V: let have = {n} * {x}
+answer (covered: have >= {p}, put_in: have, change: have - {p})
+A: (covered: {"true" if n*x >= p else "false"}, put_in: {n*x}, change: {n*x-p})
+R: {"Yes" if n*x >= p else "No"}, you put in {n*x} for a round of {p}.
+R: {"Yes, covered" if n*x >= p else "No, not covered"}: {n*x} against {p}.
+
+=== instalments-bucks-phone
+p = 480..960 / 60
+n = 12..24 / 12
+Q: Phone's {p} bucks, 0% over {n} months, what's the monthly?
+V: answer {p} / {n}
+A: {p/n}
+R: {p/n} bucks a month.
+R: You pay {p/n} bucks each month.
+
+=== saving-for-a-dozen
+p = 6..18
+also: 12
+Q: One jar costs {p}. I'm saving for a dozen of them for the stall. How much money do I need?
+V: answer {p} * 12
+A: {p*12}
+R: You need {p*12}.
+R: {p*12} for a dozen jars.
+
+=== half-the-bill
+t = 64..180 / 2
+Q: Half of the {t} electric bill is mine. Mine is?
+V: answer {t} / 2
+A: {t/2}
+R: Yours is {t/2}.
+R: {t/2}.
+
+=== quarter-past-bill-call
+h = 7..10
+d = 20..55 / 5
+also: 15
+let e = h*60 + 15 + d
+Q: The energy firm's helpline opened at quarter past {h:w} and I was on hold and talking for {d} minutes. When did I hang up?
+V: answer time({h}, 15) + {d} min
+A: time({e//60}, {e%60})
+R: You hung up at {e:t}.
+R: The call ended at {e:t}.
+
+=== hold-queue-bill-call
+a = 600..780 / 15
+d = 25..55
+let e = a + d
+Q: I rang about my gas bill at {a:T} and the call lasted {d} minutes. What time did it end?
+V: answer time({a//60}, {a%60}) + {d} min
+A: time({e//60}, {e%60})
+R: It ended at {e:T}.
+R: The call finished at {e:T}.
+
+=== plumber-hourly-water-leak
+h = 2..6
+w = 45..90 / 5
+p = 20..60 / 5
+Q: A plumber for the leaking tap charges {w} an hour for {h:w} hours plus {p} for parts. What's the bill?
+V: answer {w} * {h} + {p}
+A: {w*h+p}
+R: The bill is {w*h+p}.
+R: {w*h+p} altogether.
+
+=== electrician-quote-compare
+a = 120..300 / 10
+b = 120..300 / 10
+if a != b
+Q: Two quotes to rewire the hall: {a} and {b}. How much cheaper is the lower one?
+V: answer abs({a} - {b})
+A: {abs(a-b)}
+R: The lower quote is {abs(a-b)} cheaper.
+R: It's cheaper by {abs(a-b)}.
+
+=== sauna-electric-cost
+k = 4..9
+h = 1..3
+p = 0.15..0.30 / 0.05
+Q: Our sauna heater is {k} kilowatts and we run it {h} hour{h:s} every Saturday. Electricity is {p:2} per kWh. How much does one session cost?
+V: answer {k} * {h} * {p}
+A: {k*h*p}
+R: One session costs {k*h*p:2}.
+R: {k*h*p:2} per sauna.
+
+=== aquarium-power-year
+w = 50..150 / 50
+p = 0.2..0.3 / 0.02
+also: 24, 365, 1000
+Q: An aquarium pump draws {w} watts around the clock. At {p:2} per kWh, what does it cost over 365 days to the nearest whole number?
+V: answer round({w} / 1000 * 24 * 365 * {p}, 0)
+A: {dec(w/1000*24*365*p, 0)}
+R: It costs about {dec(w/1000*24*365*p, 0)} a year.
+R: Roughly {dec(w/1000*24*365*p, 0)} for the year.
+
+=== carpool-share-fuel
+f = 60..120 / 10
+n = 2..4
+if f % n != 0
+Q: Fuel for the month is {f}. {n:w} of us in the car pool. Each part, to the cent?
+V: answer round({f} / {n}, 2)
+A: {dec(f/n, 2)}
+R: Each part is {f/n:2}.
+R: {f/n:2} each.
+
+=== savings-two-accounts
+a = 200..900 / 50
+b = 200..900 / 50
+c = 50..200 / 10
+Q: Account one has {a}, account two {b}. I move {c} from the first into the second. How much is now in the second?
+V: answer {b} + {c}
+A: {b+c}
+R: The second account now has {b+c}.
+R: {b+c} is in the second one.
+
+=== savings-which-bigger-after
+a = 300..800 / 50
+b = 300..800 / 50
+c = 20..80 / 10
+d = 20..80 / 10
+if a + c != b + d
+Q: I have {a} and add {c} every month, my brother has {b} and adds {d}. After one more month who has more, and by how much?
+V: let me = {a} + {c}
+let bro = {b} + {d}
+answer (more: if me > bro then "you" else "your brother", by: abs(me - bro))
+A: (more: "{"you" if a + c > b + d else "your brother"}", by: {abs(a+c-b-d)})
+R: {"You" if a + c > b + d else "Your brother"} will have more, by {abs(a+c-b-d)}.
+R: By {abs(a+c-b-d)}, it's {"you" if a + c > b + d else "your brother"} ahead.
+
+=== rent-deposit-return-after-deductions
+r = 800..1400 / 100
+d = 40..220 / 20
+Q: My deposit was one month's rent, {r} pounds, and the landlord kept {d} for a broken lamp. How much do I get back?
+V: answer {r} - {d}
+A: {r-d}
+R: You get {r-d} pounds back.
+R: {r-d} pounds is returned.
+
+=== rent-per-square-metre
+r = 600..1200 / 50
+a = 30..60 / 5
+Q: A {a} square metre studio for {r} a month. What's the rent per square metre, rounded to the cent?
+V: answer round({r} / {a}, 2)
+A: {dec(r/a, 2)}
+R: It's {r/a:2} per square metre.
+R: {r/a:2} for each square metre.
+
+=== rent-yearly-paid-weekly
+w = 110..220 / 10
+also: 52
+Q: It's {w} a week and I pay for fifty-two weeks in the year. Annual rent?
+V: answer {w} * 52
+A: {w*52}
+R: Annual rent is {w*52}.
+R: {w*52} a year.
+
+=== rent-with-parking
+r = 700..1300 / 50
+p = 40..90 / 10
+n = 3..12
+Q: Flat's {r} a month, parking spot {p} on top. Moving in for {n:w} months, what will I have paid?
+V: answer ({r} + {p}) * {n}
+A: {(r+p)*n}
+R: You'll have paid {(r+p)*n}.
+R: {(r+p)*n} for {n:w} months.
+
+=== rent-landlord-cut-percent
+r = 700..1400 / 100
+c = 5..15 / 5
+Q: Because the boiler broke, the landlord knocks {c} percent off the {r} rent this month. What do I pay?
+V: answer {r} * (1 - {c}%)
+A: {r*(100-c)/100}
+R: This month you pay {r*(100-c)/100}.
+R: {r*(100-c)/100}.
+
+=== electricity-bill-three-meters
+a = 90..250 / 10
+b = 90..250 / 10
+c = 90..250 / 10
+r = 0.2..0.3 / 0.02
+Q: Three flats, {a}, {b} and {c} units, one rate of {r:2}. What's the whole building's bill?
+V: answer ({a} + {b} + {c}) * {r}
+A: {(a+b+c)*r}
+R: The building's bill is {(a+b+c)*r:2}.
+R: {(a+b+c)*r:2} for all three flats.
+
+=== electricity-free-allowance
+u = 300..600 / 25
+f = 100..200 / 50
+r = 0.2..0.3 / 0.05
+Q: The first {f} units each month are free and the rest cost {r:2}. I used {u}. How much do I owe?
+V: answer ({u} - {f}) * {r}
+A: {(u-f)*r}
+R: You owe {(u-f)*r:2}.
+R: {(u-f)*r:2} for the month.
+
+=== gas-leak-extra-use
+n = 60..110 / 5
+x = 20..50 / 5
+p = 0.8..1.5 / 0.1
+let m = n + x
+Q: Normal use is {n} cubic metres a month but with a leak it hit {m}. The price is {p:2} per cubic metre. What did the leak cost me?
+V: answer ({m} - {n}) * {p}
+A: {x*p}
+R: The leak cost you {x*p:2}.
+R: {x*p:2} extra.
+
+=== water-leak-drip-day
+d = 5..15
+p = 3..6
+also: 365, 1000
+Q: Dripping tap wastes {d} litres a day. Water costs {p} per thousand litres. How much is wasted in one year, 365 days?
+V: answer round({d} * 365 / 1000 * {p}, 2)
+A: {dec(d*365/1000*p, 2)}
+R: It wastes about {d*365/1000*p:2} a year.
+R: {d*365/1000*p:2} over the year.
+
+=== phone-trade-in-credit
+p = 600..1100 / 50
+t = 100..300 / 50
+m = 12..24 / 12
+Q: A phone is {p}, the shop takes {t} off for my old one, and I pay off the rest over {m} months. How much is each month?
+V: answer round(({p} - {t}) / {m}, 2)
+A: {dec((p-t)/m, 2)}
+R: Each month you pay {(p-t)/m:2}.
+R: {(p-t)/m:2} a month.
+
+=== phone-roaming-days
+d = 3..10
+c = 3..8
+Q: Roaming costs {c} euros a day abroad. A trip of {d:w} days costs me what in roaming?
+V: answer {c} * {d}
+A: {c*d}
+R: Roaming costs {c*d} euros.
+R: {c*d} euros for the trip.
+
+=== subscription-count-over
+a = 4..18
+b = 4..18
+c = 4..18
+d = 4..18
+e = 4..18
+t = 8..12
+Q: Five subscriptions cost {a}, {b}, {c}, {d} and {e}. How many cost more than {t}?
+V: let xs = [{a}, {b}, {c}, {d}, {e}]
+answer count x in xs where x > {t}
+A: {sum(1 for v in [a,b,c,d,e] if v > t)}
+R: {sum(1 for v in [a,b,c,d,e] if v > t)} of them.
+R: There are {sum(1 for v in [a,b,c,d,e] if v > t)} that cost more than {t}.
+
+=== subscription-bundle-saves
+a = 8..14
+b = 6..11
+c = 9..15
+d = 15..28
+let s = a + b + c
+if s > d
+also: 12
+Q: Separately I pay {a}, {b} and {c} a month for three services; the bundle is {d} for all of them. How much do I save per year?
+V: answer ({a} + {b} + {c} - {d}) * 12
+A: {(s-d)*12}
+R: You save {(s-d)*12} a year.
+R: {(s-d)*12} per year.
+
+=== sub-family-per-year-each
+t = 15..30
+n = 3..6
+if (t * 12) % n == 0
+also: 12
+Q: The shared plan is {t} a month. {n:w} people in all. Annual cost for one of them?
+V: answer {t} * 12 / {n}
+A: {t*12/n}
+R: One person pays {t*12/n} a year.
+R: {t*12/n} each per year.
+
+=== saving-for-gift-weeks
+g = 60..200 / 10
+s = 6..15
+if g % s != 0
+Q: Present is {g}. If I keep back {s} from every wage packet, how many packets before I can afford it?
+V: answer ceiling({g} / {s})
+A: {ceil(g/s)}
+R: You'd need {ceil(g/s)} packets.
+R: {ceil(g/s)} wages.
+
+=== saving-rate-per-day
+t = 100..365
+also: 50
+Q: I saved {t} over the last 50 days. What's the average I put by per day, to the cent?
+V: answer round({t} / 50, 2)
+A: {dec(t/50, 2)}
+R: That's {t/50:2} per day.
+R: About {t/50:2} a day.
+
+=== saving-interest-vs-cash
+a = 1000..5000 / 500
+r = 2..4
+Q: {a} sits in my savings account at {r} percent a year. What interest do I get after one year?
+V: answer {r}% * {a}
+A: {a*r/100}
+R: You get {a*r/100} in interest.
+R: {a*r/100} after a year.
+
+=== saving-bonus-share
+b = 600..2400 / 300
+also: 3
+Q: A work bonus of {b} comes in and I'll put a third of it in savings. How much is that?
+V: answer {b} / 3
+A: {b/3}
+R: A third is {b/3}.
+R: {b/3} goes into savings.
+
+=== rent-late-days-fee
+d = 2..9
+f = 3..8
+Q: Rent was {d} days late and there's a {f} euro fine per day of lateness. What's the fine?
+V: answer {d} * {f}
+A: {d*f}
+R: The fine is {d*f} euros.
+R: You owe {d*f} euros in fines.
+
+=== rent-due-date-plus
+k = 1..200
+n = 5..14
+let d = date(2026, 9, 1) + days(k)
+let e = d + days(n)
+Q: Rent's due on {d} but there's a grace period of {n:w} days. What is the last day I can pay without a fine?
+V: answer {d} + {n} days
+A: {e}
+R: The last day is {e}.
+R: You can pay up to {e}.
+
+=== rent-rise-starts-weekday
+k = 1..300
+let d = date(2026, 10, 1) + days(k)
+Q: What weekday is it when the new rent begins on {d}?
+V: answer weekday({d})
+A: {weekday(d)}
+R: It begins on a {weekday(d):c}.
+R: {weekday(d):c}.
+
+=== electricity-days-since-reading
+k = 5..80
+n = 20..40
+let a = date(2026, 1, 20) + days(k)
+let b = a + days(n)
+Q: Meter read on {a}, read again {b}. How many days did the bill cover?
+V: answer {b} - {a}
+A: {n} days
+R: The bill covers {n} days.
+R: {n} days.
+
+=== bills-quarterly-vs-monthly
+m = 38..65
+q = 100..190 / 5
+let y = m * 12
+let z = q * 4
+if y != z
+also: 12, 4
+Q: Water: {m} monthly or {q} each quarter. Over a year which is cheaper and by how much?
+V: let monthly = {m} * 12
+let quarterly = {q} * 4
+answer (cheaper: if monthly < quarterly then "monthly" else "quarterly", by: abs(monthly - quarterly))
+A: (cheaper: "{"monthly" if y < z else "quarterly"}", by: {abs(y-z)})
+R: {"Monthly" if y < z else "Quarterly"} is cheaper, by {abs(y-z)}.
+R: Go {"monthly" if y < z else "quarterly"}, which saves {abs(y-z)} a year.
+
+=== pocket-money-three-kids
+a = 5..10
+b = 5..10
+c = 5..10
+Q: Mum gives the three of us {a}, {b} and {c} a week. How much does she hand out altogether?
+V: answer {a} + {b} + {c}
+A: {a+b+c}
+R: She hands out {a+b+c} a week.
+R: {a+b+c} each week in all.
+
+=== pocket-month-to-bike
+m = 6..12
+w = 20..40 / 5
+also: 4
+Q: Pocket money {m} a week, plus {w} from chores each month (four weeks). After one month, how much do I have?
+V: answer {m} * 4 + {w}
+A: {m*4+w}
+R: After a month you have {m*4+w}.
+R: {m*4+w} saved up.
+
+=== pocket-pay-rise-percent
+m = 5..12
+r = 20..50 / 10
+Q: My pocket money is {m} and I asked for {r} percent more. What would I get a week then?
+V: answer {m} * (1 + {r}%)
+A: {m*(100+r)/100}
+R: You'd get {m*(100+r)/100} a week.
+R: {m*(100+r)/100} then.
+
+=== kitty-dinner-tip
+n = 4..8
+b = 80..200 / 10
+also: 10
+Q: Dinner for {n:w} came to {b}. We add a ten percent tip and split the lot equally. How much for each person, to the cent?
+V: answer round({b} * (1 + 10%) / {n}, 2)
+A: {dec(b*110/100/n, 2)}
+R: Each person puts in {b*110/100/n:2}.
+R: {b*110/100/n:2} each.
+
+=== kitty-garden-party-need
+n = 6..12
+c = 3..6
+t = 60..120 / 10
+if t > n*c
+Q: For the garden party we need {t} and {n:w} neighbours will chip in {c} each. How much is still missing?
+V: answer {t} - {n} * {c}
+A: {t-n*c}
+R: {t-n*c} is still missing.
+R: You're {t-n*c} short.
+
+=== kitty-gain-from-interest
+a = 500..2000 / 100
+r = 1..3
+Q: The club's kitty holds {a} and it earns {r}% interest over the year. How much does it hold after?
+V: answer {a} * (1 + {r}%)
+A: {a*(100+r)/100}
+R: It holds {a*(100+r)/100}.
+R: {a*(100+r)/100} after the year.
+
+=== rise-energy-cap-percent
+a = 1200..2400 / 100
+b = 1300..2800 / 100
+if b > a
+also: 100
+Q: The yearly energy cap was {a} and is now {b}. What percentage increase is that, to one decimal?
+V: answer round(({b} - {a}) / {a} * 100, 1)
+A: {dec((b-a)/a*100, 1)}
+R: It's up by {dec((b-a)/a*100, 1)} percent.
+R: {dec((b-a)/a*100, 1)} percent more.
+
+=== rise-prices-fall-too
+p = 40..120 / 10
+d = 5..15 / 5
+Q: Gas supplier cuts the {p} monthly price by {d} percent. New monthly?
+V: answer {p} * (1 - {d}%)
+A: {p*(100-d)/100}
+R: The new price is {p*(100-d)/100}.
+R: {p*(100-d)/100} a month.
+
+=== rise-then-fall
+p = 50..100 / 10
+a = 10..20 / 10
+also: 10
+Q: Bill of {p} goes up {a}% and I then get a refund of ten. What's my cost after both?
+V: answer {p} * (1 + {a}%) - 10
+A: {p*(100+a)/100-10}
+R: It ends up at {p*(100+a)/100-10}.
+R: {p*(100+a)/100-10} in the end.
+
+=== find-original-before-discount
+n = 40..120 / 5
+d = 10..25 / 5
+Q: After a {d}% discount on my phone plan I pay {n}. What was the full price, to the cent?
+V: answer round({n} / (1 - {d}%), 2)
+A: {dec(n/(1-d/100), 2)}
+R: The full price was {n/(1-d/100):2}.
+R: {n/(1-d/100):2} before the discount.
+
+=== simple-interest-months-short
+p = 1000..6000 / 500
+r = 4..9
+Q: Lent {p} dollars at {r} percent simple interest a year. How much interest after exactly one year?
+V: answer {p} * {r}%
+A: {p*r/100}
+R: The interest is {p*r/100} dollars.
+R: {p*r/100} dollars in a year.
+
+=== loan-total-repay-monthly
+p = 1200..4800 / 600
+r = 5..10
+y = 2..3
+Q: A {p} loan with {r}% simple interest per year over {y:w} years, repaid in equal monthly payments across those years. What is the total to repay?
+V: answer {p} * (1 + {r}% * {y})
+A: {p*(1+r*y/100)}
+R: You repay {p*(1+r*y/100)} in total.
+R: {p*(1+r*y/100)} altogether.
+
+=== credit-card-minimum
+b = 300..1500 / 100
+m = 2..5
+Q: The card asks for at least {m} percent of the {b} balance every month. What is the minimum payment?
+V: answer {m}% * {b}
+A: {b*m/100}
+R: The minimum is {b*m/100}.
+R: You need to pay at least {b*m/100}.
+
+=== budget-envelopes-count
+t = 600..1200 / 100
+e = 4..8
+if t % e != 0
+Q: I have {t} for the month and {e:w} envelopes. How much in each envelope, to the cent?
+V: answer round({t} / {e}, 2)
+A: {dec(t/e, 2)}
+R: Each envelope gets {t/e:2}.
+R: {t/e:2} per envelope.
+
+=== budget-weeks-until-broke
+m = 120..360 / 20
+s = 25..55 / 5
+if m % s != 0
+Q: There is {m} left and I'm burning {s} a week. How many whole weeks can I last before it's gone?
+V: answer {m} div {s}
+A: {m//s}
+R: You can last {m//s} whole weeks.
+R: {m//s} weeks.
+
+=== budget-bills-remaining-after-two
+b = 1800..2600 / 100
+r = 700..1000 / 50
+f = 200..400 / 50
+also: 500
+Q: salary {b}; rent {r}; food {f}; then what's left and is it over 500?
+V: let left = {b} - {r} - {f}
+answer (left: left, over: left > 500)
+A: (left: {b-r-f}, over: {"true" if b-r-f > 500 else "false"})
+R: {b-r-f} is left, so {"yes" if b-r-f > 500 else "no"}, it is {"over" if b-r-f > 500 else "not over"} 500.
+R: You have {b-r-f} left; {"yes" if b-r-f > 500 else "no"} to being over 500.

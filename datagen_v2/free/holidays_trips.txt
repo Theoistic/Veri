@@ -1,0 +1,2483 @@
+=== hotel-nights
+n = 3..9
+p = 64..145
+Q: Hotel's {p} euros a night and we're staying {n:w} nights. Total?
+V: answer {n} * {p}
+A: {n*p}
+R: That's {n*p} euros for the stay.
+R: {n*p} euros for all {n:w} nights.
+
+=== flat-week-split
+r = 640..1480 / 10
+k = 3..7
+Q: We rented a flat for the week at {r:2} quid and there are {k} of us, so what does each one chip in?
+V: answer round({r} / {k}, 2)
+A: {dec(r/k, 2)}
+R: Each of you pays {dec(r/k, 2):2} quid.
+R: It works out at {dec(r/k, 2):2} quid a head.
+
+=== villa-deposit-left
+t = 300..1200 / 20
+d = 10..40 / 5
+Q: Villa is ${t} and I've put down {d}% already. What's still owed?
+V: answer {t} * (1 - {d}%)
+A: {t*(100-d)/100}
+R: You still owe ${t*(100-d)/100:2}.
+R: ${t*(100-d)/100:2} is still due on the villa.
+
+=== euros-to-pounds
+e = 120..600 / 10
+r = 1.12..1.22 / 0.01
+Q: The rate today is {r:2} euros to the pound. How many pounds is {e} euros?
+V: answer round({e} / {r}, 2)
+A: {dec(e/r, 2)}
+R: {e} euros is £{dec(e/r, 2):2}.
+R: You get £{dec(e/r, 2):2} for that.
+
+=== case-weight-check
+L = 20 | 23
+a = 14..22
+b = 2..7
+if a + b != L
+Q: Case is {a} kilos and my carry-on {b}. Airline says {L} kilos total for us. Okay?
+V: let total = {a} + {b}
+answer (fits: total <= {L}, total: total, left: {L} - total)
+A: (fits: {"true" if a+b <= L else "false"}, total: {a+b}, left: {L-a-b})
+R: {"Yes" if a+b <= L else "No"}, {a+b} kilos against {L}.
+R: {"Fine" if a+b <= L else "Over"}: you're at {a+b} kilos with a limit of {L}.
+
+=== minibus-seats
+g = 17..58
+s = 8 | 9 | 12 | 16
+Q: Group of {g}, minibuses take {s} each. How many do we hire?
+V: answer ceiling({g} / {s})
+A: {ceil(g/s)}
+R: You'll need {ceil(g/s)} minibus{"es" if ceil(g/s) > 1 else ""}.
+R: Hire {ceil(g/s)} of them.
+
+=== museum-family-entry
+a = 2..3
+k = 2..4
+pa = 9..16
+pk = 4..8
+Q: Museum: {pa} euros adults, {pk} euros for children. {a:w} adults and {k:w} kids. What do we pay at the door?
+V: answer {a} * {pa} + {k} * {pk}
+A: {a*pa + k*pk}
+R: The door price is {a*pa + k*pk} euros.
+R: {a*pa + k*pk} euros for the lot of you.
+
+=== daily-budget
+t = 700..2400 / 50
+d = 5..14
+Q: Got {t} kr for the trip, {d} days. Daily budget?
+V: answer round({t} / {d}, 2)
+A: {dec(t/d, 2)}
+R: {dec(t/d, 2):2} kr a day.
+R: You can spend about {dec(t/d, 2):2} kr each day.
+
+=== drive-per-day
+km = 900..2400 / 50
+d = 3..8
+Q: Road trip of {km} km over {d} days, even split. Kilometres per day?
+V: answer round({km} / {d}, 1)
+A: {dec(km/d, 1)}
+R: About {dec(km/d, 1)} km each day.
+R: You'd drive {dec(km/d, 1)} km a day.
+
+=== ferry-arrival
+h = 6..13
+m = 0 | 15 | 30 | 45
+dur = 2..5
+Q: Ferry leaves {(h*60+m):t} sharp, crossing takes {dur:w} hours and ten minutes. When do we dock?
+V: answer time({h}, {m}) + {dur} h + 10 min
+A: time({(h*60+m+dur*60+10)//60}, {(h*60+m+dur*60+10)%60})
+R: You dock at {(h*60+m+dur*60+10):t}.
+R: Arrival is {(h*60+m+dur*60+10):t}.
+
+=== campsite-night-fee
+n = 2..8
+pp = 6..14
+c = 3..6
+Q: {c} of us camping, pitch is free but it's {pp} pounds each a night. {n:w} nights. Cost?
+V: answer {n} * {c} * {pp}
+A: {n*c*pp}
+R: It comes to {n*c*pp} pounds.
+R: {n*c*pp} pounds over {n:w} nights.
+
+=== ski-week-vs-days
+d = 3..5
+pd = 48..72
+pw = 190..260
+if d * pd != pw
+Q: Ski pass: {pd} a day or {pw} for the week. We ski {d} days only. Which is cheaper, and by how much?
+V: let day_total = {d} * {pd}
+let week_total = {pw}
+answer (cheaper: if day_total < week_total then "daily passes" else "weekly pass", by: abs(day_total - week_total))
+A: (cheaper: "{"daily passes" if d*pd < pw else "weekly pass"}", by: {abs(d*pd - pw)})
+R: The {"daily passes" if d*pd < pw else "weekly pass"} wins, by {abs(d*pd - pw)}.
+R: Go for the {"daily passes" if d*pd < pw else "weekly pass"}: that saves {abs(d*pd - pw)}.
+
+=== school-trip-coaches
+k = 38..112
+s = 48 | 52 | 57
+Q: School trip, {k} pupils, coach seats {s}. Coaches needed?
+V: answer ceiling({k} / {s})
+A: {ceil(k/s)}
+R: {ceil(k/s):c} coach{"es" if ceil(k/s) > 1 else ""}.
+R: You need {ceil(k/s)} coach{"es" if ceil(k/s) > 1 else ""} for the {k} pupils.
+
+=== school-trip-cost-each
+k = 20..34
+c = 280..620 / 10
+Q: The coach for the class trip costs {c} pounds and {k} kids are going. How much per child?
+V: answer round({c} / {k}, 2)
+A: {dec(c/k, 2)}
+R: That's {dec(c/k, 2):2} pounds each.
+R: Each child pays {dec(c/k, 2):2} pounds.
+
+=== car-share-fuel
+f = 60..140
+k = 2..5
+Q: Fuel for the drive down was {f} euros. {k:w} of us in the car, share it evenly?
+V: answer round({f} / {k}, 2)
+A: {dec(f/k, 2)}
+R: {dec(f/k, 2):2} euros each.
+R: Everybody puts in {dec(f/k, 2):2} euros.
+
+=== train-day-hours
+h1 = 7..10
+m1 = 0 | 20 | 40
+h2 = 15..19
+m2 = 10 | 30 | 50
+Q: Left on the train at {(h1*60+m1):t} and got in at {(h2*60+m2):t}. How many hours was that?
+V: answer round((time({h2}, {m2}) - time({h1}, {m1})) / 1 h, 2)
+A: {dec(((h2*60+m2)-(h1*60+m1))/60, 2)}
+R: The trip took {dec(((h2*60+m2)-(h1*60+m1))/60, 2)} hours.
+R: About {dec(((h2*60+m2)-(h1*60+m1))/60, 2)} hours on the train.
+
+=== exchange-kroner
+sek = 500..3000 / 100
+r = 8.4..9.2 / 0.1
+Q: I'm taking {sek} euros with me. At {r:2} kroner per euro, how many kroner do I get?
+V: answer {sek} * {r}
+A: {sek*r}
+R: You'd get {sek*r:2} kroner.
+R: {sek*r:2} kr in your pocket.
+
+=== sleepover-beds
+p = 9..23
+b = 4 | 5 | 6
+Q: {p:w} people and rooms with {b} beds each, so how many rooms must we book to fit everybody?
+V: answer ceiling({p} / {b})
+A: {ceil(p/b)}
+R: Book {ceil(p/b)} room{"s" if ceil(p/b) > 1 else ""}.
+R: {ceil(p/b):c} rooms will hold everyone.
+
+=== bags-per-person
+t = 52..96
+n = 3..5
+Q: Just thinking, we have {t} kilos of stuff and {n} people, equal loads, how much each?
+V: answer round({t} / {n}, 1)
+A: {dec(t/n, 1)}
+R: {dec(t/n, 1)} kilos each.
+R: Each person carries {dec(t/n, 1)} kilos.
+
+=== cabin-rooms-left-over
+g = 20..45
+s = 4 | 6
+Q: Cabins sleep {s}; we're {g}. Full cabins, and how many people left over?
+V: answer (full: {g} div {s}, left: {g} mod {s})
+A: (full: {g//s}, left: {g%s})
+R: {g//s} full cabins and {g%s} left over.
+R: You fill {g//s} cabins with {g%s} people still needing a bed.
+
+=== lift-pass-family
+a = 2
+k = 2..4
+pa = 52..68
+disc = 25 | 30 | 40
+Q: Daily lift pass is {pa} francs for an adult and kids pay {100-disc}% of that. Two adults, {k:w} children, one day. What's the total?
+V: answer 2 * {pa} + {k} * {pa} * {100-disc}%
+A: {2*pa + k*pa*(100-disc)/100}
+R: Altogether {2*pa + k*pa*(100-disc)/100:2} francs.
+R: One day for the family: {2*pa + k*pa*(100-disc)/100:2} francs.
+
+=== still-due-after-two
+t = 1200..3600 / 100
+a = 200..500 / 50
+b = 150..450 / 50
+Q: Holiday cost {t}. I've paid {a} then another {b}. Still owe?
+V: answer {t} - {a} - {b}
+A: {t-a-b}
+R: You still owe {t-a-b}.
+R: {t-a-b} is still outstanding.
+
+=== late-night-return
+h = 21..23
+m = 5 | 15 | 35 | 50
+d = 3..6
+Q: Plane takes off at {(h*60+m):t} and flies {d:w} hours twenty minutes. Landing time?
+V: answer time({h}, {m}) + {d} h + 20 min
+A: time({((h*60+m+d*60+20)%1440)//60}, {((h*60+m+d*60+20)%1440)%60})
+R: You land at {((h*60+m+d*60+20)%1440):t}.
+R: Touchdown is at {((h*60+m+d*60+20)%1440):t}.
+
+=== litres-per-hundred
+l = 38..64
+k = 450..800 / 10
+Q: Used {l} litres to do {k} km. Litres per 100 km?
+V: answer round({l} / {k} * 100, 1)
+A: {dec(l/k*100, 1)}
+R: {dec(l/k*100, 1)} litres per 100 km.
+R: Roughly {dec(l/k*100, 1)} L/100 km.
+
+=== cash-left-day-three
+t = 400..900 / 50
+a = 60..120
+b = 45..95
+c = 30..80
+Q: Started with {t} dollars. Day one I spent {a}, day two {b}, day three {c}. What's left?
+V: answer {t} - ({a} + {b} + {c})
+A: {t-a-b-c}
+R: You have {t-a-b-c} dollars left.
+R: {t-a-b-c} dollars are left after three days.
+
+=== discount-booking
+p = 600..1500 / 50
+d = 10..30 / 5
+Q: Package holiday at {p} euros, early booking takes {d}% off. What do I pay?
+V: answer {p} * (1 - {d}%)
+A: {p*(100-d)/100}
+R: You pay {p*(100-d)/100:2} euros.
+R: With {d}% off it is {p*(100-d)/100:2} euros.
+
+=== original-price-sale
+s = 240..720 / 10
+d = 20 | 25 | 40
+Q: Paid {s} quid for a cottage weekend after a {d}% reduction. What was it before?
+V: answer round({s} / (1 - {d}%), 2)
+A: {dec(Fraction(s*100, 100-d), 2)}
+R: It was {dec(Fraction(s*100,100-d),2):2} quid before the reduction.
+R: Originally {dec(Fraction(s*100,100-d),2):2} quid.
+
+=== taxi-airport-split
+f = 38..95
+k = 3..5
+tip = 10 | 15
+Q: Taxi from the airport {f} bucks, add a {tip}% tip, {k:w} sharing. Each pays?
+V: answer round({f} * (1 + {tip}%) / {k}, 2)
+A: {dec(f*(100+tip)/100/k, 2)}
+R: {dec(f*(100+tip)/100/k, 2):2} bucks each.
+R: Each of you hands over {dec(f*(100+tip)/100/k, 2):2} bucks.
+
+=== back-home-date
+y = 2026
+d = 3..20
+Q: Flew out 1 July {y}, back after {d} days. What date is that?
+V: answer date({y}, 7, 1) + {d} days
+A: date({y}, 7, {1+d})
+R: You are back on {date(y,7,1)+days(d)}.
+R: That brings you home on {date(y,7,1)+days(d)}.
+
+=== trip-weekday
+k = 20..90
+Q: We fly {k} days after 1 May 2026. Which weekday is departure?
+V: answer weekday(date(2026, 5, 1) + {k} days)
+A: {weekday(date(2026,5,1)+days(k))}
+R: That one is a {weekday(date(2026,5,1)+days(k)):c}.
+R: {weekday(date(2026,5,1)+days(k)):c}, as it happens.
+
+=== tourist-tax
+n = 3..8
+p = 2..4
+c = 2..5
+Q: City charges a tax of {p} euros per person per night. Staying {n} nights, {c} people. What's the tax bill?
+V: answer {n} * {c} * {p}
+A: {n*c*p}
+R: The tax comes to {n*c*p} euros.
+R: You'll pay {n*c*p} euros in city tax.
+
+=== car-hire-with-insurance
+d = 3..10
+p = 28..55
+ins = 8..15
+Q: Hire car {p} a day, insurance is {ins} a day on top, I need it for {d} days. Total?
+V: answer {d} * ({p} + {ins})
+A: {d*(p+ins)}
+R: Total for the car is {d*(p+ins)}.
+R: {d*(p+ins)} with insurance included.
+
+=== excess-baggage
+w = 24..34
+L = 20 | 23
+f = 8..15
+if w > L
+Q: My bag weighs {w} kg, the limit is {L}, and they charge {f} euros for every extra kilo. What's the fee?
+V: answer ({w} - {L}) * {f}
+A: {(w-L)*f}
+R: The fee is {(w-L)*f} euros.
+R: You'd be charged {(w-L)*f} euros for the extra weight.
+
+=== rooms-for-group
+p = 11..40
+b = 2 | 3 | 4
+Q: Hostel rooms have {b} beds. How many rooms for {p:w} students?
+V: answer ceiling({p} / {b})
+A: {ceil(p/b)}
+R: {ceil(p/b)} rooms.
+R: You'd need {ceil(p/b)} rooms, one bed each.
+
+=== pounds-to-dollars
+g = 150..900 / 50
+r = 1.21..1.34 / 0.01
+Q: Changing £{g} into dollars, rate is {r:2}. How many dollars?
+V: answer round({g} * {r}, 2)
+A: {dec(g*r, 2)}
+R: You'll get ${dec(g*r, 2):2}.
+R: That's ${dec(g*r, 2):2}.
+
+=== exchange-with-fee
+e = 200..800 / 50
+r = 1.05..1.12 / 0.01
+f = 2 | 3
+Q: I swap {e} euros for dollars at {r:2}, but the booth takes {f}% off the dollars. What do I walk away with?
+V: answer round({e} * {r} * (1 - {f}%), 2)
+A: {dec(e*r*(100-f)/100, 2)}
+R: You walk away with ${dec(e*r*(100-f)/100, 2):2}.
+R: After the fee that is ${dec(e*r*(100-f)/100, 2):2}.
+
+=== ferry-car-and-people
+c = 90..160
+p = 14..32
+n = 2..5
+Q: Ferry wants {c} for the car and {p} per passenger. {n:w} in the car, driver included. How much to cross?
+V: answer {c} + {n} * {p}
+A: {c + n*p}
+R: Crossing costs {c + n*p}.
+R: {c + n*p} for the car and everybody in it.
+
+=== trip-money-enough
+b = 500..1200 / 50
+h = 3..7
+d = 40..90
+if h * d != b
+Q: Is {b} dollars enough for {h} days if I burn {d} dollars daily?
+V: let total = {h} * {d}
+answer (fits: total <= {b}, total: total, left: {b} - total)
+A: (fits: {"true" if h*d <= b else "false"}, total: {h*d}, left: {b-h*d})
+R: {"Yes" if h*d <= b else "No"}, you'd spend {h*d} dollars.
+R: {"Enough" if h*d <= b else "Not enough"}: {h*d} dollars needed, {b} in hand.
+
+=== which-hotel-cheaper
+n = 4..9
+a = 70..120
+b = 60..110
+fee = 15..40
+if n * a != n * b + fee
+Q: Hotel A is {a} a night. Hotel B is {b} a night plus a {fee} cleaning fee. For {n} nights, which is cheaper and by how much?
+V: let one = {n} * {a}
+let two = {n} * {b} + {fee}
+answer (cheaper: if one < two then "hotel A" else "hotel B", by: abs(one - two))
+A: (cheaper: "{"hotel A" if n*a < n*b+fee else "hotel B"}", by: {abs(n*a - n*b - fee)})
+R: {"Hotel A" if n*a < n*b+fee else "Hotel B"} is cheaper, by {abs(n*a - n*b - fee)}.
+R: Go with {"hotel A" if n*a < n*b+fee else "hotel B"} and save {abs(n*a - n*b - fee)}.
+
+=== four-friends-cottage
+r = 800..1900 / 20
+also: 4
+Q: Cottage is {r} pounds, four friends, one bill. Each?
+V: answer round({r} / 4, 2)
+A: {dec(r/4, 2)}
+R: {dec(r/4, 2):2} pounds each.
+R: It's {dec(r/4, 2):2} pounds a person.
+
+=== quarter-past-train
+h = 6..10
+also: 15, 90
+Q: Train's at quarter past {h:w} and takes ninety minutes. When do I arrive?
+V: answer time({h}, 15) + 90 min
+A: time({(h*60+15+90)//60}, {(h*60+15+90)%60})
+R: You arrive at {(h*60+15+90):T}.
+R: Around {(h*60+15+90):T}.
+
+=== itinerary-days-list
+a = 2..5
+b = 2..4
+c = 3..6
+d = 1..3
+Q: Rome {a} nights, Florence {b}, Venice {c}, Milan {d}. How long is the whole tour in nights?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer sum(xs)
+A: {a+b+c+d}
+R: {a+b+c+d} nights in all.
+R: The tour is {a+b+c+d} nights long.
+
+=== longest-stay
+a = 3..9
+b = 3..9
+c = 3..9
+if a != b and b != c and a != c
+Q: Ines stayed {a} days, Joao {b} days and Mia {c} days at the lake. Who stayed the longest, and how many days was that?
+V: let stay = {{"Ines": {a}, "Joao": {b}, "Mia": {c} }}
+let best = max(values(stay))
+answer (who: first([p for p in keys(stay) where get(stay, p) = best]), days: best)
+A: (who: "{"Ines" if a == max(a,b,c) else ("Joao" if b == max(a,b,c) else "Mia")}", days: {max(a,b,c)})
+R: {"Ines" if a == max(a,b,c) else ("Joao" if b == max(a,b,c) else "Mia")} stayed longest, {max(a,b,c)} days.
+R: It was {"Ines" if a == max(a,b,c) else ("Joao" if b == max(a,b,c) else "Mia")} with {max(a,b,c)} days.
+
+=== average-day-spend
+a = 40..90
+b = 40..90
+c = 40..90
+d = 40..90
+Q: Spent {a}, {b}, {c} and {d} euros over four days. Average per day?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c+d)/4, 1)}
+R: About {dec((a+b+c+d)/4, 1)} euros a day.
+R: {dec((a+b+c+d)/4, 1)} euros per day on average.
+
+=== climb-speed-hut
+km = 8..22
+v = 3..5
+Q: Hut is {km} km away and I walk at {v} km/h. How long in minutes?
+V: answer {km} km / {v} km/h in min
+A: {Fraction(km*60, v)} min
+R: Around {dec(Fraction(km*60,v),0)} minutes of walking.
+R: It's {dec(Fraction(km*60,v),0)} minutes to the hut.
+
+=== distance-in-hours-driving
+v = 70..110 / 5
+h = 2..6
+Q: Cruising at {v} km/h for {h} hours, how far do we go?
+V: answer {v} km/h * {h} h
+A: {v*h} km
+R: You cover {v*h} km.
+R: {v*h} kilometres.
+
+=== snow-chain-gear
+k = 3..8
+p = 12..28
+Q: Rented ski boots for {k:w} people at {p} euros apiece for the day. What does that cost?
+V: answer {k} * {p}
+A: {k*p}
+R: Boots will cost {k*p} euros.
+R: That's {k*p} euros for the boots.
+
+=== kids-free-under-five
+a = 2..4
+k = 1..3
+pa = 14..22
+pk = 8..12
+y = 1..2
+Q: Zoo: adults {pa}, kids {pk}, toddlers under five free. We have {a} adults, {k} kids and {y} toddler{y:s}. Total?
+V: answer {a} * {pa} + {k} * {pk}
+A: {a*pa + k*pk}
+R: {a*pa + k*pk} in total, toddlers free.
+R: You owe {a*pa + k*pk} at the gate.
+
+=== group-rate-theme-park
+n = 8..30
+p = 32..55
+d = 10 | 15 | 20
+Q: Theme park tickets {p} each with {d}% group discount, {n} of us. Whole bill?
+V: answer {n} * {p} * (1 - {d}%)
+A: {n*p*(100-d)/100}
+R: The group pays {n*p*(100-d)/100:2}.
+R: {n*p*(100-d)/100:2} for all {n}.
+
+=== nights-since-arrival
+d = 2..20
+Q: We landed on 10 August 2026 and it's now {d} days later. What date is it today?
+V: answer date(2026, 8, 10) + {d} days
+A: date(2026, 8, {10+d})
+R: Today is {date(2026,8,10)+days(d)}.
+R: It's {date(2026,8,10)+days(d)}.
+
+=== days-until-flight
+k = 30..120
+let d = date(2026, 3, 1) + days(k)
+Q: Today is 1 March 2026 and the flight is on {d}. How many days to go?
+V: answer {d} - date(2026, 3, 1)
+A: {k} days
+R: {k} days to go.
+R: Only {k} days until you fly.
+
+=== two-cars-seats
+p = 6..13
+also: 8, 5
+Q: Eight seats in my Volvo and five in Tuva's Golf... but there are {p} of us going. All fit?
+V: answer (fits: {p} <= 8 + 5, people: {p}, seats: 8 + 5)
+A: (fits: {"true" if p <= 13 else "false"}, people: {p}, seats: 13)
+R: {"Yes" if p <= 13 else "No"}, {p} people and 13 seats between the two cars.
+R: {"Everybody fits" if p <= 13 else "Not everybody fits"}: 13 seats, {p} people.
+
+=== vans-for-gear
+k = 140..420 / 10
+c = 60 | 80 | 90
+Q: Bikes and tents weigh {k} kilos together; a van takes {c} kilos of load. Vans?
+V: answer ceiling({k} / {c})
+A: {ceil(k/c)}
+R: {ceil(k/c):c} van{ceil(k/c):s} needed.
+R: You'll want {ceil(k/c)} van{ceil(k/c):s}.
+
+=== nightly-rate-from-total
+t = 360..1200 / 10
+n = 3..8
+if t % n == 0
+Q: Whole stay was {t} euros for {n} nights. What was one night?
+V: answer {t} / {n}
+A: {t//n}
+R: One night was {t//n} euros.
+R: {t//n} euros a night.
+
+=== last-minute-deal
+n = 4..10
+p = 55..110
+d = 15 | 20 | 30
+Q: Last minute deal: {d}% off the nightly {p} dollars, and I'm taking {n:w} nights. What will it cost?
+V: answer {n} * {p} * (1 - {d}%)
+A: {n*p*(100-d)/100}
+R: It will cost ${n*p*(100-d)/100:2}.
+R: ${n*p*(100-d)/100:2} for the {n:w} nights.
+
+=== saving-from-discount
+p = 500..1400 / 50
+d = 10..30 / 5
+Q: How much do I save on a {p} euro trip when it's {d}% off?
+V: answer {d}% * {p}
+A: {p*d/100}
+R: You save {p*d/100:2} euros.
+R: That knocks {p*d/100:2} euros off.
+
+=== daily-allowance-left
+t = 300..700 / 50
+s = 90..250
+d = 3..6
+Q: I have {t} pounds in my wallet for the trip, already blew {s}. Money has to last {d} more days, so how much a day can I spend?
+V: answer round(({t} - {s}) / {d}, 2)
+A: {dec((t-s)/d, 2)}
+R: You can spend {dec((t-s)/d, 2):2} pounds a day.
+R: {dec((t-s)/d, 2):2} pounds daily keeps you in budget.
+
+=== beach-return-time
+h = 9..11
+m = 0 | 30
+w = 5..7
+Q: Left the hotel at {(h*60+m):t}, walked back from the beach and was gone {w:w} hours in all. What time was I home?
+V: answer time({h}, {m}) + {w} h
+A: time({(h*60+m+w*60)//60}, {(h*60+m+w*60)%60})
+R: You were home at {(h*60+m+w*60):T}.
+R: Home by {(h*60+m+w*60):T}.
+
+=== hours-and-minutes-hike
+h1 = 7..9
+m1 = 5 | 20 | 45
+h2 = 14..17
+m2 = 10 | 35 | 55
+Q: Set off at {(h1*60+m1):t} and reached the summit at {(h2*60+m2):t}. Hours and minutes of climbing?
+V: let gap = time({h2}, {m2}) - time({h1}, {m1})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {((h2*60+m2)-(h1*60+m1))//60}, minutes: {((h2*60+m2)-(h1*60+m1))%60} min)
+R: {((h2*60+m2)-(h1*60+m1))//60} hours and {((h2*60+m2)-(h1*60+m1))%60} minutes.
+R: The climb took {((h2*60+m2)-(h1*60+m1))//60} h {((h2*60+m2)-(h1*60+m1))%60} min.
+
+=== overnight-bus
+h = 20..23
+m = 0 | 15 | 30 | 45
+e = 5..8
+also: 24
+Q: Night bus leaves {(h*60+m):t}, gets to the city at {e}:00 the next morning. How many hours on the bus?
+V: answer (time({e}, 0) - time({h}, {m}) + 24 h) in h
+A: {dec((e*60 + 1440 - h*60 - m)/60, 2)} h
+R: {dec((e*60 + 1440 - h*60 - m)/60, 2)} hours on the bus.
+R: It's a ride of {dec((e*60 + 1440 - h*60 - m)/60, 2)} hours.
+
+=== miles-to-km
+mi = 40..260 / 10
+Q: Satnav says {mi} miles to the coast. In kilometres?
+V: answer round({mi} mi / 1 km, 2)
+A: {dec(Fraction(mi*1609344, 1000000), 2)}
+R: That's about {dec(Fraction(mi*1609344, 1000000), 2)} km.
+R: Roughly {dec(Fraction(mi*1609344, 1000000), 2)} kilometres.
+
+=== beach-temperature
+c = 24..36
+Q: Forecast says {c} degrees celsius, what is it in fahrenheit?
+V: answer {c} degC in degF
+A: {Fraction(c*9, 5) + 32} degF
+R: {Fraction(c*9,5)+32} degrees Fahrenheit.
+R: That is {Fraction(c*9,5)+32}°F.
+
+=== cousins-and-tickets
+t = 40..120 / 4
+also: 3
+Q: Two cousins bought {t} festival tickets between them, one has three times the other's. How many does each have?
+V: answer find big, small in 0..{t}
+  where big = 3 * small
+    and big + small = {t}
+A: 1 solution big = {3*t//4}, small = {t//4}
+R: One has {3*t//4} and the other {t//4}.
+R: {3*t//4} for the one and {t//4} for the other.
+
+=== nights-equation
+n = 3..9
+p = 50..110
+x = 15..40
+Q: The room costs {p} a night and a one-off cleaning charge. The bill for {n:w} nights was {n*p + x}. What was the cleaning charge?
+V: answer solve {n} * {p} + c = {n*p + x} for c
+A: c = {x}
+R: The cleaning charge was {x}.
+R: Cleaning cost {x}.
+
+=== group-ticket-bundle
+a = 3..6
+c = 2..5
+ta = 21..30
+tc = 11..16
+fam = 70..95
+if a*ta + c*tc != fam
+Q: Aquarium sells adult {ta} and child {tc}, or a family bundle for {fam}. Visiting with {a:w} adults and {c:w} children, bundle or separate?
+V: let apart = {a} * {ta} + {c} * {tc}
+answer (cheaper: if apart < {fam} then "separate" else "bundle", by: abs(apart - {fam}))
+A: (cheaper: "{"separate" if a*ta + c*tc < fam else "bundle"}", by: {abs(a*ta + c*tc - fam)})
+R: {"Separate tickets" if a*ta + c*tc < fam else "The bundle"} is cheaper, by {abs(a*ta + c*tc - fam)}.
+R: Take {"separate tickets" if a*ta + c*tc < fam else "the bundle"}, you save {abs(a*ta + c*tc - fam)}.
+
+=== wash-trip-weeks
+d = 15..50
+also: 7
+Q: How many whole weeks and spare days is a {d} day trip?
+V: answer (weeks: {d} div 7, days: {d} mod 7)
+A: (weeks: {d//7}, days: {d%7})
+R: {d//7} weeks and {d%7} days.
+R: That's {d//7} full weeks plus {d%7} days.
+
+=== fuel-stop-tank
+c = 40..70
+k = 450..900 / 50
+u = 6..9
+also: 100
+if k/100*u != c
+Q: My car holds {c} litres and does about {u} litres per 100 km. Can I do {k} km on one tank?
+V: let need = {k} / 100 * {u}
+answer (fits: need <= {c}, need: round(need, 1))
+A: (fits: {"true" if k/100*u <= c else "false"}, need: {dec(Fraction(k*u,100), 1)})
+R: {"Yes" if k/100*u <= c else "No"}, you need {dec(Fraction(k*u,100), 1)} litres.
+R: {"It will do" if k/100*u <= c else "It won't make it"}: the trip takes {dec(Fraction(k*u,100), 1)} litres.
+
+=== sunrise-hike-start
+h = 5..7
+m = 30 | 45
+lead = 2..3
+Q: Sun's up at {(h*60+m):t} and I want to be on the ridge {lead:w} hours before. What time do I start?
+V: answer time({h}, {m}) - {lead} h
+A: time({(h*60+m-lead*60)//60}, {(h*60+m-lead*60)%60})
+R: Start at {(h*60+m-lead*60):t}.
+R: You need to leave by {(h*60+m-lead*60):t}.
+
+=== cash-vs-card-rate
+e = 150..450 / 50
+r1 = 0.84..0.90 / 0.01
+r2 = 0.80..0.88 / 0.01
+if r1 != r2
+Q: Bank gives {r1:2} pounds per euro, airport booth {r2:2}. Changing {e} euros, which one pays more and by how much?
+V: let bank = {e} * {r1}
+let booth = {e} * {r2}
+answer (better: if bank > booth then "bank" else "booth", by: abs(bank - booth))
+A: (better: "{"bank" if r1 > r2 else "booth"}", by: {abs(e*r1 - e*r2)})
+R: The {"bank" if r1 > r2 else "booth"} pays more, by {abs(e*r1 - e*r2):2} pounds.
+R: {"Bank" if r1 > r2 else "Booth"} wins by {abs(e*r1 - e*r2):2} pounds.
+
+=== a-couple-hours-lunch
+h = 11..13
+Q: We stop for lunch at {h}:00 for a couple of hours, then drive on for three. When do we arrive?
+V: answer time({h}, 0) + 2 h + 3 h
+A: time({h+5}, 0)
+R: You arrive at {(h+5)*60:T}.
+R: Around {(h+5)*60:T}.
+
+=== kids-per-tent
+k = 9..30
+t = 3 | 4 | 5
+if k % t != 0
+Q: {k} scouts and tents sleep {t}, so how many full tents and who's left over?
+V: answer (each: {k} div {t}, left: {k} mod {t})
+A: (each: {k//t}, left: {k%t})
+R: {k//t} full tent{k//t:s} with {k%t} scout{k%t:s} over.
+R: Fill {k//t} tent{k//t:s} and {k%t} {"is" if k%t==1 else "are"} left without one.
+
+=== currency-back-home
+d = 80..400 / 20
+r = 1.25..1.40 / 0.01
+Q: Got {d} dollars left. If one pound buys {r:2} dollars, how many pounds do I have?
+V: answer round({d} / {r}, 2)
+A: {dec(d/r, 2)}
+R: You have £{dec(d/r, 2):2} left.
+R: About £{dec(d/r, 2):2}.
+
+=== bucks-for-the-cabin
+n = 2..6
+p = 85..160
+Q: cabin at the lake is {p} bucks per night, we want it {n:w} nights, whats the damage
+V: answer {n} * {p}
+A: {n*p}
+R: The damage is {n*p} bucks.
+R: {n*p} bucks for the cabin.
+
+=== my-share-of-the-flat
+r = 900..2100 / 30
+k = 3..6
+cl = 20..60
+Q: Mate booked a flat at {r} euros and wants us all to split it {k} ways, plus {cl} euros cleaning on top of that for everybody together. What do I owe?
+V: answer round(({r} + {cl}) / {k}, 2)
+A: {dec((r+cl)/k, 2)}
+R: You owe {dec((r+cl)/k, 2):2} euros.
+R: Your part is {dec((r+cl)/k, 2):2} euros.
+
+=== paid-the-deposit
+t = 800..2400 / 40
+d = 25 | 20 | 30
+Q: They asked {d}% down on {t} euros for the apartment. How much is that deposit?
+V: answer {d}% * {t}
+A: {t*d/100}
+R: The deposit is {t*d/100:2} euros.
+R: You pay {t*d/100:2} euros up front.
+
+=== balance-before-arrival
+t = 1000..3000 / 100
+d = 15..35 / 5
+Q: Sent a {d} percent deposit on a {t} pound booking, rest is due before arrival. How much?
+V: answer {t} * (1 - {d}%)
+A: {t*(100-d)/100}
+R: {t*(100-d)/100:2} pounds is due before you arrive.
+R: Pay the remaining {t*(100-d)/100:2} pounds.
+
+=== too-heavy-yes-no
+w = 17..27
+L = 20 | 23
+if w != L
+Q: Scale shows {w} kg for the suitcase. Allowed is {L}. Am I over?
+V: answer (over: {w} > {L}, by: {w} - {L})
+A: (over: {"true" if w > L else "false"}, by: {w - L})
+R: {"Yes" if w > L else "No"}, it's {abs(w-L)} kg {"over" if w > L else "under"}.
+R: {"Yes, over" if w > L else "No, under"} by {abs(w-L)} kg.
+
+=== bags-per-person-allowance
+n = 3..6
+L = 15 | 20 | 23
+Q: With {L} kg each and {n} travelling, how much can we take in total as checked luggage?
+V: answer {n} * {L}
+A: {n*L}
+R: {n*L} kg in total.
+R: Together you may take {n*L} kg.
+
+=== trunk-fit
+b = 4..12
+c = 3 | 4 | 5
+Q: Boot fits {c} bags at a time. We've {b} bags, how many car trips?
+V: answer ceiling({b} / {c})
+A: {ceil(b/c)}
+R: {ceil(b/c)} trips.
+R: It takes {ceil(b/c)} car trips.
+
+=== train-fare-group
+n = 4..12
+p = 17..42
+Q: {n} train tickets at {p} each?
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p} altogether.
+R: That's {n*p}.
+
+=== group-railcard
+n = 3..8
+p = 30..60
+d = 25 | 33
+Q: Is it {d}% off for railcard holders on a {p} pound fare? All {n:w} of us have one, how much do we pay together?
+V: answer round({n} * {p} * (1 - {d}%), 2)
+A: {dec(n*p*(100-d)/100, 2)}
+R: Together you pay {dec(n*p*(100-d)/100, 2):2} pounds.
+R: £{dec(n*p*(100-d)/100, 2):2} for the lot.
+
+=== day-trip-budget-left
+b = 80..200 / 10
+a = 15..40
+c = 12..35
+Q: Day out with {b} euros: entry took {a}, lunch {c}. Money still in my pocket?
+V: answer {b} - {a} - {c}
+A: {b-a-c}
+R: You're left with {b-a-c} euros.
+R: {b-a-c} euros remain.
+
+=== daily-km-ride
+k = 240..700 / 10
+d = 4..7
+Q: bike tour, {k} km in {d} days if we ride the same each day. what distance daily
+V: answer round({k} / {d}, 1)
+A: {dec(k/d, 1)}
+R: {dec(k/d, 1)} km a day.
+R: You ride about {dec(k/d, 1)} km each day.
+
+=== finish-by-kilometres
+total = 300..900 / 50
+done = 60..200 / 10
+d = 3..6
+Q: Walked {done} of the {total} km trail so far. If I want to finish in {d} more days at an even pace, how far each day?
+V: answer round(({total} - {done}) / {d}, 1)
+A: {dec((total-done)/d, 1)}
+R: About {dec((total-done)/d, 1)} km a day.
+R: {dec((total-done)/d, 1)} km per day to finish on time.
+
+=== ferry-timetable-wait
+h = 8..15
+m = 5 | 20 | 40 | 55
+w = 35..95 / 5
+Q: Just missed the ferry that left at {(h*60+m):t}. The next sails {w} minutes later. When's that?
+V: answer time({h}, {m}) + {w} min
+A: time({(h*60+m+w)//60}, {(h*60+m+w)%60})
+R: The next one goes at {(h*60+m+w):t}.
+R: {(h*60+m+w):T} is the next sailing.
+
+=== rv-site-per-night
+n = 4..14
+p = 28..52
+e = 4..9
+Q: Campsite wants {p} per night for the van plus {e} for electricity per night, {n:w} nights. Total?
+V: answer {n} * ({p} + {e})
+A: {n*(p+e)}
+R: {n*(p+e)} for the whole stay.
+R: You pay {n*(p+e)} in all.
+
+=== hut-beds
+g = 12..37
+b = 6 | 8
+if g % b != 0
+Q: How many mountain hut dorms of {b} beds do {g} hikers fill, and how many beds are free in the last one if we use only what we need?
+V: answer (rooms: ceiling({g} / {b}), free: ceiling({g} / {b}) * {b} - {g})
+A: (rooms: {ceil(g/b)}, free: {ceil(g/b)*b - g})
+R: {ceil(g/b)} dorms, with {ceil(g/b)*b - g} bed{(ceil(g/b)*b - g):s} free.
+R: You need {ceil(g/b)} dorms and {ceil(g/b)*b - g} bed{(ceil(g/b)*b - g):s} stay empty.
+
+=== seven-day-pass-saves
+d = 2..4
+pd = 45..65
+pw = 160..230
+if d * pd != pw
+Q: Weekly ski pass {pw} euros, daily {pd}. Skiing {d} days: do I pick the week?
+V: let daily = {d} * {pd}
+answer (week: {pw} < daily, daily: daily)
+A: (week: {"true" if pw < d*pd else "false"}, daily: {d*pd})
+R: {"Yes" if pw < d*pd else "No"}, {d} day passes come to {d*pd} euros.
+R: {"Yes, the week pass" if pw < d*pd else "No, buy day passes"}: dailies would be {d*pd} euros.
+
+=== break-even-ski-days
+pd = 40..70 / 5
+pw = 180..300 / 20
+also: 1
+if pw % pd != 0
+Q: Day pass {pd}, week pass {pw}. How many days before the week pass beats paying daily, counting whole days?
+V: answer floor({pw} / {pd}) + 1
+A: {pw//pd + 1}
+R: From {pw//pd + 1} days the week pass is cheaper.
+R: At {pw//pd + 1} days of skiing the week pass wins.
+
+=== school-teacher-free
+k = 24..40
+t = 2..4
+p = 9..19
+Q: Class trip: {k} children pay {p} euros each, the {t} teachers go free. What does the school pay in total?
+V: answer {k} * {p}
+A: {k*p}
+R: The total is {k*p} euros.
+R: {k*p} euros, teachers free.
+
+=== chaperones-ratio
+k = 20..80
+r = 6 | 8 | 10
+Q: One adult for every {r} pupils is required. We have {k} pupils; adults needed?
+V: answer ceiling({k} / {r})
+A: {ceil(k/r)}
+R: You need {ceil(k/r)} adults.
+R: {ceil(k/r)} adult{ceil(k/r):s} must come along.
+
+=== packed-lunch-count
+k = 18..60
+d = 2..4
+Q: {k} kids, {d} days away, one packed lunch a day each. How many lunches to make?
+V: answer {k} * {d}
+A: {k*d}
+R: {k*d} packed lunches.
+R: You'll make {k*d} lunches.
+
+=== half-board-extra
+n = 4..10
+p = 70..120
+hb = 15..30
+a = 2..4
+Q: Room is {p} a night; half board adds {hb} per person per night. Two of us for {n} nights... wait, {a:w} of us. Total with half board?
+V: answer {n} * ({p} + {a} * {hb})
+A: {n*(p + a*hb)}
+R: With half board it is {n*(p + a*hb)}.
+R: {n*(p + a*hb)} in all.
+
+=== hours-driving-at-speed
+d = 180..640 / 20
+v = 80 | 90 | 100 | 110
+Q: How long to drive {d} km at {v} km an hour, in hours?
+V: answer round({d} km / {v} km/h / 1 h, 2)
+A: {dec(Fraction(d, v), 2)}
+R: About {dec(Fraction(d,v), 2)} hours.
+R: {dec(Fraction(d,v), 2)} hours behind the wheel.
+
+=== arrival-after-drive
+h = 6..10
+m = 0 | 10 | 20 | 30 | 40 | 50
+d = 150..480 / 30
+v = 60 | 80 | 90
+if (d * 60) % v == 0
+Q: Pulling out at {(h*60+m):t}. It's {d} km at {v} km/h. When do we get there?
+V: answer time({h}, {m}) + {d} km / {v} km/h
+A: time({(h*60+m + d*60//v)//60}, {(h*60+m + d*60//v)%60})
+R: You get there at {(h*60+m + d*60//v):t}.
+R: Arrival time is {(h*60+m + d*60//v):T}.
+
+=== kids-ask-how-many-sleeps
+d = 12..60
+Q: Mum, how many days is it from 1 June 2026 to the day we go, which is {date(2026,6,1)+days(d)}?
+V: answer date(2026, {(date(2026,6,1)+days(d)).month}, {(date(2026,6,1)+days(d)).day}) - date(2026, 6, 1)
+A: {d} days
+R: It is {d} days, sweetheart.
+R: {d} more days to wait.
+
+=== checkout-date
+n = 3..12
+Q: Check in 12 March 2026, {n:w} nights. Checkout date?
+V: answer date(2026, 3, 12) + {n} days
+A: date(2026, 3, {12+n})
+R: You check out on {date(2026,3,12)+days(n)}.
+R: Checkout is on {date(2026,3,12)+days(n)}.
+
+=== nights-between-dates
+n = 4..25
+let a = date(2026, 9, 3)
+let b = a + days(n)
+Q: We arrive {a} and leave on {b}. Number of nights?
+V: answer {b} - {a}
+A: {n} days
+R: {n} nights.
+R: You stay {n} nights.
+
+=== flat-and-car-share
+f = 600..1400 / 20
+c = 150..400 / 10
+k = 4 | 5 | 6
+Q: Five of us... sorry, {k:w} of us, the flat is {f} and the hire car {c}. Everything split the same way, what's each person's share?
+V: answer round(({f} + {c}) / {k}, 2)
+A: {dec((f+c)/k, 2)}
+R: Each person pays {dec((f+c)/k, 2):2}.
+R: {dec((f+c)/k, 2):2} each.
+
+=== fair-fuel-share
+k = 380..820 / 10
+u = 6..9
+p = 1.55..1.95 / 0.01
+n = 2..4
+also: 100
+Q: Drove {k} km using {u} litres per 100 km, petrol at {p:2} a litre, and we're {n:w} in the car. What do we each pay for fuel?
+V: answer round({k} / 100 * {u} * {p} / {n}, 2)
+A: {dec(Fraction(k*u,100)*p/n, 2)}
+R: {dec(Fraction(k*u,100)*p/n, 2):2} each for fuel.
+R: Fuel works out at {dec(Fraction(k*u,100)*p/n, 2):2} a head.
+
+=== holiday-rate-in-pesos
+e = 100..500 / 20
+r = 17..22
+Q: One dollar is {r} pesos today. I've got {e} dollars on me; how many pesos is that?
+V: answer {e} * {r}
+A: {e*r}
+R: {e*r} pesos.
+R: You'd have {e*r} pesos.
+
+=== rate-per-night-in-forints
+p = 80..180 / 5
+r = 380..410
+Q: Budapest hotel: {p} euros a night, forint rate {r} per euro. Night price in forints?
+V: answer {p} * {r}
+A: {p*r}
+R: {p*r:,} forints a night.
+R: That's {p*r:,} forints per night.
+
+=== how-many-coaches-and-left
+k = 130..400 / 5
+s = 48 | 50 | 55
+if k % s != 0
+Q: {k} on the guest list, coaches carry {s}. Full coaches, and how many go in the last, partly empty one?
+V: answer (full: {k} div {s}, last: {k} mod {s})
+A: (full: {k//s}, last: {k%s})
+R: {k//s} full coaches and {k%s} in the last one.
+R: {k//s} coaches fill up, then {k%s} ride in another.
+
+=== entry-mixed-group
+a = 2..5
+s = 1..4
+c = 2..5
+pa = 12..18
+ps = 8..12
+pc = 5..8
+Q: Castle: adult {pa}, senior {ps}, child {pc}. We are {a} adults, {s} senior{s:s} and {c} children, what for everyone?
+V: answer {a} * {pa} + {s} * {ps} + {c} * {pc}
+A: {a*pa + s*ps + c*pc}
+R: Entry for the group is {a*pa + s*ps + c*pc}.
+R: You pay {a*pa + s*ps + c*pc} to get in.
+
+=== camp-pitch-total
+n = 3..10
+p = 14..26
+v = 5..9
+also: 3
+Q: Pitch is {p} a night and each extra person on top costs {v}. {n} nights with three extra people. Total?
+V: answer {n} * ({p} + 3 * {v})
+A: {n*(p + 3*v)}
+R: That's {n*(p + 3*v)} in all.
+R: {n*(p + 3*v)} for the stay.
+
+=== shower-tokens
+n = 5..20
+also: 2
+Q: Each shower takes two 1-euro coins and I need {n} showers across the trip. How many euros in coins?
+V: answer {n} * 2
+A: {n*2}
+R: {n*2} euros in coins.
+R: Get {n*2} euros of coins ready.
+
+=== price-per-km-bus
+p = 18..65
+k = 90..420 / 10
+Q: What's the coach fare per km if {p} euros buys {k} km?
+V: answer round({p} / {k}, 2)
+A: {dec(Fraction(p,k), 2)}
+R: About {dec(Fraction(p,k),2)} euros per km.
+R: {dec(Fraction(p,k),2)} euros a kilometre.
+
+=== luggage-lists-heaviest
+a = 12..24
+b = 12..24
+c = 12..24
+d = 12..24
+Q: Our four bags are {a}, {b}, {c} and {d} kilos. Heaviest one, and total weight?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer (heaviest: max(xs), total: sum(xs))
+A: (heaviest: {max(a,b,c,d)}, total: {a+b+c+d})
+R: The heaviest is {max(a,b,c,d)} kilos and all together they weigh {a+b+c+d} kilos.
+R: {max(a,b,c,d)} kilos is the top one, {a+b+c+d} kilos in total.
+
+=== bags-over-limit-count
+a = 14..26
+b = 14..26
+c = 14..26
+d = 14..26
+L = 20 | 23
+if L not in (a, b, c, d)
+if sum(1 for x in (a,b,c,d) if x > L) != 1
+Q: Four suitcases at {a}, {b}, {c}, {d} kg and each is only allowed {L}. How many are over?
+V: let xs = [{a}, {b}, {c}, {d}]
+answer count x in xs where x > {L}
+A: {sum(1 for x in (a,b,c,d) if x > L)}
+R: {sum(1 for x in (a,b,c,d) if x > L)} of them are over.
+R: Over the limit: {sum(1 for x in (a,b,c,d) if x > L)} bag{sum(1 for x in (a,b,c,d) if x > L):s}.
+
+=== sorted-days-trip
+a = 3..9
+b = 3..9
+c = 3..9
+Q: Sorted from shortest to longest, my three city stops of {a}, {b} and {c} days?
+V: answer sort([{a}, {b}, {c}])
+A: [{", ".join(str(x) for x in sorted([a,b,c]))}]
+R: In order: {", ".join(str(x) for x in sorted([a,b,c]))}.
+R: Shortest to longest that's {", ".join(str(x) for x in sorted([a,b,c]))}.
+
+=== dice-beach-game
+t = 5..9
+also: 36, 6
+Q: On holiday we play dice at the beach. Two dice: chance of getting a total of {t}?
+V: answer (count a in 1..6, b in 1..6 where a + b = {t}) / 36
+A: {Fraction(6-abs(t-7), 36)}
+R: The chance is {Fraction(6-abs(t-7),36)}.
+R: {Fraction(6-abs(t-7),36)} for a {t}.
+
+=== rain-two-days
+d = 2..4
+also: 5, 6
+Q: Forecast: a 1 in 6 chance of rain each day. What are the odds of at least one wet day in {d} days?
+V: answer 1 - (5 / 6)^{d}
+A: {1 - Fraction(5,6)**d}
+R: The chance of at least one wet day is {1 - Fraction(5,6)**d}.
+R: {1 - Fraction(5,6)**d} that it rains at least once.
+
+=== seating-orders-bus
+n = 3..6
+Q: {n:w} friends in a row on the plane, how many ways to sit them?
+V: answer factorial({n})
+A: {factorial(n)}
+R: There are {factorial(n)} ways to sit them.
+R: {factorial(n)} different seatings.
+
+=== pick-two-from-trip
+n = 5..9
+also: 2
+Q: Group of {n} on the trip, we need to choose 2 to carry the flag. How many pairs?
+V: answer binomial({n}, 2)
+A: {comb(n,2)}
+R: {comb(n,2)} possible pairs.
+R: You can pick them in {comb(n,2)} ways.
+
+=== lake-area-tent
+w = 2..4
+l = 3..5
+Q: Tent floor is {l} m by {w} m. Floor area?
+V: answer {l} m * {w} m
+A: {l*w} m^2
+R: {l*w} square metres.
+R: The floor is {l*w} m².
+
+=== trail-around-the-lake
+l = 3..9
+w = 2..6
+if l != w
+also: 2
+Q: Walking round a rectangular lake {l} km by {w} km. The full lap is how far?
+V: answer 2 * ({l} km + {w} km)
+A: {2*(l+w)} km
+R: A lap is {2*(l+w)} km.
+R: {2*(l+w)} km round it.
+
+=== boat-trip-sqrt
+a = 20..90
+also: 2
+Q: Square pool at the resort, {a} square metres. How long is the diagonal, roughly?
+V: answer estimate sqrt(2 * {a}) to 2 digits
+A: ≈ {floor((2*a)**0.5*100)/100}
+R: Roughly {floor((2*a)**0.5*100)/100} metres.
+R: About {floor((2*a)**0.5*100)/100} m corner to corner.
+
+=== riad-three-nights
+n = 2..5
+p = 55..120
+also: 1
+Q: What would {n:w} nights in the riad set me back at {p} euros a night? Breakfast is included.
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p} euros, breakfast included.
+R: The riad would cost {n*p} euros.
+Q: And if I stay one more night?
+V: answer ({n} + 1) * {p}
+A: {(n+1)*p}
+R: Then it's {(n+1)*p} euros.
+R: {(n+1)*p} euros for the extra night included.
+
+=== airbnb-fees-percent
+n = 3..8
+p = 70..150
+f = 12 | 14 | 15
+Q: Airbnb shows {p} pounds a night, but the service fee adds {f}% to the total. For {n} nights, what do I really pay?
+V: answer round({n} * {p} * (1 + {f}%), 2)
+A: {dec(n*p*(100+f)/100, 2)}
+R: You'd really pay {dec(n*p*(100+f)/100, 2):2} pounds.
+R: £{dec(n*p*(100+f)/100, 2):2} once the fee is on.
+
+=== bunk-room-friends
+k = 5..11
+p = 22..38
+Q: A hostel bed is {p} euros, {k} of us want one for a single night. What do we hand over?
+V: answer {k} * {p}
+A: {k*p}
+R: You hand over {k*p} euros.
+R: {k*p} euros for the beds.
+
+=== wedding-weekend-rooms
+g = 14..46
+c = 2 | 3
+Q: We booked a guesthouse for a wedding weekend. Rooms hold {c} guests and there are {g} guests coming. Rooms to reserve?
+V: answer ceiling({g} / {c})
+A: {ceil(g/c)}
+R: Reserve {ceil(g/c)} rooms.
+R: You need {ceil(g/c)} rooms.
+
+=== plane-seat-rows
+p = 28..170
+r = 6
+also: 6
+Q: Six seats across and {p} passengers, how many rows get used?
+V: answer ceiling({p} / 6)
+A: {ceil(p/6)}
+R: {ceil(p/6)} rows.
+R: The passengers fill {ceil(p/6)} rows.
+
+=== rental-car-per-km
+k = 150..620 / 10
+b = 35..60
+r = 0.12..0.30 / 0.01
+Q: Rental has a daily fee of {b} and charges {r:2} per kilometre, I drove {k} km in one day. Bill?
+V: answer round({b} + {k} * {r}, 2)
+A: {dec(b + k*r, 2)}
+R: The bill is {dec(b + k*r, 2):2}.
+R: You pay {dec(b + k*r, 2):2} for the day.
+
+=== cheaper-rental-company
+d = 3..9
+a = 38..58
+b = 30..50
+c = 25..60
+if d * a != d * b + c
+Q: Company one asks {a} a day; company two {b} a day plus a {c} booking fee. {d} days. Cheapest, and the difference?
+V: let one = {d} * {a}
+let two = {d} * {b} + {c}
+answer (cheaper: if one < two then "company one" else "company two", by: abs(one - two))
+A: (cheaper: "{"company one" if d*a < d*b+c else "company two"}", by: {abs(d*a - d*b - c)})
+R: {"Company one" if d*a < d*b+c else "Company two"} is cheaper by {abs(d*a - d*b - c)}.
+R: {abs(d*a - d*b - c)} less with {"company one" if d*a < d*b+c else "company two"}.
+
+=== currency-before-spend
+e = 40..250 / 10
+r = 0.85..0.93 / 0.01
+Q: Bought a jacket for {e} euros at the market. In pounds, using {r:2} pounds to the euro, what did it cost?
+V: answer round({e} * {r}, 2)
+A: {dec(e*r, 2)}
+R: It cost £{dec(e*r, 2):2}.
+R: £{dec(e*r, 2):2}.
+
+=== swiss-prices
+c = 12..38
+r = 1.05..1.12 / 0.01
+Q: Coffee and cake in Zurich came to {c} francs, and a franc is worth {r:2} euros. How many euros?
+V: answer round({c} * {r}, 2)
+A: {dec(c*r, 2)}
+R: That's {dec(c*r, 2):2} euros.
+R: About {dec(c*r, 2):2} euros.
+
+=== round-up-pesos
+p = 1250..9800 / 50
+r = 18..24
+Q: Menu says {p} pesos. What's that in dollars at {r} pesos per dollar?
+V: answer round({p} / {r}, 2)
+A: {dec(p/r, 2)}
+R: {dec(p/r, 2):2} dollars.
+R: It's ${dec(p/r, 2):2}.
+
+=== free-bag-and-fee
+n = 2..5
+L = 23
+f = 30..60
+also: 1
+Q: I get one free bag and have {n} bags. Second bag and up cost {f} each. How much extra?
+V: answer ({n} - 1) * {f}
+A: {(n-1)*f}
+R: Extra is {(n-1)*f}.
+R: You'll pay {(n-1)*f} on top.
+
+=== backpack-load-share
+w = 12..22
+g = 3..5
+t = 9..15
+Q: Pack weighs {w} kg. Group gear is {t} kg and gets split among {g} people. How heavy is my pack with my share?
+V: answer round({w} + {t} / {g}, 1)
+A: {dec(w + Fraction(t,g), 1)}
+R: Your pack is {dec(w + Fraction(t,g), 1)} kg.
+R: About {dec(w + Fraction(t,g), 1)} kg with your share.
+
+=== bus-rows-children
+k = 22..55
+s = 2 | 3
+Q: Coach seats {s} to a row. How many rows do {k} kids fill?
+V: answer ceiling({k} / {s})
+A: {ceil(k/s)}
+R: {ceil(k/s)} rows.
+R: They fill {ceil(k/s)} rows.
+
+=== spare-seats
+k = 31..50
+s = 8 | 9
+if k % s != 0
+Q: {k} of us, vans seat {s}: how many vans, and how many empty seats then?
+V: let vans = ceiling({k} / {s})
+answer (vans: vans, empty: vans * {s} - {k})
+A: (vans: {ceil(k/s)}, empty: {ceil(k/s)*s - k})
+R: {ceil(k/s)} vans, with {ceil(k/s)*s - k} empty seat{ceil(k/s)*s - k:s}.
+R: Take {ceil(k/s)} vans; {ceil(k/s)*s - k} seat{ceil(k/s)*s - k:s} stay empty.
+
+=== ship-cabins-kids
+a = 2..4
+k = 1..3
+pa = 480..790 / 10
+also: 2
+Q: Cruise is {pa} per adult; kids go for half. {a:w} adults and {k:w} kids, what is the cruise?
+V: answer {a} * {pa} + {k} * {pa} / 2
+A: {a*pa + k*pa/2}
+R: The cruise comes to {a*pa + k*pa/2:2}.
+R: {a*pa + k*pa/2:2} for the family.
+
+=== trek-water
+n = 4..12
+l = 2..3
+d = 2..5
+Q: Each of the {n} hikers needs {l} litres a day and we're out for {d} days. How much water to carry in total?
+V: answer {n} * {l} * {d}
+A: {n*l*d}
+R: {n*l*d} litres in all.
+R: You'll carry {n*l*d} litres.
+
+=== early-flight-wakeup
+h = 5..8
+m = 0 | 15 | 30 | 45
+also: 2, 40
+if h * 60 + m - 160 >= 0
+Q: Flight's at {(h*60+m):t} and I must be at the airport two hours early with a forty minute drive. What time do I leave home?
+V: answer time({h}, {m}) - 2 h - 40 min
+A: time({(h*60+m-160)//60}, {(h*60+m-160)%60})
+R: Leave home at {(h*60+m-160):t}.
+R: You need to be out of the door by {(h*60+m-160):T}.
+
+=== daily-spending-limit-over
+b = 600..1500 / 50
+d = 6..14
+s = 90..180
+if b / d != s
+if d * s != b
+Q: Budget {b} dollars, {d} days away, and I tend to spend {s} a day. Will it hold up?
+V: let total = {d} * {s}
+answer (fits: total <= {b}, total: total, left: {b} - total)
+A: (fits: {"true" if d*s <= b else "false"}, total: {d*s}, left: {b - d*s})
+R: {"Yes" if d*s <= b else "No"}, you'd spend {d*s} dollars of the {b}.
+R: {"It holds up" if d*s <= b else "It won't hold up"}: {d*s} dollars needed.
+
+=== minutes-on-the-ferry
+h1 = 9..12
+m1 = 5 | 25 | 45
+h2 = 13..16
+m2 = 15 | 35 | 50
+Q: We boarded at {(h1*60+m1):t} and got off at {(h2*60+m2):t}. How many minutes on the boat?
+V: answer (time({h2}, {m2}) - time({h1}, {m1})) in min
+A: {(h2*60+m2)-(h1*60+m1)} min
+R: {(h2*60+m2)-(h1*60+m1)} minutes.
+R: You were on board for {(h2*60+m2)-(h1*60+m1)} minutes.
+
+=== lunch-then-walk
+p = 6..12
+q = 9..16
+also: 2
+Q: Two sandwiches at {p} and two juices at {q}, lunch before the hike, what does it come to?
+V: answer 2 * {p} + 2 * {q}
+A: {2*p + 2*q}
+R: {2*p + 2*q} for lunch.
+R: Lunch comes to {2*p + 2*q}.
+
+=== snacks-per-day
+k = 4..9
+d = 3..6
+also: 12
+Q: Each kid eats {k} snacks a day, {d} days, and there are twelve kids. Snack count for the trip?
+V: answer {k} * {d} * 12
+A: {k*d*12}
+R: You need {k*d*12} snacks.
+R: {k*d*12} snacks.
+
+=== surf-school-group
+n = 4..9
+p = 35..65
+d = 10 | 15
+Q: Surf lesson is {p} euros each; book {n:w} and get {d} percent off the whole thing. Total?
+V: answer {n} * {p} * (1 - {d}%)
+A: {n*p*(100-d)/100}
+R: {n*p*(100-d)/100:2} euros.
+R: You'd pay {n*p*(100-d)/100:2} euros for the group.
+
+=== whole-trip-km-sum
+a = 120..340 / 10
+b = 80..260 / 10
+c = 150..420 / 10
+Q: Day one {a} km, day two {b} km, day three {c} km. How far overall?
+V: let xs = [{a}, {b}, {c}]
+answer sum(xs)
+A: {a+b+c}
+R: {a+b+c} km altogether.
+R: You covered {a+b+c} km.
+
+=== avg-daily-km-three
+a = 120..340 / 10
+b = 80..260 / 10
+c = 150..420 / 10
+Q: Rode {a}, {b} and {c} kilometres on three days. What's the daily average?
+V: let xs = [{a}, {b}, {c}]
+answer round(mean(xs), 1)
+A: {dec((a+b+c)/3, 1)}
+R: {dec((a+b+c)/3, 1)} km a day on average.
+R: Your average is {dec((a+b+c)/3, 1)} km per day.
+
+=== longest-leg
+a = 120..340 / 10
+b = 80..260 / 10
+c = 150..420 / 10
+Q: Legs of {a}, {b} and {c} km. Which leg's longest and how long is the shortest?
+V: let xs = [{a}, {b}, {c}]
+answer (longest: max(xs), shortest: min(xs))
+A: (longest: {max(a,b,c)}, shortest: {min(a,b,c)})
+R: The longest is {max(a,b,c)} km and the shortest {min(a,b,c)} km.
+R: {max(a,b,c)} km is the longest leg, {min(a,b,c)} km the shortest.
+
+=== please-help-hotel-total
+n = 2..7
+p = 48..99
+Q: Please I pay hotel, {p} euro for one night, I stay {n} nights. How much I pay?
+V: answer {n} * {p}
+A: {n*p}
+R: You pay {n*p} euro.
+R: For {n} nights it is {n*p} euro.
+
+=== child-asks-cost-sweets
+n = 3..9
+p = 2..6
+Q: Dad, at the harbour kiosk each ice cream is {p} pounds and we want {n:w}. How much do you have to pay?
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p} pounds, kiddo.
+R: You have to pay {n*p} pounds.
+
+=== plumber-weekend-lodge
+n = 2..4
+p = 90..150
+also: 10
+Q: Booked a lodge for the missus and me, {n} nights at {p} a night, less my 10% trade card. Cost?
+V: answer {n} * {p} * (1 - 10%)
+A: {n*p*90/100}
+R: It'll cost {n*p*90/100:2}.
+R: {n*p*90/100:2} after your trade card.
+
+=== ten-people-ten-rooms
+p = 7..19
+also: 2
+Q: Sleeping {p} people two to a room, rooms?
+V: answer ceiling({p} / 2)
+A: {ceil(p/2)}
+R: {ceil(p/2)} rooms.
+R: You need {ceil(p/2)} rooms.
+
+=== dozen-eggs-camp
+d = 3..8
+also: 12
+Q: Breakfast for the camp is a dozen eggs a day. {d:w} days, how many eggs?
+V: answer 12 * {d}
+A: {12*d}
+R: {12*d} eggs.
+R: You'll go through {12*d} eggs.
+
+=== thinking-aloud-fuel-cost
+k = 220..640 / 20
+u = 5..8
+p = 1.6..2.0 / 0.05
+also: 100
+Q: Hmm, the cabin is {k} km away, car burns about {u} litres per hundred, petrol is {p:2} a litre... what will the fuel cost me?
+V: answer round({k} / 100 * {u} * {p}, 2)
+A: {dec(Fraction(k*u,100)*p, 2)}
+R: The fuel will cost about {dec(Fraction(k*u,100)*p, 2):2}.
+R: You're looking at {dec(Fraction(k*u,100)*p, 2):2} in fuel.
+
+=== retired-couple-pass
+p = 38..58
+d = 15..25
+also: 2
+Q: Seniors get {d}% off the {p} euro day ticket. We're two pensioners. What do the pair of us pay?
+V: answer 2 * {p} * (1 - {d}%)
+A: {2*p*(100-d)/100}
+R: The two of you pay {2*p*(100-d)/100:2} euros.
+R: {2*p*(100-d)/100:2} euros for both.
+
+=== taxi-two-stops
+a = 12..30
+b = 8..24
+t = 10..15
+Q: Cab to the beach {a}, cab back {b} and a {t}% tip on the whole lot, what's the total spend?
+V: answer round(({a} + {b}) * (1 + {t}%), 2)
+A: {dec((a+b)*(100+t)/100, 2)}
+R: The total is {dec((a+b)*(100+t)/100, 2):2}.
+R: {dec((a+b)*(100+t)/100, 2):2} with the tip.
+
+=== sunday-roaming
+v = 15..30
+h = 2..5
+also: 25
+Q: I rent a scooter, 25 km/h top, I ride {h} hours. Distance?
+V: answer 25 km/h * {h} h
+A: {25*h} km
+R: Up to {25*h} km.
+R: About {25*h} kilometres.
+
+=== snorkel-cost-per-head
+t = 240..560 / 10
+k = 4..8
+Q: Boat charter {t} euro, {k:w} snorkellers, whose share is what?
+V: answer round({t} / {k}, 2)
+A: {dec(t/k, 2)}
+R: {dec(t/k, 2):2} euro each.
+R: Each snorkeller pays {dec(t/k, 2):2} euro.
+
+=== km-left-on-drive
+t = 600..1500 / 50
+d = 150..500 / 50
+Q: {t} km to Lisbon and I've done {d} so far. Remaining?
+V: answer {t} - {d}
+A: {t-d}
+R: {t-d} km to go.
+R: You have {t-d} km left.
+
+=== time-left-on-drive
+t = 300..900 / 60
+d = 60..200 / 20
+v = 80 | 100
+if (t - d) % v == 0
+Q: The trip is {t} km, {d} km are done and I cruise at {v} km/h from here. How many hours remain?
+V: answer ({t} km - {d} km) / {v} km/h in h
+A: {Fraction(t-d, v)} h
+R: {Fraction(t-d, v)} hours to go.
+R: About {Fraction(t-d, v)} hours remain.
+
+=== exchange-leftover-coins
+r = 1.10..1.30 / 0.01
+c = 7..40
+Q: I've {c} pounds in coins I can't use at home. At {r:2} dollars to the pound, what are they worth?
+V: answer round({c} * {r}, 2)
+A: {dec(c*r, 2)}
+R: They're worth ${dec(c*r, 2):2}.
+R: ${dec(c*r, 2):2}.
+
+=== cruise-excursion-split
+e = 40..90
+n = 2..5
+k = 2..4
+also: 2
+Q: Excursion tickets are {e} each. There are {n:w} adults and {k:w} teens, teens pay half. Total?
+V: answer {n} * {e} + {k} * {e} / 2
+A: {n*e + k*e/2}
+R: {n*e + k*e/2:2} in total.
+R: The tickets cost {n*e + k*e/2:2}.
+
+=== tent-pegs-and-poles
+t = 2..6
+also: 8, 4
+Q: A tent needs 8 pegs and 4 poles, we pitch {t:w} tents. How many pegs and poles together?
+V: answer {t} * (8 + 4)
+A: {t*12}
+R: {t*12} pieces in all.
+R: You need {t*12} pegs and poles together.
+
+=== kayak-hire-hours
+h = 2..6
+p = 9..16
+k = 2..4
+Q: Kayaks are {p} an hour. {k:w} kayaks for {h} hours: what do we owe?
+V: answer {k} * {h} * {p}
+A: {k*h*p}
+R: You owe {k*h*p}.
+R: {k*h*p} altogether.
+
+=== bike-tour-days-needed
+d = 300..900 / 50
+k = 60..90 / 10
+Q: I can manage {k} km a day on the bike. How many days for {d} km?
+V: answer ceiling({d} / {k})
+A: {ceil(d/k)}
+R: {ceil(d/k)} days.
+R: It will take {ceil(d/k)} days.
+
+=== room-share-three-ways
+r = 90..180
+n = 3..5
+also: 2
+Q: Room costs {r} per night for {n} friends. If two nights, each person's share?
+V: answer round(2 * {r} / {n}, 2)
+A: {dec(2*r/n, 2)}
+R: {dec(2*r/n, 2):2} each.
+R: Each friend pays {dec(2*r/n, 2):2}.
+
+=== rail-pass-compare
+d = 3..8
+pd = 52..80
+pw = 190..280
+if d * pd != pw
+Q: Rail pass is {pw} for the week, single day tickets {pd}. I'll travel {d} days. Which is better and by how much?
+V: let daily = {d} * {pd}
+answer (cheaper: if daily < {pw} then "day tickets" else "week pass", by: abs(daily - {pw}))
+A: (cheaper: "{"day tickets" if d*pd < pw else "week pass"}", by: {abs(d*pd - pw)})
+R: The {"day tickets" if d*pd < pw else "week pass"} is cheaper by {abs(d*pd - pw)}.
+R: {abs(d*pd - pw)} cheaper with the {"day tickets" if d*pd < pw else "week pass"}.
+
+=== check-in-gap
+h1 = 14..16
+h2 = 9..11
+Q: Check-in opens at {h1}:00 and we reach the hotel at {h2}:00 in the morning. How long do we wait, in hours?
+V: answer (time({h1}, 0) - time({h2}, 0)) in h
+A: {h1 - h2} h
+R: A wait of {h1 - h2} hours.
+R: You wait {h1 - h2} hours.
+
+=== time-zones-lag
+h = 10..20
+d = 5 | 6 | 8
+Q: It's {h}:00 at home. New York is {d} hours behind. What time is it there?
+V: answer time({h}, 0) - {d} h
+A: time({h-d}, 0)
+R: It's {(h-d)*60:T} in New York.
+R: {(h-d)*60:T} there.
+
+=== memory-card-photos
+p = 120..400 / 10
+d = 5..12
+Q: We take about {p} photos a day for {d} days, so how many photos is that in total?
+V: answer {p} * {d}
+A: {p*d}
+R: {p*d} photos in total.
+R: Roughly {p*d} photos.
+
+=== holiday-weekday-start
+k = 40..110
+let dd = date(2026, 6, 1) + days(k)
+Q: Which day of the week is {dd}? We fly then.
+V: answer weekday({dd})
+A: {weekday(dd)}
+R: {weekday(dd):c}.
+R: That's a {weekday(dd):c}.
+
+=== last-day-of-trip
+n = 7 | 10 | 14
+also: 1
+Q: We set off on 14 July 2026 for {n} days and the first day counts. Which date is the last day?
+V: answer date(2026, 7, 14) + {n} days - 1 day
+A: date(2026, 7, {14+n-1})
+R: The last day is {date(2026,7,14)+days(n-1)}.
+R: You're back on {date(2026,7,14)+days(n-1)}.
+
+=== hostel-twelve-bunks
+b = 12 | 16 | 20
+g = 5..30
+if g != b
+Q: Dorm has {b} bunks and {g} backpackers turn up. Does everyone get a bed?
+V: answer (fits: {g} <= {b}, people: {g}, beds: {b})
+A: (fits: {"true" if g <= b else "false"}, people: {g}, beds: {b})
+R: {"Yes" if g <= b else "No"}, {g} people and {b} beds.
+R: {"Everyone gets a bed" if g <= b else "Not everyone gets a bed"}: {g} people for {b} bunks.
+
+=== share-of-petrol-two-ways
+t = 70..150
+also: 2
+Q: Petrol cost {t}. Tom drove, so Ana and Raj each pay half of it and Tom pays nothing. What does Ana pay?
+V: answer {t} / 2
+A: {Fraction(t,2)}
+R: Ana pays {Fraction(t,2)}.
+R: {Fraction(t,2)} is Ana's part.
+
+=== exchange-and-tip-abroad
+b = 60..160
+r = 1.08..1.15 / 0.01
+Q: Dinner bill in Paris was {b} euros. Home currency is the pound at {r:2} euros per pound. In pounds, what is it?
+V: answer round({b} / {r}, 2)
+A: {dec(b/r, 2)}
+R: That's £{dec(b/r, 2):2}.
+R: About £{dec(b/r, 2):2}.
+
+=== extra-fee-per-kilo
+w = 24..32
+f = 7..14
+also: 23
+Q: {f} euros per extra kilo above 23, and my bag is {w} kilos. What do I pay?
+V: answer ({w} - 23) * {f}
+A: {(w-23)*f}
+R: {(w-23)*f} euros.
+R: You pay {(w-23)*f} euros.
+
+=== wait-train-connection
+h = 9..16
+m = 5 | 15 | 25 | 35 | 45
+h2 = 1..3
+Q: Train gets in at {(h*60+m):t}; the connection goes {h2:w} hours later. When is the connection?
+V: answer time({h}, {m}) + {h2} h
+A: time({(h*60+m+h2*60)//60}, {(h*60+m+h2*60)%60})
+R: Your connection leaves at {(h*60+m+h2*60):t}.
+R: {(h*60+m+h2*60):T}.
+
+=== roommates-split-uneven
+r = 800..1500 / 50
+Q: Rent for the ski chalet is {r}. I take the big room so I pay 60%, my friend pays the rest. What's my friend's part?
+V: answer {r} * (1 - 60%)
+A: {r*40/100}
+R: Your friend pays {r*40/100:2}.
+R: {r*40/100:2} for your friend.
+
+=== bundle-flight-hotel
+f = 120..320 / 10
+h = 60..130
+n = 3..6
+c = 2..4
+Q: Return flight {f} per person, hotel {h} per room per night. {c:w} travellers share a room for {n} nights. Trip total?
+V: answer {c} * {f} + {n} * {h}
+A: {c*f + n*h}
+R: The trip comes to {c*f + n*h}.
+R: {c*f + n*h} in all, flights and hotel.
+
+=== gelato-tour
+n = 3..12
+p = 2.5..4.5 / 0.5
+Q: {n} scoops at {p:2} each, what do I owe the gelato man?
+V: answer {n} * {p}
+A: {n*p}
+R: You owe {n*p:2}.
+R: {n*p:2} please.
+
+=== pay-in-two-currencies
+e = 25..80
+also: 3
+Q: I paid {e} euros in cash and then 3 times as much by card, all euros. What did I pay in total?
+V: answer {e} + 3 * {e}
+A: {4*e}
+R: {4*e} euros in total.
+R: Cash and card together come to {4*e} euros.
+
+=== luggage-three-people-limit
+a = 17..25
+b = 17..25
+c = 17..25
+L = 20 | 23
+if L not in (a, b, c)
+if sum(1 for x in (a,b,c) if x > L) != 1
+Q: Our bags weigh {a} kg, {b} kg and {c} kg and {L} kg is the limit for each. How many are over?
+V: let xs = [{a}, {b}, {c}]
+answer count x in xs where x > {L}
+A: {sum(1 for x in (a,b,c) if x > L)}
+R: {sum(1 for x in (a,b,c) if x > L)} over the limit.
+R: That's {sum(1 for x in (a,b,c) if x > L)} bag{sum(1 for x in (a,b,c) if x > L):s} over.
+
+=== resort-fee-flat
+n = 4..10
+p = 90..170
+f = 18..35
+Q: Resort: {p} per night plus a {f} daily resort fee, {n} nights, what's the bill?
+V: answer {n} * ({p} + {f})
+A: {n*(p+f)}
+R: The bill is {n*(p+f)}.
+R: {n*(p+f)} for the stay.
+
+=== group-meal-per-head
+b = 180..420 / 10
+n = 6..14
+t = 10 | 15 | 20
+Q: Dinner for {n:w} came to {b}, tip of {t}% on top and share equally. Per head?
+V: answer round({b} * (1 + {t}%) / {n}, 2)
+A: {dec(b*(100+t)/100/n, 2)}
+R: {dec(b*(100+t)/100/n, 2):2} each.
+R: Each person puts in {dec(b*(100+t)/100/n, 2):2}.
+
+=== twin-rooms-families
+a = 2..4
+k = 2..5
+also: 2
+Q: {a:w} parents and {k:w} children want rooms with at most two people each. Rooms?
+V: answer ceiling(({a} + {k}) / 2)
+A: {ceil((a+k)/2)}
+R: {ceil((a+k)/2)} rooms.
+R: You'll need {ceil((a+k)/2)} rooms.
+
+=== time-to-pitch
+h = 15..18
+m = 10 | 30 | 50
+also: 21
+Q: Camp rules say no arrivals after 9 pm. We'll reach at {(h*60+m):t}. How long until the cut off, in hours and minutes?
+V: let gap = time(21, 0) - time({h}, {m})
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(1260-h*60-m)//60}, minutes: {(1260-h*60-m)%60} min)
+R: You have {(1260-h*60-m)//60} hours and {(1260-h*60-m)%60} minutes to spare.
+R: {(1260-h*60-m)//60} h {(1260-h*60-m)%60} min before the cut off.
+
+=== duty-free-limit
+b = 2..6
+p = 14..30
+Q: Bought {b:w} bottles in duty free at {p} euros a bottle. What did that cost?
+V: answer {b} * {p}
+A: {b*p}
+R: {b*p} euros.
+R: That cost you {b*p} euros.
+
+=== fast-ferry-vs-slow
+f = 45..70
+s = 25..40
+also: 6
+Q: Slow ferry costs {s}, the fast one {f}. How much more is it for fast boat for six people?
+V: answer 6 * ({f} - {s})
+A: {6*(f-s)}
+R: {6*(f-s)} more.
+R: It costs {6*(f-s)} extra for the six of you.
+
+=== group-photo-print
+n = 15..60
+also: 3
+Q: Prints cost 3 euros each and we want one for each of the {n} friends on the tour. How much?
+V: answer {n} * 3
+A: {n*3}
+R: {n*3} euros.
+R: That's {n*3} euros for the prints.
+
+=== share-hostel-nightly-person
+t = 120..330 / 6
+n = 2..4
+k = 3..6
+Q: Hostel room: {t} for the night. {k} of us in it, staying {n} nights. What does each person pay in all?
+V: answer round({n} * {t} / {k}, 2)
+A: {dec(n*t/k, 2)}
+R: {dec(n*t/k, 2):2} each for the whole stay.
+R: Per person it's {dec(n*t/k, 2):2} over the {n} nights.
+
+=== long-haul-hours
+h1 = 8..12
+h2 = 5..9
+also: 24
+Q: Flight departs {h1}:00 and lands {h2}:00 the next day. Flight duration in hours?
+V: answer (time({h2}, 0) - time({h1}, 0) + 24 h) in h
+A: {h2 + 24 - h1} h
+R: {h2 + 24 - h1} hours in the air, give or take.
+R: It's a {h2 + 24 - h1} hour flight.
+
+=== airport-train-minutes
+h = 10..20
+m = 5 | 20 | 50
+d = 25..55 / 5
+Q: I reach the airport train station at {(h*60+m):t} and the ride takes {d} min. Arrive when?
+V: answer time({h}, {m}) + {d} min
+A: time({(h*60+m+d)//60}, {(h*60+m+d)%60})
+R: You arrive at {(h*60+m+d):t}.
+R: {(h*60+m+d):T}.
+
+=== resort-towels
+n = 6..20
+c = 5 | 8 | 10
+Q: Hotel fines {c} euros for every towel that goes missing, and we lost {n}. What do we owe?
+V: answer {n} * {c}
+A: {n*c}
+R: You owe {n*c} euros.
+R: {n*c} euros for the towels.
+
+=== daily-and-trip-total-km
+d = 8..20
+k = 140..380 / 10
+also: 7
+Q: Driving {k} km each day for {d} days. In total, and how many full weeks and spare days is that?
+V: answer (total: {d} * {k}, weeks: {d} div 7, left: {d} mod 7)
+A: (total: {d*k}, weeks: {d//7}, left: {d%7})
+R: {d*k} km in all, {d//7} weeks and {d%7} days.
+R: You drive {d*k} km, which is {d//7} weeks and {d%7} days.
+
+=== lift-queue-time
+q = 15..45
+p = 12..30
+Q: Queue of {q} minutes for the lift, ride up is {p} minutes. Time from queue start to the top?
+V: answer {q} min + {p} min
+A: {q+p} min
+R: {q+p} minutes.
+R: {q+p} minutes door to door.
+
+=== ski-hire-week-split
+h = 150..260 / 10
+k = 3..6
+Q: Ski hire is {h} for the week and {k:w} of us hired the same kit. Total?
+V: answer {k} * {h}
+A: {k*h}
+R: {k*h} for the lot.
+R: The ski hire comes to {k*h}.
+
+=== currency-rate-both-ways
+r = 1.12..1.20 / 0.01
+e = 100..400 / 50
+Q: Rate: 1 pound is {r:2} euros. If I give the exchange office {e} pounds, how many euros do I get?
+V: answer {e} * {r}
+A: {e*r}
+R: You get {e*r:2} euros.
+R: {e*r:2} euros.
+
+=== group-leader-free
+n = 20..45
+p = 14..30
+also: 10
+if n % 10 != 0
+Q: Gallery lets one person in every ten go free, so {n} people means {n//10} free. Tickets are {p}. What does the group pay?
+V: answer ({n} - {n} div 10) * {p}
+A: {(n - n//10)*p}
+R: {(n - n//10)*p} in total.
+R: The group pays {(n - n//10)*p}.
+
+=== vineyard-tour-tasting
+n = 4..9
+p = 18..32
+d = 2..5
+also: 1
+Q: Wine tour is {p} euros a head. I am treating {d:w} friends and paying for myself too. Tour cost?
+V: answer ({d} + 1) * {p}
+A: {(d+1)*p}
+R: {(d+1)*p} euros for the tour.
+R: The tour is {(d+1)*p} euros.
+
+=== sun-cream-bottles
+n = 3..8
+d = 5..14
+also: 4
+Q: A bottle lasts four days for one person; {n:w} people, {d} days. Bottles to buy?
+V: answer ceiling({n} * {d} / 4)
+A: {ceil(n*d/4)}
+R: Buy {ceil(n*d/4)} bottles.
+R: {ceil(n*d/4)} bottles will do.
+
+=== hotel-with-city-tax-percent
+n = 2..6
+p = 80..190
+t = 5 | 7 | 10
+Q: Room's {p} a night, {n:w} nights, and then {t}% city tax gets added to everything. Final amount?
+V: answer round({n} * {p} * (1 + {t}%), 2)
+A: {dec(n*p*(100+t)/100, 2)}
+R: The final amount is {dec(n*p*(100+t)/100, 2):2}.
+R: {dec(n*p*(100+t)/100, 2):2} with tax.
+
+=== number-of-nights-solved
+t = 400..1200 / 20
+p = 80 | 100 | 120 | 160
+if t % p == 0
+Q: Spent {t} at {p} a night on the hotel. How many nights did we stay?
+V: answer solve {p} * n = {t} for n
+A: n = {t//p}
+R: You stayed {t//p} nights.
+R: That was {t//p} nights.
+
+=== group-size-from-cost
+k = 3..8
+p = 25..45
+if k > 2
+Q: Our group paid {k*p} euros for the tour at {p} each. How many were we?
+V: answer solve {p} * g = {k*p} for g
+A: g = {k}
+R: There were {k} of you.
+R: {k:c} people in the group.
+
+=== reverse-rate-find
+e = 2 | 4 | 5 | 10
+d = 10..40
+Q: I paid {d*e} kroner for a thing the guide said cost {d} euros. What rate did I get, kroner per euro?
+V: answer {d * e} / {d}
+A: {e}
+R: A rate of {e} kroner per euro.
+R: {e} kroner to the euro.
+
+=== friends-share-trip-sum
+a = 100..250
+b = 100..250
+c = 100..250
+also: 3
+Q: Three of us paid {a}, {b} and {c} for things on the trip. If we share all costs equally, how much does each end up paying?
+V: answer round(({a} + {b} + {c}) / 3, 2)
+A: {dec((a+b+c)/3, 2)}
+R: Each of you ends up paying {dec((a+b+c)/3, 2):2}.
+R: {dec((a+b+c)/3, 2):2} a head.
+
+=== who-owes-most
+a = 90..250
+b = 90..250
+c = 90..250
+if a != b and b != c and a != c
+Q: Zoe paid {a} for the van, Max {b} for the tolls and Eli {c} for the food. Who paid the most and how much was that?
+V: let paid = {{"Zoe": {a}, "Max": {b}, "Eli": {c} }}
+let top = max(values(paid))
+answer (who: first([p for p in keys(paid) where get(paid, p) = top]), paid: top)
+A: (who: "{"Zoe" if a == max(a,b,c) else ("Max" if b == max(a,b,c) else "Eli")}", paid: {max(a,b,c)})
+R: {"Zoe" if a == max(a,b,c) else ("Max" if b == max(a,b,c) else "Eli")} paid the most, {max(a,b,c)}.
+R: It was {"Zoe" if a == max(a,b,c) else ("Max" if b == max(a,b,c) else "Eli")}, with {max(a,b,c)}.
+
+=== speed-trains
+d = 240..480 / 40
+h = 2..4
+Q: High speed train covers {d} km in {h} hours; how fast does it go in km/h?
+V: answer round({d} km / {h} h / 1 km/h, 1)
+A: {dec(Fraction(d,h), 1)}
+R: {dec(Fraction(d,h), 1)} km/h.
+R: It travels at {dec(Fraction(d,h), 1)} km/h.
+
+=== bank-holiday-weekend
+d = 0..20
+let b = date(2026, 5, 25) + days(d)
+if d != 0
+Q: Bank holiday Monday is 25 May 2026. Our trip starts {d} days later, which weekday is that?
+V: answer weekday(date(2026, 5, 25) + {d} days)
+A: {weekday(b)}
+R: It's a {weekday(b):c}.
+R: {weekday(b):c}.
+
+=== two-week-holiday-end
+d = 9..21
+Q: Our holiday starts 4 July 2026 and runs {d} days. What's the date at the end?
+V: answer date(2026, 7, 4) + {d} days
+A: date(2026, 7, {4+d})
+R: You end on {date(2026,7,4)+days(d)}.
+R: That brings you to {date(2026,7,4)+days(d)}.
+
+=== leave-days-between
+y = 2026
+a = 3..9
+Q: How many days is it from 1 August {y} to {a} August {y}?
+V: answer date({y}, 8, {a}) - date({y}, 8, 1)
+A: {a-1} days
+R: {a-1} days.
+R: There are {a-1} days between those dates.
+
+=== car-shared-days
+d = 5..12
+p = 30..58
+k = 3..5
+Q: Share a hire car {p} per day for {d} days between {k:w} friends. Each?
+V: answer round({d} * {p} / {k}, 2)
+A: {dec(d*p/k, 2)}
+R: {dec(d*p/k, 2):2} each.
+R: Each friend owes {dec(d*p/k, 2):2}.
+
+=== parking-hours
+h = 3..9
+p = 2..4
+also: 20
+Q: car park charges {p} euros an hour, we left the car {h} hours, and the day max is 20. what do we pay
+V: answer min({h} * {p}, 20)
+A: {min(h*p, 20)}
+R: You pay {min(h*p, 20)} euros.
+R: {min(h*p, 20)} euros.
+
+=== tolls-both-ways
+t = 6..18
+n = 2..4
+also: 2
+Q: Each toll booth charges {t} euros and we pass {n:w} of them on the way there and {n:w} again on the way back. Total in tolls?
+V: answer 2 * {n} * {t}
+A: {2*n*t}
+R: {2*n*t} euros in tolls.
+R: You'll pay {2*n*t} euros at the booths.
+
+=== petrol-station-change
+b = 50 | 100
+p = 38..92
+Q: Handed over {b} for petrol that cost {p}. Change please?
+V: answer {b} - {p}
+A: {b-p}
+R: Your change is {b-p}.
+R: {b-p} back to you.
+
+=== passport-photos-booth
+n = 3..8
+p = 5..9
+Q: Photo booth at the station charges {p} per strip. {n:w} family members each need a strip.
+V: answer {n} * {p}
+A: {n*p}
+R: {n*p} altogether.
+R: The booth will take {n*p} from you.
+
+=== beach-umbrella-hire
+d = 3..10
+p = 9..18
+Q: An umbrella with two loungers is {p} a day for the set. What does it cost for {d} days?
+V: answer {d} * {p}
+A: {d*p}
+R: {d*p} for the {d} days.
+R: It costs {d*p}.
+
+=== trip-fund-weeks
+t = 1200..3000 / 100
+w = 8..20
+Q: Saving {t} for the trip over {w} weeks, same amount each week. Weekly deposit?
+V: answer round({t} / {w}, 2)
+A: {dec(t/w, 2)}
+R: Put away {dec(t/w, 2):2} a week.
+R: {dec(t/w, 2):2} each week.
+
+=== percent-of-trip-spent
+t = 800..2000 / 100
+s = 200..700 / 50
+also: 100
+Q: Spent {s} out of a {t} budget so far. What percent is that?
+V: answer round({s} / {t} * 100, 1)
+A: {dec(Fraction(s*100,t), 1)}
+R: You've used {dec(Fraction(s*100,t), 1)}% of the budget.
+R: {dec(Fraction(s*100,t), 1)} percent gone.
+
+=== room-upgrade-price
+p = 90..160
+u = 20 | 25 | 30
+n = 2..5
+Q: Suite is {u}% dearer than the {p} euro standard room per night. {n:w} nights in the suite?
+V: answer {n} * {p} * (1 + {u}%)
+A: {n*p*(100+u)/100}
+R: {n*p*(100+u)/100:2} euros.
+R: The suite will cost {n*p*(100+u)/100:2} euros.
+
+=== chance-pick-seat-window
+w = 4 | 6 | 8
+t = 20..36
+if w < t
+Q: Plane has {t} seats and {w} are window seats; if I get a random one what's the chance it's a window? Give the chance as a fraction.
+V: answer {w} / {t}
+A: {Fraction(w,t)}
+R: The chance is {Fraction(w,t)}.
+R: It is {Fraction(w,t)}.
+
+=== farm-stay-weekend
+n = 2..3
+p = 75..130
+a = 2..4
+c = 1..3
+Q: Farm stay charges {p} per adult per night, children are free. {a:w} adults, {c:w} child{c:s}, {n:w} nights. Cost?
+V: answer {a} * {n} * {p}
+A: {a*n*p}
+R: It will cost {a*n*p}.
+R: Children free, so {a*n*p} for the adults.
+
+=== kms-in-three-days-miles
+a = 90..180 / 10
+b = 70..160 / 10
+Q: Day one {a} miles, day two {b} miles. Total in kilometres, to 1 decimal?
+V: answer round(({a} mi + {b} mi) / 1 km, 1)
+A: {dec(Fraction((a+b)*1609344, 1000000), 1)}
+R: {dec(Fraction((a+b)*1609344, 1000000), 1)} km in total.
+R: That's {dec(Fraction((a+b)*1609344, 1000000), 1)} kilometres.
+
+=== fuel-tank-full-cost
+c = 35..60
+p = 1.5..1.9 / 0.05
+Q: Filling an empty {c} litre tank at {p:2} a litre, what's the cost?
+V: answer round({c} * {p}, 2)
+A: {dec(c*p, 2)}
+R: A full tank costs {dec(c*p, 2):2}.
+R: {dec(c*p, 2):2} to fill her up.
+
+=== group-tickets-for-show
+n = 8..30
+p = 24..60
+also: 3
+Q: The group has {n} people and every ticket is {p}, but there's a booking fee of 3 per ticket. What's the total?
+V: answer {n} * ({p} + 3)
+A: {n*(p+3)}
+R: Total is {n*(p+3)}.
+R: {n*(p+3)} including the fees.
+
+=== how-long-the-queue
+p = 40..180 / 10
+r = 4..10
+Q: {p} people ahead of us and the gate lets {r} through every minute. How long's the wait?
+V: answer round({p} / {r}, 1)
+A: {dec(p/r, 1)}
+R: Roughly {dec(p/r, 1)} minutes.
+R: About {dec(p/r, 1)} minutes in the queue.
+
+=== trip-pound-to-krona
+g = 50..300 / 10
+r = 12..14
+Q: I'm taking {g} pounds to Sweden and kronor are {r} to the pound, how many kronor will I get?
+V: answer {g} * {r}
+A: {g*r}
+R: {g*r} kronor.
+R: You'll get {g*r:,} kronor.
+
+=== suitcase-count-per-car
+p = 5..8
+b = 2 | 3
+c = 4..6
+Q: {p} passengers each with {b} bags, and the car boot takes {c} bags. Do all the bags go in the boot?
+V: answer (fits: {p} * {b} <= {c}, bags: {p} * {b})
+A: (fits: {"true" if p*b <= c else "false"}, bags: {p*b})
+R: {"Yes" if p*b <= c else "No"}, there are {p*b} bags.
+R: {"They fit" if p*b <= c else "They don't fit"}: {p*b} bags for a boot of {c}.
+
+=== night-train-berths
+g = 7..24
+b = 4 | 6
+Q: Sleeper compartments have {b} berths. {g} in the party. Compartments to book?
+V: answer ceiling({g} / {b})
+A: {ceil(g/b)}
+R: {ceil(g/b)} compartments.
+R: Book {ceil(g/b)} compartments.
+
+=== free-lunch-deal
+n = 2..9
+p = 7..15
+also: 4
+Q: Every fourth lunch is free at the bar. I'd like {n} lunches at {p} each, and I don't want to count: what does it come to?
+V: answer ({n} - {n} div 4) * {p}
+A: {(n - n//4)*p}
+R: {(n - n//4)*p} for the lunches.
+R: You'd pay {(n - n//4)*p}.
+
+=== after-the-promo-code
+t = 300..900 / 25
+c = 20..50 / 5
+Q: Promo code takes {c} off a {t} booking. Final price?
+V: answer {t} - {c}
+A: {t-c}
+R: You pay {t-c}.
+R: {t-c} after the code.
+
+=== cheaper-per-person-trip
+a = 280..520 / 10
+b = 300..560 / 10
+n = 3..6
+m = 4..8
+if a / n != b / m
+Q: Tour A is {a} for {n} people, tour B is {b} for {m} people. Which is cheaper per person, and by how much?
+V: let pa = {a} / {n}
+let pb = {b} / {m}
+answer (cheaper: if pa < pb then "tour A" else "tour B", by: round(abs(pa - pb), 2))
+A: (cheaper: "{"tour A" if a/n < b/m else "tour B"}", by: {dec(abs(Fraction(a,n) - Fraction(b,m)), 2)})
+R: {"Tour A" if a/n < b/m else "Tour B"} is cheaper per person, by {dec(abs(Fraction(a,n) - Fraction(b,m)), 2):2}.
+R: {dec(abs(Fraction(a,n) - Fraction(b,m)), 2):2} less each with {"tour A" if a/n < b/m else "tour B"}.
+
+=== day-trip-return-time
+h = 7..9
+m = 10 | 25 | 40
+t = 6..9
+also: 45
+Q: Bus out at {(h*60+m):t}, then {t:w} hours on the island and 45 minutes back. Home time?
+V: answer time({h}, {m}) + {t} h + 45 min
+A: time({(h*60+m+t*60+45)//60}, {(h*60+m+t*60+45)%60})
+R: You're home at {(h*60+m+t*60+45):T}.
+R: Back by {(h*60+m+t*60+45):T}.
+
+=== ride-speed-round
+d = 35..90
+h = 2..5
+Q: Cycled {d} km in {h} hours, average speed to one decimal?
+V: answer round({d} km / {h} h / 1 km/h, 1)
+A: {dec(Fraction(d,h), 1)}
+R: {dec(Fraction(d,h), 1)} km/h.
+R: About {dec(Fraction(d,h), 1)} km an hour.
+
+=== friends-and-single-rooms
+f = 3..8
+p = 45..95
+Q: Everyone wants a single room at {p} a night, {f:w} of us, just one night. Cost?
+V: answer {f} * {p}
+A: {f*p}
+R: {f*p} for one night.
+R: That makes {f*p}.
+
+=== ice-axe-hire
+n = 2..6
+d = 2..5
+p = 6..12
+Q: {n:w} climbers hire an ice axe each for {d} days, {p} euros a day per axe.
+V: answer {n} * {d} * {p}
+A: {n*d*p}
+R: {n*d*p} euros.
+R: The hire adds up to {n*d*p} euros.
+
+=== campfire-wood-bundles
+p = 4..9
+n = 2..5
+d = 3..6
+Q: We burn {n} bundles of firewood a night; they are {p} each. {d:w} nights, wood bill?
+V: answer {n} * {d} * {p}
+A: {n*d*p}
+R: {n*d*p} for the wood.
+R: Wood will cost {n*d*p}.
+
+=== holiday-photos-album
+n = 120..400 / 20
+pp = 20..40
+Q: {n} photos, album page holds {pp}. How many pages?
+V: answer ceiling({n} / {pp})
+A: {ceil(n/pp)}
+R: {ceil(n/pp)} pages.
+R: You need {ceil(n/pp)} album pages.
+
+=== dollar-to-euro-hotel
+d = 90..260 / 10
+r = 0.88..0.96 / 0.01
+Q: The hotel quotes {d} dollars a night. I need euros: a dollar gets {r:2} euros. What's the night in euros?
+V: answer round({d} * {r}, 2)
+A: {dec(d*r, 2)}
+R: {dec(d*r, 2):2} euros a night.
+R: One night is {dec(d*r, 2):2} euros.
+
+=== extra-days-no-hidden
+a = 7 | 10 | 14
+x = 1..4
+p = 85..150
+Q: Villa is {p} a day. We booked {a} days but want to add {x:w} more. New total?
+V: answer ({a} + {x}) * {p}
+A: {(a+x)*p}
+R: The new total is {(a+x)*p}.
+R: {(a+x)*p} once the extra days are on.
+
+=== rest-day-per-week
+d = 12..40
+also: 7
+Q: Resting every seventh day of a {d} day hike, how many rest days? Count only whole weeks.
+V: answer {d} div 7
+A: {d//7}
+R: {d//7} rest days.
+R: You'd rest {d//7} times.
+
+=== backpack-snack-weights
+a = 150..400 / 50
+n = 6..14
+Q: Snack bars weigh {a} g each in the pack and I carry {n}. Weight in kilograms?
+V: answer {a} g * {n} in kg
+A: {Fraction(a*n, 1000)} kg
+R: The bars weigh {Fraction(a*n,1000)} kg.
+R: {Fraction(a*n,1000)} kg of bars.
+
+=== mountain-temp-drop
+t = 20..32
+Q: Valley is {t} degrees C. How much is that in Fahrenheit?
+V: answer {t} degC in degF
+A: {Fraction(t*9,5)+32} degF
+R: {Fraction(t*9,5)+32} degrees Fahrenheit.
+R: That is {Fraction(t*9,5)+32}°F.
+
+=== stops-per-driver
+d = 600..1200 / 100
+s = 150 | 200 | 300
+also: 1
+if d % s != 0
+Q: With a break needed every {s} km, how many stops on a {d} km drive? Don't count the arrival.
+V: answer ceiling({d} / {s}) - 1
+A: {ceil(d/s) - 1}
+R: {ceil(d/s) - 1} stops.
+R: You'll stop {ceil(d/s) - 1} times.
+
+=== gondola-and-lunch
+a = 3..6
+g = 18..32
+l = 14..26
+Q: gondola {g} euro a head and a mountain lunch {l} a head, {a:w} people. The day's total?
+V: answer {a} * ({g} + {l})
+A: {a*(g+l)}
+R: The day comes to {a*(g+l)} euros.
+R: {a*(g+l)} euros, gondola and lunch together.
+
+=== borrowed-tent-share
+t = 90..240 / 10
+k = 3..6
+Q: Tent hire is {t}, we've {k} people in the party, who splits it equally. My bit?
+V: answer round({t} / {k}, 2)
+A: {dec(t/k, 2)}
+R: Your bit is {dec(t/k, 2):2}.
+R: {dec(t/k, 2):2}.
+
+=== extra-hour-flight-delay
+h = 10..20
+m = 5 | 20 | 35 | 50
+d = 2..4
+also: 15
+if h * 60 + m + d * 60 + 15 < 1440
+Q: Plane was due at {(h*60+m):t} but it's running {d:w} hours and a quarter late. New arrival?
+V: answer time({h}, {m}) + {d} h + 15 min
+A: time({(h*60+m+d*60+15)//60}, {(h*60+m+d*60+15)%60})
+R: It now arrives at {((h*60+m+d*60+15)%1440):t}.
+R: Expect it at {((h*60+m+d*60+15)%1440):T}.
+
+=== kids-and-a-half
+k = 3..7
+p = 18..34
+also: 2
+Q: Zip wire is {p} for adults, half for kids, we have {k} kids; what do the kids pay all together?
+V: answer {k} * {p} / 2
+A: {Fraction(k*p, 2)}
+R: The kids pay {dec(Fraction(k*p,2),2):2} together.
+R: {dec(Fraction(k*p,2),2):2} for the children.
+
+=== train-seat-fit-three-rows
+p = 7..16
+also: 4
+Q: Table seats of four on the train, {p} of us. How many tables do we take up?
+V: answer ceiling({p} / 4)
+A: {ceil(p/4)}
+R: {ceil(p/4)} tables.
+R: You take up {ceil(p/4)} tables.
+
+=== pay-per-night-from-total
+t = 540..1200 / 20
+n = 4..9
+if t % n == 0
+Q: The whole stay was {t}, which was {n} nights. Nightly price please
+V: answer {t} / {n}
+A: {t//n}
+R: {t//n} per night.
+R: A night cost {t//n}.
+
+=== heavy-box-post-home
+w = 3..9
+r = 4..9
+Q: Posting souvenirs home costs {r} euros a kilo and the parcel is {w} kilos. What will it be?
+V: answer {w} * {r}
+A: {w*r}
+R: {w*r} euros.
+R: Postage comes to {w*r} euros.
+
+=== taxi-vs-bus-airport
+t = 40..70
+b = 5..12
+n = 2..5
+if t != n * b
+Q: Taxi to the airport is {t} flat; bus is {b} per person. For {n:w} people, which is cheaper and by how much?
+V: let bus = {n} * {b}
+answer (cheaper: if bus < {t} then "bus" else "taxi", by: abs(bus - {t}))
+A: (cheaper: "{"bus" if n*b < t else "taxi"}", by: {abs(n*b - t)})
+R: The {"bus" if n*b < t else "taxi"} is cheaper by {abs(n*b - t)}.
+R: Take the {"bus" if n*b < t else "taxi"}, it saves {abs(n*b - t)}.
+
+=== rooms-and-cars-vacancy
+g = 9..31
+r = 4 | 5
+if g % r != 0
+Q: We are {g}, and a car holds {r} people. How many cars fill up completely, and how many people are left over for one more car?
+V: answer (full: {g} div {r}, left: {g} mod {r})
+A: (full: {g//r}, left: {g%r})
+R: {g//r} full cars and {g%r} people left for another.
+R: Fill {g//r} cars; {g%r} still need a lift.
+
+=== hours-minutes-night-ferry
+h = 21..23
+m = 10 | 30 | 50
+e = 5..7
+also: 15, 24
+Q: Overnight ferry sails {(h*60+m):t} and docks {e}:15 the next morning. How many hours and minutes?
+V: let gap = time({e}, 15) - time({h}, {m}) + 24 h
+answer (hours: floor(gap / 1 h), minutes: gap mod 1 h)
+A: (hours: {(e*60+15+1440-h*60-m)//60}, minutes: {(e*60+15+1440-h*60-m)%60} min)
+R: {(e*60+15+1440-h*60-m)//60} hours and {(e*60+15+1440-h*60-m)%60} minutes.
+R: The crossing lasts {(e*60+15+1440-h*60-m)//60} h {(e*60+15+1440-h*60-m)%60} min.
+
+=== price-after-sale-weekend
+p = 120..360 / 10
+d = 20 | 30 | 40
+Q: Weekend city break normally {p} euros, with {d}% off. How much cheaper is that?
+V: answer {d}% * {p}
+A: {p*d/100}
+R: It's {p*d/100:2} euros cheaper.
+R: You save {p*d/100:2} euros.
+
+=== kids-camp-fee-per-week
+k = 5..12
+w = 2..4
+f = 120..220 / 10
+Q: Summer camp is {f} a week per child. {k:w} children go for {w} weeks. What does the camp cost us?
+V: answer {k} * {w} * {f}
+A: {k*w*f}
+R: {k*w*f} in total.
+R: The camp will cost {k*w*f}.
+
+=== group-bill-uneven
+a = 60..140
+b = 40..110
+also: 36, 2
+Q: I ordered food for {a}, my friend's came to {b}, and the drinks were shared 50/50 at 36 total. What do I pay?
+V: answer {a} + 36 / 2
+A: {a + 18}
+R: You pay {a + 18}.
+R: {a + 18} for you.
